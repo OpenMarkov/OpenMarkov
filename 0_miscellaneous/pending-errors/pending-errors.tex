@@ -283,6 +283,9 @@ Los \hyperref[err:447]{errores~447} y \hyperref[err:448]{448} se encontraron al 
 \paragraph{Errores añadidos el 25 de noviembre}
 El \hyperref[err:452]{error~452} salió en los avisos que dio Maven a Francisco Javier Díez al generar un instalador en Windows desde IntelliJ. Se ha comprobado con el código de \texttt{6dd86e7f}, y la fila \emph{Comprobado} de su ficha dice cómo. El \hyperref[err:453]{error~453} salió al comprobar el arreglo del 452, porque Maven avisa de él junto al otro; se ha comprobado con el código de \texttt{4ee88b1b}. El \hyperref[err:454]{error~454} sale del mismo correo: la página de la wiki que explica cómo construir los instaladores no ayudaba con lo que le pasó; se ha comprobado leyendo el código de \texttt{1b9836b3}, y la fila \emph{Comprobado} de su ficha dice cómo.
 
+\paragraph{Errores añadidos el 1 de diciembre}
+Los \hyperref[err:462]{errores~462} y \hyperref[err:463]{463} se encontraron al revisar, para llevarlo a la versión en C++ y Qt, el commit \texttt{6b74e5d8} (26-11-2026), con el que se puede volver a escribir en la tabla del dominio de un nodo. Se han comprobado con su código, ejecutándolos sin ventana, y la fila \emph{Comprobado} de cada ficha dice cómo. Los números 455 a 461 están guardados para siete errores de esa versión que aún no se han añadido.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -336,9 +339,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{453 errores}; 309 de ellos son defectos nuevos: 106 encontrados al
-comprobar o corregir los demás, 127 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt y 2 al generar un instalador en Windows. \textbf{67} necesitan antes una decisión del equipo. Por esfuerzo estimado: 403 pequeños, 49 medios y 1 grandes.
-De los 453, 445 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{455 errores}; 311 de ellos son defectos nuevos: 106 encontrados al
+comprobar o corregir los demás, 127 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows y 2 al revisar el commit del 26 de noviembre. \textbf{67} necesitan antes una decisión del equipo. Por esfuerzo estimado: 405 pequeños, 49 medios y 1 grandes.
+De los 455, 445 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 201 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -359,7 +362,7 @@ El apéndice recoge además 201 notas con lo que se comprobó y no entra en la l
 \ref{sec:ficheros}. Abrir y guardar redes & 61 \\
 \ref{sec:casos}. Bases de casos & 35 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 42 \\
-\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 51 \\
+\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 53 \\
 \ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 27 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 24 \\
 \ref{sec:rendimiento}. Rendimiento & 4 \\
@@ -779,6 +782,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:365]{365} & Desde 88bd46f, con mayúsculas o Control, arrastrar desde el lienzo vacío vuelve a mover los nodos señalados & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:369]{369} & \textcolor{corregidoverde}{\textbf{Corregido}} · Desde a5f5a687, el clic que cierra el menú contextual de un nodo ya no quita lo señalado & \texttt{gui} & S \hfill No\\
 \hyperref[err:382]{382} & \textcolor{corregidoverde}{\textbf{Corregido}} · El selector de una utilidad ofrece «Binomial», «Delta», «Product» y «Sum», que impiden evaluar o lo cambian & \texttt{core}, \texttt{io}, \texttt{gui} & M \hfill No\\
+\hyperref[err:462]{462} & Desde 6b74e5d8, un límite que no es un número en la tabla del dominio de un nodo acaba en NullPointerException & \texttt{gui} & S \hfill No\\
+\hyperref[err:463]{463} & Desde 6b74e5d8, un límite escrito al otro lado del siguiente deja los intervalos de un nodo desordenados & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
 \hyperref[err:172]{172} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Edits history» deja un núcleo al cien por cien y puede colgar el programa & \texttt{full} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -23462,6 +23467,65 @@ La regla es que la relación de un nodo de utilidad tiene el papel \texttt{UNSPE
 
 Prueba: una utilidad creada en el editor ofrece los mismos 8 tipos que «Health state» en \texttt{ID-\allowbreak{}decide-\allowbreak{}test.\allowbreak{}pgmx}, antes y después de guardarla en 1.0 y abrirla; \texttt{ID-\allowbreak{}decide-\allowbreak{}test-\allowbreak{}1-\allowbreak{}0.\allowbreak{}pgmx} también; y la política de \texttt{21-\allowbreak{}gene.\allowbreak{}pgmx}, guardada en 1.0 y abierta, sigue con el papel de política.
 
+\setcounter{subsection}{461}
+\subsection[Desde 6b74e5d8, un límite que no es un número en la tabla del dominio de un nodo acaba en NullPointerException]{Desde \texttt{6b74e5d8}, escribir en la tabla del dominio de un nodo un límite que no es un número ---«36,5», con coma, o «abc»--- acaba en \texttt{Null\allowbreak{}Pointer\allowbreak{}Exception}}\label{err:462}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.component
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/DiscretizeTablePanel.java:934-955, 968-985, 1018-1037} \newline \path{core/src/main/java/org/openmarkov/core/model/network/Util.java:183-224}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{6b74e5d8} (26-11-2026): una \texttt{Discretize\allowbreak{}Table\allowbreak{}Panel} con la variable, abierta su casilla como la abre la ventana, escrito el texto en su editor y cerrado este. Que la ventana enseñe la de los fallos imprevistos se ha leído en el código
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:463]{error~463}, \hyperref[err:347]{error~347}
+\end{ficha}
+\paragraph{Qué pasa}
+Se llega con las propiedades de un nodo numérico o discretizado, pestaña «Domain», escribiendo en uno de los límites de un intervalo. Desde \texttt{6b74e5d8}, \texttt{table\allowbreak{}Changed} pregunta a \texttt{Modified\allowbreak{}Value.of} qué se ha escrito; si no es ni un número ni uno de los cuatro símbolos, la respuesta es \texttt{null}, y el \texttt{switch} de la línea 945, que no tiene un caso para \texttt{null}, lanza \texttt{Null\allowbreak{}Pointer\allowbreak{}Exception}. El dominio se queda como estaba. La coma decimal basta: \texttt{Double.value\allowbreak{}Of} solo entiende el punto. «NaN», que sí es un número para \texttt{Double.value\allowbreak{}Of}, acaba en \texttt{Number\allowbreak{}Format\allowbreak{}Exception} en \texttt{Util.round\allowbreak{}With\allowbreak{}Precision}. Hasta ese commit, lo que se escribía ahí se dejaba de lado.
+
+Medido, con una variable de 0 a 100 y precisión 0,1:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+límite superior «36.5»   [0.0, 36.5]
+límite superior «36,5»   NullPointerException, DiscretizeTablePanel.java:945
+límite superior «abc»    NullPointerException, DiscretizeTablePanel.java:945
+límite superior «NaN»    NumberFormatException, Util.java:224
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Si lo escrito no es un número, devolver a la casilla el límite que tenía y decirlo con un aviso, como se hizo en otros diálogos con el \hyperref[err:347]{error~347}; y lo mismo con «NaN».
+
+Prueba: lo de \emph{Medido}: las tres últimas filas dejan el dominio y la casilla como estaban y no lanzan nada.
+
+\setcounter{subsection}{462}
+\subsection[Desde 6b74e5d8, un límite escrito al otro lado del siguiente deja los intervalos de un nodo desordenados]{Desde \texttt{6b74e5d8}, un límite escrito al otro lado del siguiente en la tabla del dominio de un nodo deja los intervalos desordenados ---de 10 a 40 y de 40 a 30---, y hay estados a los que ya no lleva ningún número}\label{err:463}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.component
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/DiscretizeTablePanel.java:949-953, 987-1013} \newline \path{core/src/main/java/org/openmarkov/core/model/network/PartitionedInterval.java:50-54, 130}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{6b74e5d8} (26-11-2026): una \texttt{Discretize\allowbreak{}Table\allowbreak{}Panel} con la variable, abierta su casilla como la abre la ventana, escrito el texto en su editor y cerrado este. El dominio que queda se ha guardado con \texttt{PGMXWriter\_1\_0} y abierto con \texttt{PGMXReader}, y se ha preguntado a la variable el estado de cinco números (\texttt{get\allowbreak{}State\allowbreak{}Index})
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:462]{error~462}
+\end{ficha}
+\paragraph{Qué pasa}
+Al escribir un límite que pasa al otro lado del siguiente, los demás se apartan para que sigan en orden: de eso se encarga \texttt{correct\allowbreak{}Limits}. Desde \texttt{6b74e5d8} se llama \emph{antes} de poner el límite nuevo en la lista (líneas 951 y 952), así que lo que compara son los de antes, que ya estaban en orden, y no mueve ninguno. \texttt{Partitioned\allowbreak{}Interval} exige los límites en orden, pero no lo comprueba. No sale ningún aviso, la red se guarda y se vuelve a abrir igual, y un número cae en un estado que no es el suyo o en ninguno.
+
+Medido, con una variable discretizada en «low» de 0 a 10, «medium» de 10 a 20 y «high» de 20 a 30, y una numérica de 0 a 100:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+«medium» hasta 40    [0, 10, 40, 30]    25 es «medium», 35 es «medium»; nada es «high»
+«high» desde 5       [0, 10, 5, 30]     15 es «high»; nada es «medium»
+«medium» desde -3    [0, -3, 20, 30]    5 es «medium»; nada es «low»
+numérica hasta -5    [0, -5]
+numérica desde 200   [200, 100]
+\end{Verbatim}
+
+Guardados y abiertos otra vez, los tres primeros vuelven igual.
+\paragraph{Cómo arreglarlo}
+Poner el límite nuevo antes de llamar a \texttt{correct\allowbreak{}Limits}. Con el número puesto en la tabla sin pasar por el editor, el código de antes de \texttt{6b74e5d8} daba [0, 10, 40, 40], [$-\infty$, $-3$, 20, 30], [$-5$, $-5$] y [200, 200].
+
+Prueba: las filas de \emph{Medido} dan límites en orden.
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: menús, diálogos y herramientas}\label{sec:menus}
 
@@ -27138,6 +27202,8 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:452]{Error 452} & hallazgo nuevo, en los avisos de Maven que vio Francisco Javier Díez al generar un instalador en Windows \\
 \hyperref[err:453]{Error 453} & hallazgo nuevo, visto al comprobar el arreglo del \hyperref[err:452]{error~452}; lo trajo el commit \texttt{06cec5fa}, de Jorge Rico \\
 \hyperref[err:454]{Error 454} & hallazgo nuevo, al repasar la wiki de construcción a raíz del correo de Francisco Javier Díez del 25 de noviembre \\
+\hyperref[err:462]{Error 462} & hallazgo nuevo, al revisar el commit \texttt{6b74e5d8} para llevarlo a la versión en C++/Qt \\
+\hyperref[err:463]{Error 463} & hallazgo nuevo, al revisar el commit \texttt{6b74e5d8} para llevarlo a la versión en C++/Qt \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
