@@ -8,8 +8,7 @@
 package org.openmarkov.gui.menutoolbar.common;
 
 /**
- * This interface defines the method that menus and toolbars must implement to
- * manage zoomManager.
+ * A menu or toolbar that shows the zoom of the network panel.
  *
  * @author jmendoza
  */

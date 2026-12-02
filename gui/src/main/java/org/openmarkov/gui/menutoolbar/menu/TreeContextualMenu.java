@@ -16,8 +16,9 @@ import java.awt.event.ActionListener;
 
 /**
  * Contextual menu displayed when the user right-clicks on a node in the
- * decision tree view. Provides options for expanding, collapsing, and
- * exporting the tree.
+ * decision tree view. Provides options for expanding the tree one level or
+ * all levels, opening the network of the node, showing its cost-effectiveness
+ * partition, and saving the tree as Graphviz or exporting it to Amua.
  */
 public class TreeContextualMenu extends ContextualMenu {
     /**
@@ -49,6 +50,9 @@ public class TreeContextualMenu extends ContextualMenu {
      */
     private JMenuItem exportAmuaMenuItem = null;
 
+    /**
+     * Creates the menu, with the item 'Show CEP' only if {@code enableShowCEP} is true.
+     */
     public TreeContextualMenu(ActionListener newListener, boolean enableShowCEP) {
         super(newListener);
         initialize(enableShowCEP);
@@ -57,7 +61,7 @@ public class TreeContextualMenu extends ContextualMenu {
 
     /**
      * Construct the menu from the items
-     * @param enableShowCEP the enable show cep
+     * @param enableShowCEP true to add the item 'Show CEP'
      */
     private void initialize(boolean enableShowCEP) {
         add(getExpandNextMenuItem());
@@ -152,7 +156,7 @@ public class TreeContextualMenu extends ContextualMenu {
      * Returns the component that corresponds to an action command.
      *
      * @param actionCommand action command that identifies the component.
-     * @return a components identified by the action command.
+     * @return the component identified by the action command, or null if this menu has none.
      */
     @Override
     protected JComponent getJComponentActionCommand(String actionCommand) {

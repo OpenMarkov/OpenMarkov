@@ -20,7 +20,9 @@ import java.awt.event.MouseMotionListener;
 
 /**
  * This class implements the inference toolbar of the application. This toolbar
- * appears when entering Inference Working Mode
+ * appears when entering Inference Working Mode. It has buttons to create and clear
+ * out evidence cases and to go through them, the number of the current case, the
+ * expansion threshold and, when it is added, the button 'Propagate evidence'.
  *
  * @author asaez
  * @version 1.0
@@ -183,7 +185,7 @@ public class InferenceToolBar extends ToolBarBasic implements MouseMotionListene
     }
     
     /**
-     * This method initializes the foreground field of the Current Evidence Case.
+     * This method initializes the text field of the Current Evidence Case.
      *
      * @return a Text Field with the name of the evidence case.
      */
@@ -208,8 +210,8 @@ public class InferenceToolBar extends ToolBarBasic implements MouseMotionListene
     }
     
     /**
-     * This method sets the foreground and the background color to be shown in the
-     * foreground field
+     * This method shows the number of the current case in the text field, with the
+     * foreground and background colors of that case.
      *
      * @param currentCase The number of the current case.
      */
@@ -311,7 +313,7 @@ public class InferenceToolBar extends ToolBarBasic implements MouseMotionListene
      *
      * @param actionCommand action command that identifies the component.
      *
-     * @return a components identified by the action command.
+     * @return the component identified by the action command, or null if this toolbar has none.
      */
     @Override protected JComponent getJComponentActionCommand(String actionCommand) {
         return switch (ActionCommands.of(actionCommand)) {
@@ -328,7 +330,7 @@ public class InferenceToolBar extends ToolBarBasic implements MouseMotionListene
     
     /**
      * This method establishes the expansion threshold to be shown in the
-     * ComboBox.
+     * ComboBox; a change of value is also sent to the listener of the toolbar.
      *
      * @param expansionThreshold The expansion threshold to be shown in the
      *                           ComboBox.
@@ -338,7 +340,7 @@ public class InferenceToolBar extends ToolBarBasic implements MouseMotionListene
     }
     
     /**
-     * This method adds the button 'Propagate Now' on this tool bar. It is
+     * This method adds the button 'Propagate evidence' on this tool bar. It is
      * placed at the most left position.
      */
     public void addPropagateNowButton() {
@@ -361,7 +363,7 @@ public class InferenceToolBar extends ToolBarBasic implements MouseMotionListene
     }
     
     /**
-     * This method removes the button 'Propagate Now' from this tool bar.
+     * This method removes the button 'Propagate evidence' from this tool bar.
      */
     public void removePropagateNowButton() {
         removeAll();
@@ -380,9 +382,11 @@ public class InferenceToolBar extends ToolBarBasic implements MouseMotionListene
     }
     
     @Override public void mouseDragged(MouseEvent e) {
-        // TODO Auto-generated method stub
     }
     
+    /**
+     * Sets again, from the string database, the tooltip of the button the mouse moves over.
+     */
     @Override public void mouseMoved(MouseEvent e) {
         if (e.getSource().equals(getCreateNewEvidenceCaseButton())) {
             getCreateNewEvidenceCaseButton().setToolTipText(

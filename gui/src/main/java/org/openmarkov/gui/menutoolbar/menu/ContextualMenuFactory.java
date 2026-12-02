@@ -17,7 +17,8 @@ import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import java.awt.event.ActionListener;
 
 /**
- * This class has a reference to all the contextual menus of the application.
+ * Creates the contextual menus of a network (of the background, of a node or of a link) and of a decision tree, and
+ * registers them so that enabling or selecting an option by its action command reaches them.
  *
  * @author jmendoza
  */
@@ -99,8 +100,9 @@ public class ContextualMenuFactory implements MenuToolBarBasic {
 	}
 
 	/**
-	 * This method initialises networkContextualMenu.
+	 * Creates and registers a new contextual menu of the network background.
 	 *
+	 * @param canBeExpanded true to add the items 'Temporal evolution by criterion' and 'Expand Network'.
 	 * @return the network panel contextual menu.
 	 */
 	public ContextualMenu getNetworkContextualMenu(boolean canBeExpanded) {
@@ -162,7 +164,7 @@ public class ContextualMenuFactory implements MenuToolBarBasic {
 	// TODO OOPN end
 
 	/**
-	 * Enables or disabled an option identified by an action command.
+	 * Enables or disables an option identified by an action command.
 	 *
 	 * @param actionCommand action command that identifies the option.
 	 * @param b             true to enable the option, false to disable.
@@ -185,12 +187,7 @@ public class ContextualMenuFactory implements MenuToolBarBasic {
 	}
 
 	/**
-     * Adds a foreground to the label of an option identified by an action command.
-     * Only adds a foreground to the components that are AbstractButton.
-	 *
-	 * @param actionCommand action command that identifies the option.
-     * @param text          foreground to add to the label of the options. If null, nothing is
-	 *                      added.
+     * Passes the call to the registered contextual menus, which do not change their labels.
 	 */
 	@Override public void addOptionText(String actionCommand, String text) {
 
@@ -198,10 +195,10 @@ public class ContextualMenuFactory implements MenuToolBarBasic {
 	}
 
 	/**
-     * Changes the foreground of menu item
+     * Changes the text of a menu item in the registered contextual menus.
 	 *
 	 * @param actionCommand action command that identifies the option.
-     * @param text          foreground to set to the Item.
+     * @param text          new text of the item; if null, the text does not change.
 	 */
 	@Override public void setText(String actionCommand, String text) {
 
@@ -209,9 +206,9 @@ public class ContextualMenuFactory implements MenuToolBarBasic {
 	}
 
 	/**
-	 * Returns an instance of a pop up menu given the class and some additional
-	 * info
-	 * @return The contextual menu
+	 * Creates and registers the contextual menu of a node or of a link, in place of the previous one of its kind.
+	 *
+	 * @return the contextual menu, or null if the element is neither a node nor a link.
 	 */
 	public ContextualMenu getContextualMenu(VisualElement selectedElement, NetworkEditorPanel panel) {
 		ContextualMenu contextualMenu = null;

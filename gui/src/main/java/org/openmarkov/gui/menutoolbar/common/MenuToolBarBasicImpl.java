@@ -11,8 +11,7 @@ import javax.swing.*;
 import java.util.Enumeration;
 
 /**
- * This class implements the methods to modify the state and texts of the
- * components of the menus and toolbars.
+ * Static helpers that change the state and the texts of the components of the menus and toolbars.
  *
  * @author jmendoza
  * @version 1.0 jmendoza
@@ -27,7 +26,8 @@ public class MenuToolBarBasicImpl {
 	}
 
 	/**
-	 * Enables or disabled a component.
+	 * Enables or disables a component. Disabling a toggle button clears the selection of its button group when no
+	 * button of the group is left enabled.
 	 *
 	 * @param component component to be enabled or disabled.
 	 * @param b         true to enable the component, false to disable.
@@ -94,12 +94,12 @@ public class MenuToolBarBasicImpl {
 	}
 
 	/**
-     * Adds a foreground to the default label of a component. Only adds a foreground to the
+     * Sets the label of a component to its default label followed by a space and a text. Only changes the
 	 * component if it is an instance of AbstractButton.
 	 *
-     * @param component    component whose foreground is going to be modified.
-	 * @param defaultLabel default label of the component.
-     * @param text         foreground to add to the label of the options. If null, nothing is
+     * @param component    component whose label is going to be modified.
+	 * @param defaultLabel default label of the component; null counts as empty.
+     * @param text         text to add to the label of the options. If null, nothing is
 	 *                     added.
 	 */
 	public static void addOptionText(JComponent component, String defaultLabel, String text) {
@@ -119,10 +119,10 @@ public class MenuToolBarBasicImpl {
 	}
 
 	/**
-	 * Changes the caption to menu item.
+	 * Changes the caption of a menu item. Components that are not a JMenuItem do not change.
 	 *
-     * @param component  component whose foreground is going to be modified.
-     * @param newCaption The new foreground to set.
+     * @param component  component whose caption is going to be modified.
+     * @param newCaption The new caption; if null, the caption does not change.
 	 */
 	public static void setText(JComponent component, String newCaption) {
 		if (component != null) {

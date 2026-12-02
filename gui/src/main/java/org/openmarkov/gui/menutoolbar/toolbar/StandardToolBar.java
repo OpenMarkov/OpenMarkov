@@ -18,7 +18,10 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseMotionListener;
 
 /**
- * This class implements the standard toolbar of the application.
+ * This class implements the standard toolbar of the application: buttons to create,
+ * open and save a network, to zoom out and in (with a combo box of zoom values), to
+ * switch between edition and inference mode, and to show the optimal strategy, the
+ * decision tree, the sensitivity analysis and the cost-effectiveness analysis.
  *
  * @author jmendoza
  * @version 1.2 20100408 jlgozalo Change the order of ZoomIn and ZoomOut buttons
@@ -37,35 +40,33 @@ public class StandardToolBar extends ToolBarBasic implements ZoomMenuToolBar, Mo
      */
     private JButton openNetworkButton = null;
     /**
-     * Button to open a network.
+     * Button to save a network.
      */
     private JButton saveNetworkButton = null;
     /**
-     * Button to open a network.
+     * Button to close a network.
      */
     private JButton closeNetworkButton = null;
     /**
-     * Button to zoomManager in a network.
+     * Button to zoom in a network.
      */
     private JButton zoomInButton = null;
     /**
-     * Button to zoomManager out a network.
+     * Button to zoom out a network.
      */
     private JButton zoomOutButton = null;
     /**
-     * Combobox to select zoomManager values.
+     * Combobox to select zoom values.
      */
     private ZoomComboBox zoomComboBox = null;
     /**
      * Button to switch to Inference mode.
      */
     private JToggleButton workingModeButton = null;
-    // 25/08/2019
     /**
      * Button perform a Monte Carlo simulation. Currently only it works with DESNet
      */
     private JToggleButton monteCarloSimulationButton = null;
-    //
     /**
      * Button to show optimal strategy.
      */
@@ -84,7 +85,7 @@ public class StandardToolBar extends ToolBarBasic implements ZoomMenuToolBar, Mo
     private JButton sensAnalysisButton = null;
     
     /**
-     * This method initialises this instance.
+     * Creates the toolbar, whose buttons and zoom combo box send their actions to {@code newListener}.
      *
      * @param newListener object that listens to the buttons events.
      */
@@ -210,7 +211,7 @@ public class StandardToolBar extends ToolBarBasic implements ZoomMenuToolBar, Mo
     /**
      * This method initialises zoomComboBox.
      *
-     * @return a new zoomManager combobox.
+     * @return a new zoom combobox.
      */
     public ZoomComboBox getZoomComboBox() {
         if (zoomComboBox == null) {
@@ -223,19 +224,22 @@ public class StandardToolBar extends ToolBarBasic implements ZoomMenuToolBar, Mo
     /**
      * This method sets the value of the combobox.
      *
-     * @param value new value of zoomManager.
+     * @param value new zoom factor (1 for 100%).
      */
     @Override public void setZoom(double value) {
         zoomComboBox.setZoom(value);
     }
     
     /**
+     * Whether the open network can go into inference mode; if not, the tooltip of the working mode button says why.
+     */
+    private boolean inferenceModeOffered = true;
+    
+    /**
      * This method initialises workingModeButton.
      *
      * @return a working mode button.
      */
-    private boolean inferenceModeOffered = true;
-    
     private JToggleButton getWorkingModeButton() {
         if (workingModeButton == null) {
             workingModeButton = new JToggleButton();
@@ -307,10 +311,9 @@ public class StandardToolBar extends ToolBarBasic implements ZoomMenuToolBar, Mo
         return costEffectivenessButton;
     }
     
-    // 21/08/2019
     
     /**
-     * This method initialises costEffectivenessButton.
+     * This method initialises sensAnalysisButton, which starts disabled.
      *
      * @return a new button.
      */
@@ -345,7 +348,7 @@ public class StandardToolBar extends ToolBarBasic implements ZoomMenuToolBar, Mo
      *
      * @param actionCommand action command that identifies the component.
      *
-     * @return a components identified by the action command.
+     * @return the component identified by the action command, or null if this toolbar has none.
      */
     @Override protected JComponent getJComponentActionCommand(String actionCommand) {
         return switch (ActionCommands.of(actionCommand)) {
@@ -367,9 +370,11 @@ public class StandardToolBar extends ToolBarBasic implements ZoomMenuToolBar, Mo
     }
     
     @Override public void mouseDragged(MouseEvent e) {
-        // TODO Auto-generated method stub
     }
     
+    /**
+     * Sets again, from the string database, the tooltip of the button the mouse moves over.
+     */
     @Override public void mouseMoved(MouseEvent e) {
         if (e.getSource().equals(getNewNetworkButton())) {
             getNewNetworkButton()
@@ -390,7 +395,11 @@ public class StandardToolBar extends ToolBarBasic implements ZoomMenuToolBar, Mo
         }
     }
     
-    /** @param offered whether the open network can go into inference mode; if not, the button says why */
+    /**
+     * Records whether the open network can go into inference mode, and updates the tooltip of the working mode button.
+     *
+     * @param offered whether the open network can go into inference mode; if not, the button says why
+     */
     public void setInferenceModeOffered(boolean offered) {
         inferenceModeOffered = offered;
         getWorkingModeButton().setToolTipText(workingModeToolTip());

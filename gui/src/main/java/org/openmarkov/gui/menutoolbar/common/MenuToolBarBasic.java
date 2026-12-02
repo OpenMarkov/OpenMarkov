@@ -8,8 +8,7 @@
 package org.openmarkov.gui.menutoolbar.common;
 
 /**
- * This interface defines the methods that all menus and toolbars must
- * implement.
+ * A menu or toolbar whose options, identified by their action commands, can be enabled, selected and relabelled.
  *
  * @author jmendoza
  * @version 1.1 jlgozalo Fixing semantic errors as this class is an interface
@@ -17,7 +16,7 @@ package org.openmarkov.gui.menutoolbar.common;
 public interface MenuToolBarBasic {
     
     /**
-	 * Enables or disabled an option identified by an action command.
+	 * Enables or disables an option identified by an action command.
 	 *
 	 * @param actionCommand action command that identifies the option.
 	 * @param b             true to enable the option, false to disable.
@@ -34,22 +33,21 @@ public interface MenuToolBarBasic {
 	void setOptionSelected(String actionCommand, boolean b);
 
 	/**
-     * Adds a foreground to the label of an option identified by an action command.
-     * Only adds a foreground to the components that are AbstractButton.
+     * Adds a text to the label of an option identified by an action command.
+     * Only adds a text to the components that are AbstractButton.
 	 *
 	 * @param actionCommand action command that identifies the option.
-     * @param text          foreground to add to the label of the options. If null, nothing is
+     * @param text          text to add to the label of the options. If null, nothing is
 	 *                      added.
 	 */
 	void addOptionText(String actionCommand, String text);
 
 	/**
-     * Sets a foreground of an option identified by an action command.
-     * Only adds a foreground to the components that are JMenuItem.
+     * Sets the text of an option identified by an action command.
+     * Only changes the components that are JMenuItem.
 	 *
 	 * @param actionCommand action command that identifies the option.
-     * @param text          foreground to add to the label of the options. If null, nothing is
-	 *                      added.
+     * @param text          new text of the options. If null, the text does not change.
 	 */
 	void setText(String actionCommand, String text);
 }

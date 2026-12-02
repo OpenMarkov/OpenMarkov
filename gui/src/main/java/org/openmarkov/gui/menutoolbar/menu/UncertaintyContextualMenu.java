@@ -5,9 +5,6 @@
  * WITHOUT WARRANTIES OF ANY KIND.
  */
 
-/**
- *
- */
 package org.openmarkov.gui.menutoolbar.menu;
 
 import org.openmarkov.gui.localize.LocalizedMenuItem;
@@ -18,8 +15,8 @@ import javax.swing.*;
 import java.awt.event.ActionListener;
 
 /**
- * Contextual menu displayed when the user right-clicks on a node that has
- * parameter uncertainty. Provides options for editing the uncertainty distribution.
+ * Contextual menu of the table of a potential. Provides options for assigning,
+ * editing and removing the uncertain values of the selected column.
  *
  * @author mpalacios
  */
@@ -30,21 +27,20 @@ public class UncertaintyContextualMenu extends ContextualMenu {
 	 */
 	private static final long serialVersionUID = 8556550568033250304L;
 	/**
-	 * Object that represents the item 'Cut'.
+	 * Object that represents the item 'Assign uncertainty'.
 	 */
 	private JMenuItem assignMenuItem = null;
 	/**
-	 * Object that represents the item 'Copy'.
+	 * Object that represents the item 'Edit uncertainty'.
 	 */
 	private JMenuItem editMenuItem = null;
 	/**
-	 * Object that represents the item 'Remove'.
+	 * Object that represents the item 'Remove uncertainty'.
 	 */
 	private JMenuItem removeMenuItem = null;
 
 	public UncertaintyContextualMenu(ActionListener newListener) {
 		super(newListener);
-		// TODO Auto-generated constructor stub
 		initialize();
 	}
 
@@ -114,7 +110,7 @@ public class UncertaintyContextualMenu extends ContextualMenu {
 	 * Returns the component that corresponds to an action command.
 	 *
 	 * @param actionCommand action command that identifies the component.
-	 * @return a components identified by the action command.
+	 * @return the component identified by the action command, or null if this menu has none.
 	 */
 	@Override public JComponent getJComponentActionCommand(String actionCommand) {
         JComponent component = switch (ActionCommands.of(actionCommand)) {

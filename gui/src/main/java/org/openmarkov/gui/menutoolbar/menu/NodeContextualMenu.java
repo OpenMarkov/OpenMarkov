@@ -31,8 +31,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * This class implements a contextual menu that is displayed when the user
- * clicks on a node.
+ * Contextual menu shown when the user clicks on a node. Its items depend on the type of the node and on the working
+ * mode: cut, copy and remove, alignment of the selected nodes, link creation, absorbing the node or its parents,
+ * temporal evolution and creation of the node in the next slice, properties and potential, policies of a decision,
+ * expansion and contraction, and findings.
  *
  * @author jmendoza
  * @author jlgozalo
@@ -76,7 +78,7 @@ public class NodeContextualMenu extends ContextualMenu {
     private JMenuItem imposePolicyMenuItem = null;
     
     /**
-     * Object that represents the item 'AddTimeToEvent'.
+     * Object that represents the item 'Edit time to event'.
      */
     private JMenuItem editTimeToEventMenuItem = null;
     
@@ -125,10 +127,10 @@ public class NodeContextualMenu extends ContextualMenu {
     private final NetworkEditorPanel networkEditorPanel;
     
     /**
-     * This constructor creates a new instance.
+     * Creates the menu of a node with the items that the type of the node and the working mode allow.
      *
      * @param newListener        object that listens to the menu events.
-     * @param networkEditorPanel the panel
+     * @param networkEditorPanel the editor panel that shows the node
      * @param selectedNode       the selected node
      */
     public NodeContextualMenu(ActionListener newListener, VisualNode selectedNode, NetworkEditorPanel networkEditorPanel) {
@@ -281,9 +283,9 @@ public class NodeContextualMenu extends ContextualMenu {
     }
     
     /**
-     * This method initializes temporalEvolutionMenuItem.
+     * This method initializes nextSliceNodeMenuItem.
      *
-     * @return a new 'Temporal Evolution' menu item.
+     * @return a new 'Create node in next slice' menu item.
      */
     private JMenuItem getNextSliceNodeMenuItem() {
         if (nextSliceNodeMenuItem == null) {
@@ -339,7 +341,8 @@ public class NodeContextualMenu extends ContextualMenu {
     }
     
     /**
-     * This method initialises absorbNodeMenuItem.
+     * This method initialises absorbNodeMenuItem, disabled with a tooltip that says why when the node cannot be
+     * absorbed.
      *
      * @return a new 'absorbNode' menu item.
      */
@@ -347,8 +350,7 @@ public class NodeContextualMenu extends ContextualMenu {
         if (absorbNodeMenuItem == null) {
             absorbNodeMenuItem = new LocalizedMenuItem(MenuItemNames.EDIT_ABSORBNODE_MENUITEM, ActionCommands.ABSORB_NODE.getCommandName());
             absorbNodeMenuItem.addActionListener(listener);
-            // It follows what absorbing needs. The rule of issue 513 also asked every parent for a table, which a
-            // decision does not have, so it turned the option off on nodes that can be absorbed (error 301)
+            // It follows what absorbing needs (error 301)
             Node node = this.selectedNode.getNode();
             if (!AbsorbNodeValidator.hasTheShape(node)) {
                 absorbNodeMenuItem.setEnabled(false);
@@ -377,9 +379,9 @@ public class NodeContextualMenu extends ContextualMenu {
     }
     
     /**
-     * This method initialises tableMenuItem.
+     * This method initialises relationMenuItem, whose text depends on the type of the node and on the working mode.
      *
-     * @return a new 'Table' menu item.
+     * @return a new menu item that opens the potential of the node.
      */
     private JMenuItem getEditPotentialMenuItem() {
         if (relationMenuItem == null) {
@@ -394,9 +396,9 @@ public class NodeContextualMenu extends ContextualMenu {
     }
     
     /**
-     * This methods return the Time To Event menu item
+     * This method initialises editTimeToEventMenuItem.
      *
-     * @return a new addTimeToEvent menu item.
+     * @return a new 'Edit time to event' menu item.
      */
     private JMenuItem getEditTimeToEventMenuItem() {
         if (editTimeToEventMenuItem == null) {
@@ -408,9 +410,10 @@ public class NodeContextualMenu extends ContextualMenu {
     }
     
     /**
-     * This method initialises imposePolicyMenuItem.
+     * This method initialises imposePolicyMenuItem: 'Edit policy' if the node already has a policy, 'Impose
+     * policy' otherwise.
      *
-     * @return a new 'ImposePolicy' menu item.
+     * @return a new 'ImposePolicy' or 'EditPolicy' menu item.
      */
     private JMenuItem getImposePolicyMenuItem(Node node) {
         if (imposePolicyMenuItem == null) {
@@ -428,7 +431,7 @@ public class NodeContextualMenu extends ContextualMenu {
     }
     
     /**
-     * This method initialises removePolicyMenuItem.
+     * This method initialises removePolicyMenuItem, enabled only if the node has a policy.
      *
      * @return a new 'RemovePolicy' menu item.
      */
@@ -531,7 +534,8 @@ public class NodeContextualMenu extends ContextualMenu {
     // TODO OOPN start
     
     /**
-     * This method initialises AbsorbParentsMenuItem.
+     * This method initialises absorbParentsMenuItem, disabled with a tooltip that says why when a parent has other
+     * children or the parents cannot be absorbed.
      *
      * @return a new 'AbsorbParents' menu item.
      */
@@ -563,7 +567,7 @@ public class NodeContextualMenu extends ContextualMenu {
      *
      * @param actionCommand action command that identifies the component.
      *
-     * @return a components identified by the action command.
+     * @return the component identified by the action command, or null if this menu has none.
      */
     @Override protected JComponent getJComponentActionCommand(String actionCommand) {
         JComponent component = switch (ActionCommands.of(actionCommand)) {

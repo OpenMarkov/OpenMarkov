@@ -17,8 +17,9 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 
 /**
- * This class fills its comboBox and listen to it to send action commands
- * defined in the class ActionCommands.
+ * Combo box of the expansion threshold, the whole numbers from 10 down to 0: in inference mode, the nodes whose
+ * relevance is at least the threshold are shown expanded. A change of value is sent to the listener as the action
+ * {@link ActionCommands#SET_NEW_EXPANSION_THRESHOLD}, whose source is the new value.
  *
  * @author asaez
  * @version 1.0
@@ -94,7 +95,8 @@ public class ExpansionThresholdComboBox extends JComboBox implements ItemListene
 	}
 
 	/**
-	 * Invoked when an item has been selected.
+	 * When the selected value differs from the current one, makes it the current value and sends
+	 * {@link ActionCommands#SET_NEW_EXPANSION_THRESHOLD} to the listener, with the new value as the source.
 	 *
 	 * @param e event information.
 	 */
@@ -116,7 +118,8 @@ public class ExpansionThresholdComboBox extends JComboBox implements ItemListene
 	}
 
 	/**
-	 * This method sets the value of the comboBox.
+	 * Selects the value rounded down, if it is between 0 and 10; otherwise nothing changes. Once the combo box is
+	 * built, a change of value is also sent to the listener, as {@link #itemStateChanged} does.
 	 *
 	 * @param value new value for the Expansion Threshold.
 	 */

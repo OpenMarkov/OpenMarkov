@@ -33,8 +33,9 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
- * This class implements a contextual menu that shows when a user click on the
- * background of a network panel.
+ * Contextual menu shown when the user clicks on the background of a network panel. It lets the user add a node of
+ * each type at the clicked point, paste there, edit the network properties and, when the network has temporal nodes,
+ * see the temporal evolution by criterion and expand the network.
  *
  * @author jmendoza
  * @author jlgozalo
@@ -50,7 +51,7 @@ public class NetworkContextualMenu extends ContextualMenu {
      */
     private JMenuItem pasteMenuItem = null;
     /**
-     * Object that represents the item 'Network additionalProperties'.
+     * Object that represents the item 'Network properties'.
      */
     private JMenuItem networkPropertiesMenuItem = null;
     
@@ -62,9 +63,10 @@ public class NetworkContextualMenu extends ContextualMenu {
     private final boolean canBeExpanded;
     
     /**
-     * This constructor creates a new instance.
+     * This constructor creates a new instance for the network of the selected tab.
      *
      * @param newListener object that listens to the menu events.
+     * @param canBeExpanded true to add the items 'Temporal evolution by criterion' and 'Expand Network'.
      */
     public NetworkContextualMenu(ActionListener newListener, boolean canBeExpanded) {
         super(newListener);
@@ -94,6 +96,10 @@ public class NetworkContextualMenu extends ContextualMenu {
     
     ;
     
+    /**
+     * Returns the submenu 'Add' with an item per node type that creates a node of that type at the point where the
+     * menu was shown. The items are enabled only in edition mode and for the node types the network allows.
+     */
     private JMenuItem getCreateElementsMenuItem() {
         NetworkEditorPanel networkEditorPanel = Objects.requireNonNull(MainPanel.getCurrentNetworkEditorPanel());
         var currentNetwork = networkEditorPanel.getProbNet();
@@ -136,9 +142,9 @@ public class NetworkContextualMenu extends ContextualMenu {
     
     
     /**
-     * This method initializes pasteMenuItem.
+     * This method initializes expandNetworkMenuItem.
      *
-     * @return a new 'ExpandedNetworkMenuItem' menu item.
+     * @return a new 'Expand Network' menu item.
      */
     private JMenuItem getExpandedNetworkMenuItem() {
         if (expandNetworkMenuItem == null) {
@@ -150,7 +156,7 @@ public class NetworkContextualMenu extends ContextualMenu {
     }
     
     /**
-     * This method initializes pasteMenuItem.
+     * This method initializes teCriterionMenuItem.
      *
      * @return a new 'Temporal Evolution by Criterion' menu item.
      */
@@ -179,7 +185,8 @@ public class NetworkContextualMenu extends ContextualMenu {
 //	}
     
     /**
-     * This method initializes pasteMenuItem.
+     * This method initializes pasteMenuItem, which pastes the clipboard at the point where the menu was shown. It is
+     * enabled only in edition mode when there is something to paste.
      *
      * @return a new 'Paste' menu item.
      */
@@ -208,7 +215,7 @@ public class NetworkContextualMenu extends ContextualMenu {
     /**
      * This method initializes networkPropertiesMenuItem.
      *
-     * @return a new 'Network additionalProperties' menu item.
+     * @return a new 'Network properties' menu item.
      */
     private JMenuItem getNetworkPropertiesMenuItem() {
         if (networkPropertiesMenuItem == null) {
@@ -224,7 +231,7 @@ public class NetworkContextualMenu extends ContextualMenu {
      *
      * @param actionCommand action command that identifies the component.
      *
-     * @return a components identified by the action command.
+     * @return the item 'Paste' or 'Network properties' identified by the action command, or null for any other.
      */
     @Override protected JComponent getJComponentActionCommand(String actionCommand) {
         JComponent component = null;

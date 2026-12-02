@@ -76,11 +76,12 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Main menu bar of the OpenMarkov application.
+ * Main menu bar of the OpenMarkov application, with the menus File, Edit, Inference (only while the network of the
+ * selected tab is in inference mode), View, Tools (the tool plugins) and Help.
  * <p>
  * Menu items are created via factory methods ({@link #createItem}, {@link #createCheckBox})
- * and stored in an {@link EnumMap} keyed by {@link ActionCommands}. This replaces
- * the former pattern of 53 individual fields + 46 lazy-getter methods.
+ * and stored in an {@link EnumMap} keyed by {@link ActionCommands}, through which they are enabled, selected and
+ * relabelled.
  */
 public class MainMenu extends JMenuBar implements MenuToolBarBasic {
     
@@ -121,6 +122,10 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
     
     // ── Public API ──────────────────────────────────────────────────
     
+    /**
+     * Rebuilds the menus of the bar. The Inference menu is included only if the network of the selected tab is in
+     * inference mode, and the Tools menu is built again from the tool plugins.
+     */
     public void reInitialize() {
         this.toolsMenu = null;
         removeAll();
@@ -135,6 +140,7 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
         add(buildHelpMenu());
     }
     
+    /** Rebuilds the File menu, whose submenu of recent networks lists the networks last opened. */
     public void rechargeFileMenu() {
         this.fileMenu.removeAll();
         this.fileMenu.add(this.items.get(ActionCommands.NEW_NETWORK));
@@ -167,14 +173,17 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
         this.fileMenu.repaint();
     }
     
+    /** Adds the item 'Propagate evidence' to the Inference menu, once that menu has been built. */
     public void addPropagateNowItem() {
         if (this.inferenceMenu != null) rebuildInferenceMenu(true);
     }
     
+    /** Removes the item 'Propagate evidence' from the Inference menu, once that menu has been built. */
     public void removePropagateNowItem() {
         if (this.inferenceMenu != null) rebuildInferenceMenu(false);
     }
     
+    /** Returns the item of the Edit menu that switches between edition and inference mode. */
     public JMenuItem getSwitchWorkingMode() {
         return (JMenuItem) this.items.get(ActionCommands.CHANGE_TO_EDITION_MODE);
     }
@@ -404,6 +413,10 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
         }
     }
     
+    /**
+     * Returns the item of a tool plugin. If its action command is one of {@link ActionCommands}, the item also sends
+     * its action to the listener of this menu and takes the enabled state last given to that command.
+     */
     private JMenuItem toolItem(JMenuItem item) {
         ActionCommands command = ActionCommands.of(item.getActionCommand());
         if (command != null) {
@@ -554,6 +567,10 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
         licenseDialog.setSize(size);
     }
     
+    /**
+     * Dialog that shows the text of a license, with a button to open it in the browser and, when several licenses
+     * are given, buttons to go to the previous and the next one.
+     */
     private static class LicenseDialog extends DialogBase {
         
         private static final boolean CAN_DISPLAY_LICENSE_IN_BROWSER = Desktop.isDesktopSupported() && Desktop.getDesktop()

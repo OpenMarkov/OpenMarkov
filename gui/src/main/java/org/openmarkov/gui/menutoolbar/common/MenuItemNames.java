@@ -39,7 +39,7 @@ public class MenuItemNames {
 	public static final String FILE_SAVE_MENUITEM = FILE_MENU + ".Save";
 
 	/**
-	 * String database token for the item 'File - Save'.
+	 * String database token for the item 'File - Save network and reopen'.
 	 */
 	public static final String FILE_SAVE_OPEN_MENUITEM = FILE_MENU + ".SaveOpen";
 
@@ -69,7 +69,7 @@ public class MenuItemNames {
 	public static final String EXPAND_NETWORK_MENUITEM = "CostEffectiveness.ExpandNetwork";
 
 	/**
-	 * String database token for the item 'Expand network'.
+	 * String database token for the item 'Temporal evolution by criterion'.
 	 */
 	public static final String TEMPORAL_EVOLUTION_BY_CRITERION_MENUITEM = "CostEffectiveness.TemporalEvolutionByCriterion";
 
@@ -78,7 +78,7 @@ public class MenuItemNames {
 //	 */
 //	public static final String EXPAND_NETWORK_CE_MENUITEM = "CostEffectiveness.ExpandNetworkCE";
 	/**
-	 * String database token for the item 'File - Network additionalProperties'.
+	 * String database token for the item 'File - Network properties'.
 	 */
 	public static final String FILE_NETWORKPROPERTIES_MENUITEM = FILE_MENU + ".NetworkProperties";
 
@@ -160,11 +160,11 @@ public class MenuItemNames {
 
 	//TODO OOPN start
 	/**
-	 * String database token for the item 'Edit - Instance Input'.
+	 * String database token for the item 'Edit - Mark as input'.
 	 */
 	public static final String EDIT_MARKASINPUT_MENUITEM = EDIT_MENU + ".MarkAsInput";
 	/**
-	 * String database token for the item 'Edit - Instance Input'.
+	 * String database token for the item 'Edit - Edit class'.
 	 */
 	public static final String EDIT_CLASS_MENUITEM = EDIT_MENU + ".EditClass";
 
@@ -174,6 +174,9 @@ public class MenuItemNames {
 	public static final String EDIT_INSTANCE_NAME_MENUITEM = EDIT_MENU + ".EditInstanceName";
 	
 	
+	/**
+	 * String database token for the item 'Edit - Settings'.
+	 */
 	public static final String EDIT_OPENSETTINGS_MENUITEM = EDIT_MENU + ".OpenSettings";
 	/**
 	 * String database token for the item 'Arity'.
@@ -192,42 +195,42 @@ public class MenuItemNames {
     public static final String EDIT_ABSORBPARENTS_MENUITEM = EDIT_MENU + ".AbsorbParents";
     
 	/**
-	 * String database token for the item 'Edit - Node additionalProperties'.
+	 * String database token for the item 'Edit - Node properties'.
 	 */
 	public static final String EDIT_NODEPROPERTIES_MENUITEM = EDIT_MENU + ".NodeProperties";
 
 	/**
-	 * String database token for the item 'Edit - Node table'.
+	 * String database token for the item 'Edit - Edit probability'.
 	 */
 	public static final String EDIT_NODERELATION_MENUITEM = EDIT_MENU + ".NodePotential";
 
 	/**
-	 * String database token for the item 'Edit - Link additionalProperties'.
+	 * String database token for the item 'Edit - Link properties'.
 	 */
 	public static final String EDIT_LINKPROPERTIES_MENUITEM = EDIT_MENU + ".LinkProperties";
 
 	/**
-	 * String database token for the item 'Edit - Link enable linkRestrictions'.
+	 * String database token for the item 'Edit - Add restrictions' of a link.
 	 */
 	public static final String EDIT_LINKRESTRICTION_ENABLE_MENUITEM = EDIT_MENU + ".LinkRestrictionEnable";
 
 	/**
-	 * String database token for the item 'Edit - Link disable linkRestrictions'.
+	 * String database token for the item 'Edit - Remove restrictions' of a link.
 	 */
 	public static final String EDIT_LINKRESTRICTION_DISABLE_MENUITEM = EDIT_MENU + ".LinkRestrictionDisable";
 
 	/**
-	 * String database token for the item 'Edit - Link edit linkRestrictions'.
+	 * String database token for the item 'Edit - Edit restrictions' of a link.
 	 */
 	public static final String EDIT_LINKRESTRICTION_EDIT_MENUITEM = EDIT_MENU + ".LinkRestrictionEdit";
 
 	/**
-	 * String database token for the item 'Edit - Link revelationArc'.
+	 * String database token for the item 'Edit - Edit revelation conditions' of a link.
 	 */
 	public static final String EDIT_LINKREVELATIONARC_MENUITEM = EDIT_MENU + ".RevelationArc";
 
 	/**
-	 * String database token for the item 'Edit - Revert arc'.
+	 * String database token for the item 'Edit - Invert link'.
 	 */
 	public static final String EDIT_INVERT_LINK_AND_UPDATE_POTENTIALS_MENUITEM = EDIT_MENU + ".InvertLinkAndUpdatePotentials";
 
@@ -247,7 +250,7 @@ public class MenuItemNames {
 	public static final String INFERENCE_SWITCH_TO_EDITION_MODE_MENUITEM = INFERENCE_MENU + ".SwitchToEdition";
 
 	/**
-	 * String database token for the item 'Inference - Inference Options '.
+	 * String database token for the item 'Inference - Propagation options'.
 	 */
 	public static final String PROPAGATION_OPTIONS_MENUITEM = INFERENCE_MENU + ".Options";
 
@@ -309,12 +312,12 @@ public class MenuItemNames {
 	public static final String INFERENCE_REMOVE_FINDING_MENUITEM = INFERENCE_MENU + ".RemoveFinding";
 
 	/**
-	 * String database token for the item 'Inference - RemoveFinding'.
+	 * String database token for the item 'Inference - Remove all findings'.
 	 */
 	public static final String INFERENCE_REMOVE_ALL_FINDINGS_MENUITEM = INFERENCE_MENU + ".RemoveAllFindings";
 
 	/**
-	 * String database token for the menu 'Inference - Inference Options"
+	 * String database token for the item 'Inference - Inference options'.
 	 */
 	public static final String INFERENCE_OPTIONS_MENUITEM = INFERENCE_MENU + ".InferenceOptions";
 
@@ -410,7 +413,7 @@ public class MenuItemNames {
 
 	/* Tree contextual menu */
 	/**
-	 * String database token for the menu 'Tools'.
+	 * Prefix of the string database tokens of the items of the decision tree contextual menu.
 	 */
 	public static final String TREE_MENU = "Tree";
 	/**
@@ -460,12 +463,12 @@ public class MenuItemNames {
 	public static final String COSTEFFECTIVENESS_SUBMENU = TOOLS_MENU + ".CostEffectiveness";
 
 	/**
-	 * String database token for the item 'Tools - CostEffectiveness'.
+	 * String database token for the item 'Tools - CostEffectiveness - Deterministic analysis'.
 	 */
 	public static final String COSTEFFECTIVENESSDETERMINISTIC_MENUITEM = TOOLS_MENU + ".CostEffectivenessDeterministic";
 
 	/**
-	 * String database token for the item 'Tools - CostEffectiveness'.
+	 * String database token for the item 'Tools - CostEffectiveness - Sensitivity analysis'.
 	 */
 	public static final String COSTEFFECTIVENESSSENSITIVITY_MENUITEM = TOOLS_MENU + ".CostEffectivenessSensitivity";
 
@@ -527,10 +530,11 @@ public class MenuItemNames {
 	 */
 	public static final String UNCERTAINTY_REMOVE_MENUITEM = "Uncertainty.Remove";
 
+	/**
+	 * String database token for the item 'Log temporal evolution'.
+	 */
 	public static final String EDIT_LOG_MENUITEM = EDIT_MENU + ".Log";
 	
-	// 26/08/2019 Contextual Menu Item for setting in the TTE potential impossible configurations
-	// 14/12/2019 Added contextual menu item for adding a function to a TableWithEvents
 	/**
 	 * String database token for the TTE contextual menu item Set impossible configuration.
 	 */
@@ -542,7 +546,7 @@ public class MenuItemNames {
 	public static final String UNSET_IMPOSSIBLE_CONFIGURATION_MENUITEM = "ImpossibleConfiguration.UnSet";
 	
 	/**
-	 * String database token for the TTE contextual menu item Set possible configuration.
+	 * String database token for the item 'Add Function' of the contextual menu of a table with events.
 	 */
 	public static final String ADD_FUNCTION = "AddFunction";
 
@@ -562,7 +566,7 @@ public class MenuItemNames {
 	public static final String DECISION_REMOVE_POLICY_MENUITEM = "Decision.RemovePolicy";
 	
 	/**
-	 * String database token for the item 'Impose Policy' in decision node's contextual menu
+	 * String database token for the item 'Edit time to event' in event node's contextual menu
 	 */
 	public static final String EVENT_EDIT_TIME_TO_EVENT_MENUITEM = "Event.EditTimeToEvent";
 	

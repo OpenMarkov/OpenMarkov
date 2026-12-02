@@ -20,17 +20,15 @@ import javax.swing.border.EtchedBorder;
 import java.awt.event.ActionListener;
 
 /**
- * Abstract base class for all application toolbars. Provides common initialization,
- * button creation utilities, and implements {@link MenuToolBarBasic} for state management.
+ * Abstract base class for all application toolbars: a horizontal toolbar fixed to the window whose options are
+ * enabled and selected by their action commands, through {@link MenuToolBarBasic}. A subclass needs a public
+ * constructor that takes the {@link ActionListener} of the user's actions.
  *
  * @author jmendoza
  */
 @ImplementationRequirements(hasToExtendOneOfTheseClasses = ToolBarBasic.class, requiresOneOfTheseConstructors = @RequiredConstructor(ActionListener.class))
 public abstract class ToolBarBasic extends JToolBar implements MenuToolBarBasic {
     
-    /**
-     *
-     */
     private static final long serialVersionUID = 3038855074348761900L;
     
     /**
@@ -49,7 +47,7 @@ public abstract class ToolBarBasic extends JToolBar implements MenuToolBarBasic 
     protected final ActionListener listener;
     
     /**
-     * This method initialises this instance.
+     * Creates a horizontal toolbar, with a lowered border, that cannot be dragged out of the window.
      *
      * @param newListener listener that listen to the user's actions.
      */
@@ -75,12 +73,12 @@ public abstract class ToolBarBasic extends JToolBar implements MenuToolBarBasic 
      * Returns the component that correspond to an action command.
      *
      * @param actionCommand action command that identifies the component.
-     * @return a components identified by the action command.
+     * @return the component identified by the action command, or null if this toolbar has none.
      */
     protected abstract JComponent getJComponentActionCommand(String actionCommand);
     
     /**
-     * Enables or disabled an option identified by an action command.
+     * Enables or disables an option identified by an action command.
      *
      * @param actionCommand action command that identifies the option.
      * @param b             true to enable the option, false to disable.
@@ -103,28 +101,23 @@ public abstract class ToolBarBasic extends JToolBar implements MenuToolBarBasic 
     }
     
     /**
-     * Adds a foreground to the label of an option identified by an action command.
-     * Only adds a foreground to the components that are AbstractButton.
-     *
-     * @param actionCommand action command that identifies the option.
-     * @param text          foreground to add to the label of the options. If null, nothing is
-     *                      added.
+     * Does nothing: the options of a toolbar keep their labels.
      */
     @Override public void addOptionText(String actionCommand, String text) {
     
     }
     
     /**
-     * changes a foreground to the label of an option identified by an action command.
-     *
-     * @param actionCommand action command that identifies the option.
-     * @param text          foreground to set to Item. If null, nothing is
-     *                      added.
+     * Does nothing: the options of a toolbar keep their labels.
      */
     @Override public void setText(String actionCommand, String text) {
     
     }
 
+    /**
+     * Adapts the toolbar to the editor panel of the selected tab, or to none if {@code editorPanel} is null. Does
+     * nothing unless a subclass overrides it.
+     */
     public void updateFor(@Nullable EditorPanel editorPanel) {
 
     }

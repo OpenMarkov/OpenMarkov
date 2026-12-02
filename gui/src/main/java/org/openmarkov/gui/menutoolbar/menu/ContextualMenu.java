@@ -30,8 +30,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * This class is used to set the common features of all contextual menus of the
- * application.
+ * Base of the contextual menus of the application. Its options are found by their action commands, it follows the
+ * changes of language, and {@link #show} can show it as a ring of icon buttons while the user keeps the right button
+ * pressed.
  *
  * @author jmendoza
  * @author jlgozalo
@@ -49,7 +50,7 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
     protected final ActionListener listener;
     
     /**
-     * This method initialises this instance.
+     * Creates the menu and registers it to follow the changes of language.
      *
      * @param newListener listener that listen to the user's actions.
      */
@@ -66,12 +67,12 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
      *
      * @param actionCommand action command that identifies the component.
      *
-     * @return a components identified by the action command.
+     * @return the component identified by the action command, or null if this menu has none.
      */
     protected abstract JComponent getJComponentActionCommand(String actionCommand);
     
     /**
-     * Enables or disabled an option identified by an action command.
+     * Enables or disables an option identified by an action command.
      *
      * @param actionCommand action command that identifies the option.
      * @param b             true to enable the option, false to disable.
@@ -81,7 +82,7 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
     }
     
     /**
-     * Enables or disabled an option identified by an action command.
+     * Enables or disables an option identified by an action command.
      *
      * @param actionCommand action command that identifies the option.
      * @param b             true to enable the option, false to disable.
@@ -107,12 +108,7 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
     }
     
     /**
-     * Adds a foreground to the label of an option identified by an action command.
-     * Only adds a foreground to the components that are AbstractButton.
-     *
-     * @param actionCommand action command that identifies the option.
-     * @param text          foreground to add to the label of the options. If null, nothing is
-     *                      added.
+     * Does nothing: the labels of the options of a contextual menu do not change.
      */
     @Override public void addOptionText(String actionCommand, String text) {
     
@@ -134,6 +130,11 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
         return this.relativeShownLocationY;
     }
     
+    /**
+     * Shows the menu 300 milliseconds later: as the ordinary popup menu if the right button was released on the
+     * invoker in between or no item has an icon; otherwise as a ring of buttons centred on the point, one per item with
+     * an icon, where releasing the right button over a button runs its item.
+     */
     @Override public void show(Component invoker, int x, int y) {
         this.invoker = invoker;
         this.relativeShownLocationX = x;
@@ -285,10 +286,10 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
     }
     
     /**
-     * Changes the foreground of menu item
+     * Changes the text of a menu item
      *
      * @param actionCommand action command that identifies the option.
-     * @param text          foreground to add to the label.
+     * @param text          new text of the item; if null, the text does not change.
      */
     @Override public void setText(String actionCommand, String text) {
         
