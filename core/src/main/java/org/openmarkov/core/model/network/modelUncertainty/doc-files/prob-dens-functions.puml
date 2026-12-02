@@ -1,0 +1,103 @@
+@startuml prob-dens-functions
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam nodesep 12
+skinparam ranksep 40
+hide empty members
+hide stereotype
+left to right direction
+
+skinparam class {
+  BackgroundColor<<pdf>> #DCEFD9
+  BackgroundColor<<param>> #D6E6F5
+  BackgroundColor<<none>> #FFFFFF
+}
+
+abstract class ProbDensFunction
+abstract class GammaAbstract
+abstract class ProbDensFunctionWithKnownInverseCDF
+
+class BetaFunction <<pdf>>
+class BetaAlphaNFunction <<pdf>>
+class ComplementFunction <<pdf>>
+class DirichletFunction <<pdf>>
+class ErlangFunction <<none>>
+class ExactFunction <<pdf>>
+class GammaFunction <<pdf>>
+class GammamvFunction <<pdf>>
+class LogNormalFunction <<pdf>>
+class NormalFunction <<pdf>>
+class NormalMuStandard <<pdf>>
+class RangeFunction <<pdf>>
+class TriangularFunction <<pdf>>
+class StandardNormalFunction <<none>>
+
+class ExactFunctionDES <<none>>
+class ExponentialFunction <<none>>
+class GompertzFunction <<none>>
+class IndicatorFunction <<none>>
+class NormalFunctionDES <<none>>
+class TruncatedNormalFunction <<none>>
+class UniformFunction <<none>>
+class WeibullFunction <<none>>
+
+package "ParametrizedFunction" <<Rectangle>> {
+  class ExactFunctionNu <<param>>
+  class ExponentialFunctionLambda <<param>>
+  class ExponentialFunctionProbability <<param>>
+  class GompertzFunctionShapeRate <<param>>
+  class IndicatorProbTte <<param>>
+  class NormalFunctionMeanSd <<param>>
+  class TruncNormalFunctionMeanSd <<param>>
+  class UniformFunctionMinMax <<param>>
+  class WeibullFunctionBShape <<param>>
+  class WeibullFunctionScaleShape <<param>>
+}
+
+ProbDensFunction <|-- BetaFunction
+BetaFunction <|-- BetaAlphaNFunction
+ProbDensFunction <|-- NormalFunction
+NormalFunction <|-- NormalMuStandard
+ProbDensFunction <|-- GammaAbstract
+GammaAbstract <|-- GammaFunction
+GammaAbstract <|-- GammamvFunction
+ProbDensFunction <|-- ComplementFunction
+ProbDensFunction <|-- DirichletFunction
+ProbDensFunction <|-- ErlangFunction
+ProbDensFunction <|-- ExactFunction
+ProbDensFunction <|-- LogNormalFunction
+ProbDensFunction <|-- ProbDensFunctionWithKnownInverseCDF
+
+ProbDensFunctionWithKnownInverseCDF <|-- RangeFunction
+ProbDensFunctionWithKnownInverseCDF <|-- StandardNormalFunction
+ProbDensFunctionWithKnownInverseCDF <|-- TriangularFunction
+ProbDensFunctionWithKnownInverseCDF <|-- ExactFunctionDES
+ProbDensFunctionWithKnownInverseCDF <|-- ExponentialFunction
+ProbDensFunctionWithKnownInverseCDF <|-- GompertzFunction
+ProbDensFunctionWithKnownInverseCDF <|-- IndicatorFunction
+ProbDensFunctionWithKnownInverseCDF <|-- NormalFunctionDES
+ProbDensFunctionWithKnownInverseCDF <|-- UniformFunction
+ProbDensFunctionWithKnownInverseCDF <|-- WeibullFunction
+
+ExactFunctionDES <|-- ExactFunctionNu
+ExponentialFunction <|-- ExponentialFunctionLambda
+ExponentialFunction <|-- ExponentialFunctionProbability
+GompertzFunction <|-- GompertzFunctionShapeRate
+IndicatorFunction <|-- IndicatorProbTte
+NormalFunctionDES <|-- NormalFunctionMeanSd
+NormalFunctionDES <|-- TruncatedNormalFunction
+TruncatedNormalFunction <|-- TruncNormalFunctionMeanSd
+UniformFunction <|-- UniformFunctionMinMax
+WeibullFunction <|-- WeibullFunctionBShape
+WeibullFunction <|-- WeibullFunctionScaleShape
+
+legend right
+  |= Colour |= Meaning |
+  |<#DCEFD9>      | Annotated with @ProbDensFunctionType: registered by ProbDensFunctionManager |
+  |<#D6E6F5>      | Annotated with @ParametrizedFunctionType: registered by ParametrizedFunctionManager |
+  |<#FFFFFF>      | No annotation: registered by neither |
+  ExactFunctionDES and NormalFunctionDES repeat the fields and
+  constructors of ExactFunction and NormalFunction.
+endlegend
+@enduml

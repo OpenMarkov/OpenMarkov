@@ -65,7 +65,7 @@ Language*). El fichero `.puml` y la imagen `.png` que se genera a partir de él 
 
    Este diagrama se enlaza desde la clase y no desde el paquete, porque solo trata de esa familia y
    porque el paquete ya enlaza el diagrama 1.
-3. **Distribuciones de probabilidad.** La jerarquía de `ProbDensFunction`, que hoy tiene 39 clases
+3. **Distribuciones de probabilidad.** La jerarquía de `ProbDensFunction`, que hoy tiene 34 subclases
    entre los dos paquetes. El diagrama marca:
    - las que registra `ProbDensFunctionManager` (anotación `@ProbDensFunctionType`);
    - las que registra `ParametrizedFunctionManager` (anotación `@ParametrizedFunctionType`);
