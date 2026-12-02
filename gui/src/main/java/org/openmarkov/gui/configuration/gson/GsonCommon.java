@@ -12,8 +12,16 @@ import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import java.io.File;
 import java.time.Instant;
 
+/**
+ * Holds the {@link Gson} object that converts the user preferences to and from JSON text.
+ */
 public class GsonCommon {
     
+    /**
+     * Writes indented JSON, null fields included, and reads only strict JSON in which each object has every field
+     * declared in its class and no other (see {@link MandatoryFieldFactory}). The subtypes of {@link Input} and of
+     * {@link NetworkEditorPanel.NetworkSource} are told apart by a field {@code type}.
+     */
     public static final Gson GSON = new GsonBuilder()
             .setPrettyPrinting()
             .setStrictness(Strictness.STRICT)

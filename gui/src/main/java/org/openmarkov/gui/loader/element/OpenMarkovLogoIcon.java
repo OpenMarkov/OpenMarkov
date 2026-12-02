@@ -10,8 +10,8 @@ package org.openmarkov.gui.loader.element;
 import java.awt.*;
 
 /**
- * OpenMarkovLogoIcon encapsulates in a single class the icon to be used in
- * frames and be easy to maintain
+ * OpenMarkovLogoIcon encapsulates in a single class the logo of OpenMarkov, used as the icon
+ * of windows
  *
  * @author jlgozalo
  * @version 1.0 14 Jun 2009
@@ -19,7 +19,7 @@ import java.awt.*;
 public class OpenMarkovLogoIcon {
 
 	/**
-	 * IconBind for the Main OpenMarkov Frame
+	 * Path of the resource with the logo of OpenMarkov
 	 */
 	static final String OPENMARKOV_LOGO_IMAGEICON_16 = "/icons/openmarkov.png";
 
@@ -45,9 +45,9 @@ public class OpenMarkovLogoIcon {
 	}
 
 	/**
-	 * retrieves the openmarkov logo image for 16 points
+	 * retrieves the openmarkov logo image, at the size of its file
 	 *
-	 * @return the image for 16 points
+	 * @return the logo image
 	 */
 	public Image getOpenMarkovLogoIconImage16() {
 		return Toolkit.getDefaultToolkit().getImage(getClass().getResource(OPENMARKOV_LOGO_IMAGEICON_16));

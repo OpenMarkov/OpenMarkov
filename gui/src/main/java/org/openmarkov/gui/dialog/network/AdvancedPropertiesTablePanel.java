@@ -24,15 +24,15 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Table panel for editing the advanced (user-defined) properties of network
- * elements such as agents and decision criteria.
+ * Table panel for editing lists of network elements such as agents and decision criteria. Its first column, hidden,
+ * holds a key for each row; subclasses apply the changes made in the table to the network.
  */
 @SuppressWarnings("serial") public class AdvancedPropertiesTablePanel extends KeyTablePanel
         implements TableModelListener, PNEditListener {
     
     protected String keyPrefix;
 	/**
-	 * Each time an agent has been edited the corresponding edit would be stored
+	 * List returned by {@link #getEdits()}; nothing in this class adds to it.
 	 */
 	private final List<PNEdit> edits = new ArrayList<PNEdit>();
     
@@ -46,7 +46,7 @@ import java.util.List;
 	}
 
 	/**
-	 * Sets a new table model with new data.
+	 * Sets a new table model with new data; does nothing if {@code newData} is null.
 	 *
 	 * @param newData new data for the table without the key column.
 	 */
@@ -72,7 +72,7 @@ import java.util.List;
 
 	protected void defineTableLookAndFeel() {
 
-		// center the data in all columns
+		// align the data of all columns but the first to the left
 		DefaultTableCellRenderer tcr = new DefaultTableCellRenderer();
 		tcr.setHorizontalAlignment(SwingConstants.LEFT);
 
@@ -160,15 +160,12 @@ import java.util.List;
         setData(tableData);
     }
 
-	/**
-	 * @return The edits
-	 */
 	public List<PNEdit> getEdits() {
 		return edits;
 	}
 
 	@Override public void tableChanged(TableModelEvent arg0) {
-		// TODO Auto-generated method stub
+		// Subclasses apply the changes of the table to the network
 	}
 
 }

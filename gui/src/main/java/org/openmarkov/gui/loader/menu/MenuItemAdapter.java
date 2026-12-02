@@ -11,10 +11,11 @@ import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
 
-/*
- * This class will do the work when the items were activated/deselected/checked
- * @author jlgozalo
+/**
+ * Menu item handler that does nothing when an item is selected or deselected, and prints
+ * the item and the event when one is activated; subclasses override what they need.
  *
+ * @author jlgozalo
  * @version 1.0
  */
 public class MenuItemAdapter implements MenuItemHandler {

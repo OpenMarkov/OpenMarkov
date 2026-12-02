@@ -21,6 +21,12 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * Gson factory that makes reading an object fail, with a {@link JsonParseException}, when the JSON object lacks a field
+ * declared in its class or has a field that the class does not declare. Static, transient and synthetic fields are
+ * left out; a field annotated with {@link SerializedName} is known by that name. Primitives, strings, maps and
+ * collections are left to Gson.
+ */
 public final class MandatoryFieldFactory implements TypeAdapterFactory {
     
     @Override
@@ -64,7 +70,7 @@ public final class MandatoryFieldFactory implements TypeAdapterFactory {
                 return this.delegate.read(new JsonReader(new StringReader(tree.toString())));
             }
             JsonObject jsonObject = tree.getAsJsonObject();
-            // Validate all fields in the class hierarchy
+            // Validate the fields declared in the class itself
             MandatoryFieldVerifier.validateJsonFields(jsonObject, this.rawClass);
             return this.delegate.fromJsonTree(tree);
         }

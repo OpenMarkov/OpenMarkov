@@ -8,8 +8,12 @@ import org.jetbrains.annotations.Nullable;
 import java.io.File;
 import java.io.IOException;
 
+/**
+ * Gson adapters for types that the user preferences store and that Gson does not handle as needed by itself.
+ */
 public class GsonAdapters {
     
+    /** Writes a file as its path, and reads it back from that path; {@code null} is written as JSON null. */
     public static final class FileAdapter extends TypeAdapter<File> {
         
         @Override public void write(JsonWriter out, File value) throws IOException {
@@ -29,6 +33,10 @@ public class GsonAdapters {
         }
     }
     
+    /**
+     * Writes a class as its fully qualified name, and reads it back by loading the class of that name. Reading throws
+     * {@link IOException} when there is no class of that name.
+     */
     public static class ClassTypeAdapter extends TypeAdapter<Class<?>> {
         @Override
         public void write(JsonWriter out, Class<?> value) throws IOException {

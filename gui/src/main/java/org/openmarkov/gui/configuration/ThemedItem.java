@@ -8,6 +8,11 @@ import java.util.EnumSet;
 import java.util.Set;
 import java.util.function.Supplier;
 
+/**
+ * A value of the interface, such as a color or a style sheet, that can be different in each {@link Theme}.
+ *
+ * @param <T> the type of the value
+ */
 public class ThemedItem<T> {
     
     private final @NotNull T defaultItem;
@@ -37,12 +42,21 @@ public class ThemedItem<T> {
         return this;
     }
     
+    /**
+     * Sets the value of {@code theme} to the one the supplier gives each time the value is asked for; when it gives
+     * {@code null}, {@link #get()} goes on as if the theme had no value. Returns this item.
+     */
     public ThemedItem<T> inTheme(Theme theme, Supplier<T> T) {
         this.initializeThemedItems();
         this.themedItems.put(theme, new Lambda(T));
         return this;
     }
     
+    /**
+     * Returns the value for the theme the user prefers. When that theme has no value, the theme it falls back on is
+     * tried, and so on until a theme repeats: "Sync with OS" falls back on dark or light, as the operating system is;
+     * dark and system on light; light on system. When no theme on that path has a value, returns the default value.
+     */
     public @NotNull T get() {
         if (this.themedItems == null) {
             return this.defaultItem;
@@ -71,6 +85,7 @@ public class ThemedItem<T> {
         return this.defaultItem;
     }
     
+    /** Returns the default value, whatever the theme. */
     public @NotNull T getNoTheme() {
         return this.defaultItem;
     }

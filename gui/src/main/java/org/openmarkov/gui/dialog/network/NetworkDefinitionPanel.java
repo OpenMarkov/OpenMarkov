@@ -36,7 +36,8 @@ import java.awt.Dimension;
 import java.text.MessageFormat;
 
 /**
- * Panel to set the definition of a network.
+ * Tab of {@link NetworkPropertiesDialog} that shows the type and the comment of a network, and whether the comment is
+ * shown when the network is opened. For an existing network, each change is applied to it at once, as an edit.
  *
  * @author jlgozalo
  * @version 1.1 ibermejo
@@ -75,11 +76,11 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
      */
     private CommentHTMLScrollPane commentHTMLScrollPaneNetworkDefinition = null;
     /**
-     * Checkbox to define Object Orientedness of Network
+     * Checkbox to define whether the comment is shown when the network is opened
      */
     private JCheckBox jcheckBoxShowCommentOnOpening = null;
     /**
-     * Specifies if the network whose additionalProperties are edited is new.
+     * Specifies if the panel was given no network, as for a new one.
      */
     private final boolean newNetwork;
     private final ProbNet probNet;
@@ -92,7 +93,8 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
     /**
      * Constructor.
      *
-     * @param probNet manage the network access
+     * @param parent  the dialog that holds this panel; it is told to update its tabs when the network type changes
+     * @param probNet the network whose definition is shown, or {@code null} for a new network
      */
     public NetworkDefinitionPanel(NetworkPropertiesDialog parent, ProbNet probNet) {
         this.parent = parent;
@@ -238,9 +240,7 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
     }
     
     /**
-     * The column to the left of the comment: what the box holds, and the way to change it. The
-     * button replaces the instruction that the label used to carry, which told the user to
-     * double-click but could not be pressed, reached with the keyboard or seen as an action.
+     * The column to the left of the comment: what the box holds, and the way to change it.
      *
      * @return the panel with the comment label and the button that edits the comment
      */
@@ -282,7 +282,7 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
     /**
      * initialises the getCommentHTMLScrollPaneForNetworkDefinition
      *
-     * @return commentHTMLScrollPaneNetworkDefinition the comment for the Node
+     * @return commentHTMLScrollPaneNetworkDefinition the comment for the network
      * definition
      */
     private CommentHTMLScrollPane getCommentHTMLScrollPaneNetworkDefinition() {
@@ -317,8 +317,8 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
     }
     
     /**
-     * This method fills the content of the fields from a NetworkProperties
-     * object.
+     * This method fills the fields from the network: its type, and its comment under a title
+     * with the name of the network.
      *
      * @param probNet network from where load the information.
      */
@@ -340,9 +340,7 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
     }
     
     /**
-     * This method checks the name field.
-     *
-     * @return true, if the name field isn't empty; otherwise, false.
+     * Always returns true: the panel has no name field to check.
      */
     protected static boolean checkName() {
         // String name = getJTextFieldNetworkName().getText();
@@ -372,10 +370,9 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
             return;
         }
         /*
-        28/10/2014
-        Fixing issue 169
+        Issue 169
         https://bitbucket.org/cisiad/org.openmarkov.issues/issue/169/opening-the-network-properties-dialog
-        The ChangeNetworkTypeEdit should only be invoked if the network type has actually changed
+        The ChangeNetworkTypeEdit is only invoked if the network type has actually changed
          */
         try {
             new ChangeNetworkTypeEdit(probNet, selectedNetworkType).executeEdit();

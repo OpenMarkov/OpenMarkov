@@ -33,17 +33,14 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Panel to set the definition of the variables of a network. It will have a
- * variable type group selector with two check boxes, and a drop-down list with
- * the default values for the nodes
+ * Tab of {@link NetworkPropertiesDialog} that sets which kind of variables a network accepts (only discrete, or
+ * discrete and continuous), with a drop-down list, and its default states, with another. For an existing network,
+ * each change is applied to it at once, as an edit.
  *
  * @author jlgozalo
  * @version 1.0 jlgozalo initial
  */
 public class NetworkVariablesPanel extends JPanel {
-    /**
-     *
-     */
     private static final long serialVersionUID = -5183671164848473079L;
     /**
      * String database
@@ -64,14 +61,15 @@ public class NetworkVariablesPanel extends JPanel {
      */
     private JComboBox<List<String>> jComboBoxDefaultStates = null;
     /**
-     * Specifies if the network whose additionalProperties are edited is new.
+     * Specifies if the panel was given no network, as for a new one.
      */
     private final boolean newNetwork;
     private ProbNet probNet;
     private JComboBox<String> jComboBoxVariableType;
     
     /**
-     * constructor without construction parameters
+     * Creates the panel for {@code probNet}; with {@code null}, the fields are not filled and their changes are not
+     * applied to any network.
      */
     public NetworkVariablesPanel(ProbNet probNet) {
         this.probNet = probNet;
@@ -82,7 +80,8 @@ public class NetworkVariablesPanel extends JPanel {
     }
     
     /**
-     * This method initialises this instance.
+     * Creates the panel for a new network: the fields are not filled and their changes are not applied to any
+     * network.
      */
     public NetworkVariablesPanel() {
         this.newNetwork = true;
@@ -196,9 +195,9 @@ public class NetworkVariablesPanel extends JPanel {
     }
     
     /**
-     * This method initialises jComboBoxDefaultStates.
+     * This method initialises jComboBoxVariableType.
      *
-     * @return the Default States JCombo Box
+     * @return the Variable Type JCombo Box
      */
     private JComboBox<String> getJComboBoxVariableType() {
         if (jComboBoxVariableType == null) {
@@ -218,8 +217,8 @@ public class NetworkVariablesPanel extends JPanel {
     }
     
     /**
-     * This method fills the content of the fields from a network Properties
-     * (ProbNet object)
+     * For an existing network, this method fills the fields from it and makes their changes
+     * apply edits to it.
      */
     private void fill() {
         if (!newNetwork) {

@@ -28,7 +28,10 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Panel to set network decision criteria.
+ * Tab of {@link NetworkPropertiesDialog} that shows the decision criteria of a network, in a table where the user can
+ * add, rename, remove and reorder them and change their units, and the currency in which the costs of the network are
+ * measured. Each change is applied to the network at once, as an edit. The panel is empty for a network that has only
+ * chance nodes.
  */
 public class NetworkDecisionCriteriaPanel extends JPanel {
 	
@@ -55,7 +58,7 @@ public class NetworkDecisionCriteriaPanel extends JPanel {
 	 * If not a network of only chance nodes, the panel is initialized
 	 *
 	 * @param owner parent window
-	 * @param probNet    manage the network access
+	 * @param probNet    the network whose decision criteria are shown
 	 */
 	public NetworkDecisionCriteriaPanel(Window owner, ProbNet probNet) {
 		this.setName("NetworkDecisionCriteriaPanel");
@@ -84,8 +87,7 @@ public class NetworkDecisionCriteriaPanel extends JPanel {
 	
 	
 	/**
-	 * Gets the decision criteria table
-	 * @return the result
+	 * Gets the decision criteria table, creating it on the first call.
 	 */
 	private DecisionCriteriaTablePanel getDecisionCriteriaTablePanel() {
 		if (decisionCriteriaTablePanel == null) {
@@ -161,8 +163,8 @@ public class NetworkDecisionCriteriaPanel extends JPanel {
 	}
 	
 	/**
-	 * Sets the decision criteria table fields of the probNet 
-	 * @param probNet the prob net
+	 * Fills the table with the name and the unit of each decision criterion of {@code probNet}; does nothing if the
+	 * network has no list of criteria.
 	 */
 	public void setFieldFromProperties(ProbNet probNet) {
 		// StringsWithProperties agents = probNet.getAgents();
@@ -179,13 +181,11 @@ public class NetworkDecisionCriteriaPanel extends JPanel {
 	}
 	
 	/**
-	 * Initialises the probNet decision criteria table if it was not,
-	 * for networks sets or changes in the definition panel to a
-	 * not only chance nodes probNet
+	 * Empties the panel and, if {@code probNet} has nodes other than chance nodes, fills it again for that network.
+	 * The dialog calls it to know whether to show this tab.
 	 *
-	 * @param probNet the prob net
-	 *
-	 * @return
+	 * @return whether the panel applies to {@code probNet}, that is, whether the network has nodes other than chance
+	 * nodes
 	 */
 	public boolean update(ProbNet probNet) {
 		this.probNet = probNet;

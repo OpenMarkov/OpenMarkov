@@ -23,7 +23,8 @@ import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.localize.StringDatabase;
 
 /**
- * Panel to set network temporal options.
+ * Tab of {@link NetworkPropertiesDialog} that shows and sets the cycle length of a network: a number and a unit of
+ * time. The panel is empty for a network restricted to atemporal variables.
  */
 public class NetworkTemporalOptionsPanel extends JPanel {
 	
@@ -39,10 +40,10 @@ public class NetworkTemporalOptionsPanel extends JPanel {
     
     
     /**
-	 * Constructor. If the probNet is not constraint to non-temporary
+	 * Constructor. If the probNet is not constrained to atemporal
 	 * variables only, the panel is activated
 	 *
-	 * @param probNet    manage the network access
+	 * @param probNet    the network whose cycle length is shown
 	 */
 	public NetworkTemporalOptionsPanel(ProbNet probNet) {
 		this.setName("NetworkTemporalOptionsPanel");
@@ -95,15 +96,6 @@ public class NetworkTemporalOptionsPanel extends JPanel {
 	}
 
 	/**
-	 * Initialises, if not already to, temporal options for probNets
-	 * sets or changes in the definition panel to networks not restricted to
-	 * non-temporal variables only.
-	 *
-	 * @param probNet the prob net
-	 *
-	 * @return
-	 */
-	/**
 	 * Gives the network the cycle length written in the panel, if it is a different one, through an edit that can be
 	 * undone. A length that nobody has changed is not checked: the one that a file brings is kept, whatever it is.
 	 *
@@ -138,6 +130,13 @@ public class NetworkTemporalOptionsPanel extends JPanel {
 		return true;
 	}
 
+	/**
+	 * Empties the panel and, if {@code probNet} is not restricted to atemporal variables, fills it again for that
+	 * network. The dialog calls it to know whether to show this tab.
+	 *
+	 * @return whether the panel applies to {@code probNet}, that is, whether the network is not restricted to
+	 * atemporal variables
+	 */
 	public boolean update(ProbNet probNet) {
 		this.probNet = probNet;
 		reset();

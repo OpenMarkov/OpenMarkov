@@ -11,6 +11,9 @@ import java.awt.Window;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
 
+/**
+ * A look of the interface that the user can choose in the settings.
+ */
 public enum Theme {
     SYNC_OS,
     LIGHT,
@@ -26,6 +29,10 @@ public enum Theme {
         };
     }
     
+    /**
+     * Makes this theme's look and feel the one of Swing. Windows already open are not redrawn: see
+     * {@link #updateInterfaceToLook()}.
+     */
     public void setlookAndFeel() throws UnsupportedLookAndFeelException, ClassNotFoundException, InstantiationException, IllegalAccessException {
         if (this == Theme.SYSTEM_LF) {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
@@ -44,6 +51,7 @@ public enum Theme {
         return com.jthemedetecor.OsThemeDetector.getDetector().isDark();
     }
     
+    /** Applies the theme the user prefers and redraws all open windows with it. */
     public static void updateInterfaceToLook() throws ClassNotFoundException, InstantiationException, IllegalAccessException, UnsupportedLookAndFeelException {
         UserPreferences.PREFERRED_THEME.get().setlookAndFeel();
         Arrays.stream(Window.getWindows()).forEach(SwingUtilities::updateComponentTreeUI);

@@ -30,20 +30,22 @@ import java.awt.event.ActionListener;
 
 /**
  * Table panel for editing the decision criteria (e.g. cost, effectiveness) of a network,
- * with support for standard criteria selection and per-criterion unit editing.
+ * with support for standard criteria selection and per-criterion unit editing. Each change
+ * is applied to the network at once, as an edit.
  */
 @SuppressWarnings("serial") public class DecisionCriteriaTablePanel extends AdvancedPropertiesTablePanel {
     
     JButton standardCriteriaButton;
     private final ProbNet probNet;
     private final Window owner;
-    /**
-     * Each time an agent has been edited the corresponding edit would be stored
-     */
     //private List<PNEdit> edits = new ArrayList<PNEdit>();
     
     private final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     
+    /**
+     * Creates an empty table, with the given column names, for the criteria of {@code probNet}; the dialog of standard
+     * criteria opens over {@code owner}.
+     */
     public DecisionCriteriaTablePanel(String[] newColumns, ProbNet probNet, Window owner) {
         super(newColumns, new Object[0][0], StringDatabase.getUniqueInstance().
                                                           getString("NetworkAdvancedPanel.DecisionCriteria.ValuesTable.Columns.Id.Prefix"));
@@ -52,6 +54,7 @@ import java.awt.event.ActionListener;
         this.owner = owner;
     }
     
+    /** Applies to the network the change of the name (column 1) or of the unit (column 2) of a criterion. */
     @Override public void tableChanged(TableModelEvent tableEvent) {
         int column = tableEvent.getColumn();
         int row = tableEvent.getLastRow();
@@ -133,9 +136,10 @@ import java.awt.event.ActionListener;
     }
     
     /**
-     * This method initializes buttonPanel.
+     * This method initializes buttonPanel on the first call: the buttons of standard criteria, add, remove, up and
+     * down.
      *
-     * @return a new button panel.
+     * @return the button panel.
      */
     @Override protected JPanel getButtonPanel() {
         if (buttonPanel == null) {

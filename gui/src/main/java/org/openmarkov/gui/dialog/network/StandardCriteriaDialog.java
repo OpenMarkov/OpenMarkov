@@ -27,7 +27,7 @@ import java.util.List;
 
 /**
  * Dialog for selecting a standard set of decision criteria (e.g. cost-effectiveness)
- * to apply to the network.
+ * to apply to the network. On OK, the chosen set replaces the criteria of the network.
  */
 public class StandardCriteriaDialog extends OkCancelDialog {
     
@@ -55,10 +55,10 @@ public class StandardCriteriaDialog extends OkCancelDialog {
     }
     
     private void initialize() {
-        // The title is that of the button that opens it, as nothing said what the window was for (error 180)
+        // The title is that of the button that opens it (error 180)
         setTitle(stringDatabase.getString("StandardCriteria.Text"));
         configureComponentsPanel();
-        // «OK» waits for a choice: accepting without one removed the criteria of the network (error 174)
+        // «OK» waits for a choice (error 174)
         getOKButton().setEnabled(false);
         for (JRadioButton radioButton : standardCriteriaPanel.getRadioButtons()) {
             radioButton.addItemListener(event -> getOKButton().setEnabled(getSelectedCriteria() != null));
@@ -84,7 +84,8 @@ public class StandardCriteriaDialog extends OkCancelDialog {
     
     /**
      * This method carries out the actions when the user press the Ok button
-     * before hide the dialog.
+     * before hide the dialog: it replaces the decision criteria of the network with the chosen set, as a single
+     * operation in the edit history, and gives the first criterion to every utility variable.
      *
      * @return true if the dialog box can be closed.
      */
@@ -95,8 +96,7 @@ public class StandardCriteriaDialog extends OkCancelDialog {
         }
         List<Criterion> defaultCriteria = getDefaultCriteria();
         
-        // This must be a single operation, closed even if an edit fails: an open sub-history left the network
-        // unmarked as modified for the rest of the session
+        // This must be a single operation, closed even if an edit fails, so that no sub-history is left open
         probNet.getPNESupport().openNewSubEditHistory();
         boolean done = false;
         try {
@@ -140,6 +140,7 @@ public class StandardCriteriaDialog extends OkCancelDialog {
         return null;
     }
     
+    /** Shows the dialog and returns the button with which the user closed it. */
     public ChosenOption requestValues() {
         
         setVisible(true);

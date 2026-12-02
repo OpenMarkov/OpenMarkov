@@ -11,10 +11,11 @@ import javax.swing.*;
 import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
 
-/*
- * This class will do the work when the items were activated/deselected/checked
- * @author jlgozalo
+/**
+ * Toolbar item handler that does nothing when an item is selected or deselected, and prints
+ * a fixed message when one is activated.
  *
+ * @author jlgozalo
  * @version 1.0
  */
 public class ToolBarItemAdapter implements ToolBarItemHandler {

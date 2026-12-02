@@ -5,16 +5,27 @@ import org.jetbrains.annotations.NotNull;
 import java.awt.Color;
 import java.util.function.Supplier;
 
+/**
+ * A color of the interface that can take a different value in each {@link Theme}.
+ */
 public class GUIColor extends ThemedItem<Color> {
     
     public GUIColor(@NotNull Color defaultItem) {
         super(defaultItem);
     }
     
+    /**
+     * Uses, in the dark theme, the negative of the default color: each of red, green and blue becomes 255 minus its
+     * value. Returns this color.
+     */
     public GUIColor negativizeInDark() {
         return this.negativizeColorInTheme(Theme.DARK);
     }
     
+    /**
+     * Uses, in {@code theme}, the negative of the default color: each of red, green and blue becomes 255 minus its
+     * value. Returns this color.
+     */
     public GUIColor negativizeColorInTheme(Theme theme) {
         var defaultColor = this.getNoTheme();
         

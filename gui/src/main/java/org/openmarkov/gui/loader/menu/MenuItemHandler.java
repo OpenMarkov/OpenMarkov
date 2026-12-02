@@ -20,7 +20,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
 
 /**
- * Menu XML uses this interface to notify client objects of MenuItem events.
+ * Receives the events of menu items: the activation of an item, and the selection or
+ * deselection of a check box item.
  *
  * @author jlgozalo
  * @version 1.0

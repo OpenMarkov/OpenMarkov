@@ -16,7 +16,9 @@ import javax.swing.border.EmptyBorder;
 import java.util.List;
 
 /**
- * Panel to set the Agents of a network.
+ * Tab of {@link NetworkPropertiesDialog} that shows the agents of a network in a table where the user can add, rename,
+ * remove and reorder them; each change is applied to the network at once, as an edit. The panel is empty for a network
+ * that has no list of agents.
  */
 public class NetworkAgentsPanel extends JPanel {
 	
@@ -28,9 +30,7 @@ public class NetworkAgentsPanel extends JPanel {
 	private ProbNet probNet;
     
     /**
-	 * Constructor. If the probNet has agents, the panel is activated
-	 * 
-	 * @param probNet the prob net
+	 * Constructor. If the probNet has a list of agents, even an empty one, the panel is activated
 	 */
 	public NetworkAgentsPanel(ProbNet probNet) {
 		this.setName("NetworkAgentsPanel");
@@ -68,9 +68,8 @@ public class NetworkAgentsPanel extends JPanel {
 	}
 	
 	/**
-	 * Sets the agents table fields of the probNet 
-	 * 
-	 * @param probNet the prob net
+	 * Fills the table with the names of the agents of {@code probNet}; does nothing if the network has no list of
+	 * agents.
 	 */
 	public void setFieldFromProperties(ProbNet probNet) {
 		// StringsWithProperties agents = probNet.getAgents();
@@ -86,12 +85,10 @@ public class NetworkAgentsPanel extends JPanel {
 	}
 	
 	/**
-	 * Updates the probNet agents table and sets it when the network
-	 * is set or changed in the definition panel to a probNet with agents.
+	 * Empties the panel and, if {@code probNet} has a list of agents, fills it again for that network. The dialog
+	 * calls it to know whether to show this tab.
 	 *
-	 * @param probNet the prob net
-	 *
-	 * @return
+	 * @return whether the panel applies to {@code probNet}, that is, whether the network has a list of agents
 	 */
 	public boolean update(ProbNet probNet) {
 		this.probNet = probNet;

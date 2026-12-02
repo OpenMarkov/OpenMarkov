@@ -24,7 +24,8 @@ import java.io.IOException;
 import java.net.URL;
 
 /**
- * This class is used to load cursors from a folder.
+ * The cursors of the network editor: standard cursors, and cursors loaded from the images of the {@code cursors/}
+ * resource folder at the size that the interface scale asks for.
  *
  * @author jmendoza
  * @version 1.1 jlgozalo - Handle Exceptions and Change inefficient Integer
@@ -32,15 +33,15 @@ import java.net.URL;
  */
 public class CursorLoader {
     /**
-     * Name of the cursor that represents the default one.
+     * The cursor that represents the default one.
      */
     public static final Cursor CURSOR_DEFAULT = new Cursor(Cursor.DEFAULT_CURSOR);
     /**
-     * Name of the cursor that represents the movement of nodes.
+     * The cursor that represents the movement of nodes.
      */
     public static final Cursor CURSOR_NODES_MOVEMENT = new Cursor(Cursor.MOVE_CURSOR);
     /**
-     * Name of the cursor that represents the selection of varios nodes.
+     * The cursor that represents the selection of several nodes.
      */
     public static final Cursor CURSOR_MULTIPLE_SELECTION = new Cursor(Cursor.CROSSHAIR_CURSOR);
 
@@ -71,11 +72,11 @@ public class CursorLoader {
     private static final int MINIMUM_CURSOR_SIZE = 16;
     
     /**
-     * This method loads a cursor resource and handles the exception if not
-     * exist.
+     * This method creates a cursor from an image of the {@code cursors/} resource folder, at the
+     * size that the interface scale asks for, with its hot spot at the top-left corner.
      *
-     * @param cursorName name of the cursor to load.
-     * @return a reference to the cursor resource.
+     * @param cursorName name of the image file of the cursor.
+     * @return the cursor, or {@code null} if the image does not exist or cannot be read.
      */
     public static Cursor load(String cursorName) {
         Toolkit tk = Toolkit.getDefaultToolkit();
@@ -138,10 +139,7 @@ public class CursorLoader {
     }
 
     /**
-     * The point of the cursor that the click lands on. These cursors draw the node the user is
-     * about to create, so the click has to land where that node will appear: the centre of the
-     * drawing, not the top-left corner the images used to be anchored by. A hot spot outside the
-     * cursor's bounds is rejected, hence the clamp.
+     * The centre of a cursor of the given size, kept within its bounds.
      */
     private static Point centreOf(Dimension size) {
         return new Point(Math.max(0, Math.min(size.width - 1, size.width / 2)),

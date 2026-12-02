@@ -14,26 +14,21 @@ import org.openmarkov.core.localize.StringDatabase;
 import javax.swing.*;
 
 /**
- * Panel to set other additionalProperties in the network not managed by
- * OpenMarkov directly. It will have a scroll table with two visible columns and
- * a third column to store the object type. Also, a "+" and "-" buttons to
- * manage the insert and delete additionalProperties in the right side and the
- * "Accept" and "Cancel" buttons on the bottom, and a HTML comment foreground field
+ * Tab of {@link NetworkPropertiesDialog} that shows the additional properties of a network, those not managed by
+ * OpenMarkov directly, in a table with the name and the value of each one. The user can add, remove, edit and move
+ * them; each change is applied to the network at once.
  *
  * @author jlgozalo
  * @version 1.0 jlgozalo initial
  */
 public class NetworkOtherPropertiesPanel extends JPanel {
-	/**
-	 *
-	 */
 	private static final long serialVersionUID = 2760077067652885395L;
 	/**
-	 * label for the table to show the other additionalProperties
+	 * label for the table to show the other properties
 	 */
 	private JLabel jLabelOtherPropertiesTable = null;
 	/**
-	 * table to show the other additionalProperties
+	 * table to show the other properties
 	 */
 	private PrefixedOtherPropertiesTablePanel otherPropertiesTablePanel = null;
 
@@ -50,7 +45,8 @@ public class NetworkOtherPropertiesPanel extends JPanel {
 	}
 	
 	/**
-	 * Set the network additionalProperties in this panel with the provided ones
+	 * Attaches the table to the network and shows its additional properties; from then on, the changes made in the
+	 * table are applied to it.
 	 *
 	 * @param probNetProperties the ProbNet to get the properties from
 	 */
@@ -60,13 +56,8 @@ public class NetworkOtherPropertiesPanel extends JPanel {
 	}
 
 	/**
-	 * init the layout for this panel. Firstly, the horizontal layout will be
-	 * set with one row (parallel group) in the first row the table with
-	 * additionalProperties and the Add/Delete buttons and to force the buttons
-	 * to be aligned, we will do: - sequential group (gap, table, gap,
-	 * buttonsParalellGroup) Then, the vertical layout will be set with the two
-	 * columns (parallel group) in the first column, the table in the second
-	 * column, the Add/Delete buttons
+	 * init the layout for this panel: the label, and to its right the table panel, which holds the table and its
+	 * buttons.
 	 */
 	private void initialize() {
         final GroupLayout groupLayout = new GroupLayout(this);
@@ -109,7 +100,7 @@ public class NetworkOtherPropertiesPanel extends JPanel {
 	/**
 	 * This method initialises otherPropertiesTable.
 	 *
-	 * @return the PrefixedKeyTablePanel for the Other additionalProperties of
+	 * @return the PrefixedOtherPropertiesTablePanel for the other properties of
 	 * the network
 	 */
 	private PrefixedOtherPropertiesTablePanel getOtherPropertiesTablePanel() {

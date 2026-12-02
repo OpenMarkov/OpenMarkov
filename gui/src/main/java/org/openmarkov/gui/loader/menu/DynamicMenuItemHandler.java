@@ -10,17 +10,16 @@ package org.openmarkov.gui.loader.menu;
 import javax.swing.*;
 import java.awt.event.ActionEvent;
 
-/*
- * Handles the Dynamic activation inside a menu that is loaded by name at
- * runtime @author jlgozalo
+/**
+ * Menu item handler that can be created from its class name by
+ * {@link MenuHandlersTable#menuitemhandlerFind(String)}; it prints the name and the command
+ * of each item activated.
  *
+ * @author jlgozalo
  * @version 1.0
  */
 public class DynamicMenuItemHandler extends MenuItemAdapter {
 
-	/**
-	 * DynamicMenuItemHandler constructor comment.
-	 */
 	public DynamicMenuItemHandler() {
 
 	}
