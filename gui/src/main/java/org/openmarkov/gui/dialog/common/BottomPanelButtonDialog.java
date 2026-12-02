@@ -26,7 +26,7 @@ import java.util.stream.Stream;
 
 /**
  * This class implements a dialog that has a horizontal button panel in the
- * bottom of the window.
+ * bottom of the window. The buttons can also be pressed with keys (see {@link #reassignButtonsToKeys()}).
  *
  * @author jmendoza
  * @version 1.0 jmendoza
@@ -67,17 +67,15 @@ public class BottomPanelButtonDialog extends DialogBase {
     }
     
     /**
-     * This method initialises componentsPanel.
-     *
-     * @return a new components panel.
+     * Returns the panel in the centre of the dialog, where subclasses put their content.
      */
     public final JPanel getComponentsPanel() {
         return this.componentsPanel;
     }
     
     /**
-     * This method adds a new button to the buttons panel and a space of 10
-     * units to the right of this button.
+     * Adds the button at the end of the buttons panel, moving it there if it was already in it, and reassigns the
+     * keys of the buttons.
      *
      * @param button button that will be added to the panel.
      */
@@ -87,12 +85,20 @@ public class BottomPanelButtonDialog extends DialogBase {
         reassignButtonsToKeys();
     }
     
+    /**
+     * Adds the button to the buttons panel at {@code index}, moving it there if it was already in it, and reassigns
+     * the keys of the buttons.
+     */
     public void addButtonToButtonsPanel(JButton button, int index) {
         this.buttonsPanel.remove(button);
         this.buttonsPanel.add(button, index);
         reassignButtonsToKeys();
     }
     
+    /**
+     * Removes the button from the buttons panel and reassigns the keys of the buttons; does nothing if
+     * {@code button} is {@code null}.
+     */
     public final void removeButtonFromButtonsPanel(JButton button) {
         if(button==null) {
             return;
@@ -101,6 +107,10 @@ public class BottomPanelButtonDialog extends DialogBase {
         reassignButtonsToKeys();
     }
     
+    /**
+     * Binds each button to the key of the first letter of its text, underlined, giving priority to the last buttons
+     * of the panel when two share a letter, and binds ESC to the cancel button.
+     */
     public final void reassignButtonsToKeys() {
         var buttons = new ArrayList<>(this.getButtons().toList());
         Collections.reverse(buttons);
@@ -115,6 +125,10 @@ public class BottomPanelButtonDialog extends DialogBase {
         return Arrays.stream(this.buttonsPanel.getComponents()).map(JButton.class::cast);
     }
     
+    /**
+     * Sets the cancel button and puts it in the buttons panel: in the place of the previous cancel button if there
+     * was one in the panel, otherwise at the end.
+     */
     @Override public void setCancelButton(JButton cancelButton) {
         JButton oldCancelButton = getCancelButton();
         super.setCancelButton(cancelButton);

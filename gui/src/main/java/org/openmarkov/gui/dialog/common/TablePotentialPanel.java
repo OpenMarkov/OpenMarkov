@@ -52,28 +52,12 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * This class implements a Table potential table with the following features:
- * <ul>
- * <li>Its elements, except the first column, are modifiable.
- * s* <li>New
- * elements can be added, creating a new key row with empty data.
- * s* <li>The
- * key data (first column) consist of a key string following of the index of the
- * row and it is used for internal purposes only.
- * s* <li>The key data is
- * hidden.
- * s* <li>The information of a row (except the first column) can not
- * be taken up or down.
- * s* <li>The rows can not be removed.
- * s* <li>The first
- * editable row is the one that has the values of the potentials.
- * s* <li>The
- * rows between 0 and the first editable row are ocuppied by the values of the
- * states of the parents of the variable.
- * s* <li>The header of columns is
- * hidden.</li>
- * </ul>
- * <p>
+ * Panel that shows and edits the table of the first potential of a node, a {@link TablePotential} or the table of an
+ * {@link ExactDistrPotential}. The first rows hold the names of the parents and, in each column, their states; the
+ * editable rows below hold the states of the node's variable (only the name of the node for an ExactDistrPotential)
+ * and the values. A right click on a column offers to assign, edit or remove uncertain values for that configuration
+ * of the parents; the cells of a column with uncertain values, and those forbidden by a link restriction, cannot be
+ * edited.
  *
  * @author jlgozalo
  * @author myebra
@@ -98,19 +82,18 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     protected Node node;
     
     /**
-     * First potential of node;  its class  should be  org.openmarkov.core.model.network.potential.TablePotential or
-     * org.openmarkov.core.model.network.potential.TableDeltaPotential
+     * First potential of the node: a TablePotential or an ExactDistrPotential.
      */
     private Potential potential = null;
     
     /**
      * When potential is an instance of TablePotential, tablePotential is potential casted as TablePotential
-     * When potential is an instance of TableDeltaPotential, tablePotential=(TablePotential)potential.getTablePotential()
+     * When potential is an instance of ExactDistrPotential, tablePotential=potential.getTablePotential()
      */
     private TablePotential tablePotential = null;
     
     /**
-     * True if class of zeroPotential is org.openmarkov.core.model.network.potential.TableDeltaPotential
+     * True if the potential is an ExactDistrPotential.
      */
     protected boolean isExactDistrPotential = false;
     
@@ -120,7 +103,8 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     protected boolean hasLinkRestriction;
     
     /**
-     * UNCLEAR--&gt;We calculate the uncertainty. This is calculated several times; i have to check if calculations are repeated unnecessarily
+     * For each data column, whether the potential has uncertain values for the configuration of the parents of that
+     * column.
      */
     protected boolean[] uncertaintyInColumns;
     
@@ -131,8 +115,6 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     
     /**
      * ContextualMenu to assign/remove uncertainty.
-     * <p>
-     * This method creates the evidence object when the user do right click on the table.
      */
     
     protected UncertaintyContextualMenu uncertaintyContextualMenu;
@@ -150,17 +132,12 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     private JComponent owner;
     
     /**
-     * Constructor used by CPTablePanel
-     * This method creates, initialises, and displays a ValuesTable object for the first potential of the node
-     * <p>
-     * When there is no potential NullListPotentialException is showed--&gt;UNCLEAR stop???
-     * <p>
-     * <p>
-     * <p>
-     * If it is not TableDeltaPotential or TablePotential it cast to TablePotential
+     * Creates the panel and the table for the first potential of the node. A TablePotential whose table size is
+     * smaller than 2 gets its table size set to 2.
      *
-     * @param node : node whose first potential is a TablePotential or a TableDeltaPotential
-     *             Adaptation from TableDeltaPotential
+     * @param node  node whose first potential is a TablePotential or an ExactDistrPotential
+     * @param owner component that holds the panel; when it is a {@link PotentialEditPanel}, it reloads its potential
+     *              panel after uncertain values are assigned
      */
     public TablePotentialPanel(Node node, JComponent owner) throws ThereIsNoPotentialInNodeException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         super();
@@ -209,7 +186,6 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
      *
      * @param newData    new data for the table
      * @param newColumns new columns for the table
-     *                   Previously named setData; I find this name confusing because coincides with setData()
      */
     public void setDataInValuesTable(Object[][] newData, String[] newColumns) {
         
@@ -236,10 +212,8 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * It is necessary to implement setData(Node node)
-     * Here I deal with potential = null or potential =0;
-     * <p>
-     * UNCLEAR--&gt; Called in PotentialEditDialog.showFields(Node)
+     * Sets the node and fills the table again with {@link #setData()}. The potential shown is still the one that the
+     * constructor took from its node.
      */
     @Override
     public void setData(Node node) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, ThereIsNoPotentialInNodeException {
@@ -251,12 +225,12 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
      * Sets a new table model with new data and new columns based on three
      * items:
      * <ul>
-     *     <li>list of Potentials of the variable
+     *     <li>the potential shown
      *     <li>states of the variable
      *     <li>parents of the variable
      * </ul>
      * This method obtains if the node has link restrictions and store it in hasLinkrestriction,
-     * stores the probNet in ValuesTable
+     * gives the network of the node to ValuesTable
      * fills the tableData (tableData consists of headers + data),
      * sets the columns name in a Excel mode (A,B,C,...AA,AB...),
      * sets the tableModel in valuesTable( tableData + column names),
@@ -328,8 +302,6 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     /**
      * Sets the columns that have uncertainty a true in a boolean array
      * To do that, this method extracts the uncertainty for every column configuration (parents state set)
-     * <p>
-     * UNCLEAR--&gt;When we reach this method potential!=null
      *
      * @return Boolean array that represents the columns (true = the column has
      * an uncertainty, false = the column has not an uncertainty). This array only contains the data columns
@@ -354,15 +326,15 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * calculate the number of rows of the table based on the parents and  states of the node variable
-     * Last row with the name of the variable when TablePotential REMOVED
+     * Returns the number of parents of the node plus the number of states of its variable.
      */
     protected static int howManyRows(Node n) {
         return n.getParents().size() + n.getVariable().getStates().length;
     }
     
     /**
-     * Creates an array[number_of_rows][number_of_columns] with the objects displayed in the cells of valueTable
+     * Creates an array[number_of_rows][number_of_columns] with the objects displayed in the cells of valueTable,
+     * and sets the first and last editable rows and the number of data cells.
      * Considers the potential is not null
      *
      * @return the table data to be set
@@ -373,7 +345,7 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
         // Empty array values[number_of_rows][number_of_colums]
         values = createEmptyTable();
         
-        // Sets the number of the parent variables
+        // Sets the names of the parent variables
         values = setParentsNameInUpperLeftCornerArea(values);
         
         // Set the states of the parents on  the top of the table
@@ -382,7 +354,7 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
         // Set the states of the node variable on the left column
         values = setNodeStatesInLeftArea(values);
         
-        // Set the TablePotential/TableDeltaPotential Data on values
+        // Set the data of tablePotential on values
         values = setPotentialDataInCentreArea(values);
         
         // The variable position stores the number o data cells
@@ -391,11 +363,11 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * Creates and empty array of empty objects with the [number_of_rows][number_of_columns] of the valuesTable
+     * Creates and empty array of empty objects with the [number_of_rows][number_of_columns] of the valuesTable: one
+     * row for each variable of the potential but the first, plus one for each state of the first (a single one for an
+     * ExactDistrPotential), and one column for the names plus one for each configuration of the other variables. It
+     * also sets the first and last editable rows.
      * Considers the potential is not null
-     * UNCLEAR --&gt; setBaseIndexForCoordinates
-     *
-     *
      * <p>
      * Continuous variables have only one state
      * tableSize is always greater than 0
@@ -418,7 +390,7 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
         int tableSize = tablePotential
                 .getTableSize();//--&gt;UNCLEAR What happens when there is no parent (f.e. when Tree/ADD )
         
-        // Number of states of the variable of the node; if isTableDeltaPotential numDimensions=1
+        // Number of states of the variable of the node; if isExactDistrPotential numDimensions=1
         int numDimensions = 1;
         if (!isExactDistrPotential)
             numDimensions = tablePotential.getDimensions()[0];
@@ -426,7 +398,7 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
         int numRows = firstEditableRow + numDimensions;
         lastEditableRow = numRows - 1;
         
-        /*if (!isTableDeltaPotential) numRows++;*/ //--&gt; UNCLEAR Last row with the name of the variable and the state with '1' is REMOVED
+        /*if (!isTableDeltaPotential) numRows++;*/
         numColumns = numColumns + tableSize / numDimensions;
         
         // create the array of arrays
@@ -487,9 +459,9 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * this method sets the first row with the values of the states of the node
-     * (if it is a node chance) or the name of the variable of the node (if it
-     * is a utility node)
+     * Writes in the first column the states of the first variable of the potential, the first state in the last
+     * editable row and the following ones in the rows above it, or the name of the node in the first editable row
+     * when the potential is an ExactDistrPotential.
      *
      * @param oldValues - the table that is being modified
      */
@@ -499,7 +471,6 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
             values[firstEditableRow][0] = node.getName();
         else {
             
-            // Why not trying lastEditableRow?
             //int length = values.length - 2;
             int length = lastEditableRow;
             for (State state : variables.get(0).getStates()) {
@@ -511,12 +482,11 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * Sets the data table from potential in oldValues
+     * Writes in the data cells of oldValues the values of tablePotential, rounded to at most 10 decimals.
      *
-     * @param oldValues the old values
+     * @param oldValues the table that is being modified
      *
-     * @return an array filled with the date table from tablePotential or tableDeltaPotential filled with the data values
-     * from tablePotential or tableDeltaPotential in the correct positions to be displayed by ValuesTable
+     * @return oldValues, with the values of tablePotential in the positions where ValuesTable displays them
      */
     protected Object[][] setPotentialDataInCentreArea(Object[][] oldValues) {
         Object[][] values = oldValues;
@@ -552,11 +522,8 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * This method calculates the number of data cells and stores it in the attribute positions.
-     * The number of data cell is the product of the number of states of all variables
-     * <p>
-     * <p>
-     * minor changes
+     * This method calculates the number of data cells and stores it in the field position.
+     * The number of data cell is the product of the number of states of all variables of the potential
      */
     protected long setNumberOfPostions() {
         long numPositions = 1;
@@ -570,11 +537,11 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     /**
      * Calculates the position on valuesTable for a state combination
      *
-     * @param stateIndices - indexes of the states
+     * @param stateIndices - indexes of the states, one per variable of {@code potential}
+     * @param potential    the table whose configuration {@code stateIndices} is
      *
      * @return an array containing the row at the first position and the column
      * at the second position.
-     * revised--&gt;
      */
     protected int[] getRowAndColumnForStateCombination(int[] stateIndices, TablePotential potential) {
         // The table of a utility has only its parents, not the variable of the node (error 154)
@@ -611,10 +578,6 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
      *
      * @return a two dimensional array with the size of the table containing the
      *         information about the editable positions.
-     *
-     * UNCLEAR--&gt; Can a utility Node have nodes with restriction and what to do?
-     *
-     *
      */
     protected Object[][] getNotEditablePositions() throws ThereIsNoPotentialInNodeException {
         Object[][] notEditablePositions = createEmptyTable();
@@ -647,8 +610,6 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
      * This method generates the evidence based on the column selected on
      * the {@code valuesTable} object.
      * The evidence case has a finding for every parent of the node and its state in column
-     * <p>
-     * UNCLEAR When is the parents list reordered???
      *
      * @param col The column selected. Never is 0 , because the column 0 is the
      *            states column
@@ -662,7 +623,7 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
         EvidenceCase evidence = new EvidenceCase();
         
         /*
-         * If there is no potential, an exception is shown (caught) and startPosition=0
+         * startPosition is 0 when the table of the potential has no dimensions
          */
         int startPosition = PotentialsTablePanelOperations.getPotentialStartIndexOfColumn(col, node);
         
@@ -699,7 +660,9 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * Creates and shows the UncertainValuesDialog object
+     * Creates and shows the UncertainValuesDialog object for the selected column. When the user accepts, the uncertain
+     * values are set in the node with an edit, the column is marked, the cells that cannot be edited are set again,
+     * and the owner, if it is a {@link PotentialEditPanel}, reloads its potential panel.
      */
     public void showUncertaintyDialog() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, ThereIsNoPotentialInNodeException, DoEditException, NonProjectablePotentialException {
         // Generates the evidence based on the column
@@ -732,10 +695,9 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * This method initialises valuesTable and defines that first two columns cannot be selected
+     * Returns valuesTable, creating it if it does not exist yet.
      *
-     * @return a new values table.
-     * revised--&gt;not changed
+     * @return the values table.
      */
     public ValuesTable getValuesTable() {
         if (valuesTable == null) {
@@ -747,7 +709,6 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     
     /**
      * special method to show/hide the values table
-     * revised--&gt;not changed
      */
     public void showValuesTable(final boolean visible) {
         getValuesTable().setVisible(visible);
@@ -759,7 +720,6 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
      * @return the tableModel of valuesTable.
      *
      * @see ValuesTable
-     * revised--&gt;minor changes
      */
     protected ValuesTableModel getTableModel() {
         ValuesTableModel tableModel;
@@ -782,8 +742,8 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * Handles an action performed
-     * revised--&gt;not changed
+     * Opens the dialog of uncertain values for the selected column, or removes its uncertain values, according to the
+     * command chosen in the contextual menu.
      */
     @Override public void actionPerformed(ActionEvent e) {
         String actionCommand = e.getActionCommand();
@@ -806,7 +766,8 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * Method for removing the uncertain values for a certain configuration
+     * Removes the uncertain values of the configuration of the selected column with an edit, unmarks the column and
+     * sets again the cells that cannot be edited.
      */
     public void removeUncertainty() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, ThereIsNoPotentialInNodeException, DoEditException, NonProjectablePotentialException {
         evidenceCase = getEvidenceCaseFromSelectedColumn();
@@ -821,8 +782,8 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * Method for update the options showed in the contextual menu
-     * revised--&gt;not changed
+     * Enables in the contextual menu the option to assign uncertain values when the selected column has none, or the
+     * options to edit and remove them when it has, provided the first potential of the node is a TablePotential.
      */
     protected void updateContextualMenuOptions() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, ThereIsNoPotentialInNodeException {
         if (!node.getPotentials().isEmpty() && node.getPotentials().getFirst() instanceof TablePotential tablePotential) {
@@ -846,9 +807,8 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * Handles the double click in a cell
-     *
-     * @param evt the evt
+     * Opens the dialog of uncertain values when the double-clicked column has uncertain values and the potential of
+     * the node is a TablePotential.
      */
     protected void doubleClickEvent(MouseEvent evt) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         if (node.getPotentials().isEmpty()) return;
@@ -873,7 +833,6 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
      * This method initialises uncertaintyContextualMenu.
      *
      * @return the node contextual menu.
-     * revised--&gt;not changed
      */
     protected UncertaintyContextualMenu getUncertaintyContextualMenu() {
         if (uncertaintyContextualMenu == null) {
@@ -884,17 +843,12 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * This method sets renders for the cells in the table. Only has to be called when it sets
-     * data.
-     * It is always used when potential!=null
-     * <p>
-     * In a DECISION node a change is colored in green
-     * <p>
-     * UNCLEAR--&gt; When ReadOnly is se?
-     * <p>
-     * NodeType.DECISION + policyType.OPTIMAL +!potential.isUtility()
+     * Sets the cell renderer of the table. A decision node uses the optimal-policy renderer when its policy type is
+     * optimal and its first potential is not additive (or it has none), or when it is read only and its first potential
+     * is additive; otherwise it uses the plain renderer. The other nodes use the plain renderer, or the one that shows
+     * link restrictions when the node has any.
      *
-     * @param uncertaintyInColumns the uncertainty in columns
+     * @param uncertaintyInColumns for each data column, whether it has uncertain values; may be null
      */
     protected void setCellRenderers(boolean[] uncertaintyInColumns) {
         
@@ -939,9 +893,9 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * Method to define the specific listeners in this table (not defined in the
-     * common KeyTable hierarchy. This method creates the evidence object
-     * when the user do right click on the table.
+     * Adds the mouse listeners of the table: a left click starts editing the cell, a right click on a data cell of a
+     * panel that is not read only shows the contextual menu of uncertain values, and a double click calls
+     * {@link #doubleClickEvent(MouseEvent)}.
      */
     protected void setTableSpecificListeners() {
         valuesTable.onScrollableTable(omjTable -> {
@@ -994,19 +948,17 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     
     /**
      * Close the table
-     * revised--&gt;not changed
      */
     @Override public void close() {
         getValuesTable().close();
     }
     
     /**
-     * This method sets the attributes this.readOnly= readOnly and modifiable = !readOnly to indicate
-     * if the table is read only (readOnly=true) or editable (readOnly = false).
-     * It also changes the cell renderer according to readOnly
+     * This method sets the attribute this.readOnly= readOnly and makes the values table modifiable exactly when
+     * readOnly is false, to indicate if the table is read only (readOnly=true) or editable (readOnly = false).
+     * When the value changes, it also sets the cell renderer again, since it depends on readOnly
      *
      * @param readOnly - if true, all the table cells become not editable, if false the data cells become editable
-     *                 revised--&gt;minor changes; only changed the call to getUncertaintyInColumns
      */
     @Override public void setReadOnly(boolean readOnly) {
         boolean wasReadOnly = super.isReadOnly();
@@ -1034,10 +986,7 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     }
     
     /**
-     * This class overrides the double click listener calling the
-     *
-     * @see DoubleClickListener
-     * revised--&gt;not changed
+     * Mouse listener that calls {@link #doubleClickEvent(MouseEvent)} on a double click.
      */
     public class DoubleClickListener extends MouseAdapter {
         

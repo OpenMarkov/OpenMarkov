@@ -33,7 +33,10 @@ import java.util.List;
 
 /**
  * Panel for editing a {@link UnivariateDistrPotential}, displaying the distribution
- * parameters in a table similar to the standard CPT editor.
+ * parameters in a table similar to the standard CPT editor. Each data cell holds an expression on the parameter
+ * variables of the potential.
+ *
+ * @author carmenyago
  */
 @SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = UnivariateDistrPotential.class)
 public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
@@ -41,13 +44,13 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
     protected List<Variable> pseudoVariablesDistribution = null;
     
     /**
-     * Variables of the AugmentedProbTablePotential.
-     * The attribute {@code variables} contains the variables of the AugmentedProbTable
+     * Variables of the UnivariateDistrPotential.
+     * The attribute {@code variables} contains the variables of its AugmentedProbTable
      */
     protected List<Variable> potentialVariables;
     
     /**
-     *
+     * Name of the probability density function of the potential when the panel was created.
      */
     protected String previouslySelectedDistribution = "";
     
@@ -68,14 +71,9 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * Constructor used by CPTablePanel
-     * This method creates, initialises, and displays a ValuesTable object for the first potential of the node
-     * <p>
-     * When there is no potential NullListPotentialException is showed--&gt;UNCLEAR stop???
+     * Creates, initialises and displays a table for the distribution table of the first potential of the node.
      *
-     * @param node : node whose first potential is a TablePotential or a TableDeltaPotential
-     *
-     * @author carmenyago : adaptation to TableDeltaPotential
+     * @param node node whose first potential is a UnivariateDistrPotential
      */
     public UnivariateDistrPotentialPanel(Node node) throws ThereIsNoPotentialInNodeException {
         super();
@@ -121,7 +119,6 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
      * @return the tableModel of valuesTable.
      *
      * @see ValuesTable
-     * revised--&gt;minor changes
      */
     @Override protected ValuesTableModel getTableModel() {
         AugmentedValuesTableModel tableModel;
@@ -133,6 +130,10 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
         return tableModel;
     }
     
+    /**
+     * Fills the table from the distribution table of the potential. Unlike {@link TablePotentialPanel#setData()}, it
+     * looks for no uncertain values and makes no cell non-editable.
+     */
     @Override public void setData() throws ThereIsNoPotentialInNodeException {
         
         // true
@@ -165,13 +166,10 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * Sets a new table model with new data and new columns in valuesTable
+     * Sets a new table model with new data and new columns in valuesTable, an {@link AugmentedValuesTableModel}
      *
      * @param newData    new data for the table
      * @param newColumns new columns for the table
-     *
-     * @author carmenyago
-     * Previously named setData; I find this name confusing because coincides with setData()
      */
     @Override public void setDataInValuesTable(Object[][] newData, String[] newColumns) {
         
@@ -182,11 +180,11 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * Creates and empty array of empty objects with the [number_of_rows][number_of_columns] of the valuesTable
+     * Creates and empty array of empty objects with the [number_of_rows][number_of_columns] of the valuesTable: one
+     * row for each variable of the distribution table but the first, plus one for each state of the first, and one
+     * column for the names plus one for each configuration of the other variables. It also sets the first and last
+     * editable rows.
      * Considers the potential is not null
-     * Minor override only necessary for calculateFirstEditableRow,also removed tableDeltaPotential lines
-     *
-     * @author carmenyago
      * <p>
      * Continuous variables have only one state
      * tableSize is always greater than 0
@@ -196,7 +194,6 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
         int numColumns = 1; // Variables column
         
         // First editable row coincides with the number of parents
-        //CHANGE (minor node by tablePotential
         firstEditableRow = PotentialsTablePanelOperations.calculateFirstEditableRow(getTablePotential());
         
         // The baseIndexForCoordinates is the first editable row--&gt;What for--&gt;UNCLEAR
@@ -207,13 +204,13 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
         int tableSize = getTablePotential()
                 .getTableSize();//--&gt;UNCLEAR What happens when there is no parent (f.e. when Tree/ADD )
         
-        // Number of states of the variable of the node; if isTableDeltaPotential numDimensions=1
+        // Number of states of the first variable of the distribution table
         int numDimensions = getTablePotential().getDimensions()[0];
         // Parent variables + states of node variable
         int numRows = firstEditableRow + numDimensions;
         lastEditableRow = numRows - 1;
         
-        /*if (!isTableDeltaPotential) numRows++;*/ //--&gt; UNCLEAR Last row with the name of the variable and the state with '1' is REMOVED
+        /*if (!isTableDeltaPotential) numRows++;*/
         numColumns = numColumns + tableSize / numDimensions;
         
         // create the array of arrays
@@ -222,19 +219,18 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * Sets the data table from potential in oldValues
+     * Writes in the data cells of oldValues the expressions of the distribution table.
      *
-     * @param oldValues the old values
+     * @param oldValues the table that is being modified
      *
-     * @return an array filled with the date table from tablePotential or tableDeltaPotential filled with the data values
-     * from tablePotential or tableDeltaPotential in the correct positions to be displayed by ValuesTable
+     * @return oldValues, with the expressions in the positions where ValuesTable displays them
      */
     @Override protected Object[][] setPotentialDataInCentreArea(Object[][] oldValues) {
         Object[][] values = oldValues;
         
         int numColumns = values[0].length;
         
-        // rounding initial values
+        // expressions of the distribution table
         VariableExpression[] initialValues = getTablePotential().getFunctionValues();
         for (int j = 1; j <= numColumns - 1; j++) {
             
@@ -249,10 +245,8 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * This method calculates the number of data cells and stores it in the attribute positions.
-     * The number of data cell is the product of the number of states of all variables
-     * <p>
-     * Override because we need the variables in tablePotential no in potential
+     * This method calculates the number of data cells and stores it in the field position.
+     * The number of data cell is the product of the number of states of all variables of the distribution table
      */
     @Override protected long setNumberOfPostions() {
         long numPositions = 1;
@@ -267,15 +261,11 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
      * This method generates the evidence based on the column selected on
      * the {@code valuesTable} object.
      * The evidence case has a finding for every parent of the node and its state in column
-     * <p>
-     * UNCLEAR When is the parents list reordered???
      *
      * @param col The column selected. Never is 0 , because the column 0 is the
      *            states column
      *
      * @return An evidence case object
-     *
-     * @author carmenyago
      */
     @Override protected EvidenceCase getConfiguration(int col)
             throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, ThereIsNoPotentialInNodeException {
@@ -287,7 +277,7 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
         int[] parentsConfiguration = new int[parents.size()];
         
         /*
-         * If there is no potential, an exception is shown (caught) and startPosition=0
+         * startPosition is 0 when the table of the potential has no dimensions
          */
         int startPosition = PotentialsTablePanelOperations.getPotentialStartIndexOfColumn(col, node);
         
@@ -316,10 +306,9 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * This method initialises valuesTable and defines that first two columns cannot be selected
+     * Returns valuesTable, creating it as an {@link AugmentedValuesTable} if it does not exist yet.
      *
-     * @return a new values table.
-     * revised--&gt;not changed
+     * @return the values table.
      */
     @Override public ValuesTable getValuesTable() {
         if (valuesTable == null) {
@@ -329,6 +318,11 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
         return valuesTable;
     }
     
+    /**
+     * Adds to the table pane a mouse listener that calls {@link #doubleClickEvent(MouseEvent)} on a double click, and
+     * edits each cell that holds an expression with a {@link VariableExpressionTextField} on the parameter variables of
+     * the potential, which refuses to stop editing while the expression is not valid.
+     */
     @Override protected void setTableSpecificListeners() {
         //	        valuesTable.addMouseListener(new java.awt.event.MouseAdapter() {
         //	            public void mouseClicked(java.awt.event.MouseEvent e) {
@@ -371,9 +365,8 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * Handles the double click in a cell
-     *
-     * @param e the e
+     * Opens a dialog to edit the expression of the double-clicked cell and, if the user accepts, writes the new
+     * expression in the cell.
      */
     @Override protected void doubleClickEvent(MouseEvent e) {
         
@@ -392,10 +385,8 @@ public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * This class overrides the double click listener calling the
-     *
-     * @see DoubleClickListener
-     * revised--&gt;not changed
+     * Mouse listener that calls {@link #doubleClickEvent(MouseEvent)} when a button is pressed for the second time in a
+     * double click.
      */
     private class MouseClickedListener extends MouseAdapter {
         

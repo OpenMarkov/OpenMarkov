@@ -16,7 +16,7 @@ import java.awt.*;
 
 /**
  * This class implements a dialog box where the user can select various elements
- * from a table.
+ * from a table, whose first column is hidden.
  *
  * @author jmendoza
  * @version 1.1 jlgozalo not showing the id column
@@ -56,7 +56,7 @@ public class KeyListSelectionDialog extends OkCancelDialog {
 	private OMTableModel tableModel = null;
 
 	/**
-	 * Constructor that calls the superclass constructor and saves the objects.
+	 * Creates the dialog, centred on {@code owner}; {@link #requestSelectRows()} shows it.
 	 *
 	 * @param owner      window that owns this dialog box.
 	 * @param title      title of the dialog box.
@@ -91,9 +91,7 @@ public class KeyListSelectionDialog extends OkCancelDialog {
 	}
 
 	/**
-	 * This method initialises valuesTableScrollPane.
-	 *
-	 * @return a new panel that contains the scroll pane.
+	 * Returns the panel that contains the scroll pane, creating it the first time.
 	 */
 	private JPanel getValuesTableScrollPane() {
 		if (valuesTableScrollPane == null) {
@@ -113,9 +111,7 @@ public class KeyListSelectionDialog extends OkCancelDialog {
 	}
 
 	/**
-	 * This method initialises subValuesTableScrollPane.
-	 *
-	 * @return a new values table scroll pane.
+	 * Returns the scroll pane of the table, creating it the first time.
 	 */
 	private JScrollPane getSubValuesTableScrollPane() {
 		if (subValuesTableScrollPane == null) {
@@ -129,9 +125,7 @@ public class KeyListSelectionDialog extends OkCancelDialog {
 	}
 
 	/**
-	 * This method initialises valuesTable.
-	 *
-	 * @return a new values table.
+	 * Returns the table, which allows selecting several rows, creating it the first time.
 	 */
 	private KeyTable getValuesTable() {
 		if (valuesTable == null) {
@@ -142,9 +136,7 @@ public class KeyListSelectionDialog extends OkCancelDialog {
 	}
 
 	/**
-	 * This method initialises tableModel.
-	 *
-	 * @return a new tableModel.
+	 * Returns the table model, creating it the first time.
 	 */
 	private OMTableModel getTableModel() {
 		if (tableModel == null) {
@@ -155,16 +147,15 @@ public class KeyListSelectionDialog extends OkCancelDialog {
 
 	// ESCA-JAVA0025:
 
-	/**
-	 * Cancel the operation.
-	 */
 	@Override protected void doCancelClickBeforeHide() {
 	}
 
 	/**
-	 * Checks if the user has selected any element.
+	 * Stores the selected rows.
 	 *
-	 * @return true if the dialog box must be closed; otherwise, false.
+	 * @return true, as the dialog box must be closed.
+	 *
+	 * @throws NoRowSelectedException if no row is selected
 	 */
     @Override protected boolean doOkClickBeforeHide() throws NoRowSelectedException {
 		fillSelectedRows();
@@ -175,10 +166,10 @@ public class KeyListSelectionDialog extends OkCancelDialog {
 	}
 
 	/**
-	 * Returns the selected elements of the table.
+	 * Returns the selected elements of the table, as stored the last time the user pressed OK. Throws
+	 * {@link NullPointerException} if none are stored: OK never pressed, or pressed with no row selected.
 	 *
-	 * @return an array that contains the selected elements of the table or null
-	 * if nothing is selected.
+	 * @return an array that contains the selected rows
 	 */
 	public Object[][] getSelectedRows() {
 		return selectedRows.clone();
@@ -206,7 +197,7 @@ public class KeyListSelectionDialog extends OkCancelDialog {
 	 * This method shows the dialog and requests the user to select at least one
 	 * row.
 	 *
-	 * @return OK_BUTTON if the user has pressed the 'Ok' button or CANCEL_BUTTON
+	 * @return {@link ChosenOption#Ok} if the user has pressed the 'Ok' button or {@link ChosenOption#Cancel}
 	 * if the user has pressed the 'Cancel' button.
 	 */
     public ChosenOption requestSelectRows() {

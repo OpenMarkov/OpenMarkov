@@ -22,10 +22,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * This class implements a ICI potential table with the following features: The
- * headers are characteristic for this specific potential type. two first rows:
- * The former for parent variables and the later for the parent states first
- * column: is reserved for the child variable name and states
+ * Panel for editing an {@link ICIPotential}: the ICI options at the top and, below them, a table with the
+ * parameters of each parent and of the leak. The first row holds the names of the parents, the second their states,
+ * and the first column the name of the child variable and its states.
  *
  * @author jlgozalo
  * @author myebra
@@ -51,14 +50,6 @@ public class ICIPotentialsTablePanel
      */
     private JScrollPane valuesTableScrollPane = null;
     
-    /**
-     * Pseudo-util class with common operations used  in potential tables
-     */
-    
-    /**
-     * "Leak" name.
-     */
-    
     protected final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     
     private final PotentialsTablePanelOperations tablePotentialsPanelOperations;
@@ -78,12 +69,8 @@ public class ICIPotentialsTablePanel
     }
     
     /**
-     * calculate the last editable Row of the table, based upon:
-     * <p>
-     * <ul>
-     * <li>number of parents for the node</li>
-     * <li>type of the node (utility or other)</li>
-     * </ul>
+     * Returns the number of states of the child variable, the first variable of the first potential, plus two;
+     * returns 1 when {@code listPotentials} is {@code null}.
      *
      * @param listPotentials - potentials for the variable
      */
@@ -99,6 +86,10 @@ public class ICIPotentialsTablePanel
         return row + 1;
     }
     
+    /**
+     * Returns 2, the row after the names and the states of the parents, or 0 when {@code listPotentials} is
+     * {@code null}.
+     */
     public static int calculateFirstEditableRow(List<Potential> listPotentials) {
         int row;
         if (listPotentials != null) {
@@ -128,7 +119,8 @@ public class ICIPotentialsTablePanel
     }
     
     /**
-     * Sets a new table model with new data.
+     * Sets a new table model with new data, keeping the column names; the first and last editable rows are set to 0
+     * and the node type to chance.
      *
      * @param newData new data for the table.
      */
@@ -174,7 +166,7 @@ public class ICIPotentialsTablePanel
      * <li>parents of the variable
      * </ul>
      *
-     * @param properties Node properties
+     * @param properties the node whose ICI potential is shown
      */
     @Override public void setData(Node properties) {
         this.node = properties;
@@ -201,11 +193,10 @@ public class ICIPotentialsTablePanel
     }
     
     /**
-     * calculate the number of rows of the canonical table based on the type of
-     * the node, the number of parents and the number of states of the variable
-     * for canonical models
+     * Calculates the number of rows of the canonical table: the two rows of the
+     * parents plus one for each state of the variable of the node.
      *
-     * @param properties - node additionalProperties
+     * @param properties - the node
      *
      * @return the number of rows of this Potentials Table
      */
@@ -223,7 +214,7 @@ public class ICIPotentialsTablePanel
     }
     
     /**
-     * Set a blank data table for canonical models
+     * Creates an empty data table with the size of the canonical table of the node
      *
      * @param properties - to obtain the required number of rows and columns
      *
@@ -253,9 +244,9 @@ public class ICIPotentialsTablePanel
     }
     
     /**
-     * Calculates number of positions in a canonical table Number of canonical
-     * table positions: sum of the product of each parent variable states by the
-     * child variable states (conditioned)
+     * Calculates number of positions in a canonical table, stores it with setPosition and returns it. Number of
+     * canonical table positions: sum of the product of each parent variable states by the child variable states
+     * (conditioned), plus the child variable states for the leak column
      *
      * @param listPotentials - the list of potentials of the node
      */
@@ -276,10 +267,10 @@ public class ICIPotentialsTablePanel
     /**
      * Prepare the table data from the {@code Potential}s and States.
      * <p>
-     * If the Potential is null, then the information is taken from the
-     * {@code NodeProperties}
+     * If the node has no potentials, the table is empty, with the size that its
+     * canonical table would have.
      *
-     * @param properties - node properties
+     * @param properties - the node
      *
      * @return the table data to be set
      */
@@ -298,9 +289,10 @@ public class ICIPotentialsTablePanel
     }
     
     /**
-     * set values table size for the potential of the canonical model
+     * Creates an empty values table with the size of the table of the ICI potential of the node, and sets the
+     * first and last editable rows.
      *
-     * @param properties - the properties of the node
+     * @param properties - the node
      */
     
     private Object[][] setCanonicalTableSize(Node properties) {
@@ -331,10 +323,8 @@ public class ICIPotentialsTablePanel
     }
     
     /**
-     * @param oldValues the old values
-     * @param node the node
-     *
-     * @return the new values
+     * Fills {@code oldValues} with the names of the variables and their states, the parameters of each parent and
+     * the leak parameters of the ICI potential of {@code node}, and returns it.
      */
     private Object[][] setCanonicalTable(Object[][] oldValues, Node node) {
         
@@ -388,8 +378,8 @@ public class ICIPotentialsTablePanel
     }
     
     /**
-     * set renders for the cells in the table. Only has to be called when set
-     * data.
+     * Sets the renderers for the cells in the table. Only has to be called when the
+     * data are set.
      */
     protected void setCellRenderers() {
         int size = iciValuesTable.getColumnCount();// returns number of columns
@@ -429,9 +419,7 @@ public class ICIPotentialsTablePanel
     }
     
     /**
-     * This method initializes valuesTableScrollPane.
-     *
-     * @return a new values table scroll pane.
+     * Returns the scroll pane that holds the values table, creating it the first time.
      */
     public JScrollPane getValuesTableScrollPane() {
         
@@ -445,10 +433,7 @@ public class ICIPotentialsTablePanel
     }
     
     /**
-     * This method initializes ICIvaluesTable and defines that first two columns
-     * are not selectable
-     *
-     * @return a new values table.
+     * Returns the values table, creating it the first time.
      */
     public ICIValuesTable getICIValuesTable() {
         
@@ -462,10 +447,8 @@ public class ICIPotentialsTablePanel
     }
     
     /**
-     * This method initializes tableModel. Uses the same table model as
-     * CPTTablePanel
-     *
-     * @return a new tableModel.
+     * Returns the model of the values table or, if the table has none yet, a new
+     * {@link ValuesTableModel} with the current data and columns.
      */
     protected ValuesTableModel getTableModel() {
         
@@ -481,7 +464,7 @@ public class ICIPotentialsTablePanel
     }
     
     /**
-     * special method to show/hide the values table
+     * Shows or hides the values table.
      */
     public void showValuesTable(final boolean visible) {
         

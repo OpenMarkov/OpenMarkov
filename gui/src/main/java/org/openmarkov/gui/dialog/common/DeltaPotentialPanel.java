@@ -25,7 +25,8 @@ import java.awt.*;
 
 /**
  * Panel for editing a {@link DeltaPotential}, allowing the user to select the
- * fixed state (for discrete variables) or enter a numeric value (for continuous variables).
+ * fixed state (for variables of finite states) or enter a numeric value, within the domain of the variable
+ * (for the other variables).
  */
 @SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = DeltaPotential.class)
 public class DeltaPotentialPanel
@@ -68,7 +69,7 @@ public class DeltaPotentialPanel
                 maxValue = node.getVariable().getPartitionedInterval().getMax() - node.getVariable().getPrecision();
             }
             
-            // Calculate the mean value
+            // Calculate the default value
             if (minValue == Double.NEGATIVE_INFINITY) {
                 if (maxValue == Double.POSITIVE_INFINITY) {
                     defaultSpinnerValue = 0;
@@ -108,7 +109,6 @@ public class DeltaPotentialPanel
         if (!node.getPotentials().isEmpty() && node.getPotentials().get(0) instanceof DeltaPotential) {
             oldPotential = (DeltaPotential) node.getPotentials().get(0);
         }
-        // The model inits the valid range and the mean value
         if (node.getVariable().getVariableType() != VariableType.FINITE_STATES) {
             if (oldPotential != null) {
                 

@@ -29,7 +29,8 @@ import java.util.List;
 /**
  * Dialog that lets the user compose and validate an arithmetic expression involving
  * network variables and standard math functions. The expression is validated live and
- * the background colour changes to indicate validity.
+ * the background colour changes to indicate validity; OK is enabled only while the expression is valid.
+ * Double-clicking a variable or a function in the lists inserts it at the cursor.
  */
 @SuppressWarnings("serial") public class ArithmeticExpressionDialog extends OkCancelDialog
         implements DocumentListener {
@@ -45,6 +46,13 @@ import java.util.List;
             .asList("abs", "acos", "asin", "atan", "atan2", "ceil", "cos", "exp", "log", "max", "min", "pow", "round",
                     "sin", "sqrt", "tan", "toDegrees", "toRadians");
     
+    /**
+     * Creates the dialog; it is shown with {@code setVisible(true)}.
+     *
+     * @param owner      window that owns the dialog, or {@code null}
+     * @param variables  variables the expression may use, written as their names or as {@code {name}}
+     * @param expression expression shown at the start, or {@code null} for an empty one
+     */
     public ArithmeticExpressionDialog(Window owner, List<Variable> variables, String expression) {
         super(owner);
         this.variables = variables;
@@ -110,7 +118,7 @@ import java.util.List;
         variableList.addMouseListener(new MouseAdapter() {
             @Override public void mouseClicked(MouseEvent e) {
                 super.mouseClicked(e);
-                // On the double click that its help asks for, once: each click of it inserted the text (error 165)
+                // Only on the double click that its help asks for, once (error 165)
                 if (e.getClickCount() != 2) {
                     return;
                 }
@@ -133,7 +141,7 @@ import java.util.List;
         functionList.addMouseListener(new MouseAdapter() {
             @Override public void mouseClicked(MouseEvent e) {
                 super.mouseClicked(e);
-                // On the double click that its help asks for, once: each click of it inserted the text (error 165)
+                // Only on the double click that its help asks for, once (error 165)
                 if (e.getClickCount() != 2) {
                     return;
                 }

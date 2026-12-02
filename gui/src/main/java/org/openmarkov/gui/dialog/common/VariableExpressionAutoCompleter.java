@@ -26,6 +26,10 @@ import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
 
+/**
+ * List of suggestions shown under the caret of a text component: the names of variables, written between braces, and
+ * of functions, followed by parentheses, that complete what the user is typing.
+ */
 public class VariableExpressionAutoCompleter {
     
     private JTextComponent textComponent;
@@ -41,14 +45,25 @@ public class VariableExpressionAutoCompleter {
         this.functions = new ArrayList<>();
     }
     
+    /**
+     * Returns the list of variable names offered; changes to it change the suggestions.
+     */
     public ArrayList<String> getVariables() {
         return this.variables;
     }
     
+    /**
+     * Returns the list of function names offered; changes to it change the suggestions.
+     */
     public ArrayList<String> getFunctions() {
         return this.functions;
     }
     
+    /**
+     * Attaches the suggestions to {@code textComponent}: typing shows those that match the text before the caret,
+     * Ctrl+Space shows them all when there is no such text, the up and down arrows move the selection, Enter or a
+     * click inserts the selected one, and Escape hides the list.
+     */
     public void setupOn(JTextComponent textComponent) {
         this.textComponent = textComponent;
         this.autocompletePopupMenu = new JPopupMenu();

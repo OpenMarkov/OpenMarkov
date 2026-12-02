@@ -19,7 +19,7 @@ import java.awt.*;
 import java.io.Serial;
 
 /**
- * initialises a HTML Editor for the different comments in EditNodeDialog
+ * Modal dialog where the user edits a comment as HTML, with OK and Cancel buttons.
  *
  * @author Alberto Manuel Ruiz Lafuente UCLM 2008
  * @version 1.1 jlgozalo - javadocs, undo variables and localize methods
@@ -40,21 +40,15 @@ public class HTMLTextEditor extends JDialog {
     private boolean okButton = false;
 	
     /**
-     * Document to keep the original document foreground for undo
-	 * and the new one if it is accepted after the edition.
-	 * <p>
-	 * TODO: Previous comment can be misleading, as it doesn't
-	 *  clarify if it holds the new comment or the previous
-	 *  comment, although the Ok button updates this, meaning
-	 *  is likely to hold the new comment rather than the old one.
+     * The comment given to the constructor until the user presses OK; the edited comment afterwards.
 	 */
     private String commentText;
 	
 	/**
-	 * HTMLTextEditor dialog constructor
+	 * Creates the dialog, hidden; {@code setVisible(true)} shows it and waits until the user closes it.
 	 *
 	 * @param owner         The frame where the dialog belongs to
-	 * @param updateComment the comment to update
+	 * @param updateComment the HTML comment shown in the editor at the start
 	 */
 	
 	//TODO: owner is always null.
@@ -94,9 +88,7 @@ public class HTMLTextEditor extends JDialog {
 	}
 
 	/**
-	 * This method initializes the contents of the panel.
-	 *
-	 * @return javax.swing.JPanel
+	 * Creates the content pane: the editor, with the OK and Cancel buttons below it.
 	 */
 	private JPanel createContentPane() {
         JPanel jContentPane = new JPanel();
@@ -111,9 +103,7 @@ public class HTMLTextEditor extends JDialog {
 	}
 
 	/**
-	 * This method initialises jButtonAcceptHTML
-	 *
-	 * @return javax.swing.JButton
+	 * Creates the OK button, which keeps the edited comment and hides the dialog.
 	 */
 	private JButton createOkButtonUI() {
 		JButton jButtonAcceptHTML = new JButton(StringDatabase.getUniqueInstance().getString("HTMLTextEditor.jButtonAcceptHTML.Text"));
@@ -127,9 +117,7 @@ public class HTMLTextEditor extends JDialog {
 	}
 
 	/**
-	 * This method initialises jButtonCancelHTML
-	 *
-	 * @return javax.swing.JButton
+	 * Creates the Cancel button, which hides the dialog without changing the comment.
 	 */
 	private JButton createCancelButtonUI() {
         JButton jButtonCancelHTML = new JButton(StringDatabase.getUniqueInstance().getString("HTMLTextEditor.jButtonCancelHTML.Text"));
@@ -138,9 +126,7 @@ public class HTMLTextEditor extends JDialog {
 	}
 
 	/**
-     * Method to return the document foreground
-	 *
-	 * @return String with the Text
+     * Returns the comment: the edited one if the user pressed OK, otherwise the one given to the constructor.
 	 */
 	public final String getCommentText() {
 		return commentText;
@@ -161,7 +147,7 @@ public class HTMLTextEditor extends JDialog {
 	
 	
 	/**
-	 * ToolBar elements for the dialog
+	 * List of toolbar elements; this dialog does not use it.
 	 */
 	public static final String TOOLBAR_OPENMARKOV_SINGLE = "CT|CP|PS|SP|UN|RE|SP|BL|IT|UD|SP|UC|SP|SR|SP|FO";
 

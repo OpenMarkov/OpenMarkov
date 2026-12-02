@@ -16,9 +16,9 @@ import javax.swing.JComponent;
 
 /**
  * This class extends from {@code TablePotentialPanel}, is a panel used by
- * {@code ICIOptionListenerAssistant} to show the complete parameters
- * table. It is similar to {@code TablePotentialPanel} with the peculiarity
- * that can not be edited cells
+ * {@code ICIOptionListenerAssistant} to show the conditional probability table
+ * computed from an ICI potential. Its cells cannot be edited unless
+ * {@code setReadOnly(false)} is called.
  *
  * @author myebra
  */
@@ -34,10 +34,7 @@ import javax.swing.JComponent;
 	}
 
 	/**
-	 * This method initializes valuesTable and defines that first two columns
-	 * are not selectable
-	 *
-	 * @return a new values table.
+	 * Returns the values table, creating it as not modifiable if there is none.
 	 */
 	@Override public ValuesTable getValuesTable() {
 		if (valuesTable == null) {

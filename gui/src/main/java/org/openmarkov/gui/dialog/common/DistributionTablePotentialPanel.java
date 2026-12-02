@@ -22,8 +22,8 @@ import java.util.Set;
 import java.util.Vector;
 
 /**
- * This class implements the Panel for DistributionTablePotential. This panel has two comboboxed for the distribution and parametrization,
- * and the correspondent TableWithEvents.
+ * Panel for editing a {@link DistributionTablePotential}: two combo boxes to choose the distribution and its
+ * parametrization and, below them, a {@link TableWithEventsPanel} with the parameters of the distribution.
  * @author cmyago
  * @version 1.0 - cmyago - 24/03/2019
  * @version 1.1 - cmyago - 22/04/2021 - Added parametrization for distributions and javadoc
@@ -53,7 +53,8 @@ public class DistributionTablePotentialPanel
 
 	/**
 	 * Creates a DistributionTablePotentialPanel for eventNode. If eventNode stores a DistributionTablePotential, this is displayed.
-	 * Otherwise an Exact distribution is displayed.
+	 * Otherwise a new DistributionTablePotential with the Exact distribution, on the same variables, becomes the
+	 * potential of the node, without an edit, and is displayed.
 	 * @param eventNode - event node which contains the DistributionTablePotential
 	 */
 	public DistributionTablePotentialPanel(Node eventNode)
@@ -86,6 +87,9 @@ public class DistributionTablePotentialPanel
 	}
 
 
+	/**
+	 * Does nothing: the panel shows the potential it took in the constructor.
+	 */
 	@Override
 	public void setData(Node node) {
 
@@ -203,16 +207,17 @@ public class DistributionTablePotentialPanel
 
 
 	/**
-	 * Changes the timeToEventPotential and DistributionTablePotentialPanel according to the new selected distribution
-	 * or the new selected parametrization
-	 * @param e jcDistribution with the new selected distribution or jcParametrization with the new selected parametrization
+	 * Changes the distribution of the potential, directly and not through an edit, to the distribution and
+	 * parametrization selected in the combo boxes, which sets its parameters to their default values, and shows them
+	 * in a new table.
+	 * @param e the event of either combo box
 	 */
 	@Override
 	public void itemStateChanged(ItemEvent e)
 	{
 		String sDistribution = jcDistribution.getItemAt(getJcDistribution().getSelectedIndex());
 		String sParametrization = jcParametrization.getSelectedItem().toString();
-		// if the state combobox is changed
+		// if the distribution combobox is changed
 		if (e.getSource() == jcDistribution) {
 
 			if (sDistribution.compareTo(tteTablePotential.getDistributionName()) != 0) {

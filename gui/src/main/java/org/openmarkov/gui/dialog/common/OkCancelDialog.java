@@ -33,6 +33,9 @@ public class OkCancelDialog extends BottomPanelButtonDialog {
     @Serial
     private static final long serialVersionUID = 1176820837760605949L;
     
+    /**
+     * The button with which the user closed the dialog.
+     */
     public enum ChosenOption {
         Ok, Cancel
     }
@@ -50,7 +53,8 @@ public class OkCancelDialog extends BottomPanelButtonDialog {
     private final JButton jButtonOK;
     
     /**
-     * Constructor. initialises the instance.
+     * Creates the dialog with its OK and Cancel buttons; subclasses put their content in
+     * {@link #getComponentsPanel()}.
      *
      * @param owner window that owns the dialog.
      */
@@ -101,11 +105,6 @@ public class OkCancelDialog extends BottomPanelButtonDialog {
         this.pack();
     }
     
-    /**
-     * This method initialises jButtonApply.
-     *
-     * @return a new Ok button.
-     */
     public JButton getOKButton() {
         return this.jButtonOK;
     }
@@ -113,7 +112,7 @@ public class OkCancelDialog extends BottomPanelButtonDialog {
     
     /**
      * Shows or hides this Dialog depending on the value of parameter visible. If visible is
-     * true, the selected button is set to OK_BUTTON.
+     * true, the selected option is set to {@link ChosenOption#Ok}.
      *
      * @param visible if true, makes the dialog visible, otherwise hides the dialog.
      */
@@ -126,7 +125,8 @@ public class OkCancelDialog extends BottomPanelButtonDialog {
     
     /**
      * This method carries out the actions when the user presses the Ok button
-     * before hiding the dialog.
+     * before hiding the dialog. A checked exception it throws is rethrown as an
+     * {@link UnrecoverableException}.
      *
      * @return true if the dialog box can be closed.
      */
@@ -136,8 +136,8 @@ public class OkCancelDialog extends BottomPanelButtonDialog {
     }
     
     /**
-     * This method carries out the actions when the user press the Cancel button
-     * before hide the dialog.
+     * This method carries out the actions when the user presses the Cancel button,
+     * presses ESC or closes the window, before the dialog is hidden.
      */
     protected void doCancelClickBeforeHide() throws ThereIsNoPotentialInNodeException {
         selectedOption = ChosenOption.Cancel;

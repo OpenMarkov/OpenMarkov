@@ -11,7 +11,7 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Event object carrying the source panel and its new dimensions after a resize.
+ * Event object carrying the panel that notified a change of the size it needs, and its size at that moment.
  */
 public class PanelResizeEvent {
 	private final JPanel source;

@@ -30,7 +30,8 @@ import java.awt.event.ActionListener;
 import java.util.Vector;
 
 /**
- * This panel contains a table whose first column represents a key data.
+ * This panel contains a table whose first column represents a key data, and at its right the buttons Add, Delete
+ * and, when the panel is reorderable, Up and Down. Subclasses decide what Add does.
  *
  * @author jmendoza
  * @version 1.1 jlgozalo Add support for i18N by having setName() property to
@@ -105,8 +106,7 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     private final boolean firstColumnHidden;
 
     /**
-     * Tells the user that renaming a state was refused, and why. In a method of its own so tests can silence the
-     * dialog.
+     * Tells the user that renaming a state was refused, and why. Tests override it to silence the dialog.
      */
     protected void warnStateRenameRejected(String reason) {
         JOptionPane.showMessageDialog(this, reason, stringDatabase.getString("StateNotRenamed.Title"),
@@ -114,14 +114,14 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     }
     
     /**
-     * This is the default constructor
+     * Creates the panel without laying out its components; subclasses call {@link #initialize()} for that.
      *
-     * @param firstColumnHidden
+     * @param firstColumnHidden if true, the first column is hidden.
      * @param columns     array of texts that appear in the header of the columns.
      * @param data        content of the cells.
      * @param reorderable if true, the elements of the table can be reordered.
-     * @param modifiable  if true, the cells of the table (except the first) are
-     *                    modifiable.
+     * @param modifiable  if true, the cells of the table are modifiable.
+     * @param showHeader  if true, the header of the columns is shown.
      */
     public KeyTablePanel(String[] columns, Object[][] data, boolean reorderable, boolean modifiable,
                          boolean showHeader, boolean firstColumnHidden) {
@@ -134,7 +134,7 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     }
     
     /**
-     * This method initializes this instance.
+     * Lays out the table and, at its right, the buttons.
      */
     protected void initialize() {
         
@@ -163,8 +163,7 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     }
     
     /**
-     * The table scrolls by itself. Inside a second scroll pane it kept its own width while the outer one showed
-     * less, so the right part of each row, where numbers are aligned, was out of sight (error 355).
+     * Returns the values table, which scrolls by itself (error 355).
      *
      * @return the values table.
      */
@@ -173,9 +172,7 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     }
     
     /**
-     * This method initializes valuesTable.
-     *
-     * @return a new values table.
+     * Returns the values table, creating it the first time.
      */
     public KeyTable getValuesTable() {
         if (valuesTable == null) {
@@ -187,23 +184,18 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     }
     
     /**
-     * This method initializes tableModel.
-     *
-     * @return a new tableModel.
+     * Returns the table model, creating it the first time.
      */
     protected OMTableModel getTableModel() {
         if (tableModel == null) {
-            // The titles of the columns are kept whether the first one is hidden or not: hiding it used to be the only
-            // way to keep them, so the panel of a regression hid its covariates (error 158 of the pending list)
+            // The titles of the columns are kept whether the first one is hidden or not (error 158 of the pending list)
             tableModel = new OMTableModel(data, columns, true);
         }
         return tableModel;
     }
     
     /**
-     * This method initializes buttonPanel.
-     *
-     * @return a new button panel.
+     * Returns the panel of buttons, creating it the first time.
      */
     protected JPanel getButtonPanel() {
         
@@ -233,9 +225,8 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     }
     
     /**
-     * This method initializes upValueButton.
-     *
-     * @return a new up value button.
+     * Returns the button that moves the selected row up, creating it the first time; it is visible only if the
+     * panel is reorderable.
      */
     protected JButton getUpValueButton() {
         
@@ -253,9 +244,8 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     }
     
     /**
-     * This method initializes downValueButton.
-     *
-     * @return a new down value button.
+     * Returns the button that moves the selected row down, creating it the first time; it is visible only if the
+     * panel is reorderable.
      */
     protected JButton getDownValueButton() {
         
@@ -273,9 +263,7 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     }
     
     /**
-     * This method initializes addValueButton.
-     *
-     * @return a new add value button.
+     * Returns the Add button, creating it the first time.
      */
     protected JButton getAddValueButton() {
         
@@ -291,7 +279,7 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     }
     
     /**
-     * Enables or disabled the AddValue button.
+     * Enables or disables the AddValue button.
      *
      * @param enabled if true, it will be enabled; otherwise, disabled.
      */
@@ -328,9 +316,7 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     }
     
     /**
-     * This method initializes removeValueButton.
-     *
-     * @return a new delete value button.
+     * Returns the Delete button, which removes the selected row, creating it the first time.
      */
     protected JButton getRemoveValueButton() {
         
@@ -375,7 +361,7 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     }
     
     /**
-     * Invoked when the button 'add' is pressed.
+     * Invoked when the button 'add' is pressed. This implementation adds no row.
      */
     protected void actionPerformedAddValue(ActionEvent e) throws DoEditException, ThereIsNoNodeInDataException {
         System.out.println();
@@ -437,7 +423,7 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
         removeValueButton.setEnabled(index != -1 && rowCount > minimumRowCount());
     }
 
-    /** The fewest rows the list may be left with: «Delete» is disabled when it has no more. */
+    /** Returns the fewest rows the list may be left with: «Delete» is disabled when it has no more. */
     protected int minimumRowCount() {
         return 2;
     }
@@ -485,7 +471,7 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     // ESCA-JAVA0173:
     
     /**
-     * Sets a new table model with new data.
+     * Replaces the rows of the table with {@code newData}, keeping the column names.
      *
      * @param newData new data for the table.
      */

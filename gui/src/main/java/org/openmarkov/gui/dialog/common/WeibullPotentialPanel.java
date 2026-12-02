@@ -229,6 +229,11 @@ public class WeibullPotentialPanel extends PotentialPanel implements ItemListene
     
     }
     
+    /**
+     * When the user chooses another time variable, removes the covariate with its name from the table of
+     * coefficients, adds back the previous time variable, if any, as a covariate with coefficient 0, and resizes the
+     * uncertainty matrix to the new covariates, filling its empty cells with zeros.
+     */
     @Override public void itemStateChanged(ItemEvent e) {
         if (e.getSource().equals(timeVariableComboBox) && timeVariableComboBox.getSelectedItem() != null
                 && !timeVariableComboBox.getSelectedItem().equals(selectedTimeVariable)) {
@@ -281,6 +286,10 @@ public class WeibullPotentialPanel extends PotentialPanel implements ItemListene
         }
     }
     
+    /**
+     * When the table of coefficients reports a change, resizes the uncertainty matrix to its covariates, labels its
+     * rows and columns with them and fills its empty cells with zeros.
+     */
     @Override public void actionPerformed(ActionEvent e) {
         if (e.getSource().equals(regressionPanel)) {
             DefaultTableModel covariateTableModel = (DefaultTableModel) regressionPanel.getValuesTable().getModel();

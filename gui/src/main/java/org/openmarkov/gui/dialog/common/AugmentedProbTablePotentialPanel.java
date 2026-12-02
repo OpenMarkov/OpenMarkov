@@ -31,27 +31,9 @@ import java.awt.event.MouseEvent;
 import java.util.List;
 
 /**
- * This class implements a Table potential table with the following features:
- * <ul>
- * <li>Its elements, except the first column, are modifiable.
- * <li>New
- * elements can be added, creating a new key row with empty data.
- * s* <li>The
- * key data (first column) consist of a key string following of the index of the
- * row and it is used for internal purposes only.
- * s* <li>The key data is
- * hidden.
- * s* <li>The information of a row (except the first column) can not
- * be taken up or down.
- * s* <li>The rows can not be removed.
- * s* <li>The first
- * editable row is the one that has the values of the potentials.
- * s* <li>The
- * rows between 0 and the first editable row are ocuppied by the values of the
- * states of the parents of the variable.
- * s* <li>The header of columns is
- * hidden.</li>
- * </ul>
+ * Panel for editing an {@link AugmentedProbTablePotential}: a table laid out like that of
+ * {@link TablePotentialPanel}, with the parents and their states in the top rows and the states of the node in the
+ * first column, whose data cells hold expressions over the parameter variables of the potential instead of numbers.
  *
  * @author carmenyago Apr/2017
  */
@@ -85,7 +67,7 @@ public class AugmentedProbTablePotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * This method creates, initialises, and displays an AugmentedValuesTable object for the first potential of the node
+     * Creates the panel, with an {@link AugmentedValuesTable} that shows the first potential of the node.
      *
      * @param node : node whose first potential is a AugmentedProbTablePotential
      */
@@ -129,7 +111,6 @@ public class AugmentedProbTablePotentialPanel extends TablePotentialPanel {
      * @return the tableModel of valuesTable.
      *
      * @see ValuesTable
-     * revised--&gt;minor changes
      */
     @Override protected ValuesTableModel getTableModel() {
         if ((valuesTable == null) || (valuesTable.getTableModel() == null)) {
@@ -152,13 +133,10 @@ public class AugmentedProbTablePotentialPanel extends TablePotentialPanel {
      * fills the tableData (tableData consists of headers + data),
      * sets the columns name in a Excel mode (A,B,C,...AA,AB...),
      * sets the tableModel in valuesTable( tableData + column names),
-     * sets uncertaintyInColumns with the columns with uncertainty,
-     * sets the cell renders according to the type of node, and
-     * in the tableMoel, sets the not editable cells due to links restrictions and uncertainty in columns.
-     * Finally, this method adjust the size of the cells in valuesTable
-     * UNCLEAR--&gt; It is necessary to Override??
-     *
-     * @author carmenyago
+     * sets the cell renderers according to the type of node, with no column marked as uncertain,
+     * and adjusts the width of the columns of valuesTable.
+     * Unlike {@link TablePotentialPanel#setData()}, it neither computes the columns with uncertainty nor makes
+     * cells not editable because of link restrictions.
      */
     @Override public void setData() throws ThereIsNoPotentialInNodeException {
         
@@ -192,8 +170,8 @@ public class AugmentedProbTablePotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * Sets a new table model with new data and new columns in valuesTable
-     * Only to put and AugmentedValuesTableModel--&gt;Change in values table
+     * Sets a new table model with new data and new columns in valuesTable.
+     * The model is an {@link AugmentedValuesTableModel}, and the first and last editable rows are set in valuesTable.
      *
      * @param newData    new data for the table
      * @param newColumns new columns for the table
@@ -224,21 +202,16 @@ public class AugmentedProbTablePotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * Creates and empty array of empty objects with the [number_of_rows][number_of_columns] of the valuesTable
-     * Considers the potential is not null
-     * Minor override only necessary for calculateFirstEditableRow,also removed tableDeltaPotential lines
-     *
-     * @author carmenyago
-     * <p>
-     * Continuous variables have only one state
-     * tableSize is always greater than 0
+     * Creates and empty array of empty objects with the [number_of_rows][number_of_columns] of the valuesTable:
+     * a row for each parent and for each state of the node, and a column for each configuration of the parents
+     * plus the first one. It also sets the first and last editable rows from the AugmentedProbTable.
+     * Considers the potential is not null.
      */
     @Override protected Object[][] createEmptyTable() {
         
         int numColumns = 1; // Variables column
         AugmentedProbTable tablePotential = getTablePotential();
         // First editable row coincides with the number of parents
-        //CHANGE (minor node by tablePotential
         firstEditableRow = PotentialsTablePanelOperations.calculateFirstEditableRow(tablePotential);
         
         // The baseIndexForCoordinates is the first editable row--&gt;What for--&gt;UNCLEAR
@@ -263,12 +236,11 @@ public class AugmentedProbTablePotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * Sets the data table from potential in oldValues
+     * Puts the expressions of the AugmentedProbTable in the data cells of oldValues.
      *
-     * @param oldValues the old values
+     * @param oldValues the table being filled
      *
-     * @return an array filled with the date table from tablePotential or tableDeltaPotential filled with the data values
-     * from tablePotential or tableDeltaPotential in the correct positions to be displayed by ValuesTable
+     * @return oldValues, with the expressions in the positions where ValuesTable displays them
      */
     @Override protected Object[][] setPotentialDataInCentreArea(Object[][] oldValues) {
         Object[][] values = oldValues;
@@ -291,9 +263,7 @@ public class AugmentedProbTablePotentialPanel extends TablePotentialPanel {
     
     /**
      * This method calculates the number of data cells and stores it in the attribute positions.
-     * The number of data cell is the product of the number of states of all variables
-     * <p>
-     * Override because we need the variables in tablePotential no in potential
+     * The number of data cells is the product of the numbers of states of the variables of the AugmentedProbTable.
      */
     @Override protected long setNumberOfPostions() {
         AugmentedProbTable tablePotential = getTablePotential();
@@ -306,10 +276,7 @@ public class AugmentedProbTablePotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * This method initialises valuesTable and defines that first two columns cannot be selected
-     *
-     * @return a new values table.
-     * revised--&gt;not changed
+     * Returns the values table, creating a {@link ValuesTable} if there is none.
      */
     @Override public ValuesTable getValuesTable() {
         if (valuesTable == null) {
@@ -350,9 +317,8 @@ public class AugmentedProbTablePotentialPanel extends TablePotentialPanel {
     //	}
     
     /**
-     * Method to define the specific listeners in this table (not defined in the
-     * common KeyTable hierarchy. This method creates the evidence object
-     * when the user do right click on the table.
+     * Makes every cell be edited with a {@link VariableExpressionTextField} that offers the parameter variables of
+     * the potential and does not let the editing end while the expression is not valid.
      */
     @Override protected void setTableSpecificListeners() {
         valuesTable.onScrollableTable(omjTable -> {
@@ -398,7 +364,8 @@ public class AugmentedProbTablePotentialPanel extends TablePotentialPanel {
     }
     
     /**
-     * This class overrides the double click listener calling the
+     * Mouse listener that, on a single click on a cell, opens an {@link ArithmeticExpressionDialog} to edit its
+     * expression. This class does not register it on any table.
      */
     private class MouseClickedListener extends MouseAdapter {
         

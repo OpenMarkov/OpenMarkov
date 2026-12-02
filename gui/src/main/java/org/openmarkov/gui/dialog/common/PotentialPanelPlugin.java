@@ -19,5 +19,8 @@ import java.lang.annotation.Target;
  * {@link Potential} types. Discovered at runtime by {@link PotentialPanelManager}.
  */
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface PotentialPanelPlugin {
+    /**
+     * The potential classes whose potentials the annotated panel edits.
+     */
     Class<? extends Potential>[] potentialClasses();
 }

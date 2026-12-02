@@ -29,7 +29,8 @@ import java.awt.*;
 
 /**
  * Panel for editing a {@link ConditionalGaussianPotential}, providing buttons to
- * edit the mean and variance sub-potentials in separate dialogs.
+ * edit the mean and variance sub-potentials in separate dialogs. The edits act on a copy of the potential, which
+ * replaces the potential of the node when the changes are saved.
  */
 @SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = ConditionalGaussianPotential.class)
 public class ConditionalGaussianPotentialPanel
@@ -106,6 +107,10 @@ public class ConditionalGaussianPotentialPanel
         }
     }
     
+    /**
+     * Puts the mean and the variance of the copy being edited each in a network of its own, which the edit dialogs
+     * show, and listens to the edits done in them. The argument is not used.
+     */
     @Override public void setData(Node node) {
         ProbNet meanDummyNet = new ProbNet(probNet.getNetworkType());
         meanDummyNode = meanDummyNet.addPotential(newPotential.getMean());
@@ -136,7 +141,7 @@ public class ConditionalGaussianPotentialPanel
     }
     
     @Override public void afterEditExecutes(@UnknownNullability PNEdit edit) {
-        // Update new potential and potential panel
+        // Update new potential
         if (edit instanceof PotentialChangeEdit pcEdit) {
             newPotential.setMean(meanDummyNode.getPotentials().get(0));
             newPotential.setVariance(varianceDummyNode.getPotentials().get(0));

@@ -20,8 +20,9 @@ import javax.swing.event.TableModelListener;
 import javax.swing.table.TableModel;
 
 /**
- * This class implements a key table with a table model which renders the cells
- * according to the class type.
+ * Table of the states of the parent of a link, each with a check box that says whether the state reveals the link.
+ * Ticking or clearing a box adds the state to the revealing states of the link or removes it at once. The states
+ * cannot be added, removed or moved.
  ***/
 public class SelectableKeyTablePanel extends PrefixedKeyTablePanel implements TableModelListener {
     /***
@@ -29,9 +30,6 @@ public class SelectableKeyTablePanel extends PrefixedKeyTablePanel implements Ta
      */
     private static final int CHECKBOX_COLUMN_WIDTH = 60;
     private static final int STATENAME_COLUMN_WIDTH = 440;
-    /**
-     *
-     */
     private static final long serialVersionUID = 1L;
     /***
      * Link containing the revelation conditions
@@ -62,11 +60,6 @@ public class SelectableKeyTablePanel extends PrefixedKeyTablePanel implements Ta
         getValuesTable().getColumn(1).setPreferredWidth(STATENAME_COLUMN_WIDTH);
     }
     
-    /**
-     * This method initializes tableModel.
-     *
-     * @return a new tableModel.
-     */
     @Override protected OMTableModel getTableModel() {
         if (tableModel == null) {
             tableModel = new OMTableModel(data, columns, true);
@@ -76,9 +69,10 @@ public class SelectableKeyTablePanel extends PrefixedKeyTablePanel implements Ta
     }
     
     /**
-     * Invoked when the row selection changes.
+     * Invoked when a cell changes: adds the state of the changed row to the revealing states of the link, or removes
+     * it, according to the new value of the check box. The rows show the states in reverse order.
      *
-     * @param e selection event information.
+     * @param e change event information.
      */
     @Override public void tableChanged(TableModelEvent e) {
         int row = e.getFirstRow();

@@ -77,6 +77,9 @@ public final class RequestDialogger<Content extends Container, T> {
         return requestDialogger;
     }
     
+    /**
+     * Creates a new request dialog whose content is a panel holding {@code components}, in this order.
+     */
     public static RequestDialogger<JPanel, Boolean> of(Window owner, Component... components) {
         var panel = new JPanel();
         for (var component : components) {
@@ -199,12 +202,14 @@ public final class RequestDialogger<Content extends Container, T> {
     }
     
     /**
-     * Transforms the dialog's result type by applying a mapping function to the content.
+     * Transforms the dialog's result type by applying a mapping function to the content. After this call, the OK
+     * button runs only the callbacks of the new builder.
      *
      * @param token    type token for the new result type
      * @param function function that extracts the result from the content container
      * @param <T>      the new result type
-     * @return a new builder with the mapped result type
+     * @return a new builder with the mapped result type, which shares the dialog, the validations and the cancel
+     * callbacks of this one and keeps only the OK callbacks whose type is assignable from the new one
      */
     public <T> RequestDialogger<Content, T> mapInputAs(TypeToken<T> token, Function<Content, @NotNull T> function) {
         ArrayList<Tokenized<?, Consumer<T>>> newOnOK = this.onOk.stream()
@@ -267,6 +272,11 @@ public final class RequestDialogger<Content extends Container, T> {
             this.errors.add(error);
         }
         
+        /**
+         * Records {@code error} if {@code when} is true.
+         *
+         * @return {@code when}
+         */
         public boolean addErrorWhen(boolean when, String error) {
             if (when) {
                 this.errors.add(error);

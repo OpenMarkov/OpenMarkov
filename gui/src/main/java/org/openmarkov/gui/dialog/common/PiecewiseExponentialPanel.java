@@ -24,10 +24,11 @@ import java.util.Map;
 import java.util.TreeMap;
 
 /**
- * This class implements the Panel for PiecewiseExponentialPotential. This panel has one combobox for selecting a variable
+ * Panel for editing a {@link PiecewiseExponentialPotential}: two check boxes, to take the initial time from the
+ * first row of the table and to read the values of the table as rates; a {@link FunctionPotentialPanel} with the
+ * function that gives the initial time; and a {@link PiecewiseExponentialTablePanel} with the stretches.
  * <p>
- * FIXME --> replace the variable with a FunctionPotential;
- * FIXME --> replace the table
+ * FIXME --&gt; replace the table
  *
  * @author cmyago
  * @version 1.0 - cmyago - 04/11/2023
@@ -39,7 +40,7 @@ public class PiecewiseExponentialPanel
     FunctionPotentialPanel functionPanel ;
 
     /**
-     * When checked the initial value is the first interval value
+     * When checked, the function of the initial time becomes the time in the first row of the table
      */
     JCheckBox initValueCheck;
 
@@ -56,9 +57,8 @@ public class PiecewiseExponentialPanel
 
 
     /**
-     * Creates a DistributionTablePotentialPanel for eventNode. If eventNode stores a DistributionTablePotential, this is displayed.
-     * Otherwise an Exact distribution is displayed.
-     * @param node - event node which contains the DistributionTablePotential
+     * Creates the panel for the first potential of {@code node}, which must be a PiecewiseExponentialPotential.
+     * @param node - event node which contains the PiecewiseExponentialPotential
      */
     public PiecewiseExponentialPanel(Node node) throws ThereIsNoPotentialInNodeException {
         super();
@@ -112,7 +112,7 @@ public class PiecewiseExponentialPanel
     }
 
 
-    /** The table of the stretches; in a method of its own so tests can silence its warnings. */
+    /** Creates the table of the stretches. Tests override it to silence its warnings. */
     protected PiecewiseExponentialTablePanel createTablePanel(Object[][] data) {
         return new PiecewiseExponentialTablePanel(data);
     }
@@ -141,15 +141,14 @@ public class PiecewiseExponentialPanel
         return result;
     }
 
-    /**
-     *
-     * @param e jcDistribution with the new selected distribution or jcParametrization with the new selected parametrization
-     */
     @Override
     public void itemStateChanged(ItemEvent e) {
     }
 
 
+    /**
+     * Does nothing: the panel shows the potential it took in the constructor.
+     */
     @Override
     public void setData(Node node) {
 

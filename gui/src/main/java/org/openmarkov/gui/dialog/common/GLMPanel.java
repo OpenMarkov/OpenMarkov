@@ -27,7 +27,8 @@ import java.util.List;
 
 /**
  * Table panel for editing covariates and their coefficients in a
- * {@link GLMPotential} regression model.
+ * {@link GLMPotential} regression model. Double-clicking a covariate that is not mandatory opens a dialog to edit its
+ * expression, and the Delete button is disabled on a mandatory covariate.
  */
 @SuppressWarnings("serial") public class GLMPanel extends KeyTablePanel {
     
@@ -35,7 +36,7 @@ import java.util.List;
     private GLMPotential potential = null;
     
     public GLMPanel() {
-        // The covariates are shown: they were hidden as if they were an internal key (error 158)
+        // The covariates are shown (error 158)
         super(new String[]{"Covariate", "Coefficient"}, new Object[0][2], true, true, true, false);
         getValuesTable().onTables(omjTable -> omjTable.setDefaultRenderer(String.class, new CoefficientTableCellRenderer()));
         listeners = new ArrayList<>();
@@ -47,7 +48,9 @@ import java.util.List;
     }
     
     /**
-     * Invoked when the button 'add' is pressed.
+     * Invoked when the button 'add' is pressed: asks for the expression of a new covariate and inserts it, with
+     * coefficient 0, below the selected row (at the top if no row is selected). The listeners are told even if the
+     * user cancels.
      */
     @Override protected void actionPerformedAddValue(ActionEvent e) {
         ArithmeticExpressionDialog expressionDialog = new ArithmeticExpressionDialog(null, potential.getVariables(), null);
@@ -87,6 +90,10 @@ import java.util.List;
         notifyActionListeners(new ActionEvent(this, 4, "Down"));
     }
     
+    /**
+     * Adds a listener that is told, with the commands {@code Add}, {@code Remove}, {@code Up} and {@code Down}, when
+     * the user presses the buttons of the panel.
+     */
     public void addActionListener(ActionListener listener) {
         listeners.add(listener);
     }
@@ -101,6 +108,9 @@ import java.util.List;
         }
     }
     
+    /**
+     * Shows the covariates of {@code potential} with their coefficients; a covariate without a coefficient gets 0.
+     */
     public void setData(GLMPotential potential) {
         this.potential = potential;
         double[] coefficients = potential.getCoefficients();
@@ -142,7 +152,7 @@ import java.util.List;
             for (VariableExpression mandatoryCovariate : mandatoryCovariates) {
                 isMandatory |= mandatoryCovariate.asStringExpression().equals(covariate.asStringExpression());
             }
-            // Only removing depends on the row: adding used to be turned off on a mandatory one too (error 157)
+            // Only removing depends on the row (error 157)
             setEnabledRemoveValue(!isMandatory);
         }
     }

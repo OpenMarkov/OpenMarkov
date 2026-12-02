@@ -26,17 +26,16 @@ import java.io.Serial;
 import java.util.Arrays;
 
 /**
- * This class implements a table that has at least one column. The first column
- * is unmodifiable, has a prefixed width and the rest of cells are modifiable
- * clicking twice on them or they can't be modified. It depends of a parameter
- * of the constructor. All of the columns cannot be resized.
+ * A table whose first column stays in place while the other columns scroll, and can be hidden. The cells can be
+ * edited only while the table is modifiable (see the constructor and {@link #setModifiable(boolean)}). The columns can
+ * be neither reordered nor resized.
  *
  * @author jmendoza
  * @version 1.0 jmendoza
  */
 public class KeyTable extends StickyColumnsTablePane {
     /**
-     * Width of the key column.
+     * Height of the rows, in pixels.
      */
     private static final int ROW_HEIGHT = 20;
     /**
@@ -49,26 +48,25 @@ public class KeyTable extends StickyColumnsTablePane {
      */
     private final boolean created;
     /**
-     * This variable says if the table can be modified. False by default
+     * This variable says if the cells of the table can be edited.
      */
     private boolean modifiable;
     /**
-     * This variable says if the first column is hidden. Not Visible by default
+     * This variable says if the first column is hidden.
      */
     private boolean firstColumnHidden;
     /**
-     * This variable is used to display or not the column header. Visible by
-     * default
+     * This variable is used to display or not the column header.
      */
     private boolean showColumnHeader;
     
     /**
-     * Constructs a JTable that is initialized with dm as the data model, a
-     * default column model, and a default selection model.
+     * Constructs a table that shows the data of {@code dm}, with its first column fixed.
      *
-     * @param dm         the data model for the table.
-     * @param modifiable specifies if the cells (except the first column) are
-     *                   modifiable.
+     * @param dm                the data model for the table.
+     * @param modifiable        specifies if the cells are modifiable.
+     * @param firstColumnHidden specifies if the first column is hidden.
+     * @param showColumnHeader  specifies if the column headers are shown.
      */
     public KeyTable(OMTableModel dm, boolean modifiable, boolean firstColumnHidden, boolean showColumnHeader) {
         super(dm, 1);
@@ -91,12 +89,10 @@ public class KeyTable extends StickyColumnsTablePane {
     // ESCA-JAVA0126:
     
     /**
-     * Sets the data model for this table to newModel and registers with it for
-     * listener notifications from the new data model.
+     * Sets the data model for this table to newDataModel and applies the default configuration of the table
+     * ({@link #defaultConfiguration()}).
      *
      * @param newDataModel the new data source for this table.
-     *
-     * @throws IllegalArgumentException if newModel is null.
      */
     @Override public final void setModel(OMTableModel newDataModel) throws IllegalArgumentException {
         super.setModel(newDataModel);
@@ -106,29 +102,27 @@ public class KeyTable extends StickyColumnsTablePane {
         this.defaultConfiguration();
     }
     
-    /**
-     * @param modifiable the modifiable to set
-     */
     public final void setModifiable(boolean modifiable) {
         this.modifiable = modifiable;
     }
     
     /**
-     * @param firstColumnHidden the firstColumnHidden to set
+     * Sets whether the first column is hidden; the change takes effect when the next model is set.
      */
     public final void setFirstColumnHidden(boolean firstColumnHidden) {
         this.firstColumnHidden = firstColumnHidden;
     }
     
     /**
-     * @param showColumnHeader the showColumnHeader to set
+     * Sets whether the column headers are shown; the change takes effect when the next model is set.
      */
     protected final void setShowColumnHeader(boolean showColumnHeader) {
         this.showColumnHeader = showColumnHeader;
     }
     
     /**
-     * This method configures the table to a default state.
+     * This method configures the table to a default state: colours, single-row selection, editing by a double
+     * click when modifiable, headers that cannot be reordered or resized, and the first column hidden or not.
      */
     protected void defaultConfiguration() {
         this.setBackground(GUIColors.Tables.KeyTable.BACKGROUND_COLOR.getColor());// Component color
@@ -182,7 +176,7 @@ public class KeyTable extends StickyColumnsTablePane {
             column.setResizable(false);
             // Fixing issue 221
             // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/221/button-delete-in-node-properties-parents
-            // Without the following line, the column actually showed three dot
+            // The header renderer is empty, so that the hidden column shows nothing
             column.setHeaderRenderer(new DefaultTableCellRenderer() {
                 @Override
                 public Component getTableCellRendererComponent(JTable table, Object value,
@@ -214,6 +208,9 @@ public class KeyTable extends StickyColumnsTablePane {
         });
     }
     
+    /**
+     * Cancels the editing in any cell of the table, without recording the new value.
+     */
     public void cancelCellEditing(){
         this.onTables(omjTable -> {
             if (omjTable.getCellEditor() instanceof TableCellEditor currentEditor) {
