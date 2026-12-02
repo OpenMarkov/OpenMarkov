@@ -39,20 +39,10 @@ final class TablePotentialArithmetic {
     private TablePotentialArithmetic() {
     }
 
-    /**
-     * @param tablePotentials {@code ArrayList} of extends {@code Potential}.
-     *
-     * @return A {@code TablePotential} as result.
-     */
     static TablePotential multiply(List<TablePotential> tablePotentials) {
         return multiply(tablePotentials, true);
     }
 
-    /**
-     * @param potentials {@code ArrayList} of extends {@code Potential}.
-     *
-     * @return A {@code TablePotential} as result.
-     */
     static TablePotential multiply(TablePotential... potentials) {
         List<TablePotential> potentialsToMultiply = new ArrayList<>();
         Collections.addAll(potentialsToMultiply, potentials);
@@ -60,12 +50,10 @@ final class TablePotentialArithmetic {
     }
 
     /**
-     * @param tablePotentials {@code ArrayList} of extends {@code Potential}.
-     * @param reorder         Sorts or not the potentials prior to multiplication.
-     *                        {@code boolean}.
+     * Returns the product of {@code tablePotentials}. A list of one is answered with that very
+     * potential, not with a copy.
      *
-     * @return A {@code TablePotential} as result. //TODO
-     * <p>A list of one is answered with that very potential, not with a copy.
+     * @param reorder         Sorts or not the potentials by table size prior to multiplication.
      */
     static TablePotential multiply(List<TablePotential> tablePotentials, boolean reorder) {
         int numPotentials = tablePotentials.size();
@@ -198,10 +186,8 @@ final class TablePotentialArithmetic {
     }
 
     /**
-     * @param tablePotentials {@code List} of {@code TablePotential}s.
-     *
-     * @return {@code TablePotential}
-     * <p>A list of one is answered with that very potential, not with a copy.
+     * Returns the sum of {@code tablePotentials}. A list of one is answered with that very potential,
+     * not with a copy.
      */
     static TablePotential sum(List<TablePotential> tablePotentials) {
         if (tablePotentials == null || tablePotentials.isEmpty()) {
@@ -352,8 +338,6 @@ final class TablePotentialArithmetic {
     }
 
     /**
-     * @param utilityPotentials {@code List} of {@code TablePotential}s.
-     *
      * @return A TablePotential for each criterion
      */
     static List<TablePotential> sumByCriterion(List<TablePotential> utilityPotentials) {
@@ -396,9 +380,9 @@ final class TablePotentialArithmetic {
     }
 
     /**
-     * @param potentials Collection of potentials
-     *
-     * @return The potential role
+     * Returns the role of the product of {@code potentials}: {@code UNSPECIFIED} if any of them is
+     * additive, otherwise {@code JOINT_PROBABILITY} if any of them is a joint probability, and
+     * {@code CONDITIONAL_PROBABILITY} otherwise.
      */
     static PotentialRole getRole(Collection<? extends Potential> potentials) {
         PotentialRole role = PotentialRole.CONDITIONAL_PROBABILITY; // Default value
@@ -419,14 +403,12 @@ final class TablePotentialArithmetic {
     }
 
     /**
-     * Divides two {@code TablePotential}s using the accumulated offsets algorithm.
+     * Divides two {@code TablePotential}s using the accumulated offsets algorithm. Where the
+     * denominator is zero, the quotient is zero.
      *
-     * @param numerator   {@code Potential}.
-     * @param denominator {@code Potential}.
-     *
-     * @return The quotient: A {@code TablePotential} with the union of the
-     * variables of numerator and denominator. Condition: numerator and
-     * denominator have the same domain (variables)
+     * @return The quotient: A {@code TablePotential} whose variables are those of the numerator
+     * followed by those of the denominator that the numerator does not have, with role
+     * {@code CONDITIONAL_PROBABILITY}
      */
     static TablePotential divide(Potential numerator, Potential denominator) {
         // Get variables and create quotient potential.
@@ -448,7 +430,7 @@ final class TablePotentialArithmetic {
         int numVariables = quotient.getNumVariables();
 
         // Gets the tables of each TablePotential
-        //TODO: The array positionTies is never read.
+        //TODO: The array tables is never read.
         double[][] tables = new double[2][];
         tables[0] = tNumerator.getValues();
         tables[1] = tDenominator.getValues();
@@ -496,13 +478,7 @@ final class TablePotentialArithmetic {
     }
 
     /**
-     * Divide two potentials when one of them has any variable
-     *
-     * @param numerator               {@code TablePotential}
-     * @param denominator             {@code TablePotential}
-     * @param quotient                {@code TablePotential}
-     * @param numNumeratorVariables   {@code int}
-     * @param numDenominatorVariables {@code int}
+     * Divide two potentials when one of them has no variables
      *
      * @return quotient The {@code TablePotential} received with its table.
      */
@@ -532,10 +508,11 @@ final class TablePotentialArithmetic {
     }
 
     /**
-     * @param numerator   <tt>Potential</tt>
-     * @param denominator <tt>Potential</tt>
+     * Divides {@code numerator} by {@code denominator} as {@link #divide(Potential, Potential)} does,
+     * after checking that both are {@code TablePotential}s.
      *
-     * @return The quotient
+     * @throws NotSupportedOperationException if either of them is {@code null} or is not a
+     *                                        {@code TablePotential}
      */
     static Potential dividePotentials(Potential numerator, Potential denominator) {
         // parameter correct type verification before calling right method
@@ -620,7 +597,7 @@ final class TablePotentialArithmetic {
             // multiply
             for (int iPotential = 0; iPotential < numPotentials; iPotential++) {
                 int potentialsPositionIPotential = potentialsPositions[iPotential];
-                // Each table goes to the operand of its parent, not to "U" + position
+                // Each table goes to the operand of its parent
                 assignment.put(utilityVariables.get(iPotential), ReferencedExpression.toExpression(tables[iPotential][potentialsPositionIPotential]));
                 // Obtain the intervention
                 if (thereAreInterventions && indexPotentialWithInterventions == iPotential) {

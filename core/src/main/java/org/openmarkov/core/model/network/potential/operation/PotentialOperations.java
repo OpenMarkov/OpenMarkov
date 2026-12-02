@@ -23,9 +23,9 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * The class {@code PotentialOperations} contains method for performing
- * basic operations in bayesian networks such as matrix multiplication,
- * marginalization, etc.
+ * Basic operations on potentials, such as multiplication, marginalization and maximization, that check
+ * their arguments (that the potentials are {@code TablePotential}s, that the variables are discrete)
+ * before calling {@link DiscretePotentialOperations}; also builds some default potentials.
  *
  * @author manuel
  * @author fjdiez
@@ -46,15 +46,16 @@ public class PotentialOperations {
     }
     
     /**
-     * @param potential           Potential
-     * @param variablesOfInterest List of the variables of interest
-     * @return Marginalized potential
+     * Sums out of {@code potential} every variable that is not in {@code variablesOfInterest}.
+     *
+     * @throws NotSupportedOperationException if {@code potential} is not a {@code TablePotential} or
+     *                                        has a variable that is neither finite-states nor discretized
      */
     public static Potential marginalize(Potential potential, List<Variable> variablesOfInterest)
             {
         
         // Obtain parameters to invoke multiplyAndMarginalize
-        // Union of the variables of the potential list
+        // Variables of the potential
         List<Variable> variables = potential.getVariables();
         
         // parameters correct type verification before calling right method
@@ -83,13 +84,13 @@ public class PotentialOperations {
     }
     
     /**
-     * @param potential            that will be marginalized
-     * @param variablesToKeep      List of variables to keep
-     * @param variablesToEliminate Listt of the variables to eliminate
-     * @return Marginalized potential
-     *                                     Condition: variablesToKeep + variablesToEliminate =
-     *                                     potential.getVariables()
-     *                                     Condition: variablesToKeep
+     * Sums {@code variablesToEliminate} out of {@code potential}; the result has the variables of
+     * {@code variablesToKeep}, in that order. The two lists together must hold every variable of
+     * {@code potential}.
+     *
+     * @throws NotSupportedOperationException if {@code potential} is not a {@code TablePotential} or
+     *                                        some variable of the lists is neither finite-states nor
+     *                                        discretized
      */
     public static Potential marginalize(Potential potential, List<Variable> variablesToKeep,
                                         List<Variable> variablesToEliminate) {
@@ -109,9 +110,10 @@ public class PotentialOperations {
     }
     
     /**
-     * @param potentials           List of table potentials
-     * @param variablesToEliminate List of the variables to eliminate
-     * @return Processed potential
+     * Multiplies {@code potentials} and sums out {@code variablesToEliminate}.
+     *
+     * @throws NotSupportedOperationException if some variable to eliminate is neither finite-states nor
+     *                                        discretized
      */
     public static Potential multiplyAndEliminate(List<TablePotential> potentials, List<Variable> variablesToEliminate)
             {
@@ -128,10 +130,9 @@ public class PotentialOperations {
     }
     
     /**
-     * @param potentials          List of table potentials
-     * @param variableToEliminate Variable to eliminate
-     * @return Processed potential
-
+     * Multiplies {@code potentials} and sums out {@code variableToEliminate}.
+     *
+     * @throws NotSupportedOperationException if the variable is neither finite-states nor discretized
      */
     public static Potential multiplyAndEliminate(List<TablePotential> potentials, Variable variableToEliminate)
             {
@@ -139,9 +140,10 @@ public class PotentialOperations {
     }
     
     /**
-     * @param potentials potentials array to multiply
-     * @return The multiplied potentials
-
+     * Returns the product of {@code potentials}; a list of one is answered with that very potential.
+     *
+     * @throws NotSupportedOperationException if the class of some potential is not exactly
+     *                                        {@code TablePotential}
      */
     @SuppressWarnings("unchecked") public static Potential multiply(List<? extends Potential> potentials)
             {
@@ -153,12 +155,12 @@ public class PotentialOperations {
     }
     
     /**
-     * @param potentials          potentials array to multiply
-     * @param variablesOfInterest Set of variables that must be kept (although
-     *                            this set may contain some variables that are not in any potential)
-     *                            {@code potentials}
-     * @return The multiplied potentials
-
+     * Multiplies {@code potentials} and sums out every variable that is not in
+     * {@code variablesOfInterest}. Variables of interest that no potential has are ignored.
+     *
+     * @throws NotSupportedOperationException if the class of some potential is not exactly
+     *                                        {@code TablePotential}, or some of their variables is
+     *                                        neither finite-states nor discretized
      */
     public static Potential multiplyAndMarginalize(List<TablePotential> potentials, List<Variable> variablesOfInterest)
             {
@@ -196,9 +198,13 @@ public class PotentialOperations {
      * @param potentials          potentials array to multiply
      * @param variablesOfInterest Set of variables that must be kept (although
      *                            this set may contain some variables that are not in any potential)
-     *                            {@code potentials}
-     * @return The multiplied potentials
-
+     * @return the pair described in
+     * {@link DiscretePotentialOperations#multiplyAndMaximize(List, List, Variable)}: the maximized
+     * {@code TablePotential} and a {@code GTablePotential} of the optimal choices
+     * @throws InvalidArgumentException       if no variable is left out
+     * @throws NotSupportedOperationException if more than one variable is left out, if the class of
+     *                                        some potential is not exactly {@code TablePotential}, or
+     *                                        if some of their variables is not finite-states
      */
     public static Object[] multiplyAndMaximize(List<Potential> potentials, List<Variable> variablesOfInterest)
             {
@@ -228,8 +234,7 @@ public class PotentialOperations {
         }
 
         // This method maximizes exactly one variable: the only one not kept. Both degenerate
-        // calls are refused with an explanation; the second used to answer wrong in silence,
-        // maximizing the first variable and losing the rest from the partition.
+        // calls are refused with an explanation.
         if (variablesToEliminate.isEmpty()) {
             throw new InvalidArgumentException("variablesOfInterest",
                     "every variable of the potentials is kept, so there is no variable left to maximize");
@@ -244,15 +249,17 @@ public class PotentialOperations {
     }
     
     /**
+     * Multiplies {@code potentials} and sums out {@code variablesToEliminate}. Condition:
+     * {@code variablesToKeep} and {@code variablesToEliminate} are a partition of the union of the
+     * variables of the potentials.
+     *
      * @param potentials           array to multiply
      * @param variablesToKeep      The set of variables that will appear in the
      *                             resulting potential
-     * @param variablesToEliminate The set of variables eliminated by
-     *                             marginalization (in general, by summing out or maximizing)
-     * @return result the multiplied potentials
-
-     *                                     Condition: variablesToKeep and variablesToEliminate are a partition of
-     *                                     the union of the variables of the potentials
+     * @param variablesToEliminate The set of variables summed out
+     * @throws NotSupportedOperationException if the class of some potential is not exactly
+     *                                        {@code TablePotential}, or some variable of the lists is
+     *                                        neither finite-states nor discretized
      */
     public static Potential multiplyAndMarginalize(List<TablePotential> potentials, List<Variable> variablesToKeep,
                                                    List<Variable> variablesToEliminate) {
@@ -271,10 +278,11 @@ public class PotentialOperations {
     }
     
     /**
-     * Gets a uniform {@code Potential} object for the variable specified.
+     * Gets a uniform {@code Potential} object for the variable specified, over the variable and those
+     * of its parents, with role {@code POLICY} for a decision and {@code CONDITIONAL_PROBABILITY}
+     * otherwise.
      *
      * @param probNet     the {@code probNet} object that contains the variable
-     * @param variable    the {@code Variable} object.
      * @param auxNodeType the nodeType of the node that match the variable.
      * @return a new UniformPotential.
      */
@@ -306,6 +314,9 @@ public class PotentialOperations {
         return new SumPotential(variables, oldPotential.getPotentialRole());
     }
     
+    /**
+     * Returns a new list with {@code variable} followed by the variables of its parents in {@code probNet}.
+     */
     public static @NotNull ArrayList<Variable> variableAndParents(ProbNet probNet, Variable variable) {
         return new ArrayList<>(Stream.concat(Stream.of(variable),
                                              probNet.getParents(probNet.getNode(variable))

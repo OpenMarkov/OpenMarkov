@@ -12,6 +12,10 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 
 import java.util.Collection;
 
+/**
+ * Base class of the operations that eliminate a variable from a set of potentials, keeping the
+ * resulting probability and utility potentials.
+ */
 public abstract class Marginalization {
 
 	private TablePotential utility;

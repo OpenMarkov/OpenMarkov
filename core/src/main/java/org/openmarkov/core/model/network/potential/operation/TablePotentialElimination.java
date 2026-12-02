@@ -205,7 +205,8 @@ final class TablePotentialElimination {
     }
 
     /**
-     * Product of the potentials that carry no strategy tree at this configuration.
+     * Product of the constant factor and the values, at this configuration, of the potentials that
+     * carry no strategy trees.
      */
     private static double gateAt(double constantFactor, double[][] tables, int[] positions,
                                  StrategyTree[][] carrierTrees) {

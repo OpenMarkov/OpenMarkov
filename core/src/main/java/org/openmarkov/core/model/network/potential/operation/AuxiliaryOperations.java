@@ -37,13 +37,7 @@ public class AuxiliaryOperations {
 	// Methods
 
 	/**
-	 * A proper potential is a potential that is not a constant; as consequence
-	 * it has a not empty set of variables and a table with more than one value.
-	 *
-	 * @param potentials An {@code ArrayList} of
-	 *                   {@code TablePotential}s
-	 * @return An {@code ArrayList} of {@code TablePotential}s without
-	 * the constant potentials.
+	 * Returns, in the same order, the potentials whose table has more than one value.
 	 */
 	public static List<TablePotential> getNonConstantPotentials(Collection<TablePotential> potentials) {
 		List<TablePotential> properPotentials = new ArrayList<>();
@@ -58,9 +52,8 @@ public class AuxiliaryOperations {
 	/**
 	 * @param collection  A generic {@code Collection}
 	 * @param classObject Class object (i.e. {@code TablePotential.class})
-	 * @return {@code true} if all the objects in the parameter
-	 * {@code collection} belongs to the parameter type
-	 * {@code classObject}.
+	 * @return {@code true} if the class of every object in {@code collection} is exactly
+	 * {@code classObject}; an object of a subclass makes it {@code false}.
 	 */
 	public static boolean checkObjectsCollectionType(Collection<?> collection, Class<?> classObject) {
 		for (Object object : collection) {
@@ -72,8 +65,6 @@ public class AuxiliaryOperations {
 	}
 
 	/**
-	 * @param collection   A {@code Collection} of {@code Variable}
-	 * @param variableType {@code VariableType})
 	 * @return {@code true} if all the variables in the parameter
 	 * {@code collection} belongs to {@code variableType}.
 	 */
@@ -87,8 +78,7 @@ public class AuxiliaryOperations {
 	}
 
 	/**
-	 * @param potentials {@code Collection} of {@code Potential}s
-	 * @return {@code ArrayList} of {@code Variable}s.
+	 * Returns the variables of {@code potentials} without repetitions, in the order in which they first appear.
 	 */
 	public static List<Variable> getUnionVariables(Collection<? extends Potential> potentials) {
 
@@ -101,11 +91,9 @@ public class AuxiliaryOperations {
 	}
 
 	/**
-	 * @param allVariables   {@code ArrayList} of {@code Variable}s
-	 * @param variablesNames {@code String[]}s
 	 * @return an {@code ArrayList} of {@code Variable}s with the
 	 * variables in {@code allVariables} whose names are contained in
-	 * {@code selectedVariables}, in the same order they are stored in
+	 * {@code variablesNames}, in the same order they are stored in
 	 * {@code variablesNames}
 	 */
 	public static List<Variable> getVariables(List<Variable> allVariables, String[] variablesNames) {

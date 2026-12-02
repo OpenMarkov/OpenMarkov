@@ -38,6 +38,10 @@ public final class TablePotentialFactory {
         return createOneValuePotential(PotentialRole.CONDITIONAL_PROBABILITY, 0.0);
     }
 
+    /**
+     * Returns a constant potential of value 0 with role {@code UNSPECIFIED} and the first decision
+     * criterion of {@code dan}, or no criterion when {@code dan} is {@code null}.
+     */
     public static TablePotential createZeroUtilityPotential(ProbNet dan) {
         TablePotential newPotential = createOneValuePotential(PotentialRole.UNSPECIFIED, 0.0);
         if (dan != null) {

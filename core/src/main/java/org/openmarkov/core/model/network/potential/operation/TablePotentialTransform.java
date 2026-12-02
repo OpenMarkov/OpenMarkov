@@ -105,7 +105,7 @@ final class TablePotentialTransform {
 
     /**
      * For each configuration of the conditioning variables where all values are
-     * zero, replaces them with a uniform distribution over the first state.
+     * zero, replaces them with a distribution that gives probability 1 to the first state.
      *
      * @param xNewPotential potential to fix
      * @return the same potential, fixed in place

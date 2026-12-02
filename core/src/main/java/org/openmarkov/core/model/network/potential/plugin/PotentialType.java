@@ -11,6 +11,11 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
+/**
+ * Annotation that makes a potential class known as a plugin and gives the names by which it is known.
+ * The first name is the main one, which is written to network files; any of them identifies the class
+ * when a network is read.
+ */
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface PotentialType {
     String[] names();
 }

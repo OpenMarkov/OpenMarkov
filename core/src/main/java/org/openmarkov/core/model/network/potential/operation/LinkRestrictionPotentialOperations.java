@@ -24,21 +24,21 @@ import java.util.List;
 import java.util.Map;
 
 /**
+ * Methods that modify the {@code TablePotential} of a node according to the link restrictions of its
+ * parent links: the configurations a restriction forbids get value 0 and, in a chance node, the other
+ * states of the same column are renormalized.
+ *
  * @author Manuel Arias
  */
 public class LinkRestrictionPotentialOperations {
 
-	/*****
-	 * This class contains methods to modify TablePotentials with the
-	 * restrictions of the link restrictions.
-	 */
 	private LinkRestrictionPotentialOperations() {
 	}
 
 	/****
-	 * Analyzes if the node has any parent link with a link restriction
+	 * Analyzes if the node has any parent link with a link restriction. It is always {@code false}
+	 * when the network has the {@link NoLinkRestriction} constraint.
 	 *
-	 * @param node Noded
 	 * @return {@code true} if the node has a link restriction
 	 */
 	public static boolean hasLinkRestriction(Node node) {
@@ -51,7 +51,6 @@ public class LinkRestrictionPotentialOperations {
 	/*****
 	 * Retrieves the parent links of a node which have a link restriction.
 	 *
-	 * @param node Node
 	 * @return a collection of links which have a link restriction.
 	 */
 	public static List<Link<Node>> getParentLinksWithRestriction(Node node) {
@@ -67,6 +66,11 @@ public class LinkRestrictionPotentialOperations {
 		return linksWithRestriction;
 	}
 
+	/**
+	 * Returns the configurations of the first potential of {@code node} (or of the table of an
+	 * {@code ExactDistrPotential}) that the restriction of some parent link forbids. Each configuration
+	 * holds one state index for each variable of that table, in its order.
+	 */
 	public static List<int[]> getStateCombinationsWithLinkRestriction(Node node) {
 		//CMI Issue #162
 		Potential p = node.getPotentials().getFirst();
@@ -88,7 +92,7 @@ public class LinkRestrictionPotentialOperations {
 			State[] var2States = var2.getStates();
 			Map<Integer, Integer> independentVariables = new HashMap<>();
 			// -1 for a variable that the table does not have, such as that of a utility, whose table has only
-			// the parents: it used to take the place of the first parent (error 154)
+			// the parents (error 154)
 			int var1Index = -1, var2Index = -1;
 			for (int i = 0; i < nodeVariables.size(); i++) {
                 Variable variable = nodeVariables.get(i);
@@ -122,14 +126,12 @@ public class LinkRestrictionPotentialOperations {
 	 *            - combination of states of the variables of the potential
 	 * @param links the links
 	 *            - parent links with a link restriction
-	 * @param node the node
-	 *            - the node
 	 * @param nodeVariables the node variables
 	 *            - the variables of the potential of the node
 	 * @param nodeStateIndex the node state index
 	 *            - the index of the state of the node
-	 * @return {@code true} if the combination of states is not influences
-	 *         by a link restriction
+	 * @return {@code true} if the restriction of some of the links forbids the combination
+	 *         of states
 	 */
 	private static boolean hasRestriction(int[] combination, Collection<Link<Node>> links, Node node,
 			List<Variable> nodeVariables, int nodeStateIndex) {
@@ -147,11 +149,10 @@ public class LinkRestrictionPotentialOperations {
 	}
 
 	/******
-	 * Recalculates the probability of the potential for the variable so that
-	 * all combinations sum up to 1. The potential is calculates for all
-	 * combinations of the variable given the state of the parent variables.
-	 * This methods only assigns probabilities to state combinations, which are
-	 * not influenced by a link restriction.
+	 * Recalculates, in place, the column of {@code potential} given by the parent states in
+	 * {@code stateCombination}: the states of the variable of {@code node} that no link restriction
+	 * forbids are rescaled to sum up to 1, or get equal shares when they all are zero. The values
+	 * of the forbidden states are not changed.
 	 *
 	 * @param node the node
 	 *            - the probability node
@@ -202,20 +203,20 @@ public class LinkRestrictionPotentialOperations {
 	}
 
 	/*******
-	 * Updates the probability potential according to the new link restriction
-	 * added. The link restriction belongs to the combination of the variables
-	 * of the link as specified by var1StateIndex and var2StateIndex.
+	 * Updates, in place, the first potential of {@code node} for a new link restriction: every
+	 * configuration in which the parent of the link has the state {@code var1StateIndex} and the child
+	 * has the state {@code var2StateIndex} gets value 0, and in a chance node each column changed is
+	 * then recalculated by {@link #redistributeProbabilities(Node, TablePotential, int[])}.
 	 *
 	 * @param node the node
 	 *            - The child node of the link.
 	 * @param linkRestriction the link restriction
-	 *            - the linkRestriction
+	 *            - only its two variables, parent and child, are used
 	 * @param var1StateIndex the var1 state index
 	 *            - the index of the state of the parent variable
 	 * @param var2StateIndex the var2 state index
 	 *            - the index of the state of the child variable.
 	 * @return the probability potential of the node updated properly.
-
 	 */
 	public static Potential updatePotentialByAddLinkRestriction(Node node, TablePotential linkRestriction,
 			int var1StateIndex, int var2StateIndex) {
@@ -255,10 +256,9 @@ public class LinkRestrictionPotentialOperations {
 	}
 
 	/*********
-	 * Updates the probability potential of the node considering the link
+	 * Updates, in place, the probability potential of the node considering the link
 	 * restrictions of any parent link.
 	 *
-	 * @param node Node
 	 * @return the probability potential of the node updated according to the
 	 *         link restrictions.
 	 */
@@ -274,8 +274,10 @@ public class LinkRestrictionPotentialOperations {
 	}
 
 	/*****
-	 * Updates the probability potential of the node according to the link
-	 * restriction.
+	 * Updates, in place, the probability potential of the node according to the link
+	 * restriction: every configuration the restriction forbids gets value 0, and in a chance node
+	 * each column changed is then recalculated by
+	 * {@link #redistributeProbabilities(Node, TablePotential, int[])}.
 	 *
 	 * @param node the node
 	 *            - the node having the potential
@@ -417,7 +419,7 @@ public class LinkRestrictionPotentialOperations {
 		// We add the combination of zeros to this pair of values
 		combinationList.add(combination.clone());
 
-		// We generate the combinations for the two main variables (var1 and var2)
+		// We generate the combinations of the other variables, with var1 and var2 fixed
 		generateCombinationNew(independentVariables, combination, combinationList);
 		return combinationList;
 	}
@@ -459,7 +461,8 @@ public class LinkRestrictionPotentialOperations {
 
 	/**
 	 * Generates all the possible states of the independents variables
-	 * (the current combination sets the immutable states defined by the nodes with the link restriction.
+	 * (the current combination sets the immutable states defined by the nodes with the link restriction),
+	 * except the first one, in which they all are 0: the caller has already added it.
 	 *
 	 * @param independentVariables Variables for that we need to generate combinations
 	 * @param currentCombination   Predefined combination with the values of the nodes with the link restriction
@@ -508,7 +511,8 @@ public class LinkRestrictionPotentialOperations {
 	/**
 	 * Sets a potential on a node and then applies link restrictions if applicable.
 	 * For non-decision nodes with a {@link TablePotential}, the potential is
-	 * updated to account for any link restrictions on the node's parent links.
+	 * updated in place to account for any link restrictions on the node's parent links.
+	 * A {@code null} potential removes all the potentials of the node.
 	 *
 	 * @param node         the node to update
 	 * @param newPotential the new potential to set

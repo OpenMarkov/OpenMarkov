@@ -18,17 +18,18 @@ import java.util.Collection;
 import java.util.List;
 
 /**
+ * Elimination of a variable by summing it out of a set of probability and additive potentials.
+ *
  * @author Manuel Arias
  */
 public class SumOutVariable extends Marginalization {
 
 	/**
-	 * Classify the potentials into probability and additive, if there are probabilities, produces a new probability potential;
-	 * if there are additive potentials, produces a new additive potential. Both without the received variable
-	 *
-	 * @param variable {@code Variable}
-	 * @param potentials     {@code List} of {@code TablePotential}
-	 * marginal probability and new utility in this order.
+	 * Classify the potentials into probability and additive. The product of the probability potentials,
+	 * with the variable summed out, becomes the probability, with role {@code JOINT_PROBABILITY}; it is
+	 * left {@code null} when it is a constant close to 1. Each additive potential is replaced by its
+	 * expected value over the states of the variable, given the other variables, and those expected values
+	 * are added up into the utility.
 	 */
 	public SumOutVariable(Variable variable, Collection<TablePotential> potentials) {
 		// Get probability and utility potentials
@@ -155,7 +156,7 @@ public class SumOutVariable extends Marginalization {
 				}
 
 			} // end of additivePotentials loop
-		} // end of if (!thereAreAdditivePotentials)
+		} // end of if (thereAreAdditivePotentials)
 
 		if (marginalProb.getNumVariables() > 0 ||
 				!DiscretePotentialOperations.almostEqual(marginalProb.getValues()[0], 1.0)) {

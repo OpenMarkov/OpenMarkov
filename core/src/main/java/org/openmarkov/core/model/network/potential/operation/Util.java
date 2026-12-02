@@ -12,12 +12,12 @@ import java.util.ArrayDeque;
 import java.util.Deque;
 
 /**
+ * Helpers that write numbers and arrays as text and adapt file paths to the operating system.
+ *
  * @author manuel
  * @author fjdiez
  * @version 1.0
  * @since OpenMarkov 1.0
- * In this class we have put all the methods that are not very well classified
- * in the rest of this application
  */
 public class Util {
     
@@ -70,28 +70,23 @@ public class Util {
 	}
     
     /**
-	 * Translates a {@code String} from windows style to UNIX (change \\
-	 * for /)
-	 *
-	 * @param windowsString {@code String}
-	 * @return String
+	 * Replaces every backslash in {@code windowsString} with the file separator of the running
+	 * system, so the path does not change on Windows.
 	 */
 	public static String platformDependentPath(String windowsString) {
 		return windowsString.replace("\\", File.separator);
 	}
 
 	/**
-	 * Replaces {@code path} for a new path with bars type / in unix
-	 * case
-	 * @param path Path
-	 * @return New path
+	 * Replaces every backslash in {@code path} with the file separator of the running system, as
+	 * {@link #platformDependentPath(String)} does.
 	 */
 	public static String getOSPath(String path) {
 		return platformDependentPath(path);
 	}
 
 	/**
-	 * Returns the the value rounded to the precision
+	 * Returns the value rounded to the precision
 	 *
 	 * @param value           the value to be rounded
 	 * @param precisionString a {@code String} like "10", "1", "0.1",
@@ -106,7 +101,8 @@ public class Util {
 
 	/**
 	 * Returns a {@code String} of the value rounded to the precision and
-	 * with the exact number of decimals (3.4 with precision 0.001 is "3.400")
+	 * with the exact number of decimals, written after a decimal comma (3.4 with precision 0.001 is
+	 * "3,400")
 	 *
 	 * @param value           the value to be rounded
 	 * @param precisionString a {@code String} like "10", "1", "0.1",

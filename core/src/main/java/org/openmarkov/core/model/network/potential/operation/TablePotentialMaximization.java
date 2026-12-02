@@ -33,9 +33,8 @@ final class TablePotentialMaximization {
     }
 
     /**
-     * How far apart two candidates may be and still count as the same. The allowed round error
-     * is a fraction of what is being compared, so a column of small products is not flattened
-     * into a tie by a fixed threshold.
+     * How far apart two candidates may be and still count as the same: a fraction
+     * {@code maxRoundErrorAllowed} of the larger of their absolute values.
      */
     private static double roundErrorOf(double one, double other) {
         return DiscretePotentialOperations.maxRoundErrorAllowed
@@ -299,9 +298,7 @@ final class TablePotentialMaximization {
     static boolean isThereAUtilityPotential(List<TablePotential> arrayListPotentials) {
         boolean isThere = false;
         for (int i = 0; (i < arrayListPotentials.size()) && !isThere; i++) {
-            // The predicate this loop lost was commented out when the UTILITY role was
-            // retired, so the method answered "no utilities here" for every list. A utility
-            // potential is nowadays one measured under a decision criterion - the same
+            // A utility potential is one measured under a decision criterion - the same
             // question sumByCriterion asks.
             isThere = arrayListPotentials.get(i).getCriterion() != null;
         }

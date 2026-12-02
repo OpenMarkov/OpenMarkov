@@ -19,9 +19,16 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-// TODO Documentar
+/**
+ * A strategy tree whose sub-trees may be shared by several branches, so that the strategy forms a
+ * directed acyclic graph rather than a tree. Each sub-tree records the branches that lead to it; the
+ * sub-trees given to its constructors must also be {@code SDAGStrategyTree}s.
+ */
 public class SDAGStrategyTree extends StrategyTree {
 
+	/**
+	 * The branches whose potential is this tree.
+	 */
 	protected Set<TreeADDBranch> parents;
 
 	public SDAGStrategyTree(Variable topVariable) {
@@ -48,6 +55,12 @@ public class SDAGStrategyTree extends StrategyTree {
 		updateParentsBranches();
 	}
 
+	/**
+	 * Returns a new tree for {@code decisionVariable} that leads each state of {@code optimalStates} to
+	 * the tree at the same position of {@code optimalStrategyTrees}, giving one branch to the states whose
+	 * trees are equal and none to those whose tree is {@code null}; with a single tree, all the states
+	 * share one branch.
+	 */
 	public static StrategyTree buildIntervention(List<StrategyTree> optimalStrategyTrees, Variable decisionVariable,
 			List<State> optimalStates) {
 		StrategyTree strategyTree = (optimalStrategyTrees.size() > 1) ?
@@ -74,7 +87,8 @@ public class SDAGStrategyTree extends StrategyTree {
 	}
 
 	/**
-	 * Add {@code Intervention} to edges of this intervention
+	 * Returns a copy of this tree with {@code strategyTree}, which must be an {@code SDAGStrategyTree},
+	 * attached to every branch that has no sub-tree, at any depth. This tree is not changed.
 	 *
 	 * @param strategyTree Strategy tree
 	 */
@@ -85,9 +99,11 @@ public class SDAGStrategyTree extends StrategyTree {
 	}
 
 	/**
+	 * Returns a copy of this tree with {@code intervention} attached to every branch that has no
+	 * sub-tree, at any depth. This tree is not changed, and {@code branchParent} has no effect.
+	 *
 	 * @param branchParent Parent branch
 	 * @param intervention Intervention
-	 * @return It concatenates taking care of the coalescence
 	 */
 	public StrategyTree concatenate(TreeADDBranch branchParent, SDAGStrategyTree intervention) {
 
@@ -161,6 +177,9 @@ public class SDAGStrategyTree extends StrategyTree {
 
 	}
     
+    /**
+     * Returns the sub-tree of {@code branch}, or {@code null} if it has none.
+     */
     public static SDAGStrategyTree getCoalescedInterventionBranch(TreeADDBranch branch) {
 		return (SDAGStrategyTree) getInterventionBranch(branch);
 	}

@@ -30,7 +30,7 @@ import java.util.Set;
 /**
  * Implements the {@code merge} operation and its supporting helpers.
  * <p>
- * Merge combines a list of {@link TablePotential}s (one per state of a
+ * Merge combines a list of potentials (one per state of a
  * decision variable) into a single potential whose first variable is the
  * decision variable.
  *
@@ -48,7 +48,8 @@ final class TablePotentialMerge {
      * @param decision   Decision variable (its number of states must equal the
      *                   number of potentials)
      * @param potentials List of potentials, one per state of {@code decision}
-     * @return merged {@link TablePotential}
+     * @return merged potential: a {@link GTablePotential} if some input is one, otherwise a
+     * {@link StrategicTablePotential}, an {@link UncertainTablePotential} or a {@link TablePotential}
      * @throws PotentialOperationException.DifferentSizesInPotentialsAndStates if sizes differ
      */
     @SuppressWarnings("unchecked")
@@ -299,10 +300,9 @@ final class TablePotentialMerge {
     }
 
     /**
-     * A set of potentials that tells its members apart by identity. Every set of potentials here means
-     * "these factors", not "these values": two factors carrying the same numbers are still two factors,
-     * and merging them loses a term of the utility. Until potentials had a hashCode at all, a plain
-     * HashSet behaved this way by accident, because Object hashes each instance differently.
+     * Returns an empty set of potentials that tells its members apart by identity. Every set of
+     * potentials here means "these factors", not "these values": two factors carrying the same numbers
+     * are still two factors, and merging them loses a term of the utility.
      */
     private static Set<TablePotential> identitySetOfPotentials() {
         return Collections.newSetFromMap(new IdentityHashMap<>());

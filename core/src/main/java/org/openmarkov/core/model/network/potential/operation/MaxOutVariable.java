@@ -21,7 +21,8 @@ import java.util.Objects;
  * From a probability and one or more additive potentials, that contains a given variable,
  * this class builds a new potential, first adding the additive potential into only one, then
  * by multiplying the probability and the additive potential and finally, maximizing
- * the resulting potential according to the variable.
+ * the resulting potential according to the variable. It also builds the policy, which shares
+ * the probability equally among the states that reach the maximum.
  *
  * @author Manuel Arias
  */
@@ -44,8 +45,10 @@ public class MaxOutVariable {
 	/**
 	 * Calculates the new utility and the policy
 	 * @param decisionVariable Decision variable
-	 * @param probability Table potential
+	 * @param probability Table potential; when there is no probability, pass
+	 *                    {@link DiscretePotentialOperations#createUnityProbabilityPotential()}
 	 * @param inputAdditivePotential Input additive potential
+	 * @throws NullPointerException if {@code probability} is {@code null}
 	 */
 	public MaxOutVariable(Variable decisionVariable, TablePotential probability, TablePotential inputAdditivePotential) {
 		// "No probability" is not null here, it is the constant 1, which is what
@@ -146,9 +149,6 @@ public class MaxOutVariable {
 		// Return the utility potential if some of its values is different from
 		// 0.0
 		// or if any of the interventions is not null
-		// TODO Manolo> Deberíamos considerar devolver siempre algo en el
-		// atributo utility. Por ejemplo, al siguiente "if"
-		// podríamos añadir un "else" y guardar un potencial 0.
 		if (thereAreInterventionsInOutputUtilityPotential(outputUtility) ||
 				DiscretePotentialOperations.thereAreRelevantUtilities(outputUtility)) {
 			utility = outputUtility;

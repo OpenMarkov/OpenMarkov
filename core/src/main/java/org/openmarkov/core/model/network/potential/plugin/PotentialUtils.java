@@ -27,10 +27,17 @@ import java.util.*;
 import java.util.stream.Stream;
 
 /**
+ * Helpers for the potential plugins: finding a potential class by its name, creating potentials by
+ * reflection, listing the potential classes that suit a node and building the default potential of a node.
+ *
  * @author Manuel Arias
  */
 public class PotentialUtils {
     
+    /**
+     * Returns the main name of {@code clazz}, taken from its {@link PotentialType} annotation or from that
+     * of its nearest annotated superclass; an empty string when none has one.
+     */
     public static String getPotentialName(Class<?> clazz) {
         // Walk up the class hierarchy to find the @PotentialType annotation.
         // Subclasses like UncertainTablePotential and StrategicTablePotential
@@ -45,6 +52,10 @@ public class PotentialUtils {
         return "";
     }
     
+    /**
+     * Returns all the names in the {@link PotentialType} annotation of {@code clazz} itself, without
+     * looking at its superclasses; an empty list when it has none.
+     */
     public static List<String> getNames(Class<?> clazz) {
         PotentialType annotation = clazz.getAnnotation(PotentialType.class);
         if (annotation == null) {
@@ -53,6 +64,9 @@ public class PotentialUtils {
         return Arrays.asList(annotation.names());
     }
     
+    /**
+     * Every name given in a {@link PotentialType} annotation, mapped to the class that carries it.
+     */
     public static final HashMap<String, Class<? extends Potential>> POTENTIALS_BY_NAME;
     
     static {
@@ -74,18 +88,24 @@ public class PotentialUtils {
         POTENTIALS_BY_NAME = potentialsByName;
     }
     
+    /**
+     * Returns the potential class known by {@code name}, or {@code null} if there is none.
+     */
     public static Class<? extends Potential> getClassByName(String name) {
         return PotentialUtils.POTENTIALS_BY_NAME.get(name);
     }
     
     /**
-     * Returns a potential by name.
+     * Creates an instance of {@code potentialClass}: with a cycle length, through its constructor that
+     * takes the variables and a {@link CycleLength}; without one, through the one that takes the variables
+     * and the role. If that constructor is missing or fails, the one that takes only the variables is used.
      *
      * @param variables   List of variables
      * @param role        Potential role
-     * @param cycleLength Cycle lenghts
+     * @param cycleLength Cycle lenghts; only the first one is used
      *
      * @return a new Potential instance given the parameters.
+     * @throws UnreachableException if the constructor that takes only the variables is missing or fails
      */
     public static Potential instanciateSafely(Class<? extends Potential> potentialClass, List<Variable> variables, PotentialRole role, CycleLength... cycleLength) {
         try {
@@ -109,11 +129,11 @@ public class PotentialUtils {
     }
     
     /**
-     * Returns all potentials' names applicable to the given variable list and potential role.
+     * Returns the potential classes whose static {@code validate} method accepts {@code node} with the
+     * variables and the role of its potential or, when it has none, with its variable and those of its
+     * parents and the role {@code CONDITIONAL_PROBABILITY}.
      *
-     * @param node Node
-     *
-     * @return a list of potentials' names.
+     * @return a list of potential classes.
      */
     public static List<Class<? extends Potential>> getFilteredPotentialClasses(Node node) throws ThereIsNoPotentialInNodeException {
         List<Class<? extends Potential>> filteredPotentials = new ArrayList<>();
@@ -135,9 +155,7 @@ public class PotentialUtils {
     }
     
     /**
-     * Finds all learning algorithms.
-     *
-     * @return a list of learning algorithms.
+     * Finds all the classes that extend {@link Potential} and carry the {@link PotentialType} annotation.
      */
     private static @NotNull Stream<Class<? extends Potential>> findAllPotentials() {
         return PluginSearch.init()
@@ -146,6 +164,11 @@ public class PotentialUtils {
                            .stream();
     }
     
+    /**
+     * Returns the default potential of a node of type {@code nodeType} whose variable is {@code variable},
+     * over that variable and those of its parents: a table for a chance node, an exact distribution for a
+     * utility node, a delta for an event node, and {@code null} for decision and super-value nodes.
+     */
     @Nullable public static Potential generateDefaultPotential(ProbNet probNet, Variable variable, NodeType nodeType) {
         final ArrayList<Variable> variableAndParents = PotentialOperations.variableAndParents(probNet, variable);
         return switch (nodeType) {
