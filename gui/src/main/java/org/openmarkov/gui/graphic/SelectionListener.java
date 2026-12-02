@@ -10,8 +10,8 @@ package org.openmarkov.gui.graphic;
 import java.util.List;
 
 /**
- * This interface is used in order to a network panel advise to the listener
- * that some objects are selected, to copy, cut or remove them.
+ * Listener that a {@link VisualNetwork} notifies each time one of its nodes or links is selected or
+ * deselected.
  *
  * @author jmendoza
  * @author asaez
@@ -21,7 +21,8 @@ import java.util.List;
 public interface SelectionListener {
 
 	/**
-	 * This method indicates the selected elements
+	 * Called each time a node or link is selected or deselected, once
+	 * {@link VisualNetwork#getSelectedNodes()} and {@link VisualNetwork#getSelectedLinks()} reflect the change.
 	 */
 	void objectsSelected();
 

@@ -16,8 +16,8 @@ import java.awt.Shape;
 import java.awt.geom.Rectangle2D;
 
 /**
- * This class implements the square with various nodes are selected. It is
- * formed by a rectangle painted with a dash line.
+ * The rectangle the user drags to select several nodes and links at once. It is
+ * painted with a dashed line.
  *
  * @author jmendoza
  * @version 1.0
@@ -32,7 +32,7 @@ public class SelectionRectangle {
     
     /**
 	 * Shape of the selection. The dimensions of the shape can't be negative.
-	 * This shape is only used in 'paint' and 'selectingNode' methods.
+	 * This shape is only used in 'paint' and in the methods that check what it contains.
 	 */
 	private Rectangle2D.Double rectangleSelection = new Rectangle2D.Double(0, 0, 0, 0);
 
@@ -82,9 +82,10 @@ public class SelectionRectangle {
 	/**
 	 * initialises a new selection.
 	 *
-	 * @param start the upper-left corner of the selection rectangle.
-	 * @param newW  the width of the selection rectangle.
-	 * @param newH  the height of the selection rectangle.
+	 * @param start the corner where the selection starts; the opposite corner is at
+	 *              {@code start} plus the width and the height.
+	 * @param newW  the width of the selection rectangle, negative to the left.
+	 * @param newH  the height of the selection rectangle, negative upwards.
 	 */
 	public void initSelection(Point2D.Double start, double newW, double newH) {
 
@@ -109,7 +110,8 @@ public class SelectionRectangle {
 	}
 
 	/**
-	 * Returns the width of the rectangle selection.
+	 * Returns the width of the rectangle selection, negative when it extends to the
+	 * left of its starting corner.
 	 *
 	 * @return the width of the rectangle selection.
 	 */
@@ -120,7 +122,8 @@ public class SelectionRectangle {
 	}
 
 	/**
-	 * Returns the height of the rectangle selection.
+	 * Returns the height of the rectangle selection, negative when it extends above
+	 * its starting corner.
 	 *
 	 * @return the height of the rectangle selection.
 	 */
@@ -166,13 +169,13 @@ public class SelectionRectangle {
 	}
 
 	/**
-	 * Tests if the center point of the node is inside the boundary of the
+	 * Tests if the bounds of the shape of the node are inside the boundary of the
 	 * rectangle selection.
 	 *
 	 * @param visualNode node to be tested.
-     * @param g
+     * @param g          graphics where the node is painted.
      *
-	 * @return true if the center of the node is contained into the rectangle;
+	 * @return true if the whole node is contained into the rectangle;
 	 * otherwise, false.
 	 */
     public boolean containsNode(VisualNode visualNode, Graphics2D g) {

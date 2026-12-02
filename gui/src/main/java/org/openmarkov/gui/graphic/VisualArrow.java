@@ -17,7 +17,8 @@ import org.openmarkov.gui.configuration.GUIColor;
 import org.openmarkov.gui.configuration.GUIColors;
 
 /**
- * This class is the visual representation of a link.
+ * An arrow, or a plain line when it is not directed, painted between two points. It is the base of
+ * {@link VisualLink}, and it also paints the links that are being created.
  *
  * @author jmendoza
  * @version 1.0
@@ -36,7 +37,7 @@ public sealed class VisualArrow extends VisualElement permits VisualLink {
 
 	/**
 	 * This constant contains the value of the units that the line must
-	 * increment its width qto be selected with the mouse.
+	 * increment its width to be selected with the mouse.
 	 */
 	private static final double WIDTH_LINE_TO_SELECT = 2;
 
@@ -50,7 +51,7 @@ public sealed class VisualArrow extends VisualElement permits VisualLink {
 	 */
 	private static final double STRIPE_DISTANCE = 3;
 	
-	// 08/04/2020 -  constants for circular arrow
+	// constants for circular arrow
 	private final double CIRCULAR_ARROW_RADIOUS = 15;
 	private final double CIRCULAR_ARROW_START_ANGLE = 5;
 	private final double CIRCULAR_ARROW_END_ANGLE = -355;
@@ -86,11 +87,11 @@ public sealed class VisualArrow extends VisualElement permits VisualLink {
     private GUIColor linkColor = GUIColors.Network.Link.FOREGOUND;
 
 	/**
-	 * Creates a new visual link from the two points that define the start and
-	 * the end of the arrow.
+	 * Creates a new arrow from the two points that define its start and its end.
 	 *
 	 * @param newStartPoint the starting point of the arrow.
 	 * @param newEndPoint   the ending point of the arrow.
+	 * @param isDirected    whether it is painted with an arrow head; if false, as a plain line.
 	 */
 	public VisualArrow(Point2D.Double newStartPoint, Point2D.Double newEndPoint, boolean isDirected) {
 		this.startPoint = newStartPoint;
@@ -99,78 +100,27 @@ public sealed class VisualArrow extends VisualElement permits VisualLink {
 	}
 	
 	/**
-	 * Calculates the nine points of the line with top of arrow. /** Calculates
-	 * the nine points of the line with top of arrow.
-	 * <p>
+	 * Calculates the nine points of the line with top of arrow. Point 0 is
+	 * {@code end} and point 7 is {@code start}.
+	 *
 	 * <pre>
 	 *          0
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *         * *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *        *   *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *       *     *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *      *       *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *     *         *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *    *           *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *   *             *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *  1****2**3**4****5
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *       *     *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *       *     *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *       *     *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *       *     *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *       *     *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *       *     *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *       *     *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *       *     *
-	 * </pre>
-	 * <p>
-	 * <pre>
 	 *       6**7**8
 	 * </pre>
 	 *
@@ -334,7 +284,8 @@ public sealed class VisualArrow extends VisualElement permits VisualLink {
 	}
 
 	/**
-	 * Paints the arrow into the graphics object.
+	 * Paints an arrow from {@code start} to {@code end} into the graphics object. Paints nothing if one
+	 * of the points is null or both are the same.
 	 *
 	 * @param g graphics object where paint the link.
 	 */
@@ -350,12 +301,12 @@ public sealed class VisualArrow extends VisualElement permits VisualLink {
 		}
 	}
 	
-	// 26/12/2019 -Methods to draw a circular arrow for self-loops; 06/04/2020: changed orientation of the arrow and circle made bigger
+	// Methods to draw a circular arrow for self-loops
 	/**
-	 * This method creates the arrowhead in a circular arrow for a self-loop.
+	 * This method creates the arc, almost a whole circle, of a circular arrow for a self-loop.
 	 * @param start - the center of the circumference which contains the arc
 	 * @param radious - the radious of the circumference
-	 * @return the Area with the arrowhead of the circular arrow from self-loops
+	 * @return the Area with the arc of the circular arrow from self-loops
 	 */
 	private Area getLoopShape(Point2D.Double start, double radious){
 		Arc2D.Float arc = new Arc2D.Float(Arc2D.OPEN);
@@ -447,7 +398,7 @@ public sealed class VisualArrow extends VisualElement permits VisualLink {
 	 *
 	 * @param start    starting point of the link
 	 * @param end      ending point of the link
-	 * @param distance lateral offset from the midpoint (0 for centered, positive/negative for offset)
+	 * @param distance offset from the midpoint along the link (0 for centered, positive/negative for offset)
 	 * @return the stripe shape to paint
 	 */
     public static Shape getStripeShape(Point2D.Double start, Point2D.Double end, double distance) {
@@ -481,10 +432,10 @@ public sealed class VisualArrow extends VisualElement permits VisualLink {
 	}
 
 	/**
-	 * Paints the line into the graphics object.
+	 * Paints a straight line from {@code start} to {@code end} into the graphics object. Paints nothing
+	 * if one of the points is null or both are the same.
 	 *
 	 * @param g      graphics object where paint the link.
-	 * @param stroke the stroke
 	 */
     
     public static void paintLine(Graphics2D g, Point2D.Double start, Point2D.Double end, Stroke stroke) {
@@ -512,13 +463,11 @@ public sealed class VisualArrow extends VisualElement permits VisualLink {
 			paintSingleStripe(g, startPoint, endPoint, stroke);
 		}
 		if (isDirected) {
-			// Paint the arrow while the user has not released the button of the
-			// mouse
 			paintArrow(g, startPoint, endPoint, stroke);
 		} else {
 			paintLine(g, startPoint, endPoint, stroke);
 		}
-		// 01/01/2020 Paints a circular arrow when there is a self-loop in an event node
+		// Paints a circular arrow when there is a self-loop
 		if (startPoint!=null && endPoint!=null && startPoint.distance(endPoint)==0 && isSelfLoop){
 			paintLoopArrow(g, startPoint, stroke);
 		}
@@ -528,51 +477,30 @@ public sealed class VisualArrow extends VisualElement permits VisualLink {
 		return (isSelected()) ? WIDE_STROKE : NORMAL_STROKE;
 	}
 
-	/**
-	 * @return the isDirected
-	 */
 	public boolean isDirected() {
 		return isDirected;
 	}
 
-	/**
-	 * @param isDirected the isDirected to set
-	 */
 	public void setDirected(boolean isDirected) {
 		this.isDirected = isDirected;
 	}
 
-	/**
-	 * @return the isDoubleStriped
-	 */
 	public boolean isDoubleStriped() {
 		return isDoubleStriped;
 	}
 
-	/**
-	 * @param isDoubleStriped the isDoubleStriped to set
-	 */
 	public void setDoubleStriped(boolean isDoubleStriped) {
 		this.isDoubleStriped = isDoubleStriped;
 	}
 
-	/**
-	 * @param linkColor the linkColor to set
-	 */
     public void setLinkColor(GUIColor linkColor) {
 		this.linkColor = linkColor;
 	}
 
-	/**
-	 * @return the isSingleStriped
-	 */
 	public boolean isSingleStriped() {
 		return isSingleStriped;
 	}
 
-	/**
-	 * @param isSingleStriped the isSingletriped to set
-	 */
 	public void setSingleStriped(boolean isSingleStriped) {
 		this.isSingleStriped = isSingleStriped;
 	}

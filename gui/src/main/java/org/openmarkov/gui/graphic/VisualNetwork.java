@@ -76,7 +76,7 @@ public class VisualNetwork implements PNEditListener {
     private final List<VisualLink> visualLinks = new ArrayList<VisualLink>();
     
     /**
-     * Set of selected nodes.
+     * Selected nodes and links, in the order in which they were selected.
      */
     private final LinkedHashSet<VisualElement> selectedElements = new LinkedHashSet<>();
     
@@ -85,8 +85,7 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * This object represents the arrow that is painted when a new link is being
-     * created.
+     * The arrows painted while new links are being created, one per node the links start from.
      */
     private @Nullable List<NewLinkInfo> newLinks = new ArrayList<>();
     private LinkCreationSourceDirection newLinksSourceDirection;
@@ -120,15 +119,13 @@ public class VisualNetwork implements PNEditListener {
     
     
     //private LinkWrapper linkWrapper;
-    /**
-     * Position of the mouse cursor when it is pressed.
-     */
     
     /**
-     * Creates a new visual network.
+     * Creates the drawing of a network and registers it as a listener of the edits of the network, so
+     * that it is brought up to date after each edit.
      *
      * @param probNet            object that has the information of the network.
-     * @param networkEditorPanel
+     * @param networkEditorPanel panel where the network is painted.
      */
     public VisualNetwork(ProbNet probNet, NetworkEditorPanel networkEditorPanel) {
         this.probNet = probNet;
@@ -136,7 +133,6 @@ public class VisualNetwork implements PNEditListener {
         this.probNet.getPNESupport().addListener(this);
         
         //network.addNetworkChangeListener(this);
-        //changed by mpalacios
         constructVisualInfo();
     }
     
@@ -145,8 +141,7 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Calculates the width and height of the panel according to the position of
-     * the left-most and bottom-most nodes.
+     * Returns the bounds of the shapes of all the nodes, widened by 2 on each side.
      *
      * @param g graphics where the network is painted.
      *
@@ -183,9 +178,9 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * This method constructs the lists of the visual nodes and visual links. It
-     * only creates visual information for the new nodes and links and delete
-     * the visual representation of the nodes and links that don't exist.
+     * Brings the lists of visual nodes and visual links up to date with the network. A visual node is
+     * kept only if its node is still in the network and it is drawn at the X coordinate stored in the
+     * node; otherwise it is replaced by a new one. Visual links are kept or replaced in the same way.
      */
     private void constructVisualInfo() {
         reconstructVisualInfo((visualNode, currentNodesToAdd) ->
@@ -198,6 +193,11 @@ public class VisualNetwork implements PNEditListener {
                                                                   .getCoordinateX());
     }
     
+    /**
+     * Removes the visual nodes that {@code nodeIsToKeep} rejects and creates one for each node of the
+     * network left without it. Then keeps the visual links whose link is still in the network and whose
+     * ends were kept, and creates one for each link left without it.
+     */
     private void reconstructVisualInfo(NodeIsToKeep nodeIsToKeep) {
         List<VisualNode> visualNodesToDelete = new ArrayList<VisualNode>();
         List<Node> nodesToAdd = this.probNet.getNodes();
@@ -250,12 +250,7 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Returns whether the link contains nodes to delete
-     *
-     * @param linkToCheck    the link to check
-     * @param vNodesToDelete the v nodes to delete
-     *
-     * @return True iff the link contains the node to delete
+     * Returns whether one of the ends of the link is the node of one of the given visual nodes.
      */
     private static boolean containsNodeToDelete(Link<Node> linkToCheck, List<VisualNode> vNodesToDelete) {
         
@@ -267,19 +262,17 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Returns the presentation mode of the foreground of the nodes.
-     *
-     * @return true if the title of the nodes is the name or false if it is the
-     * name.
+     * Returns whether the nodes are set to show their title instead of their name.
      */
     public boolean getByTitle() {
         return this.byTitle;
     }
     
     /**
-     * Changes the presentation mode of the foreground of the nodes.
+     * Sets, here and in every visual node, whether the nodes are to show their title instead of their
+     * name. Painting does not read this value: the nodes always show their name.
      *
-     * @param value new value of the presentation mode of the foreground of the nodes.
+     * @param value true for the title, false for the name.
      */
     public void setByTitle(boolean value) {
         
@@ -293,16 +286,9 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Creates a new list of visual nodes reordering them following
-     * this criteria:
-     * - first criteria: selection state -&gt; the selected nodes are in
-     * the first places of the array.
-     * - second criteria: relevance -&gt; the higher the relevance
-     * the nearer to the start of the array.
-     *
-     * @return a new ordered array (first, selected nodes, and last,
-     * non selected nodes; each group is ordered in
-     * descending relevance criteria).
+     * Replaces the list of visual nodes with a new one ordered by these criteria:
+     * first, the selected nodes, and then the rest; within each group, the nodes
+     * in descending order of relevance.
      */
     public void reorderVisualNodes() {
         ArrayList<VisualNode> nodesSelected = new ArrayList<VisualNode>();
@@ -357,13 +343,13 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Checks if is there a node in a position. You must specify if the node
-     * must be selected or not.
+     * Checks if is there a node in a position. When several nodes are there, the first one in the list
+     * of visual nodes is returned.
      *
      * @param position position to be checked.
      * @param g        graphics where the network is painted.
      *
-     * @return if there is a (selected or not) node in the position, returns it,
+     * @return if there is a node in the position, returns it,
      * else, returns null.
      */
     public VisualNode whatNodeInPosition(Point2D.Double position, Graphics2D g) {
@@ -429,13 +415,12 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Checks if is there a link in a position. You must specify if the link
-     * must be selected or not.
+     * Checks if is there a link in a position.
      *
      * @param position position to be checked.
      * @param g        graphics where the network is painted.
      *
-     * @return if there is a (selected or not) link in the position, returns it,
+     * @return if there is a link in the position, returns it,
      * else, returns null.
      */
     public @Nullable VisualLink whatLinkInPosition(Point2D.Double position, Graphics2D g) {
@@ -452,13 +437,13 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Checks if is there any selected element in a position.
+     * Checks if is there any element in a position: first a node, and then a link.
      *
      * @param position position to be checked.
      * @param g        graphics where the network is painted.
      *
-     * @return if a selected element is there in the position, returns the
-     * element, else returns null.
+     * @return the node in the position or, if there is none, the link in the
+     * position; null if there is neither.
      */
     public VisualElement getElementInPosition(Point2D.Double position, Graphics2D g) {
         VisualElement elementSelected;
@@ -469,7 +454,8 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Sets the selection state of an element.
+     * Sets the selection state of an element. When the state changes, the selection listeners are
+     * notified.
      *
      * @param element  element to be selected/deselected.
      * @param selected new selection state.
@@ -555,7 +541,7 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Selects all nodes.
+     * Selects or deselects all nodes.
      *
      * @param selected new selection state.
      */
@@ -570,7 +556,7 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Selects all links.
+     * Selects or deselects all links.
      *
      * @param selected new selection state.
      */
@@ -584,7 +570,7 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Selects all nodes and links.
+     * Selects or deselects all nodes and links.
      *
      * @param selected new selection state.
      */
@@ -594,8 +580,9 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Move some nodes an amount in both axis. The parameter 'selected'
-     * indicates if the nodes must be selected or it doesn't mind.
+     * Moves the position where some nodes are drawn an amount in both axis, without
+     * changing the coordinates stored in the nodes. A node is not moved when one of
+     * its coordinates would go below zero, or further below zero if it already was.
      *
      * @param diffX    X-axis movement.
      * @param diffY    Y-axis movement.
@@ -619,7 +606,9 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Move the selected elements an amount in both axis.
+     * Moves the position where the selected nodes are drawn an amount in both axis,
+     * without changing the coordinates stored in the nodes. A node is not moved when
+     * one of its coordinates would go below zero, or further below zero if it already was.
      *
      * @param diffX X-axis movement.
      * @param diffY Y-axis movement.
@@ -629,7 +618,7 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Move the selected nodes an amount in both axis.
+     * Moves the position where the selected nodes are drawn an amount in both axis.
      *
      * @param diffX X-axis movement.
      * @param diffY Y-axis movement.
@@ -641,7 +630,9 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Move all the nodes an amount in both axis.
+     * Moves the position where all the nodes are drawn an amount in both axis, without
+     * changing the coordinates stored in the nodes. A node is not moved when one of
+     * its coordinates would go below zero, or further below zero if it already was.
      *
      * @param diffX X-axis movement.
      * @param diffY Y-axis movement.
@@ -654,10 +645,10 @@ public class VisualNetwork implements PNEditListener {
     
     /**
      * Selects the nodes and links that are inside the selection rectangle and deselects
-     * the ones that are outside.
+     * the ones that are outside. The links between two selected nodes are selected too.
      *
      * @param selection object that manages the selection.
-     * @param g
+     * @param g         graphics where the network is painted.
      */
     private void selectElementsInsideSelection(SelectionRectangle selection, Graphics2D g) {
         setSelectedAllNodes(false);
@@ -683,8 +674,8 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Fills the array of information of the selected nodes and their actual
-     * state.
+     * Returns a new list with, for each selected node, its node and the coordinates
+     * stored in it.
      *
      * @return list where are the moved nodes information.
      */
@@ -703,8 +694,8 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Fills the array of information of the selected nodes and the differences
-     * of their state.
+     * Replaces, in each element, the position filled by {@link #fillActualNodesMovedInfo()}
+     * with the difference between the coordinates now stored in the node and that position.
      *
      * @param movedNodes list where is saved the moved nodes information.
      */
@@ -719,10 +710,10 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Fills the array of information of the selected nodes and their actual
-     * state.
+     * Returns a new list with the selected visual nodes, in the order of the list
+     * of visual nodes.
      *
-     * @return list where are the moved nodes information.
+     * @return the selected visual nodes.
      */
     public List<VisualNode> selectedVisualNodes() {
         return this.visualNodes.stream()
@@ -745,7 +736,7 @@ public class VisualNetwork implements PNEditListener {
      * arrive in one node of the list of nodes passed as parameter.
      *
      * @param nodes        list of nodes whose links are returned.
-     * @param onlyBothEnds returns only those links whose two ends are selected
+     * @param onlyBothEnds returns only those links whose two ends are in the list
      *
      * @return a list of links related to the nodes.
      */
@@ -788,16 +779,17 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Sets a new selection listener.
+     * Adds a listener that is notified each time a node or link is selected or deselected.
      *
-     * @param listener listener to be set.
+     * @param listener listener to be added.
      */
     public void addSelectionListener(SelectionListener listener) {
         this.selectionListeners.add(listener);
     }
     
     /**
-     * This method returns a list containing the selected nodes.
+     * This method returns a new list containing the selected nodes, in the order in
+     * which they were selected.
      *
      * @return a list containing the selected nodes.
      */
@@ -805,6 +797,9 @@ public class VisualNetwork implements PNEditListener {
         return new ArrayList<>(getSelectedElementsOf(VisualNode.class).toList());
     }
     
+    /**
+     * Returns the node selected last, or null if no node is selected.
+     */
     public VisualNode getLastSelectedNode() {
         return getSelectedElementOf(VisualNode.class);
     }
@@ -824,7 +819,8 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * This method returns a list containing the selected links.
+     * This method returns a new list containing the selected links, in the order in
+     * which they were selected.
      *
      * @return a list containing the selected links.
      */
@@ -832,14 +828,15 @@ public class VisualNetwork implements PNEditListener {
         return new ArrayList<VisualLink>(getSelectedElementsOf(VisualLink.class).toList());
     }
     
+    /**
+     * Returns the link selected last, or null if no link is selected.
+     */
     public VisualLink getLastSelectedLink() {
         return getSelectedElementOf(VisualLink.class);
     }
     
     /**
-     * Notifies to the registered selection listener how many nodes and links
-     * are selected, and which are the especific selected nodes.
-     * Also notifies this situation to the menu assistant.
+     * Calls {@link SelectionListener#objectsSelected()} on every registered selection listener.
      */
     private void notifyObjectsSelected() {
         
@@ -867,13 +864,17 @@ public class VisualNetwork implements PNEditListener {
         constructVisualInfo();
     }
     
+    /**
+     * Replaces the visual nodes of the decision nodes with new ones.
+     */
     private void visualDecisionNodeRefresh() {
         reconstructVisualInfo((visualNode, currentNodesToAdd)
                                       -> visualNode.getNode().getNodeType() != NodeType.DECISION);
     }
     
     /**
-     * Returns different types of visual nodes according to the supplied node.
+     * Returns a new visual node for a chance, decision, utility or event node, and null for a
+     * super-value node.
      *
      * @param node node whose visual representation is going to be returned.
      *
@@ -902,10 +903,11 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Adds whatever is in that position to the selection
+     * Inverts the selection state of the node in the position or, if there is no node, of the link in
+     * the position. The rest of the selection does not change.
      *
      * @param cursorPosition the cursor position
-     * @param g              the g
+     * @param g              graphics where the network is painted
      */
     public void addToSelection(Point2D.Double cursorPosition, Graphics2D g) {
         VisualNode node;
@@ -918,12 +920,14 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Cleans selection and sets it to whatever is in the cursorPosition
+     * Selects the node in the position or, if there is no node, the link in the position. If that
+     * element was not selected, the rest of the selection is cleared first; if there is no element in
+     * the position, the whole selection is cleared.
      *
      * @param cursorPosition the cursor position
-     * @param g              the g
+     * @param g              graphics where the network is painted
      *
-     * @return true if there is an element in the position
+     * @return the element in the position, or null if there is none
      */
     public @Nullable VisualElement selectElementInPosition(Point2D.Double cursorPosition, Graphics2D g) {
         VisualNode node = whatNodeInPosition(cursorPosition, g);
@@ -946,10 +950,17 @@ public class VisualNetwork implements PNEditListener {
         return null;
     }
     
+    /**
+     * Returns the visual node of {@code node}, or null if it has none.
+     */
     public VisualNode getVisualNodeOf(Node node) {
         return this.visualNodes.stream().filter(visualNode -> visualNode.getNode() == node).findFirst().orElse(null);
     }
     
+    /**
+     * The role of the nodes links are created from: {@code PARENT} when the new links go from them to
+     * the node under the cursor, {@code CHILD} when they go from the node under the cursor to them.
+     */
     public enum LinkCreationSourceDirection {
         PARENT, CHILD;
     }
@@ -959,11 +970,17 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Starts link creation
+     * Starts creating links between each of {@code selectedNodes} and the node that will be under the
+     * cursor, with an arrow painted between each node and the cursor. Does nothing if links are already
+     * being created.
      *
-     * @param selectedNodes
-     * @param cursorPosition the cursor position
-     * @param g              the g
+     * @param cursorPosition              the cursor position
+     * @param g                           graphics where the network is painted
+     * @param linkSourceDirection         whether the selected nodes will be the parents or the children
+     *                                    of the new links
+     * @param preserveLinkSourceDirection if true, the direction of the previous link creation is kept and
+     *                                    {@code linkSourceDirection} is ignored
+     * @param selectedNodes               the nodes links are created from
      */
     public void startLinkCreation(Point2D.Double cursorPosition, Graphics2D g, LinkCreationSourceDirection linkSourceDirection, boolean preserveLinkSourceDirection, List<VisualNode> selectedNodes) {
         if (isLinkCreation()) {
@@ -989,6 +1006,12 @@ public class VisualNetwork implements PNEditListener {
         updateLinkCreation(cursorPosition, g);
     }
     
+    /**
+     * Moves the arrows of the links being created to {@code position}, and colours each one according
+     * to whether there is a node in the position and, if there is, whether adding the link would meet
+     * the constraints of the network. An arrow from a node to itself is made transparent when the
+     * network does not allow self-loops.
+     */
     public void updateLinkCreation(Point2D.Double position, Graphics2D g) {
         if (this.newLinks.isEmpty()) {
             return;
@@ -1038,12 +1061,16 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Finishes link creation and returns edit for the new link
+     * Adds to the network, in one edit, the links being created to or from the node in {@code point},
+     * and ends link creation. If there is no node in {@code point}, ends link creation without adding
+     * anything.
      *
-     * @param point the point
-     * @param g     the g
+     * @param point the point where the mouse button was released
+     * @param g     graphics where the network is painted
      *
-     * @return The edit for the new link created
+     * @throws DoEditException if the edit fails; link creation then does not end and, in the
+     *                         {@code PARENT} direction, the arrow of the link that failed is coloured
+     *                         as a failure
      */
     public void finishLinkCreation(Point2D.Double point, Graphics2D g) throws DoEditException {
         @Nullable VisualNode newLinkDestination = whatNodeInPosition(point, g);
@@ -1085,6 +1112,10 @@ public class VisualNetwork implements PNEditListener {
         return multiAddLinkEdit;
     }
     
+    /**
+     * Swaps the direction of the links being created between {@code PARENT} and {@code CHILD}, and
+     * repaints their arrows for the cursor in {@code point}.
+     */
     public void toggleLinkCreationSource(Point2D.Double point) {
         this.newLinksSourceDirection = switch (this.newLinksSourceDirection) {
             case PARENT -> LinkCreationSourceDirection.CHILD;
@@ -1104,29 +1135,27 @@ public class VisualNetwork implements PNEditListener {
         this.selection.initSelection(position, 0, 0);
     }
     
+    /**
+     * Gives the selection rectangle a size of zero, so that it is not painted; the selection made with
+     * it remains.
+     */
     public void finishSelectionRectangle(Point2D.Double position) {
         this.selection.clearSelectionSquare();
     }
     
+    /**
+     * Grows the selection rectangle by the given amounts and selects exactly the nodes and links inside
+     * it, together with the links between two selected nodes.
+     */
     public void updateSelectionRectangle(double diffX, double diffY, Graphics2D g) {
         this.selection.setSize(this.selection.getWidth() + diffX, this.selection.getHeight() + diffY);
         selectElementsInsideSelection(this.selection, g);
     }
     
-    /**
-     * Returns the isPropagationActive.
-     *
-     * @return the isPropagationActive.
-     */
     boolean isPropagationActive() {
         return this.isPropagationActive;
     }
     
-    /**
-     * Sets the isPropagationActive.
-     *
-     * @param isPropagationActive the isPropagationActive to set.
-     */
     public void setPropagationActive(boolean isPropagationActive) {
         this.isPropagationActive = isPropagationActive;
     }
@@ -1146,9 +1175,12 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * This method copies the selected nodes to the clipboard.
+     * This method copies the selected nodes, and the selected links between two of them, to the
+     * clipboard. They are taken from a deep copy of the network, so that later changes to the network do
+     * not reach the clipboard. Does nothing if no node is selected.
      *
-     * @param cut if true, the nodes copied to the clipboard are also removed.
+     * @param cut if true, all the selected nodes and links are then removed from the network.
+     * @param clipboardAssistant the clipboard the content is copied to.
      */
     public void exportToClipboard(boolean cut, EditorPanelClipboardAssistant clipboardAssistant) {
         List<Node> selectedNodes = this
@@ -1181,7 +1213,10 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Removes selected objects
+     * Removes the selected nodes and links from the network in one edit, which also removes the links of
+     * the removed nodes, and deselects everything.
+     *
+     * @throws UnrecoverableException if the edit fails.
      */
     public void removeSelectedObjects() {
         try {

@@ -15,6 +15,10 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.stream.Stream;
 
+/**
+ * Builder of Swing menu items: a radio button item, a check box item, a menu when other items are
+ * added to it, or a plain item otherwise.
+ */
 public class JMenuItemBuilder {
     
     private @NotNull String title;
@@ -89,16 +93,28 @@ public class JMenuItemBuilder {
         return this;
     }
     
+    /**
+     * Adds an action run each time the item is clicked. A checked exception it throws is wrapped in an
+     * {@link UnrecoverableException}.
+     */
     public JMenuItemBuilder onClick(@NotNull ThrowingRunnable<? extends Exception> onClick) {
         this.onClick.add((ignored) -> onClick.run());
         return this;
     }
     
+    /**
+     * Adds an action run with the event each time the item is clicked. A checked exception it throws is
+     * wrapped in an {@link UnrecoverableException}.
+     */
     public JMenuItemBuilder onClick(@NotNull ThrowingConsumer<ActionEvent, ? extends Exception> onClick) {
         this.onClick.add(onClick);
         return this;
     }
     
+    /**
+     * Adds an action run with the event each time the state of the item changes, as when a check box
+     * item is ticked. A checked exception it throws is wrapped in an {@link UnrecoverableException}.
+     */
     public JMenuItemBuilder onItemEvent(@NotNull ThrowingConsumer<ItemEvent, ? extends Exception> onItemEvent) {
         this.onItemEvent.add(onItemEvent);
         return this;
@@ -139,6 +155,10 @@ public class JMenuItemBuilder {
         return this;
     }
     
+    /**
+     * Creates the menu item: a radio button or check box item if asked for; otherwise, a menu if items
+     * were added and a plain item if not. Only the properties that were given are set.
+     */
     @SuppressWarnings("ExtractMethodRecommender")
     public JMenuItem build() {
         JMenuItem jMenuItem = switch (this.specificKind) {
@@ -209,11 +229,22 @@ public class JMenuItemBuilder {
         return jMenuItem;
     }
     
+    /**
+     * An action that may throw a checked exception.
+     *
+     * @param <E> type of the exception
+     */
     @FunctionalInterface
     public interface ThrowingRunnable<E extends Exception> {
         void run() throws E;
     }
     
+    /**
+     * An action on a value that may throw a checked exception.
+     *
+     * @param <T> type of the value
+     * @param <E> type of the exception
+     */
     @FunctionalInterface
     public interface ThrowingConsumer<T, E extends Exception> {
         void accept(T t) throws E;

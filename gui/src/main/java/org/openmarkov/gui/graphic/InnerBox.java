@@ -12,8 +12,8 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * This abstract class specifies the methods that all inner boxes of the
- * visual nodes have to implement.
+ * The box drawn inside an expanded node: a row for each state of its variable, or a single row for a
+ * numeric variable or a utility node, each with its bars and its value.
  *
  * @author asaez
  * @version 1.0
@@ -21,7 +21,7 @@ import java.awt.*;
 public abstract sealed class InnerBox extends VisualElement permits FSVariableBox, NumericVariableBox {
 
 	/**
-	 * Font type Helvetica, plain, size 11.
+	 * Font of the box: the font of {@link GUIFonts}, plain, size 11.
 	 */
 	protected static final Font INNERBOX_FONT = GUIFonts.of(Font.PLAIN, 11);
     
@@ -51,7 +51,7 @@ public abstract sealed class InnerBox extends VisualElement permits FSVariableBo
 	protected static final double BAR_HEIGHT = 5;
 
 	/**
-     * Object used to measure foreground in a specific font.
+     * Object used to measure text in the font of the box.
 	 */
 	private static final FontMetrics fontMeter = new JPanel().getFontMetrics(INNERBOX_FONT);
 
@@ -71,22 +71,22 @@ public abstract sealed class InnerBox extends VisualElement permits FSVariableBo
 	protected VisualNode visualNode;
 
 	/**
-     * Returns the height of the foreground used in the innerBox.
+     * Returns the height of a text in the font of the innerBox.
 	 *
-     * @param text foreground that appears in the innerBox.
+     * @param text text that appears in the innerBox.
 	 * @param g    graphics object where to paint the element.
-     * @return the height of the foreground used in the innerBox.
+     * @return the height of the text in the font of the innerBox.
 	 */
 	protected static double getInnerBoxTextHeight(String text, Graphics2D g) {
 		return fontMeter.getStringBounds(text, g).getHeight();
 	}
 
 	/**
-     * Returns the width of the foreground used in the innerBox.
+     * Returns the width of a text in the font of the innerBox.
 	 *
-     * @param text foreground that appears in the innerBox.
+     * @param text text that appears in the innerBox.
 	 * @param g    graphics object where to paint the element.
-     * @return the width of the foreground used in the innerBox.
+     * @return the width of the text in the font of the innerBox.
 	 */
 	protected static double getInnerBoxTextWidth(String text, Graphics2D g) {
 		return fontMeter.getStringBounds(text, g).getWidth();
@@ -141,8 +141,8 @@ public abstract sealed class InnerBox extends VisualElement permits FSVariableBo
 	}
 
 	/**
-	 * Returns the height of the innerBox. It's calculated depending on the
-	 * font, the number of states and the cases in memory
+	 * Returns the height of the innerBox. It depends on the number of states
+	 * and, while propagation is active, on the number of evidence cases in memory.
 	 *
 	 * @return the height of the innerBox.
 	 */
@@ -156,7 +156,8 @@ public abstract sealed class InnerBox extends VisualElement permits FSVariableBo
 	public abstract int getNumStates();
 
 	/**
-	 * This method recreates the visual state of the inner box.
+	 * Recreates the visual states of the inner box, with one value per evidence case,
+	 * all of them 0.
 	 *
 	 * @param numCases Number of evidence cases in memory.
 	 */

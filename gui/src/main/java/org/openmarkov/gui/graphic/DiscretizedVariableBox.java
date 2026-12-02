@@ -7,8 +7,7 @@
 package org.openmarkov.gui.graphic;
 
 /**
- * Visual inner box for discretized variables. Currently identical to
- * {@link FSVariableBox} but provides a distinct type for future specialization.
+ * Inner box of a node whose variable is discretized. It is drawn exactly as a {@link FSVariableBox}.
  */
 public class DiscretizedVariableBox extends FSVariableBox {
 
@@ -19,7 +18,6 @@ public class DiscretizedVariableBox extends FSVariableBox {
 	 */
 	public DiscretizedVariableBox(VisualNode vNode) {
 		super(vNode);
-		// TODO Auto-generated constructor stub
 	}
 
 }

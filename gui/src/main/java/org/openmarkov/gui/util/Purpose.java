@@ -27,9 +27,10 @@ public class Purpose {
     private static final List<String> LIST = PurposeType.purposeList();
     
     /**
-     * It retrieves the dependent-language string of the desired purpose. If the
-     * purpose hasn't a dependent-language string (because this purpose isn't a
-     * registered one), the returned string is the purpose itself.
+     * It retrieves the dependent-language string of the desired purpose. An empty
+     * purpose is returned as it is. If the purpose hasn't a dependent-language
+     * string, the returned string is its key surrounded by "&gt;&gt;&gt; " and
+     * " &lt;&lt;&lt;", as {@link StringDatabase#getString(String)} gives it.
      *
      * @param element name of the purpose.
      *
@@ -50,6 +51,8 @@ public class Purpose {
      * This method returns an array of strings, each one has the
      * dependent-language string of each purpose.
      *
+     * @param original if true, the internal names of the purposes are returned
+     *                 instead of their dependent-language strings.
      * @return an array that contains a list of string that contains the
      * different purposes.
      */

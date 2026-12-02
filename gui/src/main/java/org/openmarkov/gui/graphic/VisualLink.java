@@ -112,8 +112,7 @@ public non-sealed class VisualLink extends VisualArrow implements ClassLocalizab
                                                                                                 .getCenterY()));
         this.setStartPoint(this.source.getCutPoint(line, g));
         this.setEndPoint(this.destination.getCutPoint(line, g));
-        // 29/12/2019 When having a loop in event nodes source = destination and startPoint and endPoint are the center of the arc
-        //02/02/2020 loops also in Cnance nodes so I have put an abstract method in VisualNode and overriden it in ChanceVisualNode and EventVisualNode
+        // In a self-loop, source = destination and startPoint and endPoint are the center of the arc
         if (this.source == this.destination) {
             this.setStartPoint(this.source.getSelfLoopPosition(g));
             this.setEndPoint(this.source.getSelfLoopPosition(g));
@@ -157,14 +156,20 @@ public non-sealed class VisualLink extends VisualArrow implements ClassLocalizab
         }
     }
     
+    /**
+     * Returns the start and end points of the arrow from {@code source} to {@code destination}, where the
+     * line between their centres cuts their borders. When {@code destination} is null the arrow goes to
+     * {@code cursorPosition}, starting from the centre of {@code source} if that line does not cut its
+     * border. When both nodes are the same, both points are the centre of the circular arrow of the
+     * self-loop. Throws {@code LinkCannotBePaintedException} when the line does not cut the border of one
+     * of the two nodes.
+     */
     public static final @NotNull Tuple2Record<Point2D.Double, Point2D.Double> shortenedPoints(Graphics2D g,
                                                                                               @NotNull VisualNode source,
                                                                                               @Nullable VisualNode destination,
                                                                                               @Nullable Point2D.Double cursorPosition) throws LinkCannotBePaintedException {
         if (source == destination && source != null) {
-            // 28/12/2019 allowed self lopps for Event nodes- 02/04/2020 allowed self-loops for chance nodes
-            //Before adding this block, this catch was empty only has a return.
-            //Now it checks if the link is a self-loop in an event node. If  it is the case the circular arrow is painted
+            // A self-loop is painted as a circular arrow
             return Tuples.record(source.getSelfLoopPosition(g), source.getSelfLoopPosition(g));
         }
         Shape sourceShape = source.getShape(g);

@@ -32,8 +32,7 @@ public non-sealed class FSVariableBox extends InnerBox {
 	private static final double STATE_NAME_COLUMN_WIDTH = 52;
 
 	/**
-	 * This variable contains a list of all the visual states that are part
-	 * of this inner box.
+	 * The visual states that are part of this inner box, by the index of their state.
 	 */
     public final HashMap<Integer, VisualState> visualStates;
 
@@ -78,7 +77,8 @@ public non-sealed class FSVariableBox extends InnerBox {
 	}
 
 	/**
-	 * This method recreates the visual states of the inner box.
+	 * This method recreates the visual states of the inner box, with one value per
+	 * evidence case, all of them 0.
 	 *
 	 * @param numCases Number of evidence cases in memory.
 	 */
@@ -101,7 +101,7 @@ public non-sealed class FSVariableBox extends InnerBox {
 	 * Returns the visual state with the given name.
 	 *
 	 * @param name The name of the state to be returned.
-	 * @return the visual state with the given name.
+	 * @return the visual state with the given name, or null if there is none.
 	 */
 	public VisualState getVisualState(String name) {
 		VisualState visualState = null;
@@ -155,8 +155,8 @@ public non-sealed class FSVariableBox extends InnerBox {
 	}
 
 	/**
-	 * Returns the height of the innerBox. It's calculated depending on the
-	 * font, the number of states and the cases in memory
+	 * Returns the height of the innerBox. It depends on the number of states
+	 * and, while propagation is active, on the number of evidence cases in memory.
 	 *
 	 * @param g graphics object.
 	 * @return the height of the innerBox.

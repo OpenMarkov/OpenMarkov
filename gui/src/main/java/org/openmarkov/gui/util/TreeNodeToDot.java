@@ -17,7 +17,7 @@ import java.util.List;
 /**
  * Converts a {@link DecisionTreeNode} hierarchy into a Graphviz DOT format file.
  * Nodes are colored by type (chance, decision, utility) and edges carry
- * branch state names and probabilities.
+ * branch state names and, for the branches of chance nodes, probabilities.
  */
 public class TreeNodeToDot {
     
@@ -137,14 +137,18 @@ public class TreeNodeToDot {
     private final DecimalFormat df = new DecimalFormat();
     private int graphDPI;
     
+    /**
+     * Creates a converter that writes graphs at 300 dots per inch, with at most 4 decimals.
+     */
     public TreeNodeToDot() {
         graphDPI = 300;
         setNumDecimals(4);
     }
     
     /**
-     * Generates a DOT graph from the given decision tree root node and prompts the user
-     * to save it as a {@code .gv} file.
+     * Generates a DOT graph from the given decision tree root node, prints it to the
+     * standard output and prompts the user to save it; {@code .gv} is appended to the
+     * name of the file chosen.
      *
      * @param treeNode the root node of the decision tree
      * @throws IOException if writing the file fails
@@ -206,9 +210,7 @@ public class TreeNodeToDot {
      * Formats a node's utility by its runtime type — {@code " U=…"} for an
      * expected-utility tree, the cost/effectiveness text for a CEA tree, and an
      * empty string for a node with no utility; a node whose scenario cannot
-     * happen says so instead. The old code cast the utility to
-     * {@code double}, which threw on a CEA tree (its utility is a CEP) and on a
-     * node whose utility was not set.
+     * happen says so instead.
      */
     String formatUtility(DecisionTreeNode treeNode) {
         if (treeNode.isImpossible()) {

@@ -19,14 +19,16 @@ import java.awt.geom.Rectangle2D;
 
 /**
  * This class is the visual representation of the inner box associated
- * to a VisualNode that represents a numeric variable
+ * to a VisualNode that represents a numeric variable or a utility node:
+ * a single row over a scale that goes from the minimum to the maximum of
+ * the domain of the variable.
  *
  * @author asaez 1.0
  */
 public non-sealed class NumericVariableBox extends InnerBox {
     
     /**
-     * Font type Helvetica, plain, size 9.
+     * Font of the scale: the font of {@link GUIFonts}, plain, size 9.
      */
     protected static final Font SCALE_FONT = GUIFonts.of(Font.PLAIN, 9);
     
@@ -76,7 +78,8 @@ public non-sealed class NumericVariableBox extends InnerBox {
     /**
      * Creates a new numeric variable innerBox.
      *
-     * @param vNode visualNode to which this numeric variable innerBox is associated.
+     * @param vNode     visualNode to which this numeric variable innerBox is associated.
+     * @param stateName label written on the left of the bars.
      */
     public NumericVariableBox(VisualNode vNode, String stateName) {
         visualNode = vNode;
@@ -138,7 +141,8 @@ public non-sealed class NumericVariableBox extends InnerBox {
     }
     
     /**
-     * This method recreates the visual state of the inner box.
+     * This method reads again the minimum and the maximum of the domain of the variable and
+     * recreates the visual state of the inner box, with one value per evidence case, all of them 0.
      *
      * @param numCases Number of evidence cases in memory.
      */
