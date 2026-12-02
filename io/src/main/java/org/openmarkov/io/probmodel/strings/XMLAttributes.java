@@ -9,7 +9,10 @@ package org.openmarkov.io.probmodel.strings;
 
 import org.openmarkov.java.enumUtils.EnumUtils;
 
-/** Names of attributes */
+/**
+ * Attributes of the elements of a ProbModelXML file. {@link #toString()} returns the name of the attribute as the file
+ * writes it, in camel case: {@code BELONGS_TO} gives {@code belongsTo}.
+ */
 public enum XMLAttributes {
     BELONGS_TO,
     DIRECTED,

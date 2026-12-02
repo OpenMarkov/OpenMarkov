@@ -12,14 +12,17 @@ import org.openmarkov.core.exception.ProbNetParserException;
 import java.util.Arrays;
 
 /**
- * Create readers given a version
+ * Factory of the reader of each version of ProbModelXML.
  */
 public class ReaderFactory {
     
     /**
-     * @param strVersion, read from the PGXM file. {@code String}
+     * @param strVersion the format version that the root element of a file writes; a version is chosen when
+     *                   {@code strVersion} starts with it, so {@code "0.2.1"} gets the reader of version 0.2
      *
-     * @return PGMXReader 0_2 or newer
+     * @return a new reader of that version
+     *
+     * @throws ProbNetParserException.WrongVersion if no version has a reader, also when {@code strVersion} is null
      */
     public static PGMXReader_0_2 getReader(String strVersion) throws ProbNetParserException.WrongVersion {
         Version version = Arrays.stream(Version.values())

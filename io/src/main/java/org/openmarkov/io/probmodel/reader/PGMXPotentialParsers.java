@@ -25,14 +25,15 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Static parser methods for all potential types supported by PGMX format version 0.2.
+ * Static parser methods for the potential types of PGMX format version 0.2 that do not need the reader itself.
  * <p>
  * Each method is a {@link PotentialParser} implementation registered in
  * {@link PGMXReader_0_2#buildPotentialParsers()}. Methods that need access to the
- * reader's dispatch mechanism (e.g., {@code TreeADDPotential}) remain as instance
- * methods in the reader itself.
+ * reader's dispatch mechanism (e.g., {@code TreeADDPotential}) are instance
+ * methods of the reader itself.
  *
  * @author Manuel Arias
+ * @author carmenyago
  * @see PGMXReader_0_2
  * @see PotentialParser
  */
@@ -82,6 +83,10 @@ public class PGMXPotentialParsers {
     // Table-based potentials
     // -------------------------------------------------------------------------
 
+    /**
+     * Reads a table. It is an {@link UncertainTablePotential} if the file gives uncertain values or parameters, and
+     * it is uniform if the file gives no {@code <Values>}.
+     */
     public static TablePotential getTablePotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                                     List<Variable> variables)
             throws PGMXParserException.WrongNumberOfValues {
@@ -136,6 +141,10 @@ public class PGMXPotentialParsers {
     // ICI (canonical form) potentials
     // -------------------------------------------------------------------------
 
+    /**
+     * Reads a canonical model of type max, min or tuning. A subpotential with two variables gives the noisy
+     * parameters of its second variable, a parent; a subpotential with one variable gives the leaky parameters.
+     */
     public static Potential getICIPotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                              List<Variable> variables)
             throws PGMXParserException.DataMissing, PGMXParserException.UnknownVariable,
@@ -175,6 +184,7 @@ public class PGMXPotentialParsers {
     // Hazard / GLM potentials
     // -------------------------------------------------------------------------
 
+    /** Reads a Weibull hazard; without a {@code <Log>} element, its coefficients give the logarithm of the rate. */
     public static Potential getWeibullPotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                                  List<Variable> variables)
             throws PGMXParserException.DataMissing, PGMXParserException.UnknownVariable,
@@ -192,6 +202,7 @@ public class PGMXPotentialParsers {
         return potential;
     }
 
+    /** Reads an exponential hazard; without a {@code <Log>} element, its coefficients give the logarithm of the rate. */
     public static Potential getExponentialHazardPotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                                            List<Variable> variables)
             throws PGMXParserException.WrongNumberOfValues {
@@ -218,6 +229,10 @@ public class PGMXPotentialParsers {
         return potential;
     }
 
+    /**
+     * Reads into {@code potential} its covariates, its coefficients, one per covariate, and the lower triangle of its
+     * covariance matrix or of its Cholesky decomposition.
+     */
     static void getRegressionPotential(Element xmlPotential, GLMPotential potential, List<Variable> variables)
             throws PGMXParserException.WrongNumberOfValues {
         String relation = PGMXReader_0_2.relationOf(variables);
@@ -262,6 +277,10 @@ public class PGMXPotentialParsers {
     // Discrete-value potentials
     // -------------------------------------------------------------------------
 
+    /**
+     * Reads a delta potential from the first of {@code <NumericValue>}, {@code <State>} and {@code <StateIndex>}
+     * that the file gives, in that order.
+     */
     public static Potential getDeltaPotential(Element xmlPotential, ProbNet probNet, PotentialRole role,
                                                List<Variable> variables)
             throws PGMXParserException.DeltaPotentialWithoutState, PGMXParserException.FoundUnknownState {
@@ -298,7 +317,6 @@ public class PGMXPotentialParsers {
         return state;
     }
 
-    /** @author carmenyago */
     public static Potential getBinomialPotential(Element xmlPotential, ProbNet probNet, PotentialRole role,
                                                   List<Variable> variables)
             throws PGMXParserException.BinomialPotentialMissingCasesAndProbabilities {

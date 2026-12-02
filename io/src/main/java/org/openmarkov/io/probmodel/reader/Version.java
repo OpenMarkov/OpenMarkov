@@ -1,7 +1,8 @@
 package org.openmarkov.io.probmodel.reader;
 
 /**
- * Enum to define the parser version labels
+ * The versions of ProbModelXML that have a reader. {@link #toString()} returns the version as a file writes it, such
+ * as {@code "0.2"}.
  */
 public enum Version {
     V02,

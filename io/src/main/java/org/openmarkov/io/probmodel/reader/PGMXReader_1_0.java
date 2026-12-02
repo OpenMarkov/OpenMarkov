@@ -47,25 +47,19 @@ import org.openmarkov.io.probmodel.strings.XMLTags;
 
 /**
  * Reader for the PGMX format version 1.0. Extends {@link PGMXReader_0_2} and
- * redefines the minimum set of hooks where the 1.0 format diverges from 0.2.
- *
- * <p>Divergencias respecto a {@code PGMXReader_0_2} (ver
- * {@code docs/rediseno-io/pgmx-readers-diff.md}):</p>
+ * redefines the hooks where the 1.0 format diverges from 0.2:
  * <ul>
- *   <li>{@link #getPotentialRole(Element)}: el formato 1.0 no escribe el rol;
- *       lo dan el nodo de la relación y el elemento en que está.</li>
- *   <li>{@link #getPotential(Element, ProbNet, PotentialRole)}: se elimina la
- *       rama de compatibilidad {@code <UtilityVariable>} y el caso especial
- *       {@code Table + utilityVariable → ExactDistrPotential}. El formato 1.0
- *       ya no produce esa forma heredada.</li>
- *   <li>{@link #buildPotentialParsers()}: añade los parsers de
- *       {@link UnivariateDistrPotential} y {@link AugmentedProbTablePotential},
- *       exclusivos del formato 1.0.</li>
+ *   <li>{@link #getPotentialRole(Element)}: the file does not write the role of a
+ *       relation; the node of the relation and the element where it is tell it.</li>
+ *   <li>{@link #getPotential(Element, ProbNet, PotentialRole)}: the element
+ *       {@code <UtilityVariable>} is not read, so a {@code Table} is never read
+ *       as an {@link ExactDistrPotential}.</li>
+ *   <li>{@link #buildPotentialParsers()}: it reads more potential types, such as
+ *       {@link UnivariateDistrPotential}, {@link AugmentedProbTablePotential} and
+ *       the potentials of event nodes.</li>
+ *   <li>it also reads the Monte Carlo options and the property {@code AlwaysAppend}
+ *       of event nodes.</li>
  * </ul>
- *
- * <p>No se introduce una clase base abstracta porque el delta es pequeño
- * (3 overrides sustanciales + 3 helpers nuevos). Si crece la divergencia,
- * reevaluar la opción β del plan de refactorización.</p>
  *
  * @author Manuel Arias
  */
@@ -81,15 +75,13 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
     }
     
     /**
-     * Variante 1.0 sin la rama de compatibilidad heredada: no se interpreta el
-     * elemento {@code <UtilityVariable>} ni se reescribe {@code Table +
-     * utilityVariable} como {@link org.openmarkov.core.model.network.potential.ExactDistrPotential}
-     * (véase {@code PGMXReader_0_2#getPotential(Element, ProbNet, PotentialRole)}).
-     * El formato 1.0 ya no emite esa forma.
+     * Reads a relation with the role {@code potentialRole}. Unlike version 0.2, it does not read the element
+     * {@code <UtilityVariable>}, so a {@code Table} is never read as an
+     * {@link org.openmarkov.core.model.network.potential.ExactDistrPotential}.
      */
     @Override protected Potential getPotential(Element eXMLPotential, ProbNet probNet, PotentialRole potentialRole)
             throws PGMXParserException {
-        // get type and role of potential
+        // get type and variables of potential
         String sXMLPotentialType = this.getStringXMLPotentialType(eXMLPotential);
         List<Variable> variables = this.getReferencedVariables(eXMLPotential, probNet);
         Potential potential = this.autoGetPotential(sXMLPotentialType, eXMLPotential, probNet, potentialRole, variables);
@@ -101,8 +93,9 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
     }
     
     /**
-     * Añade al mapa heredado los parsers específicos del formato 1.0:
-     * {@link UnivariateDistrPotential} y {@link AugmentedProbTablePotential}.
+     * Adds to the parsers of version 0.2 those of the potential types that only this version reads: univariate
+     * distributions, augmented tables, transition and distribution tables, increments, external potentials, trees
+     * with events or with excluded events, indicators and piecewise exponentials.
      */
     @Override
     protected Map<Class<? extends Potential>, PotentialParser> buildPotentialParsers() {
@@ -122,6 +115,15 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
         return map;
     }
     
+    /**
+     * Reads a univariate distribution. A table of values ({@code isATableOfValues}) is read as an
+     * {@link ExactDistrPotential}; in a network for discrete event simulation, the relation of a chance node is read
+     * as a {@link TablePotential} and that of any other node as an {@link ExactDistrPotential}.
+     *
+     * @throws PGMXParserException.DataMissing         if the relation does not name its distribution
+     * @throws PGMXParserException.UnknownDistribution if the program does not know the distribution with its
+     *                                                 parametrization
+     */
     protected static Potential getUnivariateDistrPotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                                            List<Variable> variables)
             throws PGMXParserException.WrongNumberOfValues, PGMXParserException.DataMissing,
@@ -197,12 +199,8 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
     }
     
     /**
-     * @param xmlPotential       {@code Element}
-     * @param xmlRole            {@code PotentialRole}
-     * @param vDistributionTable {@code List} of {@code Variable} of the potential
-     * @param variables          the variables
-     *
-     * @return AugmentedProbTable
+     * @return a table on {@code vDistributionTable} with the formulas of {@code <Functions>}, each one written
+     * between quotes; the formulas can name the variables of {@code vDistributionTable} and of {@code variables}
      */
     protected static AugmentedProbTable getAugmentedProbTable(Element xmlPotential, PotentialRole xmlRole,
                                                               List<Variable> vDistributionTable, List<Variable> variables) {
@@ -223,16 +221,18 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
         return new AugmentedProbTable(vDistributionTable, xmlRole, functionValues);
     }
     
-    // 24/10/2020 - Added Event queue behaviour property
     
     
+    /**
+     * Also makes the variable of an event node an event variable, and reads the property {@code AlwaysAppend} of that
+     * node, which it removes from its additional properties.
+     */
     @Override
     protected void loadVariableAdvancedInformation(Element variableElement, ProbNet probNet, VariableType variableType, NodeType nodeType, String variableName) throws PGMXParserException.VariableHasNoStates, PGMXParserException.UnknownAgent, PGMXParserException.PrecisionOutOfRange, PGMXParserException.DataMissing, PGMXParserException.UnknownCriterion, PGMXParserException.WrongNumberOfValues {
         super.loadVariableAdvancedInformation(variableElement, probNet, variableType, nodeType, variableName);
         if (nodeType.equals(NodeType.EVENT)) {
             Node node = probNet.getNode(variableName);
             Variable variable = node.getVariable();
-            // 24/10/2020 moved from parent
             variable.setVariableType(VariableType.EVENT);
             //
             // In parent method properties is a local variable. Consider moving to a class field
@@ -247,12 +247,9 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
     }
     
     
-    //  created in 03/2019.   Impossible configurations added in 08/09/2019. Distributions 15/09/2019. getDistributionTablePotential renamed from getTimeToEventTablePotential 24/05/2022
-    // 14/08/2022 impossibleConfiguration removed
-    // 28/08/2023 ExternalPotential added; MontecarloOptions added
     
-    // 28/08/2023 MontecarloOptions added
-    // FIXME 28/08/2023 update after decision for MonteCarlo options; some elements hardcoded
+    // FIXME update after decision for MonteCarlo options; some elements hardcoded
+    /** Also reads the Monte Carlo options of {@code <InferenceOptions>}, if the file has that element. */
     @Override
     protected void getInferenceOptions(Element root, ProbNet probNet)
             throws PGMXParserException.DiscountOutOfRange, PGMXParserException.DiscountMissing,
@@ -274,9 +271,9 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
     }
     
     /**
-     * Reads the Monte Carlo options for evaluating DESnets
+     * Reads the Monte Carlo options for evaluating DESnets; an input data file whose path is not valid is left out.
      *
-     * @param inferenceOptions XML subtree with the inference options
+     * @param inferenceOptions XML subtree with the inference options, or null
      * @param probNet          probNet being created reading the pgmx file
      */
     protected void getMonteCarloOptions(Element inferenceOptions, ProbNet probNet)
@@ -292,8 +289,6 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
             probNet.getInferenceOptions().getMonteCarloOptions().setNumSimulations(integerFromOneIn(
                     monteCarloOptions.getChild(XMLTags.NUMBER_OF_SIMULATIONS.toString()), childName));
         
-        //28/08/2023 When using getValue, when there are extra spaces, /n, or /t (possibly introduced by hand) parseInt throws an exception
-        //FIXME 28/08/2023 replace getValue for getChildTextTrim
 //        Element numSeries = monteCarloOptions.getChild( XMLTags.NUMBER_OF_SERIES.toString() );
 //        probNet.getInferenceOptions().getMonteCarloOptions().setNumSeries(Integer.parseInt( numSeries.getValue() ));
         childName = monteCarloOptions.getChildTextTrim(XMLTags.NUMBER_OF_SERIES.toString());
@@ -311,14 +306,9 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
     }
     
     /**
-     * Reads an EventTablePotential from the Element xmlPotential
+     * Reads a {@link TransitionTablePotential}.
      *
-     * @param xmlPotential
-     * @param xmlRole
-     * @param variables
-     *
-     * @return the EventTablePotential read
-     *
+     * @throws PGMXParserException.UncertaintyInAnEventTable if the file gives it uncertain values
      */
     private final Potential getTransitionTablePotential
     (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables)
@@ -331,7 +321,6 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
         checkNumberOfValues(table.length, potential.getTablePotential().getValues().length,
                             relationOf(variables), xmlRootTable);
         potential.getTablePotential().setValues(table);
-        //14/08/2022 impossibleConfiguration removed
         //            addImpossibleConfigurations(xmlPotential, probNet, potential);
         return potential;
         
@@ -344,21 +333,18 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
     }
 
     /**
-     * Reads an EventTablePotential from the Element xmlPotential
+     * Reads a {@link DistributionTablePotential}, whose distribution and parametrization are the attributes of
+     * {@code <Value>}.
      *
-     * @param xmlPotential
-     * @param xmlRole
-     * @param variables
-     *
-     * @return the EventTablePotential read
-     *
+     * @throws PGMXParserException.UncertaintyInAnEventTable if the file gives it uncertain values
+     * @throws PGMXParserException.UnknownDistribution       if the program does not know the distribution with its
+     *                                                       parametrization
      */
     protected Potential getDistributionTablePotential
     (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
         rejectUncertainty(xmlPotential, variables);
         Element distribution = xmlPotential.getChild(XMLTags.VALUE.toString());
         String distributionName = distribution.getAttributeValue(XMLAttributes.DISTRIBUTION.toString());
-        //08/10/2020 -parametrization added
         String distributionParametrization = distribution.getAttributeValue(XMLAttributes.PARAMETRIZATION.toString());
         
         
@@ -375,30 +361,25 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
         checkNumberOfValues(table.length, potential.getTableWithEvents().getValues().length,
                             relationOf(variables), xmlRootTable);
         potential.getTableWithEvents().setValues(table);
-        // 20/05/2024 Begin PSA
+        // Begin PSA
         UncertainValue[] uncertainValues;
         if (xmlUncertain != null) {
             uncertainValues = getUncertainValues(xmlUncertain);
             potential.getTableWithEvents().setUncertainValues(uncertainValues);
         }
         // End PSA
-        // 15/12/2019 added functionValues to tableWithEvents
         if (potential.hasFunctionValues()) {
             this.addFunctionValues(xmlPotential, potential);
             
         }
-        //14/08/2022 impossibleConfiguration removed
         //            addImpossibleConfigurations(xmlPotential, probNet,  potential);
         return potential;
         
     }
     
     /**
-     * 15/12/2019
-     * Added function values to TimeToEventTable
-     *
-     * @param xmlPotential
-     * @param potential
+     * Sets the function values of the table of {@code potential} to the texts of the children of
+     * {@code <FunctionValues>} of {@code xmlPotential}.
      */
     private void addFunctionValues(Element xmlPotential, DistributionTablePotential potential) {
         
@@ -413,7 +394,6 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
                  .setFunctionValues(sFunctionValues.stream().toArray(String[]::new));
     }
     
-    //14/08/2022 impossibleConfiguration removed
     //    /**
     //     * Reads impossible configurations from potentials implementing the ImpossibleConfiguration interface
     //     * TODO change configurations for being used by all potentials with ImpossibleConfigurations
@@ -496,7 +476,7 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
     }
     
     
-    //14/03/2023 - Tree potential in events where events does not take part in computing the TTE FIXME Check
+    // Tree potential in events where events does not take part in computing the TTE FIXME Check
     protected Potential getTreeWithExcludedEventsPotential
     (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) throws PGMXParserException {
         TreeWithExcludedEventsPotential potential = new TreeWithExcludedEventsPotential(variables, xmlRole);
@@ -542,22 +522,17 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
         return topVariable;
     }
     
-    //18/03/2023
     
     /**
-     * @param xmlPotential
-     * @param probNet
-     * @param role
-     * @param variables
+     * Reads an {@link IndicatorPotential} from its time to event and its probability of occurrence.
      *
-     * @return
-     *
+     * @throws PGMXParserException if the file lacks either of them, or gives one out of its range
      */
     protected Potential getIndicatorPotential(Element xmlPotential, ProbNet probNet, PotentialRole role,
                                               List<Variable> variables) throws PGMXParserException {
         Element xmlTte = xmlPotential.getChild(XMLTags.TTE.toString());
         Element xmlPOcurrence = xmlPotential.getChild(XMLTags.P_OCCURRENCE.toString());
-        // The numbers follow the rule of the relation: the file used to be opened with any of them, without a warning
+        // The numbers follow the rule of the relation
         String variableName = variables.getFirst().getName();
         // A file written by hand or by another program can lack either of them
         if (xmlTte == null) {
@@ -592,13 +567,11 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
         }
     }
     
-    //28/08/2023 ExternalPotential added
     protected Potential getExternalPotential
     (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) {
         return new ExternalPotential(variables, xmlRole);
     }
     
-    // 25/10/2023
     protected Potential getPiecewiseExponentialPotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                                          List<Variable> variables) throws PGMXParserException {
         FunctionPotential initTimeFunction = (FunctionPotential) PGMXPotentialParsers.getFunctionPotential(xmlPotential, probNet, xmlRole, variables);
@@ -611,8 +584,7 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
         TreeMap<Double, Double> lifeTableValues = new TreeMap<>();
         for (int i = 0; i < lifeTableIntervals.length; i++) {
             double value = numberIn(valuesString[i]);
-            // The values follow the rule of the relation: the file used to be opened with any of them, without a
-            // warning, and the simulation drew times that were not numbers
+            // The values follow the rule of the relation
             if (!PiecewiseExponentialPotential.isValidValue(value, useRates)) {
                 String variableName = variables.getFirst().getName();
                 throw useRates

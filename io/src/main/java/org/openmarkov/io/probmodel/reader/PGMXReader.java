@@ -25,6 +25,9 @@ import java.net.URL;
 import java.util.List;
 
 /**
+ * The reader of ProbModelXML files ({@code .pgmx}). It checks the root element of the file, reads the network with
+ * the reader of the format version that the file declares, and pairs it with the writer of that version.
+ *
  * @author Manuel Arias
  */
 @FormatType(name = "PGMXReader", extensions = {"pgmx", "xml"}, description = "ProbModelXML")
@@ -51,6 +54,7 @@ public class PGMXReader implements ProbNetReader {
         });
     }
     
+    /** A network read from a file, with the evidence cases that the file stores. */
     public record NetworkAndEvidence(ProbNet probNet, List<EvidenceCase> evidence) {
     }
 }

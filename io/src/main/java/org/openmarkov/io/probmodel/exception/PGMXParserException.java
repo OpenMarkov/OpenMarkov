@@ -12,9 +12,13 @@ import org.openmarkov.core.model.network.potential.PotentialRole;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * A ProbModelXML file that cannot be read. Each nested class is one cause; its public fields fill in its message.
+ */
 @SuppressWarnings("serial")
 public abstract sealed class PGMXParserException extends ProbNetParserException {
     
+    /** The element of the file where the reading failed, or null if it is not known. */
     public final Element element;
     
     public PGMXParserException(Element element) {
@@ -29,12 +33,14 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
     }
     
     
+    /** A network without its type. */
     public static final class NoNetworkTypeFound extends PGMXParserException {
         public NoNetworkTypeFound(Element element) {
             super(element);
         }
     }
     
+    /** A network whose type is not one that the program knows. */
     public static final class UnknownNetworkType extends PGMXParserException {
         public UnknownNetworkType(String unknownType, Element element) {
             super(element);
@@ -44,6 +50,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String unknownType;
     }
     
+    /** A constraint of the network whose class does not exist or cannot be created. */
     public static final class ConstraintNotFound extends PGMXParserException {
         public ConstraintNotFound(String constraintName, Element element) {
             super(element);
@@ -53,6 +60,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String constraintName;
     }
     
+    /** A chance or decision variable, of finite states or discretized, without its list of states. */
     public static final class VariableHasNoStates extends PGMXParserException {
         public VariableHasNoStates(String variableName, Element element) {
             super(element);
@@ -62,6 +70,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String variableName;
     }
     
+    /** A file whose root element is not {@code ProbModelXML}. */
     public static final class NotAProbModelXMLFile extends PGMXParserException {
         public NotAProbModelXMLFile(String fileName, Element root) {
             super(root);
@@ -73,6 +82,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String rootName;
     }
 
+    /** A file whose root element does not say which version of ProbModelXML the file follows. */
     public static final class FileWithoutFormatVersion extends PGMXParserException {
         public FileWithoutFormatVersion(String fileName, Element root) {
             super(root);
@@ -82,6 +92,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String fileName;
     }
 
+    /** A file whose elements are in an XML namespace; the elements of ProbModelXML have none. */
     public static final class FileWithNamespace extends PGMXParserException {
         public FileWithNamespace(String fileName, Element root) {
             super(root);
@@ -93,6 +104,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String namespace;
     }
 
+    /** A file whose root element has no element with the network. */
     public static final class FileWithoutNetwork extends PGMXParserException {
         public FileWithoutNetwork(String fileName, String networkTag, Element root) {
             super(root);
@@ -104,6 +116,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String networkTag;
     }
     
+    /** A relation whose distribution, with its parametrization, the program does not know. */
     public static final class UnknownDistribution extends PGMXParserException {
         public UnknownDistribution(String variableName, String distributionName, @Nullable String parametrizationName,
                                    Element element) {
@@ -120,6 +133,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String parametrization;
     }
     
+    /** The table of an event or of a transition with uncertain values, which it cannot have. */
     public static final class UncertaintyInAnEventTable extends PGMXParserException {
         public UncertaintyInAnEventTable(String variableName, Element element) {
             super(element);
@@ -252,6 +266,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         
         /** Where the reading failed, ready to follow "The file cannot be read"; empty if it is not known. */
         public final String place;
+        /** The cause of the failure, as the message says it. */
         public final String reason;
         
         private static String placeOf(@Nullable Element part, @Nullable String whose) {
@@ -346,6 +361,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String value;
     }
     
+    /** A variable whose agent is not in the list of agents of the network. */
     public static final class UnknownAgent extends PGMXParserException {
         public UnknownAgent(String variableName, String agentName, Element element) {
             super(element);
@@ -357,6 +373,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String agentName;
     }
     
+    /** An element that names a decision criterion that the network does not have. */
     public static final class UnknownCriterion extends PGMXParserException {
         public UnknownCriterion(String elementName, String criterionName, Element element) {
             super(element);
@@ -368,6 +385,10 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String criterionName;
     }
     
+    /**
+     * A value of the file that cannot be converted to the type it must have, such as the attribute {@code directed} of
+     * a link.
+     */
     public static final class DataCouldNotBeConverted extends PGMXParserException {
         public DataCouldNotBeConverted(String reason, Element element) {
             super(element);
@@ -377,6 +398,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String reason;
     }
     
+    /** A finding of an evidence case of the file that is incompatible with another finding of the same case. */
     public static final class EvidenceIncompatibleInFile extends PGMXParserException {
         public EvidenceIncompatibleInFile(IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther sourceException, Element element) {
             super(element);
@@ -386,6 +408,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther sourceException;
     }
     
+    /** A finding or a revelation condition that names a state that its variable does not have. */
     public static final class InvalidState extends PGMXParserException {
         public InvalidState(String variableName, String stateName, Element element) {
             super(element);
@@ -397,6 +420,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String stateName;
     }
     
+    /** A branch of a tree that has neither a potential nor a reference to the label of another branch. */
     public static final class TreeADDWithoutPotentialOrReference extends PGMXParserException {
         public TreeADDWithoutPotentialOrReference(Element element) {
             super(element);
@@ -415,6 +439,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String reference;
     }
     
+    /** A branch of a tree on a numeric variable whose interval does not have exactly two thresholds. */
     public static final class TreeADDWithoutTwoThresholds extends PGMXParserException {
         public TreeADDWithoutTwoThresholds(List<Element> thresholds, Element element) {
             super(element);
@@ -424,6 +449,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final List<Element> thresholds;
     }
     
+    /** A branch of a tree, or a delta potential, that names a state that its variable does not have. */
     public static final class FoundUnknownState extends PGMXParserException {
         public FoundUnknownState(Variable variable, String stateName, Element element) {
             super(element);
@@ -435,6 +461,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String stateName;
     }
     
+    /** A relation whose type the reader cannot read. */
     public static final class PotentialTypeNotSupported extends PGMXParserException {
         public PotentialTypeNotSupported(String potentialType, String nodeName, Element element) {
             super(element);
@@ -446,6 +473,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String nodeName;
     }
 
+    /** A relation without its type. */
     public static final class PotentialWithoutType extends PGMXParserException {
         public PotentialWithoutType(String nodeName, Element element) {
             super(element);
@@ -455,6 +483,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String nodeName;
     }
     
+    /** A delta potential with neither a state, nor a state index, nor a numeric value. */
     public static final class DeltaPotentialWithoutState extends PGMXParserException {
         public DeltaPotentialWithoutState(PotentialRole role, Element element) {
             super(element);
@@ -464,6 +493,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final PotentialRole role;
     }
     
+    /** A binomial potential that lacks its number of cases or its probability theta. */
     public static final class BinomialPotentialMissingCasesAndProbabilities extends PGMXParserException {
         public BinomialPotentialMissingCasesAndProbabilities(PotentialRole role, Element element) {
             super(element);
@@ -473,6 +503,10 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final PotentialRole role;
     }
     
+    /**
+     * A potential that only a temporal variable can have, such as {@code SameAsPrevious}, given to a variable that is
+     * not temporal.
+     */
     public static final class CannotAssignPotentialToStaticVariable extends PGMXParserException {
         public CannotAssignPotentialToStaticVariable(String potentialType, Element element) {
             super(element);
@@ -494,6 +528,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String nodeName;
     }
 
+    /** A relation without its role. */
     public static final class PotentialWithoutRole extends PGMXParserException {
         public PotentialWithoutRole(Element element) {
             super(element);
@@ -522,6 +557,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String nodeName;
     }
 
+    /** A variable whose type is not one of the variable types, as a file writes them. */
     public static final class UnknownVariableType extends PGMXParserException {
         public UnknownVariableType(String type, String nodeName, Element element) {
             super(element);
@@ -537,6 +573,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String validTypes;
     }
 
+    /** An element that names a variable that the network does not have. */
     public static final class UnknownVariable extends PGMXParserException {
         public UnknownVariable(String place, String variableName, Element element) {
             super(element);
@@ -549,6 +586,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String variableName;
     }
 
+    /** An element with more or fewer numbers than it must have. */
     public static final class WrongNumberOfValues extends PGMXParserException {
         public WrongNumberOfValues(String place, String elementName, String expected, int found, Element element) {
             super(element);
@@ -566,6 +604,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final int found;
     }
 
+    /** A variable without its type. */
     public static final class NodeWithoutVariableType extends PGMXParserException {
         public NodeWithoutVariableType(String nodeName, Element element) {
             super(element);

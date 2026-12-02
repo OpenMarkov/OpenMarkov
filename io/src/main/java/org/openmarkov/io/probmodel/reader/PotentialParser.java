@@ -32,7 +32,7 @@ public interface PotentialParser {
      *
      * @param xml      the {@code <Potential>} XML element
      * @param net      the network being built (used to look up variables and nodes)
-     * @param role     the potential role declared in the XML attribute
+     * @param role     the role that the reader gives the potential, which need not be the one the file writes
      * @param vars     the variables referenced by this potential, in order
      * @return the parsed {@link Potential}
      * @throws PGMXParserException if the element is malformed or missing required data

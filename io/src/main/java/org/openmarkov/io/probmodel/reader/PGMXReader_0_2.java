@@ -94,11 +94,21 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Stream;
 
+/**
+ * Reader of version 0.2 of ProbModelXML. It is also the base of {@link PGMXReader_1_0} and of
+ * {@link org.openmarkov.io.xmlbif.XMLBIFReader}, which override its protected methods where their format differs.
+ *
+ * @author myebra
+ */
 public class PGMXReader_0_2 {
     
     /** What the messages of the reader call the text of an element. */
     protected static final String TEXT = "value";
     
+    /**
+     * The parser of each potential class that this reader can read. A class without its own entry is read with the
+     * parser of its nearest superclass that has one.
+     */
     public final Map<Class<? extends Potential>, PotentialParser> potentialParsers;
     
     public PGMXReader_0_2() {
@@ -135,13 +145,11 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * Loads a ProbNetInfo from a PGMX file given by netName.
+     * Reads the network of a file, with its inference options, evidence cases and policies.
      *
-     * @param networkSource = path + network name + extension. {@code String}
+     * @return the network and the evidence cases of the file
      *
-     * @return The {@code ProbNet} readed or {@code null}
-     *
-     * @throws PGMXParserException if there is an error parsing the XML
+     * @throws ProbNetParserException if the file cannot be opened or read as a network of this version
      */
     public PGMXReader.NetworkAndEvidence read(URL networkSource) throws ProbNetParserException {
         FormatManager formatManager = FormatManager.getInstance();
@@ -178,10 +186,7 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param netName     Network name
-     * @param inputStream InputStream[] of the network
-     *
-     * @return network version in a String
+     * @return the format version that the root element of the file writes, or null if it writes none
      */
     public static String getVersion(URL networkSource) throws ProbNetParserException.XMLInvalid, ProbNetParserException.CannotOpenFile {
         Element root = getRootElement(networkSource);
@@ -189,12 +194,10 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * Gets the root element of a PGMX file
+     * Parses the file and returns its root element; each element of the result knows its line in the file.
      *
-     * @param stream  InputStream
-     * @param netName Network name
-     *
-     * @return root Element
+     * @throws ProbNetParserException.XMLInvalid     if the file cannot be parsed as XML
+     * @throws ProbNetParserException.CannotOpenFile if the file cannot be opened or read
      */
     public static Element getRootElement(URL networkSource) throws ProbNetParserException.XMLInvalid, ProbNetParserException.CannotOpenFile {
         SAXBuilder builder = XMLParsers.saxBuilder();
@@ -211,10 +214,10 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param root    Root element
-     * @param netName Network name
+     * Reads the network, without its inference options, evidence or policies.
      *
-     * @return the network
+     * @param root    the root element of the file
+     * @param netName the path of the file; the network takes its last part as name
      *
      * @throws PGMXParserException if the PGMX file cannot be parsed or has no network
      */
@@ -223,11 +226,8 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param root    Root element
-     * @param netName Network name
-     * @param classes Classes
-     *
-     * @return the network
+     * Reads the network as {@link #getProbNet(Element, String)} does; {@code classes} is passed on to
+     * {@link #getNetworkAdvancedInformation}, which does not use it in this class.
      *
      * @throws PGMXParserException if the PGMX file cannot be parsed or has no network
      */
@@ -245,13 +245,8 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * Reads agents, temporal unit, additional properties and OOPN
-     *
-     * @param xMLProbNet Root element
-     * @param probNet    ProbNet
-     * @param netName    Network name
-     * @param classes    the classes
-     *
+     * Reads the cycle length and the additional properties of the network; this class does not use {@code netName}
+     * or {@code classes}.
      */
     protected void getNetworkAdvancedInformation(Element xMLProbNet, ProbNet probNet, String netName,
                                                  Map<String, ProbNet> classes)
@@ -260,6 +255,7 @@ public class PGMXReader_0_2 {
         getAdditionalProperties(xMLProbNet, probNet);
     }
     
+    /** Sets the cycle length of {@code probNet} to the one in {@code <TimeUnit>}, or to the default one if there is none. */
     protected static void getTemporaUnit(Element xMLProbNet, ProbNet probNet) throws PGMXParserException.DataNotValid {
         Element temporalUnit = xMLProbNet.getChild(XMLTags.TIME_UNIT.toString());
         CycleLength temporalUnitProbNet = new CycleLength();
@@ -294,6 +290,10 @@ public class PGMXReader_0_2 {
         return XMLTags.PROB_NET.toString();
     }
     
+    /**
+     * Creates the network with its type, constraints, comment and decision criteria; it takes as name the last part
+     * of {@code netName}, the path of the file.
+     */
     protected ProbNet initializeProbNet(Element xMLProbNet, String netName)
             throws PGMXParserException.NoNetworkTypeFound, PGMXParserException.UnknownNetworkType,
                    PGMXParserException.ConstraintNotFound, PGMXParserException.DataMissing {
@@ -337,8 +337,8 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param root    . {@code Element}
-     * @param probNet . {@code ProbNet}
+     * Sets the agents of {@code probNet}, with their properties, to those of {@code <Agents>}; without that element
+     * it leaves them as they are.
      */
     protected void getAgents(Element root, ProbNet probNet) throws PGMXParserException.DataMissing {
         Element xmlAgentsRoot = root.getChild(XMLTags.AGENTS.toString());
@@ -357,8 +357,8 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param root    . {@code Element}
-     * @param probNet . {@code ProbNet}
+     * Sets the decision criteria of {@code probNet} to those of {@code <DecisionCriteria>}. A network that may have
+     * nodes other than chance nodes gets one default criterion when the file gives none.
      */
     protected void getDecisionCriterion(Element root, ProbNet probNet) throws PGMXParserException.DataMissing {
         Element xmlCriteronRoot = root.getChild(XMLTags.DECISION_CRITERIA.toString());
@@ -380,8 +380,6 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param agentElement . {@code Element}
-     *
      * @return the properties of the agent; empty if it has none
      */
     protected Properties getAdditionalProperties(Element agentElement) throws PGMXParserException.DataMissing {
@@ -403,10 +401,8 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * Get the Inference Options from the PGMX
-     *
-     * @param root    Root element
-     * @param probNet ProbNet
+     * Reads the multicriteria and temporal options of {@code <InferenceOptions>}, if the file has that element, into
+     * {@code probNet}.
      */
     protected void getInferenceOptions(Element root, ProbNet probNet)
             throws PGMXParserException.DiscountOutOfRange, PGMXParserException.DiscountMissing,
@@ -421,10 +417,10 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * Get the Multicriteria Options from the PGMX
+     * Reads {@code <MulticriteriaOptions>}, if there is one, into the inference options of {@code probNet} and into
+     * its decision criteria.
      *
-     * @param inferenceOptions Inference options
-     * @param probNet          ProbNet
+     * @throws PGMXParserException.UnknownCriterion if the options name a criterion that the network does not have
      */
     protected void getMulticriteriaOptions(Element inferenceOptions, ProbNet probNet)
             throws PGMXParserException.DataMissing, PGMXParserException.DataNotValid,
@@ -494,10 +490,10 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * Get Temporal Evolution Options from the PGMX
+     * Reads {@code <TemporalOptions>}, if there is one, into the inference options of {@code probNet} and into the
+     * discounts of its decision criteria.
      *
-     * @param inferenceOptions Inference Options
-     * @param probNet          ProbNet
+     * @throws PGMXParserException.UnknownCriterion if the options name a criterion that the network does not have
      */
     protected void getTemporalOptions(Element inferenceOptions, ProbNet probNet)
             throws PGMXParserException.DiscountOutOfRange, PGMXParserException.DiscountMissing,
@@ -594,12 +590,7 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * Reads evidence
-     *
-     * @param root    Root element
-     * @param probNet ProbNet
-     *
-     * @return List of evidence case
+     * @return the evidence cases of {@code <Evidence>}, in the order of the file; empty if the file has none
      */
     protected List<EvidenceCase> getEvidence(Element root, ProbNet probNet)
             throws PGMXParserException.EvidenceIncompatibleInFile, PGMXParserException.DataMissing,
@@ -666,8 +657,12 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param root    . {@code Element}
-     * @param probNet . {@code ProbNet}
+     * Adds to {@code probNet} the constraints of {@code <AdditionalConstraints>}, each one named by the full name of
+     * its class.
+     *
+     * @return {@code probNet}
+     *
+     * @throws PGMXParserException.ConstraintNotFound if the class of a constraint does not exist or cannot be created
      */
     @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
     protected ProbNet getConstraints(Element root, ProbNet probNet)
@@ -691,7 +686,9 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param root . {@code Element}
+     * If the network has a comment, sets in {@code probNet} whether it is shown on opening the network.
+     *
+     * @return the comment of the network, as {@link #textToHtml} turns it, or an empty string if it has none
      */
     protected static String getProbNetComment(Element root, ProbNet probNet) {
         Element xmlComments = root.getChild(XMLTags.COMMENT.toString());
@@ -705,7 +702,7 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param root . {@code Element}
+     * @return the comment of {@code root}, as {@link #textToHtml} turns it, or an empty string if it has none
      */
     protected static String getComment(Element root) {
         Element xmlComments = root.getChild(XMLTags.COMMENT.toString());
@@ -717,10 +714,7 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * Reads Nodes:
-     *
-     * @param root    {@code Element}
-     * @param probNet {@code ProbNet}
+     * Adds to {@code probNet} a node for each variable of {@code <Variables>}; without that element it adds none.
      */
     protected void getVariables(Element root, ProbNet probNet) throws PGMXParserException.WrongNumberOfValues, PGMXParserException.VariableHasNoStates, PGMXParserException.UnknownAgent, PGMXParserException.PrecisionOutOfRange, PGMXParserException.NodeWithoutRole, PGMXParserException.UnknownNodeRole, PGMXParserException.NodeWithoutVariableType, PGMXParserException.UnknownVariableType, PGMXParserException.DataMissing, PGMXParserException.UnknownCriterion, PGMXParserException.PartCannotBeRead {
         Element xmlVariablesRoot = getXMLVariables(root);
@@ -772,22 +766,11 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param variableElement the variable element
-     * @param probNet         the prob net
-     * @param variableType    the variable type
-     * @param nodeType        the node type
-     * @param variableName    the variable name
-     */
-    @SuppressWarnings("unlikely-arg-type")
-    /**
-     * @return the agent of {@code probNet} that {@code agentElement} names
-     * @throws PGMXParserException.UnknownAgent if the network has no agent with that name
-     */
-    /**
      * @return the decision criterion of the network named {@code criterionName}
      *
      * @throws PGMXParserException.UnknownCriterion if the network has none with that name
      */
+    @SuppressWarnings("unlikely-arg-type")
     private static Criterion criterionOfTheNetwork(ProbNet probNet, String criterionName, String elementName,
                                                    Element element) throws PGMXParserException.UnknownCriterion {
         for (Criterion criterion : probNet.getDecisionCriteria()) {
@@ -798,6 +781,10 @@ public class PGMXReader_0_2 {
         throw new PGMXParserException.UnknownCriterion(elementName, criterionName, element);
     }
     
+    /**
+     * @return the agent of {@code probNet} that {@code agentElement} names
+     * @throws PGMXParserException.UnknownAgent if the network has no agent with that name
+     */
     private static StringWithProperties agentOfTheNetwork(ProbNet probNet, String variableName, Element agentElement)
             throws PGMXParserException.UnknownAgent {
         String agentName = agentElement.getAttributeValue(XMLAttributes.NAME.toString());
@@ -811,6 +798,11 @@ public class PGMXReader_0_2 {
         throw new PGMXParserException.UnknownAgent(variableName, agentName, agentElement);
     }
     
+    /**
+     * Creates the variable that {@code variableElement} describes and adds its node to {@code probNet}, with its
+     * coordinates, precision, states or interval, decision criterion, time slice, unit, agent, comment and
+     * properties.
+     */
     protected void loadVariableAdvancedInformation(
             Element variableElement,
             ProbNet probNet,
@@ -841,8 +833,8 @@ public class PGMXReader_0_2 {
         if ((nodeType == NodeType.CHANCE) || (nodeType == NodeType.DECISION)) {
             if ((variableType == VariableType.FINITE_STATES) || (variableType == VariableType.DISCRETIZED)) {
                 Element statesElement = getXMLRootStates(variableElement);
-                if (statesElement != null) { // jlgozalo. 25/10/2009
-                    states = getXMLStates(statesElement); // previously without null control
+                if (statesElement != null) {
+                    states = getXMLStates(statesElement);
                     for (State state : states) {
                         if (state.getName() == null) {
                             throw new PGMXParserException.DataMissing("a state of " + nameWithTimeSlice, "name",
@@ -1067,9 +1059,8 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param aditionalElement . {@code Element}
-     *
-     * @return Double
+     * @return the number in the child {@code <Relevance>} of {@code aditionalElement}, or the default relevance of a
+     * node if {@code aditionalElement} is null or has no such child
      */
     protected static Double getXMLRelevance(Element aditionalElement) {
         double relevance = Node.DEFAULT_RELEVANCE;
@@ -1083,11 +1074,9 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * Reads additionalProperties that have not a clear classification.
-     *
-     * @param variableElement . {@code Element}
-     *
-     * @return A {@code HashMap} with {@code key = String} and {@code value = Object}
+     * @return the properties of {@code <AdditionalProperties>} of {@code variableElement}, or of {@code <Properties>}
+     * if it does not have the former, by name and in the order of the file; the value of a property that the file
+     * does not give is null
      */
     protected LinkedHashMap<String, String> getProperties(Element variableElement)
             throws PGMXParserException.DataMissing {
@@ -1139,9 +1128,7 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param variableElement . {@code Element}
-     *
-     * @return Node X coordinate. {@code int}
+     * @return the x coordinate of the node, or 0 if the file does not give its coordinates
      */
     protected static int getXMLXCoordinate(Element variableElement) {
         Element coordinatesElement = variableElement.getChild(XMLTags.COORDINATES.toString());
@@ -1154,9 +1141,7 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param variableElement . {@code Element}
-     *
-     * @return Node Y coordinate. {@code int}
+     * @return the y coordinate of the node, or 0 if the file does not give its coordinates
      */
     protected static int getXMLYCoordinate(Element variableElement) {
         Element coordinatesElement = variableElement.getChild(XMLTags.COORDINATES.toString());
@@ -1169,9 +1154,9 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param variableElement . {@code Element}
+     * @param variableElement the element that lists the states of a variable, not the variable itself
      *
-     * @return variable states. {@code String[]}
+     * @return the states, in the order of the file; a state without a name in the file gets a null name
      */
     protected State[] getXMLStates(Element variableElement) {
         List<Element> variableStatesElements = getStatesElements(variableElement);
@@ -1193,11 +1178,10 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param variableElement . {@code Element}
-     * @param variableName    . {@code String}
-     * @param precision       the precision of the variable, already read
+     * @param precision the precision of the variable, already read
      *
-     * @return A continuous variable. {@code Variable}
+     * @return a numeric variable whose interval is given by the first two thresholds of {@code <Thresholds>}; without
+     * two thresholds, the interval is the whole real line
      */
     protected static Variable getXMLContinuousVariable(
             Element variableElement,
@@ -1239,11 +1223,10 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param states          the states
-     * @param variableElement . {@code Element}
-     * @param variableName    . {@code String}
+     * @param variableElement the element {@code <Thresholds>} of the variable, not the variable itself; may be null
      *
-     * @return A discretized continuous variable. {@code Variable}
+     * @return a discretized variable whose intervals are given by the thresholds; without thresholds, a variable of
+     * finite states with {@code states}
      */
     protected Variable getXMLDiscretizedVariable(
             Element variableElement,
@@ -1281,10 +1264,11 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param root    . {@code Element}
-     * @param probNet . {@code ProbNet}
+     * Adds to {@code probNet} the links of {@code <Links>}, with their restriction potentials and revelation
+     * conditions.
      *
-     * @throws PGMXParserException PGMXParserException
+     * @throws PGMXParserException if a link names a variable that the network does not have, or has data that cannot
+     *                             be read
      */
     @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
     protected void getLinks(
@@ -1329,6 +1313,12 @@ public class PGMXReader_0_2 {
         }
     }
     
+    /**
+     * Adds to {@code link} the revealing states and intervals of its first node that {@code root} lists; each
+     * interval is written as a pair of thresholds.
+     *
+     * @throws PGMXParserException.InvalidState if a state is not one of that node
+     */
     protected void getRevelationConditions(Element root, Link<Node> link)
             throws PGMXParserException.InvalidState {
         Node node = link.getFrom();
@@ -1360,14 +1350,12 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param root    . {@code Element}
-     * @param probNet . {@code ProbNet}
+     * Adds to {@code probNet} the potential of each relation of {@code <Potentials>}.
      *
      * @throws PGMXParserException if the PGMX file cannot be parsed
      */
     protected void getPotentials(Element root, ProbNet probNet)
             throws PGMXParserException {
-        // Pool of names for those potentials declared in this net
         
         Element xmlPotentialsRoot = getRootPotentials(root);
         if (xmlPotentialsRoot != null) {
@@ -1412,6 +1400,12 @@ public class PGMXReader_0_2 {
         return root.getChild(XMLTags.POTENTIALS.toString());
     }
     
+    /**
+     * @return the variables of {@code <Variables>} of {@code xmlPotential}, in the order of the file; a variable
+     * named twice is kept once, unless the network has the constraint {@link OnlySelfLoopsWithEventAndChanceNodes}
+     *
+     * @throws PGMXParserException.UnknownVariable if one of them is not in the network
+     */
     protected List<Variable> getReferencedVariables(Element xmlPotential, ProbNet probNet)
             throws PGMXParserException.DataMissing, PGMXParserException.UnknownVariable {
         // get variables
@@ -1433,13 +1427,9 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param xmlPotential the xml potential
-     * @param probNet      the prob net
-     *
-     * @return the result
+     * @return the branches of {@code <Branches>} of {@code xmlPotential}, of a tree split on {@code rootVariable}
      *
      * @throws PGMXParserException if the PGMX file cannot be parsed
-     * @author myebra
      */
     protected List<TreeADDBranch> getTreeADDBranches(Element xmlPotential, ProbNet probNet, Variable rootVariable,
                                                      PotentialRole xmlRole, List<Variable> variables)
@@ -1498,7 +1488,7 @@ public class PGMXReader_0_2 {
                             : new TreeADDBranch(thresholds.get(0), thresholds.get(1), rootVariable,
                                                 reference, parentVariables);
                 } else if (rootVariable.getVariableType() == VariableType.EVENT){
-                    // - 18/04/2020 - added type event for be used in TreeWithEventsPotential
+                    // type event, used in TreeWithEventsPotential
                     List<State> states = new ArrayList<>();
                     states.add(new State("event"));
                     branch =
@@ -1515,11 +1505,9 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param xmlBranch the xml branch
+     * @return the two thresholds of {@code <Thresholds>} of {@code xmlBranch}; empty if it has no such element
      *
-     * @return the result
-     *
-     * @author myebra
+     * @throws PGMXParserException.TreeADDWithoutTwoThresholds if that element does not have exactly two thresholds
      */
     protected List<Threshold> getThresholds(Element xmlBranch)
             throws PGMXParserException.TreeADDWithoutTwoThresholds {
@@ -1548,12 +1536,10 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * Gets the states of a branch.
+     * @return the states of {@code topVariable} that {@code <States>} of {@code xmlBranch} names; empty if it has no
+     * such element
      *
-     * @param xmlBranch   {@code Element}
-     * @param topVariable {@code Variable}
-     *
-     * @return {@code List} of {@code State}
+     * @throws PGMXParserException.FoundUnknownState if one of them is not a state of {@code topVariable}
      */
     protected List<State> getBranchStates(Element xmlBranch, Variable topVariable)
             throws PGMXParserException.FoundUnknownState {
@@ -1575,18 +1561,15 @@ public class PGMXReader_0_2 {
     
     
     /**
-     * @param xmlPotential the xml potential
-     *
-     * @return the result
+     * @return the element {@code <Values>} of {@code xmlPotential}, or null if it has none
      */
     protected Element getXMLRootTable(Element xmlPotential) {
         return xmlPotential.getChild(XMLTags.VALUES.toString());
     }
     
     /**
-     * @param xmlRootUncertainTable the xml root uncertain table
-     *
-     * @return the result
+     * @return the uncertain value of each child of {@code xmlRootUncertainTable}, in order, as
+     * {@link #getUncertainValue} reads it
      */
     protected static UncertainValue[] getUncertainValues(Element xmlRootUncertainTable) {
         List<Element> values = xmlRootUncertainTable.getChildren();
@@ -1600,9 +1583,8 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param xmlUncertainValue the xml uncertain value
-     *
-     * @return the result
+     * @return the uncertain value with the distribution, name and parameters that {@code xmlUncertainValue} writes,
+     * or null if it does not name a distribution
      */
     protected static UncertainValue getUncertainValue(Element xmlUncertainValue) {
         UncertainValue auxUncertainValue = null;
@@ -1622,10 +1604,8 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param probNet      . {@code ProbNet}
-     * @param xmlPotential . {@code Element}
-     *
-     * @return {@code Potential}
+     * Reads a relation with the role that the file gives it; the role of a conditional probability becomes
+     * {@link PotentialRole#UNSPECIFIED}, that of a utility, when the node of the relation is a utility node.
      *
      * @throws PGMXParserException if the PGMX file cannot be parsed
      */
@@ -1698,9 +1678,10 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param xmlPotential the xml potential
+     * @return the role that the attribute {@code role} of {@code xmlPotential} names; {@code utility} gives
+     * {@link PotentialRole#UNSPECIFIED}
      *
-     * @return the result
+     * @throws PGMXParserException if {@code xmlPotential} has no role, or a role that does not exist
      */
     protected PotentialRole getPotentialRole(Element xmlPotential) throws PGMXParserException {
         String xmlPotentialRole = xmlPotential.getAttributeValue(XMLAttributes.ROLE.toString());
@@ -1734,17 +1715,15 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param probNet      . {@code ProbNet}
-     * @param xmlPotential . {@code Element}
-     *
-     * @return {@code Potential}
+     * Reads a relation with the role {@code potentialRole}. The variable of a {@code <UtilityVariable>} goes first
+     * among its variables, and a {@code Table} that has one is read as an {@link ExactDistrPotential}.
      *
      * @throws PGMXParserException if the PGMX file cannot be parsed
      */
     protected Potential getPotential(Element xmlPotential, ProbNet probNet, PotentialRole potentialRole)
             throws PGMXParserException {
         Potential potential;
-        // get type and role of potential
+        // get type and variables of potential
         String sXmlPotentialType = getStringXMLPotentialType(xmlPotential);
         List<Variable> variables = getReferencedVariables(xmlPotential, probNet);
         Element xmlUtilityVariable = xmlPotential.getChild(XMLTags.UTILITY_VARIABLE.toString());
@@ -1767,6 +1746,13 @@ public class PGMXReader_0_2 {
         return potential;
     }
     
+    /**
+     * Reads a relation of the type {@code sXmlPotentialType} with the parser that {@link #potentialParsers} has for
+     * it.
+     *
+     * @throws PGMXParserException if the type is null or this reader has no parser for it, or the parser cannot read
+     *                             the relation
+     */
     public final Potential autoGetPotential(String sXmlPotentialType, Element xmlPotential, ProbNet probNet,
                                             PotentialRole potentialRole, List<Variable> variables)
             throws PGMXParserException {
@@ -1808,6 +1794,10 @@ public class PGMXReader_0_2 {
         return null;
     }
     
+    /**
+     * @return the attribute {@code type} of {@code xmlPotential}, or null if it has none; the reader also reads with
+     * this method the type of the network and of each variable
+     */
     protected String getStringXMLPotentialType(Element xmlPotential) {
         return xmlPotential.getAttributeValue(XMLAttributes.TYPE.toString());
     }
@@ -1850,7 +1840,6 @@ public class PGMXReader_0_2 {
         return getPotential(nestedPotential, probNet, PotentialRole.CONDITIONAL_PROBABILITY);
     }
 
-    /** @author myebra */
     protected TreeADDPotential getTreeADDPotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                                    List<Variable> variables)
             throws PGMXParserException {
@@ -1880,6 +1869,11 @@ public class PGMXReader_0_2 {
         return Integer.parseInt(text.strip());
     }
     
+    /**
+     * @return the numbers in {@code string}, which must be separated by single blanks; empty if it is blank
+     *
+     * @throws InvalidArgumentException if one of them is NaN or infinite
+     */
     protected static double[] parseDoubles(String string) {
         if (string.isBlank()) {
             return new double[0];
@@ -1893,6 +1887,10 @@ public class PGMXReader_0_2 {
         return table;
     }
     
+    /**
+     * @return one covariate for each child of {@code xmlCovariates}: the variable of {@code variables} whose name is
+     * the text of the child, or else the formula that the text writes
+     */
     protected static VariableExpression[] getCovariates(Element xmlCovariates, List<Variable> variables) {
         VariableExpression[] covariates = new VariableExpression[xmlCovariates.getChildren().size()];
         int i = 0;
@@ -1911,10 +1909,8 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * transform a text in a HTML string, if possible by a full substitution of the special characters "SymbolLT" and
-     * "SymbolGT" in the equivalent "&lt;" and "&gt;" Please, pay attention that the equivalent format "&amp;lt;" and "&amp;gt;" are not
-     * used here as JDOM is using the character "&amp;" to start a definition of an entity Ref class, so we need to avoid
-     * it.
+     * Returns {@code htmlSection} with each {@code SymbolLT} and {@code SymbolGT} replaced by "&lt;" and "&gt;", the
+     * way some files write those characters in a comment.
      */
     protected static String textToHtml(String htmlSection) {
         String result = htmlSection;
@@ -1928,8 +1924,8 @@ public class PGMXReader_0_2 {
     // OOPN end
     
     /**
-     * @param root    {@code Element}
-     * @param probNet {@code ProbNet}
+     * Adds to {@code probNet} the relations of {@code <Policies>}; one that the file gives the role of a conditional
+     * probability gets the role of a policy.
      *
      * @throws PGMXParserException if the PGMX file cannot be parsed
      */
@@ -1950,9 +1946,7 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param rootNetwork {@code Element}
-     *
-     * @return {@code Element}
+     * @return the element {@code <Variables>} of the network, or null if it has none
      */
     protected Element getXMLVariables(Element rootNetwork) {
         
@@ -1960,25 +1954,19 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @param xmlPotential {@code Element}
-     *
-     * @return {@code Element}
+     * @return the element {@code <Variables>} of {@code xmlPotential}, or null if it has none
      */
     protected Element getXMLPotentialVariables(Element xmlPotential) {
         
         return xmlPotential.getChild(XMLTags.VARIABLES.toString());
     }
     
-    /**
-     * @param xmlRootVariables {@code Element}
-     *
-     * @return {@code List} of {@code Element}
-     */
     protected List<Element> getXMLChildren(Element xmlRootVariables) {
         
         return xmlRootVariables.getChildren();
     }
     
+    /** @return the role whose name is {@code auxLabel}, or null if there is none */
     protected static PotentialRole getPotentialRolByLabel(String auxLabel) {
         for (PotentialRole role : PotentialRole.values()) {
             String u = role.toString();
@@ -1989,6 +1977,10 @@ public class PGMXReader_0_2 {
         return null;
     }
     
+    /**
+     * Adds to {@code probNet} the constraint of only discrete or of only continuous variables when the text of
+     * {@code <VariableType>} is the name that the program shows for it.
+     */
     protected void setVariableType(Element root, ProbNet probNet) {
         Element variableTypeElement = root.getChild(XMLTags.VARIABLE_TYPE.toString());
         if (variableTypeElement == null) return;

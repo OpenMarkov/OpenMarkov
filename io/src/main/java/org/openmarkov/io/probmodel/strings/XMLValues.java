@@ -11,6 +11,10 @@ import org.openmarkov.java.enumUtils.EnumUtils;
 
 import java.io.Serializable;
 
+/**
+ * Values that some attributes of a ProbModelXML file take, such as {@code left} and {@code right} for the attribute
+ * {@code belongsTo} of a threshold. {@link #toString()} returns each value as the file writes it.
+ */
 public enum XMLValues implements Serializable {
     FALSE,
     TRUE,

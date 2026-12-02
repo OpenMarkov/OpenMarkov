@@ -9,6 +9,10 @@ package org.openmarkov.io.probmodel.strings;
 
 import java.io.Serializable;
 
+/**
+ * Names of the elements of a ProbModelXML file; a few of them also name attributes or properties of a node.
+ * {@link #toString()} returns the name as the file writes it.
+ */
 public enum XMLTags implements Serializable {
 	ADDITIONAL_CONSTRAINTS("AdditionalConstraints"),
 	ADDITIONAL_PROPERTIES("AdditionalProperties"),
@@ -109,17 +113,17 @@ public enum XMLTags implements Serializable {
 	
 	
 	//DESNETS start
-	// - 24/10/2020 - Event queue behaviour in DESNets
+	// Event queue behaviour in DESNets
 	ALWAYS_APPEND("AlwaysAppend"),
-	//	18/03/2023 for Indicator
+	// for Indicator
 	TTE("TTE"),
 	P_OCCURRENCE("ProbabilityOccurrence"),
-	//28/08/2023 writing the Monte Carlo options  for DES in the .pgmx
+	// the Monte Carlo options for DES in the .pgmx
 	MONTE_CARLO_OPTIONS("MonteCarlo"),
 	NUMBER_OF_SIMULATIONS("NumberOfSimulations"),
 	NUMBER_OF_SERIES("NumberOfSeries"),
 	INPUT_DATA_FILE("InputDataFile"),
-	//26/04/2024; for piecewise exponential indicating if it is defined with rates or probabilities
+	// for piecewise exponential indicating if it is defined with rates or probabilities
 	RATES("Rates"),
 	//DESNETS end
 	;
