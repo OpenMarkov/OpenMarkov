@@ -52,8 +52,11 @@ public class NetEvaluator {
     }
 
     /**
-     * Runs the evaluator and populates {@link #measuresSet} with the computed
-     * measures, returning it for chaining.
+     * Computes every measure of the measures set given to the constructor and stores the values in
+     * it, returning it for chaining. Throws {@link IllegalArgumentException} if a variable has
+     * different states in the database and in the network, or if a database variable used as
+     * evidence or the class variable is missing from the network, and
+     * {@link java.util.concurrent.CancellationException} if the current thread is interrupted.
      */
     public MeasuresSet runEvaluator() throws IncompatibleEvidenceException, ConstraintViolatedException,
             NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork,
@@ -177,24 +180,15 @@ public class NetEvaluator {
     /**
      * Log-probability floor for an "impossible" case — one the network assigns probability 0.
      * Such a case would contribute {@code log(0) = -infinity}, collapsing the whole log-likelihood
-     * to -infinity and making it useless for ranking networks. Instead every impossible case
-     * contributes this fixed, finite penalty: the log of the smallest positive probability a
-     * {@code double} can represent, about -708.4.
+     * to -infinity. Instead every impossible case contributes this fixed, finite penalty: the log of
+     * {@link Double#MIN_NORMAL}, the smallest positive normal {@code double}, about -708.4.
      */
     private static final double MIN_LOG_PROBABILITY = Math.log(Double.MIN_NORMAL);
 
     /**
      * Log-likelihood of the dataset under the network: the sum of {@code log P(case)} over the N
      * cases, where a case with zero probability is floored to {@link #MIN_LOG_PROBABILITY} rather
-     * than excluded.
-     *
-     * <p>Flooring (not excluding) is what keeps this measure usable when an automated procedure
-     * compares networks: every network is scored over the same N cases, so the values are
-     * comparable, and a network that deems an observed case impossible is <em>penalised</em> by a
-     * large fixed amount per case instead of being rewarded by dropping that case from its sum.
-     * The penalty accumulates linearly with the number of impossible cases, and cannot overflow:
-     * with |term| &le; {@code -MIN_LOG_PROBABILITY} (~708) and at most ~2.1e9 cases, |sum| stays
-     * below ~1.5e12, far from the {@code double} limit (~1.8e308).
+     * than excluded, so every network is scored over the same N cases.
      */
     private double calculateLogLikelihood()
             throws IncompatibleEvidenceException, ConstraintViolatedException, NonProjectablePotentialException,

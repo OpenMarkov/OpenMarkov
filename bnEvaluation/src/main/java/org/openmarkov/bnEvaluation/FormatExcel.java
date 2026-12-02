@@ -19,7 +19,8 @@ import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.java.initialization.Lazy;
 
 /**
- * This class compiles the Excel formats to export the results
+ * Cell styles of a workbook used to export the evaluation results to Excel. Each style is created in
+ * the workbook the first time it is used.
  */
 public class FormatExcel {
     

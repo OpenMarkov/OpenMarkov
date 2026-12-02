@@ -44,12 +44,20 @@ public class SplitSetManager {
     }
     
     
+    /**
+     * Which cases {@link SplitSetManager#generateTestSet} takes for the test set: the first, the last
+     * or random ones.
+     */
     public enum GenerationOrder {
         TestsFirst,
         TestsLast,
         Random,
     }
     
+    /**
+     * Splits the database into {@code numTest} test cases, chosen as {@code generationOrder} says, and
+     * the remaining training cases.
+     */
     public SplitSet generateTestSet(int numTest, GenerationOrder generationOrder) {
         return switch (generationOrder) {
             case TestsFirst -> generateFirstTestSet(numTest);
@@ -60,8 +68,8 @@ public class SplitSetManager {
     
     
     /**
-     * This method creates the test and training caseDatabases by
-     * random selection
+     * Splits the database into {@code numTest} test cases chosen at random and the remaining training
+     * cases; both keep the original order of the cases.
      *
      * @param numTest number of test cases
      * @return the resulting split containing test and training databases
@@ -105,14 +113,13 @@ public class SplitSetManager {
     }
     
     /**
-     * This method calculates a random sample of size n of the m first numbers
-     * (starting from 0)
+     * Draws a random sample, without repetition, of {@code n} of the numbers 0, 1, ..., m - 1.
      *
-     * @param n: size of sample
-     * @param m: size of population
+     * @param n size of the sample
+     * @param m size of the population
      *
-     * @return []int : array (of size n) of the first m numbers (starting from): 0,1...,m-1
-     * randomly ordered
+     * @return {@code n} distinct numbers between 0 and m - 1, in the order they were drawn
+     * @throws IllegalArgumentException if {@code n} is negative or greater than {@code m}
      */
     private int[] getSample(int n, int m) {
         if (n < 0 || n > m) {
@@ -137,12 +144,13 @@ public class SplitSetManager {
     }
     
     /**
-     * This method randomly assigns n values of 1 and m-n values of 0
+     * Randomly assigns {@code n} values of 1 and {@code m - n} values of 0.
      *
-     * @param n: number of 1
-     * @param m: size of population (number of 1 and 0)
+     * @param n number of ones
+     * @param m size of the population (number of ones and zeros)
      *
-     * @return []int : vector of size m whit 0 or 1
+     * @return an array of size {@code m} with 1 in the {@code n} chosen positions and 0 elsewhere
+     * @throws IllegalArgumentException if {@code n} is negative or greater than {@code m}
      */
     private int[] getSplitSample(int n, int m) {
         if (n < 0 || n > m) {
@@ -171,8 +179,8 @@ public class SplitSetManager {
     }
     
     /**
-     * This method creates the test and training databases by
-     * selecting the first cases for tne test-set.
+     * Splits the database into its first {@code numTest} cases, for testing, and the rest, for
+     * training.
      *
      * @param numTest number of cases to use as the test set
      * @return the resulting split containing test and training databases
@@ -203,8 +211,8 @@ public class SplitSetManager {
     }
     
     /**
-     * This method creates the test and training databases by
-     * selecting the last cases for tne test-set.
+     * Splits the database into its last {@code numTest} cases, for testing, and the rest, for
+     * training.
      *
      * @param numTest number of cases to use as the test set
      * @return the resulting split containing test and training databases
@@ -234,13 +242,13 @@ public class SplitSetManager {
     }
     
     /**
-     * This method make k partitions of the caseDatabase.
-     * Splits the set of cases into k sets; for each k,
-     * stores the k-th set as test-set and the rest as a training-set.
+     * Shuffles the cases and splits them into {@code K} folds whose sizes differ by at most one; for
+     * each fold, the fold is the test set and the rest of the cases the training set.
      *
-     * @param K number of partitions (folders)
+     * @param K number of folds
      *
      * @return array with K pairs of test-set and train-set
+     * @throws IllegalArgumentException if {@code K} is less than 2 or greater than the number of cases
      */
     public SplitSet[] crossValidation(int K) {
         if (K < 2 || K > numCases) {
@@ -302,13 +310,15 @@ public class SplitSetManager {
     }
     
     /**
-     * This method generate n samples of size m from the data set; for each sample,
-     * generates two subsets: the sample (test cases) and the rest (training cases)
+     * Draws {@code n} independent random samples of {@code m} cases each; for each sample, the
+     * sample is the test set and the rest of the cases the training set.
      *
      * @param n number of samples
      * @param m sample size
      *
      * @return array with n pairs of test-set and train-set
+     * @throws IllegalArgumentException if {@code n} is less than 1, or {@code m} is less than 1 or
+     *                                  greater than the number of cases
      */
     public SplitSet[] multipleSamples(int n, int m) {
         if (n < 1) {

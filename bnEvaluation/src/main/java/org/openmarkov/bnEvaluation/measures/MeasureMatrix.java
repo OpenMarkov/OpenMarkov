@@ -10,8 +10,9 @@ package org.openmarkov.bnEvaluation.measures;
 import org.openmarkov.core.model.database.CaseDatabase;
 
 /**
- * This class represents a confusion matrix measure.
- * Extends the abstract class Measure
+ * Confusion matrix of a classification variable: rows are the true states and columns the predicted
+ * (most probable) states. It also holds the indicators computed from it and, when asked for, the
+ * probabilities of the states for each case.
  *
  * @author evillar
  * @version 1.0
@@ -27,8 +28,7 @@ public class MeasureMatrix extends Measure {
     private boolean showIndividualProb;
     
     /**
-     * This constructor is used when the instance
-     * is created in BNEvaluationDialog or in LearningDialog
+     * Creates a confusion matrix of zeros for the given classification variable.
      *
      * @param type        the measure type (should be {@link MeasureType#CONFUSIONMATRIX})
      * @param statesNames the names of the classification variable states
@@ -72,6 +72,7 @@ public class MeasureMatrix extends Measure {
         return showIndividualProb;
     }
     
+    /** Asks the evaluation to store also the probabilities of the states for each case. */
     public void setShowIndividualProb() {
         showIndividualProb = true;
     }
@@ -96,7 +97,7 @@ public class MeasureMatrix extends Measure {
     }
     
     /**
-     * this method is called from evaluator
+     * Replaces the matrix with {@code matrix}, which is kept, not copied.
      *
      * @param matrix   the confusion matrix values
      * @param numCases the number of cases used to compute the matrix
@@ -113,7 +114,8 @@ public class MeasureMatrix extends Measure {
     
     
     /**
-     * This method is called when evaluating an algorithm, to add two confusion matrices.
+     * Adds the matrix and the number of cases of {@code measure}, which must be a
+     * {@code MeasureMatrix} with the same states, to this one.
      *
      * @param measure the confusion matrix measure to add
      */
@@ -127,10 +129,13 @@ public class MeasureMatrix extends Measure {
         super.setNumCases(super.getNumCases() + measure.getNumCases());
     }
     
-    /** Indicators (TP/FP/precision/F-measure/accuracy) computed from the matrix. */
+    /**
+     * Indicators (TP/FP/precision/F-measure/accuracy) computed from the matrix, or {@code null}
+     * before {@link #setIndicators()}.
+     */
     public MeasureMatrixIndicators getIndicators() { return indicators; }
 
-    /** Per-case posteriors and most-probable state, when enabled. */
+    /** Per-case posteriors and most-probable state, when enabled; otherwise {@code null}. */
     public MeasureMatrixIndProb getIndividualProb() { return individualProb; }
 
 }

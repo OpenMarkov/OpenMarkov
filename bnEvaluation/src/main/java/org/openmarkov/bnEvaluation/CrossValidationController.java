@@ -14,10 +14,9 @@ import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 
 /**
  * Controller that runs a cross-validation (or repeated-sampling) evaluation from parameters already
- * read off the dialog, keeping the orchestration out of the view (model-view-controller separation).
- * It splits the database, learns and evaluates a network per iteration through
+ * read off the dialog. It splits the database, learns and evaluates a network per iteration through
  * {@link LearningEvaluator}, and returns the accumulated {@link MeasuresSet}. It has no dependency on
- * Swing, so it can be unit-tested — and later run off the event-dispatch thread (phase F4).
+ * Swing.
  *
  * @author Manuel Arias
  */
@@ -77,7 +76,7 @@ public final class CrossValidationController {
 
     /**
      * Runs the evaluation described by {@code request}, reporting progress per iteration so a caller
-     * can drive a progress bar off the event-dispatch thread (phase F4).
+     * can drive a progress bar off the event-dispatch thread.
      *
      * @param request          the evaluation parameters
      * @param progressListener notified with (completed, total) iterations

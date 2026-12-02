@@ -24,14 +24,12 @@ import java.util.concurrent.ExecutionException;
 import java.util.function.Consumer;
 
 /**
- * Runs a heavy computation off the event-dispatch thread under a modal progress dialog with a
- * progress bar and a Cancel button, so the interface stays responsive instead of freezing (the
- * concern addressed by phase F4). The result is delivered back on the event-dispatch thread; errors
- * are shown as a message and cancellation is silent.
+ * Runner of a heavy computation off the event-dispatch thread under a modal progress dialog with a
+ * progress bar and a Cancel button, so the interface stays responsive. The result is delivered back
+ * on the event-dispatch thread; errors are shown as a message and cancellation is silent.
  *
- * <p>The progress dialog is modal, so the calling code blocks until it closes, but the event-dispatch
- * thread keeps pumping events meanwhile (Swing's modal event loop): the bar animates, Cancel works
- * and other windows repaint while the {@link SwingWorker} does the work on a background thread.</p>
+ * <p>The progress dialog is modal, so {@link #run} returns only when the work has finished or the
+ * user has cancelled it; meanwhile the bar animates, Cancel works and other windows repaint.</p>
  *
  * @author Manuel Arias
  */
@@ -41,6 +39,8 @@ public final class BackgroundEvaluation {
     @FunctionalInterface
     public interface Work<T> {
         /**
+         * Computes the result on a background thread.
+         *
          * @param progress handle to report progress and to check for cancellation
          * @return the computed result
          * @throws Exception any failure; it is surfaced to the user as an error message
@@ -51,14 +51,15 @@ public final class BackgroundEvaluation {
     /** Handle the work uses to report progress and to check whether the user asked to cancel. */
     public interface Progress {
         /**
-         * Reports determinate progress. A {@code total} of zero or less leaves the bar indeterminate.
+         * Reports determinate progress. A {@code total} of zero or less is ignored, so the bar stays as
+         * it was (indeterminate until the first report with a positive total).
          *
          * @param completed units of work done so far
          * @param total     total units of work
          */
         void report(int completed, int total);
 
-        /** @return whether the user asked to cancel; long loops should check it and stop. */
+        /** Returns whether the user asked to cancel; long loops should check it and stop. */
         boolean isCancelled();
     }
 

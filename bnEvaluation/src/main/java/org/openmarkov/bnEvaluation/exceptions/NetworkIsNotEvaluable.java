@@ -4,11 +4,12 @@ import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.model.network.ProbNet;
 
 /**
- * Thrown when a network cannot be evaluated because it is not a Bayesian network
- * with defined potentials.
+ * Thrown when a network cannot be evaluated because there is no network or it is not a Bayesian
+ * network.
  */
 public class NetworkIsNotEvaluable extends OpenMarkovException {
     
+    /** The network that cannot be evaluated; {@code null} when there was none. */
     public final ProbNet networkToEvaluate;
 
     // Only Bayesian networks with potentials can be evaluated, but network is {networkToEvaluate}.

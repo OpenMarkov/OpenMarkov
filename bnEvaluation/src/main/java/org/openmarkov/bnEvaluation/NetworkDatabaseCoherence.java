@@ -16,9 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Pure analysis of how coherent a case database is with a network, extracted from the evaluation
- * dialog so it can be reused and unit-tested without any user interface (model-view-controller
- * separation). It reports which network variables are matched, missing or state-incompatible, and,
+ * Analysis, with no user interface, of how coherent a case database is with a network. It reports
+ * which network variables are matched, missing or state-incompatible, and,
  * when at least two variables match, produces a translated {@link CaseDatabase} whose columns follow
  * the network variables and whose state indices are mapped <em>by name</em> to the network ordering.
  *

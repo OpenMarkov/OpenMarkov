@@ -20,9 +20,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Pure data-preprocessing pipeline extracted from {@code DataPreprocessingDialog}, so the
- * transformation can be reused and unit-tested without any user interface (model-view-controller
- * separation). From options already read off the view it runs, in order, variable filtering,
+ * Data-preprocessing pipeline used by {@code DataPreprocessingDialog}, with no user interface.
+ * From options already read off the view it runs, in order, variable filtering,
  * outlier handling, missing-value handling, discretization and feature selection, and returns the
  * resulting {@link CaseDatabase}. It also checks, as pure logic, the combinations that require a
  * class variable, leaving the dialog to turn a {@link ValidationError} into a message.

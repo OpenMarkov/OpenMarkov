@@ -11,11 +11,10 @@ import org.openmarkov.java.swing.ComponentUtilities;
 import javax.swing.JMenuItem;
 
 /**
- * @author mvillar
- */
-/**
  * Tool plugin that adds a "Data preprocessing" entry to the Tools menu for
  * filtering, discretizing, and handling missing values in case databases.
+ *
+ * @author mvillar
  */
 public class DataPreprocessingPlugin implements ToolPlugin {
     

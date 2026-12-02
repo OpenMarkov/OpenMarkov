@@ -14,9 +14,8 @@ import javax.swing.table.AbstractTableModel;
  *
  * <p>It is the common base of the view adapters that turn the {@code measures} model classes into
  * Swing tables ({@link ScoresTableModel}, {@link ConfusionMatrixTableModel},
- * {@link IndicatorsTableModel}, {@link IndividualProbabilityTableModel}). Keeping the string layout
- * here — and out of the model — is what lets the model classes stay free of any {@code javax.swing}
- * dependency (model-view separation). Results are display-only, so cells are never editable.</p>
+ * {@link IndicatorsTableModel}, {@link IndividualProbabilityTableModel}). Cells are never
+ * editable.</p>
  *
  * @author Manuel Arias
  */

@@ -13,7 +13,7 @@ import org.openmarkov.bnEvaluation.measures.MeasureMatrixIndicators;
  * View adapter that renders the {@link MeasureMatrixIndicators} of a confusion matrix as a table
  * with one row per class state, a weighted-mean row and a final {@code Accuracy} row. The
  * {@code Recall} column repeats the {@code TP rate} value (they are the same quantity), and the
- * accuracy row leaves the remaining columns empty; both are preserved from the original layout.
+ * accuracy row leaves the remaining columns empty.
  *
  * @author Manuel Arias
  */

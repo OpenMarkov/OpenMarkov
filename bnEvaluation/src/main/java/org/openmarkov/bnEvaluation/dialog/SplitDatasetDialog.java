@@ -35,7 +35,10 @@ import java.awt.Frame;
 import java.io.File;
 
 /**
- * This class is the GUI responsible for collecting the options to divide sets
+ * Dialog that splits a dataset into a test set and a training set. The user opens the dataset and
+ * chooses the test fraction, or the number of test or training cases, and whether the test cases are
+ * the first, the last or random ones. On OK it asks where to save both sets, saves them and shows the
+ * split in a {@link ResultsDialog}.
  *
  * @author evillar
  */
@@ -212,7 +215,8 @@ public final class SplitDatasetDialog extends OkCancelDialog {
     }
     
     /**
-     * This method change the values of foreground components when a casedatabase is loaded
+     * When the loaded dataset has cases, computes the numbers of test and training cases from the test
+     * fraction and enables the options and the OK button; otherwise shows an error.
      */
     private void enableOptions() {
         if (numCases != 0) {
@@ -237,9 +241,7 @@ public final class SplitDatasetDialog extends OkCancelDialog {
         }
     }
     
-    /**
-     * this method is the testFractionComboBox Listener
-     */
+    /** Updates the numbers of test and training cases when the test fraction changes. */
     private void testFractionComboBoxActionPerformed() {
         float fraction = testFractionSpinner.getCurrentValue();
         float numTestDouble = (numCases * fraction) / 100.0f;
@@ -254,9 +256,7 @@ public final class SplitDatasetDialog extends OkCancelDialog {
         testFractionSpinner.executeWithoutListeners(() -> testFractionSpinner.setCurrentValue(fraction));
     }
     
-    /**
-     * this method is the trainNumber foreground Listener.
-     */
+    /** Updates the number of test cases and the test fraction when the number of training cases changes. */
     private void trainNumberTextActionPerformed() {
         int numTrain = trainNumberSpinner.getCurrentValue();
         int numTest = numCases - numTrain;
@@ -264,9 +264,7 @@ public final class SplitDatasetDialog extends OkCancelDialog {
         setNumOfTestsTrainsAndFraction(numTest, numTrain, fraction);
     }
     
-    /**
-     * this method is the testNumber Listener
-     */
+    /** Updates the number of training cases and the test fraction when the number of test cases changes. */
     private void testNumberTextActionPerformed() {
         int numTest = testNumberSpinner.getCurrentValue();
         int numTrain = numCases - numTest;
@@ -275,6 +273,10 @@ public final class SplitDatasetDialog extends OkCancelDialog {
     }
     
     
+    /**
+     * Splits the dataset, asks where to save the test set and the training set, saves them and shows
+     * the split. Returns {@code false}, keeping the dialog open, if the user cancels a save dialog.
+     */
     @Override protected boolean doOkClickBeforeHide() throws Exception {
         SplitSetManager splitSetManager = new SplitSetManager(this.dbOpenerPanel.getDatabase());
         int numTest = testNumberSpinner.getCurrentValue();
@@ -317,7 +319,10 @@ public final class SplitDatasetDialog extends OkCancelDialog {
     }
     
 
-    /** @return the items, in HTML, that say how many cases go to testing and to training, with their percentages */
+    /**
+     * Returns the items, in HTML, that say how many cases go to testing and to training, with their
+     * percentages.
+     */
     static String casesDescription(SplitSetManager.GenerationOrder generationOrder, int numTest, int numTrain,
                                    int numCases) {
         double testFraction = 100. * numTest / numCases;

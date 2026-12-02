@@ -34,6 +34,8 @@ public enum MeasureType {
     MDL     { @Override public Metric newMetric() { return new MDLMetric(); } };
 
     /**
+     * Returns a new metric that computes this measure, not yet initialised.
+     *
      * @return a fresh, uninitialised metric instance for this measure type, or
      *         {@code null} when the measure has no associated {@link Metric}
      *         (confusion matrix, log-likelihood — computed directly).

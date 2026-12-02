@@ -18,7 +18,10 @@ public final class ErrorText {
     private ErrorText() {
     }
 
-    /** @return the message of an OpenMarkov exception, or that of any other; never null nor blank */
+    /**
+     * Returns the message of an OpenMarkov exception, or that of any other; when the message is null
+     * or blank, the simple name of the exception class. Never null nor blank.
+     */
     public static String of(Throwable throwable) {
         String text = throwable instanceof IOpenMarkovException openMarkovException
                 ? openMarkovException.getExceptionMessage() : throwable.getMessage();

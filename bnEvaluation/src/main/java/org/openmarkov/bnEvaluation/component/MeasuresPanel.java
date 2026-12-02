@@ -26,8 +26,10 @@ import java.util.Collection;
 import java.util.stream.Stream;
 
 /**
- * Reusable panel containing checkboxes for selecting evaluation measures
- * (confusion matrix, log-likelihood, and various score metrics).
+ * Panel, titled "Measures", where the user selects the evaluation measures: the predictive capacity
+ * (confusion matrix) on a chosen classification variable, optionally with the probabilities of each
+ * case. It also has checkboxes for the log-likelihood and the score metrics, which are hidden and
+ * ticked, so those measures are always included.
  */
 public class MeasuresPanel extends JPanel {
     
@@ -53,9 +55,8 @@ public class MeasuresPanel extends JPanel {
     }
     
     /**
-     * Gets the Panel with the options to select the measures (classification variable...)
-     *
-     * @return JPanel
+     * Creates the checkboxes, the classification-variable combo box and the layout of this panel, and
+     * returns this panel.
      */
     private JPanel initialize() {
         this.setBorder(BorderFactory.createTitledBorder("Measures"));
@@ -203,6 +204,7 @@ public class MeasuresPanel extends JPanel {
         variablesPanel.setEnabled(isEnabled() && showIndProbCheckBox.isSelected());
     }
     
+    /** Returns the names of the variables ticked in the "Show individual probabilities for" list. */
     public Collection<String> getSelectedVariables() {
         return Arrays.stream(this.variablesPanel.getComponents())
                      .map(JCheckBox.class::cast)
@@ -212,7 +214,8 @@ public class MeasuresPanel extends JPanel {
     }
     
     /**
-     * This method is the listener of CheckBox: CMMeasuresCheck
+     * Enables the classification-variable label and combo box and the "Show individual probabilities"
+     * checkbox only when the predictive-capacity checkbox is ticked.
      */
     private void CMMeasuresCheckActionPerformed() {
         clasVariableLabel.setEnabled(CMMeasuresCheck.isSelected());
@@ -242,9 +245,10 @@ public class MeasuresPanel extends JPanel {
     }
     
     /**
-     * Updates the classification variable combo box with the given variable names.
+     * Fills the classification variable combo box and the "Show individual probabilities for" list
+     * with the given variable names, replacing the previous ones.
      *
-     * @param variables the variable names to populate in the combo box
+     * @param variables the variable names to show
      */
     public void changeVariables(Collection<String> variables) {
         existingVariablesComboBox.removeAllItems();

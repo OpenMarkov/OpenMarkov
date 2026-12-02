@@ -19,8 +19,8 @@ import java.util.stream.Stream;
 
 
 /**
- * The SplitSet class stores two sets of data: testDatabase and trainDatabase
- * The division of a CaseDatabase into two sets is performed by the class SplitSetManager
+ * Division of a case database into a test database and a training database, as produced by
+ * {@link SplitSetManager}, with an optional title that describes it.
  */
 public class SplitSet {
     private CaseDatabase testDatabase;
@@ -49,10 +49,8 @@ public class SplitSet {
     }
     
     /**
-     * This method returns the relative frequencies of cases in each variable in
-     * test-set, train-set and the complete set of data in a JTable
-     *
-     * @return JTable
+     * Returns a table with one row per state of each variable (states in alphabetical order) and the
+     * percentage of cases in that state in the whole data, in the test set and in the training set.
      */
     public JTable toTable() {
         int numTestCases = testDatabase.getNumCases();

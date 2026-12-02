@@ -18,6 +18,9 @@ import org.openmarkov.java.swing.ComponentUtilities;
 import javax.swing.JMenuItem;
 
 /**
+ * Tool plugin that adds a "Bayesian network evaluation" entry to the Tools menu; it opens a
+ * {@link BNEvaluationDialog}, first updated for the network open in the main window.
+ *
  * @author evillar
  */
 

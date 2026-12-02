@@ -20,9 +20,9 @@ import org.openmarkov.learning.core.exception.UnobservedVariablesException;
 import java.util.concurrent.CancellationException;
 
 /**
- * Evaluates a learning algorithm by cross-validation: for every train/test split it learns a
- * network from the training set, evaluates it against the test set with {@link NetEvaluator},
- * and averages the measures across the iterations.
+ * Evaluator of a learning algorithm: for every train/test split it learns a network from the
+ * training set, evaluates it against the test set with {@link NetEvaluator}, and accumulates the
+ * measures across the iterations.
  *
  * @author evillar
  */
@@ -30,7 +30,7 @@ public class LearningEvaluator {
 
     /**
      * Receives the evaluation progress after each iteration, so a caller (the cross-validation
-     * dialog, phase F4) can drive a progress bar while the work runs off the event-dispatch thread.
+     * dialog) can drive a progress bar while the work runs off the event-dispatch thread.
      */
     @FunctionalInterface
     public interface ProgressListener {
@@ -38,6 +38,8 @@ public class LearningEvaluator {
         ProgressListener NONE = (completedIterations, totalIterations) -> { };
 
         /**
+         * Receives the number of iterations finished so far.
+         *
          * @param completedIterations iterations finished so far (0 before the first)
          * @param totalIterations     total number of iterations
          */
@@ -48,10 +50,8 @@ public class LearningEvaluator {
      * Builds the (configured) learning algorithm for one fold, given the initial network skeleton
      * and that fold's training database.
      *
-     * <p>In production this is {@code optionsGUI::getInstance}, so the parameters the user set in
-     * the algorithm's options dialog are honoured. Passing it as a function (rather than a
-     * reference to the GUI dialog) keeps this class free of any dependency on the user interface
-     * and makes it unit-testable.
+     * <p>In the cross-validation dialog this is {@code optionsGUI::getInstance}, so the parameters
+     * the user set in the algorithm's options dialog are honoured.
      */
     @FunctionalInterface
     public interface LearningAlgorithmFactory {
@@ -67,7 +67,7 @@ public class LearningEvaluator {
     private String classVariableName;
 
     /**
-     * Constructor for the class. The instance is created in CrossValidationDialog.
+     * Creates an evaluator that runs one iteration per element of {@code sets}.
      *
      * @param algorithmClass        the learning algorithm class (used to build the network
      *                              skeleton and, when {@code algorithmFactory} is {@code null}, to
@@ -89,6 +89,10 @@ public class LearningEvaluator {
         this.classVariableName = null;
     }
 
+    /**
+     * Sets the name of the class variable given to the learning algorithm in every iteration, as
+     * discriminative algorithms need; {@code null} gives none.
+     */
     public void setVariable(String classVariableName) {
         this.classVariableName = classVariableName;
     }
@@ -97,7 +101,8 @@ public class LearningEvaluator {
      * Runs the full evaluation loop: for each split, learns a network from the training set,
      * evaluates it against the test set, and accumulates the measures.
      *
-     * @return the averaged measures across all iterations
+     * @return the measures of all the iterations: the scalar measures averaged and the confusion
+     *         matrices added up
      */
     public MeasuresSet runEvaluator() throws IncompatibleEvidenceException, ConstraintViolatedException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         return runEvaluator(ProgressListener.NONE);
@@ -110,7 +115,8 @@ public class LearningEvaluator {
      *
      * @param progressListener notified with (completed, total) before the first iteration and after
      *                         each one
-     * @return the averaged measures across all iterations
+     * @return the measures of all the iterations: the scalar measures averaged and the confusion
+     *         matrices added up
      */
     public MeasuresSet runEvaluator(ProgressListener progressListener) throws IncompatibleEvidenceException, ConstraintViolatedException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         // measuresSetMean has numIterations=0

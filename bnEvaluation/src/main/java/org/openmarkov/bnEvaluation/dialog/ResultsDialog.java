@@ -55,7 +55,9 @@ import java.io.IOException;
 import java.util.List;
 
 /**
- * This class is the frame in which the results are presented.
+ * Dialog that shows either the measures of an evaluation (in tabs for the confusion matrix, the
+ * indicators, the scores and the probabilities of each case) or the percentages of cases per state
+ * of a dataset split, and lets the user export them to an Excel file.
  *
  * @author evillar
  * @version 1.0 evillar
@@ -71,6 +73,7 @@ public final class ResultsDialog extends BottomPanelButtonDialog {
         Measures, SplitSet
     }
     
+    /** Creates a dialog that shows the measures of an evaluation. */
     public ResultsDialog(Frame owner, MeasuresSet measures) {
         super(owner);
         this.setTitle("Evaluation results");
@@ -81,6 +84,7 @@ public final class ResultsDialog extends BottomPanelButtonDialog {
         initialize();
     }
     
+    /** Creates a dialog that shows the percentages of cases per state in a dataset split. */
     public ResultsDialog(Frame owner, SplitSet splitSet) {
         super(owner);
         this.setTitle("Split Dataset Info");
@@ -118,11 +122,7 @@ public final class ResultsDialog extends BottomPanelButtonDialog {
     }
     
     
-    /**
-     * This method returns the results panel
-     *
-     * @return JPanel
-     */
+    /** Builds the panel with the tables of the results. */
     private JPanel getResultsPanel() {
         JPanel resultsPanel = new JPanel();
         String title = switch (resultKind) {
@@ -139,9 +139,8 @@ public final class ResultsDialog extends BottomPanelButtonDialog {
     }
     
     /**
-     * This method returns a JPanel with the metainformation
-     *
-     * @return JPanel
+     * Builds the "Information" panel, which shows the description of the measures or the title of the
+     * split.
      */
     private JPanel getMetaInformationPanel() {
         JPanel informationPanel = new JPanel();
@@ -166,10 +165,8 @@ public final class ResultsDialog extends BottomPanelButtonDialog {
     }
     
     /**
-     * This method returns a panel that contains a table
-     * with the results returned from dividing a set.
-     *
-     * @return JPanel
+     * Builds a panel with the table of the percentages of cases per state in the whole dataset, in the
+     * test set and in the training set.
      */
     private JPanel generateTableResultsDatasetSplitPanel() {
         JPanel jPanel = new JPanel();
@@ -181,10 +178,8 @@ public final class ResultsDialog extends BottomPanelButtonDialog {
     }
     
     /**
-     * This method returns a panel that contains the tables with the results
-     * returned when a network is evaluated
-     *
-     * @return JPanel
+     * Builds a panel with a tab for each kind of result that was computed: confusion matrix,
+     * indicators, scores and probabilities of each case.
      */
     private JPanel generateTableResultsMeasurePanel() {
         JPanel jPanel = new JPanel();
@@ -232,10 +227,10 @@ public final class ResultsDialog extends BottomPanelButtonDialog {
     }
     
     /**
-     * This method manages the export of results, either to
-     * an Excel file or by copying to the clipboard.
+     * Asks the user for an Excel file, writes the results to it and closes this dialog.
      *
-     * @return
+     * @return the file written, or {@code null} if the user cancelled
+     * @throws IOException if the file cannot be written
      */
     @Nullable File exportButtonActionPerformed() throws IOException {
         OMFileChooser omFileChooser = new OMFileChooser();
@@ -337,7 +332,10 @@ public final class ResultsDialog extends BottomPanelButtonDialog {
     }
     
 
-    /** @return the box with the information of some results: HTML for a split, a line for each sentence of the measures */
+    /**
+     * Returns the box with the information of some results: HTML for a split, a line for each
+     * sentence of the measures.
+     */
     static JTextPane informationPane(String contentType, String text) {
         JTextPane pane = new JTextPane();
         pane.setContentType(contentType);

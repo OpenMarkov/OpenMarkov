@@ -22,7 +22,7 @@ import java.util.Optional;
 import java.util.function.Function;
 
 /**
- * Styles a two-column Scores {@link JTable} so that section-title rows look
+ * Styler of a two-column Scores {@link JTable}, so that section-title rows look
  * like headings and data rows look like a flat, modern read-only listing.
  *
  * <p>Section rows are detected by an empty value column (column 1). The styler
@@ -34,7 +34,7 @@ import java.util.function.Function;
  * <p>All colours are derived at render time from the table's own background and
  * foreground, which the look-and-feel (FlatLaf) sets according to the active
  * light or dark theme. The styler therefore stays legible under both themes and
- * follows a runtime theme switch, instead of hard-coding light tones.</p>
+ * follows a runtime theme switch.</p>
  */
 public final class ScoresTableStyler {
 

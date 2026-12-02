@@ -8,11 +8,8 @@
 package org.openmarkov.bnEvaluation.measures;
 
 /**
- * Single row in the structured Scores view of a {@link MeasuresSet}.
- *
- * <p>A list of {@code ScoresRow}s is the typed model that replaces the prior
- * {@code String[][]} where "data" rows and "section title" rows were
- * distinguished only by leaving the value column empty.</p>
+ * Single row in the structured Scores view of a {@link MeasuresSet}: either a section title or a
+ * measure with its value.
  */
 public sealed interface ScoresRow {
 

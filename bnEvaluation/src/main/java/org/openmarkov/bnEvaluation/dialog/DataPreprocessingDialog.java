@@ -95,8 +95,9 @@ public final class DataPreprocessingDialog extends BottomPanelButtonDialog {
     }
 
     /**
-     * Saves the preprocessed dataset next to the source database file. Listener of the "Save dataset"
-     * button.
+     * Checks the options, asks the user where to save the preprocessed dataset (proposing
+     * "name - Preprocessed" next to the source database file) and saves it. Listener of the
+     * "Save dataset" button.
      */
     private void savePreprocessSetButtonActionPerformed() throws IOException, NoWriterForExtensionException {
         if (!validateBeforeSave()) return;

@@ -28,9 +28,9 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * Renders a {@link MeasuresSet} as an Apache POI {@link Workbook} ready to be
- * written out as {@code .xlsx}. This is the single home of all POI-specific
- * code in the module; the {@code measures} package keeps its dependencies pure.
+ * Converter of a {@link MeasuresSet} into an Apache POI {@link Workbook} ready to be written out as
+ * {@code .xlsx}, with one sheet each for the confusion matrix, the indicators, the scores and the
+ * probabilities of each case, when the set has them.
  */
 public final class ExcelExporter {
     
@@ -316,6 +316,7 @@ public final class ExcelExporter {
     }
     
     
+    /** Swaps the values, styles and widths of two columns of {@code sheet}. */
     public static void swapColumns(Sheet sheet, int col1, int col2) {
         if (col1 == col2) return;
         
@@ -410,6 +411,7 @@ public final class ExcelExporter {
         }
     }
     
+    /** Returns the number of columns of {@code sheet}, up to the last cell of its widest row. */
     public static int getColumnCount(Sheet sheet) {
         int maxColumns = 0;
         for (int i = 0; i <= sheet.getLastRowNum(); i++) {

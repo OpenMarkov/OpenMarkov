@@ -40,8 +40,10 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * This class is the GUI responsible for collecting the information for the class
- * that will evaluate the learning.
+ * Dialog that evaluates a learning algorithm on a dataset. The user opens the dataset, chooses a
+ * generative or a discriminative algorithm (with its options and, for a discriminative one, the
+ * class variable), cross-validation or multiple samples, an optional fixed seed and the measures.
+ * On OK the evaluation runs in the background and its results are shown in a {@link ResultsDialog}.
  *
  * @author evillar
  */
@@ -102,19 +104,14 @@ public final class CrossValidationDialog extends OkCancelDialog {
         this.pack();
     }
     
-    /**
-     * Gets the Panel with the components to open the case database
-     *
-     * @return: JPanel
-     */
+    /** Returns the panel that opens the case database. */
     private JPanel getCaseDatabasePanel() {
         return this.dbOpenerPanel;
     }
     
     /**
-     * Gets the Panel with the components to select learning algorithm
-     *
-     * @return: JPanel
+     * Builds the "Learning algorithm" panel: generative or discriminative type, the algorithm, its
+     * options and, for a discriminative algorithm, the class variable.
      */
     private JPanel getAlgorithmPanel() {
         JPanel algorithmPanel = new JPanel();
@@ -212,9 +209,8 @@ public final class CrossValidationDialog extends OkCancelDialog {
     }
     
     /**
-     * Gets the Panel with the components to select Evaluation options
-     *
-     * @return: JPanel
+     * Builds the "Evaluation options" panel: the number of folds for cross-validation, the number and
+     * size of the samples for multiple samples, and the seed of a reproducible split.
      */
     private JPanel getOptionsPanel() {
         JPanel optionsPanel = new JPanel();
@@ -304,11 +300,7 @@ public final class CrossValidationDialog extends OkCancelDialog {
         return optionsPanel;
     }
     
-    /**
-     * Gets the Panel with the options to select the measures (classification variable...)
-     *
-     * @return JPanel
-     */
+    /** Returns the measures panel, creating it the first time. */
     private MeasuresPanel getMeasuresPanel() {
         if (this.measuresPanel == null) {
             this.measuresPanel = new MeasuresPanel();
@@ -320,7 +312,8 @@ public final class CrossValidationDialog extends OkCancelDialog {
     }
     
     /**
-     * This method manages the enabling of the different components
+     * Enables the controls only when a dataset is loaded, and then fills the measures panel, and the
+     * class-variable list if the algorithm is discriminative, with its variables.
      */
     private void setEnableComponents() {
         // Gui components are disable. To be enable its necesary select the database.
@@ -357,8 +350,8 @@ public final class CrossValidationDialog extends OkCancelDialog {
     }
     
     /**
-     * this method manages the GUI components according to the type of model
-     * Is the listener of discriminativeAlgorithmButton and generativeAlgorithmButton
+     * Fills the algorithm list with the discriminative or the generative algorithms, depending on the
+     * radio button pressed, and enables the class-variable list only for discriminative ones.
      */
     private void algorithmButtonActionPerformed(ActionEvent e) {
         Object source = e.getSource();
@@ -409,16 +402,14 @@ public final class CrossValidationDialog extends OkCancelDialog {
     }
 
     /**
-     * The seed field is only meaningful when the user asks for a reproducible split,
-     * and only once a database has been loaded (which is what enables the checkbox).
+     * Enables the seed field only when the "Reproducible" checkbox is enabled (a database has been
+     * loaded) and ticked.
      */
     private void updateSeedFieldEnabled() {
         seedTextField.setEnabled(reproducibleCheckBox.isEnabled() && reproducibleCheckBox.isSelected());
     }
     
-    /**
-     * This method is the listener of algorithmComboBox( for select the learning Algorithm)
-     */
+    /** Creates the options dialog of the selected algorithm and shows its description. */
     private void algorithmComboBoxActionPerformed() {
         Class<? extends LearningAlgorithm> selectedAlgorithm = (Class<? extends LearningAlgorithm>) algorithmComboBox.getSelectedItem();
         if(selectedAlgorithm==null){
@@ -429,20 +420,13 @@ public final class CrossValidationDialog extends OkCancelDialog {
         optionsTextArea.setText((optionsGUI != null) ? optionsGUI.getDescription() : "");
     }
     
-    /**
-     * This method is the listener of optionsButton (for select the options of the learning Algorithm)
-     * make visible the window to select options (optionsGui)
-     */
+    /** Shows the options dialog of the selected algorithm and then the description of its options. */
     private void optionsButtonActionPerformed() {
         optionsGUI.setVisible(true);
         optionsTextArea.setText(optionsGUI.getDescription());
     }
     
-    /**
-     * Check that at least one measure is selected
-     *
-     * @return: boolean
-     */
+    /** Returns whether at least one measure checkbox is ticked. */
     private boolean checkAnyMeasures() {
         return this.measuresPanel.allMeasureRelatedCheckboxes().anyMatch(JCheckBox::isSelected);
     }
@@ -451,6 +435,10 @@ public final class CrossValidationDialog extends OkCancelDialog {
         getOKButton().setEnabled(checkAnyMeasures() && this.dbOpenerPanel.getDatabase() != null);
     }
     
+    /**
+     * Checks the selections, then runs the evaluation in the background; when it finishes, hides this
+     * dialog and shows the results. Always returns {@code false}, so the dialog stays open meanwhile.
+     */
     @Override
     protected boolean doOkClickBeforeHide() {
         Class<? extends LearningAlgorithm> algorithmType = (Class<? extends LearningAlgorithm>) algorithmComboBox.getSelectedItem();

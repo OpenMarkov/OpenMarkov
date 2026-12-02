@@ -7,8 +7,9 @@
 package org.openmarkov.bnEvaluation.measures;
 
 /**
- * This class calculates and stores the indicators obtained from
- * the confusion matrix.
+ * Indicators computed from a confusion matrix: for each state, the true-positive rate, the
+ * false-positive rate, the precision and the F-measure, plus their means weighted by the number of
+ * true cases of each state, and the overall accuracy.
  *
  * @author evillar
  * @version 1.0
@@ -27,9 +28,9 @@ public class MeasureMatrixIndicators {
     private final double accuracy;
     
     /**
-     * The builder gathers the necessary information
-     * to calculate the indicators and calls the method
-     * to calculate them.
+     * Computes the indicators of {@code matrix}, whose rows are the true states and columns the
+     * predicted states, over {@code numCases} cases. A per-state ratio whose denominator is zero is set
+     * to 0.
      */
     public MeasureMatrixIndicators(int[][] matrix, int numCases) {
         this.numStates = matrix[0].length;

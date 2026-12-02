@@ -12,7 +12,10 @@ package org.openmarkov.bnEvaluation;
  * and those found in a case database.
  */
 public enum Coherence {
+    /** Every network variable is in the database with compatible states. */
     STRONG,
+    /** At least two network variables, but not all, are in the database with compatible states. */
     WEAK,
+    /** Fewer than two network variables are in the database with compatible states. */
     ZERO
 }

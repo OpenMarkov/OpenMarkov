@@ -11,11 +11,10 @@ import org.openmarkov.java.swing.ComponentUtilities;
 import javax.swing.JMenuItem;
 
 /**
- * @author mvillar
- */
-/**
  * Tool plugin that adds a "Split Dataset" entry to the Tools menu for dividing
  * a case database into training and test subsets.
+ *
+ * @author mvillar
  */
 public class SplitDatasetPlugin implements ToolPlugin {
     

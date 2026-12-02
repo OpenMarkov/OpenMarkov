@@ -13,9 +13,9 @@ import java.util.List;
 import static org.openmarkov.bnEvaluation.measures.MeasureType.LOGLIKELIHOOD;
 
 /**
- * This class stores the set of measures. It can be relative to
- * - a network evaluation (numIterations=1)
- * - an algorithm evaluation (numIterations>1).
+ * The measures of an evaluation, with its title: an optional confusion matrix and a list of scalar
+ * measures. It holds either the evaluation of one network (one iteration) or the measures of a
+ * learning algorithm accumulated over several iterations.
  *
  * @author evillar
  * @version 1.0
@@ -31,10 +31,7 @@ public class MeasuresSet {
     private String measureTitle;
     
     
-    /**
-     * constructor to create an empty object (numIterations=1)
-     * Its used in BNEvaluationDialog and CrossValidationDialog
-     */
+    /** Creates an empty set of measures with the given title and one iteration. */
     public MeasuresSet(String measureTitle) {
         matrix = null;
         measures = new ArrayList<>();
@@ -44,8 +41,9 @@ public class MeasuresSet {
     }
     
     /**
-     * copy constructor to create a measuresSet with the measures empty
-     * and numIterations=0 !!!
+     * Creates a set with the same measures, classification variable and title as {@code measuresSet},
+     * but with no values and no iterations, ready to accumulate iterations. Neither the request for
+     * individual probabilities nor the note on unused variables is copied.
      *
      * @param measuresSet the template to copy structure from
      */
@@ -84,12 +82,16 @@ public class MeasuresSet {
         return measures.size();
     }
     
+    /**
+     * Records that some network variables were not in the database, so the probabilities were
+     * computed without evidence on them; {@link #getMeasureInformation()} then says so.
+     */
     public void setNotAllVariablesAreUsed() {
         allVariablesAreUsed = false;
     }
     
     /**
-     * This method adds a new measure to the Array measures
+     * Adds a scalar measure at the end of the list; the Scores view shows them in this order.
      *
      * @param measure the scalar measure to add
      */
@@ -98,7 +100,7 @@ public class MeasuresSet {
     }
     
     /**
-     * This method adds a measure to MeasureMAtrix variable
+     * Sets the confusion matrix of this set, replacing any previous one.
      *
      * @param measure the confusion matrix measure to set
      */
@@ -107,8 +109,8 @@ public class MeasuresSet {
     }
     
     /**
-     * This method adds a new iteration, add value in each measures
-     * and sum numCases
+     * Adds the values and the numbers of cases of {@code measureSetToAdd}, which must have the same
+     * measures in the same order, to this set, and counts one more iteration.
      *
      * @param measureSetToAdd the measure set from one iteration to accumulate
      */
@@ -124,7 +126,10 @@ public class MeasuresSet {
         numIterations = numIterations + 1;
     }
     
-    /** Computes averages by dividing accumulated values by the number of iterations. */
+    /**
+     * Divides each accumulated scalar value by the number of iterations, and computes the indicators
+     * of the accumulated confusion matrix, which keeps the sum of all the iterations.
+     */
     public void setAveraged() {
         // the indicators are calculated with the total of cases
         if (matrix != null) {
@@ -137,10 +142,9 @@ public class MeasuresSet {
     }
     
     /**
-     * This methods manages the note to use when not all the variables are used
-     * to calculate the measures
-     *
-     * @return a human-readable information string about the measures
+     * Returns the text shown above the results: the title, the number of cases of the confusion
+     * matrix and of the scores, and a note when not all the variables had evidence, one sentence per
+     * line.
      */
     public String getMeasureInformation() {
         String information = measureTitle + "\n";
@@ -159,8 +163,9 @@ public class MeasuresSet {
     }
     
     /**
-     * @return a sentence, without the final period, that tells how many cases the scores were
-     * calculated with and, when there are several iterations, that the scores are their average
+     * Returns a sentence, without the final period, that tells how many cases the scores were
+     * calculated with and, when there are several iterations, that the scores are their average. The
+     * set must have at least one scalar measure.
      */
     public String getScoresCasesNote() {
         int numCasesScores = measures.get(0).getNumCases();
@@ -197,10 +202,16 @@ public class MeasuresSet {
 
     // Read-only accessors for the export module.
 
-    /** Number of evaluation iterations accumulated in this set (≥ 1). */
+    /**
+     * Number of evaluation iterations accumulated in this set: 1 for the evaluation of one network, 0
+     * for a copy that has not accumulated any iteration yet.
+     */
     public int getNumIterations() { return numIterations; }
 
-    /** Whether every variable in the database had evidence during evaluation. */
+    /**
+     * Whether every network variable was in the database, and so had evidence during the
+     * evaluation; see {@link #setNotAllVariablesAreUsed()}.
+     */
     public boolean isAllVariablesAreUsed() { return allVariablesAreUsed; }
 
 }

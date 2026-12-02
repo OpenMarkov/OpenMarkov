@@ -3,8 +3,8 @@ package org.openmarkov.bnEvaluation.measures;
 import org.openmarkov.core.model.database.CaseDatabase;
 
 /**
- * Stores individual posterior probabilities for each case in a dataset,
- * along with the most probable state per case. Supports export to JTable and Excel.
+ * Posterior probabilities of the states of the classification variable for each case of a dataset,
+ * with the name of the most probable state of each case.
  */
 public class MeasureMatrixIndProb {
     

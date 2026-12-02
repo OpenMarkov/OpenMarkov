@@ -11,11 +11,10 @@ import org.openmarkov.java.swing.ComponentUtilities;
 import javax.swing.JMenuItem;
 
 /**
- * @author mvillar
- */
-/**
  * Tool plugin that adds a "Cross-validation" entry to the Tools menu for
  * evaluating learning algorithms via cross-validation or multiple sampling.
+ *
+ * @author mvillar
  */
 public class CrossValidationPlugin implements ToolPlugin {
     

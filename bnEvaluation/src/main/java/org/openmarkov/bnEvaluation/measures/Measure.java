@@ -8,7 +8,8 @@ package org.openmarkov.bnEvaluation.measures;
 
 
 /**
- * This class represents a measure of goodness of fit
+ * A measure of how well a network fits or predicts a case database, with the number of cases it was
+ * computed on.
  *
  * @author evillar
  * @version 1.0

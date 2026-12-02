@@ -30,10 +30,8 @@ import java.util.Map;
 /**
  * Swing panel that collects the preprocessing options for {@code DataPreprocessingDialog}: per
  * variable, whether to keep it and how to handle its missing values, discretization and number of
- * intervals; and, globally, the class variable, outlier handling and feature selection. Extracted
- * from the 788-line dialog so this view code lives in one focused component and the dialog stays
- * thin (model-view-controller separation, phase F6). It turns the current control state into a
- * {@link DataPreprocessor.Request} through {@link #buildRequest()}.
+ * intervals; and, globally, the class variable, outlier handling and feature selection. It turns
+ * the current control state into a {@link DataPreprocessor.Request} through {@link #buildRequest()}.
  *
  * @author Manuel Arias
  */
@@ -356,7 +354,7 @@ public final class PreprocessingOptionsPanel extends JPanel {
 
     /**
      * Shows the variables of {@code database} and resets the per-variable rows for it. A
-     * {@code null} database leaves the panel empty.
+     * {@code null} database leaves the rows as they were.
      */
     public void updateForDatabase(CaseDatabase database) {
         this.database = database;

@@ -57,8 +57,10 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * This class is the GUI responsible for collecting the information for the class
- * that will evaluate the Bayesian network.
+ * Dialog where the user chooses a Bayesian network (the one open in the main window or one loaded
+ * from a file), a dataset and the measures to compute. On OK it evaluates the network on the
+ * dataset in the background, asks where to save the results as an Excel file, saves them and opens
+ * that file.
  *
  * @author evillar
  */
@@ -115,6 +117,12 @@ public final class BNEvaluationDialog extends OkCancelDialog {
         setSize(new Dimension(864, 585));
     }
     
+    /**
+     * Updates the dialog for the network open in the main window, unless it is already the chosen
+     * network. "Network already open" is enabled only if that network is a Bayesian network; if that
+     * option was selected or no network had been chosen, the open network is chosen when it is a
+     * Bayesian network, and "Load net from file" is selected otherwise.
+     */
     public void reload() {
         if (MainPanel.getCurrentProbNet() == this.probNet) {
             return;
@@ -137,9 +145,8 @@ public final class BNEvaluationDialog extends OkCancelDialog {
     }
     
     /**
-     * Gets the Panel to select the probNet to evaluate
-     *
-     * @return JPanel
+     * Builds the "Choose Net" panel, where the user chooses between the network open in the main
+     * window and a network loaded from a file.
      */
     private JPanel getProbNetPanel() {
         JPanel probNetPanel = new JPanel();
@@ -212,9 +219,8 @@ public final class BNEvaluationDialog extends OkCancelDialog {
     }
     
     /**
-     * This method take the open network in the main panel
-     * of OpenMarkov
-     * Is the listener of fromOpenMarkovRadioButton
+     * Takes the network open in the main window of OpenMarkov when the "Network already open" radio
+     * button is selected.
      */
     private void fromOpenMarkovRadioButtonActionPerformed(ItemEvent e) {
         if (e.getStateChange() != ItemEvent.SELECTED) {
@@ -229,8 +235,8 @@ public final class BNEvaluationDialog extends OkCancelDialog {
     }
     
     /**
-     * This method enables the button to load the file network
-     * Is the listener of fromFileRadioButton
+     * Enables the Open button while "Load net from file" is selected; selecting it discards the
+     * chosen network until a file is opened.
      */
     private void fromFileRadioButtonActionPerformed(ItemEvent e) {
         this.modelNetTextPane.setText(null);
@@ -243,9 +249,9 @@ public final class BNEvaluationDialog extends OkCancelDialog {
     }
     
     /**
-     * This method open a network. Is the listener of loadModelNetButton.
-     * Then, method enableMeasuresComponents is called for check
-     * consistency between the network and data and activate the measurement components
+     * Lets the user choose a network file, opens it and checks that it can be evaluated; then
+     * {@link #checkMeasuresComponents} checks its coherence with the dataset and enables the
+     * measures.
      */
     private void loadModelNetButtonActionPerformed() throws NoReaderForFileException, ProbNetParserException, IOException, CorruptNetworkFile, NetworkIsNotEvaluable {
         NetworkOMFileChooser modelNetFileChooser = new NetworkOMFileChooser(); // COMMON_NETWORK_FILE_CHOOSER;
@@ -262,9 +268,10 @@ public final class BNEvaluationDialog extends OkCancelDialog {
     }
     
     /**
-     * This method checks that the ProbNet is a Bayesian network and it has defined potentials
+     * Checks that the network exists and is a Bayesian network.
      *
-     * @param networkToEvaluate : probNet to check
+     * @throws NetworkIsNotEvaluable if {@code networkToEvaluate} is {@code null} or not a Bayesian
+     *                               network
      */
     private static void checkNetworkEvaluability(ProbNet networkToEvaluate) throws NetworkIsNotEvaluable {
         //check that it is a Bayesian network and that it has defined potentials
@@ -286,10 +293,11 @@ public final class BNEvaluationDialog extends OkCancelDialog {
     }
     
     /**
-     * this method manages the components when database and the probNet are loaded
-     * when (they) are loaded enable the ok-button and the measures check-boxes
+     * When both a network and a dataset are loaded, checks their coherence: it enables the measures
+     * (with a warning if the coherence is weak) or, if there is no coherence, warns and discards the
+     * network or the dataset that was just set. Otherwise it disables the measures and the OK button.
      *
-     * @param trigger: i=0 when is called from probnet and i=1 when database
+     * @param trigger whether a network or a dataset was just set
      */
     private void checkMeasuresComponents(EnableMeasuresTriger trigger) {
         if (this.dbOpenerPanel.getDatabase() != null && this.probNet != null) {
@@ -361,6 +369,11 @@ public final class BNEvaluationDialog extends OkCancelDialog {
         return result.level();
     }
     
+    /**
+     * Checks the selection of measures, then evaluates the network in the background and lets the
+     * user save the results; the dialog hides itself once they are saved. Always returns
+     * {@code false}, so the dialog stays open meanwhile.
+     */
     @Override
     protected boolean doOkClickBeforeHide() {
         boolean aMeasureIsSeleteced = this.measuresPanel.allMeasureRelatedCheckboxes()
@@ -420,7 +433,10 @@ public final class BNEvaluationDialog extends OkCancelDialog {
         Desktop.getDesktop().open(file);
     }
 
-    /** @return null if {@code opener} opens the file; if it cannot, the notice that says where the results are */
+    /**
+     * Opens the file with {@code opener}. Returns {@code null} if it opens; if it cannot, returns the
+     * notice that says where the results are.
+     */
     static @Nullable String noticeIfItCannotBeOpened(File file, FileOpener opener) {
         try {
             opener.open(file);
@@ -431,7 +447,7 @@ public final class BNEvaluationDialog extends OkCancelDialog {
         }
     }
 
-    /** @return the notice, in HTML, that lists those variables by name, each on its line */
+    /** Returns the notice, in HTML, that lists the names of {@code variables}, sorted, each on its line. */
     static String noticeOfTheVariablesNotIn(Collection<Variable> variables) {
         return "<html>The following variable(s) are not included in the dataset:<ul>"
                + variables.stream()

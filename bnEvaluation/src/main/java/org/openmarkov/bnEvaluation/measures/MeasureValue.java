@@ -55,8 +55,8 @@ public class MeasureValue extends Measure {
     }
     
     /**
-     * @return minus the value per case: the value added up over all the iterations, divided by
-     * the cases of all of them
+     * Returns minus the value per case: the value added up over all the iterations, divided by the
+     * cases of all of them.
      */
     public double getLossPerCase() {
         return -value * numIterations / super.getNumCases();
