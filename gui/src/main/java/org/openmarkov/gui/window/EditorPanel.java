@@ -27,7 +27,9 @@ import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 
 /**
- * This class represents the content panel of a tab.
+ * The content of a tab of the main window: a network editor or a decision tree. It sits inside its own scroll pane
+ * ({@link #getScrollPanel()}), changes its zoom with the mouse wheel while Ctrl is held, and shows toasts: short
+ * messages at the bottom right of the visible area that disappear when clicked.
  *
  * @author jmendoza
  * @version 1.2 jrico - Added a prototype for toasts.
@@ -84,7 +86,10 @@ public abstract sealed class EditorPanel extends JPanel permits DecisionTreeEdit
     }
     
     /**
-     * Prepares the frame for closing
+     * Removes the tab of this panel from the main window and, if no tab is left, updates the toolbars and menus for no
+     * open network.
+     *
+     * @return whether the panel was closed: always {@code true} here; a subclass may ask the user and refuse
      */
     public boolean close() {
         MainGUI.INSTANCE.mainPanel.getTabPanels().remove(this);
@@ -126,6 +131,9 @@ public abstract sealed class EditorPanel extends JPanel permits DecisionTreeEdit
     
     private final java.util.List<Toast> toasts = new ArrayList<>();
     
+    /**
+     * Adds a toast with {@code content}, above those already shown; it appears when the panel is next painted.
+     */
     public void addToast(String content) {
         this.toasts.add(new Toast(content));
     }
@@ -143,6 +151,9 @@ public abstract sealed class EditorPanel extends JPanel permits DecisionTreeEdit
     }
     
     
+    /**
+     * Paints the content of the panel, over what {@link JPanel} paints and under the toasts.
+     */
     protected abstract void doPaint(Graphics2D graphics2D);
     
 }

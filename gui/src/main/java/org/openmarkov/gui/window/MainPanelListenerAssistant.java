@@ -55,7 +55,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Facade that receives all GUI events and delegates to domain-specific handlers.
+ * Listener of the actions of the menus, toolbars and contextual menus of the main window, and of the closing of the
+ * window. It passes each action to the handler in charge of it, or to the network editor of the selected tab.
  * <p>
  * Handlers:
  * <ul>
@@ -91,6 +92,10 @@ public class MainPanelListenerAssistant extends WindowAdapter
     
     // ── Event dispatch ────────────────────────────────────────────
     
+    /**
+     * Closes the application, after asking the user whether to save each network with unsaved changes; the application
+     * stays open if the user cancels.
+     */
     @Override public void windowClosing(WindowEvent e) {
         try {
             fileHandler.closeApplication();
@@ -369,42 +374,87 @@ public class MainPanelListenerAssistant extends WindowAdapter
     
     // ── Public API (delegates) ────────────────────────────────────
     
+    /**
+     * Returns the network editor of the selected tab, or {@code null} if no tab is selected or it shows a decision tree.
+     */
     public NetworkEditorPanel getCurrentNetworkEditorPanel() {
         return mainPanel.getMainPanelMenuAssistant().getCurrentNetworkEditorPanel();
     }
     
+    /**
+     * Returns the editor of the selected tab, or {@code null} if no tab is selected.
+     */
     public EditorPanel getCurrentPanel() {
         return (EditorPanel) mainPanel.getTabPanels().getSelectedComponent();
     }
     
+    /**
+     * Opens the network in the file {@code fileName}, as {@link MainPanel#openNetworkSource} does.
+     */
     public void openNetwork(String fileName) throws ProbNetParserException, IOException, org.openmarkov.core.io.format.annotation.NoReaderForFileException, org.openmarkov.gui.exception.CorruptNetworkFile {
         fileHandler.openNetwork(fileName);
     }
     
+    /**
+     * Opens the network of {@code source}, as {@link MainPanel#openNetworkSource} does.
+     */
     public void openNetworkSource(NetworkEditorPanel.NetworkSource source) throws NoReaderForFileException, ProbNetParserException, IOException, CorruptNetworkFile {
         fileHandler.openNetworkSource(source);
     }
     
+    /**
+     * Opens {@code probNet} in a new tab, without a file, and selects it.
+     */
     public void openNetwork(ProbNet probNet) {
         fileHandler.openNetwork(probNet);
     }
     
+    /**
+     * Saves the network of {@code networkPanel} into its file, after copying that file to one with the extension
+     * {@code .bak}. If the network has no file, or no format to write it in, asks for them as {@link #saveNetworkAs}
+     * does.
+     *
+     * @return {@code false} if the user cancelled the choice of the file
+     */
     public boolean saveNetwork(NetworkEditorPanel networkPanel) throws WriterException {
         return fileHandler.saveNetwork(networkPanel);
     }
     
+    /**
+     * Asks the user for a file and a format, and saves the network of {@code networkPanel} there. If the writing
+     * fails, the editor keeps the format it had and the exception is thrown.
+     *
+     * @return {@code false} if the user cancelled the choice of the file
+     */
     public boolean saveNetworkAs(NetworkEditorPanel networkPanel) throws WriterException {
         return fileHandler.saveNetworkAs(networkPanel);
     }
     
+    /**
+     * If the network of {@code networkPanel} has unsaved changes, asks the user whether to save them (and saves them if
+     * so). When the result is {@code true}, it also takes {@code networkPanel} out of the list returned by
+     * {@link #getNetworkEditorPanels()}; it does not remove its tab.
+     *
+     * @return {@code false} if the user cancelled the question or the choice of the file to save in
+     */
     public boolean networkCanBeClosed(NetworkEditorPanel networkPanel) throws WriterException {
         return fileHandler.networkCanBeClosed(networkPanel);
     }
     
+    /**
+     * Opens {@code probNet} in a new tab, without a file, and selects it. Unlike {@link #openNetwork(ProbNet)}, it does
+     * not add the editor to the list returned by {@link #getNetworkEditorPanels()}.
+     *
+     * @return the editor of the new tab
+     */
     public NetworkEditorPanel createNewFrame(ProbNet probNet) {
         return fileHandler.createNewFrame(probNet, null);
     }
     
+    /**
+     * Returns the list, not a copy, of the network editors that this object has opened (except those of
+     * {@link #createNewFrame}) and has not yet allowed to close (see {@link #networkCanBeClosed}).
+     */
     public List<NetworkEditorPanel> getNetworkEditorPanels() {
         return networkPanels;
     }
@@ -413,13 +463,4 @@ public class MainPanelListenerAssistant extends WindowAdapter
         return panel.close();
     }
     
-    
-    // 21/08/2019 22/04/2021 DESInference
-    
-    /**
-     * This method performs N Monte Carlo simulations
-     *
-     */
-
-    //
 }

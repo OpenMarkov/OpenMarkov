@@ -83,7 +83,7 @@ import java.util.List;
 
 /**
  * Handles all file I/O operations: open, save, close, backup, evidence, and network creation.
- * Package-private — only accessed from {@link MainPanelListenerAssistant}.
+ * It is reached through {@link MainPanelListenerAssistant}.
  *
  * @author Manuel Arias
  */
@@ -101,6 +101,10 @@ public class NetworkFileHandler {
     
     // ── Network creation ──────────────────────────────────────────
     
+    /**
+     * Asks the user for the properties of a new network and, if the user accepts, opens it in a new tab. A network that
+     * admits decisions and has no decision criteria gets one default criterion.
+     */
     public void createNewNetwork() {
         ProbNet newNetwork = new ProbNet();
         newNetwork.setName("New network");
@@ -126,6 +130,12 @@ public class NetworkFileHandler {
         newNetwork.getPNESupport().addListener(mainPanel.getMainPanelMenuAssistant());
     }
     
+    /**
+     * Opens {@code probNet} in a new tab, selects it and updates the menus for it; {@code networkFile}, if not
+     * {@code null}, is the file the network comes from. It does not add the editor to {@link #getNetworkEditorPanels()}.
+     *
+     * @return the editor of the new tab
+     */
     NetworkEditorPanel createNewFrame(ProbNet probNet, String networkFile) {
         probNet.getPNESupport().setWithUndo(true);
         NetworkEditorPanel networkPanel = new NetworkEditorPanel(probNet, mainPanel);
@@ -146,6 +156,10 @@ public class NetworkFileHandler {
     
     // ── Open ──────────────────────────────────────────────────────
     
+    /**
+     * Asks the user for one or more network files and opens each of them; an error in one file is passed to the
+     * handler of uncaught exceptions of the thread, and the rest are still opened.
+     */
     void requestAndOpenNetwork() {
         for (var file : this.requestNetworkFilesToOpen()) {
             try {
@@ -165,6 +179,9 @@ public class NetworkFileHandler {
         openNetworkSource(new NetworkEditorPanel.NetworkSource.SourceFile(new File(fileName)));
     }
     
+    /**
+     * Asks the user for the address of a network and opens it; does nothing if the user cancels.
+     */
     void openNetworkURL() throws NoReaderForFileException, ProbNetParserException, IOException, CorruptNetworkFile {
         URL url = this.requestURLFileToOpen();
         if (url == null) {
@@ -173,6 +190,11 @@ public class NetworkFileHandler {
         openNetworkSource(new NetworkEditorPanel.NetworkSource.SourceURL(url));
     }
     
+    /**
+     * Opens the network of {@code source} as {@link MainPanel#openNetworkSource} says. If the file holds evidence cases,
+     * the first one becomes the pre-resolution evidence of the editor and the others its evidence cases. A file or an
+     * address becomes the most recent network of the File menu.
+     */
     void openNetworkSource(NetworkEditorPanel.NetworkSource source) throws NoReaderForFileException, ProbNetParserException, IOException, CorruptNetworkFile {
         ProbNetInfo probNetInfo = switch (source) {
             case NetworkEditorPanel.NetworkSource.SourceFile sourceFile ->
@@ -275,7 +297,7 @@ public class NetworkFileHandler {
             this.showColumns(netReadFrom, wrongDistributions, "DistributionsCannotGoTogether");
         }
         // A file may hold a network that breaks the constraints of its type, a cycle in a Bayesian network say. It
-        // opens, so that it can be corrected, with a warning; it opened without one (error 37 of the pending list)
+        // opens, so that it can be corrected, with a warning (error 37 of the pending list)
         List<String> violations = constraintsNotMet(netReadFrom);
         if (!violations.isEmpty()) {
             this.showColumns(netReadFrom, violations, "ConstraintsNotMet");
@@ -324,6 +346,7 @@ public class NetworkFileHandler {
     
     // ── Save ──────────────────────────────────────────────────────
     
+    /** Does what {@link MainPanelListenerAssistant#saveNetwork} says. */
     boolean saveNetwork(NetworkEditorPanel networkPanel) throws WriterException {
         String fileName = switch (networkPanel.source()) {
             case NetworkEditorPanel.NetworkSource.SourceFile sourceFile -> sourceFile.file().getAbsolutePath();
@@ -337,6 +360,7 @@ public class NetworkFileHandler {
                 : this.saveNetworkAs(networkPanel);
     }
     
+    /** Does what {@link MainPanelListenerAssistant#saveNetworkAs} says. */
     boolean saveNetworkAs(NetworkEditorPanel networkPanel) throws WriterException {
         ArrayList<Object> fileNameAndFormat = this.requestNetworkFileAndFormatToSave(networkPanel);
         String fileName = (String) fileNameAndFormat.get(0);
@@ -367,6 +391,10 @@ public class NetworkFileHandler {
         }
     }
     
+    /**
+     * Saves the network of {@code networkPanel} as {@link #saveNetwork} does and, unless the user cancelled, closes the
+     * network of the selected tab and opens again the file just saved.
+     */
     void saveOpenNetwork(NetworkEditorPanel networkPanel) throws ProbNetParserException, IOException, NoReaderForFileException, CorruptNetworkFile, WriterException {
         String fileName = switch (networkPanel.source()) {
             case NetworkEditorPanel.NetworkSource.SourceFile sourceFile -> sourceFile.file().getAbsolutePath();
@@ -384,6 +412,10 @@ public class NetworkFileHandler {
         this.openNetworkSource(source);
     }
     
+    /**
+     * Writes the network of {@code networkPanel} into {@code fileName} with the writer of the editor, and makes that
+     * file the source of the editor and the most recent network; {@code fileFormat} is not used.
+     */
     private boolean saveNetworkActions(NetworkEditorPanel networkPanel, String fileName, String fileFormat) throws WriterException {
         System.out.println(stringDatabase.getString("SavingNetwork.Text") + " " + fileName);
         NetsIO.saveNetworkFile(networkPanel, fileName);
@@ -405,6 +437,7 @@ public class NetworkFileHandler {
         return this.saveNetworkActions(networkPanel, fileName, fileFormat);
     }
     
+    /** Copies the file {@code fileName} into {@code newFileName}; if that fails, only logs an error. */
     private void createBackUpNetworkFile(String fileName, String newFileName) {
         File inFile = new File(fileName);
         File outFile = new File(newFileName);
@@ -422,6 +455,10 @@ public class NetworkFileHandler {
         }
     }
     
+    /**
+     * Returns {@code nameFile} with the part from its last dot replaced by {@code .bak}, or with {@code .bak} added if
+     * it has no dot after its first character.
+     */
     private static String toBakExtension(String nameFile) {
         String newName;
         int index = nameFile.lastIndexOf('.');
@@ -434,6 +471,10 @@ public class NetworkFileHandler {
     
     // ── Close ─────────────────────────────────────────────────────
     
+    /**
+     * Closes the selected tab. For a network, first asks the user whether to save its unsaved changes, and leaves the
+     * tab open if the user cancels; another tab is removed at once.
+     */
     void closeCurrentTab() throws WriterException {
         var selectedComponent = mainPanel.getTabPanels().getSelectedComponent();
         switch (selectedComponent) {
@@ -464,6 +505,7 @@ public class NetworkFileHandler {
         return canClose;
     }
     
+    /** Does what {@link MainPanelListenerAssistant#networkCanBeClosed} says. */
     boolean networkCanBeClosed(NetworkEditorPanel networkPanel) throws WriterException {
         boolean canClose = !networkPanel.getModified();
         if (networkPanel.getModified()) {
@@ -487,6 +529,11 @@ public class NetworkFileHandler {
         return canClose;
     }
     
+    /**
+     * Closes all the tabs, asking the user whether to save each network with unsaved changes, and ends the program. If
+     * the user keeps a tab open, the program goes on. When the user chose to restore the last session at startup, the
+     * files and addresses of the networks that were open are saved for the next start.
+     */
     void closeApplication() throws WriterException {
         var editors = this.mainPanel.getNetworkEditors();
         if (this.mainPanel.closeAllTabs()) {
@@ -503,6 +550,10 @@ public class NetworkFileHandler {
     
     // ── Evidence ──────────────────────────────────────────────────
     
+    /**
+     * Asks the user for a case database and adds, to the evidence cases of {@code currentNetworkEditorPanel}, one case
+     * for each row that gives some finding; then tells the user which columns, values and rows were left out.
+     */
     void loadEvidence(NetworkEditorPanel currentNetworkEditorPanel) throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ParsingSourceException, IOException, EmptyDatabaseException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         OMFileChooser evidenceOMFileChooser = new DBReaderOMFileChooser(false);
         evidenceOMFileChooser.setDialogTitle(stringDatabase.getString("LoadEvidence.Title"));
@@ -539,6 +590,10 @@ public class NetworkFileHandler {
         }
     }
     
+    /**
+     * Asks the user for a file to save the evidence cases of {@code currentNetworkEditorPanel} in; it writes nothing
+     * to that file.
+     */
     void saveEvidence(NetworkEditorPanel currentNetworkEditorPanel) {
         List<EvidenceCase> evidence = currentNetworkEditorPanel.getEditorPanel().getEvidenceManager().getEvidence();
         evidence.add(0, currentNetworkEditorPanel.getEditorPanel().getEvidenceManager().getPreResolutionEvidence());
@@ -574,6 +629,12 @@ public class NetworkFileHandler {
         return null;
     }
     
+    /**
+     * Asks the user for a file and a format to save the network of {@code networkPanel} in.
+     *
+     * @return the absolute path of the file, the description of the format and the format information of its filter;
+     * the three are {@code null} if the user cancelled
+     */
     private ArrayList<Object> requestNetworkFileAndFormatToSave(NetworkEditorPanel networkPanel) {
         String suggestedFileName = switch (networkPanel.source()) {
             case NetworkEditorPanel.NetworkSource.NoSource noSource -> new File(networkPanel.getProbNet()

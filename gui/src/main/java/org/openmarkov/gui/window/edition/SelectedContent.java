@@ -14,13 +14,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Immutable snapshot of the currently selected nodes and links in the editor,
- * used for clipboard operations (copy/paste) and selection-based actions.
+ * The nodes and links selected in a network editor, as the clipboard keeps them for copy, cut and paste. The record
+ * does not copy its lists.
  */
 public record SelectedContent(List<Node> nodes, List<Link<Node>> links) implements ClassLocalizable {
  
 	/**
-	 * Copy constructor for ClipboardContent.
+	 * Creates a copy of {@code content} with lists of its own; the nodes and links themselves are shared.
 	 *
 	 * @param content selected nodes and links
 	 */

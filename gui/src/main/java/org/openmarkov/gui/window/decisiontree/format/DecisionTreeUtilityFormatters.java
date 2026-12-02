@@ -27,8 +27,8 @@ public final class DecisionTreeUtilityFormatters {
 
     /**
      * Formats the utility of the given evaluation, choosing the right formatter
-     * by the kind of evaluation. Returns an empty string when the node has not
-     * been evaluated yet or its evaluation carries no utility.
+     * by the kind of evaluation. Returns an empty string when there is no
+     * evaluation, or when a cost-effectiveness evaluation has no partition.
      */
     public static String format(DecisionModelEvaluation evaluation, DecimalFormat df, boolean addSlashPrefix) {
         return switch (evaluation) {
