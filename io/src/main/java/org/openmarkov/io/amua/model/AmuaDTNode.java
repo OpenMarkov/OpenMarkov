@@ -41,6 +41,7 @@ public abstract class AmuaDTNode<T> {
     protected T cost;
     protected T payoff;
 
+    /** The value of the node as OpenMarkov evaluates it; it is not written to the Amua file. */
     protected T partialUtility;
 
     public final int margin = 48;
@@ -58,6 +59,7 @@ public abstract class AmuaDTNode<T> {
         this.index = index;
     }
 
+    /** Returns the kind of node as Amua codes it: 0 for a decision, 1 for a chance node, 2 for a terminal node. */
     public int getType() {
         return type;
     }

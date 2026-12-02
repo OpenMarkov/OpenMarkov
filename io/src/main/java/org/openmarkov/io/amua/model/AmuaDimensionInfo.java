@@ -1,8 +1,8 @@
 package org.openmarkov.io.amua.model;
 
 /**
- * Represents the dimension information associated with a decision tree
- * in Amua expected format.
+ * One dimension of an Amua model, such as the cost or the effectiveness: its name, its symbol and its number of
+ * decimals.
  *
  * @author Hugo Manuel
  * @version 1.0

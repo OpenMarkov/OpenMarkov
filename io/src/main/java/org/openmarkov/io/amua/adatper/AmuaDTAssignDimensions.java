@@ -12,6 +12,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Builds the dimensions of an Amua tree, and the options of its analysis, from the decision criteria of the network.
+ */
 public class AmuaDTAssignDimensions {
 
     /**
@@ -93,7 +96,7 @@ public class AmuaDTAssignDimensions {
      *
      * @return the WTP value if defined for COST_EFFECTIVENESS; otherwise 0.
      *
-     * @throws IllegalStateException if the AmuaDTType is unsupported.
+     * @throws IllegalStateException if {@code amuaModel} is not a decision tree.
      */
     private static double calcWTP(AmuaModel amuaModel, List<Criterion> criteria) {
         switch (amuaModel) { // only works with Cost-Effectiveness Tree
@@ -112,10 +115,12 @@ public class AmuaDTAssignDimensions {
 
 
     /**
-     * Selects the base scenario for which the analysis will be performed
+     * Selects the base scenario for which the analysis will be performed: the option of the decision with the lowest
+     * cost and, among those of equal cost, the highest effectiveness.
      *
-     * @return the name of the base scenario.
-     * @throws IllegalStateException if no decision node is found or if the AmuaDTType is unsupported.
+     * @return the name of the base scenario, or {@code null} for a unicriterion tree.
+     * @throws IllegalStateException if no decision node is found or if {@code amuaModel} is not a decision tree.
+     * @throws IllegalArgumentException if no option of the decision can be chosen.
      */
     private static String calcBaseScenario(AmuaModel amuaModel, AmuaDTNode<?> tree) {
         switch(amuaModel) { // only works with Cost-Effectiveness Tree
@@ -151,10 +156,9 @@ public class AmuaDTAssignDimensions {
 
 
     /**
-     * Get the decision node (type 0) from the tree whose root is {@code amuaRootNode}.
+     * Returns {@code node} if it is a decision node (type 0), or else its first child that is one.
      *
-     * @return the decision node found
-     * @throws IllegalStateException if no decision node is found in the tree
+     * @throws IllegalStateException if neither {@code node} nor any of its children is a decision node
      */
     private static AmuaDTNode<?> getDecisionNode(AmuaDTNode<?> node){
         AmuaDTNode<?> decisionNode = null;

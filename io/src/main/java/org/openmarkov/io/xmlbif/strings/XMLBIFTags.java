@@ -7,6 +7,10 @@
 
 package org.openmarkov.io.xmlbif.strings;
 
+/**
+ * Tags of XMLBIF, the XML interchange format for Bayesian networks that Weka uses; the name of each constant is the
+ * tag as it is written.
+ */
 public enum XMLBIFTags {
 	BIF,
 	NETWORK,

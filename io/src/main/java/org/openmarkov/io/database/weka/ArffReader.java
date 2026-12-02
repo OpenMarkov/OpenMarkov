@@ -28,8 +28,7 @@ import java.util.Map;
  * read; those of text or dates cannot. The states of a numeric column are the numbers its cases have, in increasing
  * order, so that the window of learning can discretize it. The keywords may be written in any case, a name or a
  * value may be quoted with {@code '} or {@code "}, and a {@code %} that is not quoted starts a comment, which ends
- * with the line, if it starts a word: within an unquoted word, such as {@code 50%}, it is part of it, as the
- * writers of OpenMarkov before October 2026 wrote it and its former reader read it.
+ * with the line, if it starts a word: within an unquoted word, such as {@code 50%}, it is part of it.
  * <p>
  * A {@code ?} stands for an unknown value: the column gets a state {@code ?}, as in the other readers of case
  * databases. Anything else that does not fit, such as a value that its column does not declare or a line with more
@@ -63,7 +62,9 @@ final class ArffReader {
     }
 
     /**
-     * @param file a file in UTF-8, or else in Windows-1252, as older files were written
+     * Reads the case database in {@code file}, as the comment of this class describes.
+     *
+     * @param file a file in UTF-8, or else in Windows-1252
      *
      * @throws ParseException with the number of the line that cannot be read
      */

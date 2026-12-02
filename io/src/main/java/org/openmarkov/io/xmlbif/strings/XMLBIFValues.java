@@ -11,6 +11,10 @@ import org.openmarkov.java.enumUtils.EnumUtils;
 
 import java.io.Serializable;
 
+/**
+ * Values of attributes of XMLBIF, written in camel case: {@code NATURE} is {@code nature}, the type of a chance
+ * variable.
+ */
 public enum XMLBIFValues implements Serializable {
     NATURE;
     

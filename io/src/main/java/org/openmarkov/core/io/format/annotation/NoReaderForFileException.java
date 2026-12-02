@@ -5,6 +5,7 @@ import org.openmarkov.core.exception.UserInputException;
 
 import java.net.URL;
 
+/** Thrown when no reader of network files takes the extension of a file. */
 public class NoReaderForFileException extends UserInputException {
     
     public NoReaderForFileException(String fileExtension, String fileVersion, URL url) {

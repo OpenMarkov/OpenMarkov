@@ -53,9 +53,9 @@ import java.util.HashMap;
 import java.util.Locale;
 
 /**
- * This class contains some routines to load a database from a '.xls' file
- * (the format used by Excel). The first line of the file has the names of
- * the variables.
+ * Reader and writer of case databases in the {@code .xlsx} format of Excel: the first row of the first sheet has the
+ * names of the variables, and each of the other rows is a case. {@link OldExcelDataBaseIO} extends it to the older
+ * {@code .xls} format.
  *
  * @author joliva
  * @author manuel
@@ -163,10 +163,9 @@ import java.util.Locale;
     
     /**
      * Refuses a cell past the last column that a sheet of its format can have, XFD in .xlsx and IV in .xls. No
-     * spreadsheet program writes one, but a damaged file can carry it, and POI keeps only 16 bits of its column: the
-     * cell was read as one column too many, left out, or, when its column wrapped around onto another, read in the
-     * place of that column's cell, all without a word (error 450 of the pending list). So the letters of the cell are
-     * looked at as the file writes them, not at the column that POI makes of them.
+     * spreadsheet program writes one, but a damaged file can carry it, and POI keeps only 16 bits of its column, so
+     * the letters of the cell are looked at as the file writes them, not at the column that POI makes of them (error
+     * 450 of the pending list).
      */
     private static void refuseCellsPastTheLastColumn(File file, Sheet sheet)
             throws ParsingSourceException.CellPastTheLastColumn {
@@ -200,7 +199,7 @@ import java.util.Locale;
                || letters.length() == lastColumn.length() && letters.compareTo(lastColumn) > 0;
     }
 
-    /** @return the number of columns of {@code sheet} up to the last one that has a value in some row */
+    /** @return the number of columns of {@code sheet} up to the last one that has a value or an error in some row */
     private static int numberOfColumnsWithAValue(Sheet sheet) {
         int columns = 0;
         for (Row row : sheet) {
@@ -313,6 +312,13 @@ import java.util.Locale;
         return false;
     }
     
+    /**
+     * Writes the names of the variables in the first row of a sheet and each case in a row after it: an unknown value
+     * as the text {@code ?}, and a state whose name is a number that reads back as the same name, as that number.
+     *
+     * @throws IOException if the database has more cases or variables than a sheet can hold, or the file cannot be
+     *                     written
+     */
     @Override public void save(File file, CaseDatabase database) throws IOException {
         checkItFits(database, SpreadsheetVersion.EXCEL2007, ".xlsx");
         int numCell = 0;

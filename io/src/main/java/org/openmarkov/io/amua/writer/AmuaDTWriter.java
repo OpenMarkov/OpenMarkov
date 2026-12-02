@@ -13,8 +13,8 @@ import java.util.List;
 
 /**
  * Responsible for writing a decision tree in Amua XML format.
- * This class takes a decision tree in Amua format, validates it,
- * initializes internal attributes if valid, and writes it to an XML file.
+ * This class takes a decision tree already converted to Amua's model, with its dimensions, and writes it to an XML
+ * file.
  *
  * @author Hugo Manuel
  * @version 3.0
@@ -35,7 +35,7 @@ public class AmuaDTWriter {
      *
      * @param amuaRootNode root node of the decision tree in Amua format.
      * @param amuaDimInfo object with information about the tree's dimensions
-     * @param amuaModel yype of Amua decision tree (COST_EFFECTIVENESS or UNICRITERIA).
+     * @param amuaModel type of Amua decision tree (COST_EFFECTIVENESS or UNICRITERIA).
      * @param outputFile file to which the XML representation will be written.
      */
     public AmuaDTWriter(AmuaDTNode<?> amuaRootNode, AmuaDTDimensions amuaDimInfo, AmuaModel amuaModel, File outputFile) {
@@ -84,7 +84,7 @@ public class AmuaDTWriter {
      * This method extracts the base name of the file (without extension)
      * and returns it as an XML element with the tag "name".
      *
-     * @return the XML element <name> representing the name
+     * @return the XML element {@code <name>} representing the name
      */
     private Element writeAmuaName() {
         String fileName = outputFile.getName(); // retrieve the file name
@@ -100,7 +100,7 @@ public class AmuaDTWriter {
     /**
      * Writes the Amua representation of DimInfo
      *
-     * @return an XML element <DimInfo> representing the tree's dimension information
+     * @return an XML element {@code <DimInfo>} representing the tree's dimension information
      */
     private Element writeAmuaDimInfo() {
         Element dimInfo = new Element("DimInfo");
@@ -137,7 +137,7 @@ public class AmuaDTWriter {
     /**
      * Writes the Amua representation of a tree to an XML element
      *
-     * @return an XML element <tree> containing all nodes of the decision tree.
+     * @return an XML element {@code <tree>} containing all nodes of the decision tree.
      */
     private Element writeAmuaTree() {
         Element treeElem = new Element("tree");
@@ -276,8 +276,8 @@ public class AmuaDTWriter {
 
 
     /**
-     * Writes a number with all its precision, with a decimal point and without an exponent, which Amua reads back as
-     * the same number. Nothing for no number, so that no element is written.
+     * Returns the text of a number with all its precision, with a decimal point and without an exponent, which Amua
+     * reads back as the same number; {@code null} for {@code null}, so that no element is written.
      */
     static String number(Double value) {
         if (value == null) {

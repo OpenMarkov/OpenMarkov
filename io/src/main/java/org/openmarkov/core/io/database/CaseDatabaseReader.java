@@ -21,8 +21,19 @@ import java.io.IOException;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * Reader of a database of cases from a file in one format. The readers that
+ * {@link org.openmarkov.core.io.database.plugin.CaseDatabaseManager} offers are the classes that implement this
+ * interface and carry the annotation {@link org.openmarkov.core.io.database.plugin.CaseDatabaseFormat}.
+ */
 @ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({}))
 public interface CaseDatabaseReader {
+    /**
+     * Reads the database in {@code file}: a variable for each of its columns, and its cases.
+     *
+     * @throws ParsingSourceException if the file does not follow the format of this reader
+     * @throws EmptyDatabaseException if the file has no cases
+     */
     @NotNull CaseDatabase load(File file) throws IOException, ParsingSourceException, EmptyDatabaseException;
 
     /**

@@ -29,9 +29,11 @@ public class AmuaDTValidator {
     }
 
     /**
-     * Determines the AMUA decision tree type.
+     * Determines the AMUA decision tree type. The criteria must be either one or a cost and an effectiveness. The
+     * tree is of cost-effectiveness if it is evaluated in cost-effectiveness and begins with its only decision with
+     * options, and unicriterion if it is evaluated in one criterion and begins with a decision.
      *
-     * @throws IllegalStateException if the decision tree type is not supported
+     * @throws IllegalStateException if the decision tree type is not supported, with the reason in its message
      */
     public AmuaModel determineAmuaDTType(DecisionTreeNode treeNode) {
         if (criteria == null || criteria.isEmpty()) {

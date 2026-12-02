@@ -19,21 +19,20 @@ import java.util.List;
  * to manage the set of different writers.<p>
  * Annotation: <b>FormatType</b>
  * <ul>
- *   <li>name, for example: "PGMXWriter"</li>
- *   <li>version, for example: "0.2"</li>
- *   <li>extension, for example: "pgmx"</li>
- *   <li>description</li>
- *   <li>role, it can be either "Writer" or "Reader"</li>
+ *   <li>name, for example: "PGMXWriter0_2"</li>
+ *   <li>extensions, for example: {"pgmx", "xml"}</li>
+ *   <li>description, for example: "OpenMarkov.0.2"</li>
  * </ul>
  */
 @FunctionalInterface public interface ProbNetWriter {
     
     /**
-     * @param netName  = path + network name + extension.
-     * @param probNet  {@code ProbNet} {@code String}
-     * @param evidence Evidence
+     * Writes {@code probNet} and its evidence to a file in the format of this writer.
      *
-     * @throws WriterException WriterException
+     * @param netName  the path of the file, with its extension
+     * @param evidence the evidence cases to save with the network
+     *
+     * @throws WriterException if the network cannot be saved in this format or the file cannot be written
      */
     void write(String netName, ProbNet probNet, List<EvidenceCase> evidence) throws WriterException;
 }

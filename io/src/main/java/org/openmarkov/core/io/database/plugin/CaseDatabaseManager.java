@@ -22,22 +22,23 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 /**
- * This class is the manager of the case database formats. Detects the class anotated as CaseDatabaseFormat
- * annotations.
+ * Finds the readers and writers of case databases, the classes annotated with {@link CaseDatabaseFormat}, and gives
+ * a new instance of the one for an extension.
  *
  * @author ibermejo
  * @see org.openmarkov.core.io.format.annotation.FormatType
  */
 public class CaseDatabaseManager {
     /**
-     * The list of case database reader plugins detected in the project
+     * The classes of the readers of case databases, by extension in lower case
      */
     private final HashMap<String, Class<? extends CaseDatabaseReader>> readerPlugins;
     /**
-     * The list of case database writer plugins detected in the project
+     * The classes of the writers of case databases, by extension in lower case
      */
     private final HashMap<String, Class<? extends CaseDatabaseWriter>> writerPlugins;
     
+    /** Returns the {@link CaseDatabaseFormat} annotation of {@code readerPlugin}, or {@code null} if it has none. */
     public static CaseDatabaseFormat info(Class<?> readerPlugin) {
         return readerPlugin.getAnnotation(CaseDatabaseFormat.class);
     }
@@ -51,7 +52,7 @@ public class CaseDatabaseManager {
     }
     
     /**
-     * Gets a FormatManager instance
+     * Finds every reader and writer of case databases; when two take the same extension, the last one found is kept.
      */
     public CaseDatabaseManager() {
         this.readerPlugins = new LinkedHashMap<>();
@@ -79,11 +80,9 @@ public class CaseDatabaseManager {
     }
     
     /**
-     * Gets the writer with the extension
+     * Returns a new instance of the writer for {@code extension}, written without the dot and in any case.
      *
-     * @param extension the extension required
-     *
-     * @return a CaseDatabaseWriter object
+     * @throws NoWriterForExtensionException if no writer takes that extension
      */
     public CaseDatabaseWriter getWriter(String extension) throws NoWriterForExtensionException {
         try {
@@ -99,9 +98,9 @@ public class CaseDatabaseManager {
     }
     
     /**
-     * @param extension the extension required
+     * Returns a new instance of the reader for {@code extension}, written without the dot and in any case.
      *
-     * @return a CaseDatabaseReader object
+     * @throws NoReaderForExtension if no reader takes that extension
      */
     public CaseDatabaseReader getReader(String extension) throws NoReaderForExtension {
         try {
@@ -116,6 +115,7 @@ public class CaseDatabaseManager {
         }
     }
     
+    /** Returns the name of the format of each reader, by extension in lower case. */
     public HashMap<String, String> getAllReaders() {
         HashMap<String, String> readersInfo = new HashMap<>();
         for (String extension : readerPlugins.keySet()) {
@@ -129,13 +129,7 @@ public class CaseDatabaseManager {
         return CaseDatabaseManager.findAllReaderPlugins().toList();
     }
     
-    /**
-     * Returns a HashMap whose keys are extensions accepted by the writers and
-     * whose values are descriptions of the file format written by the writer
-     *
-     * @return a HashMap whose keys are extensions accepted by the writers and
-     * whose values are descriptions of the file format written by the writer
-     */
+    /** Returns the name of the format of each writer, by extension in lower case. */
     public HashMap<String, String> getAllWriters() {
         HashMap<String, String> writersInfo = new HashMap<>();
         for (String extension : writerPlugins.keySet()) {

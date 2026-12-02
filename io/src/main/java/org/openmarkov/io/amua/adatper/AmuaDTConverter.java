@@ -34,7 +34,8 @@ public class AmuaDTConverter {
 
 
     /**
-     * Converts an OpenMarkov decision tree into an Amua decision tree.
+     * Converts an OpenMarkov decision tree into an Amua decision tree. A chance node whose branches do not add up to
+     * probability one gets the same probability in each branch.
      *
      * @param root the root node of the OpenMarkov decision tree
      * @return the root of the converted Amua tree
@@ -235,7 +236,7 @@ public class AmuaDTConverter {
 
 
     /**
-     * Calculates the position index of a node among its siblings.
+     * Calculates the position index of a node among its siblings. Each call counts one more child of {@code parent}.
      *
      * @param parent the parent node of the current node
      * @return the zero-based index of the node among the parent's children
@@ -265,7 +266,7 @@ public class AmuaDTConverter {
 
 
     /**
-     * Retrieves the cost component of a Cost-Effectiveness decision tree. The
+     * Retrieves the cost of a node of a Cost-Effectiveness decision tree. The
      * scenario of an impossible branch has no partition, only the one of
      * probability zero, and gets 0, which Amua multiplies by the probability 0 of
      * its branch.
@@ -280,7 +281,7 @@ public class AmuaDTConverter {
 
 
     /**
-     * Retrieves the effectiveness component of a Cost-Effectiveness decision tree,
+     * Retrieves the effectiveness of a node of a Cost-Effectiveness decision tree,
      * 0 for the scenario of an impossible branch, as {@link #getCEACost} does.
      *
      * @param node the decision tree node whose effectiveness will be obtained.
@@ -297,7 +298,8 @@ public class AmuaDTConverter {
      * of a Cost-Effectiveness decision tree
      *
      * @param node the decision tree node whose utility will be obtained.
-     * @return the CEP object containing cost and effectiveness values.
+     * @return the CEP object containing cost and effectiveness values, or {@code null} if the node is not evaluated
+     * in cost-effectiveness.
      * @throws IllegalArgumentException if the tree type is not COST_EFFECTIVENESS
      */
     private CEP getCEAUtility(DecisionTreeNode node) {
@@ -314,7 +316,7 @@ public class AmuaDTConverter {
     /**
      * Retrieves the utility of a unicriteria node.
      * @param node the OpenMarkov evaluation node
-     * @return the utility value
+     * @return the utility value, or 0 if the node has no evaluation
      * @throws IllegalArgumentException if the tree type is not UNICRITERIA
      */
     private double getUnicriteriaUtility(DecisionTreeNode node) {

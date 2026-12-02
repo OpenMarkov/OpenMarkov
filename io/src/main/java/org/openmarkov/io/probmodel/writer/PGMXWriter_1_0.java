@@ -31,6 +31,9 @@ import java.util.List;
 import org.jdom2.Element;
 
 /**
+ * Writer of a network and its evidence in version 1.0 of ProbModelXML. Unlike version 0.2, it saves the networks of
+ * discrete events and the relations that only they have, and does not write the role of each potential.
+ *
  * @author Manuel Arias
  * @version 0.5
  */
@@ -81,12 +84,6 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
         getPotentials(probNet, probNetElement, new Element(XMLTags.POTENTIALS.toString()));
     }
     
-    /**
-     * @param probNet the prob net
-     *            . {@code ProbNet}
-     * @param probNetElement the prob net element
-     *            . {@code Element}
-     */
     
     
     /**
@@ -152,7 +149,6 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
      * @param potentialsElement the potentials container XML element
      */
     @Override protected void getPotentials(ProbNet probNet, Element probNetElement, Element potentialsElement) {
-        // HashMap of declared TablePotentials
         List<Potential> potentials = probNet.getPotentials();
         for (Potential potential : potentials) {
             // Constant potentials (no domain variables) can appear after eliminating
@@ -247,7 +243,6 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
             getUnivariateDistrPotential(potentialElement, (UnivariateDistrPotential) potential);
         }
         if (potential instanceof DistributionTablePotential) {
-            // encapsulated in 16/12/2019 - 15/04/2020 added IncrementPotential and Tree With Events Ptential
             getDistributionTablePotential(potential, potentialElement);
         }
         if (potential instanceof TransitionTablePotential) {
@@ -256,15 +251,12 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
         if (potential instanceof TreeWithEventsPotential) {
             getTreeWithEventsPotential(probNet, potential, potentialElement);
         }
-        //14/03/2023 TreeWithExcludedEvents
         if (potential instanceof TreeWithExcludedEventsPotential) {
             getTreeWithExcludedEventsPotential(probNet, potential, potentialElement);
         }
-        //18/03/2023 IndicatorPotential
         if (potential instanceof IndicatorPotential) {
             getIndicatorPotential(probNet, potential, potentialElement);
         }
-        //25/10/2023
         if (potential instanceof PiecewiseExponentialPotential) {
             getPiecewiseExponentialPotential(probNet, potential, potentialElement);
         }
@@ -287,17 +279,18 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
         xmlElement.addContent(parametersElement);
     }
     
-    /**
-     * Writes the function expressions of an augmented probability table to the XML structure.
-     *
-     * @param xmlElement         the XML element to attach the functions to
-     * @param AugmentedProbTable the augmented probability table containing function values
-     */
     /** @return {@code formula} with a backslash before each of its quotes and backslashes, as it goes between quotes */
     private static String escaped(String formula) {
         return formula.replace("\\", "\\\\").replace("\"", "\\\"");
     }
     
+    /**
+     * Writes the function expressions of an augmented probability table to the XML structure: a {@code Functions}
+     * element with each expression between double quotes, as {@code escaped} writes it.
+     *
+     * @param xmlElement         the XML element to attach the functions to
+     * @param AugmentedProbTable the augmented probability table containing function values
+     */
     @Override protected void getAugmentedProbTablePotential(Element xmlElement, AugmentedProbTable AugmentedProbTable) {
         Element parametersElement = new Element(XMLTags.FUNCTIONS.toString());
         
@@ -310,17 +303,12 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
     }
     
     
-    //  16/12/2019 - 24/05/2022 DistributionTablePotential renamed from TimeToEventTablePotential - 14/08/2022 impossibleConfiguration removed
     
     /**
-     * This method writes a DistributionTablePotential in the .pgmx
-     *
-     * @param potential
-     * @param potentialElement
+     * This method writes a TransitionTablePotential in the .pgmx
      */
     private void getTransitionTablePotential(Potential potential, Element potentialElement) {
         getValuesTablePotential(((TransitionTablePotential) potential).getTablePotential(), potentialElement);
-        //14/08/2022 impossibleConfiguration removed
 //		if (	((TransitionTablePotential) potential).hasImpossibleConfiguration()){
 //			writeImpossibleConfiguration(((TransitionTablePotential) potential).getImpossibleConfigurations(), potentialElement);
 //		}
@@ -328,32 +316,26 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
     }
     
     /**
-     * This method writes a TransitionTablePotential in the .pgmx
-     *
-     * @param potential
-     * @param potentialElement
+     * This method writes a DistributionTablePotential in the .pgmx: its distribution and parametrization, its table
+     * and, if it has them, its function values.
      */
     private void getDistributionTablePotential(Potential potential, Element potentialElement) {
         DistributionTablePotential distributionTablePotential = (DistributionTablePotential) potential;
         Element dElement = new Element(XMLTags.VALUE.toString());
         dElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), distributionTablePotential.getDistributionName());
-        //08/10/2020
         dElement.setAttribute(XMLAttributes.PARAMETRIZATION.toString(), distributionTablePotential.getParametrizationName());
         potentialElement.addContent(dElement);
         getValuesTablePotential(distributionTablePotential.getTableWithEvents().getTablePotential(), potentialElement);
         
-        //15/12/2019 Added Function Values to DistributionTablePotential (24/05/2022 renamed from TimeToEventTablePotential), TODO check if these functions will be extended to every TableWithEvents
+        // TODO check if these functions will be extended to every TableWithEvents
         if (distributionTablePotential.hasFunctionValues()) {
             writeTableWithFunctions(distributionTablePotential, potentialElement);
         }
-        //14/08/2022 impossibleConfiguration removed
 //		if (	((DistributionTablePotential) potential).hasImpossibleConfiguration()){
 //			writeImpossibleConfiguration(((DistributionTablePotential) potential).getImpossibleConfigurations(), potentialElement);
 //		}
     
     }
-    //
-    //  09/2019
 //	/**
 //	 * TODO Look at Evidence Case and add
 //	 * Write impossible configurations for Potentials implementing the ImpossibleConfiguration interface
@@ -378,14 +360,10 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
 //		}
 //		potentialElement.addContent(icElements);
 //	}
-    //
     
-    // 15/12/2019
     
     /**
      * Writes the function values of a DistributionTablePotential
-     *
-     * @param distributionTablePotential
      */
     private void writeTableWithFunctions(DistributionTablePotential distributionTablePotential, Element potentialElement) {
         //TODO move "FunctionValues"
@@ -400,12 +378,11 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
         potentialElement.addContent(functionValuesElement);
     }
     
-    //
     
     
-    // 15/04/2020
     
     
+    /** Writes in {@code potentialElement} the tree of each event of the potential. */
     private void getTreeWithEventsPotential(ProbNet probNet, Potential potential, Element potentialElement) {
         TreeWithEventsPotential treeWithEventsPotential = (TreeWithEventsPotential) potential;
         List<Variable> events = treeWithEventsPotential.getEvents();
@@ -418,17 +395,15 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
         }
     }
     
-    //
-    // 14/03/2023
+    /** Writes in {@code potentialElement} the tree of the potential for when none of its events happens. */
     private void getTreeWithExcludedEventsPotential(ProbNet probNet, Potential potential, Element potentialElement) {
         TreeWithExcludedEventsPotential treeWithExcludedEventsPotential = (TreeWithExcludedEventsPotential) potential;
         List<Variable> events = treeWithExcludedEventsPotential.getEvents();
         getTreeAddPotential(treeWithExcludedEventsPotential.getNoEventTree(), potentialElement, probNet);
         
     }
-    //
     
-    // 18/03/2023
+    /** Writes in {@code potentialElement} the time to event and the probability of occurrence of the potential. */
     private void getIndicatorPotential(ProbNet probNet, Potential potential, Element potentialElement) {
         IndicatorPotential indicatorPotential = (IndicatorPotential) potential;
         Element tteElement = new Element(XMLTags.TTE.toString());
@@ -439,9 +414,7 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
         potentialElement.addContent(pOccurrenceElement);
     }
     
-    //
     
-    // 25/10/2023
     private void getPiecewiseExponentialPotential(ProbNet probNet, Potential potential, Element potentialElement) {
         PiecewiseExponentialPotential piecewiseExponentialPotential = (PiecewiseExponentialPotential) potential;
         Element initValueFunctionElement = getFunctionElement(piecewiseExponentialPotential.getInitTimeFunction()
@@ -464,17 +437,13 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
                                               .replaceAll("[\\[\\],]", ""));
         potentialElement.addContent(lifeTableProbElement);
     }
-    //
     
-    // 28/08/2023 writing Monte Carlo options for DES
     
     /**
-     * Writes Inference Options in the PGMX
+     * Writes Inference Options in the PGMX: those of version 0.2 and, for a network of discrete events, its Monte
+     * Carlo options.
      * <p>
      * FIXME to be merged with super class when DESnets are integrated
-     *
-     * @param probNet
-     * @param root
      */
     @Override
     protected void writeInferenceOptions(ProbNet probNet, Element root) {
@@ -497,10 +466,8 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
     }
     
     /**
-     * Writes Monte Carlo Options for DESnets in the PGMX
-     *
-     * @param probNet
-     * @param inferenceOptionsElement
+     * Writes Monte Carlo Options for DESnets in the PGMX: the number of simulations and of series and, if it has one,
+     * the input data file.
      */
     protected void getMonteCarloOptions(ProbNet probNet, Element inferenceOptionsElement) {
         Element monteCarloOptions = new Element(XMLTags.MONTE_CARLO_OPTIONS.toString());
@@ -524,13 +491,11 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
     }
     
     
-    // 25/10/2020 - Method overridden to add property to events in DESNets
     
     
     /**
-     * @param variableElement
-     * @param additionalElement
-     * @param node
+     * Adds the properties of {@code node} as version 0.2 does and, for an event node, the property
+     * {@code AlwaysAppend}, which says whether the node is always appended ({@link Node#isAlwaysAppend()}).
      */
     @Override
     protected void getAdditionalProperties(Element variableElement, Element additionalElement, Node node) {

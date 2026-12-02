@@ -25,6 +25,12 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Reader of Bayesian networks in XMLBIF, the XML interchange format for Bayesian networks that Weka uses, which reuses
+ * the reader of ProbModelXML 0.2 with the tags of XMLBIF. Every variable is read as a chance variable of finite states
+ * and every potential as a conditional probability table. It has no
+ * {@link org.openmarkov.core.io.format.annotation.FormatType} annotation, so it is not offered for opening files.
+ */
 //@FormatType(name = "XMLBIFReader", version = "", extension = "xml", description = "Weka")
 public class XMLBIFReader extends PGMXReader_0_2 {
 
@@ -117,7 +123,7 @@ public class XMLBIFReader extends PGMXReader_0_2 {
 	}
 
 	/* (non-Javadoc)
-	 * @see org.openmarkov.io.probmodel.PGMXReader_0_2#getXMLNodeType(org.jdom2.Element)
+	 * @see org.openmarkov.io.probmodel.reader.PGMXReader_0_2#getXMLNodeType(org.jdom2.Element)
 	 * In this moment we only consider chance variables (TYPE="nature"). However, the format specification also includes
 	 * decision and utility nodes.
 	 */

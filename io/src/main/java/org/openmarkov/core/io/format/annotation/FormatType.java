@@ -15,25 +15,22 @@ import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
-@ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({}))
 /**
- * This class sets the labels for the annotations format
+ * Annotation that marks a reader or a writer of network files, with the format it handles, so that
+ * {@link FormatManager} finds it.
  * @author mpalacios
  * @author carmenyago -- added the annotation type element {@code version}
  */
+@ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({}))
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface FormatType {
     /**
-     * Gets the name of the class
-     *
-     * @return The name of the format
+     * Returns the name of the reader or the writer, such as {@code PGMXWriter0_2}.
      */
     String name();
     
     
     /**
-     * Gets the file extension that write/read the class
-     *
-     * @return The format extension
+     * Returns the extensions of the files that the class reads or writes, in lower case and without the dot.
      */
     String[] extensions();
     

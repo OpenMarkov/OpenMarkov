@@ -22,7 +22,9 @@ public class AmuaDTDimensions {
     private int extendedDim;
 
     /**
-     * Public constructor.
+     * Creates the information of the dimensions of a tree. {@code analysisType} and {@code objective} take the values
+     * of {@link AmuaConstants}; {@code costDim}, {@code effectDim} and {@code objectiveDim} are positions in
+     * {@code dimensions}; {@code WTP} is the willingness to pay.
      */
     public AmuaDTDimensions(List<AmuaDimensionInfo> dimensions,
                             int analysisType,

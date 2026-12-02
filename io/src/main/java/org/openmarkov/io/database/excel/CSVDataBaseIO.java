@@ -34,9 +34,8 @@ import java.util.Map;
 import java.util.Scanner;
 
 /**
- * This class contains some routines to load a database from a '.csv' file
- * (Comma Separated Values). The first line of the file has the names of
- * the variables.
+ * Reader and writer of case databases in CSV files (comma-separated values): the first line of the file has the names
+ * of the variables, and each of the other lines is a case. The reader also takes the semicolon as separator.
  *
  * @author manuel
  * @author fjdiez
@@ -56,14 +55,9 @@ import java.util.Scanner;
     private static final int translateToLowerUpperCase = 0;
     
     /**
-     * Returns a bayesian network with a list of variables:
-     * {@code ProbNet} with a
-     * {@code openmarkov.networks.constraints.compound.BNConstraint}.
-     */
-    /**
      * Builds a Bayesian network containing only variables (no links) from the given names and states.
      *
-     * @param fileName             the file name to use as the network name
+     * @param fileName             the file name, kept as the additional property {@code Name} of the network
      * @param variablesNames       the names of the variables
      * @param variablesStatesNames the state names for each variable
      *
@@ -102,7 +96,8 @@ import java.util.Scanner;
      * building the variables and states dinamically while reading, and
      * returning the cases on the database. A file that starts with a byte order mark is refused: the mark would be
      * read as part of the name of the first column. A blank line is skipped, and a line with more or fewer values
-     * than columns is refused, saying which one (error 124 of the pending list).
+     * than columns is refused, saying which one (error 124 of the pending list). A value that is empty or only blanks
+     * is the unknown value {@code ?}, and the states of each variable are sorted alphabetically.
      *
      * @return {@code CaseDatabase} with the cases in the database.
      */
@@ -144,7 +139,7 @@ import java.util.Scanner;
             while (scanner.hasNextLine()) {
                 String line = scanner.nextLine();
                 lineNumber++;
-                // A blank line, such as the last one of many files, used to be a case with an empty state
+                // A blank line, such as the last one of many files, is not a case
                 if (line.isBlank()) {
                     continue;
                 }
@@ -197,6 +192,10 @@ import java.util.Scanner;
         return CaseDatabaseReader.accepted(file, new CaseDatabase(probNet.getVariables(), cases));
     }
     
+    /**
+     * Writes the database in UTF-8, with commas between the values and a line for the names of the variables and for
+     * each case; a value with a comma, a semicolon, a quote or a line break goes between double quotes.
+     */
     @Override public void save(File file, CaseDatabase database) throws IOException {
         try (Writer writer = new BufferedWriter(new OutputStreamWriter(
                 new FileOutputStream(file), StandardCharsets.UTF_8))) {

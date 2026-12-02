@@ -40,8 +40,8 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 /**
- * This class is the manager of the format annotations. Detects the plugins with FormatType
- * annotations.
+ * Finds the readers and writers of network files, the classes annotated with {@link FormatType}, and chooses the
+ * reader of a file by its extension.
  *
  * @author mpalacios
  * @author carmenyago -adapted the manager to different versions of ProbModelXML
@@ -58,7 +58,7 @@ public class FormatManager {
     private final List<Class<? extends ProbNetWriter>> writerClassesList;
     
     /**
-     * Gets a FormatManager instance
+     * Finds every reader and writer annotated with {@link FormatType} and creates an instance of each.
      */
     private FormatManager() {
         super();
@@ -82,6 +82,7 @@ public class FormatManager {
         }).toList();
     }
     
+    /** Returns the {@link FormatType} annotation of {@code plugin}, or {@code null} if it has none. */
     public static FormatType info(Class<?> plugin) {
         return plugin.getAnnotation(FormatType.class);
     }
@@ -95,9 +96,7 @@ public class FormatManager {
     }
     
     /**
-     * Gets a FormatManager instance
-     *
-     * @return FormatManager instance
+     * Returns the only instance of the manager.
      */
     public static FormatManager getInstance() {
         return INSTANCE;
@@ -112,11 +111,12 @@ public class FormatManager {
     }
     
     /**
-     * Gets the plugin corresponding to the "Reader" role, given the URL of network
+     * Returns the reader for the extension of the file at {@code url}. A file that is not of Elvira ({@code .elv})
+     * is read to find the version of its format, so it must be well-formed XML.
      *
-     * @param url URL of the resource
-     *
-     * @return a ProbNetReader object
+     * @throws NoReaderForFileException                   if no reader takes the extension of the file
+     * @throws ProbNetParserException.BadlyStructuredFile if the file is not well-formed XML
+     * @throws ProbNetParserException.CannotOpenFile      if the file cannot be opened
      */
     public ProbNetReader getProbNetReader(URL url)
             throws NoReaderForFileException, ProbNetParserException.BadlyStructuredFile, ProbNetParserException.CannotOpenFile {
@@ -162,11 +162,9 @@ public class FormatManager {
     }
     
     /**
-     * Gets the plugin corresponding to the "Reader" role, the extension and the version
+     * Returns the first reader whose format has {@code extension}, or {@code null} if there is none.
      *
-     * @param extension - the extension required
-     *
-     * @return a probNetReader object
+     * @param extension the extension, in lower case and without the dot
      */
     public @Nullable ProbNetReader getProbNetReaderInstanceFor(String extension) {
         return this.readerInstances
@@ -192,6 +190,11 @@ public class FormatManager {
         return FormatManager.INSTANCE.writerInstances.stream();
     }
     
+    /**
+     * Checks that the document in {@code input} follows the schema {@code version.xsd}.
+     *
+     * @throws SAXException if it does not, or if it is not well-formed XML
+     */
     public void checkVersion(InputStream input) throws SAXException, IOException, ParserConfigurationException {
         
         InputStream xsd = getClass().getClassLoader().getResourceAsStream("version.xsd");
@@ -207,6 +210,11 @@ public class FormatManager {
         validator.validate(new DOMSource(document));
     }
     
+    /**
+     * Checks that the file at {@code url} follows the schema {@code version.xsd}.
+     *
+     * @throws SAXException if it does not, or if it is not well-formed XML
+     */
     public void checkVersion(URL url) throws SAXException, IOException {
         InputStream xsd = getClass().getClassLoader().getResourceAsStream("version.xsd");
         SchemaFactory factory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
@@ -220,7 +228,7 @@ public class FormatManager {
     
     /**
      * @return one line for each place where the file does not follow the schema of ProbModelXML,
-     * with its line number; empty for a file in another format
+     * with its line number; empty for an Elvira file ({@code .elv})
      */
     public List<String> schemaProblems(URL url) throws IOException {
         if (url.getFile().toLowerCase().endsWith(".elv")) {
@@ -257,6 +265,13 @@ public class FormatManager {
         return "Line " + exception.getLineNumber() + ": " + exception.getMessage().replaceFirst("^cvc-[\\w.-]+: ", "");
     }
 
+    /**
+     * Checks that the document in {@code inputStream} follows the schema of ProbModelXML.
+     *
+     * @param name the path of the file, which the exception names
+     *
+     * @throws ProbNetParserException.BadlyStructuredFile if the document does not follow the schema
+     */
     public void checkStructure(String name, InputStream inputStream) throws SAXException, IOException, ProbNetParserException.BadlyStructuredFile {
         InputStream xsd = getClass().getClassLoader().getResourceAsStream("val_v4.xsd");
         SchemaFactory factory = SchemaFactory.newInstance(XMLConstants.W3C_XML_SCHEMA_NS_URI);
@@ -271,6 +286,7 @@ public class FormatManager {
         }
     }
     
+    /** Does nothing: its check of the file against the schema of ProbModelXML is commented out. */
     public void checkStructure(URL url) throws ProbNetParserException.BadlyStructuredFile {
         /*
         InputStream xsd = getClass().getClassLoader().getResourceAsStream("val_v4.xsd");
@@ -291,6 +307,7 @@ public class FormatManager {
         */
     }
     
+    /** Returns whether two formats have the same extensions and the same description; their names do not count. */
     public static boolean formatEquals(FormatType format1, FormatType format2) {
         return Arrays.equals(format1.extensions(), format2.extensions())
                 && format1.description().equals(format2.description());

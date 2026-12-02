@@ -12,15 +12,22 @@ import org.openmarkov.core.exception.ProbNetParserException;
 import java.io.IOException;
 import java.net.URL;
 
+/**
+ * Reader of a network, and of the evidence saved with it, from a file in one format. The readers that
+ * {@link org.openmarkov.core.io.format.annotation.FormatManager} offers are the classes that implement this interface
+ * and carry the annotation {@link org.openmarkov.core.io.format.annotation.FormatType}.
+ */
 @FunctionalInterface public interface ProbNetReader {
     
     /**
-     * @param file    File
-     * @param networkSource = path + network name + extension. {@code String}
+     * Reads the network in {@code networkSource}.
      *
-     * @return A {@code ProbNetInfo} or {@code null}
+     * @param networkSource the address of the file
      *
-     * @throws ProbNetParserException ProbNetParserException
+     * @return the network, its evidence, and the reader and the writer of its format
+     *
+     * @throws IOException            if the file cannot be read
+     * @throws ProbNetParserException if the file is not a network in this format
      */
     ProbNetInfo read(URL networkSource) throws IOException, ProbNetParserException;
     

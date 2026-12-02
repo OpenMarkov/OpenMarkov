@@ -10,6 +10,8 @@ import java.io.File;
 import java.util.List;
 
 /**
+ * Exporter of a decision tree of OpenMarkov to a file of Amua, after checking that Amua can represent it.
+ *
  * @author Hugo Manuel
  * @version 3.0
  */
@@ -28,7 +30,7 @@ public class AmuaExporter {
 
 
     /**
-     * Constructs an AmuaWriter for the given decision tree.
+     * Constructs an exporter for the given decision tree.
      *
      * @param treeNode root node of the decision tree in OpenMarkov format.
      * @throws IllegalArgumentException if the root node or its network is null.
@@ -55,7 +57,8 @@ public class AmuaExporter {
      * Automatically validates if the tree is compatible before writing it
      *
      * @param outputFile destination file.
-     * @throws Exception if validation fails or writing fails.
+     * @throws IllegalStateException if the tree cannot be exported to Amua, with the reason in its message
+     * @throws Exception if writing fails.
      */
     public void writeAmuaDT(File outputFile) throws Exception {
         if (!hasBeenValidatedDT) {
@@ -101,9 +104,7 @@ public class AmuaExporter {
 
 
     /**
-     * This message indicates whether the decision tree is valid for Amua export.
-     *
-     * @return the validation error message
+     * Returns why the decision tree cannot be exported to Amua, or {@code null} if no validation has found it invalid.
      */
     public String getValidationErrorMessage() {
         return validationErrorMessage;

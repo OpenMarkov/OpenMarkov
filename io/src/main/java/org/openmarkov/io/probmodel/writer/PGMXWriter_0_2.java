@@ -48,6 +48,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
+ * Writer of a network and its evidence in version 0.2 of ProbModelXML, the format of the {@code .pgmx} files.
+ * {@link PGMXWriter_1_0} extends it to version 1.0.
+ *
  * @author Manuel Arias
  * @version 1.0
  */
@@ -67,9 +70,12 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     // Methods
     
     /**
-     * @param netName   = path + network name + extension.
-     * @param probNet   {@code ProbNet} {@code String}
-     * @param evidences list of evidence cases. {@code ArrayList} of {@code EvidenceCase}
+     * Writes the network and its evidence to the file {@code netName}. The findings of variables that are not in the
+     * network are removed from {@code evidences}. Nothing is written if the network has a relation that the reader of
+     * this format could not read back.
+     *
+     * @param netName   the path of the file
+     * @param evidences the evidence cases to save with the network; may be {@code null}
      */
     @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
     @Override
@@ -185,10 +191,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * @param probNet . {@code ProbNet}
-     * @param root    . {@code Element}
-     */
+    /** Adds to {@code root} the element of the network, with its type and its contents. */
     protected void writeXMLProbNet(ProbNet probNet, Element root) {
         Element probNetElement = new Element(XMLTags.PROB_NET.toString());
         probNetElement.setAttribute(XMLAttributes.TYPE.toString(), getXMLNetworkType(probNet));
@@ -197,10 +200,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * Writes Inference Options in the PGMX
-     *
-     * @param probNet the prob net
-     * @param root the root
+     * Adds to {@code root} the inference options of the network: its multicriteria options, if it has a type of
+     * multicriteria analysis, and its temporal options, if it may have temporal variables.
      */
     protected void writeInferenceOptions(ProbNet probNet, Element root) {
         Element inferenceOptionsElement = new Element(XMLTags.INFERENCE_OPTIONS.toString());
@@ -218,10 +219,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     
     
     /**
-     * Writes evidence nodes into XML format
-     *
-     * @param evidence . {@code ArrayList} of {@code EvidenceCase}
-     * @param root     . {@code Element}
+     * Adds to {@code root} the evidence cases, if there are any, after removing from them the findings of variables
+     * that are not in the network.
      */
     protected static void writeEvidence(ProbNet probNet, List<EvidenceCase> evidence, Element root) {
         if (evidence != null && !evidence.isEmpty()) {
@@ -247,8 +246,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param probNet        . {@code ProbNet}
-     * @param probNetElement . {@code Element}
+     * Adds to {@code probNetElement} the contents of the network: its constraints, comment, criteria, agents,
+     * language, time unit, properties, variables, links and potentials.
      */
     protected void getProbNetChildren(ProbNet probNet, Element probNetElement) {
         getAdditionalConstraints(probNet, probNetElement, new Element(XMLTags.ADDITIONAL_CONSTRAINTS.toString()));
@@ -263,6 +262,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         getPotentials(probNet, probNetElement, new Element(XMLTags.POTENTIALS.toString()));
     }
     
+    /** Adds to {@code probNetElement} the cycle length of a network that may have temporal variables, if it has one. */
     protected static void getTemporaUnit(ProbNet probNet, Element probNetElement) {
         if (!probNet.hasConstraintOfClass(OnlyAtemporalVariables.class) && probNet.getCycleLength() != null) {
             Element temporalUnitElement = new Element(XMLTags.TIME_UNIT.toString());
@@ -276,8 +276,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param probNet        . {@code ProbNet}
-     * @param probNetElement . {@code Element}
+     * Adds to {@code probNetElement} the additional properties of the network, leaving out those without a value;
+     * nothing if the network has none.
      */
     protected static void getAdditionalProperties(ProbNet probNet, Element probNetElement) {
         Element propertiesElement = new Element(XMLTags.ADDITIONAL_PROPERTIES.toString());
@@ -297,11 +297,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * @param probNet        . {@code ProbNet}
-     * @param probNetElement . {@code Element}
-     * @param agentsElement  . {@code Element}
-     */
+    /** Adds to {@code probNetElement} the agents of the network, if it has any. */
     protected void getAgents(ProbNet probNet, Element probNetElement, Element agentsElement) {
         List<StringWithProperties> agents = probNet.getAgents();
         if (agents != null && !agents.isEmpty()) {
@@ -321,12 +317,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * @param agentsElement . {@code Element}
-     * @param agentElement  . {@code Element}
-     * @param agentName     . {@code String}
-     * @param properties    . {@code Properties}
-     */
+    /** Sets in {@code agentElement} the name of the agent and, if it has any, its properties. */
     protected void getAgent(Element agentsElement, Element agentElement, String agentName,
                             Properties properties) {
         agentElement.setAttribute(XMLAttributes.NAME.toString(), agentName);
@@ -336,11 +327,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * @param probNet the prob net
-     * @param probNetElement the prob net element
-     * @param decisionCriteriaElement the decision criteria element
-     */
+    /** Adds to {@code probNetElement} the decision criteria of the network, if it has any. */
     protected static void getDecisionCriteria(ProbNet probNet, Element probNetElement, Element decisionCriteriaElement) {
         List<Criterion> decisionCritera = probNet.getDecisionCriteria();
         if (decisionCritera != null && !decisionCritera.isEmpty()) {
@@ -356,12 +343,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * @param decisionCriteriaElement the decision criteria element
-     * @param criterionElement the criterion element
-     * @param criterionName the criterion name
-     * @param criterionUnit the criterion unit
-     */
+    /** Adds to {@code decisionCriteriaElement} a criterion with its name and, if it is not null, its unit. */
     protected static void getCriterion(Element decisionCriteriaElement, Element criterionElement,
                                        String criterionName, String criterionUnit) {
         criterionElement.setAttribute(XMLAttributes.NAME.toString(), criterionName);
@@ -371,11 +353,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         decisionCriteriaElement.addContent(criterionElement);
     }
     
-    /**
-     * @param properties the properties
-     *
-     * @return Element
-     */
+    /** Returns a {@code Properties} element with a {@code Property} for each of {@code properties}. */
     protected Element getPropertiesElement(Properties properties) {
         Element additionalPropertiesElement = new Element(XMLTags.PROPERTIES.toString());
         for (String propertyName : properties.getKeySet()) {
@@ -388,9 +366,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param probNet the prob net
-     * @param probNetElement the prob net element
-     * @param constraintsElement the constraints element
+     * Adds to {@code probNetElement}, when the network has more than one additional constraint, those from the second
+     * on that its network type does not apply.
      */
     protected static void getAdditionalConstraints(ProbNet probNet, Element probNetElement, Element constraintsElement) {
         List<PNConstraint> constraints = probNet.getAdditionalConstraints();
@@ -415,6 +392,10 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
+    /**
+     * Adds to {@code probNetElement} the comment of the network, if it has one, with whether to show it when the
+     * network is opened.
+     */
     protected static void getProbNetComment(ProbNet probNet, Element probNetElement, Element commentElement) {
         if (probNet.getComment() != null && !probNet.getComment().isEmpty()) {
             CDATA cdata = new CDATA(FileCharacters.withoutThoseThatCannotBeKept(probNet.getComment()));
@@ -428,22 +409,14 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * @param probNet the prob net
-     * @param probNetElement the prob net element
-     * @param languageElement the language element
-     */
+    /** Adds to {@code probNetElement} the language kept among the additional properties of the network, if any. */
     protected static void getLanguage(ProbNet probNet, Element probNetElement, Element languageElement) {
         if (probNet.getAdditionalProperties().get(XMLTags.LANGUAGE.toString()) != null)
             probNetElement.addContent(
                     languageElement.setText(probNet.getAdditionalProperties().get(XMLTags.LANGUAGE.toString())));
     }
     
-    /**
-     * @param probNet the prob net
-     * @param probNetElement the prob net element
-     * @param variablesElement the variables element
-     */
+    /** Adds to {@code probNetElement} the variables of the network, if it has any nodes. */
     protected void getVariables(ProbNet probNet, Element probNetElement, Element variablesElement) {
         if (probNet.getNumNodes() > 0) {
             for (Node node : probNet.getNodes()) {
@@ -453,11 +426,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * @param variablesElement the variables element
-     * @param variableElement the variable element
-     * @param node the node
-     */
+    /** Adds to {@code variablesElement} the variable of {@code node}, with its type, its role and its contents. */
     protected void getVariable(Element variablesElement, Element variableElement, Node node) {
         writeVariableName(node.getVariable(), variableElement);
         String variableType = node.getVariable().getVariableType().toXMLTag();
@@ -474,8 +443,9 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param variableElement the variable element
-     * @param node the node
+     * Adds to {@code variableElement} the contents of the variable of {@code node}: its comment, coordinates,
+     * properties, unit and precision, whether it is always observed, criterion, agent, states and thresholds, those
+     * that it has.
      */
     protected void getVariableChildren(Element variableElement, Node node) {
         getCommment(variableElement, node);
@@ -522,11 +492,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         
     }
     
-    /**
-     * @param variableElement the variable element
-     * @param thresholdsElement the thresholds element
-     * @param partitionedInterval the partitioned interval
-     */
+    /** Adds to {@code variableElement} the thresholds of {@code partitionedInterval}, if it has any limits. */
     protected static void getThresholds(Element variableElement, Element thresholdsElement,
                                         PartitionedInterval partitionedInterval) {
         if (partitionedInterval.getLimits().length > 0) {
@@ -539,12 +505,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * Creates a threshold that belongs to a partitioned interval.
-     *
-     * @param limit the limit
-     * @param thresholdsElement the thresholds element
-     * @param partitionedInterval the partitioned interval
-     * @param i the index
+     * Adds to {@code thresholdsElement} the threshold {@code limit}, the {@code i}-th of {@code partitionedInterval},
+     * with the side of it that the limit belongs to.
      */
     protected static void getThresholdElement(double limit, Element thresholdsElement, PartitionedInterval partitionedInterval, int i) {
         Element thresholdElement = new Element(XMLTags.THRESHOLD.toString());
@@ -553,11 +515,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         thresholdsElement.addContent(thresholdElement);
     }
     
-    /**
-     * @param variableElement the variable element
-     * @param statesElement the states element
-     * @param node the node
-     */
+    /** Adds to {@code variableElement} the states of the variable of {@code node}. */
     protected static void getStates(Element variableElement, Element statesElement, Node node) {
         // TODO revisar el caso para variables numéricas
         for (State singleState : node.getVariable().getStates()) {
@@ -567,13 +525,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         variableElement.addContent(statesElement);
     }
     
-    /**
-     * Writes Decision Criterion in the PGMX
-     *
-     * @param variableElement the variable element
-     * @param decisionCriterion the decision criterion
-     * @param node the node
-     */
+    /** Adds to {@code variableElement} the decision criterion of the variable of {@code node}, if it has one. */
     protected static void getDecisionCriterion(Element variableElement, Element decisionCriterion, Node node) {
         if (node.getVariable().getDecisionCriterion() != null) {
             decisionCriterion.setAttribute(XMLAttributes.NAME.toString(),
@@ -583,9 +535,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param variableElement the variable element
-     * @param additionalElement the additional element
-     * @param node the node
+     * Adds to {@code variableElement} the properties of {@code node}: its purpose, its relevance if it is not the
+     * default one, and its additional properties; nothing if it has none.
      */
     protected void getAdditionalProperties(Element variableElement, Element additionalElement, Node node) {
         if (!node.getPurpose().isEmpty()) {
@@ -611,10 +562,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
             variableElement.addContent(additionalElement);
     }
     
-    /**
-     * @param variableElement the variable element
-     * @param node the node
-     */
+    /** Adds to {@code variableElement} the coordinates of {@code node}, truncated to whole numbers. */
     protected static void getCoordinates(Element variableElement, Node node) {
         Element coordinatesElement = new Element(XMLTags.COORDINATES.toString());
         coordinatesElement.setAttribute(XMLAttributes.X.toString(),
@@ -624,10 +572,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         variableElement.addContent(coordinatesElement);
     }
     
-    /**
-     * @param variableElement the variable element
-     * @param node the node
-     */
+    /** Adds to {@code variableElement} the comment of {@code node}, if it has one. */
     protected static void getCommment(Element variableElement, Node node) {
         if (node.getComment() != null && !node.getComment().isEmpty()) {
             CDATA cdata = new CDATA(FileCharacters.withoutThoseThatCannotBeKept(node.getComment()));
@@ -635,10 +580,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * @param variableElement the variable element
-     * @param node the node
-     */
+    /** Adds to {@code variableElement} an empty element that marks {@code node} as always observed, if it is. */
     protected static void getAlwaysObservedAttribute(Element variableElement, Node node) {
         if (node.isAlwaysObserved()) {
             variableElement.addContent(new Element(XMLTags.ALWAYS_OBSERVED.toString()));
@@ -646,9 +588,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param probNet the prob net
-     * @param probNetElement the prob net element
-     * @param linksElement the links element
+     * Adds to {@code probNetElement} the links of the network, with their restrictions and revelation conditions, if
+     * it has any.
      */
     protected void getLinks(ProbNet probNet, Element probNetElement, Element linksElement) {
         List<Link<Node>> links = probNet.getLinks();
@@ -686,11 +627,9 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /****
-     * Writes the revelation conditions for the link.
-     *
-     * @param link the link
-     * @param linkElement the link element
+    /**
+     * Writes the revelation conditions for the link: the thresholds of its intervals if the variable of its parent is
+     * numeric, and its states otherwise.
      */
     protected static void getRevelationConditions(Link<Node> link, Element linkElement) {
         Node node = link.getFrom();
@@ -718,11 +657,9 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         linkElement.addContent(revelationConditions);
     }
     
-    /*****
-     * Writes the link restriction
-     *
-     * @param link the link
-     * @param linkElement the link element
+    /**
+     * Writes the link restriction: adds to {@code linkElement} the restriction potential of {@code link}, if it
+     * forbids some combination of states.
      */
     protected void getLinkRestriction(Link<Node> link, Element linkElement) {
         double[] table = ((TablePotential) link.getRestrictionsPotential()).getValues();
@@ -756,13 +693,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * @param probNet the prob net
-     * @param probNetElement the prob net element
-     * @param potentialsElement the potentials element
-     */
+    /** Adds to {@code probNetElement} the potentials of the network, except the policies imposed on its decisions. */
     protected void getPotentials(ProbNet probNet, Element probNetElement, Element potentialsElement) {
-        // HashMap of declared TablePotentials
         List<Potential> potentials = probNet.getPotentials();
         for (Potential potential : potentials) {
             // The policies go in their own element, written by writePolicies.
@@ -812,12 +744,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         return potentialElement;
     }
     
-    /**
-     * Writes potential role in PGMX description.
-     *
-     * @param potentialElement the potential element
-     * @param potential the potential
-     */
+    /** Writes potential role in PGMX description; an unspecified role is written as {@code utility}. */
     protected static void setPotentialRole(Element potentialElement, Potential potential) {
         PotentialRole potentialRole = potential.getPotentialRole();
         String oldPotentialRoleString = potentialRole.toString();
@@ -827,11 +754,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         potentialElement.setAttribute(XMLAttributes.ROLE.toString(), oldPotentialRoleString);
     }
     
-    /**
-     * @param probNet the prob net
-     * @param potential the potential
-     * @param potentialElement the potential element
-     */
+    /** Writes in {@code potentialElement} the type, the comment, the variables and the body of {@code potential}. */
     protected void getPotential(ProbNet probNet, Potential potential, Element potentialElement) {
         // This format has no distributions: an "Exact" one with numbers is written as the exact relation
         if (potential instanceof UnivariateDistrPotential distribution && distribution.exactRelation() != null) {
@@ -842,9 +765,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param probNet the prob net
-     * @param potential the potential
-     * @param potentialElement the potential element
+     * Writes in {@code potentialElement} the type, the comment and the variables of {@code potential}; the variable of
+     * a utility node goes in its own element, before the others.
      */
     protected static void getPotentialAttributesAndVariables(ProbNet probNet, Potential potential, Element potentialElement) {
         // TODO - Change in new version. compatibility with this version of pgmx  format
@@ -882,12 +804,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * Adds an utility element when utility the utility variable exists.
-     *
-     * @param potentialElement the potential element
-     * @param utilityVariable the utility variable
-     */
+    /** Adds to {@code potentialElement} an element that names {@code utilityVariable}, if it is not null. */
     protected static void getUtilityElement(Element potentialElement, Variable utilityVariable) {
         if (utilityVariable != null) {
             Element utilityElement = new Element(XMLTags.UTILITY_VARIABLE.toString());
@@ -896,10 +813,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * @param potential the potential
-     * @param potentialElement the potential element
-     */
+    /** Adds to {@code potentialElement} the comment of {@code potential}, if it has one. */
     protected static void getPotentialComment(Potential potential, Element potentialElement) {
         if (potential.getComment() != null && !potential.getComment().isEmpty()) {
             Element commentElement = new Element(XMLTags.COMMENT.toString());
@@ -909,11 +823,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * Add the variables to the potentialElement and, whether it exists, the utility variable
-     *
-     * @param potential the potential
-     * @param potentialElement the potential element
-     * @param probNet the prob net
+     * Add the variables to the potentialElement and, whether it exists, the utility variable: when the first variable
+     * of {@code potential} is the one of a utility node, it goes in its own element.
      */
     protected static void getPotentialVariables(Potential potential, Element potentialElement, ProbNet probNet) {
         // Some relations give their own list, which must not change
@@ -937,9 +848,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param probNet the prob net
-     * @param potential the potential
-     * @param potentialElement the potential element
+     * Writes in {@code potentialElement} the body of {@code potential}, which depends on its type: its table, its tree,
+     * its parameters or its function. Nothing for a type that this format does not know.
      */
     protected void getPotentialBody(ProbNet probNet, Potential potential, Element potentialElement) {
         if (potential instanceof ExactDistrPotential) {
@@ -987,10 +897,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     
-    /**
-     * @param potential the potential
-     * @param potentialElement the potential element
-     */
+    /** Adds to {@code potentialElement} the values of the table and, if it has them, its uncertain values. */
     protected static void getValuesTablePotential(TablePotential potential, Element potentialElement) {
         Element valuesElement = new Element(XMLTags.VALUES.toString());
         valuesElement.setText(getValuesInAString(potential.getValues()));
@@ -1002,11 +909,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * @param treeADDPotential the tree add potential
-     * @param potentialElement the potential element
-     * @param probNet the prob net
-     */
+    /** Adds to {@code potentialElement} the top variable of the tree and its branches. */
     protected void getTreeAddPotential(TreeADDPotential treeADDPotential, Element potentialElement, ProbNet probNet) {
         // Root variable
         Variable rootVariable = treeADDPotential.getRootVariable();
@@ -1023,8 +926,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param iciPotential the ici potential
-     * @param potentialElement the potential element
+     * Writes in {@code potentialElement} an ICI model: the name of the model and, as subpotentials, a table of noisy
+     * parameters for each parent and a table of leaky parameters.
      */
     protected static void getICIPotential(ICIPotential iciPotential, Element potentialElement) {
         potentialElement.setAttribute(XMLAttributes.TYPE.toString(), "ICIModel");
@@ -1069,8 +972,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param weibullPotential the weibull potential
-     * @param potentialElement the potential element
+     * Adds to {@code potentialElement} the time variable of the potential, if it has one, and, if its {@code isLog()}
+     * is false, an element that says so.
      */
     protected static void getWeibullHazardPotential(WeibullHazardPotential weibullPotential, Element potentialElement) {
         Variable timeVariable = weibullPotential.getTimeVariable();
@@ -1087,10 +990,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * @param potentialElement the potential element
-     * @param exponentialHazardPotential the exponential hazard potential
-     */
+    /** Adds to {@code potentialElement}, if the {@code isLog()} of the potential is false, an element that says so. */
     protected static void getLogHazardPotential(Element potentialElement, ExponentialHazardPotential exponentialHazardPotential) {
         if (!exponentialHazardPotential.isLog()) {
             Element logElement = new Element(XMLTags.LOG.toString());
@@ -1100,8 +1000,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param potentialElement the potential element
-     * @param potential the potential
+     * Adds to {@code potentialElement} the value of a delta potential: a number if its variable is not of finite
+     * states, and a state otherwise.
      */
     protected static void getDeltaPotential(Element potentialElement, Potential potential) {
         DeltaPotential deltaPotential = (DeltaPotential) potential;
@@ -1117,6 +1017,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
+    /** Adds to {@code potentialElement} the number of cases and the parameter theta of a binomial potential. */
     protected static void getBinomialPotential(Element potentialElement, Potential potential) {
         BinomialPotential binomialPotential = (BinomialPotential) potential;
         Element NumberOfCasesElement = new Element(XMLTags.NUMBER_OF_CASES.toString());
@@ -1127,6 +1028,10 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         potentialElement.addContent(thetaElement);
     }
     
+    /**
+     * Adds to {@code xmlElement} the expressions of the augmented probability table, each in a {@code Param} element
+     * of type {@code Function}.
+     */
     protected void getAugmentedProbTablePotential(Element xmlElement, AugmentedProbTable AugmentedProbTable) {
         Element parametersElement = new Element(XMLTags.UNCERTAIN_PARAMETERS.toString());
         
@@ -1142,22 +1047,12 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     
-    /**
-     * @param coefficients the coefficients
-     *
-     * @return new Element
-     */
     protected static Element getCoefficientsElement(double[] coefficients) {
         Element coefficientsElement = new Element(XMLTags.COEFFICIENTS.toString());
         coefficientsElement.setText(getValuesInAString(coefficients));
         return coefficientsElement;
     }
     
-    /**
-     * @param covariates the covariates
-     *
-     * @return new Element
-     */
     protected static Element getCovariatesElement(VariableExpression[] covariates) {
         Element covariatesElement = new Element(XMLTags.COVARIATES.toString());
         for (VariableExpression covariate : covariates) {
@@ -1168,33 +1063,18 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         return covariatesElement;
     }
     
-    /**
-     * @param function the function
-     *
-     * @return new Element
-     */
     protected static Element getFunctionElement(String function) {
         Element functionElement = new Element(XMLTags.FUNCTION.toString());
         functionElement.setText(function);
         return functionElement;
     }
     
-    /**
-     * @param covarianceMatrix the covariance matrix
-     *
-     * @return the result
-     */
     protected static Element getCovarianceMatrixElement(double[] covarianceMatrix) {
         Element covarianceMatrixElement = new Element(XMLTags.COVARIANCE_MATRIX.toString());
         covarianceMatrixElement.setText(getValuesInAString(covarianceMatrix));
         return covarianceMatrixElement;
     }
     
-    /**
-     * @param choleskyDecomposition the cholesky decomposition
-     *
-     * @return the result
-     */
     protected static Element getCholeskyDecompositionElement(double[] choleskyDecomposition) {
         Element choleskyDecompositionElement = new Element(XMLTags.CHOLESKY_DECOMPOSITION.toString());
         choleskyDecompositionElement.setText(getValuesInAString(choleskyDecomposition));
@@ -1202,8 +1082,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param xmlElement the xml element
-     * @param potential the potential
+     * Adds to {@code xmlElement} the coefficients and the covariates of {@code potential}, and either its covariance
+     * matrix or, if it has none, its Cholesky decomposition, if it has one.
      */
     protected static void getGLMPotential(Element xmlElement, GLMPotential potential) {
         xmlElement.addContent(getCoefficientsElement(potential.getCoefficients()));
@@ -1216,9 +1096,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param potential the potential
-     *
-     * @return Element
+     * Returns an element with the uncertain values of {@code potential}, which must be a {@link TablePotential} that
+     * has them.
      */
     protected static Element getUncertainValuesElement(Potential potential) {
         Element uncertainValuesElement = new Element(XMLTags.UNCERTAIN_VALUES.toString());
@@ -1233,9 +1112,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param uncertainValue the uncertain value
-     *
-     * @return Element
+     * Returns a {@code Value} element with the distribution, the name and the parameters of {@code uncertainValue};
+     * an empty one if it is null.
      */
     protected static Element getUncertainValueElement(UncertainValue uncertainValue) {
         Element element = new Element(XMLTags.VALUE.toString());
@@ -1252,10 +1130,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         return element;
     }
     
-    /**
-     * @param potentialVariables the potential variables
-     * @param targetElement the target element
-     */
+    /** Adds to {@code targetElement} an element that names each of {@code potentialVariables}, if there are any. */
     protected static void writePotentialVariables(List<Variable> potentialVariables, Element targetElement) {
         if (!potentialVariables.isEmpty()) {
             Element variablesElement = new Element(XMLTags.VARIABLES.toString());
@@ -1269,12 +1144,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
     }
     
-    /**
-     * Sets variable information in xmlElement
-     *
-     * @param variable the variable
-     * @param xmlElement the xml element
-     */
+    /** Sets in {@code xmlElement} the name of {@code variable} and, if it has one, its time slice. */
     protected static void writeVariableName(Variable variable, Element xmlElement) {
         xmlElement.setAttribute(XMLAttributes.NAME.toString(), variable.getName());
         if (variable.getTimeSlice() >= 0) {
@@ -1283,14 +1153,11 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param branch the branch
-     * @param topVariable the top variable
-     *
-     * @return Element
+     * Returns the element of a branch of a tree: the states or the interval of {@code topVariable} that it covers, its
+     * label, and either the label of the branch it refers to or its potential.
      */
     protected Element getTreeADDBranch(TreeADDBranch branch, Variable topVariable, ProbNet probNet) {
         Element branchElement = new Element(XMLTags.BRANCH.toString());
-        // Read the branch element
         
         if (topVariable.getVariableType() == VariableType.NUMERIC) {
             Element intervalElement = new Element(XMLTags.THRESHOLDS.toString());
@@ -1351,8 +1218,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param probNet the prob net
-     * @param inferenceOptionsElement the inference options element
+     * Adds to {@code inferenceOptionsElement} the multicriteria options of the network: the selected type of analysis
+     * and the options of unicriterion and of cost-effectiveness analysis.
      */
     protected static void getMulticriteriaOptions(ProbNet probNet, Element inferenceOptionsElement) {
         if (probNet.getInferenceOptions().getMultiCriteriaOptions() != null) {
@@ -1370,8 +1237,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * @param probNet the prob net
-     * @param multicriteriaOptions the multicriteria options
+     * Adds to {@code multicriteriaOptions} the unicriterion options: the main unit, unless it is a blank, and the
+     * unicriterization scale of each criterion; nothing if there is neither.
      */
     protected static void getUnicriterionOptions(ProbNet probNet, Element multicriteriaOptions) {
         boolean haveSomeData = false;
@@ -1401,10 +1268,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * Writes Cost-Effectivenes Options of the Multricriteria Analysys
-     *
-     * @param probNet the prob net
-     * @param multicriteriaOptions the multicriteria options
+     * Adds to {@code multicriteriaOptions} the cost-effectiveness options: the scale and the cost-effectiveness role of
+     * each criterion; nothing if the network has no criteria.
      */
     protected static void getCostEffectivenessOptions(ProbNet probNet, Element multicriteriaOptions) {
         if (probNet.getDecisionCriteria() != null && !probNet.getDecisionCriteria().isEmpty()) {
@@ -1436,10 +1301,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * Writes Temporal Options in the PGMX
-     *
-     * @param probNet the prob net
-     * @param inferenceOptionsElement the inference options element
+     * Adds to {@code inferenceOptionsElement} the temporal options: the horizon, the transition time and the discount
+     * of each criterion.
      */
     protected static void getTemporalOptions(ProbNet probNet, Element inferenceOptionsElement) {
         Element temporalOptions = new Element(XMLTags.TEMPORAL_OPTIONS.toString());
@@ -1465,22 +1328,14 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         inferenceOptionsElement.addContent(temporalOptions);
     }
     
-    /**
-     * @param table array of double
-     *
-     * @return String
-     */
+    /** Returns the values of {@code table}, each followed by a blank. */
     protected static String getValuesInAString(double[] table) {
         return Arrays.stream(table)
                      .mapToObj(value -> String.valueOf(value) + " ")
                      .collect(Collectors.joining());
     }
     
-    /**
-     * @param probNet the prob net
-     *
-     * @return String
-     */
+    /** Returns the name with which the type of the network is written. */
     protected static String getXMLNetworkType(ProbNet probNet) {
         return NetworkTypeUtils.getInfo(probNet.getNetworkType().getClass()).name();
     }
@@ -1498,6 +1353,10 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         result = result.replaceAll(">", "SymbolGT");
         return result;
     }
+    /**
+     * Adds to {@code root}, when the network has the constraint of only discrete or of only continuous variables, the
+     * text that the string database gives for that constraint.
+     */
     protected static void writeVariableType(ProbNet probNet, Element root){
         Element variableTypeElement = new Element(XMLTags.VARIABLE_TYPE.toString());
         StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
@@ -1521,6 +1380,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
 
     }
+    /** Adds to {@code root} the default states of the network. */
     protected static void writeDefaultStates(ProbNet probNet, Element root){
         Element defaultStatesElement = new Element(XMLTags.DEFAULT_STATES.toString());
 

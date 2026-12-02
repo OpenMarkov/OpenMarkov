@@ -27,8 +27,8 @@ import java.util.StringJoiner;
 import java.util.stream.Collectors;
 
 /**
- * This class contains some routines to load a database from a '.arff' file
- * (the format used by Weka).
+ * Reader and writer of case databases in {@code .arff} files, the format used by Weka; {@link ArffReader} says what
+ * can be read.
  *
  * @author joliva
  * @author manuel
