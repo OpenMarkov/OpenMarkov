@@ -26,10 +26,10 @@ import java.util.Locale;
 @SuppressWarnings("serial")
 public abstract sealed class DecisionTreeElementPanel extends JPanel permits DecisionTreeBranchPanel, DecisionTreeNodePanel {
     
-    /** Container of SummaryBox' foreground or the variable's icon. */
+    /** The component on the left of the panel, made by {@link #makeSummary()} when first needed. */
 	protected final Lazy<JComponent> summaryLabel;
 	
-	/**Container for leaf specific data, such as potential descriptions or values. */
+	/** The label on the right of the summary; a node panel writes its utility there. */
 	protected final JLabel descriptionLabel = new JLabel();
 
     /** List of child panels in the tree hierarchy. */
@@ -38,10 +38,13 @@ public abstract sealed class DecisionTreeElementPanel extends JPanel permits Dec
     /** Formatter for displaying numerical values with at least one and at most four decimal places. */
     final DecimalFormat df = new DecimalFormat("0.0###", new DecimalFormatSymbols(Locale.US));
 	
+	/**
+	 * Returns the component shown on the left of the panel: the drawing of a node or the description of a branch.
+	 */
 	public abstract JComponent makeSummary();
 	
     /**
-     * Initializes the panel with a BorderLayout and default white background.
+     * Creates the panel with a border layout; a subclass must call {@link #initialize()} once its own fields are set.
      */
 	public DecisionTreeElementPanel() {
 		super(new BorderLayout());
@@ -49,6 +52,7 @@ public abstract sealed class DecisionTreeElementPanel extends JPanel permits Dec
 		this.children = new ArrayList<>();
 	}
 	
+	/** Adds the summary and the description label to the panel. */
 	protected void initialize() {
 		this.add(summaryLabel.get(), BorderLayout.WEST);
 		this.add(descriptionLabel, BorderLayout.CENTER);
@@ -61,7 +65,8 @@ public abstract sealed class DecisionTreeElementPanel extends JPanel permits Dec
     
     /**
      * Updates the panel's visual state based on its current status in the JTree.
-     * * @param selected True if the element is selected.
+     *
+     * @param selected True if the element is selected.
      * @param expanded True if the element's children are visible.
      * @param leaf True if the element has no children.
      * @param row The display row index.

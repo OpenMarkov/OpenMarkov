@@ -12,8 +12,8 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseWheelEvent;
 
 /**
- * This class is used to translate the coordinates of the screen to the
- * coordinates of a panel, according to a zoomManager value.
+ * The zoom of a panel, kept between {@link #MIN_VALUE} and {@link #MAX_VALUE}, and the translation of the coordinates
+ * of the screen to those of the panel according to it.
  *
  * @author jmendoza
  * @version 1.1 jlgozalo - fix constants values adding final modifiers
@@ -29,6 +29,10 @@ public class ZoomManager {
 		zoom = DEFAULT_VALUE;
 	}
     
+    /**
+     * Creates a zoom of {@code newZoom}, kept between the limits; a value that is not positive gives
+     * {@link #DEFAULT_VALUE}.
+     */
     public ZoomManager(final double newZoom) {
         setZoom(newZoom <= 0 ? DEFAULT_VALUE : newZoom);
     }
@@ -37,6 +41,7 @@ public class ZoomManager {
 		return zoom;
 	}
     
+    /** Sets the zoom to {@code value}, kept between {@link #MIN_VALUE} and {@link #MAX_VALUE}. */
     public void setZoom(double value) {
         this.zoom = Math.max(Math.min(value, MAX_VALUE), MIN_VALUE);
 	}
@@ -65,6 +70,10 @@ public class ZoomManager {
 		return value * zoom;
 	}
 	
+	/**
+	 * Returns a mouse adapter that passes every mouse event to {@code source} with its position divided by the zoom,
+	 * that is, in the coordinates of the panel. The position of each event is changed in place.
+	 */
 	public MouseAdapter redelegatedMouseAdapter(MouseAdapter source) {
 		return new MouseAdapter() {
 			@Override public void mouseClicked(MouseEvent e) {

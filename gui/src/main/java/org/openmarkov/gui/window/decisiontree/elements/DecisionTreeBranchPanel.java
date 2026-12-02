@@ -39,8 +39,9 @@ public non-sealed class DecisionTreeBranchPanel extends DecisionTreeElementPanel
 	}
 
 	/**
-	 * Builds the foreground to be shown in the branch
-	 * @return A HTML string with the branch description
+	 * Returns the HTML that describes the branch: its variable and state; the probability of the branch when its
+	 * parent is a chance node; and, when its parent is a decision, a mark that is green if the branch is the best
+	 * decision.
 	 */
 	public String getBranchDescriptiontHTML() {
 		String txtLeft = "<html><table border=1>";
@@ -68,7 +69,6 @@ public non-sealed class DecisionTreeBranchPanel extends DecisionTreeElementPanel
 		return new JLabel();
 	}
 	
-	/** {@inheritDoc} */
 	@Override public void update(boolean selected, boolean expanded, boolean leaf, int row, boolean hasFocus) {
 		((JLabel) summaryLabel.get()).setText(getBranchDescriptiontHTML());
 	}

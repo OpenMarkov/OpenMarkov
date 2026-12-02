@@ -13,7 +13,8 @@ import java.text.DecimalFormat;
 /**
  * Formatter for cost-effectiveness analysis decision trees. For a single
  * interval prints {@code " Cost=X / Effectiveness=Y"}; for multiple intervals
- * prints each one with its willingness-to-pay threshold range.
+ * prints each one with its willingness-to-pay threshold range. A {@code null}
+ * partition, or one without strategy trees, gives a single blank.
  */
 public final class CEPUtilityFormatter implements DecisionTreeUtilityFormatter<CEP> {
 

@@ -10,8 +10,8 @@ import java.text.DecimalFormat;
 
 /**
  * Formatter for plain expected-utility decision trees: prints
- * {@code " U=<value>"} with the given decimal format. {@code NaN} utilities
- * are rendered as {@code 0}.
+ * {@code " U=<value>"} with the given decimal format. {@code null} and
+ * {@code NaN} utilities are rendered as {@code 0}.
  */
 public final class DoubleUtilityFormatter implements DecisionTreeUtilityFormatter<Double> {
 

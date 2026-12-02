@@ -48,6 +48,10 @@ public non-sealed class DecisionTreeNodePanel extends DecisionTreeElementPanel {
                                scale);
     }
     
+    /**
+     * Returns a panel that draws a node of type {@code nodeType} named {@code nodeName}, at its normal size and not
+     * shaded.
+     */
     public static @NotNull JPanel visualNodePanel(NodeType nodeType, String nodeName) {
         return visualNodePanel(nodeType, nodeName, false, 1);
     }

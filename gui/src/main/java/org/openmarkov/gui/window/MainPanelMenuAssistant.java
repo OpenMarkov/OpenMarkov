@@ -50,22 +50,23 @@ import java.util.List;
 import java.util.stream.IntStream;
 
 /**
- * This class assists to the class MainPanel to manage the menus and toolbars.
+ * Keeps the options of the menus and toolbars of the main window in step with the selected tab: it enables, disables
+ * and relabels them according to the open network, its working mode, the selected nodes and links, and the edits
+ * done on the network.
  *
  * @author jmendoza
  * @version 1.2.1 - cmyago - 20/10/2022; 09/11/2022 - disabling "Add Finding" for temporal nodes which are not the first in the temporal sequence and implementing "Temporal evolution by criterion"
  */
 public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListener, SelectionListener {
     /**
-     * Composed action command that contains all the save and close actions
-     * (except save).
+     * The File options that need an open network, except Save: save and reopen, save as, close, load and save
+     * evidence, and network properties.
      */
     public static final ActionCommands[] FILING_ACTION_COMMANDS = {ActionCommands.SAVE_OPEN_NETWORK,
             ActionCommands.SAVEAS_NETWORK, ActionCommands.CLOSE_TAB, ActionCommands.LOAD_EVIDENCE,
             ActionCommands.SAVE_EVIDENCE, ActionCommands.NETWORK_PROPERTIES};
     /**
-     * Composed action command that contains all the edition actions (except
-     * undo and redo).
+     * The edition tools: selection and the creation of chance, decision, utility and event nodes and of links.
      */
     public static final ActionCommands[] EDITING_ACTION_COMMANDS = {ActionCommands.OBJECT_SELECTION,
             ActionCommands.CHANCE_CREATION, ActionCommands.DECISION_CREATION, ActionCommands.UTILITY_CREATION,
@@ -79,23 +80,19 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
             ActionCommands.CLEAR_OUT_ALL_EVIDENCE_CASES, ActionCommands.PROPAGATE_EVIDENCE};
     
     /**
-     * Composed action command that contains all the viewing actions (except
-     * view message window).
+     * The view options: the zoom and the way nodes are shown.
      */
     public static final ActionCommands[] VIEWING_ACTION_COMMANDS = {ActionCommands.ZOOM, ActionCommands.ZOOM_IN,
             ActionCommands.ZOOM_OUT, ActionCommands.NODES};
     
     /**
-     * Menus and toolbar that manage zoomManager.
+     * Menus and toolbars that show the zoom.
      */
     private final ZoomMenuToolBar[] zoomMenus;
     /**
      * MainPanel from which this object depends.
      */
     private final MainPanel mainPanel;
-    /**
-     * networkPanel that is currently selected.
-     */
     private NetworkEditorPanel currentNetworkEditorPanel = null;
     
     /**
@@ -117,9 +114,8 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
     }
     
     /**
-     * Sets the zoomManager value on the menus and toolbars.
-     *
-     * @param value new zoomManager value.
+     * Shows {@code value} as the zoom in the zoom menus and toolbars, and disables Zoom out at the minimum zoom and
+     * Zoom in at the maximum.
      */
     public void setZoom(double value) {
         for (ZoomMenuToolBar menu : zoomMenus) {
@@ -130,7 +126,7 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
     }
     
     /**
-     * Enables the menu items and toolbar buttons when all networks are closed.
+     * Disables the options that need an open network, for when no network is open.
      */
     public void updateOptionsAllNetworkClosed() {
         setOptionEnabled(FILING_ACTION_COMMANDS, false);
@@ -188,7 +184,8 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
     }
     
     /**
-     * Disables the menu items and toolbar buttons when any network is opened.
+     * Enables the options that need an open network, according to the network of the selected tab and its working
+     * mode, for when a network has just been opened.
      */
     public void updateOptionsNewNetworkOpen() {
         NetworkEditorPanel.WorkingMode workingMode = NetworkEditorPanel.WorkingMode.EDITION;
@@ -256,6 +253,11 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
                 || networkType instanceof DecisionAnalysisNetworkType || networkType instanceof MIDType;
     }
     
+    /**
+     * Enables cost-effectiveness analysis when the network of the selected tab has more than one decision criterion,
+     * and sensitivity analysis when some of its potentials is uncertain; disables both when no network editor is
+     * selected.
+     */
     public void updateInferenceButtons() {
         NetworkEditorPanel currentNetworkEditorPanel = getCurrentNetworkEditorPanel();
         if (currentNetworkEditorPanel == null) {
@@ -294,23 +296,22 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
     }
     
     /**
-     * Activates the corresponding options when a network has been modified.
+     * Activates the corresponding options when a network has been modified: Save, Undo and Redo, and the inference
+     * options.
      *
-     * @param canRedo the can redo
-     * @param canUndo the can undo
+     * @param canUndo whether there is an edit to undo
+     * @param canRedo whether there is an edit to redo
      */
     public void updateOptionsNetworkModified(boolean canUndo, boolean canRedo) {
         // updateUndoRedo(basicUndoManager);
-        // changed by mpalacios
         checkInferenceOptions();
         updateUndoRedo(canUndo, canRedo);
-        // A network opened from an address used to turn «Save» off here for every network, for the rest of the
-        // session; it has no file now, so saving it asks where (error 171)
+        // A network opened from an address has no file, so saving it asks where (error 171)
         setOptionEnabled(ActionCommands.SAVE_NETWORK, true);
     }
     
     /**
-     * Activates the corresponding options when a network has been saved.
+     * Disables Save, for when the network has just been saved.
      */
     public void updateOptionsNetworkSaved() {
         setOptionEnabled(ActionCommands.SAVE_NETWORK, false);
@@ -331,11 +332,8 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
     }
     
     /**
-     * It is called when a network has been modified if new network do not have
-     * OnlyOneAgentConstraints that means it is multiagent, so network is
-     * initialized with two arbitrary agents
-     *
-     * @param networkPanel the network panel
+     * If the network of {@code networkPanel} is multiagent (it does not have the {@code OnlyOneAgent} constraint),
+     * replaces its agents with two agents with default names.
      */
     public void updateNetworkAgents(NetworkEditorPanel networkPanel) {
         NetworkEditorPanel currentNetworkEditorPanel = networkPanel;
@@ -348,8 +346,9 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
     }
     
     /**
-     * Activates the options on the menus and toolbars that depend on the
-     * network.
+     * Selects the tab of {@code networkPanel} and sets the options of the menus and toolbars that depend on its
+     * network: the working mode, the creation of nodes, the analyses, the findings, the selection, the zoom, and Save,
+     * Undo and Redo. {@code networkPanel} must be in a tab of the main window.
      *
      * @param networkPanel information of the network panel.
      */
@@ -452,9 +451,6 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
     /**
      * Enables or disables the undo and redo operations in the menubar and in
      * the toolbar, according to the state of undo and redo of the network.
-     *
-     * @param canRedo the can redo
-     * @param canUndo the can undo
      */
     private void updateUndoRedo(boolean canUndo, boolean canRedo) {
         setOptionEnabled(ActionCommands.UNDO, canUndo);
@@ -638,8 +634,8 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
                         }
                     }
                 }
-                // if at least one selected node has a post-Resolution finding,
-                // 'remove finding' option must be active
+                // 'remove finding' follows the last selected node: whether it has a pre-resolution finding in
+                // edition mode, or a post-resolution one in inference mode
                 for (VisualNode vNode : selectedNodes) {
                     switch (workingMode) {
                         case EDITION -> canRemoveFinding = vNode.isPreResolutionFinding();
@@ -750,7 +746,7 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
         NetworkEditorPanel currentNetworkEditorPanel = getCurrentNetworkEditorPanel();
         if (currentNetworkEditorPanel == null) return;
         ProbNet probNet = currentNetworkEditorPanel.getProbNet();
-        // update menu options and network agents when network type has been
+        // update menu options when network type has been
         // modified
         if (edit instanceof ChangeNetworkTypeEdit) {
             updateOptionsNetworkDependent(currentNetworkEditorPanel);
@@ -804,6 +800,9 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
                         || probNet.getNetworkType() instanceof DecisionAnalysisNetworkType);
     }
 
+    /**
+     * Returns the network editor of the selected tab, or {@code null} if no tab is selected or it shows a decision tree.
+     */
     public @Nullable NetworkEditorPanel getCurrentNetworkEditorPanel() {
         Component componentAt = getCurrentEditor();
         if (componentAt == null) return null;
@@ -813,6 +812,9 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
         return null;
     }
 
+    /**
+     * Returns the editor of the selected tab, or {@code null} if no tab is selected.
+     */
     public @Nullable EditorPanel getCurrentEditor() {
         int selectedIndex = mainPanel.getTabPanels().getSelectedIndex();
         if (selectedIndex <= -1 || selectedIndex >= mainPanel.getTabPanels().getTabCount()) return null;
@@ -855,6 +857,10 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
         updateOptionsPropagationTypeDependent(getCurrentNetworkEditorPanel());
     }
     
+    /**
+     * Disables the options that act on a network, for when the tab of {@code decisionTreeEditor} is selected, shows its
+     * zoom and leaves only the standard toolbar.
+     */
     public void updateOptionsDecisionTree(DecisionTreeEditor decisionTreeEditor) {
         setOptionEnabled(EDITING_ACTION_COMMANDS, false);
         setOptionEnabled(INFERENCE_ACTION_COMMANDS, false);

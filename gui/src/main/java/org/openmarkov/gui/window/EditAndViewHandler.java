@@ -18,7 +18,7 @@ import javax.swing.undo.CannotUndoException;
 
 /**
  * Handles edit operations (undo/redo, edition mode), view operations (zoom, by-title),
- * and dialog launchers (configuration, shortcuts, about, language).
+ * and dialog launchers (shortcuts, about, language).
  * Package-private — only accessed from {@link MainPanelListenerAssistant}.
  *
  * @author Manuel Arias
@@ -35,6 +35,7 @@ class EditAndViewHandler {
 
     // ── Undo / Redo ───────────────────────────────────────────────
 
+    /** Clears the selection of the network of the selected tab and undoes its last edit. */
     void undo() {
         try {
             undoRedo(true);
@@ -43,6 +44,7 @@ class EditAndViewHandler {
         }
     }
 
+    /** Clears the selection of the network of the selected tab and redoes its last undone edit. */
     void redo() {
         try {
             undoRedo(false);
@@ -88,6 +90,7 @@ class EditAndViewHandler {
         setZoom(panel, panel.getZoom() - ZOOM_CHANGE_VALUE);
     }
 
+    /** Sets the zoom of {@code panel} to {@code value} and shows, in the menus and toolbars, the zoom it takes. */
     void setZoom(EditorPanel panel, double value) {
         panel.setZoom(value);
         double newZoom = panel.getZoom();

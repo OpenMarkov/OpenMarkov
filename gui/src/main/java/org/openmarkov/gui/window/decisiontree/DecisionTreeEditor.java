@@ -52,6 +52,12 @@ import java.io.File;
 import java.util.List;
 
 
+/**
+ * The content of a tab of the main window that shows the decision tree of the network of a network editor, as a tree
+ * of panels for its nodes and branches, built five levels deep and fully expanded. Its contextual menu lets the user
+ * expand the next level or all the levels, open the network of a node in a new tab, show the cost-effectiveness
+ * partition of a node, save the subtree of a node in Graphviz format, and export the tree to Amua.
+ */
 @SuppressWarnings("serial")
 public final class DecisionTreeEditor extends EditorPanel {
     
@@ -75,12 +81,13 @@ public final class DecisionTreeEditor extends EditorPanel {
     private final ZoomManager zoomManager;
     
     /**
-     * Creates a new window to display the decision tree derived from a network panel.
+     * Builds the decision tree of the network of {@code networkPanel} and registers this editor in
+     * {@code networkPanel}, whose {@link NetworkEditorPanel#close()} closes it too. It does not add the tab.
      *
      * @param networkPanel The panel containing the probabilistic network.
      *
      * @throws IncompatibleEvidenceException                                   if the evidence is incompatible with the network
-     * @throws NotEvaluableNetworkException                                    If
+     * @throws NotEvaluableNetworkException                                    if the network cannot be evaluated
      * @throws NonProjectablePotentialException                                if the potential cannot be projected
      * @throws PotentialOperationException.DifferentSizesInPotentialsAndStates if different sizes in potentials and states occurs
      */
@@ -107,7 +114,6 @@ public final class DecisionTreeEditor extends EditorPanel {
             }
         };
         this.jTree.getSelectionModel().setSelectionMode(TreeSelectionModel.SINGLE_TREE_SELECTION);
-        // Allows JTree nodes to accept CR/LF codes
         this.jTree.setShowsRootHandles(true);
         this.jTree.setRootVisible(false);
         this.jTree.setRowHeight(0);
@@ -131,9 +137,9 @@ public final class DecisionTreeEditor extends EditorPanel {
     }
     
     /**
-     * Handles the window closure by unregistering itself from the parent network panel.
+     * Unregisters this tree from its network editor and removes its tab.
      *
-     * @return True if the window closed successfully.
+     * @return {@code true}
      */
     @Override public boolean close() {
         this.networkPanel.removeDecisionTreeWindows(this);
@@ -150,7 +156,7 @@ public final class DecisionTreeEditor extends EditorPanel {
     
     
     /**
-     * Rebuilds the visual model and refreshes the viewport.
+     * Rebuilds the panels of the tree from {@code root} and expands all its rows.
      *
      * @param root The root element of the decision tree.
      */
@@ -194,11 +200,6 @@ public final class DecisionTreeEditor extends EditorPanel {
         return this.decisionTreeManager.buildDecisionTree(probNet, depth);
     }
     
-    /**
-     * Returns the zoomManager.
-     *
-     * @return the zoomManager.
-     */
     public double getZoom() {
         return this.zoomManager.getZoom();
     }
@@ -209,7 +210,7 @@ public final class DecisionTreeEditor extends EditorPanel {
     }
     
     /**
-     * Expands the tree by one additional level of inference.
+     * Expands by one level each leaf of the tree that can still be expanded, and shows the tree again fully expanded.
      */
     public void inferenceExpandNextLevel()
             throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException,
@@ -238,7 +239,8 @@ public final class DecisionTreeEditor extends EditorPanel {
     private class TreePanelListener implements ActionListener, MouseListener {
         
         /**
-         * Dispatches commands for expansion, opening networks, or saving to Graphviz.
+         * Dispatches the commands of the contextual menu: expansion, opening the network of a node, showing its
+         * cost-effectiveness partition, saving to Graphviz and exporting to Amua.
          *
          * @param e The action event.
          */
@@ -341,7 +343,8 @@ public final class DecisionTreeEditor extends EditorPanel {
         // Open tree contextual menu on right click
         
         /**
-         * Handles right-click events to show contextual menus.
+         * Shows the contextual menu on a right click, after selecting the row clicked; passes other clicks to the
+         * editor.
          *
          * @param mouseEvent The mouse event.
          */

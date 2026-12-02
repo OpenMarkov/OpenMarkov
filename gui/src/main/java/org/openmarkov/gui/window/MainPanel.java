@@ -57,9 +57,9 @@ import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
 /**
- * This is the main panel of the OpenMarkov interface. It contains all the menu
- * items, toolbars, listeners, etc. and manages all the network frames of
- * OepnMarkov.
+ * The content of the main window of OpenMarkov: the toolbars on top and, below them, one closable tab for each open
+ * network and each decision tree. It also gives the window its menu bar. Each tab has a contextual menu (right click
+ * on its title) to save its network and to close it or other tabs.
  *
  * @author jmendoza
  * @version 1.2 asaez	Added InferenceToolBar. Layout changed for having the
@@ -98,7 +98,7 @@ public class MainPanel extends JPanel {
     private MainPanelMenuAssistant mainPanelMenuAssistant = null;
     /**
      * Object that listens and manages the user's actions on the menus, contextual
-     * menus and toolbars. This object also listens and manages the mdi events.
+     * menus and toolbars. This object also listens to the window events of the main frame.
      */
     private final MainPanelListenerAssistant mainPanelListenerAssistant;
     /**
@@ -180,12 +180,8 @@ public class MainPanel extends JPanel {
     }
     
     /**
-     * Convenience method to avoid writing
-     * {@code MainPanel.getUniqueInstance().getMainPanelListenerAssistant().getCurrentNetworkEditorPanel().getProbNet()}.
-     * <p>
-     * This method cannot throw NullPointerException.
-     *
-     * @return The current ProbNet opened in the Main Panel.
+     * Returns the network of the network editor in the selected tab of the main window, or {@code null} if there is
+     * none (no tab is selected, or the selected tab shows a decision tree).
      */
     public static @Nullable ProbNet getCurrentProbNet() {
         NetworkEditorPanel currentNetworkEditorPanel = MainPanel.getCurrentNetworkEditorPanel();
@@ -196,12 +192,8 @@ public class MainPanel extends JPanel {
     }
     
     /**
-     * Convenience method to avoid writing
-     * {@code MainPanel.getUniqueInstance().getMainPanelListenerAssistant().getCurrentNetworkEditorPanel()}.
-     * <p>
-     * This method cannot throw NullPointerException.
-     *
-     * @return The current NetworkEditorPanel opened in the Main Panel.
+     * Returns the network editor in the selected tab of the main window, or {@code null} if there is none (no tab is
+     * selected, or the selected tab shows a decision tree).
      */
     public static @Nullable NetworkEditorPanel getCurrentNetworkEditorPanel() {
         if (MainGUI.INSTANCE == null) {
@@ -219,8 +211,8 @@ public class MainPanel extends JPanel {
     }
     
     /**
-     * This method initialises this instance, changing the default values and
-     * assigning the listeners of the window.
+     * Lays out the panel, with the toolbar panel on top and the tabs in the center, and gives it a size of at least
+     * 600 by 500.
      */
     private void initialize() {
         this.getMainPanelListenerAssistant();
@@ -238,9 +230,8 @@ public class MainPanel extends JPanel {
     }
     
     /**
-     * When this panel is added to a container, it tries to set the menubar of
-     * its top level ancestor that must be an instance of the classes JFrame or
-     * JApplet.
+     * When this panel is added to a frame, gives the frame the main menu bar and makes the
+     * {@link MainPanelListenerAssistant} listen to the window events of the frame.
      */
     @Override public void addNotify() {
         
@@ -260,20 +251,10 @@ public class MainPanel extends JPanel {
         
     }
     
-    /**
-     * This method initialises mainMenu.
-     *
-     * @return a new menubar.
-     */
     public MainMenu getMainMenu() {
         return mainMenu;
     }
     
-    /**
-     * This method initialises contextualMenuFactory.
-     *
-     * @return a new contextual menu factory.
-     */
     ContextualMenuFactory getContextualMenuFactory() {
         
         if (contextualMenuFactory == null) {
@@ -284,11 +265,6 @@ public class MainPanel extends JPanel {
         
     }
     
-    /**
-     * This method initialises toolBarPanel.
-     *
-     * @return a new toolbar panel.
-     */
     public JPanel getToolBarPanel() {
         if (toolBarPanel == null) {
             toolBarPanel = new JPanel();
@@ -308,10 +284,10 @@ public class MainPanel extends JPanel {
     }
     
     /**
-     * This method establishes the type of tool bar (Edition or Inference) to be
-     * set in the panel.
+     * Shows the toolbars that fit {@code currentNetworkEditorPanel}: the standard toolbar and, for a network editor,
+     * also the edition or the inference toolbar, according to its working mode; then lays out the panel again.
      *
-     * @param barType new type of tool bar to be set in the panel
+     * @param currentNetworkEditorPanel the editor of the selected tab, or {@code null} if no tab is open
      */
     public void updateFor(@Nullable EditorPanel currentNetworkEditorPanel) {
         var toolbars = switch (currentNetworkEditorPanel) {
@@ -344,11 +320,6 @@ public class MainPanel extends JPanel {
         this.getStandardToolBar().changeWorkingModeButton(workingMode);
     }
     
-    /**
-     * This method initialises standardToolBar.
-     *
-     * @return a new standard toolbar.
-     */
     public StandardToolBar getStandardToolBar() {
         
         if (standardToolBar == null) {
@@ -359,11 +330,6 @@ public class MainPanel extends JPanel {
         
     }
     
-    /**
-     * This method initialises editionToolBar.
-     *
-     * @return a new edition toolbar.
-     */
     public EditionToolBar getEditionToolBar() {
         if (editionToolBar == null) {
             editionToolBar = new EditionToolBar(mainPanelListenerAssistant);
@@ -372,11 +338,6 @@ public class MainPanel extends JPanel {
         
     }
     
-    /**
-     * This method initialises and returns the inferenceToolBar.
-     *
-     * @return a new inference toolbar.
-     */
     public InferenceToolBar getInferenceToolBar() {
         if (inferenceToolBar == null) {
             inferenceToolBar = new InferenceToolBar(mainPanelListenerAssistant);
@@ -384,11 +345,6 @@ public class MainPanel extends JPanel {
         return inferenceToolBar;
     }
     
-    /**
-     * This method initialises menuAssistant.
-     *
-     * @return a new menu assistant.
-     */
     public MainPanelMenuAssistant getMainPanelMenuAssistant() {
         
         if (mainPanelMenuAssistant == null) {
@@ -402,41 +358,32 @@ public class MainPanel extends JPanel {
         
     }
     
-    /**
-     * This method initialises mainPanelListenerAssistant.
-     *
-     * @return a new main panel listener assistant.
-     */
     public MainPanelListenerAssistant getMainPanelListenerAssistant() {
         return mainPanelListenerAssistant;
     }
     
-    /**
-     * @return the mainFrame
-     */
     public JFrame getMainFrame() {
         
         return mainFrame;
     }
     
     /**
-     * Opens a prob net
-     *
-     * @param fileName the file name
+     * Opens the network in the file {@code fileName}, as {@link #openNetworkSource} does.
      */
     public void openNetwork(String fileName) throws ProbNetParserException, IOException, NoReaderForFileException, CorruptNetworkFile {
         this.getMainPanelListenerAssistant().openNetwork(fileName);
     }
     
+    /**
+     * Opens the network of {@code source} (a file or an address) in a new tab and selects it. The tabs that already
+     * show the same source are removed; if one of them has unsaved changes, the user is first asked whether to reload
+     * the network, and nothing is done if not. Afterwards it warns about the problems found in the file, such as tables
+     * left out or constraints of the network type that are not met.
+     */
     public void openNetworkSource(NetworkEditorPanel.NetworkSource source) throws NoReaderForFileException, ProbNetParserException, IOException, CorruptNetworkFile {
         this.getMainPanelListenerAssistant().openNetworkSource(source);
     }
     
-    /**
-     * Returns instance of toolbarManager
-     *
-     * @return the toolbar manager
-     */
     public ToolbarManager getToolbarManager() {
         return toolbarManager;
     }
@@ -461,10 +408,19 @@ public class MainPanel extends JPanel {
         }
     }
     
+    /**
+     * Removes the tab of {@code networkPanel} without asking to save its network.
+     */
     public void forceClose(NetworkEditorPanel networkPanel) {
         this.tabPanels.remove(networkPanel);
     }
     
+    /**
+     * Adds a tab that shows {@code component}, with a button that closes it. The title is {@code title}, followed by a
+     * number when another tab already has it. For a network editor, the title then follows the name of the network
+     * without its extension, takes the attention color while the network has unsaved changes, and its tooltip says
+     * where the network comes from.
+     */
     public void addCloseableTab(String title, EditorPanel component) {
         var uniqueTitle = getUniqueTitle(title, null);
         this.tabPanels.addTab(uniqueTitle, component.getScrollPanel());
@@ -587,6 +543,12 @@ public class MainPanel extends JPanel {
         header.titleLabel.addMouseListener(onClick);
     }
     
+    /**
+     * Closes all the tabs as {@link #multiClose} does.
+     *
+     * @return {@code true} if all the tabs were closed; {@code false} if the user kept one open, for example by
+     * cancelling the question about saving a modified network
+     */
     public boolean closeAllTabs() {
         List<Integer> tabsToClose = IntStream.range(0, MainPanel.this.tabPanels.getTabCount())
                                              .boxed()
@@ -595,6 +557,13 @@ public class MainPanel extends JPanel {
         return tabsToClose.size() == closedTabs.size();
     }
     
+    /**
+     * Closes the tabs at {@code tabIndexesToClose}, from the last to the first, as their close buttons do, and stops at
+     * the first one that is not closed. If all were closed and the tab selected before was not among them, selects
+     * again the index it had.
+     *
+     * @return the indexes of the tabs closed
+     */
     public ArrayList<Integer> multiClose(List<Integer> tabIndexesToClose) {
         tabIndexesToClose = tabIndexesToClose.stream().distinct().sorted(Comparator.reverseOrder()).toList();
         ArrayList<Integer> closedTabs = new ArrayList<>(tabIndexesToClose.size());

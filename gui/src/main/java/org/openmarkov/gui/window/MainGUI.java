@@ -30,8 +30,8 @@ import java.io.IOException;
 import java.io.Serial;
 
 /**
- * This class constructs the main GUI in a frame with a splash screen during the
- * loading and reading configuration from external preferences.
+ * The main window of OpenMarkov, a single frame ({@link #INSTANCE}) that holds the {@link MainPanel}. It saves its size
+ * and position in the user preferences whenever it is moved or resized.
  *
  * @author mendoza
  * @author jlgozalo
@@ -49,7 +49,8 @@ public class MainGUI extends JFrame {
     private final FrameMirror frameMirror;
     
     /**
-     * Launch the MainGUIInit runnable process
+     * Creates the window with the size of the screen minus its insets, or with the size and position saved in the user
+     * preferences when the user chose to restore them at startup.
      */
     private MainGUI() {
         ToolTipManager.sharedInstance().setDismissDelay(Integer.MAX_VALUE);
@@ -106,31 +107,31 @@ public class MainGUI extends JFrame {
         );
     }
     
-    //Conditionally disabled
+    /**
+     * Does nothing: the call to {@link FrameMirror#freeze()} is disabled.
+     */
     public void freeze() {
         if (true) return;
         this.frameMirror.freeze();
     }
-    
-    //Conditionally disabled
+
+    /**
+     * Does nothing: the call to {@link FrameMirror#unfreeze()} is disabled.
+     */
     public void unfreeze() {
         if (true) return;
         this.frameMirror.unfreeze();
     }
     
     /**
-     * read the {@code OpenMarkovPreferences} configuration, and set the
-     * LastConnection preference to current Time
+     * Loads the values of all the user preferences from where they are stored.
      */
     public static void doReadPreferences() {
         UserPreferences.initializeAllPreferences();
     }
     
     /**
-     * This method returns a dimension that represents the 3/4 size of the
-     * screen.
-     *
-     * @return new dimensions of the window.
+     * Returns the size of the screen minus {@code screenInsets}.
      */
     private static Dimension screenPortionSize(Insets screenInsets) {
         Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
@@ -140,9 +141,7 @@ public class MainGUI extends JFrame {
     }
     
     /**
-     * Opens net from file
-     *
-     * @param fileName File name
+     * Opens the network in the file {@code fileName}, as {@link MainPanel#openNetworkSource} does.
      */
     public void openNetwork(String fileName) throws ProbNetParserException, IOException, NoReaderForFileException, CorruptNetworkFile {
         mainPanel.openNetwork(fileName);

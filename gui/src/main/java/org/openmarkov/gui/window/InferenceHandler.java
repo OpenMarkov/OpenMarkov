@@ -55,7 +55,7 @@ import java.util.ArrayList;
 
 /**
  * Handles inference mode switching, evidence case navigation, propagation,
- * network expansion, decision trees, and optimal strategy display.
+ * network expansion, decision trees, optimal strategy display and cost-effectiveness analysis.
  * Package-private — only accessed from {@link MainPanelListenerAssistant}.
  *
  * @author Manuel Arias
@@ -72,10 +72,18 @@ class InferenceHandler {
 
     // ── Working mode ──────────────────────────────────────────────
     
+    /**
+     * Switches the network editor of the selected tab between edition and inference mode, as
+     * {@link #setWorkingMode} does. Before going into inference mode, checks that the network meets the constraints of
+     * its type; in both directions, checks that every node except the decisions has a potential.
+     *
+     * @throws ConstraintViolatedException if the network breaks a constraint of its type
+     * @throws ThereIsNoPotentialInNodeException if a node that is not a decision has no potential
+     */
     void toggleWorkingMode() throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         if (getCurrentNetworkEditorPanel().getWorkingMode() == NetworkEditorPanel.WorkingMode.EDITION) {
             // A network that breaks the constraints of its type is not evaluated (error 37 of the pending list): the
-            // message says which. Without this, no algorithm accepted it and the message said nothing of the reason
+            // message says which
             getCurrentNetworkEditorPanel().getProbNet().checkConstraints();
         }
        emptyPotentialChecker();
@@ -87,6 +95,13 @@ class InferenceHandler {
         setWorkingMode(currentWorkingMode, newWorkingMode);
     }
     
+    /**
+     * Puts the network editor of the selected tab in {@code newWorkingMode} and updates the toolbars and menus. When
+     * going from edition to inference mode with a temporal or multicriteria network, first shows the inference options
+     * dialog; if the user cancels it, the editor stays in edition mode. In inference mode, the probabilities and
+     * utilities of the nodes are computed. The editor changes its mode only if the list of network editors of the
+     * {@link NetworkFileHandler} is not empty.
+     */
     void setWorkingMode(NetworkEditorPanel.WorkingMode currentWorkingMode, NetworkEditorPanel.WorkingMode newWorkingMode) throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         boolean performInference = true;
         boolean isTemporal;
@@ -147,6 +162,11 @@ class InferenceHandler {
 
     // ── Evidence cases ────────────────────────────────────────────
     
+    /**
+     * Carries out, on the network editor of the selected tab, the evidence case action named by {@code command} (the
+     * name of a constant of {@link ActionCommands}, such as {@code "GO_TO_NEXT_EVIDENCE_CASE"}), and updates the menus.
+     * An unknown name only updates the menus.
+     */
     void evidenceCasesNavigationOption(String command) throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         switch (command) {
             case "CREATE_NEW_EVIDENCE_CASE" -> getCurrentNetworkEditorPanel().createNewEvidenceCase();
@@ -170,6 +190,10 @@ class InferenceHandler {
         mainPanel.getMainPanelMenuAssistant().updatePropagateEvidenceButton();
     }
 
+    /**
+     * Shows the inference options dialog of the network of {@code networkPanel} when the network is temporal,
+     * multicriteria or a discrete-event simulation network, and then makes the editor forget its optimal policies.
+     */
     void setInferenceOptions(NetworkEditorPanel networkPanel) {
         InferenceOptionsDialog dialog = new InferenceOptionsDialog(networkPanel.getProbNet(),
                                                                    ComponentUtilities.getOwner(mainPanel), null);
@@ -178,6 +202,12 @@ class InferenceHandler {
 
     // ── Network expansion ─────────────────────────────────────────
 
+    /**
+     * Unless the user cancels the inference options dialog, opens in a new tab the influence diagram that expands
+     * {@code probNet}, a Markov influence diagram, with the findings of {@code preResolutionEvidence} on its variables
+     * as evidence. If the network of the selected tab comes from a file, the new tab is given, as its file, one in the
+     * same folder named after that file; nothing is written.
+     */
     void expandNetwork(ProbNet probNet, EvidenceCase preResolutionEvidence) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, ThereIsNoPotentialInNodeException {
         emptyPotentialChecker();
         NetworkEditorPanel networkPanelMID = getCurrentNetworkEditorPanel();
@@ -237,6 +267,13 @@ class InferenceHandler {
 
     // ── Decision tree & optimal strategy ──────────────────────────
 
+    /**
+     * Opens in a new tab, and selects, the decision tree of the network of {@code networkPanel}. It shows the
+     * inference options dialog first when the network is temporal or multicriteria, but goes on even if the user
+     * cancels it.
+     *
+     * @throws NotEnoughMemoryException if the memory runs out while building the tree
+     */
     void showDecisionTree(NetworkEditorPanel networkPanel) throws IncompatibleEvidenceException, NotEvaluableNetworkException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotEnoughMemoryException, ThereIsNoPotentialInNodeException {
         emptyPotentialChecker();
         try {
@@ -252,10 +289,13 @@ class InferenceHandler {
         }
     }
 
+    /**
+     * Shows a dialog with the optimal strategy of the network of {@code networkPanel}, given its pre-resolution
+     * evidence. For a decision analysis network with nothing to decide, tells the user so instead.
+     */
     void showOptimalStrategy(NetworkEditorPanel networkPanel) throws IncompatibleEvidenceException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, PotentialOperationException.DifferentSizesInPotentialsAndStates, ThereIsNoPotentialInNodeException {
         emptyPotentialChecker();
         if (networkPanel.getModified()) {
-            // Network was modified after last inference — would need re-evaluation
         }
 
         ProbNet probNet = networkPanel.getProbNet();
@@ -305,6 +345,11 @@ class InferenceHandler {
         }
     }
 
+    /**
+     * Starts the cost-effectiveness analysis of the network of the selected tab: a simulation for a discrete-event
+     * simulation network, and the analysis of the {@code costEffectiveness} module otherwise. {@code networkPanel} is
+     * not used.
+     */
     void showCostEffectivenessDeterministic(NetworkEditorPanel networkPanel) throws ThereIsNoPotentialInNodeException {
         emptyPotentialChecker();
 
@@ -334,12 +379,15 @@ class InferenceHandler {
     private NetworkEditorPanel getCurrentNetworkEditorPanel() {
         return mainPanel.getMainPanelMenuAssistant().getCurrentNetworkEditorPanel();
     }
+    /**
+     * Unless the user cancels the inference options dialog, runs in another thread the simulation of the network of the
+     * selected tab, with a progress monitor.
+     */
     protected void monteCarloSimulation() {
         boolean performInference = true;
 
         InferenceOptionsDialog dialog = new InferenceOptionsDialog(getCurrentNetworkEditorPanel().getProbNet(), SwingUtilities.getWindowAncestor(mainPanel), MulticriteriaOptions.Type.COST_EFFECTIVENESS);
         ProbNet probNet = getCurrentNetworkEditorPanel().getProbNet();
-        // Show multicriteria dialog if the probnet has at least two criteria and have utility nodes
         if (dialog.getSelectedOption() == OkCancelDialog.ChosenOption.Cancel) {
             performInference = false;
         }
@@ -362,6 +410,10 @@ class InferenceHandler {
         }
     }
 
+    /**
+     * Throws {@link ThereIsNoPotentialInNodeException} for the first node of the network of the selected tab that is
+     * not a decision and has no potential.
+     */
     private void emptyPotentialChecker() throws ThereIsNoPotentialInNodeException {
         getCurrentNetworkEditorPanel().getProbNet().getNodes();
         for (Node node : getCurrentNetworkEditorPanel().getProbNet().getNodes()) {

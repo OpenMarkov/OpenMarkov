@@ -84,6 +84,20 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+/**
+ * The settings dialog of OpenMarkov: a tree of sections on the left and, on the right, the settings of the section
+ * selected.
+ * <ul>
+ *   <li>User Interface: scale, theme, actions at startup, number of recent networks and developer tools.</li>
+ *   <li>Networks: adding the networks opened to the recent files of the system (Windows only), the currency of new
+ *   networks and the custom domains.</li>
+ *   <li>Bindings: the key and mouse combinations of the actions. On a combination that can be changed, a left click
+ *   records a new one, a middle click goes back to the default one and a right click opens a dialog to edit it.</li>
+ *   <li>Settings backup: saving preferences to a JSON file, restoring them from one, and restoring the default
+ *   configuration.</li>
+ * </ul>
+ * Every change is stored in the user preferences at once; the custom domains, when their text box loses the focus.
+ */
 public final class SettingsDialog extends JDialog {
     
     private final JPanel sectionsPanel;
@@ -511,7 +525,7 @@ public final class SettingsDialog extends JDialog {
                    .add(optionsPanel);
         }
         
-        //UI Scale
+        //Recent networks size
         {
             var networkFilesSpinner = new NumericSpinner<>(Integer.class);
             networkFilesSpinner.setMinimum(0);
