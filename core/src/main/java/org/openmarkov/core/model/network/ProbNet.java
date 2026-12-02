@@ -86,16 +86,13 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     
     /**
      * Potentials that have no associated variables (i.e. constant potentials).
-     * Copy-on-write so that {@code addPotential}, {@code removeNode}, and the various
+     * Copy-on-write so that {@code addPotential}, {@code removePotential}, and the various
      * {@code getPotentials*} getters can be called safely from different threads without
      * {@link ConcurrentModificationException}: iteration walks a snapshot.
      *
      * <p>A list and not a set, and held <em>by identity</em>. Two constant potentials that carry the
      * same number are two contributions to the utility of the network, not one, and merging them
-     * loses a term of the sum. That is what a hash set would now do, because potentials hash the way
-     * they compare - by value. Until they had a hashCode at all this was a set only in name: it
-     * hashed by identity and so kept both. Being a list also fixes the order, which used to depend on
-     * identity hashes and therefore changed from one run of the program to the next.
+     * loses a term of the sum.
      */
     private final List<Potential> constantPotentials;
     
@@ -106,11 +103,10 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
      *
      * <p>The constraints of the type are installed but not checked. A network is
      * born empty and is filled in afterwards, so there is nothing to check yet,
-     * and some types demand content that an empty network cannot have: an MDP
-     * requires a utility node, so checking here made it impossible to create an
-     * empty one. Every later edit is checked as usual, and
-     * {@link #getUnsatisfiedConstraints()} reports what the network is still
-     * missing.
+     * and some types demand content that an empty network cannot have: a Markov
+     * decision process (MDP) requires a utility node. Every later edit is checked
+     * as usual, and {@link #getUnsatisfiedConstraints()} reports what the network
+     * is still missing.
      *
      * @param networkType the type that defines which constraints apply to this network
      */
@@ -126,19 +122,16 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * Creates a probabilistic network. NetworkTypeConstraint defines the
-     * network type. If NetworkTypeConstraint is null the network type will be
-     * Bayesian Network
+     * Creates an empty Bayesian network.
      */
     public ProbNet() {
         this(BayesianNetworkType.getUniqueInstance());
     }
     
     /**
-     * @param nodes list of {@code Node}s
+     * @param nodes list of {@code Node}s; {@code null} gives an empty list
      *
-     * @return variables corresponding to the received nodes.
-     * {@code List} of {@code Variable}
+     * @return the variables of the received nodes, in the same order
      */
     public static List<Variable> getVariables(Collection<Node> nodes) {
         List<Variable> variables = null;
@@ -152,27 +145,24 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * Adds the variables in the received {@code Potential} to this
-     * {@code MarkovNet}, creates links between those variables creating
-     * cliques and assigns the {@code potential} to the conditioned
-     * variable (the first one).
-     *
-     * @param projectedTablePotentials {@code ArrayList} of {@code Potential}s
-     *
-     * @return A Markov Network in witch potentials are used to create cliques.
-     * ({@code ProbNet}).
-     * Condition: At least one potential depends on at least one variable
-     * (otherwise the network would have no node, and it would be
-     * impossible to assign constant potentials)
+     * Builds a new Markov network that holds the received potentials. Each variable of a potential gets a node,
+     * with the type it has in this network (chance if it is not here); the variables of each potential are joined
+     * by undirected links into a clique, and each potential is assigned to the node of its first variable. The new
+     * network shares the inference options of this one, which is not modified.
      *
      * <p>Delegates to {@link ProbNetPotentialQueries#buildMarkovDecisionNetwork(ProbNet, Collection)}.
+     *
+     * @param projectedTablePotentials the potentials of the new network
+     *
+     * @return the new Markov network
      */
     public ProbNet buildMarkovDecisionNetwork(Collection<? extends Potential> projectedTablePotentials) {
         return ProbNetPotentialQueries.buildMarkovDecisionNetwork(this, projectedTablePotentials);
     }
     
     /**
-     * @param constraint {@code PNConstraint}
+     * Adds {@code constraint} to this network and registers it as a listener of the network's edits. The network is
+     * not checked against it.
      */
     public void addConstraint(PNConstraint constraint) {
         constraints.add(constraint);
@@ -180,7 +170,7 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * @param constraint {@code PNConstraint}
+     * Removes {@code constraint} from this network and from the listeners of its edits.
      */
     public void removeConstraint(PNConstraint constraint) {
         if (constraints.remove(constraint)) {
@@ -212,6 +202,7 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
         checker.buildAndThrow();
     }
     
+    /** As {@link #checkConstraints()}, recording the violations in a checker instead of throwing. */
     public void checkConstraintsIn(ConstraintChecker constraintChecker) {
         for (PNConstraint constraint : this.constraints) {
             constraint.checkProbNet(this, constraintChecker);
@@ -272,9 +263,7 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * Remove all the constraints in the network
-     *
-     * @param constraintClass {@code Class}
+     * Removes the constraints whose class is exactly {@code constraintClass}, not a subclass of it.
      */
     public void removeAllConstraints(Class<PNConstraint> constraintClass) {
         List<PNConstraint> constraintsToRemove = new ArrayList<>();
@@ -287,32 +276,32 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * @return {@code ArrayList} of {@code PNConstraint}s
+     * @return a new list with the constraints of this network
      */
     public List<PNConstraint> getConstraints() {
         return new ArrayList<>(constraints);
     }
     
-    /** Returns all constraints that matches a certain class */
+    /** Returns all constraints that are instances of a certain class */
     public <TargetConstraint extends PNConstraint> Stream<TargetConstraint>
     getConstraintsOfClass(Class<TargetConstraint> constraintClass) {
         return this.constraints.stream().filter(constraintClass::isInstance).map(constraintClass::cast);
     }
     
-    /** Returns a constraint whose class matches a certain class */
+    /** Returns a constraint that is an instance of a certain class, or {@code null} if there is none */
     public <TargetConstraint extends PNConstraint> @Nullable TargetConstraint
     getConstraintOfClass(Class<TargetConstraint> constraintClass) {
         return this.getConstraintsOfClass(constraintClass).findFirst().orElse(null);
     }
     
-    /** Returns whether this ProbNet contains or not a constraint of a certain constraint */
+    /** Returns whether this network has a constraint that is an instance of a certain class */
     public boolean hasConstraintOfClass(Class<? extends PNConstraint> constraintClass) {
         return this.getConstraintsOfClass(constraintClass).findAny().isPresent();
     }
     
     
     /**
-     * @return {@code ArrayList} of {@code PNConstraint}s
+     * @return the constraints of this network that its network type does not impose
      */
     public List<PNConstraint> getAdditionalConstraints() {
         List<PNConstraint> additionalConstraints = new ArrayList<>(constraints);
@@ -322,12 +311,6 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
         return additionalConstraints;
     }
     
-    /**
-     * Gets Network type constraint. There is only one and it is stored in first
-     * position.
-     *
-     * @return constraint. NetworkType
-     */
     public NetworkType getNetworkType() {
         return networkType;
     }
@@ -335,9 +318,10 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     /**
      * Changes the network type and updates the constraint set accordingly.
      *
-     * <p>The method first verifies that the current network satisfies all
-     * constraints required by {@code newNetworkType}. Only if every check
-     * passes are constraints added/removed and the type committed. If any
+     * <p>The method first verifies that the current network satisfies each
+     * constraint required by {@code newNetworkType} that it does not have yet.
+     * Only if every check passes are constraints added/removed and the type
+     * committed. If any
      * constraint is violated the network type is rolled back to its previous
      * value and a {@link ConstraintViolatedException} is thrown, leaving the
      * network in its original state.
@@ -448,11 +432,8 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     /**
      * Inserts a link ({@code directed = true} or {@code false})
      * between the nodes associated to {@code variable1} and
-     * {@code variable2} in {@code this} graph.
-     *
-     * @param variable1 {@code Variable}
-     * @param variable2 {@code Variable}
-     * @param directed  {@code boolean}
+     * {@code variable2} in {@code this} graph. Does nothing if either
+     * variable has no node in this network.
      */
     public void addLink(Variable variable1, Variable variable2, boolean directed) {
         // Get nodes
@@ -464,12 +445,9 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * Inverts the link ({@code directed = true} or {@code false})
-     * that goes from the nodes associated to {@code variable1} and
-     * {@code variable2} in {@code this} graph.
-     *
-     * @param variable1 {@code Variable}
-     * @param variable2 {@code Variable}
+     * Removes the directed link from the node of {@code variable1} to the node
+     * of {@code variable2}, if there is one, and adds a directed link from the
+     * node of {@code variable2} to the node of {@code variable1}.
      */
     public void invertLink(Variable variable1, Variable variable2) {
         removeLink(variable1, variable2, true);
@@ -492,10 +470,7 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * @param nodeType - {@code NodeType}
-     *
      * @return Number of nodes with {@code NodeType = nodeType}.
-     * {@code int}
      */
     public int getNumNodes(NodeType nodeType) {
         return nodeDepot.getNumNodes(nodeType);
@@ -508,8 +483,7 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
      *
      * @return The potentials of the network projected on the evidence
      *
-     * @throws NonProjectablePotentialException NonProjectablePotentialException
-     *
+     * @throws NonProjectablePotentialException if a potential cannot be projected
      */
     public List<TablePotential> tableProjectPotentials(EvidenceCase evidenceCase) throws NonProjectablePotentialException {
         return ProbNetPotentialQueries.tableProjectPotentials(this, evidenceCase);
@@ -546,8 +520,8 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * @return All the potentials of this network sorted topologically.
-     * {@code List} of {@code Potential}s.
+     * @return the potentials of the nodes of this network, following a topological order of the nodes.
+     * Constant potentials, and the potentials of nodes in a directed cycle, are not included.
      */
     public List<Potential> getSortedPotentials() {
         List<Node> nodes = ProbNetOperations.sortTopologically(this);
@@ -559,10 +533,8 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * @param variables {@code ArrayList} of {@code Variable}
-     *
-     * @return All the nodes corresponding to variables in same order.
-     * {@code ArrayList} of {@code Node}
+     * @return the nodes of {@code variables}, in the same order; {@code null} for a variable that is not in this
+     * network
      */
     public List<Node> getNodes(List<Variable> variables) {
         List<Node> nodes = new ArrayList<>(variables.size());
@@ -601,16 +573,11 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * The potentials that contain {@code variable} are stored in the node
-     * associated to the {@code variable} or in the neighbors of that node.
-     * This method returns as well the constant potentials (i.e., the potentials
-     * that do not depend on any variable) stored in the node associated to
-     * {@code variable}.
+     * Returns the potentials that contain {@code variable}, looking for them in
+     * its node, in the neighbors of that node and in the other parents of its
+     * children. Constant potentials are not returned.
      *
-     * @param variable {@code Variable}.
-     *
-     * @return {@code ArrayList} of all the {@code Potential}s in this
-     * network that contains {@code variable}
+     * @return the potentials found; empty if {@code variable} is not in this network
      */
     public List<Potential> getPotentials(Variable variable) {
         Node node = getNode(variable);
@@ -644,7 +611,7 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
      *
      * @param nodeType node type filter
      *
-     * @return All the utility potentials of a type.
+     * @return the potentials of the nodes of that type
      */
     public List<Potential> getPotentialsByType(NodeType nodeType) {
         return nodeDepot.getPotentialsByType(nodeType);
@@ -689,7 +656,7 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     
     /**
      * Gets all the utility potentials that contain the {@code variable}
-     * received. Constant utility potentials are also returned by this method.
+     * received. Constant utility potentials are not returned.
      * <p>
      * The potentials that can contain that variable are in the node associated
      * to the variable and its neighbors.
@@ -709,10 +676,9 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     /**
      * Removes {@code potential} from this {@code ProbNet}
      *
-     * @param potential Potential
-     *
-     * @return The node where the potential was located or {@code null} if
-     * it did not exists
+     * @return The node where the potential was located, or {@code null} if no
+     * node held it; it is then removed from the constant potentials, if it is
+     * one of them
      */
     public @Nullable Node removePotential(Potential potential) {
         List<Variable> variables = potential.getVariables();
@@ -751,10 +717,9 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * Removes all the potentials that contains the {@code variable}
-     * associated to {@code node}
-     *
-     * @param node {@code Node}
+     * Removes the potentials of {@code node} and of its siblings (the nodes
+     * joined to it by undirected links) that contain the variable of
+     * {@code node}. The potentials of its children are not removed.
      */
     public void removePotentials(Node node) {
         // get the nodes that contains potentials associated to the variable
@@ -786,13 +751,12 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * @param variable that not belongs
-     *                 . {@code Variable}
-     * @param nodeType . {@code NodeType}
+     * Adds a node of type {@code nodeType} for {@code variable}, unless the
+     * network already has one, which is then returned instead.
+     * Condition: the variable must not be in the ProbNet with another node type.
      *
      * @return The {@code node} that points to {@code variable} in
      * {@code this} network.
-     * Condition: the variable must not be in the ProbNet.
      */
     public Node addNode(Variable variable, NodeType nodeType) {
         Node node = nodeDepot.getNode(nodeType, variable);
@@ -804,10 +768,9 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * @param node . {@code Node}
-     *             Condition: the variable must not be in the ProbNet. This method is
-     *             used to redo the {@code AddVariableEdit}, i.e., to
-     *             reinsert a Node that has been removed.
+     * Adds {@code node}, with the potentials it holds, to this network; used,
+     * for instance, to reinsert a node that has been removed.
+     * Condition: the variable of {@code node} must not be in the ProbNet.
      */
     public void addNode(Node node) {
         graph.addNode(node);
@@ -815,8 +778,9 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * Adds a node with a default potential appropriate for its type, and
-     * places it at the given cursor position.
+     * Adds a node without potentials, as {@link #addNode(Variable, NodeType)}
+     * does, and places it at the given cursor position, whose coordinates are
+     * truncated to whole numbers. A decision node gets an optimal policy type.
      *
      * @param variable       the variable for the new node
      * @param nodeType       the type of node to create
@@ -848,7 +812,7 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
      * @param nodeType       {@code NodeType}
      *
      * @return The node with {@code nameOfVariable} and
-     * {@code kindOfNode} if exists otherwise null
+     * {@code nodeType} if exists otherwise null
      */
     public @Nullable Node getNode(String nameOfVariable, NodeType nodeType) {
         return nodeDepot.getNode(nameOfVariable, nodeType);
@@ -888,11 +852,11 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * @param variable       . a {@code Variable}
-     * @param timeDifference time slice diference
+     * @param timeDifference time slice difference
      *
-     * @return a new variable having the same base name as the first argument
-     * but in the time slice indicated by the second argument
+     * @return the variable of this network that has the same base name as
+     * {@code variable} and is {@code timeDifference} slices after it, or
+     * {@code null} if there is none
      */
     public @Nullable Variable getShiftedVariable(Variable variable, int timeDifference) {
         return getVariable(variable.getBaseName(), variable.getTimeSlice() + timeDifference);
@@ -936,33 +900,29 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     
     /**
      * Adds the received potential to the list of potentials of the conditioned
-     * variable (the first one).
-     *
-     * @param potential . {@code Potential}
+     * variable (the first one); a potential with no variables is added to the
+     * constant potentials. Each variable of the potential that is not in the
+     * network is added as a chance node. If A is the first variable in the
+     * potential and B<sub>0</sub> ... B<sub>n</sub> the remainders, a directed
+     * link B<sub>i</sub> -&gt; A is added where missing; in a network with the
+     * constraint {@link OnlyUndirectedLinks}, an undirected link is added
+     * between every two variables of the potential instead.
      *
      * @return The {@code Node} in which the {@code potential}
-     * received has been added.
-     * Condition: network contains at least one chance variable
-     * Condition: potential type must correspond with the roles (discrete or
-     * continuous) of the variables in the network
-     * Condition: If A is the first variable in the potential and
-     * B<sub>0</sub> ... B<sub>n</sub> the remainders, there must
-     * be a directed link B<sub>i</sub> -&#82; A for every variable
-     * B<sub>i</sub> in the potential (other than A)
+     * received has been added, or {@code null} for a constant potential.
      */
     public Node addPotential(Potential potential) {
         return addPotential(potential, null);
     }
     
     /**
-     * @param potential       {@code Potential}
-     * @param originalProbNet To get information from nodes when using this method to build a {@code ProbNet}
-     *                        from another one.
+     * As {@link #addPotential(Potential)}, but a variable that is not in this network is added with the node type
+     * it has in {@code originalProbNet}, or as a chance node if it is not there.
+     *
+     * @param originalProbNet the network from which this one is being built; may be {@code null}
      *
      * @return The {@code Node} in which the {@code potential}
-     * received has been added.
-     *
-     * @see ProbNet#addPotential(Potential)
+     * received has been added, or {@code null} for a constant potential.
      */
     public @Nullable Node addPotential(Potential potential, ProbNet originalProbNet) {
         List<Variable> variables = potential.getVariables();
@@ -1016,7 +976,7 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     
     /**
      * Returns all variables except those attached to UTILITY nodes.
-     * This includes CHANCE, DECISION, SV_PRODUCT and SV_SUM nodes.
+     * This includes CHANCE, DECISION, EVENT, SV_PRODUCT and SV_SUM nodes.
      *
      * @return list of non-utility variables
      */
@@ -1030,7 +990,7 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     
     /**
      * @deprecated Use {@link #getNonUtilityVariables()} instead.
-     * This method was misnamed: it also returns SV_PRODUCT
+     * The name is misleading: it also returns EVENT, SV_PRODUCT
      * and SV_SUM variables, not just CHANCE and DECISION.
      */
     @Deprecated
@@ -1039,10 +999,7 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * @param nodeType {@code NodeType}
-     *
      * @return Variables corresponding to the node type received.
-     * {@code ArrayList} of {@code Variable}
      */
     public List<Variable> getVariables(NodeType nodeType) {
         return new ArrayList<>(getNodes(nodeType).stream().map(Node::getVariable).toList());
@@ -1063,25 +1020,18 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
      * Removes {@code node} from {@code this ProbNet} and removes
      * also the associated {@code node} from the associated
      * {@code Graph}.
-     *
-     * @param node {@code Node}
      */
     public void removeNode(Node node) {
         graph.removeNode(node);
         nodeDepot.removeNode(node);
     }
     
-    /**
-     * @param variable1 {@code Variable}
-     * @param variable2 {@code Variable}
-     * @param directed  {@code boolean}
-     */
     public void removeLink(Variable variable1, Variable variable2, boolean directed) {
         removeLink(getNode(variable1), getNode(variable2), directed);
     }
     
     /**
-     * @return Number of potentials. {@code int}
+     * @return Number of potentials of the nodes, not counting the constant potentials.
      */
     public int getNumPotentials() {
         return nodeDepot.getNumPotentials();
@@ -1114,14 +1064,13 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
+     * Adds a node of the same type as {@code oldNode} whose variable is a copy of the old one moved
+     * {@code timeDifference} slices, with the same decision criterion, and with the properties of
+     * {@code oldNode}; it is placed at the coordinates of {@code oldNode} plus the offsets. Potentials and links
+     * are not copied.
      * Condition: oldNode belongs to this probNet
      *
-     * @param coordinateXOffset Coordinate X offset
-     * @param coordinateYOffset Coordinate Y offset
-     * @param oldNode           Old node
-     * @param timeDifference    Time difference
-     *
-     * @return Node
+     * @return the new node
      */
     public Node addShiftedNode(Node oldNode, int timeDifference, double coordinateXOffset, double coordinateYOffset) {
         Variable oldVariable = oldNode.getVariable();
@@ -1130,10 +1079,8 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
         // The same criterion as the variable it comes from, not a copy
         newVariable.setDecisionCriterion(oldVariable.getDecisionCriterion());
         Node newNode = addNode(newVariable, oldNode.getNodeType());
-        // The properties come from Node itself, which is the third and last place that used to
-        // carry its own copy of the same list, as the note that sat here asked: "Hacer clon para
-        // node y quitar estas lineas". The coordinates go afterwards because this node is not
-        // placed on top of the one it comes from but shifted to the next slice.
+        // The coordinates go afterwards because this node is not placed on top of the one it comes
+        // from but shifted to another slice.
         oldNode.copyPropertiesTo(newNode);
         newNode.setCoordinateX(oldNode.getCoordinateX() + coordinateXOffset);
         newNode.setCoordinateY(oldNode.getCoordinateY() + coordinateYOffset);
@@ -1217,7 +1164,7 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
      * associated variables). Use {@link #addPotential(Potential)} to add new
      * constant potentials and {@link #removePotential(Potential)} to remove them.
      *
-     * @return unmodifiable view of the constant {@link TablePotential}s
+     * @return unmodifiable view of the constant potentials
      */
     public List<Potential> getConstantPotentials() {
         return Collections.unmodifiableList(constantPotentials);
@@ -1252,7 +1199,8 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
     
     /**
-     * Moves the specified nodes to the given positions.
+     * Moves the specified nodes to the given positions. A name with no node in
+     * this network is skipped.
      *
      * @param namesNode    names of the nodes to move
      * @param newPositions corresponding new positions for each node
@@ -1319,10 +1267,12 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
         return graph.getNumNeighbors(node);
     }
     
+    /** Returns whether {@code node1} is a child of {@code node2}. */
     public boolean isChild(Node node1, Node node2) {
         return graph.isChild(node1, node2);
     }
     
+    /** Returns whether {@code node1} is a parent of {@code node2}. */
     public boolean isParent(Node node1, Node node2) {
         return graph.isParent(node1, node2);
     }
@@ -1376,16 +1326,18 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     }
 
     /**
-     * @deprecated always {@code true}: there is no longer a network without explicit links.
+     * @deprecated always {@code true}: the links of a network are always explicit.
      */
     @Deprecated public boolean hasExplicitLinks() {
         return true;
     }
     
+    /** As {@link Graph#existsPath}: whether a path from {@code node1} to {@code node2} avoids {@code linksToIgnore}. */
     public boolean existsPath(Node node1, Node node2, boolean directed, List<Link<Node>> linksToIgnore) {
         return graph.existsPath(node1, node2, directed, linksToIgnore);
     }
     
+    /** Adds an undirected link between each pair of nodes in {@code nodeList} that were not siblings yet. */
     public void marry(Collection<Node> nodeList) {
         graph.marry(nodeList);
     }

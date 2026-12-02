@@ -22,6 +22,11 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * Static operations on temporal networks, such as Markov influence diagrams (MIDs): expanding them over time
+ * slices, applying discounts and the transition time to their utilities, and turning an expanded network into an
+ * influence diagram.
+ */
 public class TemporalNetOperations {
     
     private static final Logger logger = LogManager.getLogger(TemporalNetOperations.class);
@@ -41,11 +46,15 @@ public class TemporalNetOperations {
      * When invoking this method, probNet is a copy of the concise net. We add
      * new nodes, links, and potentials to make it a compact net.
      * If some of the slices of the concise net misses a node present in previous slices,
-     * adds the node to that slice
+     * adds the node to that slice, with the potential and the links of the previous one shifted.
+     * Each «Same as previous» potential of a node whose variable is also in the previous slice is
+     * replaced by a copy, shifted to its slice, of the potential it refers to.
      *
-     * @param probNet Network
+     * @param probNet Network, which is modified
      *
-     * @return Compact network
+     * @return the nodes of the compact network by time slice: element i holds the nodes of slice i
+     *
+     * @throws UnrecoverableException if a «Same as previous» potential has no earlier potential to copy
      */
     public static List<List<Node>> compactNetwork(ProbNet probNet) {
         List<Variable> withNothingToCopy = withNothingToCopy(probNet);
@@ -109,6 +118,9 @@ public class TemporalNetOperations {
     }
     
     /**
+     * Returns a copy of {@code probNet} completed into a compact network (see {@link #compactNetwork(ProbNet)}) and
+     * then expanded, slice after slice, up to the horizon of its temporal options.
+     *
      * @param probNet Original network
      *
      * @return expanded network
@@ -127,7 +139,7 @@ public class TemporalNetOperations {
      * Assigns nodes to slices in a collection of slices. Each slice is a
      * collection of nodes.
      *
-     * @return {@code List} of {@code List} of {@code Node}
+     * @return the temporal nodes of {@code probNet}: element i holds the nodes of slice i
      */
     private static List<List<Node>> classifyNodesbySlices(ProbNet probNet, List<Variable> variables) {
         int firstSliceIndex = Integer.MAX_VALUE;
@@ -163,7 +175,9 @@ public class TemporalNetOperations {
     }
     
     /**
-     * Condition: extendedNet in this class must be a compact net
+     * Adds to {@code probNet} a new slice that copies the last one of {@code classifiedNodes}, with its potentials
+     * and links shifted, and appends the new nodes to {@code classifiedNodes}.
+     * Condition: probNet must be a compact net
      */
     private static void generateNextSlice(ProbNet probNet, List<List<Node>> classifiedNodes) {
         List<Node> lastSliceNodes = classifiedNodes.get(classifiedNodes.size() - 1);
@@ -188,15 +202,15 @@ public class TemporalNetOperations {
     }
     
     /**
-     * TODO document: oldNode is a node in the last slice of the compact net
+     * Gives {@code newNode}, the copy of {@code oldNode} moved {@code timeDifference} slices, a copy of the first
+     * potential of {@code oldNode} shifted by {@code timeDifference}, and adds the links that potential needs. For a
+     * decision node without potentials, adds the links from the shifted parents of {@code oldNode} instead.
      * TODO We are assuming that there is only one potential per node. Revise
-     *
      */
     private static void expandPotentialAndLinks(ProbNet probNet, Node oldNode, Node newNode, int timeDifference) {
         
         Potential oldPotential;
         // If there is a node that not have any potential, skip
-        // TODO This code is skipping decision nodes as they have no potentials
         if (oldNode.getPotentials() != null && !oldNode.getPotentials().isEmpty()) {
             oldPotential = oldNode.getPotentials().get(0);
             
@@ -241,7 +255,8 @@ public class TemporalNetOperations {
     }
     
     /**
-     * Method that receives a node and retrieves all the nodes related to it that belong to other time slices
+     * Method that receives a node and retrieves all the nodes related to it that belong to other time slices: the
+     * nodes of the temporal variables with the same base name
      *
      * @param node Node of reference
      *
@@ -264,7 +279,7 @@ public class TemporalNetOperations {
             String nodeName = node.getVariable().getBaseName();
             // and then we go through all the potential variables
             for (Variable variable : listOfRelatedVariables) {
-                // if the variable being studied is not temporal and does not share its base name with the node
+                // if the variable being studied is not temporal or does not share its base name with the node
                 if (!(variable.isTemporal() && variable.getBaseName().compareTo(nodeName) == 0)) {
                     // it is removed from the list of related variables
                     listOfNotRelatedVariables.add(variable);
@@ -286,7 +301,11 @@ public class TemporalNetOperations {
     
     /**
      * Applies the changes necessary to indicate the time at which the transition of states
-     * in temporary networks is performed.
+     * in temporary networks is performed, according to the temporal options of {@code network}: with the transition
+     * in the middle of the cycle, the utilities of the first and the last slices are halved (except those of utility
+     * nodes whose factor is applied below, see {@link UtilityOperations#getsItsFactorBelow}); with the transition at
+     * the beginning, the utilities of slice 0 become zero; and with the transition at the end, those of the last
+     * slice become zero.
      *
      * @param network Network to be transformed
      */
@@ -342,7 +361,10 @@ public class TemporalNetOperations {
     }
     
     /**
-     * Apply the discounts for all temporal utility nodes in the expanded network
+     * Apply the discounts for all temporal utility nodes in the expanded network: the potential of each one is
+     * multiplied by 1 / (1 + discount)^t, where t is its time slice and the discount is that of its criterion adapted
+     * to the cycle length. Utility nodes whose factor is applied below (see
+     * {@link UtilityOperations#getsItsFactorBelow}) are left as they are.
      *
      * @param probNet Expanded network
      */
@@ -430,15 +452,19 @@ public class TemporalNetOperations {
     }
     
     /**
+     * Expands a copy of {@code probNet} into an influence diagram: the discounts and the time of the transition are
+     * applied, the numeric chance variables are turned into finite-states ones (a variable observed in the evidence,
+     * extended with the findings that the deterministic potentials force, into a variable with one state), and the
+     * Weibull hazards are turned into tables. {@code probNet} is not modified.
+     *
      * @param probNet               MID to be expanded
      * @param preResolutionEvidence evidence associated to probNet
-     * @param networkName           MID to be expanded
+     * @param networkName           name given to the expanded network
      *
-     * @return expanded network as an influence diagram with the associated evidence extended, the evidence generated from constant potentials,and the non-observed variables discretized,
-     * the discounts and the time of the transition applied and the Weibull hazards turned into tables,
-     * and the findings of {@code preResolutionEvidence} on its variables
+     * @return expanded network as an influence diagram, and the findings of {@code preResolutionEvidence} on its
+     * variables
      *
-     * @throws UnsupportedOperationException - when probNet is not an MID, the network cannot be expanded.
+     * @throws NotSupportedOperationException if probNet is not an MID
      */
     public static ExpandedNetwork expandNetwork(ProbNet probNet, EvidenceCase preResolutionEvidence, String networkName) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         //FIXME hardcoded
@@ -540,6 +566,10 @@ public class TemporalNetOperations {
 //	}
     
     
+    /**
+     * As {@link #transformToInfluenceDiagram(ProbNet)}, but a network that does not meet the constraints of an
+     * influence diagram throws {@link ConstraintViolatedException}.
+     */
     public static void transformToID(ProbNet expandedNetwork) throws ConstraintViolatedException {
         for (Node node : expandedNetwork.getNodes()) {
             Variable variable = node.getVariable();
@@ -562,7 +592,7 @@ public class TemporalNetOperations {
                                                   .stream()
                                                   .filter(node -> node.getVariable().isTemporal())
                                                   .toList();
-        //Variables are considered temporal when their timeSlice is Variable.noTemporalTimeSlice=Integer.MIN_VALUE
+        //Variables are considered not temporal when their timeSlice is Variable.noTemporalTimeSlice=Integer.MIN_VALUE
         temporalNodes.forEach(node -> {
             node.getVariable()
                 .setName(node.getVariable().getBaseName() + " |" + node.getVariable().getTimeSlice() + "|");

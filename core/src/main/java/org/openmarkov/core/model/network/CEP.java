@@ -15,7 +15,8 @@ import java.text.DecimalFormat;
 import java.util.*;
 
 /**
- * A CEP is a set of <b>n</b> intervals, each one with a cost, an effectiveness and possibly, an intervention.
+ * A CEP (cost-effectiveness partition) is a set of <b>n</b> intervals of the willingness to pay (lambda), each one
+ * with a cost, an effectiveness and possibly, an intervention.
  * Intervals are separated by <b>n-1</b> thresholds. The whole partition is delimited by the minimum and the maximum
  * threshold.
  *
@@ -23,6 +24,10 @@ import java.util.*;
  */
 public class CEP implements Cloneable {
     
+    /**
+     * Builds a CEP interval by interval: each interval added with {@code addRow} carries the threshold that closes
+     * it, and {@code build} adds the last interval, which has none.
+     */
     public static final class CEPBuilder {
         
         private double minThreshold = CEP.DEFAULT_MINIMAL_THRESHOLD;
@@ -82,8 +87,7 @@ public class CEP implements Cloneable {
     private double[] costs;
     private double[] effectiveness;
     /**
-     * An intervention is a potential. If it is a decision, its value is a {@code DeltaPotential}, otherwise,
-     * a {@code TreeADDPotential}
+     * The intervention of each interval, as a strategy tree; it may be {@code null}.
      */
     private StrategyTree[] strategyTrees;
     
@@ -114,13 +118,15 @@ public class CEP implements Cloneable {
     private int indentLevel; // TODO Remove?
     
     /**
-     * @param strategyTrees {@code Potential[]}
-     * @param costs         {@code double[]}
-     * @param effectiveness {@code double[]}
-     * @param thresholds    {@code double[]}
-     * @param minThreshold  {@code double}
-     * @param maxThreshold  {@code double}
+     * Creates a partition with one strategy tree, cost and effectiveness per interval, and the thresholds between
+     * consecutive intervals. The arrays are kept, not copied.
      *
+     * @param thresholds one fewer than the intervals; may be {@code null} when there is only one interval
+     *
+     * @throws CostEffectivenessException.WrongNumberOfCostsEffectivitiesAndInterventions
+     *         if the strategy trees, the costs and the effectiveness differ in number
+     * @throws CostEffectivenessException.WrongNumberOfThresholds
+     *         if there is not one threshold fewer than intervals
      */
     public CEP(
             StrategyTree[] strategyTrees, double[] costs, double[] effectiveness, double[] thresholds,
@@ -144,7 +150,7 @@ public class CEP implements Cloneable {
     }
     
     /**
-     * Creates a CEPartition with zero probability
+     * Creates a CEP with zero probability
      */
     private CEP() {
         zeroProbability = true;
@@ -153,16 +159,14 @@ public class CEP implements Cloneable {
     /**
      * Singleton for partitions with probability zero
      *
-     * @return CEPartition
+     * @return the CEP shared by all the partitions with probability zero
      */
     public static synchronized CEP getZeroPartition() {
         return ZERO_PARTITION;
     }
     
     /**
-     * @param lambda {@code double}
-     *
-     * @return Interval index corresponding to lambda. {@code int}
+     * @return Interval index corresponding to lambda; a lambda equal to a threshold belongs to the interval below it.
      */
     public int index(double lambda) {
         int numThresholds = costs.length - 1;
@@ -173,9 +177,7 @@ public class CEP implements Cloneable {
     }
     
     /**
-     * Multiplies costs and effectiveness per factor.
-     *
-     * @param factor {@code double}
+     * Multiplies costs and effectiveness per factor. A partition with zero probability is left as it is.
      */
     public void multiply(double factor) {
         if (!zeroProbability) {
@@ -187,9 +189,7 @@ public class CEP implements Cloneable {
     }
     
     /**
-     * Divides costs and effectiveness per factor.
-     *
-     * @param factor {@code double}
+     * Divides costs and effectiveness per factor. A partition with zero probability is left as it is.
      */
     public void divide(double factor) {
         if (!zeroProbability) {
@@ -202,8 +202,6 @@ public class CEP implements Cloneable {
     
     /**
      * Change the indentation in {@code toString()}. Used for nested interventions.
-     *
-     * @param indentLevel {@code int}
      */
     public void setIndentLevel(int indentLevel) {
         this.indentLevel = indentLevel;
@@ -233,68 +231,56 @@ public class CEP implements Cloneable {
     }
     
     /**
-     * @param lambda {@code double}
-     *
-     * @return Cost corresponding to lambda. {@code double}
+     * @return Cost corresponding to lambda.
      */
     public double getCost(double lambda) {
         return costs[index(lambda)];
     }
     
     /**
-     * @param interval {@code int}
-     *
-     * @return Cost corresponding to interval. {@code double}
+     * @return Cost corresponding to interval.
      */
     public double getCost(int interval) {
         return costs[interval];
     }
     
     /**
-     * @param lambda {@code double}
-     *
-     * @return Effectiveness corresponding to lambda. {@code double}
+     * @return Effectiveness corresponding to lambda.
      */
     public double getEffectiveness(double lambda) {
         return effectiveness[index(lambda)];
     }
     
     /**
-     * @param interval {@code int}
-     *
-     * @return Effectiveness corresponding to interval. {@code double}
+     * @return Effectiveness corresponding to interval.
      */
     public double getEffectiveness(int interval) {
         return effectiveness[interval];
     }
     
     /**
-     * @param lambda {@code double}
-     *
-     * @return TreeADDPotential corresponding to lambda. {@code TreeADDPotential}
+     * @return the strategy tree corresponding to lambda
      */
     public StrategyTree getIntervention(double lambda) {
         return strategyTrees[index(lambda)];
     }
     
     /**
-     * @param interval {@code int}
-     *
-     * @return TreeADDPotential corresponding to interval. {@code TreeADDPotential}
+     * @return the strategy tree corresponding to interval
      */
     public StrategyTree getIntervention(int interval) {
         return strategyTrees[interval];
     }
     
     /**
-     * @return All the interventions. {@code Intervention[]}
+     * @return All the interventions, one strategy tree per interval.
      */
     public StrategyTree[] getStrategyTrees() {
         return strategyTrees;
     }
     
     /**
-     * @return {@code boolean}
+     * @return whether this partition has zero probability, in which case it must not be taken into consideration
      */
     public boolean isZero() {
         return zeroProbability;
@@ -305,61 +291,36 @@ public class CEP implements Cloneable {
     }
     
     /**
-     * @param interval {@code int}
-     *
-     * @return threshold between interval and interval + 1. {@code double}
+     * @return threshold between interval and interval + 1.
      */
     public double getThreshold(int interval) {
         return thresholds[interval];
     }
     
-    /**
-     * @return {@code double[]}
-     */
     public double[] getThresholds() {
         return thresholds;
     }
     
-    /**
-     * @param cost     {@code double}
-     * @param interval {@code int}
-     */
     public void setCost(double cost, int interval) {
         costs[interval] = cost;
     }
     
-    /**
-     * @param eff      {@code double}
-     * @param interval {@code int}
-     */
     public void setEffectiveness(double eff, int interval) {
         effectiveness[interval] = eff;
     }
     
-    /**
-     * @return minThreshold. {@code double}
-     */
     public double getMinThreshold() {
         return minThreshold;
     }
     
-    /**
-     * @return maxThreshold. {@code double}
-     */
     public double getMaxThreshold() {
         return maxThreshold;
     }
     
-    /**
-     * @return effectiveness. {@code double[]}
-     */
     public double[] getEffectivities() {
         return effectiveness;
     }
     
-    /**
-     * @return costs. {@code double[]}
-     */
     public double[] getCosts() {
         return costs;
     }
@@ -458,9 +419,7 @@ public class CEP implements Cloneable {
     }
     
     /**
-     * Calculate net monetary benefit given the willigness to pay (lambda)
-     *
-     * @param lambda {@code double}
+     * Calculate net monetary benefit given the willingness to pay (lambda): effectiveness times lambda minus cost
      *
      * @return net monetary benefit given lambda
      */
@@ -470,12 +429,7 @@ public class CEP implements Cloneable {
     
     /**
      * Compares the thresholds and the cost and effectiveness they carry - the partition itself.
-     * The strategy trees and the threshold bounds are deliberately left out, as they always were.
-     *
-     * <p>This used to take a CEP rather than an Object, so it was an overload wearing the clothes of
-     * an override: no collection ever called it, and every {@code contains}, {@code remove} and
-     * {@code assertEquals} on partitions silently fell back to comparing object identities. What it
-     * compares is unchanged; only the door it hangs on.
+     * The strategy trees, the threshold bounds and the zero-probability mark are left out.
      */
     @Override public boolean equals(Object object) {
         return object instanceof CEP cep
@@ -487,9 +441,9 @@ public class CEP implements Cloneable {
     /**
      * Consistent with {@link #equals}: the same three arrays and nothing else.
      *
-     * <p>All three are written in place by {@code multiply} and {@code divide}, so this hash can move.
-     * No hash-based collection of partitions exists in the code today - they are kept in lists - and
-     * one must not hold a partition that is still being scaled.
+     * <p>The costs and the effectiveness are written in place by {@code multiply}, {@code divide},
+     * {@code setCost} and {@code setEffectiveness}, so this hash can move: a hash-based collection
+     * must not hold a partition that is still being changed.
      */
     @Override public int hashCode() {
         return 31 * (31 * Arrays.hashCode(thresholds) + Arrays.hashCode(costs)) + Arrays.hashCode(effectiveness);

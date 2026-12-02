@@ -44,7 +44,8 @@ import java.util.Deque;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
 /**
- * This class performs prune on {@code ProbNet}
+ * Static operations on a {@code ProbNet}: pruning, projection of evidence, topological sorting, conversion of numeric
+ * variables into finite-states ones, and queries about the decisions and the asymmetries of the network.
  *
  * @author Manuel Arias
  */
@@ -62,12 +63,11 @@ public class ProbNetOperations {
      * the {@code variablesOfEvidence}.
      * </ol>
      *
-     * @param probNet             Network
+     * @param probNet             Network, which is not modified
      * @param evidence            Evidence
      * @param variablesOfInterest Collection of the variables of interest
      *
-     * @return {@code ProbNet}. Evidence variables are removed in serial
-     * connections
+     * @return the pruned copy of {@code probNet}
      */
     public static ProbNet getPruned(ProbNet probNet, Collection<Variable> variablesOfInterest, EvidenceCase evidence) {
         ProbNet prunedProbNet = probNet.copy();
@@ -80,10 +80,11 @@ public class ProbNetOperations {
     
     /**
      * Projects the evidence in the {@code probNet} potentials and remove
-     * evidence variables
+     * evidence variables: each potential that contains an evidence variable is
+     * replaced by its projection on the evidence, which is discarded if it has
+     * no variables left or has one that is not in the network.
      *
-     * @param probNet  . {@code ProbNet}
-     * @param evidence . {@code EvidenceCase}
+     * @throws NonProjectablePotentialException if a potential cannot be projected on the evidence
      */
     public static void projectEvidence(ProbNet probNet, EvidenceCase evidence) throws NonProjectablePotentialException {
         List<Variable> variables = evidence.getVariables();
@@ -107,12 +108,8 @@ public class ProbNetOperations {
     }
     
     /**
-     * @param probNet Network
-     * @param node    {@code Node}
-     * @param nodes   {@code Collection} of {@code Node}
-     *
      * @return {@code true} if {@code node} has at least a neighbor
-     * other than those in {@code nodeList}
+     * other than those in {@code nodes}
      */
     public static boolean hasNeighborsOutside(GraphNetwork probNet, Node node, Collection<Node> nodes) {
         boolean hasNeighborsOutside = false;
@@ -134,7 +131,7 @@ public class ProbNetOperations {
     }
     
     /**
-     * Remove nodes that:
+     * Remove from {@code prunedProbNet} the barren nodes, those that:
      * <ol>
      * <li>Are not included in {@code variablesOfInterest}
      * <li>Are not included in {@code variablesOfEvidence}
@@ -143,9 +140,8 @@ public class ProbNetOperations {
      *
      * @param variablesOfEvidence Variables of evidence
      * @param variablesOfInterest Variables of interest
-     * @param prunedProbNet       . {@code ProbNet}
      *
-     * @return {@code ProbNet} without barren nodes.
+     * @return {@code prunedProbNet} itself, without barren nodes.
      */
     public static ProbNet removeBarrenNodes(ProbNet prunedProbNet, Collection<Variable> variablesOfInterest,
                                             HashSet<Variable> variablesOfEvidence) {
@@ -201,13 +197,10 @@ public class ProbNetOperations {
     
     /**
      * Removes the nodes that are not connected to the variables of interest by
-     * any path
+     * a path that the evidence leaves open. The nodes of the variables of
+     * interest and their neighbors are always kept.
      *
-     * @param probNet             . {@code ProbNet}
-     * @param variablesOfInterest . {@code Collection} of {@code Variable}
-     * @param variablesOfEvidence . {@code HashSet} of {@code Variable}
-     *
-     * @return {@code ProbNet}
+     * @return {@code probNet} itself
      */
     public static ProbNet removeUnreachableNodes(ProbNet probNet, Collection<Variable> variablesOfInterest,
                                                  HashSet<Variable> variablesOfEvidence) {
@@ -261,7 +254,7 @@ public class ProbNetOperations {
                     }
                 }
             }
-            // X has a children Y that is part of the evidence
+            // X has a children Y that is part of the evidence or an ancestor of it
             List<Node> xChildren = node.getChildren();
             for (Node child : xChildren) {
                 if (evidenceAndAncestors.contains(child)) {
@@ -314,21 +307,13 @@ public class ProbNetOperations {
         return probNet;
     }
     
-    /**
-     * @param node           . {@code Node}
-     * @param nodesToExplore . {@code UniqueStack} of {@code Node}
-     * @param nodesToKeep    . {@code HashSet} of {@code Node}
-     */
     private static void pushInExploreAndAddToKeep(Node node, UniqueStack<Node> nodesToExplore, Set<Node> nodesToKeep) {
         nodesToExplore.push(node);
         nodesToKeep.add(node);
     }
     
     /**
-     * @param probNet             . {@code ProbNet}
-     * @param variablesOfEvidence . {@code Collection} of {@code Variable}
-     *
-     * @return {@code HashSet} of {@code Node}
+     * @return the nodes of {@code probNet} of the variables of evidence; a variable not in the network is skipped
      */
     private static Set<Node> getEvidenceNodes(ProbNet probNet, Collection<Variable> variablesOfEvidence) {
         Set<Node> hashEvidenceNodes = new HashSet<>();
@@ -342,10 +327,7 @@ public class ProbNetOperations {
     }
     
     /**
-     * @param nodes . {@code ArrayList} of {@code Node}.
-     *
-     * @return {@code nodes} and its ancestors. {@code ArrayList} of
-     * {@code Node}.
+     * @return {@code nodes} and its ancestors.
      */
     private static Set<Node> getNodesAndAncestors(Collection<Node> nodes) {
         Set<Node> ancestors = new HashSet<>(nodes);
@@ -369,9 +351,10 @@ public class ProbNetOperations {
      * Uses the algorithm by Kahn (1962)
      *
      * @param probNet         Network
-     * @param variablesToSort Variables to sort	 *
+     * @param variablesToSort Variables to sort
      *
-     * @return List of variables sorted topologically
+     * @return List of variables sorted topologically: those of {@code variablesToSort} whose nodes are in the order
+     * that {@link #sortTopologically(ProbNet)} returns
      */
     public static List<Variable> sortTopologically(ProbNet probNet, List<Variable> variablesToSort) {
         List<Node> sortedNodes = sortTopologically(probNet);
@@ -389,7 +372,8 @@ public class ProbNetOperations {
      *
      * @param probNet Network
      *
-     * @return List of variables sorted topologically
+     * @return the nodes of {@code probNet} sorted topologically, following its directed links; the nodes in a
+     * directed cycle, and those below them, are left out
      */
     public static List<Node> sortTopologically(ProbNet probNet) {
         ProbNet graph = probNet.copy();
@@ -427,15 +411,23 @@ public class ProbNetOperations {
     }
     
     /**
-     * Converts numerical variables with neither evidence nor induced findings
-     * (such as a delta potential) that are deterministically defined by their
-     * parents into finite state variables. It also adapts the potentials
-     * affected by these conversions.
+     * Converts the numerical variables of the chance nodes into finite state
+     * variables, in a copy of {@code probNet}. A variable with a finding in
+     * {@code evidence} becomes a variable with one state, named by the observed
+     * value, whose potential gives for each configuration of its parents how
+     * likely that value is; in {@code evidence} itself, its finding is replaced
+     * by one on the new variable. Any other numerical variable takes as states
+     * the values that its potential gives for the configurations of its
+     * parents, rounded to its precision. It also adapts the potentials affected
+     * by these conversions.
      *
      * @param probNet  Network
      * @param evidence Evidence
      *
-     * @return Network with numerical variables transformed into FS
+     * @return Network with numerical variables transformed into finite-states ones
+     *
+     * @throws NonProjectablePotentialException if a potential cannot be projected on a configuration of the parents,
+     *                                          or the density of an observed value cannot be computed
      */
     public static ProbNet convertNumericalVariablesToFS(ProbNet probNet, EvidenceCase evidence) throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         ProbNet convertedNet = probNet.copy();
@@ -601,8 +593,7 @@ public class ProbNetOperations {
                     nextConfiguration = true;
                     writeStateOfParent(parentVariable, nextStateIndex, originalVariables, configuration);
                 } else {
-                    // The parent goes back to its first state, in the configuration too: it used to stay in its
-                    // last one, so some configurations were never asked and others were asked twice
+                    // The parent goes back to its first state, in the configuration too
                     parentIndices[parentIndex] = 0;
                     writeStateOfParent(parentVariable, 0, originalVariables, configuration);
                     parentIndex++;
@@ -716,9 +707,13 @@ public class ProbNetOperations {
     }
     
     /**
-     * @param potential          Potential
-     * @param projectedPotential Projected potential
-     * @param configuration      - configuration of projected variables
+     * Writes the values of {@code projectedPotential} (and its uncertain values, if it has them and
+     * {@code potential} is an {@link UncertainTablePotential}) into the entries of {@code potential} that match
+     * {@code configuration}. The values are copied, not added. {@code projectedPotential} must have the variables of
+     * {@code potential} that are not in {@code configuration}, and the conditioned variable must be the first one in
+     * both.
+     *
+     * @param configuration - configuration of projected variables
      */
     public static void sumProjectedPotential(TablePotential potential, TablePotential projectedPotential,
                                              EvidenceCase configuration) {
@@ -816,6 +811,11 @@ public class ProbNetOperations {
         return potential.getVariables().stream().anyMatch(convertedVariables::contains);
     }
     
+    /**
+     * Returns the states among {@code restrictedVariableStates}, of the destination variable of {@code link}, that
+     * the restrictions of the link allow when its source variable takes {@code state}. The link must have
+     * restrictions.
+     */
     public static List<State> getUnrestrictedStates(Link<Node> link, State[] restrictedVariableStates, State state) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         List<State> nonRestrictedStates = new ArrayList<>();
         Potential linkRestrictions = link.getRestrictionsPotential();
@@ -833,6 +833,11 @@ public class ProbNetOperations {
         return nonRestrictedStates;
     }
     
+    /**
+     * Returns whether a link of the network makes it asymmetric: a link with a total restriction, a link with
+     * restrictions into a decision, or a link with revealing conditions that reveal its child only for some states of
+     * its parent.
+     */
     public static boolean hasStructuralAsymmetry(ProbNet probNet) {
         boolean asymmetryFound = false;
         
@@ -862,6 +867,10 @@ public class ProbNetOperations {
         return hasOrderAsymmetry(probNet, null);
     }
     
+    /**
+     * As {@link #hasOrderAsymmetry(ProbNet)}, except that the decisions whose variables are in {@code evidentialNodes}
+     * are discarded from the unordered decisions found at the end; {@code null} discards none.
+     */
     public static boolean hasOrderAsymmetry(ProbNet probNet, List<Variable> evidentialNodes) {
         List<Node> parentlessDecisions = getParentlessDecisions(probNet);
         if (parentlessDecisions.size() == 1) {
@@ -915,9 +924,9 @@ public class ProbNetOperations {
     }
     
     /**
-     * @param probNet A DAN
+     * @param probNet A DAN (decision analysis network)
      *
-     * @return A list of chance variables that are observable; this list includes always observed variables and
+     * @return The nodes of the chance variables that are observable; this set includes always observed variables and
      * those variables that can be reached from an always observed variable or from a decision, always following
      * a path formed exclusively by revelation links.
      */
@@ -970,7 +979,7 @@ public class ProbNetOperations {
     }
     
     /**
-     * Generates a list of decision nodes that don't have parent decisions
+     * Generates a list of decision nodes that don't have a decision among their ancestors
      *
      * @param probNet Network
      *
@@ -1039,12 +1048,10 @@ public class ProbNetOperations {
     }
     
     /**
-     * Returns the list of predecessor decisions of node decisionNode
+     * Returns the decisions that are ancestors of {@code node} through paths with no other decision in between. A
+     * decision reached through several such paths appears once for each.
      *
-     * @param node    Node
-     * @param probNet Network
-     *
-     * @return Predecessors of the decision node
+     * @param probNet Network, which is not used
      */
     public static List<Node> getPredecessorDecisions(Node node, ProbNet probNet) {
         List<Node> predecessorDecisions = new ArrayList<>();
@@ -1067,6 +1074,11 @@ public class ProbNetOperations {
         return predecessorDecisions;
     }
     
+    /**
+     * Returns the decisions in the order in which they are made, for as long as that order is total: it stops when
+     * no remaining decision, or more than one, lacks a decision among its ancestors. The nodes returned belong to a
+     * copy of {@code probNet}.
+     */
     public static List<Node> getDecisionSequence(ProbNet probNet) {
         List<Node> decisionSequence = new ArrayList<>();
         ProbNet probNetCopy = probNet.copy();
@@ -1083,7 +1095,9 @@ public class ProbNetOperations {
     /**
      * Method to add non-forgetting arcs.
      * The assumption of "no forgetting" is made explicit by arcs
-     * from predecessors of decision nodes
+     * from predecessors of decision nodes: taking the decisions in topological
+     * order, each decision and each of its parents get a link to every later
+     * decision, where it is missing.
      *
      * @param probNet Network
      */
@@ -1137,6 +1151,10 @@ public class ProbNetOperations {
         }
     }
     
+    /**
+     * Returns the decisions from which there is a directed path to the decision of {@code variable}, that decision
+     * included, followed by the chance variables that are parents of any of those decisions.
+     */
     public static List<Variable> getInformationalPredecessors(ProbNet network, Variable variable) {
         Node decisionNode = network.getNode(variable);
         
@@ -1163,10 +1181,7 @@ public class ProbNetOperations {
     }
     
     /**
-     * @param node {@code Node}.
-     *
-     * @return {@code node} and its ancestors. {@code Set} of
-     * {@code Node}.
+     * @return the ancestors of {@code node}, not including {@code node} itself.
      */
     public static Set<Node> getNodeAncestors(Node node) {
         Set<Node> ancestors = new HashSet<>();

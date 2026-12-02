@@ -24,7 +24,8 @@ import java.util.stream.IntStream;
 /**
  * A variable (for instance, a random variable or a decision). Each
  * {@code Node} in a {@code ProbNet}work represents a
- * {@code Variable}
+ * {@code Variable}. A name that ends in a time slice, such as
+ * {@code "X [3]"}, makes the variable temporal.
  *
  * @author Manuel Arias
  * @author fjdiez
@@ -47,8 +48,7 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
      */
     protected String name;
     /**
-     * List of states that this variable can take on. Each state will be a
-     * {@code String}.
+     * States that this variable can take on.
      */
     private State[] states;
     /**
@@ -86,11 +86,9 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     // Constructors
     
     /**
-     * Constructor for discrete variables.
-     *
-     * @param name   {@code String}
-     * @param states {@code String[]}
-     *               Condition: All the states must be different
+     * Constructor for discrete variables: creates a finite-states variable
+     * that keeps the array {@code states} itself, not a copy.
+     * Condition: All the states must be different
      */
     public Variable(String name, State[] states) {
         this.states = states;
@@ -100,16 +98,8 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     }
     
     /**
-     * Constructor for discrete variables. It takes advantage of the feature of
-     * variable-length argument lists of Java 5 in order to accept the names of
-     * the states.
-     * <p>
-     * Creates a {@code FSVariable} whose states are given by the names
-     * {@code namesStates} states.
-     *
-     * @param nameVariable a {@code String}
-     * @param stateNames   a sequence of {@code String} by using the facilities of
-     *                     Java 5.
+     * Constructor for discrete variables: creates a finite-states variable
+     * whose states have the names {@code stateNames}.
      */
     public Variable(String nameVariable, String... stateNames) {
         int numStates = stateNames.length;
@@ -125,11 +115,8 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     /**
      * Constructor for discrete variables.
      * <p>
-     * Creates a {@code FSVariable} with {@code numStates} states. The
-     * i-th state is named as "i".
-     *
-     * @param name      a {@code String}
-     * @param numStates {@code int}
+     * Creates a finite-states variable with {@code numStates} states. The
+     * i-th state is named as "i", counting from 0.
      */
     public Variable(String name, int numStates) {
         this.states = new State[numStates];
@@ -161,12 +148,10 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
      * <p>
      * A continuous variable is defined in an interval. In this case the
      * interval is (-infinity, +infinity)
-     *
-     * @param name {@code String}
      */
     public Variable(String name) {
         
-        // Closed at -infinity, as it has always been stored; no number reaches an infinite end
+        // Closed at -infinity; no number reaches an infinite end
         this(name, new State[]{new State("0")},
              new PartitionedInterval(true, Double.NEGATIVE_INFINITY, Double.POSITIVE_INFINITY, false), 0.0);
         this.variableType = VariableType.NUMERIC;
@@ -176,13 +161,6 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
      * Constructor for continuous variables.
      * <p>
      * A continuous variable is defined in an interval.
-     *
-     * @param name        . {@code String}
-     * @param leftClosed  . {@code boolean}
-     * @param min         . {@code double}
-     * @param max         . {@code double}
-     * @param rightClosed . {@code boolean}
-     * @param precision   . {@code double}
      */
     public Variable(String name, boolean leftClosed, double min, double max, boolean rightClosed, double precision) {
         
@@ -192,16 +170,13 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     }
     
     /**
-     * Constructor for hybrid variables (discrete and continuous).
+     * Constructor for hybrid variables (discrete and continuous): creates a
+     * discretized variable, whose states correspond to the subintervals of
+     * {@code partitionedInterval}.
      * <p>
      * The interval in with is defined the continuous variable is the addition
      * of the set of intervals.
-     *
-     * @param name                . {@code String}
-     * @param states              . {@code String[]}
-     * @param partitionedInterval . {@code PartitionedInterval}
-     * @param precision           . {@code double}
-     *                            Condition: states.length = partitionedInterval.getNumSubintervals()
+     * Condition: states.length = partitionedInterval.getNumSubintervals()
      */
     public Variable(String name, State[] states, PartitionedInterval partitionedInterval, double precision) {
         
@@ -242,10 +217,7 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     }
     
     /**
-     * @param propertyName Property name
-     *
      * @return property value if exists, otherwise {@code null}
-     * {@code String} and value = {@code String}
      */
     public String getAdditionalProperty(String propertyName) {
         String property = null;
@@ -255,10 +227,6 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
         return property;
     }
     
-    /**
-     * @param propertyValue Property value
-     * @param propertyName  Property name
-     */
     public void setAdditionalProperty(String propertyName, String propertyValue) {
         additionalProperties.put(propertyName, propertyValue);
     }
@@ -298,8 +266,10 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     }
 
     /**
-     * Refuses {@code name} for a state of this variable, other than {@code except}, if it is empty or another state
-     * already has it.
+     * Refuses {@code name} for a state of this variable, other than {@code except}, if another state already has it
+     * or, for a variable with named states, if it is empty.
+     *
+     * @throws InvalidArgumentException if the name is refused
      */
     public void checkStateName(String name, @Nullable State except) {
         if (hasNamedStates() && (name == null || name.isBlank())) {
@@ -321,6 +291,7 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
         state.setName(newName);
     }
     
+    /** @return the index of the state named {@code stateName}, or -1 if there is none */
     public int getStateIndex(String stateName) {
         return IntStream.range(0, states.length)
                         .filter(i -> states[i].getName().contentEquals(stateName))
@@ -333,11 +304,8 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     }
     
     /**
-     * @param state . {@code State}
-     *
-     * @return stateIndex of state. {@code int}
-     *
-     * @throws Error if state does not exist
+     * @return the index of the first state of this variable equal to {@code state} (states compare by name), or -1
+     * if there is none
      */
     public int getStateIndex(State state) {
         for (int i = 0; i < states.length; i++) {
@@ -363,9 +331,9 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     }
 
     /**
-     * @param value . {@code double}
-     *
-     * @return The state index corresponding to value. {@code int}
+     * @return The state index corresponding to value: for a finite-states variable, the index of the state named as
+     * the value rounded to the precision (-1 if there is none); otherwise, the index of the subinterval that contains
+     * the value.
      */
     public int getStateIndex(double value) {
         if (variableType == VariableType.FINITE_STATES) {
@@ -375,16 +343,16 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
         return indexOfSubinterval;
     }
     
-    /**
-     * @return variableType. {@code VariableType}
-     */
     public VariableType getVariableType() {
         
         return variableType;
     }
     
     /**
-     * @param variableType the variableType to set
+     * Sets the variable type and adapts the states and the partitioned interval to it: a numeric variable gets a
+     * single state with an empty name and an interval from minus to plus infinity; a discretized one, a default
+     * interval with one subinterval per state; an event variable, a single state named "event" and the interval
+     * from 0 to plus infinity. A finite-states variable keeps both.
      */
     public void setVariableType(VariableType variableType) {
         
@@ -402,7 +370,6 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
                 setPartitionedInterval(
                         new PartitionedInterval(getDefaultInterval(getNumStates()), getDefaultBelongs(getNumStates())));
                 break;
-            //2019 - created type Event - 11/04/2020 added a state named event
             case EVENT:
                 //FIXME 13/01/2023; check partitioned interval; this is set because DeltaPotentialPanel uses it. Not needed for EVENT variables
                 this.setStates(new State[] { new State("event") });
@@ -416,15 +383,13 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
         
     }
     
-    /**
-     * @return name. {@code String}
-     */
     public String getName() {
         return name;
     }
     
     /**
-     * @param newName . {@code String}
+     * Sets the name, and with it the base name and the time slice: a name such as {@code "X [3]"} makes the variable
+     * temporal, in slice 3, and a name without a time slice makes it not temporal.
      */
     public void setName(String newName) {
         parseNameIntoParts(newName);
@@ -438,7 +403,7 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     }
 
     /**
-     * @param newBaseName . {@code String}
+     * Sets the base name and rebuilds the name with it, keeping the time slice.
      */
     public void setBaseName(String newBaseName) {
         this.baseName = newBaseName;
@@ -473,7 +438,8 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     }
     
     /**
-     * Replaces all states and updates potentials. Delegates to
+     * Replaces the states of the variable of {@code node}, which should be this one; if their number changes, the
+     * potentials of {@code node} and of its children are reset. Delegates to
      * {@link VariableStateOperations#replaceStates}.
      */
     public void replaceStates(Node node, State[] newStates) {
@@ -481,7 +447,8 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     }
     
     /**
-     * Dispatches a state modification action. Delegates to
+     * Dispatches a state modification action. {@code stateIndex} is the insertion position for
+     * {@link StateAction#ADD} and, for the other actions, the position counted from the last state. Delegates to
      * {@link VariableStateOperations#modifyState}.
      */
     public void modifyState(Node node, StateAction stateAction, int stateIndex, String newName) {
@@ -489,9 +456,7 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     }
     
     /**
-     * @param index . {@code int}
-     *
-     * @return Name of states[index]. {@code String}.
+     * @return Name of states[index].
      * Condition: index must be a number between 0 and (number-of-states -
      * 1).
      */
@@ -501,9 +466,7 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     }
     
     /**
-     * @param name Name
-     *
-     * @return The state whose name is 'name'
+     * @return The state whose name is 'name', or {@code null} if there is none
      */
     public @Nullable State getState(String name) {
         int index = getStateIndex(name);
@@ -513,33 +476,21 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
         return states[index];
     }
     
-    /**
-     * @return partitionedInterval. {@code PartitionedInterval}
-     */
     public PartitionedInterval getPartitionedInterval() {
         
         return partitionedInterval;
     }
     
-    /**
-     * @param partitionedInterval the partitionedInterval to set
-     */
     public void setPartitionedInterval(PartitionedInterval partitionedInterval) {
         
         this.partitionedInterval = partitionedInterval;
     }
     
-    /**
-     * @return precision. {@code double}
-     */
     public double getPrecision() {
         
         return precision;
     }
     
-    /**
-     * @param precision the precision to set
-     */
     public void setPrecision(double precision) {
         
         this.precision = precision;
@@ -564,6 +515,10 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
         return potential;
     }
     
+    /**
+     * Returns the {@code numStates + 1} limits of {@code numStates} subintervals: minus infinity, then the multiples
+     * of the precision starting at 0, and plus infinity.
+     */
     public double[] getDefaultInterval(int numStates) {
         double[] interval = new double[numStates + 1];
         interval[0] = Double.NEGATIVE_INFINITY;
@@ -581,6 +536,11 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
      * private double[] getDefaultInterval(int numStates) { double [] interval =
      * new double[numStates+1]; interval[0] = 0; int count = 2; for (int i=1;i
      * <= numStates; i++){ interval[i] = count; count += 2; } return interval; }
+     */
+    /**
+     * Returns, for the {@code numStates + 1} limits of {@code numStates} subintervals, whether each limit belongs to
+     * the subinterval on its left, as {@link PartitionedInterval} reads it: only the first does, which leaves every
+     * subinterval closed on the left except the first one.
      */
     public static boolean[] getDefaultBelongs(int numStates) {
         boolean[] limits = new boolean[numStates + 1];
@@ -603,8 +563,6 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
      * Changes or sets for the first time the time slice. Modifies the variable
      * name adding or changing [timeSlice]. If the variable is not temporal
      * change to temporal.
-     *
-     * @param timeSlice . {@code int}
      */
     public void setTimeSlice(int timeSlice) {
         this.timeSlice = timeSlice;
@@ -658,16 +616,10 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
         this.name = nameWithBaseName(baseName);
     }
     
-    /**
-     * @return the unit
-     */
     public @Nullable StringWithProperties getUnit() {
         return unit;
     }
     
-    /**
-     * @param unit the unit to set
-     */
     public void setUnit(@Nullable StringWithProperties unit) {
         this.unit = unit;
     }
@@ -702,8 +654,8 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     }
     
     /**
-     * This method returns a valid status name based on the current
-     * states and a based prefix defined as a constant in this class
+     * Returns the first of the names "state0", "state1", "state2"... that no
+     * state of this variable has.
      *
      * @return a new valid name for a state
      */

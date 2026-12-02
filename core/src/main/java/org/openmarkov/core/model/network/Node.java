@@ -28,9 +28,9 @@ import static org.openmarkov.core.model.network.VariableType.FINITE_STATES;
 import static org.openmarkov.core.model.network.VariableType.NUMERIC;
 
 /**
- * A probabilistic node has a set of conditional probabilities, one variable,
- * etc. The structural aspect of the underlying  graph is in the node
- * associated.
+ * A node of a {@code ProbNet}: it holds one variable, the node type, the
+ * potentials assigned to it and its display properties. Its links are kept in
+ * the graph of the network it belongs to.
  *
  * @author Manuel Arias
  * @author fjdiez
@@ -64,7 +64,7 @@ public class Node implements Cloneable, ClassLocalizable {
     protected final transient ProbNet probNet;
     
     /**
-     * Potentials associated to this node (CPTs, utility functions, link restrictions).
+     * Potentials associated to this node (conditional probabilities, utility functions, policies).
      * Wrapped in a synchronized list so that individual operations ({@link #addPotential},
      * {@link #removePotential}, {@link #clearPotentials}) are thread-safe.
      * Compound operations ({@link #setPotential}, {@link #setPotentials}) use an explicit
@@ -103,21 +103,19 @@ public class Node implements Cloneable, ClassLocalizable {
     private double coordinateY = 100;
     private boolean alwaysObserved = false;
     
-    // 24/10/2020
     /**
      * Event nodes property which indicates its behaviour when triggered by another event:
      * When true a new instance of the event with its timestamp is queued (the event may be several times in the queue)
      * When false there is only an instance of the event in the queue at maximum:
-     * if the event is in the queue, it is added to it. Otherwise the timestamp of the event is modified.
+     * an instance already in the queue is replaced by the new one, with its new timestamp.
      */
     private boolean alwaysAppend = false;
     
     // Constructor
     
     /**
-     * @param probNet  {@code ProbNet}
-     * @param variable {@code Variable}
-     * @param nodeType {@code NodeType}
+     * Creates a node of {@code probNet} for {@code variable}, without adding it to the network. The variable of a
+     * utility node becomes numeric, and that of an event node becomes of type event.
      */
     public Node(ProbNet probNet, Variable variable, NodeType nodeType) {
         this.probNet = probNet;
@@ -136,9 +134,9 @@ public class Node implements Cloneable, ClassLocalizable {
     }
     
     /**
-     * Copy Constructor for the GUI
-     *
-     * @param node Node
+     * Copy Constructor for the GUI. The copy shares the network, the variable and the potential objects of
+     * {@code node}, and copies its additional properties and whether it is always observed; its other properties
+     * (coordinates, purpose, relevance, comment, policy type...) take their default values.
      */
     public Node(Node node) {
         this.probNet = node.getProbNet();
@@ -265,18 +263,14 @@ public class Node implements Cloneable, ClassLocalizable {
     }
 
     /**
-     * @param potential {@code Potential}
+     * Removes the first potential of this node that is equal to {@code potential}.
      *
-     * @return {@code true} if {@code potentialList} contained the
-     * specified element; otherwise {@code false}.
+     * @return {@code true} if this node had such a potential; otherwise {@code false}.
      */
     public boolean removePotential(Potential potential) {
         return potentials.remove(potential);
     }
     
-    /**
-     * @return {@code NodeType}
-     */
     public NodeType getNodeType() {
         return nodeType;
     }
@@ -335,9 +329,6 @@ public class Node implements Cloneable, ClassLocalizable {
         return Collections.unmodifiableMap(additionalProperties);
     }
     
-    /**
-     * @return probNet. {@code ProbNet}
-     */
     public ProbNet getProbNet() {
         return probNet;
     }
@@ -511,65 +502,40 @@ public class Node implements Cloneable, ClassLocalizable {
     }
     
     
-    /**
-     * @return {@code String}
-     */
     public String getPurpose() {
         return purpose;
     }
     
-    /**
-     * @param purpose {@code String}
-     */
     public void setPurpose(String purpose) {
         this.purpose = purpose;
     }
     
-    /**
-     * @return {@code double}
-     */
     public double getRelevance() {
         return relevance;
     }
     
-    /**
-     * @param relevance {@code double}
-     */
     public void setRelevance(double relevance) {
         this.relevance = relevance;
     }
     
-    /**
-     * @return the comment. {@code String}
-     */
     public String getComment() {
         return comment;
     }
     
-    /**
-     * @param comment the comment to set. {@code String}
-     */
     public void setComment(String comment) {
         this.comment = comment;
     }
     
-    /**
-     * @return the modelType. {@code PolicyType}
-     */
     public PolicyType getPolicyType() {
         return policyType;
     }
     
-    /**
-     * @param policyType the modelType to set. {@code PolicyType}
-     */
     public void setPolicyType(PolicyType policyType) {
         this.policyType = policyType;
     }
     
     /**
-     * @return {@code true} if it is a decision node with a non uniform potential.
-     * {@code boolean}
+     * @return {@code true} if it is a decision node with at least one potential.
      */
     public boolean hasPolicy() {
         return nodeType == NodeType.DECISION && !potentials.isEmpty();
@@ -577,7 +543,7 @@ public class Node implements Cloneable, ClassLocalizable {
     
     
     /**
-     * @return true if the variable is a supervalue node. False if does not
+     * @return true if this node has two or more utility parents
      */
     public boolean isSuperValueNode() {
         Node utilityNode = probNet.getNode(variable);
@@ -610,14 +576,14 @@ public class Node implements Cloneable, ClassLocalizable {
     }
     
     /**
-     * @return true if a node has only utility parents
+     * @return true if a node has only utility parents, also when it has no parents
      */
     public boolean checkOnlyUtilityparents() {
         return getUtilityParents().size() == getParents().size();
     }
     
     /**
-     * @return True if the node has only numerical parents
+     * @return True if the node has at least one numerical parent and no finite-states or discretized parent
      */
     public boolean onlyNumericalParents() {
         List<Node> numericalParents = new ArrayList<>();
@@ -634,55 +600,37 @@ public class Node implements Cloneable, ClassLocalizable {
         return !numericalParents.isEmpty() && finiteStatesOrDiscretizedParents.isEmpty();
     }
     
-    /**
-     * Returns the isInput.
-     *
-     * @return the isInput.
-     */
     public boolean isInput() {
         return isInput;
     }
     
-    /**
-     * Sets the isInput.
-     *
-     * @param isInput the isInput to set.
-     */
     public void setInput(boolean isInput) {
         this.isInput = isInput;
     }
     
-    /**
-     * @return the alwaysObserved
-     */
     public boolean isAlwaysObserved() {
         return alwaysObserved;
     }
     
-    /**
-     * @param alwaysObserved the alwaysObserved to set
-     */
     public void setAlwaysObserved(boolean alwaysObserved) {
         this.alwaysObserved = alwaysObserved;
     }
     
-    // 24/10/2020 - event nodes queue behaviour
+    // event nodes queue behaviour
     /**
      * Returns true if alwaysAppend is set.
      * alwaysAppend is an event nodes property which indicates its behaviour when triggered by another event:
      * When true a new instance of the event with its timestamp is queued (the event may be several times in the queue)
      * When false there is only an instance of the event in the queue at maximum:
-     * if the event is in the queue, it is added to it. Otherwise the timestamp of the event is modified.
+     * an instance already in the queue is replaced by the new one, with its new timestamp.
      */
     public boolean isAlwaysAppend() {
         return alwaysAppend;
     }
     
     /**
-     * Sets the property alwaysAppend of event nodes.
-     * alwaysAppend is an event nodes property which indicates its behaviour when triggered by another event:
-     * When true a new instance of the event with its timestamp is queued (the event may be several times in the queue)
-     * When false there is only an instance of the event in the queue at maximum:*
+     * Sets the property alwaysAppend of event nodes; see {@link #isAlwaysAppend()}.
+     *
      * @param alwaysAppend - true if the event is always queued when triggered by another event.
      */
     public void setAlwaysAppend(boolean alwaysAppend) {
@@ -713,6 +661,8 @@ public class Node implements Cloneable, ClassLocalizable {
     /**
      * Creates a clone of this node bound to the given {@code ProbNet}, copying
      * all metadata (coordinates, purpose, relevance, etc.) but not potentials.
+     * The clone is not added to {@code probNet}. For a utility node, the cloned
+     * variable takes the decision criterion of {@code probNet} with the same name.
      *
      * @param probNet the target network for the cloned node
      *
@@ -735,12 +685,11 @@ public class Node implements Cloneable, ClassLocalizable {
 
     /**
      * Copies onto {@code target} everything that describes this node other than what identifies
-     * it: its variable, its type, and the network it belongs to.
+     * it (its variable, its type, and the network it belongs to) and its potentials, which are not
+     * copied either.
      * <p>
      * Both ways of copying a network come through here, {@link #clone(ProbNet)} and the shallow
-     * copy in {@code ProbNetCopier}, because each used to carry its own list of properties and the
-     * two lists had drifted apart while agreeing on what to forget. A property added to a node can
-     * no longer be carried by one way of copying and dropped by the other.
+     * copy in {@code ProbNetCopier}, so that they carry the same properties.
      *
      * @param target the node that receives the properties
      */
@@ -752,17 +701,16 @@ public class Node implements Cloneable, ClassLocalizable {
         target.setComment(this.getComment());
         target.setAdditionalProperties(this.additionalProperties);
         target.setAlwaysObserved(this.isAlwaysObserved());
-        // The three below decide behaviour rather than appearance, which is why losing them did
-        // not look like a copy with something missing: it looked like a different model that
-        // works. A decision whose policy was imposed goes back to having one computed, and an
-        // event node stops appending, which is what EventEvaluation reads to simulate it.
+        // The three below decide behaviour rather than appearance: whether the policy of a decision
+        // is imposed or computed, and whether an event node appends, which is what EventEvaluation
+        // reads to simulate it.
         target.setPolicyType(this.getPolicyType());
         target.setInput(this.isInput());
         target.setAlwaysAppend(this.isAlwaysAppend());
     }
     
     /**
-     * @return the last potential in this node's list
+     * @return the last potential in this node's list; throws {@code IndexOutOfBoundsException} if it has none
      */
     //TODO: very possibly removal
     public Potential getPreviousPotential() {
@@ -770,6 +718,10 @@ public class Node implements Cloneable, ClassLocalizable {
         return getPotentials().get(x);
     }
     
+    /**
+     * Returns whether the temporal evolution of this node can be computed: its variable is temporal and, for a
+     * chance node, of finite states.
+     */
     public boolean temporalEvolutionCanBeExecuted() {
         return this.getVariable().isTemporal() &&
                 !(
@@ -778,6 +730,10 @@ public class Node implements Cloneable, ClassLocalizable {
                 );
     }
     
+    /**
+     * Returns the variable of the network with the same base name as this node's in the next time slice, or
+     * {@code null} if this node is not temporal or the network has no such variable.
+     */
     public @Nullable Variable nextSlice() {
         if (!this.getVariable().isTemporal()) {
             return null;

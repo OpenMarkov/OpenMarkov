@@ -12,11 +12,17 @@ import java.math.MathContext;
 import java.text.DecimalFormat;
 import java.util.HashSet;
 
+/**
+ * Static helpers to round numbers to a precision, to convert between positions in a table shown in the GUI and
+ * positions in a potential, and to choose the default name of a new node.
+ *
+ * @author maryebra
+ */
 public class Util {
     
     /**
      * find the symbols for left-closed, left-open, right-closed or right-open
-     * characters
+     * characters: whether the name of any state contains '[', '(', ')' or ']'
      *
      * @param states - array of intervals of the states
      *
@@ -69,7 +75,7 @@ public class Util {
      * @param numOfStates  Number of states of the node.
      * @param numOfParents Number of parents of the node.
      *
-     * @return the value position on potential.
+     * @return the row of the JTable that shows the value.
      */
     public static int toPositionOnJtable(int index, int col, int numOfStates, int numOfParents) {
         
@@ -80,10 +86,6 @@ public class Util {
     /**
      * Traslates a {@code String} from windows style to UNIX (change \\
      * for /)
-     *
-     * @param windowsString {@code String}
-     *
-     * @return String
      */
     public static String windows2unixPath(String windowsString) {
         int longStr = windowsString.length();
@@ -173,12 +175,10 @@ public class Util {
     }
     
     /**
-     * @param value     Value
-     * @param precision Precision
+     * Rounds {@code value} to the number of decimals of {@code precision}, as {@link #numDecimalsOf} counts them; a
+     * precision of "0.25" or "0.5" rounds to a multiple of it instead. Infinite values are returned unchanged.
      *
      * @return rounded value with the given precision
-     *
-     * @author maryebra
      */
     public static double roundWithPrecision(double value, String precision) {
         if (value == Double.NEGATIVE_INFINITY || value == Double.POSITIVE_INFINITY) {
@@ -270,13 +270,9 @@ public class Util {
     }
     
     /**
-     * It rounds 'x' with 'numDecimals' exact decimals.
-     * If the rounded number has got some zeros at the end,
-     * this function removes them (E.g.: 0.234000 &#62; 0.234)
-     *
-     * @param x           X
-     * @param epsilon     Epsilon
-     * @param numDecimals Number of decimals
+     * It rounds 'x' with 'numDecimals' exact decimals, and then with one decimal
+     * fewer each time, for as long as each step changes the result by less than
+     * {@code epsilon}.
      *
      * @return rounded double
      */
@@ -298,15 +294,14 @@ public class Util {
         return lastRounded;
     }
     
+    /** Rounds {@code x} to {@code numDecimals} significant figures, not decimals. */
     public static double roundWithSignificantFigures(double x, int numDecimals) {
         return BigDecimal.valueOf(x).round(new MathContext(numDecimals)).doubleValue();
     }
     
     /**
-     * It rounds 'x' with 'numDecimals' exact decimals
-     *
-     * @param x           X
-     * @param numDecimals Number of decimals
+     * It rounds 'x' with 'numDecimals' exact decimals. A value too large to
+     * have decimals at that scale is returned unchanged.
      *
      * @return rounded double
      */
@@ -316,8 +311,7 @@ public class Util {
         double xRounded;
         
         double scale = Math.pow(10, numDecimals);
-        // From 2^52 on, a double has no decimals to round, and Math.round gave the largest long instead of the
-        // number: the tables showed 922337203.685478 for any value above that size (error 156)
+        // From 2^52 on, a double has no decimals to round (error 156)
         if (Math.abs(x * scale) >= 0x1p52) {
             return x;
         }
@@ -338,10 +332,11 @@ public class Util {
      * form the new name of the node.
      *
      * @param type          type of the new node.
-     * @param existingNames array that contains all the existing names of nodes.
+     * @param existingNames set that contains all the existing names of nodes.
      * @param eventsAllowed whether the network can have event nodes, whose letter is then kept for them.
      *
-     * @return the name of the next node that is going to be created.
+     * @return the name of the next node that is going to be created; {@code null} for a type other than
+     * chance, decision, event and utility.
      */
     public static String getNextNodeName(NodeType type, HashSet<String> existingNames, boolean eventsAllowed) {
         
@@ -415,7 +410,7 @@ public class Util {
      * checks the node 'E2', and so on.
      *
      * @param existingNames names of the nodes that exist.
-     * @return the name of the next decision node.
+     * @return the name of the next event node.
      */
     private static String getNextEventNodeName(HashSet<String> existingNames) {
         
