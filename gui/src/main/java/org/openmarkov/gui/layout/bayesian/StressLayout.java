@@ -21,7 +21,10 @@ import java.util.Map;
  * <p>Standard SM minimises
  * &nbsp;&nbsp;&nbsp;&nbsp;Σ<sub>i&lt;j</sub> w<sub>ij</sub> (‖x<sub>i</sub>−x<sub>j</sub>‖ − d<sub>ij</sub>)²
  * with d<sub>ij</sub> = graph distance · {@link StressLayoutOptions#idealEdgeLength}
- * and w<sub>ij</sub> = 1/d<sub>ij</sub>².
+ * and w<sub>ij</sub> = 1/d<sub>ij</sub>². The graph distance is the number of links of
+ * the shortest path between the two nodes, whatever the direction of the links, capped at
+ * {@link StressLayoutOptions#maxHopsForIdealDistance}; for pairs that no path joins it is the
+ * capped diameter times {@link StressLayoutOptions#disconnectedDistanceMultiplier}.
  *
  * <p>To preserve causal readability ("parent above child") an extra
  * quadratic term is added on directed links (p, c):
@@ -33,10 +36,17 @@ public final class StressLayout {
 
     private static final double EPS = 1e-9;
 
+    /**
+     * Same as {@link #compute(ProbNet, StressLayoutOptions)} with the default options.
+     */
     public Map<String, Point2D.Double> compute(ProbNet probNet) {
         return compute(probNet, new StressLayoutOptions());
     }
 
+    /**
+     * Computes new coordinates for the nodes of {@code probNet}, starting from their current ones, and returns
+     * them by node name. The network is not changed.
+     */
     public Map<String, Point2D.Double> compute(ProbNet probNet,
                                                StressLayoutOptions opts) {
         List<Node> nodes = probNet.getNodes();
@@ -86,10 +96,10 @@ public final class StressLayout {
             directed.add(new int[] { p, c });
         }
 
-        // Seed positions: keep current coordinates if any node has been
-        // placed already (caller may have run placeNodesInCircle first); a
-        // tiny deterministic perturbation breaks symmetries that would
-        // otherwise stall majorization at a saddle point.
+        // Seed positions: the current coordinates (caller may have run
+        // placeNodesInCircle first); a tiny deterministic perturbation
+        // breaks symmetries that would otherwise stall majorization at a
+        // saddle point.
         double[] x = new double[n];
         double[] y = new double[n];
         for (int i = 0; i < n; i++) {

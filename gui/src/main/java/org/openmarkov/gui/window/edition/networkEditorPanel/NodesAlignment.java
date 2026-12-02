@@ -15,12 +15,21 @@ import java.util.function.BiConsumer;
 import java.util.function.ToDoubleFunction;
 import java.util.stream.IntStream;
 
+/**
+ * The commands of the «Alignment» menu of a node: they line up the centres of the selected nodes on a vertical or
+ * a horizontal line, or spread the selected nodes along one axis with equal gaps. Each command moves the nodes with
+ * one {@link MoveNodeEdit}.
+ */
 public class NodesAlignment {
     
     
     private static final int HORIZONTAL_SPACING_IN_VERTICAL_ALIGN = 50;
     private static final int VERTICAL_SPACING_IN_HORIZONTAL_ALIGN = 30;
     
+    /**
+     * Moves the selected nodes horizontally so that their centres lie on one vertical line; the widest of them is
+     * placed at the left edge of the last selected node.
+     */
     public static void verticalAlign(NetworkEditorPanel networkEditorPanel) {
         var selectedNodes = new ArrayList<>(networkEditorPanel.getVisualNetwork().getSelectedNodes());
         var posX = networkEditorPanel.getVisualNetwork().getLastSelectedNode().getPosition().getX();
@@ -46,6 +55,7 @@ public class NodesAlignment {
         }
     }
     
+    /** Returns false when the centres of the selected nodes already lie on one vertical line. */
     public static boolean canVerticalAlign(NetworkEditorPanel networkEditorPanel) {
         var selectedNodes = networkEditorPanel.getVisualNetwork().getSelectedNodes();
         var posStatistics = selectedNodes.stream()
@@ -54,6 +64,10 @@ public class NodesAlignment {
         return posStatistics.getMin() != posStatistics.getMax();
     }
     
+    /**
+     * Moves the selected nodes vertically so that their centres lie on one horizontal line; the tallest of them is
+     * placed at the top edge of the last selected node.
+     */
     public static void horizontalAlign(NetworkEditorPanel networkEditorPanel) {
         
         
@@ -82,6 +96,7 @@ public class NodesAlignment {
         }
     }
     
+    /** Returns false when the centres of the selected nodes already lie on one horizontal line. */
     public static boolean canHorizontalAlign(NetworkEditorPanel networkEditorPanel) {
         var selectedNodes = networkEditorPanel.getVisualNetwork().getSelectedNodes();
         var posStatistics = selectedNodes.stream()
@@ -90,6 +105,11 @@ public class NodesAlignment {
         return posStatistics.getMin() != posStatistics.getMax();
     }
     
+    /**
+     * Spreads the selected nodes vertically, in the order of their positions, with equal gaps of at least 20
+     * pixels; when they spanned more than that, they keep spanning the same height. The last selected node keeps
+     * its place, unless that would put a node above the top of the panel. Does nothing with fewer than two nodes.
+     */
     public static void verticalSparse(NetworkEditorPanel networkEditorPanel) {
         var selectedNodes = networkEditorPanel.getVisualNetwork().getSelectedNodes();
         if (selectedNodes.size() < 2) {
@@ -104,6 +124,7 @@ public class NodesAlignment {
         );
     }
     
+    /** Returns whether {@link #verticalSparse(NetworkEditorPanel)} would change the gaps between the selected nodes. */
     public static boolean canVerticalSparse(NetworkEditorPanel networkEditorPanel) {
         var selectedNodes = networkEditorPanel.getVisualNetwork().getSelectedNodes();
         return sparsionOn(networkEditorPanel, selectedNodes, 20.0,
@@ -114,6 +135,12 @@ public class NodesAlignment {
         ).sparsionProducesAChange;
     }
     
+    /**
+     * Spreads the selected nodes horizontally, in the order of their positions, with equal gaps of at least 50
+     * pixels; when they spanned more than that, they keep spanning the same width. The last selected node keeps
+     * its place, unless that would put a node beyond the left edge of the panel. Does nothing with fewer than two
+     * nodes.
+     */
     public static void horizontalSparse(NetworkEditorPanel networkEditorPanel) {
         var selectedNodes = networkEditorPanel.getVisualNetwork().getSelectedNodes();
         if (selectedNodes.size() < 2) {
@@ -128,6 +155,7 @@ public class NodesAlignment {
         );
     }
     
+    /** Returns whether {@link #horizontalSparse(NetworkEditorPanel)} would change the gaps between the selected nodes. */
     public static boolean canHorizontalSparse(NetworkEditorPanel networkEditorPanel) {
         var selectedNodes = networkEditorPanel.getVisualNetwork().getSelectedNodes();
         return sparsionOn(networkEditorPanel, selectedNodes, 50.0,

@@ -2,6 +2,11 @@ package org.openmarkov.gui.layout.radial;
 
 import java.awt.*;
 
+/**
+ * Layout manager that places the components of a container, at their preferred size, evenly spaced around a
+ * circle centred in the container, clockwise from a start angle. The radius is the smallest one that leaves the
+ * requested gap between adjacent components, but never so large that a component goes out of the container.
+ */
 public class RadialLayout implements LayoutManager {
     
     private final double startAngleDeg;
@@ -9,7 +14,7 @@ public class RadialLayout implements LayoutManager {
     private int currentRadius;
     
     /**
-     * @param startAngleDeg 0 = 3 o'clock, 270 = 12 o'clock
+     * @param startAngleDeg angle, in degrees, of the first component: 0 = 3 o'clock, 270 = 12 o'clock
      * @param gap           minimum clear space in pixels between adjacent components
      */
     public RadialLayout(double startAngleDeg, int gap) {
@@ -17,6 +22,7 @@ public class RadialLayout implements LayoutManager {
         this.gap = gap;
     }
     
+    /** Returns the radius of the circle used by the last layout of the container; 0 before the first one. */
     int getCurrentRadius() {
         return currentRadius;
     }
@@ -84,12 +90,12 @@ public class RadialLayout implements LayoutManager {
      * 1. Fit constraint — components must not clip the panel edge:
      * radius ≤ min(availableWidth, availableHeight) / 2 − halfComponentDiagonal
      * <p>
-     * 2. No-overlap constraint — adjacent components must have at least `gap` pixels
+     * 2. No-overlap constraint — adjacent components must have at least {@code gap} pixels
      * of clear space between them. Adjacent component centres are separated by a
      * chord of length 2·radius·sin(π/n). That chord must be ≥ componentDiagonal + gap:
      * radius ≥ (componentDiagonal + gap) / (2·sin(π/n))
      * <p>
-     * We take the maximum of the two lower bounds and cap at the upper bound.
+     * We take the maximum of this lower bound and half the component diagonal, and cap at the upper bound.
      * If the panel is too small to satisfy both, the fit constraint wins so that
      * components at least stay on-screen.
      */

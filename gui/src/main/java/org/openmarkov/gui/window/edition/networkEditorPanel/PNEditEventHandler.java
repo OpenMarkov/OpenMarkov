@@ -17,8 +17,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Listens for {@link PNEdit} undo/redo events and updates the visual network
- * accordingly (e.g. refreshing pre-resolution finding markers and repainting).
+ * Listens for the {@link PNEdit} events of the network of a {@link NetworkEditorPanel}:
+ * after an edit is done or undone it marks the nodes that have pre-resolution findings,
+ * after a paste it selects the pasted nodes and links, and after an edit is done, undone
+ * or redone, or fails, it resizes and repaints the panel.
  */
 class PNEditEventHandler implements PNEditListener {
     private final NetworkEditorPanel networkEditorPanel;

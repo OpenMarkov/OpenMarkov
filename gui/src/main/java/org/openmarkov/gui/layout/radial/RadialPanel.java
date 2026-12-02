@@ -5,6 +5,10 @@ import org.openmarkov.gui.configuration.GUIColors;
 import javax.swing.JPanel;
 import java.awt.*;
 
+/**
+ * A panel that places its components around a circle with a {@link RadialLayout} and paints that circle behind
+ * them: a filled disc with a dashed outline and a dot at its centre.
+ */
 public class RadialPanel extends JPanel {
     
     private final RadialLayout radialLayout;
