@@ -18,10 +18,8 @@ import java.awt.event.ItemListener;
 
 /**
  * Panel to set other additionalProperties in the node not managed by OpenMarkov
- * directly. It will have a scroll table with two visible columns and a third
- * column to store the object type. Also, a "+" and "-" buttons to manage the
- * insert and delete additionalProperties in the right side and the "Accept" and
- * "Cancel" buttons on the bottom, and a HTML comment foreground field
+ * directly: a label and a table with the name and the value of each property,
+ * with buttons to add, remove and move rows.
  *
  * @author jlgozalo
  * @version 1.0 jlgozalo initial
@@ -81,7 +79,7 @@ public class NodeOtherPropsTablePanel extends JPanel implements ItemListener {
 	}
 	
 	/**
-	 * Set the node additionalProperties in this panel with the provided ones
+	 * Sets the node of this panel and fills the table with its additional properties.
 	 *
 	 * @param nodeProperties the nodeProperties to set
 	 */
@@ -90,28 +88,17 @@ public class NodeOtherPropsTablePanel extends JPanel implements ItemListener {
 		otherPropertiesTablePanel.setProperties(nodeProperties);
 	}
 
-	/**
-	 * @return the newNode
-	 */
 	public boolean isNewNode() {
 		return newNode;
 	}
 
-	/**
-	 * @param newNode the newNode to set
-	 */
 	public void setNewNode(boolean newNode) {
 		this.newNode = newNode;
 	}
 
 	/**
-	 * init the layout for this panel. Firstly, the horizontal layout will be
-	 * set with one row (parallel group) in the first row the table with
-	 * additionalProperties and the Add/Delete buttons and to force the buttons
-	 * to be aligned, we will do: - sequential group (gap, table, gap,
-	 * buttonsParalellGroup) Then, the vertical layout will be set with the two
-	 * columns (parallel group) in the first column, the table in the second
-	 * column, the Add/Delete buttons
+	 * init the layout for this panel: the label on the left and the table of
+	 * properties on its right.
 	 */
 	private void initialize() {
 		setPreferredSize(new Dimension(700, 375));
@@ -152,10 +139,9 @@ public class NodeOtherPropsTablePanel extends JPanel implements ItemListener {
 	}
 
 	/**
-	 * This method initialises otherPropertiesTable.
+	 * This method initialises otherPropertiesTablePanel.
 	 *
-	 * @return the PrefixedKeyTablePanel for the Other additionalProperties of
-	 * the network
+	 * @return the table of the additional properties of the node
 	 */
 	private PrefixedOtherPropertiesTablePanel getOtherPropertiesTablePanel() {
 		if (otherPropertiesTablePanel == null) {
@@ -192,12 +178,13 @@ public class NodeOtherPropsTablePanel extends JPanel implements ItemListener {
 	}
 
 	/**
-	 * This method fills the content of the fields from a NodeProperties object.
+	 * Fills the table with the additional properties of the given node, which
+	 * becomes the node whose properties the table edits.
 	 *
-	 * @param nodeProperties object from where load the information.
+	 * @param nodeProperties node to read.
 	 */
 	public void setFieldsFromProperties(Node nodeProperties) {
 		getOtherPropertiesTablePanel().setProperties(nodeProperties);
-		///.setData( additionalProperties.getOtherProperties() );
+		//.setData( additionalProperties.getOtherProperties() );
 	}
 }

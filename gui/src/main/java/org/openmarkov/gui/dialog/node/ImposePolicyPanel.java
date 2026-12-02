@@ -16,8 +16,9 @@ import org.openmarkov.gui.action.ImposePolicyEdit;
 import java.util.ArrayList;
 
 /**
- * Dialog for imposing a policy on a decision node. If the node does not already
- * have a policy, a new {@link TablePotential} with role POLICY is created.
+ * Panel for imposing a policy on a decision node. If the node does not already
+ * have a policy, a new {@link TablePotential} with role POLICY, over the decision
+ * and its parents, is set through an edit; discarding the changes removes it again.
  */
 public class ImposePolicyPanel extends PotentialEditPanel {
     

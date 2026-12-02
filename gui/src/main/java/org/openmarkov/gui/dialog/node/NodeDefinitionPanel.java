@@ -34,7 +34,10 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Panel to set the definition of a node.
+ * Panel to set the definition of a node: name, node type, time slice, purpose,
+ * relevance, comment and, depending on the type, the agent (decision), the
+ * decision criterion (utility), "always observed" (chance) or "always append"
+ * (event). Each change is made on the node at once, through an edit.
  *
  * @author jlgozalo
  * @version 1.5 mpalacios
@@ -123,10 +126,12 @@ public final class NodeDefinitionPanel extends JPanel
     private final NodePropertiesDialog nodePropertiesDialog;
     
     /**
-     * Constructor
+     * Creates the panel; the fields of agent, time slice and decision criterion are shown only when the network and
+     * the type of the node admit them.
      *
-     * @param node                 the node
-     * @param nodePropertiesDialog
+     * @param networkEditorPanel   editor of the network; its network decides which node types can be chosen
+     * @param node                 node whose definition is shown and edited
+     * @param nodePropertiesDialog dialog that holds this panel; it is rebuilt when the user changes the type of the node
      */
     public NodeDefinitionPanel(NetworkEditorPanel networkEditorPanel, Node node, NodePropertiesDialog nodePropertiesDialog) {
         this.networkEditorPanel = networkEditorPanel;
@@ -172,7 +177,7 @@ public final class NodeDefinitionPanel extends JPanel
     }
     
     /**
-     * Set the node additionalProperties in this panel with the provided ones
+     * Sets the node whose definition this panel edits; the fields are not refreshed.
      *
      * @param nodeProperties the nodeProperties to set
      */
@@ -180,16 +185,10 @@ public final class NodeDefinitionPanel extends JPanel
         this.node = nodeProperties;
     }
     
-    /**
-     * @return the newNode
-     */
     public boolean isNewNode() {
         return newNode;
     }
     
-    /**
-     * @param newNode the newNode to set
-     */
     public void setNewNode(boolean newNode) {
         this.newNode = newNode;
     }
@@ -355,7 +354,7 @@ public final class NodeDefinitionPanel extends JPanel
     /**
      * This method initialises jLabelTimeSlice
      *
-     * @return a new name label.
+     * @return the label of the time slice.
      */
     private JLabel getJLabelTimeSlice() {
         if (jLabelTimeSlice == null) {
@@ -386,7 +385,7 @@ public final class NodeDefinitionPanel extends JPanel
      * initialize the content of the Combo box for the tme slice for temporal
      * variables
      *
-     * @return the JComboBoxNodeRelevance
+     * @return the combo box of time slices
      */
     private JComboBox<String> getJComboBoxTimeSlice() {
         if (jComboBoxTimeSlice == null) {
@@ -494,9 +493,9 @@ public final class NodeDefinitionPanel extends JPanel
     }
     
     /**
-     * This method initialises jLabelNodeName
+     * This method initialises jLabelNodeRelevance
      *
-     * @return a new name label.
+     * @return the label of the relevance.
      */
     private JLabel getJLabelNodeRelevance() {
         if (jLabelNodeRelevance == null) {
@@ -514,9 +513,9 @@ public final class NodeDefinitionPanel extends JPanel
     }
     
     /**
-     * This method initialises jLabelNodeName
+     * This method initialises jLabelNetworkAgents
      *
-     * @return a new name label.
+     * @return the label of the agent.
      */
     private JLabel getJLabelNetworkAgents() {
         if (jLabelNetworkAgents == null) {
@@ -584,9 +583,9 @@ public final class NodeDefinitionPanel extends JPanel
     }
     
     /**
-     * This method initialises jLabelNodeName
+     * This method initialises jLabelNodePurpose
      *
-     * @return a new name label.
+     * @return the label of the purpose.
      */
     private JLabel getJLabelNodePurpose() {
         if (jLabelNodePurpose == null) {
@@ -621,9 +620,9 @@ public final class NodeDefinitionPanel extends JPanel
     }
     
     /**
-     * initialize the content of the Combo box for the Node Purpose
+     * initialize the content of the Combo box for the agents of the network, with an empty entry first
      *
-     * @return the JComboBoxNodePurpose
+     * @return the combo box of agents
      */
     private JComboBox<String> getJComboBoxNetworkAgents() {
         if (jComboBoxNetworkAgents == null) {
@@ -692,7 +691,7 @@ public final class NodeDefinitionPanel extends JPanel
         }
         if (node.getNodeType() == NodeType.CHANCE) {
             return getJCheckBoxAlwaysObserved();
-        }        // 25/10/2020 Event behaviour
+        }
         else if (node.getNodeType() == NodeType.EVENT) {
             return getJCheckboxAlwaysAppend();
         }
@@ -732,12 +731,10 @@ public final class NodeDefinitionPanel extends JPanel
         return jLabelDecisionCriteria;
     }
     
-    // 22/04/2021 -recoded AlwaysAppend
-    
     /**
-     * Initialises jCheckBoxOverrideTimeStamp
+     * Initialises jCheckboxAlwaysAppend, the "Always append" check box of event nodes
      *
-     * @return a new checkbox
+     * @return the check box
      */
     public JCheckBox getJCheckboxAlwaysAppend() {
         if (jCheckboxAlwaysAppend == null) {
@@ -811,7 +808,7 @@ public final class NodeDefinitionPanel extends JPanel
     }
     
     /**
-     * @return the variableType
+     * @return always {@code null}: the panel holds no variable type
      */
     public VariableType getVariableType() {
         return variableType;
@@ -869,7 +866,7 @@ public final class NodeDefinitionPanel extends JPanel
                     // comboBox.setSelectedIndex(optionSelected);
                 } catch (DoEditException e1) {
                     /*
-                    Fixing issue 203
+                    Issue 203
                     https://bitbucket.org/cisiad/org.openmarkov.issues/issue/203/two-time-related-variables-with-identical
                     If the selected time slice already exists in the network, the previous selected item
                     is re-selected and an error is displayed
@@ -941,9 +938,10 @@ public final class NodeDefinitionPanel extends JPanel
     }
     
     /**
-     * This method fills the content of the fields from a NodeProperties object.
+     * Fills the fields with the name, relevance, purpose, comment, "always observed" and "always append" values of
+     * the node, without editing it.
      *
-     * @param node {@code Node}
+     * @param node node to read; the node held by this panel does not change
      */
     public void setFieldsFromProperties(Node node) {
         jTextFieldNodeName.setText(node.getVariable().getBaseName());
@@ -970,18 +968,18 @@ public final class NodeDefinitionPanel extends JPanel
         // node def comment
         commentHTMLScrollPaneNodeDefinitionComment.setCommentHTMLTextPaneText(node.getComment());
         jCheckboxAlwaysObserved.setSelected(node.isAlwaysObserved());
-        // 25/10/2020 - Event behaviour
         if (node.getNodeType() == NodeType.EVENT) {
             jCheckboxAlwaysAppend.setSelected(node.isAlwaysAppend());
         }
     }
     
     /**
-     * This method checks that the name field is filled and there isn't any node
-     * with the same name.
+     * This method checks the name in the name field against the constraints of
+     * the network on names: depending on them, the name must not be empty, must
+     * not be that of another node and must not have a character that a file
+     * cannot keep.
      *
-     * @throws ConstraintViolatedException if the name field is empty or there is
-     *                                     another node with the same name.
+     * @throws ConstraintViolatedException if the name breaks one of those constraints.
      */
     public void checkNameConstraints() throws ConstraintViolatedException {
         new NodeBaseNameEdit(node, this.jTextFieldNodeName.getText()).tryConstraintsWillBeMet();
@@ -1015,7 +1013,6 @@ public final class NodeDefinitionPanel extends JPanel
             if (e.getSource().equals(this.jCheckboxAlwaysObserved)) {
                 alwaysObservedPropertyHasChanged();
             }
-            // 25/10/2020 Event behaviour
             if (e.getSource().equals(this.jCheckboxAlwaysAppend)) {
                 alwaysAppendPropertyHasChanged();
             }

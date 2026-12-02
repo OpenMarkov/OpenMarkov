@@ -42,10 +42,10 @@ import java.awt.event.MouseEvent;
 import java.util.stream.Stream;
 
 /**
- * Dialog box to set the additionalProperties of a node. This is the basic of
- * all the node additionalProperties dialog. Subclasses adds the fields that
- * corresponds to each type of node. If the node is a utility node, then no
- * Values panel is displayed
+ * Dialog box to set the properties of a node, in tabs: definition, domain, the
+ * relation (probability or utility, only for chance and utility nodes), parents
+ * and other properties. The changes are made on the network inside a sub-history
+ * of edits, which OK closes and Cancel undoes.
  *
  * @author jmendoza
  * @version 1.4 jrico. Merged with CommonNodePropertiesDialog. Minor clean-up.
@@ -58,12 +58,12 @@ public class NodePropertiesDialog extends OkCancelDialog {
     private static final long serialVersionUID = 5777866419377968128L;
     
     /**
-     * This method initializes this instance.
+     * Creates the dialog for the node of {@code visualNode} and opens a sub-history of edits in its network.
      *
      * @param owner                  window that owns this dialog.
-     * @param nodeNetworkEditorPanel
-     * @param newNode                if true, it indicates that a new network is being created; if
-     *                               false, an existing network is being modified.
+     * @param nodeNetworkEditorPanel editor of the network that holds the node.
+     * @param newNode                if true, the node has just been created and the name field gets the focus; if
+     *                               false, an existing node is being modified.
      * @param readOnly               if true, values inside the dialog will not be editable
      */
     public NodePropertiesDialog(Window owner, NetworkEditorPanel nodeNetworkEditorPanel, VisualNode visualNode, boolean newNode, boolean readOnly) throws ThereIsNoPotentialInNodeException {
@@ -92,23 +92,19 @@ public class NodePropertiesDialog extends OkCancelDialog {
      */
     private OMTabbedPane tabbedPane = null;
     /**
-     * Panel that contains the panel where node fields are. It is used to place
-     * the fields at the top of the panel.
+     * Tab with the definition of the node.
      */
     private NodeDefinitionPanel nodeDefinitionPanel = null;
     /**
-     * Panel that contains the panel where discretize values fields are. It is
-     * used to place the fields at the top of the panel.
+     * Tab with the domain of the variable of the node.
      */
     private NodeDomainValuesTablePanel nodeDomainValuesTablePanel = null;
     /**
-     * Panel that contains the panel where parents fields are. It is used to
-     * place the fields at the top of the panel.
+     * Tab with the parents of the node.
      */
     private NodeParentsPanel nodeParentsPanel = null;
     /**
-     * Panel that contains the panel where other property table fields are. It
-     * is used to place the fields at the top of the panel.
+     * Tab with the other properties of the node.
      */
     private NodeOtherPropsTablePanel nodeOtherPropsTablePanel = null;
     
@@ -117,9 +113,7 @@ public class NodePropertiesDialog extends OkCancelDialog {
     private JPanel panelForPotentialEdit;
     
     /**
-     * This method fills the content of the fields from a Node object. In
-     * this method, when Elvira will be discontinued, the code for discriminate
-     * discrete and discretized variables must be eliminated
+     * Makes {@code node} the node of the dialog and fills every tab with its data.
      *
      * @param node object from where load the information.
      */
@@ -409,11 +403,10 @@ public class NodePropertiesDialog extends OkCancelDialog {
     }
     
     /**
-     * This method shows the dialog and requests the user the node
-     * additionalProperties.
+     * Fills the tabs with the data of the node, shows the dialog and waits until the user closes it.
      *
-     * @return OK_BUTTON if the user has pressed the 'Ok' button or
-     * CANCEL_BUTTON if the user has pressed the 'Cancel' button.
+     * @return {@link ChosenOption#Ok} if the user has pressed the 'Ok' button or
+     * {@link ChosenOption#Cancel} if the user has pressed the 'Cancel' button.
      */
     public ChosenOption requestProperties() throws ThereIsNoPotentialInNodeException {
         this.setFieldsFromProperties(this.node);
@@ -422,10 +415,11 @@ public class NodePropertiesDialog extends OkCancelDialog {
     }
     
     /**
-     * This method carries out the actions when the user press the OK button
-     * before hide the dialog.
+     * Stops the editing of the domain table, saves the changes of the relation tab, checks the name of the node and
+     * closes the sub-history of edits.
      *
-     * @return true if all the fields are correct.
+     * @return always {@code true}.
+     * @throws ConstraintViolatedException if the name of the node breaks a constraint of the network.
      */
     @Override protected boolean doOkClickBeforeHide() throws ConstraintViolatedException, ThereIsNoPotentialInNodeException {
         // If the is user is editing a cell, stop the edition to save the data
@@ -436,9 +430,6 @@ public class NodePropertiesDialog extends OkCancelDialog {
         return true;
     }
     
-    /**
-     * @return the readOnly
-     */
     public boolean isReadOnly() {
         return this.readOnly;
     }

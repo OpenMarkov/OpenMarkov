@@ -18,9 +18,9 @@ import java.awt.*;
 import java.io.Serial;
 
 /**
- * Dialog box to add a finding in a node. The result of using this class is
- * equivalent to a double-click on a node's state when the working mode is
- * 'Inference mode'
+ * Dialog box to add a finding in a node: one radio button per state of a
+ * finite-states variable, or a number box for any other variable. OK sets the
+ * finding through the evidence manager of the network editor.
  *
  * @author asaez
  * @version 1.0
@@ -54,14 +54,14 @@ public class AddFindingDialog extends OkCancelDialog {
     
 
     /**
-     * Constructor. initializes the instance.
+     * Creates the dialog and opens a sub-history of edits in {@code probNet}, which OK closes and Cancel undoes.
      *
      * @param owner              window that owns the dialog.
-     * @param probNet
-     * @param variable
+     * @param probNet            network of the node.
+     * @param variable           variable of the node.
      * @param visualNode         the node to which this dialog is associated.
-     * @param finding            the assigned finding
-     * @param networkEditorPanel
+     * @param finding            the current finding of the variable, or {@code null} if there is none
+     * @param networkEditorPanel editor whose evidence manager receives the new finding.
      */
     public AddFindingDialog(Window owner, ProbNet probNet, Variable variable, VisualNode visualNode, Finding finding, NetworkEditorPanel networkEditorPanel) {
         super(owner);
@@ -167,6 +167,10 @@ public class AddFindingDialog extends OkCancelDialog {
         return (finding != null) ? finding.getState() : states[0].getName();
     }
     
+    /**
+     * Returns the name of the selected state for a finite-states variable, or the {@code Double} in the number box
+     * for any other variable.
+     */
     public Object getSelectedState() {
         if (variable.getVariableType() == VariableType.FINITE_STATES) {
             return buttonGroup.getSelection().getActionCommand();

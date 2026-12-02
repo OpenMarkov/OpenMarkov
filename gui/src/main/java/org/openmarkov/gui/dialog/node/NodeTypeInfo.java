@@ -12,12 +12,17 @@ import java.awt.Cursor;
 import java.util.Arrays;
 import java.util.function.Predicate;
 
+/**
+ * How a node type appears in the network editor: its names, whether it is drawn, its icon and cursor, and whether a
+ * network admits nodes of that type. The types that are not drawn have no visual name, icon or cursor.
+ */
 public final class NodeTypeInfo {
 
     public static NodeTypeInfo of(NodeType nodeType) {
         return NodeTypeInfo.NODE_TYPE_INFOS[nodeType.ordinal()];
     }
 
+    /** One entry per {@link NodeType}, in the order of its constants. */
     public static final NodeTypeInfo[] NODE_TYPE_INFOS = Arrays.stream(NodeType.values()).map(nodeType -> switch (nodeType) {
         case CHANCE ->
                 new NodeTypeInfo(nodeType, "Chance", "Chance", true, IconBind.CHANCE_ENABLED, CursorLoader.CURSOR_NODE_CHANCE, _ -> true);
@@ -32,6 +37,7 @@ public final class NodeTypeInfo {
     }).toArray(NodeTypeInfo[]::new);
 
     public final NodeType nodeType;
+    /** Name used to build the names of the editor's components and the keys of their texts. */
     public final String codeName;
     public final String visualName;
     public final IconBind iconBind;
@@ -57,6 +63,10 @@ public final class NodeTypeInfo {
         return this.iconBind;
     }
 
+    /**
+     * Returns the cursor for creating a node of this type. Only the types that are drawn have one; for the others this
+     * method throws {@link NullPointerException}.
+     */
     public Cursor getCursor() {
         return this.cursor.get();
     }
@@ -69,6 +79,11 @@ public final class NodeTypeInfo {
         return this.visualName;
     }
 
+    /**
+     * Returns whether nodes of this type can be added to {@code probNet}: decision, utility and event nodes are refused
+     * by a network that only admits chance nodes, event nodes also by one that admits no event nodes, and the types
+     * that are not drawn always.
+     */
     public boolean canBeUsedInProbnet(ProbNet probNet) {
         return this.canBeUsedInProbnet.test(probNet);
     }

@@ -62,6 +62,12 @@ import java.util.Set;
 import java.util.Vector;
 import java.util.stream.Collectors;
 
+/**
+ * Dialog to give the uncertainty of one column of a table potential, the column of a configuration of the parents:
+ * one row per state of the variable, last state first, with its distribution, its parameters and the name of the
+ * parameter. OK checks the parameters and the names, and keeps the uncertain values and their reference values for
+ * the caller.
+ */
 public class UncertainValuesDialog extends OkCancelDialog {
     
     private static final int STATE_COLUMN_INDEX = 0;
@@ -94,15 +100,17 @@ public class UncertainValuesDialog extends OkCancelDialog {
     // potential
     private final int posBase;
     
-    // 20/05/2025 Begin DES uncertainty
+    // Begin DES uncertainty
     private boolean isDES = false;
     
     /** The names of the other parameters of the network, each with the node whose relation has it. */
     private Map<String, String> namesOfTheOtherParameters = Map.of();
     
     /**
-     * @param owner
-     * @param configuration
+     * Creates the dialog for the column of the table of {@code tableWithEvents} selected by {@code configuration}.
+     *
+     * @param owner         window that owns the dialog, which is centred on it
+     * @param configuration a finding for each parent, which selects the column
      */
     public UncertainValuesDialog(Window owner, EvidenceCase configuration, TableWithEvents tableWithEvents) throws NonProjectablePotentialException {
         super(owner);
@@ -157,9 +165,12 @@ public class UncertainValuesDialog extends OkCancelDialog {
     
     
     /**
-     * @param owner the owner
-     * @param configuration the configuration
-     * @param potential the potential
+     * Creates the dialog for the column of the table of a chance node selected by {@code configuration}; the title
+     * writes that column as a conditional probability.
+     *
+     * @param owner         window that owns the dialog, which is centred on it
+     * @param configuration a finding for each parent, which selects the column
+     * @param potential     table of the node, whose first variable is that of the node
      */
     public UncertainValuesDialog(Window owner, EvidenceCase configuration, TablePotential potential) throws NonProjectablePotentialException {
         super(owner);
@@ -170,7 +181,7 @@ public class UncertainValuesDialog extends OkCancelDialog {
         isChanceVariable = true;
         //
         distributionTypes = new ArrayList<>();
-        //Now the variable of the node is always at potential.getVariable(0)
+        //The variable of the node is always at potential.getVariable(0)
         /*
         variable = isChanceVariable ? potential.getVariable(0) : potential.getUtilityVariable();
         */
@@ -200,10 +211,11 @@ public class UncertainValuesDialog extends OkCancelDialog {
     }
     
     /**
-     * Creates and displays the UncertainValuesDialog for a ExactDistrPotential
+     * Creates the UncertainValuesDialog for the column of an ExactDistrPotential selected by {@code configuration};
+     * it does not show it.
      *
-     * @param owner the owner
-     * @param configuration the configuration
+     * @param owner         window that owns the dialog, which is centred on it
+     * @param configuration a finding for each parent, which selects the column
      * @param potential     - exactDistrPotential for which we will set uncertainty
      */
     public UncertainValuesDialog(Window owner, EvidenceCase configuration, ExactDistrPotential potential) throws NonProjectablePotentialException {
@@ -216,7 +228,7 @@ public class UncertainValuesDialog extends OkCancelDialog {
         isChanceVariable = false;
         //
         distributionTypes = new ArrayList<>();
-        //Mow the variable of the node is always at potential.getVariable(0)
+        //The variable of the node is always at potential.getVariable(0)
         /*
         variable = isChanceVariable ? potential.getVariable(0) : potential.getUtilityVariable();
         */
@@ -244,6 +256,9 @@ public class UncertainValuesDialog extends OkCancelDialog {
         setLocation(new Point(x, y));
     }
     
+    /**
+     * Returns whether the array holds at least one uncertain value that is not {@code null}.
+     */
     public static boolean hasUncertainValues(UncertainValue[] auxUncertainTable) {
         boolean hasUncertainValues;
         if ((auxUncertainTable == null) || (auxUncertainTable.length == 0)) {
@@ -257,6 +272,10 @@ public class UncertainValuesDialog extends OkCancelDialog {
         return hasUncertainValues;
     }
     
+    /**
+     * Returns the reference value of each uncertain value of a column: the mean of its distribution, where the
+     * Complement distributions share the probability mass that the means of the others leave.
+     */
     public static List<Double> calculateReferenceValues(List<UncertainValue> uncertainColumn) {
         List<Integer> complementIndexes = new ArrayList<Integer>();
         List<Integer> dirichletIndexes = new ArrayList<Integer>();
@@ -324,10 +343,7 @@ public class UncertainValuesDialog extends OkCancelDialog {
     }
     
     /**
-     * @param uncertainValues the uncertain values
-     * @param types the types
-     *
-     * @return The indexes of uncertain values
+     * @return the positions of the uncertain values whose distribution is an instance of one of {@code types}
      */
     private static int[] getIndexesUncertainValuesOfClasses(List<UncertainValue> uncertainValues,
                                                             List<Class<? extends ProbDensFunction>> types) {
@@ -370,17 +386,24 @@ public class UncertainValuesDialog extends OkCancelDialog {
         return this.getSelectedOption();
     }
     
+    /**
+     * Returns the reference value of each uncertain value accepted with OK, or {@code null} before that.
+     */
     public List<Double> getValuesColumn() {
         return valuesColumn;
     }
     
+    /**
+     * Returns the uncertain values accepted with OK, in the order of the states of the variable, or {@code null}
+     * before that.
+     */
     public List<UncertainValue> getUncertainColumn() {
         return uncertainColumn;
     }
     
     /**
-     * Makes OK refuse a name that another parameter of {@code probNet} already has. The analyses tell parameters
-     * apart by their names: two with the same one used to show as one, and the tornado failed (error 308).
+     * Makes OK refuse a name that another parameter of {@code probNet} already has, as the analyses tell parameters
+     * apart by their names (error 308).
      */
     public void refuseTheNamesOfTheOtherParameters(ProbNet probNet) {
         List<String> namesOfThisColumn = new ArrayList<>();
@@ -438,6 +461,9 @@ public class UncertainValuesDialog extends OkCancelDialog {
         return null;
     }
     
+    /**
+     * Returns the position, in the values of the table, of the first cell of the column being edited.
+     */
     public int getPosBase() {
         return posBase;
     }
@@ -732,6 +758,11 @@ public class UncertainValuesDialog extends OkCancelDialog {
         addButtonToButtonsPanel(getCancelButton());
     }
     
+    /**
+     * Listener of the distribution column: when the user picks another distribution for a row, it asks for its
+     * parameters with a {@link DistributionParameterDialog}, and puts the previous distribution back if the user
+     * cancels.
+     */
     public class DistributionsTableListener implements TableModelListener {
         @Override public void tableChanged(TableModelEvent e) {
             if (e.getColumn() == DISTRIBUTION_COLUMN_INDEX) {
@@ -759,6 +790,10 @@ public class UncertainValuesDialog extends OkCancelDialog {
         }
     }
     
+    /**
+     * Listener that opens a {@link DistributionParameterDialog} to edit the parameters of a row when the user
+     * double-clicks its parameters cell.
+     */
     public class DistributionsTableMouseListener extends MouseAdapter {
         
         @Override public void mouseClicked(MouseEvent e) {
@@ -790,6 +825,9 @@ public class UncertainValuesDialog extends OkCancelDialog {
         }
     }
     
+    /**
+     * Model of the table of distributions, where only the distribution and the name columns can be edited.
+     */
     public static class DistributionTableModel extends DefaultTableModel {
         
         private static final long serialVersionUID = 1L;

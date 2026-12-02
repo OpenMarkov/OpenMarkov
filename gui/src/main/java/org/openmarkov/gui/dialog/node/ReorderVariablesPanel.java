@@ -59,7 +59,10 @@ import java.util.List;
 	}
 
 	/**
-	 * Sets a new table model with new data.
+	 * Returns one row per variable to reorder: the variables of the first potential
+	 * of the node (of its table, for distribution potentials), without the first one
+	 * when the potential is a conditional probability that is not an exact
+	 * distribution, or when the node has a policy.
 	 *
 	 * @param node The node to extract the data from.
 	 */
@@ -75,9 +78,6 @@ import java.util.List;
         List<Variable> variables = potentialForTakingVariables.getVariables();
 			
 		//CMF
-		// 26/11/2014
-		// Added node.hasPolicy() to the condition of the if clause when allowing to reorder variables
-		// when imposing a policy in a decision node
 		if (isConditionalProbabilityNotExactDistrPotential(nodePotential) 
 				|| node.hasPolicy()) {
 			variables.remove(0);
@@ -95,7 +95,7 @@ import java.util.List;
 	}
 
 	protected void defineTableLookAndFeel() {
-		// center the data in all columns
+		// align the data of every column but the first to the left
 		DefaultTableCellRenderer tcr = new DefaultTableCellRenderer();
 		tcr.setHorizontalAlignment(SwingConstants.LEFT);
 		DefaultTableCellRenderer statesRender = new DefaultTableCellRenderer();
@@ -128,6 +128,11 @@ import java.util.List;
 		valuesTable.setRowSelectionInterval(selectedRow + 1, selectedRow + 1);
 	}
 
+	/**
+	 * Returns the variables of the first potential of the node in the order of the
+	 * table, with the first variable of the potential put back in front when the
+	 * table leaves it out.
+	 */
 	public List<Variable> getVariables() {
 		Potential potential = node.getPotentials().get(0);
 		List<Variable> potentialVariables = potential.getVariables();
@@ -140,9 +145,6 @@ import java.util.List;
 			}
 		}
 		//Collections.reverse(newVariables);
-		// 26/11/2014
-		// Added node.hasPolicy() to the condition of the if clause when allowing to reorder variables
-		// when imposing a policy in a decision node
 		if (isConditionalProbabilityNotExactDistrPotential(potential) || node.hasPolicy()) {
 			newVariables.add(0, potential.getVariables().get(0));
 		}
@@ -150,13 +152,13 @@ import java.util.List;
 	}
 
 	/**
-	 * @return The lisf of edits
+	 * Returns the edits that {@link ReorderVariablesDialog} undoes on Cancel. This
+	 * panel adds none: reordering only changes the table.
 	 */
 	public List<PNEdit> getEdits() {
 		return edits;
 	}
 
 	@Override public void tableChanged(TableModelEvent arg0) {
-		// TODO Auto-generated method stub
 	}
 }
