@@ -17,8 +17,17 @@ import java.util.List;
 import java.util.Optional;
 import java.util.stream.Stream;
 
+/**
+ * Modal dialog that shows a message and one button per option. Pressing a button closes the dialog and makes
+ * {@link #request()} return its option; pressing ESC or closing the window closes it without an option.
+ *
+ * @param <Option> the type of the options
+ */
 public final class OptionDialog<Option extends OptionDialog.ToOptionsDialog> extends BottomPanelButtonDialog {
     
+    /**
+     * An option of an {@link OptionDialog}; {@link #buttonText()} is the text of its button.
+     */
     interface ToOptionsDialog {
         public default String buttonText() {
             return this.toString();
@@ -27,6 +36,9 @@ public final class OptionDialog<Option extends OptionDialog.ToOptionsDialog> ext
     
     Optional<Option> selectedOption = Optional.empty();
     
+    /**
+     * Creates a dialog with one button for each constant of {@code enumClass}, in declaration order.
+     */
     public <T extends Enum<T> & ToOptionsDialog> OptionDialog(Window parent, String title, String message, @NotNull Class<? extends T> enumClass) {
         T[] values;
         try {
@@ -45,6 +57,11 @@ public final class OptionDialog<Option extends OptionDialog.ToOptionsDialog> ext
         this(parent, title, message, items::iterator);
     }
     
+    /**
+     * Creates a dialog titled {@code title} that shows {@code message} and one button per item, in order. Each
+     * button can also be pressed with the key of the first letter of its text, unless a later button starts with
+     * the same letter.
+     */
     public OptionDialog(Window parent, String title, String message, @NotNull Iterable<@NotNull Option> items) {
         super(parent);
         this.setModal(true);
@@ -69,12 +86,22 @@ public final class OptionDialog<Option extends OptionDialog.ToOptionsDialog> ext
         this.pack();
     }
     
+    /**
+     * Shows the dialog and waits until it closes.
+     *
+     * @return the option chosen, or {@code null} if the dialog was closed without choosing one
+     */
     public @Nullable Option request() {
         this.selectedOption = Optional.empty();
         ComponentUtilities.showDialog(this);
         return this.selectedOption.orElse(null);
     }
     
+    /**
+     * Shows the dialog and waits until it closes.
+     *
+     * @return the option chosen, or {@code defaultOnClose} if the dialog was closed without choosing one
+     */
     public @NotNull Option request(@NotNull Option defaultOnClose) {
         this.selectedOption = Optional.empty();
         ComponentUtilities.showDialog(this);

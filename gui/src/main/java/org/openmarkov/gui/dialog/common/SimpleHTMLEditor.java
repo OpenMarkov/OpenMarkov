@@ -353,7 +353,7 @@ public final class SimpleHTMLEditor extends JPanel {
     }
     
     /**
-     * Packs a combo box to the smallest size of its contained elements.
+     * Limits the width of a combo box to that of its widest element plus a margin.
      */
     @SuppressWarnings("MagicNumber")
     private static void packComboBox(JComboBox<?> comboBox) {
@@ -486,8 +486,8 @@ public final class SimpleHTMLEditor extends JPanel {
         }
         
         /**
-         * When the window loses focus, it is impossible to know whether the user presses or releases
-         * {@link OpenHyperlinkOnSelectionAction#KEY_TO_HOLD_FOR_OPENING_URL}, so it is set as the key wasn't pressed.
+         * When the mouse leaves the editor, {@link OpenHyperlinkOnSelectionAction#KEY_TO_HOLD_FOR_OPENING_URL} is
+         * taken as not held.
          * @param e the event to be processed
          */
         @Override public final void mouseExited(MouseEvent e) {
@@ -579,9 +579,9 @@ public final class SimpleHTMLEditor extends JPanel {
         }
         
         /**
-         * @return If the user has holds the 'Control' key and its mouse is over an element with a 'href' pointing to a
-         *         valid {@link URL}, it returns said {@link URL} as a {@link URI}, in any other case, it returns
-         *         {@link Optional#empty()}.
+         * @return If the mouse is over an element with a 'href' pointing to a valid {@link URL}, it returns said
+         *         {@link URL} as a {@link URI}, in any other case, it returns {@link Optional#empty()}. Whether the
+         *         'Control' key is held is not checked here.
          */
         private Optional<URI> getHREFOfSelectedElement() {
             if (!(this.editorPane.getDocument() instanceof StyledDocument doc)) {

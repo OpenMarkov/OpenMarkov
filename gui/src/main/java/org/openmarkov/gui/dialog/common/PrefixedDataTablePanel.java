@@ -24,11 +24,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * This class implements a key table with the following features:
+ * Key table that lists the parents of a node and lets the user add and remove parents. Each change adds or removes
+ * the link in the network at once. The table has the following features:
  * <ul>
  * <li>Its elements aren't modifiable.</li>
- * <li>New elements can be added selecting them of a prefixed set.</li>
- * <li>An element of the prefixed set can be added only once.</li>
+ * <li>New parents are chosen among the nodes of the network that are not yet parents of the node and whose link to
+ * it the constraints of the network admit.</li>
+ * <li>A node can be added only once.</li>
  * <li>The first column is treated as the rest of columns.</li>
  * <li>The information of a row (except the first column) can't be taken up or
  * down.</li>
@@ -62,12 +64,14 @@ public class PrefixedDataTablePanel extends KeyTablePanel {
     private final Node node;
     
     /**
-     * This is the default constructor
+     * Creates the table of the parents of {@code node}.
      *
      * @param newColumns           array of texts that appear in the header of the columns.
-     * @param newData              content of the cells (subset of prefixedData).
-     * @param newPrefixedData      content that can appears into the cells.
+     * @param newData              content of the cells.
+     * @param newPrefixedData      kept by the panel but not used: the nodes offered as new parents are taken from the
+     *                             network.
      * @param newTitleToSelectRows title of the window where the user can select new rows.
+     * @param firstColumnHidden    if true, the first column is not shown.
      */
     public PrefixedDataTablePanel(Node node, String[] newColumns, Object[][] newData, Object[][] newPrefixedData,
                                   String newTitleToSelectRows, boolean firstColumnHidden) {
@@ -119,7 +123,8 @@ public class PrefixedDataTablePanel extends KeyTablePanel {
     }
     
     /**
-     * Invoked when the button 'add' is pressed.
+     * Invoked when the button 'add' is pressed: asks the user to choose new parents among the nodes offered, and adds a
+     * link from each of them to the node.
      */
     @Override protected void actionPerformedAddValue(ActionEvent e) throws DoEditException, ThereIsNoNodeInDataException {
         Object[][] newData;
@@ -150,8 +155,7 @@ public class PrefixedDataTablePanel extends KeyTablePanel {
     
     /**
      * This method request the user to select one or more new elements to add.
-     * The new elements are the subset of the prefixed set that aren't in the
-     * array 'data'.
+     * The elements offered are the nodes that can become new parents of the node.
      *
      * @return the elements that the user has selected or null if he/she has
      * selected nothing.
@@ -166,10 +170,10 @@ public class PrefixedDataTablePanel extends KeyTablePanel {
     }
     
     /**
-     * This method returns an array of arrays of strings whose elements are the
-     * prefixed ones that aren't in the array 'data'.
+     * Returns one row for each node of the network that is not the node or one of its parents and whose link to the
+     * node the constraints of the network admit, and keeps in {@code edits} the edit that adds each of those links.
      *
-     * @return the prefixed data that aren't in the array 'data'.
+     * @return the rows of the nodes that can become new parents: an internal key and the name of the node.
      */
     private Object[][] absentPrefixedData() {
         List<Node> allNodes = node.getProbNet().getNodes();
@@ -182,8 +186,8 @@ public class PrefixedDataTablePanel extends KeyTablePanel {
                 //LinkEdit linkEdit = new LinkEdit(node.getProbNet(),pNode.getName(), node.getName(), true, true);
                 AddLinkEdit linkEdit = new AddLinkEdit(node.getProbNet(), otherNode.getVariable(), node.getVariable(),
                                                        true);
-                // Only the parents that the rules of the network admit, which the edit itself is asked about: the others,
-                // such as a descendant that would close a cycle, ended in an error when chosen (error 162)
+                // Only the parents that the rules of the network admit, which the edit itself is asked about; a
+                // descendant, for example, would close a cycle (error 162)
                 if (!linkEdit.constraintsWillBeMet()) {
                     continue;
                 }
@@ -200,7 +204,8 @@ public class PrefixedDataTablePanel extends KeyTablePanel {
     }
     
     /**
-     * Invoked when the button 'remove' is pressed.
+     * Invoked when the button 'remove' is pressed: removes from the network the link from the parent of the selected
+     * row to the node.
      */
     @Override
     protected void actionPerformedRemoveValue(ActionEvent e) throws DoEditException {
@@ -219,7 +224,6 @@ public class PrefixedDataTablePanel extends KeyTablePanel {
         valuesTable.getRowCount();
         // Fixing issue #249
         // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/249/removing-the-two-parents-of-a-node
-        // Removed the "if" clause
         // No parent is selected after a removal
 			/* if ((rowCount > 0) && (selectedRow >= rowCount)) {
 				valuesTable.getSelectionModel().setSelectionInterval(
@@ -237,7 +241,7 @@ public class PrefixedDataTablePanel extends KeyTablePanel {
     // ESCA-JAVA0025:
     
     /**
-     * Invoked when the button 'up' is pressed.
+     * Does nothing: the parents cannot be reordered.
      */
     @Override protected void actionPerformedUpValue(ActionEvent e) {
     
@@ -246,23 +250,21 @@ public class PrefixedDataTablePanel extends KeyTablePanel {
     // ESCA-JAVA0025:
     
     /**
-     * Invoked when the button 'down' is pressed.
+     * Does nothing: the parents cannot be reordered.
      */
     @Override protected void actionPerformedDownValue(ActionEvent e) {
     
     }
     
     /**
-     * Invoked when the row selection changes.
+     * Invoked when the row selection changes: the remove button is enabled when a row is selected, except that a
+     * panel whose selection window does not have the title of the parents panel keeps it disabled while the table has
+     * one or two rows.
      *
      * @param e selection event information.
      */
     /*
-    Fixing issue https://bitbucket.org/cisiad/org.openmarkov.issues/issue/221/button-delete-in-node-properties-parents
-    The remove button was always set to disabled, unless more than two parents were present
-    We need to override the method from KeyTablePanel
-    as in it we are not able to determine in which panel we are located and thus
-    if the button needs to be enabled or not.
+    Issue https://bitbucket.org/cisiad/org.openmarkov.issues/issue/221/button-delete-in-node-properties-parents
      */
     @Override public void valueChanged(ListSelectionEvent e) {
         super.valueChanged(e);
@@ -270,7 +272,7 @@ public class PrefixedDataTablePanel extends KeyTablePanel {
         boolean removeValueButtonEnabled = true;
         int rowCount = valuesTable.getRowCount();
         
-        // If there are less than two rows
+        // If there are two rows or fewer
         if (rowCount <= 2) {
             // But at least there is one, it has not to be the nodes parent table, as
             // one parent may be removable

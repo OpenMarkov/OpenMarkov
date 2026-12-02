@@ -27,7 +27,8 @@ import java.awt.GridLayout;
 import java.text.ParseException;
 
 /**
- * Panel for indicator potential in events.
+ * Panel for editing an {@link IndicatorPotential}: two spinners, for the time to event and for the probability of
+ * occurrence.
  * @author cmyago
  * @version 1.0 FIXME resize panel elements
  */
@@ -80,9 +81,9 @@ import java.text.ParseException;
 	}
 
 	/**
-	 * A model of numbers from {@code minimum} to {@code maximum}, or without a top if it is null, that refuses what is
-	 * not a finite number: «NaN», «∞» and «1E400» are numbers for the format, and NaN is not below any minimum. The
-	 * editor of the spinner goes back then to the last valid value.
+	 * Returns a model of numbers from {@code minimum} to {@code maximum}, or without a top if it is null, that refuses
+	 * what is not a finite number, such as «NaN», «∞» or «1E400». The editor of the spinner goes back then to the last
+	 * valid value.
 	 */
 	private static SpinnerNumberModel finiteNumbers(double value, double minimum, Double maximum, double step) {
 		return new SpinnerNumberModel(Double.valueOf(value), Double.valueOf(minimum), maximum, Double.valueOf(step)) {
@@ -96,8 +97,8 @@ import java.text.ParseException;
 	}
 
 	/**
-	 * A spinner for {@code model} that shows all the decimals of its value (the default editor shows 0.0001 as 0) and
-	 * rejects a text that is a number only in part, such as «1,5», instead of reading it as 1.
+	 * Returns a spinner for {@code model} that shows up to 16 decimals of its value and rejects a text that is a
+	 * number only in part, such as «1,5», instead of reading it as 1.
 	 */
 	private static JSpinner numberSpinner(SpinnerNumberModel model) {
 		JSpinner spinner = new JSpinner(model);
@@ -107,7 +108,7 @@ import java.text.ParseException;
 		return spinner;
 	}
 
-	/** The value written in {@code spinner} if it is valid; otherwise, its last valid value. */
+	/** Returns the value written in {@code spinner} if it is valid; otherwise, its last valid value. */
 	private static double valueOf(JSpinner spinner) {
 		try {
 			spinner.commitEdit();

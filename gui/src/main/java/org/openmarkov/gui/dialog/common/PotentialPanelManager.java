@@ -26,7 +26,8 @@ import java.util.stream.Stream;
 
 /**
  * Singleton manager that discovers {@link PotentialPanel} plugins at startup and creates
- * the appropriate panel instance for editing a given node's potential.
+ * the appropriate panel instance for editing a given node's potential. A potential class with no panel of its own
+ * gets the panel of one of its superclasses, if any has one.
  */
 public class PotentialPanelManager {
     /**
@@ -37,7 +38,8 @@ public class PotentialPanelManager {
     private final HashMap<Class<? extends Potential>, Class<? extends PotentialPanel>> potentialPanelClassesByClass;
     
     /**
-     * Constructor for PotentialPanelManager.
+     * Maps each potential class to its panel class: the one whose {@link PotentialPanelPlugin} names it or, for a
+     * concrete class that no plugin names, that of its most general superclass that has one.
      */
     private PotentialPanelManager() {
         this.potentialPanelClassesByClass = new HashMap<>();
@@ -91,7 +93,8 @@ public class PotentialPanelManager {
     
     /**
      * Returns a new panel for editing the potential of the node, or a {@link NotEditablePotentialPanel} if its type has
-     * no editing panel.
+     * no editing panel. The panel is built with its constructor that takes the node and the owner component, or with
+     * the one that takes only the node if that fails.
      */
     public final PotentialPanel createPotentialPanel(Node node, PotentialEditPanel potentialEditPanel) {
         Object potentialClass = node.getPotential().getClass();
@@ -117,9 +120,7 @@ public class PotentialPanelManager {
     }
     
     /**
-     * Finds all learning algorithms.
-     *
-     * @return a list of learning algorithms.
+     * Finds all the subclasses of {@link PotentialPanel} annotated with {@link PotentialPanelPlugin}.
      */
     private static @NotNull Stream<Class<? extends PotentialPanel>> findAllPotentialPanels() {
         return PluginSearch.init()

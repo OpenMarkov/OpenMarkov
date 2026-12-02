@@ -22,6 +22,11 @@ import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
+/**
+ * Table of the stretches of a {@link PiecewiseExponentialPotential}, titled "Life Table": one row per stretch, with
+ * the time at which it starts and its probability or rate, and buttons to load the rows from a CSV file, add a row
+ * and remove the selected one.
+ */
 public class PiecewiseExponentialTablePanel extends KeyTablePanel {
 
     /** Column of the time where each stretch starts; the first column is hidden. */
@@ -34,12 +39,12 @@ public class PiecewiseExponentialTablePanel extends KeyTablePanel {
 
     protected JFileChooser chooser = new JFileChooser();
 //    protected Pattern dataPattern = Pattern.compile(".*(\\d+)\\s*;\\s*(\\d+\\.?\\d*).*");
+    /** A line of a data file: a time and a value, separated by a semicolon or a comma. */
     protected Pattern dataPattern = Pattern.compile("(\\d+\\.?\\d*)\\s*[;,]\\s*(\\d+\\.?\\d*)");
     protected JButton loadButton = null;
 
     public PiecewiseExponentialTablePanel(Object[][] data) {
-        //KeyTablePanel always consider that the first column of Key Table is hidden.
-        //The method can be overridden but KeyTable always considers the first column as not editable
+        // The first column is hidden
         super(new String[]{"Hidden", "Time", "Probability"}, data, true, true, true, true);
         Object[][] newData = new Object[data.length][3];
 //        for (int i = 0;  i< data.length ; i++) {
@@ -68,10 +73,9 @@ public class PiecewiseExponentialTablePanel extends KeyTablePanel {
     }
 
     /**
-     * This method initializes buttonPanel. There are no buttons to move a row up or down: the stretches are saved
-     * in the order of their times, whatever the order of the rows.
-     *
-     * @return a new button panel.
+     * Returns the panel with the buttons to load a data file, add a row and remove the selected one, creating it the
+     * first time. There are no buttons to move a row up or down: the stretches are saved in the order of their
+     * times, whatever the order of the rows.
      */
     @Override
     protected JPanel getButtonPanel() {
@@ -110,6 +114,11 @@ public class PiecewiseExponentialTablePanel extends KeyTablePanel {
         } else super.actionPerformed(e);
     }
 
+    /**
+     * Asks the user for a CSV file and replaces the rows of the table with the lines of the file that match
+     * {@link #dataPattern}; the other lines are ignored. Nothing changes, and the user is told, if two lines have the
+     * same time or a value is out of range; nothing changes either if no line matches.
+     */
     protected void actionPerformedLoadValues() {
         if (chooser.showOpenDialog(this) == JFileChooser.APPROVE_OPTION) {
             try {
@@ -156,7 +165,8 @@ public class PiecewiseExponentialTablePanel extends KeyTablePanel {
     }
 
     /**
-     * Invoked when the button 'add' is pressed.
+     * Invoked when the button 'add' is pressed: adds a row with value 0 and a time one more than the largest time in
+     * the table, or 0 if there is none.
      */
     @Override
     protected void actionPerformedAddValue(ActionEvent e) {
@@ -166,8 +176,8 @@ public class PiecewiseExponentialTablePanel extends KeyTablePanel {
     }
 
     /**
-     * The table, which refuses a time or a value that is not a number, a value out of range and a time that another
-     * row already has: the cell keeps its value and the user is told.
+     * Returns the table, creating it the first time. The table refuses a time or a value that is not a number, a
+     * value out of range and a time that another row already has: the cell keeps its value and the user is told.
      */
     @Override
     public KeyTable getValuesTable() {
@@ -236,7 +246,7 @@ public class PiecewiseExponentialTablePanel extends KeyTablePanel {
         return times;
     }
 
-    /** The number in a cell, or null if it is not a number. */
+    /** Returns the number in a cell, or null if it is not a number. */
     private static Double number(Object value) {
         try {
             return value == null ? null : Double.valueOf(value.toString().strip());
@@ -246,8 +256,8 @@ public class PiecewiseExponentialTablePanel extends KeyTablePanel {
     }
 
     /**
-     * Tells the user that the time was refused because another row already has it. In a method of its own so tests
-     * can silence the dialog.
+     * Tells the user that the time was refused because another row already has it. Tests override it to silence the
+     * dialog.
      */
     protected void warnRepeatedTime() {
         JOptionPane.showMessageDialog(this, stringDatabase.getString("RepeatedLifeTableTime.Text"),
@@ -256,8 +266,8 @@ public class PiecewiseExponentialTablePanel extends KeyTablePanel {
     }
 
     /**
-     * Tells the user that a time or a probability was refused because it is not a number. In a method of its own so
-     * tests can silence the dialog.
+     * Tells the user that a time or a probability was refused because it is not a number. Tests override it to
+     * silence the dialog.
      */
     protected void warnNotANumber() {
         JOptionPane.showMessageDialog(this, stringDatabase.getString("LifeTableValueNotANumber.Text"),
@@ -267,8 +277,8 @@ public class PiecewiseExponentialTablePanel extends KeyTablePanel {
 
     /**
      * Tells the user that {@code value}, in the stretch that starts at {@code time}, was refused because it is not a
-     * probability between 0 and 1 or, if {@code rates}, a finite rate not below 0. In a method of its own so tests can
-     * silence the dialog.
+     * probability between 0 and 1 or, if {@code rates}, a finite rate not below 0. Tests override it to silence the
+     * dialog.
      */
     protected void warnValueOutOfRange(Object time, double value, boolean rates) {
         String message = rates ? "LifeTableRateOutOfRange" : "LifeTableProbabilityOutOfRange";
@@ -277,8 +287,8 @@ public class PiecewiseExponentialTablePanel extends KeyTablePanel {
     }
 
     /**
-     * Tells the user that the data file was not loaded because more than one of its rows starts at {@code time}. In a
-     * method of its own so tests can silence the dialog.
+     * Tells the user that the data file was not loaded because more than one of its rows starts at {@code time}.
+     * Tests override it to silence the dialog.
      */
     protected void warnRepeatedTimeInFile(double time) {
         JOptionPane.showMessageDialog(this, stringDatabase.getString("RepeatedLifeTableTimeInFile.Text").formatted(time),

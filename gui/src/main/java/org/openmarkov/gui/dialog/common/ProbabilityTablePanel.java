@@ -16,22 +16,10 @@ import java.awt.event.ActionListener;
 import java.util.List;
 
 /**
- * This class implements a potentials table with the following features:
- * <ul>
- * <li>Its elements, except the first column, are modifiable.</li>
- * <li>New elements can be added, creating a new key row with empty data.</li>
- * <li>The key data (first column) consist of a key string following of the
- * index of the row and it is used for internal purposes only.</li>
- * <li>The key data is hidden.</li>
- * <li>The information of a row (except the first column) can not be taken up or
- * down.</li>
- * <li>The rows can not be removed.</li>
- * <li>The first editable row is the one that has the values of the potentials.</li>
- * <li>The rows between 0 and the first editable row are ocuppied by the values
- * of the states of the parents of the variable.</li>
- * <li>The header of columns is hidden.</li>
- * </ul>
- * This class is based upon KeyTablePanel without buttons
+ * Base class of the potential panels that show a potential as a table. The rows before the first editable row hold
+ * the states of the parents; the editable rows, up to the last editable one, hold the values of the potential. This
+ * class keeps the column names, the cell data, the variables shown and the range of editable rows; the subclasses
+ * build the table itself.
  *
  * @author jlgozalo
  * @author maryebra
@@ -93,7 +81,7 @@ public abstract class ProbabilityTablePanel extends PotentialPanel implements Ac
 	}
 
 	/**
-	 * This is the default constructor
+	 * Creates a panel that keeps the given column names and cell data.
 	 *
 	 * @param newColumns array of texts that appear in the header of the columns.
 	 * @param newData    content of the cells.
@@ -152,8 +140,7 @@ public abstract class ProbabilityTablePanel extends PotentialPanel implements Ac
 	}
 	
 	/**
-	 * Set the Base index for the coordinates in the table related to the
-	 * Potential of the variable of this node
+	 * Does nothing.
 	 *
 	 * @param value - the new base index for coordinates in the table
 	 */
@@ -162,7 +149,6 @@ public abstract class ProbabilityTablePanel extends PotentialPanel implements Ac
 	
 	// @Override
 	@Override public void actionPerformed(ActionEvent e) {
-		// TODO Auto-generated method stub
 
 	}
 

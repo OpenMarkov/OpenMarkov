@@ -24,10 +24,13 @@ import java.awt.event.ActionEvent;
 import java.util.List;
 
 /**
- * This class implements a key table with the following features:
+ * Key table that lists the states of the variable of a node, the last state in the first row, and lets the user add,
+ * remove, rename and move them. Each change is applied at once to the node and to the nodes with the same base name in
+ * other time slices. The table has the following features:
  * <ul>
  * <li>Its elements, except the first column, are modifiable.</li>
- * <li>New elements can be added, creating a new key row with empty data.</li>
+ * <li>New elements can be added: the user is asked for the name of the new state, which appears in the first
+ * row.</li>
  * <li>The key data (first column) consist of a key string following of the
  * index of the row.</li>
  * <li>The information of a row (except the first column) can be taken up or
@@ -66,12 +69,13 @@ public class PrefixedKeyTablePanel extends KeyTablePanel implements TableModelLi
     }
     
     /**
-     * This is the default constructor
+     * Creates a panel that is not attached to any node, so its actions that edit states cannot be used.
      *
-     * @param newColumns   array of texts that appear in the header of the columns.
-     * @param noKeyData    content of the cells except the first column.
-     * @param newKeyPrefix prefix of the keys of each row that appear in the first
-     *                     column.
+     * @param newColumns        array of texts that appear in the header of the columns.
+     * @param noKeyData         content of the cells except the first column.
+     * @param newKeyPrefix      prefix of the keys of each row that appear in the first
+     *                          column.
+     * @param firstColumnHidden if true, the column of the keys is not shown.
      */
     public PrefixedKeyTablePanel(String[] newColumns, Object[][] noKeyData, String newKeyPrefix,
                                  boolean firstColumnHidden) {// , ElementObservable notifier) {
@@ -83,6 +87,15 @@ public class PrefixedKeyTablePanel extends KeyTablePanel implements TableModelLi
         setData(noKeyData);
     }
     
+    /**
+     * Creates a panel that edits the states of {@code node}.
+     *
+     * @param newColumns        array of texts that appear in the header of the columns.
+     * @param noKeyData         content of the cells except the first column: the names of the states, the last one
+     *                          first.
+     * @param newKeyPrefix      prefix of the keys of each row that appear in the first column.
+     * @param firstColumnHidden if true, the column of the keys is not shown.
+     */
     public PrefixedKeyTablePanel(String[] newColumns, Object[][] noKeyData, String newKeyPrefix,
                                  boolean firstColumnHidden, Node node) {
         super(newColumns, new Object[0][0], true, true, false, true);// , notifier);
@@ -141,7 +154,9 @@ public class PrefixedKeyTablePanel extends KeyTablePanel implements TableModelLi
     }
     
     /**
-     * Invoked when the button 'add' is pressed.
+     * Invoked when the button 'add' is pressed: asks the user for the name of a new state, adds it after the last
+     * state of the node and of the related nodes in other time slices, and shows it in the first row. Nothing is done
+     * if the user cancels.
      */
     @Override protected void actionPerformedAddValue(ActionEvent e) throws DoEditException {
         // TODO warning esto afecta a la tabla de propiedades adicionales
@@ -166,7 +181,8 @@ public class PrefixedKeyTablePanel extends KeyTablePanel implements TableModelLi
     }
     
     /**
-     * Invoked when the button 'remove' is pressed.
+     * Invoked when the button 'remove' is pressed: removes the state of the selected row from the node and from the
+     * related nodes in other time slices.
      */
     @Override protected void actionPerformedRemoveValue(ActionEvent e) throws DoEditException {
         int selectedRow = valuesTable.getSelectedRow();
@@ -199,7 +215,8 @@ public class PrefixedKeyTablePanel extends KeyTablePanel implements TableModelLi
     }
     
     /**
-     * Invoked when the button 'up' is pressed.
+     * Invoked when the button 'up' is pressed: moves the state of the selected row one row up, in the node and in the
+     * related nodes in other time slices.
      */
     @Override protected void actionPerformedUpValue(ActionEvent e) throws DoEditException {
         int selectedRow = valuesTable.getSelectedRow();
@@ -223,7 +240,8 @@ public class PrefixedKeyTablePanel extends KeyTablePanel implements TableModelLi
     }
     
     /**
-     * Invoked when the button 'down' is pressed.
+     * Invoked when the button 'down' is pressed: moves the state of the selected row one row down, in the node and in
+     * the related nodes in other time slices.
      */
     @Override protected void actionPerformedDownValue(ActionEvent e) throws DoEditException {
         int selectedRow = valuesTable.getSelectedRow();
@@ -292,6 +310,11 @@ public class PrefixedKeyTablePanel extends KeyTablePanel implements TableModelLi
         
     }
     
+    /**
+     * Invoked when a cell changes: renames the state of the edited row, in the node and in the related nodes in other
+     * time slices. When the network refuses the name because it breaks one of its constraints, such as an empty or
+     * repeated name, the cell gets back the old name and the user is told why.
+     */
     @Override public void tableChanged(TableModelEvent e) {
         int row = e.getLastRow();
         
@@ -333,7 +356,7 @@ public class PrefixedKeyTablePanel extends KeyTablePanel implements TableModelLi
     // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
     // Propagation of the domain in related variables in temporal models
     private void propagateNodeStateEditRelatedVariables(StateAction stateAction, int selectedRow, String option) throws DoEditException {
-        // First we get the nodes in the same time slide as the node currently being edited
+        // First we get the nodes with the same base name in other time slices
         List<Node> nodeRelatedNodes = TemporalNetOperations.getRelatedNodesOtherTimeSlices(node);
         // We create a variable to store the edit of the related node
         NodeStateEdit nodeStateEdit;

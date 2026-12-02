@@ -25,18 +25,19 @@ import java.util.List;
 
 /**
  * Panel for editing a {@link FunctionPotential}, displaying the arithmetic expression
- * and allowing the user to modify it via a dialog.
+ * and allowing the user to modify it via a dialog, which a double click on the expression opens.
+ * For a {@link PiecewiseExponentialPotential} it shows the function of its initial time.
  */
 @SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = FunctionPotential.class)
 public class FunctionPotentialPanel extends PotentialPanel {
     
     /**
-     * Panel with the function
+     * Text area that shows the function
      */
     
     protected JTextArea functionTextArea = null;
     /**
-     *
+     * The function shown in the panel, which {@link #saveChanges()} puts in the potential
      */
     protected VariableExpression function;
     /**
@@ -137,7 +138,7 @@ public class FunctionPotentialPanel extends PotentialPanel {
         }
     }
     
-    /** Writes {@code string} as the function, on the parents of the node, as the dialog of the function does. */
+    /** Sets the function to the expression {@code string} over the parents of the node, and shows it. */
     public void setFunction(String string) {
         setFunction(new VariableExpression(parents, string));
     }

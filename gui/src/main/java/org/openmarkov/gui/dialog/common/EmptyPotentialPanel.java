@@ -24,12 +24,10 @@ public class EmptyPotentialPanel
 	}
 
 	@Override public void setData(Node node) {
-		// TODO Auto-generated method stub
 
 	}
 
 	@Override public void close() {
-		// TODO Auto-generated method stub
 
 	}
 }

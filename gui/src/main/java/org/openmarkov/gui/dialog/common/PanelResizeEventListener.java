@@ -8,14 +8,15 @@
 package org.openmarkov.gui.dialog.common;
 
 /**
- * Listener notified when a {@link PotentialPanel} changes its preferred size.
+ * Listener notified when a {@link PotentialPanel} shows or hides part of its content, which changes the size it
+ * needs.
  */
 public interface PanelResizeEventListener {
 
 	/**
-	 * Called when the panel has been resized.
+	 * Called when the panel notifies a change of the size it needs.
 	 *
-	 * @param event the resize event containing the new dimensions
+	 * @param event the event with the panel and its current size
 	 */
 	void panelSizeChanged(PanelResizeEvent event);
 }

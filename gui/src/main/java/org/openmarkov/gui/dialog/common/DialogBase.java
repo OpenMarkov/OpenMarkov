@@ -25,8 +25,9 @@ import java.awt.event.WindowEvent;
 import java.io.Serial;
 
 /**
- * This class implements a dialog where a the programmer can set a default
- * button and a cancel button.
+ * This class implements a dialog where the programmer can set a default
+ * button, pressed with ENTER, and a cancel button, pressed with ESC or when the
+ * user closes the window. Without a cancel button, closing the window does nothing.
  *
  * @author jmendoza
  * @version 1.0 jmendoza
@@ -39,9 +40,9 @@ public class DialogBase extends JDialog {
     private JButton jButtonCancel = null;
     
     /**
-     * Constructor that invokes its superclass constructor and registers a
-     * listener that executes the 'click' of the cancel button when the key ESC
-     * is pressed.
+     * Constructor that invokes its superclass constructor and registers
+     * listeners that execute the 'click' of the cancel button when the key ESC
+     * is pressed or the user closes the window.
      *
      * @param owner window that owns the dialog box.
      */
@@ -98,8 +99,8 @@ public class DialogBase extends JDialog {
     }
     
     /**
-     * Creates a standard Cancel button pre-configured with icon, localized foreground,
-     * mnemonic, and an action listener that disposes the enclosing window.
+     * Creates a standard Cancel button pre-configured with icon, localized text,
+     * mnemonic, and an action listener that hides and disposes the enclosing window.
      *
      * @return a ready-to-use Cancel button
      */

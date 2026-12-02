@@ -27,7 +27,9 @@ import java.awt.event.ActionListener;
 
 /**
  * Panel for editing a Generalized Linear Model ({@link GLMPotential}), including
- * the regression covariates/coefficients and an optional uncertainty (covariance) matrix.
+ * the regression covariates/coefficients and an optional uncertainty matrix, given as a covariance matrix or as its
+ * Cholesky decomposition. For a {@link WeibullHazardPotential} it also shows a check box to say whether the
+ * coefficients give the logarithm of the rate.
  */
 @SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = GLMPotential.class) public class GLMPotentialPanel
         extends PotentialPanel implements ActionListener {

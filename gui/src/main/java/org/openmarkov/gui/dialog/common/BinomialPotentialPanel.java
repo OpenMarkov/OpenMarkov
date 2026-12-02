@@ -49,7 +49,7 @@ public class BinomialPotentialPanel
             //Create the model with the defaultValue, the min and max values and the precision
             // Only positive integers
             int defaultSpinnerValue = 1;
-            // Allowed range for the delta potential
+            // Allowed range for N
             int minValue = 1;
             int maxValue = Integer.MAX_VALUE;
             SpinnerNumberModel model = new SpinnerNumberModel(defaultSpinnerValue, minValue, maxValue, 1);
@@ -81,7 +81,6 @@ public class BinomialPotentialPanel
         if (!node.getPotentials().isEmpty() && node.getPotentials().getFirst() instanceof BinomialPotential) {
             oldPotential = (BinomialPotential) node.getPotentials().getFirst();
         }
-        // The model inits the valid range and the mean value
         if (node.getVariable().getVariableType() == VariableType.NUMERIC) {
             if (oldPotential != null) {
                 

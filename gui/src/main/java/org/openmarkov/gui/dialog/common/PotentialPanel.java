@@ -21,7 +21,8 @@ import java.util.List;
 /**
  * Abstract base class for panels that edit a node's {@link org.openmarkov.core.model.network.potential.Potential}.
  * Concrete implementations are discovered at runtime via the {@link PotentialPanelPlugin} annotation
- * and instantiated by {@link PotentialPanelManager}.
+ * and instantiated by {@link PotentialPanelManager}; each must have a constructor that takes the {@link Node}, alone
+ * or followed by the owner component.
  */
 @ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor(Node.class))
 @SuppressWarnings("serial") public abstract class PotentialPanel extends JPanel {
@@ -36,14 +37,15 @@ import java.util.List;
 	}
 
 	/**
-	 * Fill the panel with the data from the node.
+	 * Fills the panel with the data from the node.
 	 *
 	 * @param node the node whose potential data should be displayed
 	 */
     public abstract void setData(Node node) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, ThereIsNoPotentialInNodeException;
 
 	/**
-	 * Modify the node according to the changes entered by the user in the panel
+	 * Modifies the node according to the changes entered by the user in the panel. This implementation only calls
+	 * {@link #close()} and returns {@code true}.
 	 */
     public boolean saveChanges() throws BinomialPotentialWrongValueException.ThetaValueIsWrong, BinomialPotentialWrongValueException.NValuesIsWrong, org.openmarkov.core.exception.DoEditException {
 		close();
@@ -55,16 +57,10 @@ import java.util.List;
 	 */
 	public abstract void close();
 
-	/**
-	 * @return the readOnly
-	 */
 	public boolean isReadOnly() {
 		return readOnly;
 	}
 
-	/**
-	 * @param readOnly the readOnly to set
-	 */
 	public void setReadOnly(boolean readOnly) {
 		this.readOnly = readOnly;
 	}
@@ -89,7 +85,7 @@ import java.util.List;
 	}
 
 	/**
-	 * Notifies all registered listeners that this panel has been resized.
+	 * Notifies all registered listeners, with the current size of this panel, that the size it needs has changed.
 	 */
 	public void notifyPanelResizeEventListeners() {
 		PanelResizeEvent event = new PanelResizeEvent(this, getSize());

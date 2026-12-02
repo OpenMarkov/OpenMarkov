@@ -20,17 +20,14 @@ import java.io.Serial;
 import java.util.HashSet;
 
 /**
- * Comment HTML Box Scroll Pane This class encapsulate all the behaviour as a
- * single component so the programmer must not be worried about internal
- * initialization of the components
+ * Scroll pane that shows a comment as read-only HTML. Double-clicking it opens an {@link HTMLTextEditor} where the
+ * user can edit the comment; when the user accepts the editor, the pane shows the new comment and tells its
+ * {@link CommentListener}s.
  *
  * @author jlgozalo
  * @version 1.0 based on definition made by alberto
  */
 public class CommentHTMLScrollPane extends JScrollPane implements MouseListener {
-    /**
-     *
-     */
     @Serial
     private static final long serialVersionUID = -8678529566501560594L;
     private static final int HTML_COMMENT_HEIGHT = 10;
@@ -46,15 +43,12 @@ public class CommentHTMLScrollPane extends JScrollPane implements MouseListener 
     private boolean isEmpty = true;
     private boolean isEditable = true;
     
-    /**
-     * This method initialises this instance.
-     */
     public CommentHTMLScrollPane() {
         initialize();
     }
     
     /**
-     * This method initialises this instance.
+     * Creates the pane; {@code title} is the title of the editor dialog.
      */
     public CommentHTMLScrollPane(final String title) {
         this.title = title;
@@ -62,7 +56,7 @@ public class CommentHTMLScrollPane extends JScrollPane implements MouseListener 
     }
     
     /**
-     * @param title the title to set
+     * Sets the title of the editor dialog.
      */
     public void setTitle(final String title) {
         this.title = title;
@@ -72,11 +66,10 @@ public class CommentHTMLScrollPane extends JScrollPane implements MouseListener 
     }
     
     /**
-     * This method configures the dialog box.
+     * Puts the text pane in the viewport and creates a hidden editor dialog.
      */
     private void initialize() {
-        // No border of its own: a hard-coded one used the operating system's window-caption
-        // colour and ignored the theme the rest of the dialog follows.
+        // No hard-coded border: the border of the theme applies.
         setViewportView(getJTextPaneCommentHTML());
         setSize(HTML_COMMENT_WIDTH, HTML_COMMENT_HEIGHT);
         hTMLTextEditor = new HTMLTextEditor(null, "");
@@ -101,17 +94,12 @@ public class CommentHTMLScrollPane extends JScrollPane implements MouseListener 
     }
     
     /**
-     * This method set the foreground of jTextPaneCommentHTML
+     * Shows {@code text}, read as HTML, as the comment. It neither marks the comment as changed nor tells the
+     * listeners.
      *
-     * @param text the foreground to put in the comment
+     * @param text the HTML text of the comment
      */
     public void setCommentHTMLTextPaneText(String text) {
-        /*
-        Country is used in Locale.java just to set the LocaleExtensions as
-        LocaleExtensions.CALENDAR_JAPANESE or LocaleExtensions.NUMBER_THAI
-        But it cannot be set up as null or empty. So we will not use the "real country"
-        but just the same string as the language.
-         */
         
         // creates the HTML object
         HTMLEditorKit editorKit = new HTMLEditorKit();
@@ -125,9 +113,7 @@ public class CommentHTMLScrollPane extends JScrollPane implements MouseListener 
     }
     
     /**
-     * This method get the foreground of jTextPaneCommentHTML
-     *
-     * @return the foreground of the comment
+     * Returns the comment shown in the pane, as HTML.
      */
     public String getCommentText() {
         String text = "";
@@ -140,13 +126,7 @@ public class CommentHTMLScrollPane extends JScrollPane implements MouseListener 
     }
     
     /**
-     * public method to set the document hTMLTextEditor in the JTextPane
-     *
-     * @param doc - the HTML document to put in the hTMLTextEditor
-     */
-    
-    /**
-     * initialize the HTMLTextEditor component
+     * Returns the editor dialog, creating and showing it if there is none.
      */
     private HTMLTextEditor getHTMLTextEditor() {
         if (hTMLTextEditor == null) {
@@ -164,9 +144,8 @@ public class CommentHTMLScrollPane extends JScrollPane implements MouseListener 
     }
 
     /**
-     * Opens the editor on the current comment and keeps whatever the user accepts. Double
-     * clicking the comment is one way in; a button next to the comment is another, which is why
-     * this is public rather than buried in the mouse handler.
+     * Opens the editor on the current comment and waits until the user closes it. If the user accepts, the pane
+     * shows the new comment, marks it as changed and tells the listeners. Does nothing if the pane is not editable.
      */
     public void openEditor() {
         if (!isEditable) {
@@ -189,8 +168,7 @@ public class CommentHTMLScrollPane extends JScrollPane implements MouseListener 
     }
 
     /**
-     * Tooltips are shown by the component under the pointer, and that is the text pane inside
-     * the viewport, never the scroll pane itself.
+     * Sets the tooltip of this pane and of the text pane that shows the comment.
      */
     @Override public void setToolTipText(String text) {
         super.setToolTipText(text);
@@ -204,23 +182,19 @@ public class CommentHTMLScrollPane extends JScrollPane implements MouseListener 
     }
     
     @Override public void mouseEntered(MouseEvent e) {
-        // TODO Auto-generated method stub
     }
     
     @Override public void mouseExited(MouseEvent e) {
-        // TODO Auto-generated method stub
     }
     
     @Override public void mousePressed(MouseEvent e) {
-        // TODO Auto-generated method stub
     }
     
     @Override public void mouseReleased(MouseEvent e) {
-        // TODO Auto-generated method stub
     }
     
     /**
-     * Registers a listener to be notified when the comment foreground changes.
+     * Registers a listener to be notified when the user accepts a change of the comment in the editor.
      *
      * @param newCommentListener the listener to add
      */
@@ -228,14 +202,24 @@ public class CommentHTMLScrollPane extends JScrollPane implements MouseListener 
         commentListeners.add(newCommentListener);
     }
     
+    /**
+     * Returns whether the user has accepted a change of the comment in the editor.
+     */
     public boolean isChanged() {
         return isChanged;
     }
     
+    /**
+     * Returns whether the comment the user last accepted in the editor is blank; {@code true} until the user accepts
+     * one, whatever {@link #setCommentHTMLTextPaneText(String)} shows.
+     */
     public boolean isEmpty() {
         return isEmpty;
     }
     
+    /**
+     * Sets whether double-clicking the pane or calling {@link #openEditor()} opens the editor.
+     */
     public void setEditable(boolean isEditable) {
         this.isEditable = isEditable;
     }

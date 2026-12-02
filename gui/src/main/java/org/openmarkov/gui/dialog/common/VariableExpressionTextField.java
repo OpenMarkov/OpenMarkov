@@ -16,6 +16,10 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * Text field for an expression on a list of variables. Its colours show at every change whether the text is a valid
+ * expression, and it suggests variable and function names as the user types.
+ */
 public class VariableExpressionTextField extends JTextField {
     
     private String expression;
@@ -48,6 +52,9 @@ public class VariableExpressionTextField extends JTextField {
         variableExpressionAutoCompleter.setupOn(this);
     }
     
+    /**
+     * Sets the smallest width that the field takes whenever its bounds are set.
+     */
     public void setMinWidthOnEditing(int minWidthOnEditing) {
         this.minWidthOnEditing = minWidthOnEditing;
     }
@@ -56,6 +63,10 @@ public class VariableExpressionTextField extends JTextField {
         super.setBounds(x, y, Math.max(width, this.minWidthOnEditing), height);
     }
     
+    /**
+     * Sets the variables that the expression may use, which are also offered as suggestions, shows {@code expression}
+     * in the field unless it is null, and checks the text.
+     */
     public void setupWith(List<Variable> variables, String expression) {
         this.variables.clear();
         this.variables.addAll(variables);
@@ -77,6 +88,9 @@ public class VariableExpressionTextField extends JTextField {
         return new VariableExpression(variables, this.getText());
     }
     
+    /**
+     * Returns whether the text can be evaluated when every variable takes the value 1.0.
+     */
     public boolean isValidExpression() {
         try {
             evaluator.evaluate(processExpression(this.getText()));

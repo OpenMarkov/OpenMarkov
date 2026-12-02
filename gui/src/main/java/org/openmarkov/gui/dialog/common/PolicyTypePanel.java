@@ -26,7 +26,9 @@ import java.awt.event.ItemListener;
 
 /**
  * Panel containing radio buttons for selecting the policy type of a decision node:
- * Optimal, Probabilistic, or Deterministic.
+ * Optimal, Probabilistic, or Deterministic. The Deterministic button is never enabled. Switching between Optimal and
+ * Probabilistic removes the potentials of the node through an edit and enables the combo box of potential types of
+ * the parent dialog.
  */
 @SuppressWarnings("serial") public class PolicyTypePanel extends JPanel implements ItemListener {
     /**
@@ -60,7 +62,8 @@ import java.awt.event.ItemListener;
     private final PotentialEditDialog parent;
     
     /**
-     * Constructor for PolicyTypePanel.
+     * Creates the panel with its three buttons disabled; {@link #setEnabledDecisionOptions(boolean)} enables two
+     * of them.
      *
      * @param parent the parent dialog containing this panel
      * @param node   the decision node whose policy type is being edited
@@ -199,9 +202,10 @@ import java.awt.event.ItemListener;
     }
     
     /**
-     * Shows and activates the options related to decision policy.
+     * Selects the button of the policy type of the node and enables the Optimal and Probabilistic buttons, or
+     * disables the three buttons.
      *
-     * @param show if {@code true}, enables the decision policy radio buttons; otherwise disables them
+     * @param show if {@code true}, selects and enables the buttons; otherwise disables them
      */
     public void setEnabledDecisionOptions(boolean show) {
         getJRadioButtonOptimalType().removeItemListener(this);

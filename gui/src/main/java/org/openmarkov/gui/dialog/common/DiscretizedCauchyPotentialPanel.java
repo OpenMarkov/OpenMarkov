@@ -22,7 +22,8 @@ import java.awt.BorderLayout;
 
 /**
  * Panel for editing a {@link DiscretizedCauchyPotential}, providing buttons to
- * edit the median and scale sub-potentials in separate dialogs.
+ * edit the median and scale sub-potentials in separate dialogs. The edits act on a copy of the potential, which
+ * replaces the potential of the node when the changes are saved.
  */
 @SuppressWarnings("serial")
 @PotentialPanelPlugin(potentialClasses = DiscretizedCauchyPotential.class)
@@ -87,6 +88,10 @@ public class DiscretizedCauchyPotentialPanel extends PotentialPanel implements P
         }
     }
     
+    /**
+     * Puts the median and the scale of the copy being edited each in a network of its own, which the edit dialogs
+     * show, and listens to the edits done in them. The argument is not used.
+     */
     @Override
     public void setData(Node node) {
         ProbNet medianDummyNet = new ProbNet(probNet.getNetworkType());
@@ -121,7 +126,7 @@ public class DiscretizedCauchyPotentialPanel extends PotentialPanel implements P
     
     @Override
     public void afterEditExecutes(@UnknownNullability PNEdit edit) {
-        // Update new potential and potential panel
+        // Update new potential
         if (edit instanceof PotentialChangeEdit pcEdit) {
             newPotential.setMedian(medianDummyNode.getPotentials().get(0));
             newPotential.setScale(scaleDummyNode.getPotentials().get(0));

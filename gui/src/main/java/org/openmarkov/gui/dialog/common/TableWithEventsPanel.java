@@ -29,10 +29,14 @@ import java.awt.event.MouseEvent;
 import java.util.List;
 
 /**
- * This class implements a Table eventTablePotential table.
- * Transition class to be merged with the new structure of tables
+ * Panel that shows and edits the table of a {@link TableWithEvents} potential. The first rows hold the variables of
+ * that table after the first (the parents that are not events and, last, the variable that stands for the event
+ * parents) and, in each column, their states; the editable rows below hold the states of the conditioned variable
+ * (only its name when it is an event variable) and the values of the table, or its functions when the potential has a
+ * table of functions.
  *
  * @author cmyago
+ * @author carmenyago
  * @version 2 - cmyago - 29/08/2023 impossible configuration commented; doble click listener commented
  */
 
@@ -62,52 +66,50 @@ public class TableWithEventsPanel
     protected Node node;
     
     /**
-     * First eventTablePotential of node;  its class  should be  org.openmarkov.core.model.network.eventTablePotential.EventTablePotential or
-     *
+     * The potential shown in the panel.
      */
     protected TableWithEvents tableWithEvents = null;
     
     
     /**
-     * TablePotential of EventTablePotential
+     * Table of tableWithEvents.
      */
     
     protected TablePotential tablePotential = null;
     
     
     /**
-     * TableWithFuntions of TableWithEvents
+     * Table of functions of tableWithEvents, or null when it has none; when there is one, the panel shows it instead of
+     * tablePotential.
      */
     
     protected TableWithFunctions tableWithFunctions = null;
     
     
     /**
-     * Numeric variables for tableWithFunctions
+     * Variables that the functions written in the cells may use.
      */
     protected List<Variable> functionParameters = null;
     
     
     /**
-     * True if functions are allowed
+     * True if the contextual menu to write a function in a cell may be shown.
      */
     private boolean hasFunctions = true;
     
     /**
-     * Variables of the TablePotential of EventTablePotential
+     * Variables of tablePotential.
      */
     protected List<Variable> tableVariables = null;
     
     
     /**
-     * Pseudo-util class with common operations used in eventTablePotential tables
+     * Pseudo-util class with common operations used in potential tables
      */
     protected PotentialsTablePanelOperations tablePotentialsPanelOperations;
     
     /**
-     * ContextualMenu to assign/remove uncertainty.
-     * <p>
-     * This method creates the evidenceCase object when the user do right click on the table.
+     * Last contextual menu created, which offers to write a function in a cell.
      */
     
     protected TableWithEventsContextualMenu tableWithEventsContextualMenu;
@@ -124,12 +126,22 @@ public class TableWithEventsPanel
     }
     
     
+    /**
+     * Creates the panel for {@code tableWithEvents}, the potential of {@code node}, with no variables for the functions.
+     *
+     * @param hasFunctions whether the contextual menu to write a function in a cell may be shown
+     */
     public TableWithEventsPanel(Node node, TableWithEvents tableWithEvents, boolean hasFunctions) {
         this(node, tableWithEvents, null);
         this.hasFunctions = hasFunctions;
         
     }
     
+    /**
+     * Creates the panel for {@code tableWithEvents}, the potential of {@code node}, and fills the table.
+     *
+     * @param functionParameters variables that the functions written in the cells may use
+     */
     public TableWithEventsPanel(Node node, TableWithEvents tableWithEvents, List<Variable> functionParameters) {
         super();
         
@@ -143,6 +155,10 @@ public class TableWithEventsPanel
     }
     
     
+    /**
+     * Takes the tables and variables of tableWithEvents, creates the table and its mouse listener, fills it and adds
+     * it to the panel. The constructors call it.
+     */
     public void initialize() {
         tablePotential = tableWithEvents.getTablePotential();
         tableWithFunctions = tableWithEvents.getTableWithFunctions();
@@ -180,10 +196,6 @@ public class TableWithEventsPanel
      *
      * @param newData    new data for the table
      * @param newColumns new columns for the table
-     *
-     * @author carmenyago
-     * revised--> minor changes
-     * Previously named setData; I find this name confusing because coincides with setData()
      */
     public void setDataInValuesTable(Object[][] newData, String[] newColumns) {
         
@@ -210,12 +222,8 @@ public class TableWithEventsPanel
     }
     
     /**
-     * It is necessary to implement setData(Node node)
-     * Here I deal with eventTablePotential = null or eventTablePotential =0;
-     * <p>
-     * UNCLEAR--> Called in PotentialEditDialog.showFields(Node)
-     *
-     * @author cmyago
+     * Sets the node and fills the table again with {@link #setData()}. The potential shown is still the one given to
+     * the constructor.
      */
     public void setData(Node node) {
         this.node = node;
@@ -232,20 +240,14 @@ public class TableWithEventsPanel
     }
     
     /**
-     * Sets a new table model with new data and new columns based on three
-     * items: <li>list of Potentials of the variable</li> <li>states of the
-     * variable</li> <li>parents of the variable</li>
-     * This method obtains if the node has link restrictions and store it in hasLinkrestriction,
-     * stores the probNet in ValuesTableWithEvents
+     * Sets a new table model with new data and new columns based on the potential, the states of the variable and the
+     * parents of the variable.
+     * This method gives the network of the node to ValuesTableWithEvents,
      * fills the tableData (tableData consists of headers + data),
      * sets the columns name in a Excel mode (A,B,C,...AA,AB...),
      * sets the tableWithEventsModel in valuesTableWithEvents( tableData + column names),
-     * sets uncertaintyInColumns with the columns with uncertainty,
-     * sets the cell renders according to the type of node, and
-     * in the tableModel, sets the not editable cells due to links restrictions and uncertainty in columns.
+     * and sets the cell renderer.
      * Finally, this method adjust the size of the cells in valuesTableWithEvents
-     *
-     *
      */
     // Using node sets in variable node
     // What to do with the exception
@@ -316,12 +318,11 @@ public class TableWithEventsPanel
     
     
     /**
-     * Creates an array[number_of_rows][number_of_columns] with the objects displayed in the cells of valueTable
+     * Creates an array[number_of_rows][number_of_columns] with the objects displayed in the cells of valueTable,
+     * and sets the first and last editable rows and the number of data cells.
      * Considers the eventTablePotential is not null
      *
      * @return the table data to be set
-     *
-     * @author carmenyago
      */
     protected Object[][] convertListPotentialsToTableFormat() {
         Object[][] values = null;
@@ -329,7 +330,7 @@ public class TableWithEventsPanel
         // Empty array values[number_of_rows][number_of_colums]
         values = createEmptyTable();
         
-        // Sets the number of the parent variables
+        // Sets the parent variables
         values = setParentsNameInUpperLeftCornerArea(values);
         
         // Set the states of the parents on  the top of the table
@@ -338,7 +339,7 @@ public class TableWithEventsPanel
         // Set the states of the node variable on the left column
         values = setNodeStatesInLeftArea(values);
         
-        // Set the TablePotential/TableDeltaPotential Data on values
+        // Set the values, or the functions, of the potential
         if (tableWithFunctions == null) {
             values = setPotentialDataInCentreArea(values);
         } else {
@@ -351,14 +352,14 @@ public class TableWithEventsPanel
     }
     
     /**
-     * Creates and empty array of empty objects with the [number_of_rows][number_of_columns] of the valuesTableWithEvents
+     * Creates and empty array of empty objects with the [number_of_rows][number_of_columns] of the valuesTableWithEvents:
+     * one row for each variable of tablePotential but the first, plus one for each state of the first, and one column
+     * for the names plus one for each configuration of the other variables. It also sets the first and last editable
+     * rows.
      * Considers the eventTablePotential is not null
-     * UNCLEAR --> setBaseIndexForCoordinates
-     *
-     * @author carmenyago
      * <p>
      * Continuous variables have only one state
-     * tableSize is always >0
+     * tableSize is always &gt;0
      */
     protected Object[][] createEmptyTable() {
         
@@ -378,7 +379,7 @@ public class TableWithEventsPanel
         int tableSize = tablePotential
                 .getTableSize();//-->UNCLEAR What happens when there is no parent (f.e. when Tree/ADD )
         
-        // Number of states of the variable of the node; if isTableDeltaPotential numDimensions=1
+        // Number of states of the variable of the node
         int numDimensions = 1;
         numDimensions = tablePotential.getDimensions()[0];
         
@@ -386,7 +387,7 @@ public class TableWithEventsPanel
         numRows = firstEditableRow + numDimensions;
         lastEditableRow = numRows - 1;
         
-        /*if (!isTableDeltaPotential) numRows++;*/ //--> UNCLEAR Last row with the name of the variable and the state with '1' is REMOVED
+        /*if (!isTableDeltaPotential) numRows++;*/
         numColumns = numColumns + tableSize / numDimensions;
         
         // create the array of arrays
@@ -394,12 +395,9 @@ public class TableWithEventsPanel
     }
     
     /**
-     * This methods fills the Upper Left corner of the table with the name of
-     * the parents of the node
+     * This methods fills the Upper Left corner of the table with the variables of tablePotential after the first
      *
      * @param oldValues - the table that is being modified
-     *
-     * @author carmenyago
      */
     protected Object[][] setParentsNameInUpperLeftCornerArea(Object[][] oldValues) {
         Object[][] values = oldValues;
@@ -415,9 +413,7 @@ public class TableWithEventsPanel
      * Sets the states of the parents in the top of the table
      * Potential is not null
      *
-     * @param oldValues - the table that is being modified. oldValues !=null and oldValues.lenght is always > 0
-     *
-     * @author carmenyago
+     * @param oldValues - the table that is being modified. oldValues !=null and oldValues.lenght is always &gt; 0
      */
     protected Object[][] setParentsStatesInTopArea(Object[][] oldValues) {
         Object[][] values = oldValues;
@@ -450,9 +446,9 @@ public class TableWithEventsPanel
     }
     
     /**
-     * this method sets the first row with the values of the states of the node
-     * (if it is a node chance) or the name of the variable of the node (if it
-     * is a utility node)
+     * Writes in the first column the states of the first variable of tablePotential, the first state in the last
+     * editable row and the following ones in the rows above it, or only its name in the last editable row when it is an
+     * event variable.
      *
      * @param oldValues - the table that is being modified
      */
@@ -473,12 +469,11 @@ public class TableWithEventsPanel
     }
     
     /**
-     * Sets the data table from eventTablePotential in oldValues
+     * Writes in the data cells of oldValues the values of tablePotential, rounded to at most 10 decimals.
      *
-     * @param oldValues
+     * @param oldValues the table that is being modified
      *
-     * @return an array filled with the date table from tablePotential or tableDeltaPotential filled with the data values
-     * from tablePotential or tableDeltaPotential in the correct positions to be displayed by ValuesTableWithEvents
+     * @return oldValues, with the values of tablePotential in the positions where ValuesTableWithEvents displays them
      */
     protected Object[][] setPotentialDataInCentreArea(Object[][] oldValues) {
         Object[][] values = oldValues;
@@ -511,8 +506,7 @@ public class TableWithEventsPanel
     
     
     /**
-     * Sets the data table from eventTablePotential when there is TableWithFunctions
-     *
+     * Writes in the data cells of oldValues the functions of tableWithFunctions.
      */
     protected Object[][] setPotentialFunctionDataInCentreArea(Object[][] oldValues) {
         Object[][] values = oldValues;
@@ -533,11 +527,8 @@ public class TableWithEventsPanel
     
     
     /**
-     * This method calculates the number of data cells and stores it in the attribute positions.
-     * The number of data cell is the product of the number of states of all variables
-     *
-     * @author carmenyago
-     * minor changes
+     * This method calculates the number of data cells and stores it in the field position.
+     * The number of data cell is the product of the number of states of all variables of tablePotential
      */
     protected int setNumberOfPostions() {
         int numPositions = 1;
@@ -556,11 +547,11 @@ public class TableWithEventsPanel
     /**
      * Calculates the position on valuesTableWithEvents for a state combination
      *
-     * @param stateIndices - indexes of the states
+     * @param stateIndices - indexes of the states, one per variable of {@code potential}
+     * @param potential    the table whose configuration {@code stateIndices} is
      *
      * @return an array containing the row at the first position and the column
      * at the second position.
-     * revised--> only changed the code between ,
      */
     protected int[] getRowAndColumnForStateCombination(int[] stateIndices, TablePotential potential) {
         int numStates = node.getVariable().getNumStates();
@@ -589,18 +580,14 @@ public class TableWithEventsPanel
     
     
     /**
-     * This method generates the evidenceCase based on the column selected on
+     * This method generates the configuration of the parents of the column selected on
      * the <code>valuesTableWithEvents</code> object.
-     * The evidence case has a finding for every parent of the node and its state in column
-     * <p>
-     * UNCLEAR When is the parents list reordered???
+     * The configuration has a finding for every variable of tablePotential after the first and its state in column
      *
      * @param col The column selected. Never is 0 , because the column 0 is the
      *            states column
      *
-     * @return An evidence case object
-     *
-     * @throws IncompatibleEvidenceException
+     * @return the configuration of the column
      */
     protected Configuration getConfiguration(int col) throws IncompatibleEvidenceException {
         //I don't know what to do
@@ -611,7 +598,7 @@ public class TableWithEventsPanel
         int[] parentsConfiguration = new int[parents.size()];
         
         /*
-         * If there is no eventTablePotential, an exception is shown (caught) and startPosition=0
+         * startPosition is 0 when tablePotential has no dimensions
          */
         int startPosition = PotentialsTablePanelOperations.getPotentialStartIndexOfColumn(col, tablePotential);
         
@@ -640,31 +627,22 @@ public class TableWithEventsPanel
     }
     
     /**
-     * This method gets the Evidence Case from the selected column
-     *
-     * @return Evidence case
+     * Returns the configuration of the parents of the selected column.
      */
     public Configuration getConfigurationFromSelectedColumn() throws IncompatibleEvidenceException {
         return getConfiguration(selectedColumn);
     }
     
     
-    /**
-     * This method initialises valuesTableWithEvents and defines that first two columns cannot be selected
-     *
-     * @return a new values table.
-     * revised-->not changed
-     */
     public ValuesTableWithEvents getEventValuesTable() {
         
         return valuesTableWithEvents;
     }
     
     /**
-     * This method initialises valuesTableScrollPane.
+     * Returns valuesTableScrollPane, creating it around the values table the first time.
      *
-     * @return a new values table scroll pane.
-     * revised-->not changed
+     * @return the values table scroll pane.
      */
     protected JScrollPane getValuesTableScrollPane() {
         if (valuesTableScrollPane == null) {
@@ -677,7 +655,6 @@ public class TableWithEventsPanel
     
     /**
      * special method to show/hide the values table
-     * revised-->not changed
      */
     public void showValuesTable(final boolean visible) {
         getEventValuesTable().setVisible(visible);
@@ -689,7 +666,6 @@ public class TableWithEventsPanel
      * @return the tableWithEventsModel of valuesTableWithEvents.
      *
      * @see ValuesTableWithEvents
-     * revised-->minor changes
      */
     protected TableWithEventsModel getTableModel() {
         TableWithEventsModel tableModel = null;
@@ -750,7 +726,8 @@ public class TableWithEventsPanel
 //	}
     
     /**
-     * Handles an action performed
+     * When the command is the one to add a function, opens a dialog to edit the function of the selected cell and,
+     * if the user accepts, writes the new function in the cell.
      */
     public void actionPerformed(ActionEvent e) {
         String actionCommand = e.getActionCommand();
@@ -847,10 +824,9 @@ public class TableWithEventsPanel
     
     
     /**
-     * This method initialises uncertaintyContextualMenu.
+     * Creates a new contextual menu when the cell at {@code row} and {@code column} is editable.
      *
-     * @return the node contextual menu.
-     * revised-->not changed
+     * @return the last contextual menu created, or null if none has been created yet.
      */
     protected TableWithEventsContextualMenu getTableWithEventsContextualMenu(int row, int column, MouseEvent e) {
         if (valuesTableWithEvents.isCellEditable(row, column, e.getSource())) {
@@ -878,14 +854,13 @@ public class TableWithEventsPanel
 //	}
     
     /**
-     * Currently only with Chance and event nodes and no link restrictions
-     * If extended to Decision and Utility nodes then look at TablePotentialPanel
-     *
+     * Sets a {@link TableWithEventsCellRenderer} as the renderer of the cells. Unlike TablePotentialPanel, it does not
+     * consider link restrictions or decision nodes.
      */
     protected void setCellRenderers() {
         
         TableCellRenderer cellRenderer = null;
-        // Creates the TableCellRenderer distinguishing if the node has or not link restrictions
+        // Creates the TableCellRenderer
         cellRenderer = new TableWithEventsCellRenderer(firstEditableRow);
         TableCellRenderer finalCellRenderer = cellRenderer;
         valuesTableWithEvents.onTables(omjTable -> {
@@ -896,9 +871,9 @@ public class TableWithEventsPanel
     
     
     /**
-     * Method to define the specific listeners in this table (not defined in the
-     * common KeyTable hierarchy. This method creates the evidenceCase object
-     * when the user do right click on the table.
+     * Adds to the table pane a mouse listener that stores the clicked row and column, starts editing that cell on a
+     * left click and, on a right click on a data cell of a panel that is not read only and allows functions, shows the
+     * contextual menu. The row and column are computed for the pane itself, for which they are -1.
      */
     protected void setTableSpecificListeners() {
         valuesTableWithEvents.addMouseListener(new MouseAdapter() {
@@ -935,7 +910,6 @@ public class TableWithEventsPanel
     
     /**
      * Close the table
-     * revised-->not changed
      */
     @Override public void close() {
         getEventValuesTable().close();
@@ -969,12 +943,11 @@ public class TableWithEventsPanel
     
     
     /**
-     * This method sets the attributes this.readOnly= readOnly and modifiable = !readOnly to indicate
-     * if the table is read only (readOnly=true) or editable (readOnly = false).
-     * It also changes the cell renderer according to readOnly
+     * This method sets the attribute this.readOnly= readOnly and makes the values table modifiable exactly when
+     * readOnly is false, to indicate if the table is read only (readOnly=true) or editable (readOnly = false).
+     * When the value changes, it also sets the cell renderer again
      *
      * @param readOnly - if true, all the table cells become not editable, if false the data cells become editable
-     *                 revised-->minor changes; only changed the call to getUncertaintyInColumns
      */
     @Override public void setReadOnly(boolean readOnly) {
         boolean wasReadOnly = super.isReadOnly();

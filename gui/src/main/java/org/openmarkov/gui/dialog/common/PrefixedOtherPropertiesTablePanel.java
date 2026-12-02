@@ -27,10 +27,13 @@ import java.util.stream.IntStream;
 
 
 /**
- * This class implements a key table with the following features:
+ * Key table that lists the additional properties of a node or of a network, each with its name and value, and lets
+ * the user add, remove, edit and move them. Each change is applied at once to the node or network. The table has the
+ * following features:
  * <ul>
  * <li>Its elements, except the first column, are modifiable.</li>
- * <li>New elements can be added, creating a new key row with empty data.</li>
+ * <li>New elements can be added, creating a new key row with a default name that no other property has and a
+ * default value.</li>
  * <li>The key data (first column) consist of a key string following of the
  * index of the row.</li>
  * <li>The information of a row (except the first column) can be taken up or
@@ -66,12 +69,14 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
     }
     
     /**
-     * This is the default constructor
+     * Creates a panel that is attached to neither a node nor a network until {@link #setProperties(Node)} or
+     * {@link #setProperties(ProbNet)} is called; until then, its changes are not applied to anything.
      *
-     * @param newColumns   array of texts that appear in the header of the columns.
-     * @param noKeyData    content of the cells except the first column.
-     * @param newKeyPrefix prefix of the keys of each row that appear in the first
-     *                     column.
+     * @param newColumns        array of texts that appear in the header of the columns.
+     * @param noKeyData         content of the cells except the first column.
+     * @param newKeyPrefix      prefix of the keys of each row that appear in the first
+     *                          column.
+     * @param firstColumnHidden if true, the column of the keys is not shown.
      */
     public PrefixedOtherPropertiesTablePanel(String[] newColumns, Object[][] noKeyData, String newKeyPrefix,
                                              boolean firstColumnHidden) {// , ElementObservable notifier) {
@@ -87,12 +92,13 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
     }
     
     /**
-     * This is the constructor when called from a Node Properties Dialog
+     * Creates a panel that edits the additional properties of {@code node}.
      *
-     * @param newColumns   array of texts that appear in the header of the columns.
-     * @param noKeyData    content of the cells except the first column.
-     * @param newKeyPrefix prefix of the keys of each row that appear in the first
-     *                     column.
+     * @param newColumns        array of texts that appear in the header of the columns.
+     * @param noKeyData         content of the cells except the first column.
+     * @param newKeyPrefix      prefix of the keys of each row that appear in the first
+     *                          column.
+     * @param firstColumnHidden if true, the column of the keys is not shown.
      */
     public PrefixedOtherPropertiesTablePanel(String[] newColumns, Object[][] noKeyData, String newKeyPrefix,
                                              boolean firstColumnHidden, Node node) {// , ElementObservable notifier) {
@@ -111,12 +117,13 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
     }
     
     /**
-     * This is the constructor when called from a Network Properties Dialog
+     * Creates a panel that edits the additional properties of {@code probNet}.
      *
-     * @param newColumns   array of texts that appear in the header of the columns.
-     * @param noKeyData    content of the cells except the first column.
-     * @param newKeyPrefix prefix of the keys of each row that appear in the first
-     *                     column.
+     * @param newColumns        array of texts that appear in the header of the columns.
+     * @param noKeyData         content of the cells except the first column.
+     * @param newKeyPrefix      prefix of the keys of each row that appear in the first
+     *                          column.
+     * @param firstColumnHidden if true, the column of the keys is not shown.
      */
     public PrefixedOtherPropertiesTablePanel(String[] newColumns, Object[][] noKeyData, String newKeyPrefix,
                                              boolean firstColumnHidden, ProbNet probNet) {// , ElementObservable notifier) {
@@ -185,7 +192,7 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
      * @param noKeyData new data for the table without the key column.
      */
     @Override public void setData(Object[][] noKeyData) {
-        ///@Override public void setData(Object[][] newData) {
+        //@Override public void setData(Object[][] newData) {
         data = fillDataKeys(noKeyData);
         tableModel = new OMTableModel(data, columns, true);
         valuesTable.setModel(tableModel);
@@ -200,7 +207,7 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
     
     
     /**
-     * Set the node additionalProperties in this panel with the provided ones
+     * Attaches the panel to {@code node} and shows its additional properties.
      */
     public void setProperties(Node node) {
         this.node = node;
@@ -209,7 +216,7 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
     }
     
     /**
-     * Set the network additionalProperties in this panel with the provided ones
+     * Attaches the panel to {@code probNet} and shows its additional properties.
      */
     public void setProperties(ProbNet probNet) {
         this.probNet = probNet;
@@ -217,6 +224,10 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
         setFieldsFromProperties(otherProperties);
     }
     
+    /**
+     * Shows again the additional properties of the node the panel is attached to or, when it has no node, of its
+     * network. Does nothing when it has neither.
+     */
     public void setProperties() {
         if (node != null) {
             Map<String, String> otherProperties = node.getAdditionalProperties();
@@ -227,6 +238,10 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
         }
     }
     
+    /**
+     * Shows {@code otherProperties} in the table, one row per property in the order of the map, without changing the
+     * node or network.
+     */
     public void setFieldsFromProperties(Map<String, String> otherProperties) {
         Object[] keys = otherProperties.keySet().toArray();
         Object[] values = otherProperties.values().toArray();
@@ -243,7 +258,8 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
     }
     
     /**
-     * Invoked when the button 'add' is pressed.
+     * Invoked when the button 'add' is pressed: adds, in the last row and to the node or network, a property with the
+     * first default name not used by another row and the default value.
      */
     @Override protected void actionPerformedAddValue(ActionEvent e) throws DoEditException {
         Set<String> existingKeys = IntStream.range(0, tableModel.getRowCount())
@@ -280,7 +296,8 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
     }
     
     /**
-     * Invoked when the button 'remove' is pressed.
+     * Invoked when the button 'remove' is pressed: removes the property of the selected row from the table and from
+     * the node or network.
      */
     @Override protected void actionPerformedRemoveValue(ActionEvent e) throws DoEditException {
         int selectedRowIndex = valuesTable.getSelectedRow();
@@ -300,7 +317,8 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
     }
     
     /**
-     * Invoked when the button 'up' is pressed.
+     * Invoked when the button 'up' is pressed: moves the property of the selected row one place up, in the table and
+     * in the node or network.
      */
     @Override protected void actionPerformedUpValue(ActionEvent e) throws DoEditException {
         int selectedRowIndex = valuesTable.getSelectedRow();
@@ -317,7 +335,8 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
     }
     
     /**
-     * Invoked when the button 'down' is pressed.
+     * Invoked when the button 'down' is pressed: moves the property of the selected row one place down, in the table
+     * and in the node or network.
      */
     @Override protected void actionPerformedDownValue(ActionEvent e) throws DoEditException {
         int selectedRowIndex = valuesTable.getSelectedRow();
@@ -334,7 +353,7 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
     }
     
     /**
-     * Invoked when the row selection changes.
+     * Invoked when the row selection changes: the remove button is enabled whenever a row is selected.
      *
      * @param e selection event information.
      */
@@ -344,6 +363,11 @@ public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements 
         removeValueButton.setEnabled(rowCount >= 1 && valuesTable.getSelectedRow() != -1);
     }
     
+    /**
+     * Invoked when a cell changes: when the change comes from the user editing the cell, gives the property of that row
+     * the name and value of the row, in the node or network. If the edit is refused, the row gets back the old name
+     * and value and an {@link UnrecoverableException} is thrown.
+     */
     @Override public void tableChanged(TableModelEvent e) {
         int row = e.getLastRow();
         if (e.getType() != TableModelEvent.UPDATE || getValuesTable().getEditorComponent(e.getSource()) == null) {
