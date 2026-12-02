@@ -8,6 +8,7 @@
     <name>openmarkov</name>
     <description>Open source project for probabilistic graphical models.</description>
     <modules>
+        <module>deployment</module>
         <!--<module>annotationProcessing</module>-->
         <module>core</module>
         <module>bnEvaluation</module>

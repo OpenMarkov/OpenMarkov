@@ -34,6 +34,7 @@
         <!-- Outside Windows jpackage only accepts a PNG icon: given the ico file it stops with an
              error and leaves the application image half built. -->
         <installer.icon>${maven.multiModuleProjectDirectory}/gui/src/main/resources/icons/openmarkov.png</installer.icon>
+        <installer.dir>${maven.multiModuleProjectDirectory}/0_miscellaneous/installer</installer.dir>
     </properties>
     <dependencies>
         <dependency>
@@ -258,10 +259,10 @@
                                         <argument>msi</argument>
                                         <argument>--dest</argument>
                                         <!--                                        <argument>-->
-                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                                        <!--                                            ${installer.dir}/${maven.build.timestamp}-->
                                         <!--                                        </argument>-->
                                         <argument>
-                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
+                                            ${installer.dir}
                                         </argument>
                                         <argument>--name</argument>
                                         <argument>OpenMarkov</argument>
@@ -320,10 +321,10 @@
                                         <argument>exe</argument>
                                         <argument>--dest</argument>
                                         <!--                                        <argument>-->
-                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                                        <!--                                            ${installer.dir}/${maven.build.timestamp}-->
                                         <!--                                        </argument>-->
                                         <argument>
-                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
+                                            ${installer.dir}
                                         </argument>
                                         <argument>--name</argument>
                                         <argument>OpenMarkov</argument>
@@ -379,10 +380,10 @@
                             <!--                                        <argument>app-image</argument>-->
                             <!--                                        <argument>&#45;&#45;dest</argument>-->
                             <!--                                        &lt;!&ndash;                                        <argument>&ndash;&gt;-->
-                            <!--                                        &lt;!&ndash;                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}&ndash;&gt;-->
+                            <!--                                        &lt;!&ndash;                                            ${installer.dir}/${maven.build.timestamp}&ndash;&gt;-->
                             <!--                                        &lt;!&ndash;                                        </argument>&ndash;&gt;-->
                             <!--                                        <argument>-->
-                            <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                            <!--                                            ${installer.dir}-->
                             <!--                                        </argument>-->
                             <!--                                        <argument>&#45;&#45;name</argument>-->
                             <!--                                        <argument>OpenMarkov</argument>-->
@@ -429,10 +430,10 @@
                                         <argument>deb</argument>
                                         <argument>--dest</argument>
                                         <!--                                        <argument>-->
-                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                                        <!--                                            ${installer.dir}/${maven.build.timestamp}-->
                                         <!--                                        </argument>-->
                                         <argument>
-                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
+                                            ${installer.dir}
                                         </argument>
                                         <argument>--name</argument>
                                         <argument>OpenMarkov</argument>
@@ -493,10 +494,10 @@
                                         <argument>rpm</argument>
                                         <argument>--dest</argument>
                                         <!--                                        <argument>-->
-                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                                        <!--                                            ${installer.dir}/${maven.build.timestamp}-->
                                         <!--                                        </argument>-->
                                         <argument>
-                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
+                                            ${installer.dir}
                                         </argument>
                                         <argument>--name</argument>
                                         <argument>OpenMarkov</argument>
@@ -567,10 +568,10 @@
                                         <argument>dmg</argument>
                                         <argument>--dest</argument>
                                         <!--                                        <argument>-->
-                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                                        <!--                                            ${installer.dir}/${maven.build.timestamp}-->
                                         <!--                                        </argument>-->
                                         <argument>
-                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
+                                            ${installer.dir}
                                         </argument>
                                         <argument>--name</argument>
                                         <argument>OpenMarkov</argument>
@@ -624,10 +625,10 @@
                                         <argument>pkg</argument>
                                         <argument>--dest</argument>
                                         <!--                                        <argument>-->
-                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                                        <!--                                            ${installer.dir}/${maven.build.timestamp}-->
                                         <!--                                        </argument>-->
                                         <argument>
-                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
+                                            ${installer.dir}
                                         </argument>
                                         <argument>--name</argument>
                                         <argument>OpenMarkov</argument>
@@ -661,6 +662,83 @@
                                         <argument>--mac-package-name</argument>
                                         <argument>OpenMarkov</argument>
                                     </arguments>
+                                </configuration>
+                            </execution>
+                        </executions>
+                    </plugin>
+                    <plugin>
+                        <groupId>org.apache.maven.plugins</groupId>
+                        <artifactId>maven-antrun-plugin</artifactId>
+                        <version>3.1.0</version>
+                        <executions>
+                            <execution>
+                                <id>rename-windows-installers</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                                <configuration>
+                                    <skip>${installer.windows.skip}</skip>
+                                    <target>
+                                        <property name="installer.dir"
+                                                  value="${installer.dir}"/>
+                                        <move file="${installer.dir}/OpenMarkov-${installer.app.version}.msi"
+                                              tofile="${installer.dir}/OpenMarkov.msi"
+                                              failonerror="false"
+                                              overwrite="true"/>
+                                        <move file="${installer.dir}/OpenMarkov-${installer.app.version}.exe"
+                                              tofile="${installer.dir}/OpenMarkov.exe"
+                                              failonerror="false"
+                                              overwrite="true"/>
+                                    </target>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>rename-linux-installers</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                                <configuration>
+                                    <skip>${installer.linux.skip}</skip>
+                                    <target>
+                                        <property name="installer.dir"
+                                                  value="${installer.dir}"/>
+                                        <move todir="${installer.dir}" failonerror="false" overwrite="true">
+                                            <fileset dir="${installer.dir}">
+                                                <include name="*${installer.app.version}*.deb"/>
+                                            </fileset>
+                                            <globmapper from="*${installer.app.version}*.deb" to="openmarkov.deb"/>
+                                        </move>
+                                        <move todir="${installer.dir}" failonerror="false" overwrite="true">
+                                            <fileset dir="${installer.dir}">
+                                                <include name="*${installer.app.version}*.rpm"/>
+                                            </fileset>
+                                            <globmapper from="*${installer.app.version}*.rpm" to="openmarkov.rpm"/>
+                                        </move>
+                                    </target>
+                                </configuration>
+                            </execution>
+                            <execution>
+                                <id>rename-macos-installers</id>
+                                <phase>package</phase>
+                                <goals>
+                                    <goal>run</goal>
+                                </goals>
+                                <configuration>
+                                    <skip>${installer.macos.skip}</skip>
+                                    <target>
+                                        <property name="installer.dir"
+                                                  value="${installer.dir}"/>
+                                        <move file="${installer.dir}/OpenMarkov-${installer.app.version}.dmg"
+                                              tofile="${installer.dir}/OpenMarkov.dmg"
+                                              failonerror="false"
+                                              overwrite="true"/>
+                                        <move file="${installer.dir}/OpenMarkov-${installer.app.version}.pkg"
+                                              tofile="${installer.dir}/OpenMarkov.pkg"
+                                              failonerror="false"
+                                              overwrite="true"/>
+                                    </target>
                                 </configuration>
                             </execution>
                         </executions>
