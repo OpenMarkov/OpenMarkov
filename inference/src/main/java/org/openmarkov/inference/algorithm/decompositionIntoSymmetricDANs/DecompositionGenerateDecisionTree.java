@@ -17,7 +17,7 @@ import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.evaluat
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.evaluation.IDDecisionTreeEvaluation;
 
 /**
- * Generates a decision tree from a probabilistic network (ID or DAN) by decomposing it
+ * Generates a decision tree from an influence diagram or a decision analysis network by decomposing it
  * into symmetric sub-problems. Supports both unicriterion and cost-effectiveness analysis.
  */
 public class DecompositionGenerateDecisionTree implements GenerateDecisionTree {
@@ -33,6 +33,7 @@ public class DecompositionGenerateDecisionTree implements GenerateDecisionTree {
 		
 	}
 
+	/** Not supported: always throws {@code UnsupportedOperationException}. */
 	@Override
 	public void setConditioningVariables(List<Variable> conditioningVariables) {
 		throw new UnsupportedOperationException(
@@ -40,6 +41,8 @@ public class DecompositionGenerateDecisionTree implements GenerateDecisionTree {
 	}
 	
 	/**
+	 * Creates the task for a copy of {@code probNet}, with a tree of depth 5.
+	 *
 	 * @param probNet a network (usually containing decisions and utility nodes)
 	 */
 	public DecompositionGenerateDecisionTree(ProbNet probNet)  {
@@ -48,7 +51,11 @@ public class DecompositionGenerateDecisionTree implements GenerateDecisionTree {
 	
 	
 	/**
+	 * Creates the task for a copy of {@code probNet}: later changes to {@code probNet} do not affect the tree.
+	 *
 	 * @param probNet a network (usually containing decisions and utility nodes)
+	 * @param depth   number of levels expanded in the decision tree; below them, each subnetwork is
+	 *                evaluated as a whole and summarized as a utility in a leaf
 	 */
 	public DecompositionGenerateDecisionTree(ProbNet probNet, int depth)  {
 		 this.probNet = probNet.copy();

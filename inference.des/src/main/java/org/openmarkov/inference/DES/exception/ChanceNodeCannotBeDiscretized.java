@@ -10,8 +10,8 @@ import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.model.network.Node;
 
 /**
- * The simulation admits chance nodes with finite states or numeric ones, not those divided into intervals (error 106
- * of the pending list).
+ * Exception saying that {@link #node} is a chance node divided into intervals: the simulation admits chance nodes
+ * with finite states or numeric ones, not those divided into intervals (error 106 of the pending list).
  */
 public class ChanceNodeCannotBeDiscretized extends OpenMarkovException {
 

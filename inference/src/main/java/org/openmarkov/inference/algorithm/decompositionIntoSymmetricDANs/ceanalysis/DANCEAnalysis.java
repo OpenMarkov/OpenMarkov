@@ -17,10 +17,15 @@ import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core.DA
 
 import java.util.List;
 
+/**
+ * Cost-effectiveness analysis whose results are those of the {@link DANInference} that each subclass creates in its
+ * constructor. The evidence is given to the constructor: the setters of {@link CEAnalysis} are not supported.
+ */
 public abstract class DANCEAnalysis implements CEAnalysis {
 	
 	DANInference inferenceProcess;
 
+	/** Returns the first cost-effectiveness partition of the utility. */
 	@Override public CEP getCEP() {
 		return (CEP) getUtility().elementTable.get(0);
 	}
@@ -33,18 +38,21 @@ public abstract class DANCEAnalysis implements CEAnalysis {
 		return inferenceProcess.getProbability();
 	}
 
+	/** Not supported: always throws {@code UnsupportedOperationException}. */
 	@Override
 	public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) {
 		throw new UnsupportedOperationException(
 				"setPreResolutionEvidence not implemented for " + getClass().getSimpleName());
 	}
 
+	/** Not supported: always throws {@code UnsupportedOperationException}. */
 	@Override
 	public void setConditioningVariables(List<Variable> conditioningVariables) {
 		throw new UnsupportedOperationException(
 				"setConditioningVariables not implemented for " + getClass().getSimpleName());
 	}
 
+	/** Not supported: always throws {@code UnsupportedOperationException}. */
 	@Override
 	public void setDecisionVariable(Variable decisionVariable) {
 		throw new UnsupportedOperationException(

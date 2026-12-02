@@ -3,14 +3,14 @@ package org.openmarkov.inference.DES;
 import umontreal.ssj.rng.RandomStream;
 
 /**
- * Test class for nuisance variance. Provides a deterministic stream.
+ * Test class for nuisance variance. Provides a deterministic stream: {@link #nextDouble()} returns 0.00002,
+ * 0.00003, and so on, adding 0.00001 at each call; most of the other methods do nothing.
  */
 public class NotRandomStream implements RandomStream {
     private double sequence = 0.00001;
 
     /**
-     * Reinitializes the stream to its initial state @f$I_g@f$: @f$C_g@f$
-     * and @f$B_g@f$ are set to @f$I_g@f$.
+     * Restarts the sequence: the next call to {@link #nextDouble()} returns 0.00002.
      */
     @Override
     public void resetStartStream() {
@@ -19,9 +19,7 @@ public class NotRandomStream implements RandomStream {
     }
 
     /**
-     * Reinitializes the stream to the beginning of its current substream:
-     *
-     * @f$C_g@f$ is set to @f$B_g@f$.
+     * Does nothing.
      */
     @Override
     public void resetStartSubstream() {
@@ -29,10 +27,7 @@ public class NotRandomStream implements RandomStream {
     }
 
     /**
-     * Reinitializes the stream to the beginning of its next substream:
-     *
-     * @f$N_g@f$ is computed, and @f$C_g@f$ and @f$B_g@f$ are set to
-     * @f$N_g@f$.
+     * Does nothing.
      */
     @Override
     public void resetNextSubstream() {
@@ -40,9 +35,7 @@ public class NotRandomStream implements RandomStream {
     }
 
     /**
-     * Returns a string containing the current state of this stream.
-     *
-     * @return the state of the generator formated as a string
+     * Returns {@code null}.
      */
     @Override
     public String toString() {
@@ -50,12 +43,8 @@ public class NotRandomStream implements RandomStream {
     }
 
     /**
-     * Returns a (pseudo)random number from the uniform distribution over
-     * the interval @f$(0,1)@f$, using this stream, after advancing its
-     * state by one step. The generators programmed in SSJ never return the
-     * values 0 or 1.
-     *
-     * @return the next generated uniform
+     * Returns the previous value plus 0.00001; the first call, and the first after {@link #resetStartStream()},
+     * return 0.00002. The values keep growing past 1.
      */
     @Override
     public double nextDouble() {
@@ -64,13 +53,13 @@ public class NotRandomStream implements RandomStream {
     }
 
     /**
-     * Generates `n` (pseudo)random numbers from the uniform distribution
-     * and stores them into the array `u` starting at index `start`.
+     * Stores {@code n} successive values of {@link #nextDouble()} into the array {@code u} starting at index
+     * {@code start}.
      *
-     * @param u     array that will contain the generated uniforms
-     * @param start starting index, in the array `u`, to write
-     *              uniforms from
-     * @param n     number of uniforms to generate
+     * @param u     array that will contain the values
+     * @param start starting index, in the array {@code u}, to write
+     *              values from
+     * @param n     number of values to generate
      */
     @Override
     public void nextArrayOfDouble(double[] u, int start, int n) {
@@ -82,13 +71,7 @@ public class NotRandomStream implements RandomStream {
     }
 
     /**
-     * Returns a (pseudo)random number from the discrete uniform
-     * distribution over the integers @f$\{i,i+1,…,j\}@f$, using this
-     * stream. (Calls `nextDouble` once.)
-     *
-     * @param i smallest integer that can be generated
-     * @param j greatest integer that can be generated
-     * @return the generated integer
+     * Returns {@code i}, whatever {@code j} is.
      */
     @Override
     public int nextInt(int i, int j) {
@@ -96,17 +79,7 @@ public class NotRandomStream implements RandomStream {
     }
 
     /**
-     * Generates `n` (pseudo)random numbers from the discrete uniform
-     * distribution over the integers @f$\{i,i+1,…,j\}@f$, using this
-     * stream and stores the result in the array `u` starting at index
-     * `start`. (Calls `nextInt` `n` times.)
-     *
-     * @param i     smallest integer that can be generated
-     * @param j     greatest integer that can be generated
-     * @param u     array that will contain the generated values
-     * @param start starting index, in the array `u`, to write
-     *              integers from
-     * @param n     number of values being generated
+     * Does nothing: {@code u} is left unchanged.
      */
     @Override
     public void nextArrayOfInt(int i, int j, int[] u, int start, int n) {

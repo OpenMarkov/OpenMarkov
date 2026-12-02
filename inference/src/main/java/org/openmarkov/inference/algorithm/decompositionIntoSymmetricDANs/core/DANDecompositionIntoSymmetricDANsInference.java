@@ -18,6 +18,15 @@ import org.openmarkov.core.model.network.Variable;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Evaluation of a decision analysis network by decomposition into symmetric decision analysis networks, done in the
+ * constructor. A symmetric network is evaluated by {@link DANConditionalSymmetricInference}. An asymmetric one is
+ * instantiated to the finding of a decision that could be made first, or of an always-observed variable that
+ * restricts others, if one has a finding; otherwise it is split on an always-observed variable that restricts others
+ * or, if there is none, on the decision to make first (or on which decision to make first, when several could be).
+ * Each part is evaluated in the same way and the results are combined. The evidence and the conditioning variables
+ * may be {@code null}.
+ */
 public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
     
     public DANDecompositionIntoSymmetricDANsInference(ProbNet probNet, boolean isCEA) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NonProjectablePotentialException, IncompatibleEvidenceException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
@@ -85,8 +94,8 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
     }
     
     /**
-     * A decision that could be made now, or a variable observed now that restricts others, that has a finding; or
-     * null if there is none.
+     * Returns a decision that could be made now, or a variable observed now that restricts others, that has a
+     * finding; or null if there is none.
      */
     private static Variable variableWhoseStateIsKnown(ProbNet dan, List<Variable> asymmetricObservedVariables,
                                                       EvidenceCase evidenceCase) {
@@ -112,17 +121,14 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
                                                       evidenceCase);
     }
     
+    /** Returns whether {@code list} is {@code null} or empty. */
     public static boolean isEmpty(List<Variable> list) {
         return ((list == null) || (list.isEmpty()));
     }
     
     /**
-     * @param dan                   ProbNet corresponding to a Decision Analysis Network (DAN)
-     * @param conditioningVariables the conditioning variables
-     * @param evidenceCase          This method (1) executes a recursive (child) evaluation with
-     *                              parameters 'dan', 'conditioningVariables', and 'evidenceCase',
-     *                              (2) adds the results of the child evaluation to the attributes
-     *                              of this object 'childrenProbability' and 'childrenUtility'
+     * Evaluates the subnetwork {@code dan} in the same way and adds its probability and utility to
+     * {@link #childrenProbability} and {@link #childrenUtility}.
      */
     private void childEvaluationDecompositionIntoSymmetricDANs(ProbNet dan, List<Variable> conditioningVariables,
                                                                EvidenceCase evidenceCase) throws IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints {

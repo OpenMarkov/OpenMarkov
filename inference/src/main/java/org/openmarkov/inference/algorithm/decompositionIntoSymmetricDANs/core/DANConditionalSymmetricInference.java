@@ -16,13 +16,26 @@ import org.openmarkov.inference.algorithm.variableElimination.tasks.VECEAnalysis
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEEvaluation;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VariableElimination;
 
+/**
+ * Evaluation of a symmetric decision analysis network by variable elimination ({@code VEEvaluation}, or
+ * {@code VECEAnalysis} in a cost-effectiveness analysis), done in the constructor.
+ */
 public class DANConditionalSymmetricInference extends DANInference {
     
+    /** Creates the inference without evaluating the network: the probability and the utility stay {@code null}. */
     public DANConditionalSymmetricInference(ProbNet network, boolean isCEA) {
         super(network, isCEA);
-        // TODO Auto-generated constructor stub
     }
     
+    /**
+     * Evaluates {@code dan} with the findings of {@code evidenceCase} (which may be {@code null}) and keeps
+     * {@code conditioningVariables} as variables of the result. If the evidence cannot be expressed with the
+     * variables of {@code dan}, as when one of them lacks the state of a finding, the probability and the utility
+     * are 0.
+     *
+     * @throws NotEvaluableNetworkException.UnsatisfiedConstraints if {@code dan} does not meet the constraints of
+     *                                                             variable elimination
+     */
     public DANConditionalSymmetricInference(ProbNet dan, List<Variable> conditioningVariables,
                                             EvidenceCase evidenceCase, boolean isCEA)
             throws NotEvaluableNetworkException.NotApplicableNetwork,

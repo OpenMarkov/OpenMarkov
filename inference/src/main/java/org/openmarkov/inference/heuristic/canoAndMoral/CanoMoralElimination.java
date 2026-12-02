@@ -22,7 +22,11 @@ import java.util.Set;
 
 /**
  * Implements the heuristic triangulation algorithm defined by <cite>Andres
- * Cano and Serafin Moral</cite> in <cite>Heuristic Algorithms for the  Triangulation of Graphs</cite>
+ * Cano and Serafin Moral</cite> in <cite>Heuristic Algorithms for the  Triangulation of Graphs</cite>.
+ * Among the variables of the last group still to eliminate, it chooses the one with the smallest ratio between
+ * the size of the clique its elimination creates and the sum of the sizes of the maximal cliques that contain it
+ * among its neighbours; on a tie, the last one examined. The size of a clique is the product of the numbers of
+ * states of its variables.
  *
  * @author Manuel arias
  * @version 1.0
@@ -37,7 +41,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
     private final ProbNet graph;
     
     /**
-     * Localize each {@code Node} in the {@code Graph} given a {@code Variable}
+     * For each group of variables to eliminate, the nodes of {@link #graph} that are still to eliminate.
      */
     private final List<Set<Node>> listOfSetsOfNodes;
     
@@ -58,7 +62,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
     // Methods
     
     /**
-     * @return Set of Nodes to explore
+     * @return Set of Nodes to explore: the last group that is not empty, or null if all are
      */
     private Set<Node> getLastNonEmptySetOfNodes() {
         int indexSetsOfNodes = listOfSetsOfNodes.size() - 1;
@@ -69,7 +73,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
     }
     
     @Override
-    /** @return Next {@code Variable} to delete. */ public Variable getVariableToDelete() {
+    public Variable getVariableToDelete() {
         Set<Node> setOfNodes = getLastNonEmptySetOfNodes();
         Node toDeleteNode = null;
         // Heuristic algorithm from Andres Cano and Serafin Moral
@@ -98,8 +102,6 @@ public class CanoMoralElimination extends EliminationHeuristic {
     /**
      * Calculates the heuristic metric <i>S(i)</i>: size of the clique created
      * by deleting the <i>i</i> node
-     *
-     * @param toDeleteNode {@code Node}
      *
      * @return The heuristic metric <i>S(i)</i>. {@code long}.
      */
@@ -161,9 +163,8 @@ public class CanoMoralElimination extends EliminationHeuristic {
     }
     
     /**
-     * @param clique {@code Collection} of {@code Node}
-     *
-     * @return clique size = product of the number of states of each variable. {@code long}
+     * @return clique size = product of the number of states of each variable, or 0 if {@code clique} is
+     * {@code null}. {@code long}
      */
     public static long getCliqueSize(Collection<Node> clique) {
         long cliqueSize;
@@ -181,8 +182,6 @@ public class CanoMoralElimination extends EliminationHeuristic {
     /**
      * Calculates the heuristic metric <i>C(i)</i>: sum of clique sizes in the
      * subgraph of <i>X<sub>i</sub></i> and its adjacent nodes.
-     *
-     * @param centerNode {@code Node}
      */
     private static long sumCliqueSizes(Node centerNode) {
         
@@ -229,8 +228,7 @@ public class CanoMoralElimination extends EliminationHeuristic {
     }
     
     /**
-     * @param edit ({@code UndoableEditEvent}) that contains the edit
-     *              with the {@code variableToDelete}.
+     * Also removes the node of the removed variable from the copy of the network and from the groups of nodes.
      */
     @Override public void afterEditExecutes(PNEdit edit) {
         super.afterEditExecutes(edit);
@@ -249,7 +247,8 @@ public class CanoMoralElimination extends EliminationHeuristic {
     }
     
     /**
-     * @param nodes {@code ArrayList} of {@code Node}
+     * Creates an undirected {@code Link} for each pair of nodes that are not siblings; it does not add them to any
+     * graph.
      */
     private static void createClique(List<Node> nodes) {
         int numSiblings = nodes.size();

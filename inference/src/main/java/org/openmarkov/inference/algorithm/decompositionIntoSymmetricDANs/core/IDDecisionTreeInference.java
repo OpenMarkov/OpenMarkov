@@ -14,6 +14,11 @@ import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 
+/**
+ * Evaluation of an influence diagram by its expansion as a decision tree. It works as
+ * {@link DANDecisionTreeInference}, except that the variables observed from the beginning are the parents of the
+ * first decision.
+ */
 public class IDDecisionTreeInference extends DANDecisionTreeInference {
     
     

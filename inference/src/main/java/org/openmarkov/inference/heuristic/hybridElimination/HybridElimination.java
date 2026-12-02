@@ -27,7 +27,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * Implements the heuristic triangulation algorithm for Simple Markov Models
+ * Implements the heuristic triangulation algorithm for Simple Markov Models.
+ * Among the variables of the last group still to eliminate, it chooses the one with the smallest ratio between the
+ * size of the clique its elimination creates and the sum of the sizes of the cliques among it and its neighbours,
+ * as in the heuristic of Andres Cano and Serafin Moral. The size of a clique is the product of the numbers of states
+ * of its variables.
  *
  * @author mkpalacio
  * @version 1.0
@@ -43,11 +47,6 @@ public class HybridElimination extends EliminationHeuristic {
     
     // Constructor
     
-    /**
-     * @param probNet              {@code ProbNet}.
-     * @param variablesToEliminate {@code ArrayList} of
-     *                             {@code Variable}
-     */
     public HybridElimination(ProbNet probNet, List<List<Variable>> variablesToEliminate) {
         super(probNet, variablesToEliminate);
         // Creates an undirected graph to be used for triangulation
@@ -62,9 +61,6 @@ public class HybridElimination extends EliminationHeuristic {
     }
     
     /**
-     * @param collection is a generic {@code Collection}
-     *                   of {@code Node}s.
-     *
      * @return A {@code long} integer. Clique size = the product of the
      * cardinalities of the variables stored in the nodes.
      */
@@ -77,12 +73,10 @@ public class HybridElimination extends EliminationHeuristic {
     }
     
     /**
-     * @param network  network
-     * @param evidence evidence
+     * Projects the potentials of {@code network} on {@code evidence} as tables and builds a Markov network with them,
+     * leaving out the constant ones that have no effect: utilities of value 0 and probabilities of value 1.
      *
-     * @return markovNetworkInference
-     *
-     * @throws NonProjectablePotentialException IncompatibleEvidenceException
+     * @throws NonProjectablePotentialException if a potential cannot be projected
      */
     public static ProbNet projectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence)
             throws NonProjectablePotentialException {
@@ -112,6 +106,10 @@ public class HybridElimination extends EliminationHeuristic {
         return markovNetworkInference;
     }
     
+    /**
+     * In {@link #triangulatedNet}, links each utility node that has utility parents from the nodes that
+     * {@link #getChanceAncestors(Variable, List)} finds for it, and removes the links from its utility parents.
+     */
     private void removeSuperValueNodes() {
         List<Variable> utilityVariables = triangulatedNet.getVariables(NodeType.UTILITY);
         List<Node> nodes = new ArrayList<Node>(0);
@@ -142,6 +140,11 @@ public class HybridElimination extends EliminationHeuristic {
         
     }
     
+    /**
+     * Adds to {@code parents} the parents of the node of {@code utilityVariable} that are not utility nodes, the
+     * parents of its utility parents without utility parents and, in the same way, those of its utility parents with
+     * utility parents.
+     */
     private void getChanceAncestors(Variable utilityVariable, List<Node> parents) {
         Node utilityNode = triangulatedNet.getNode(utilityVariable);
         
@@ -168,18 +171,15 @@ public class HybridElimination extends EliminationHeuristic {
     }
     
     /**
-     * Gets if the variable parameter is a supervalue node
+     * Returns whether the node of the variable has at least one utility parent.
      *
      * @param utilityVariable the variable to test
-     *
-     * @return true if the variable is a supervalue node. False if does not
      */
     private boolean isSuperValueNode(Variable utilityVariable) {
         Node utilityNode = triangulatedNet.getNode(utilityVariable);
         int numOfUtilityParents = 0;
         for (Node parent : utilityNode.getParents()) {
             if (parent.getNodeType() == NodeType.UTILITY) {
-                //if the node has two or more utility parents then is a super value node
                 if ((numOfUtilityParents++) >= 2)
                     ;
                 return true;
@@ -191,7 +191,7 @@ public class HybridElimination extends EliminationHeuristic {
     /**
      * Applies the algorithm
      *
-     * @return A triangulated undirected graph. {@code Graph}.
+     * @return A triangulated undirected graph.
      */
     public ProbNet getTriangulatedGraph() throws NonProjectablePotentialException {
         List<Node> deletionSequence = getDeletionSequence();
@@ -200,8 +200,7 @@ public class HybridElimination extends EliminationHeuristic {
     }
     
     /**
-     * @param edit ({@code UndoableEditEvent}) that contains the edit
-     *              with the {@code variableToDelete}.
+     * Also removes the node of the removed variable, and its links, from the copy of the network.
      */
     @Override public void afterEditExecutes(PNEdit edit) {
         super.afterEditExecutes(edit);
@@ -220,8 +219,6 @@ public class HybridElimination extends EliminationHeuristic {
     
     /**
      * Triangulate the graph given the deletion sequence
-     *
-     * @param deletionSequence {@code ArrayList} of {@code Node}s.
      */
     public void triangulate(List<Node> deletionSequence) {
         // Creates an array of booleans for each node in the deletion sequence
@@ -239,7 +236,7 @@ public class HybridElimination extends EliminationHeuristic {
     }
     
     @Override
-    /** @return Next {@code Variable} to delete. */ public Variable getVariableToDelete() {
+    public Variable getVariableToDelete() {
         Node toDeleteNode = null;
         // Heuristic algorithm from Andres Cano and Serafin Moral
         double H6 = Double.MAX_VALUE, aux;
@@ -261,12 +258,9 @@ public class HybridElimination extends EliminationHeuristic {
     }
     
     /**
-     * Collect the neighbors nodes of a node that belogns to the deletion
-     * sequence excluding the nodes of the eliminated array.
-     *
-     * @param eliminated   ({@code HashMap} with key = {@code Integer}
-     *                     and value = {@code Node})
-     * @param nodeToDelete {@code Node}.
+     * Collect the neighbors nodes of a node that belongs to the deletion
+     * sequence excluding the nodes of the eliminated array. Also adds
+     * {@code nodeToDelete} to {@code eliminated}, under its hash code.
      *
      * @return Not deleted neighbors (an {@code ArrayList} of
      * {@code node}s)
@@ -284,10 +278,8 @@ public class HybridElimination extends EliminationHeuristic {
     }
     
     /**
-     * Creates undirected links between each pair of nodes in the collection
-     * received if them does not exists.
-     *
-     * @param nodes {@code Collection} of {@code ? extends Node}s.
+     * Creates an undirected {@code Link} for each pair of nodes in the collection
+     * received that are not siblings; it does not add them to any graph.
      */
     public static void createClique(Collection<? extends Node> nodes) {
         for (Node node1 : nodes) {
@@ -341,8 +333,6 @@ public class HybridElimination extends EliminationHeuristic {
      * Calculates the heuristic metric <i>S(i)</i>: size of the clique created
      * by deleting the <i>i</i> node
      *
-     * @param toDeleteNode {@code Node}
-     *
      * @return The heuristic metric <i>S(i)</i>. {@code long}.
      */
     private static long createdCliqueSize(Node toDeleteNode) {
@@ -352,8 +342,6 @@ public class HybridElimination extends EliminationHeuristic {
     /**
      * Calculates the heuristic metric <i>C(i)</i>: sum of clique sizes in the
      * subgraph of <i>X<sub>i</sub></i> and its adjacent nodes.
-     *
-     * @param center {@code Node}
      */
     private static long sumCliqueSizes(Node center) {
         // Obtains the subgraph
@@ -370,7 +358,6 @@ public class HybridElimination extends EliminationHeuristic {
      * A node (called center) and its neighbors constitute a subgraph.
      * This method calculates the subgraph cliques.
      *
-     * @param center   center
      * @param subgraph The {@code center} neighbors
      *
      * @return An {@code ArrayList} with the cliques in

@@ -30,6 +30,15 @@ import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.Decisio
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Evaluation of a decision analysis network by its expansion as a decision tree, done in the constructor. Each level
+ * branches on a variable observed from the beginning (on a chance variable without a finding, when the network has
+ * no decisions) or else on the decision to make first, or on which decision to make first when several could be.
+ * A subnetwork at the maximum depth becomes a leaf evaluated by {@link DANDecompositionIntoSymmetricDANsInference},
+ * and one with nothing left to branch on, a leaf evaluated by {@link DANConditionalSymmetricInference}. In the
+ * constructors, the depth is unlimited when absent, {@code computeDecisionTreeForGUI} says whether the tree that
+ * {@link #getDecisionTree()} returns is built (it is not when absent), and the evidence may be {@code null}.
+ */
 public class DANDecisionTreeInference extends DANInference implements DecisionTreeComputation {
     private DecisionTreeNode decisionTree;
     //private ProbNet probNet;
@@ -153,7 +162,7 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
     }
     
     /**
-     * The probability and the utility computed for this network, as the evaluation of its node in the tree.
+     * Returns the probability and the utility computed for this network, as the evaluation of its node in the tree.
      */
     private DecisionModelEvaluation evaluationOfTheTreeNode() {
         double probability = DANOperations.getOnlyValuePotential(getProbability());
@@ -165,14 +174,12 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
     
     
     /**
-     * Looks for the super value node. If there is none, it creates it.
+     * Returns the utility node without children if there is exactly one, or null if there is none. If there are
+     * several, it returns a new utility node named {@code Global Utility} ({@code Value} if {@code isCEA}); when
+     * {@code addSVNodeToTheDAN} is true, that node is added to {@code probNet} with a link from each of them and a
+     * potential that sums them.
      *
      * @param probNet network
-     * @param isCEA the is cea
-     *
-     * @return supervalue node
-     * TODO: Please, do not remove this method. It was implemented by Iñigo, when the structure of super-value nodes was managed differently in the decision tree GUI.
-     * It contains a valuable knowledge that could be reused in the future.
      */
     public static Node oldGetSuperValueNode(ProbNet probNet, boolean addSVNodeToTheDAN, boolean isCEA) {
         Node svNode = null;
@@ -203,11 +210,15 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
     }
     
     
+    /**
+     * Returns the utility node without children if there is exactly one; otherwise, a new utility node named
+     * {@code Global Utility} ({@code Value} if {@code isCEA}) that is not added to {@code probNet}.
+     */
     public static Node getSuperValueNode(ProbNet probNet, boolean isCEA) {
         Node svNode = null;
         // Look for leaves
         List<Node> leaves = getUtilityLeaves(probNet);
-        // if there is more than one leave, create a new super value node
+        // if there is not exactly one leaf, create a new super value node
         int numLeaves = leaves.size();
         if (numLeaves != 1) {
             Variable svVariable = new Variable(!isCEA ? "Global Utility" : "Value");
@@ -230,6 +241,10 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
     }
     
     
+    /**
+     * Renames {@code dan} after the last finding of {@code evidence}, if there is one, and returns a tree node that
+     * branches on {@code rootDecision}.
+     */
     private DecisionTreeNode createDecisionTreeNode(ProbNet dan, Variable rootDecision, EvidenceCase evidence) {
         setDANNameFromEvidence(dan, evidence);
         return new DecisionTreeNode(rootDecision, dan, evidence);
@@ -248,17 +263,18 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
     }
 
     /**
-     * The name of the subnetwork produced by observing a state of a variable in a network: the name of the
-     * network, without its file extension, followed by the finding.
+     * Returns the name of the subnetwork produced by observing a state of a variable in a network: the name of the
+     * network, without its file extension, followed by the finding, with the white spaces of the names of the
+     * variable and the state replaced by underscores.
      */
     public static String nameAfterFinding(String networkName, Variable variable, String stateName) {
         return baseName(networkName) + "-" + replaceWhiteSpaces(variable.getName()) + "=" + replaceWhiteSpaces(stateName);
     }
 
     /**
-     * The name of the network without its file extension, if it has one. Only the name a network was
-     * read with has an extension: from the first renaming on, the name ends in the finding that
-     * produced the subnetwork, and the dot of a state name is not an extension.
+     * Returns the name of the network without its file extension, if it has one, or an empty string for
+     * {@code null}. Only the name a network was read with has an extension: from the first renaming on, the
+     * name ends in the finding that produced the subnetwork, and the dot of a state name is not an extension.
      */
     private static String baseName(String name) {
         if (name == null) {
@@ -275,6 +291,10 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
         return name.replaceAll("\\s", "_");
     }
     
+    /**
+     * Renames {@code dan} after the last finding of {@code evidence}, if there is one, and returns a tree node for
+     * {@code node}.
+     */
     private DecisionTreeNode createDecisionTreeNode(ProbNet dan, Node node, EvidenceCase evidence) {
         setDANNameFromEvidence(dan, evidence);
         return new DecisionTreeNode(node, dan, evidence);
@@ -282,19 +302,9 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
     
     
     /**
-     * @param dan the dan
-     * @param evidenceCase the evidence case
-     * @param maximumTreeDepth the maximum tree depth
-     * @param childTreeDepth the child tree depth
-     * @param x the index
-     * @param state the state
-     *
-     * @throws NotEvaluableNetworkException This method (1) executes a recursive (child) evaluation with
-     *                                      parameters 'dan', 'evidenceCase, 'maximumTreeDepth' and
-     *                                      'childTreeDepth', (2) adds the results of the child
-     *                                      evaluation to the attributes of this object
-     *                                      'childrenProbability' and 'childrenUtility', and (3) adds a
-     *                                      branch to the decision tree
+     * Evaluates {@code dan}, the subnetwork for {@code state} of {@code x}, at depth {@code childTreeDepth}, adds its
+     * probability and utility to {@link #childrenProbability} and {@link #childrenUtility} and, if the tree is being
+     * built, adds to it a branch for {@code state} that leads to the tree of {@code dan}.
      */
     private void childEvaluationDecisionTree(ProbNet dan, EvidenceCase evidenceCase, int maximumTreeDepth,
                                              int childTreeDepth, Variable x, State state) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
@@ -302,20 +312,19 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
         addChildEvaluationResultsAndUpdateDecisionTree(auxEval, dan, x, state);
     }
     
+    /**
+     * Creates the evaluation of the subnetwork {@code dan} at depth {@code childTreeDepth}, which evaluates it in the
+     * constructor. Subclasses override it to create evaluations of their own class.
+     */
     protected DANDecisionTreeInference constructDecisionTreeInference(ProbNet dan, EvidenceCase evidenceCase,
                                                                       int maximumTreeDepth, int childTreeDepth) throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
         return new DANDecisionTreeInference(dan, evidenceCase, maximumTreeDepth, childTreeDepth, computeDecisionTreeForGUI(), isCEAnalysis);
     }
     
     /**
-     * @param childEvaluation This method: (1) adds to 'childrenProbability' and
-     *                        'childrenUtility' the results of the child evaluation
-     *                        'childEvaluation'; and (2) updates the decision tree by adding a
-     *                        branch for 'state' that leads to the tree of the child evaluation.
-     *                        The probability of the branch is set once this node is evaluated.
-     * @param dan             ProbNet representing a Decision Analysis Network
-     * @param x               Variable
-     * @param state           State
+     * Adds the results of {@code childEvaluation} to {@link #childrenProbability} and {@link #childrenUtility} and,
+     * if the tree is being built, adds to it a branch for {@code state} that leads to the tree of
+     * {@code childEvaluation}. The probability of the branch is set once this node is evaluated.
      */
     private void addChildEvaluationResultsAndUpdateDecisionTree(DANDecisionTreeInference childEvaluation, ProbNet dan,
                                                                 Variable x, State state) {
@@ -332,6 +341,7 @@ public class DANDecisionTreeInference extends DANInference implements DecisionTr
     }
     
     
+    /** Returns {@code null}: this class computes no strategy tree. */
     public static StrategyTree getOptimalStrategyTree() {
         return null;
     }

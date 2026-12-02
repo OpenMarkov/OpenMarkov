@@ -14,7 +14,8 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
- * Nodes simulation data.
+ * Simulation data of a node: its relation, its parents and event ancestors, the current value of its variable, its
+ * clock and the random numbers it uses.
  *
  * @author cmyago
  * @version 1.7.1 - 24/10/2023 - adapted to potentials with an indeterminate use of random numbers
@@ -79,7 +80,7 @@ public class DESRecord {
     /**
      * Current value of RecordVariable in simulation
      * It is the value taken by chance and utility variables and the time of occurrence of events
-     * FIXME 26/10/2023 Which value takes the event? Previously variableValue contained the time of ocurrence of the event; changed to its TTE
+     * FIXME 26/10/2023 Which value takes the event?
      * FIXME in the future it will contain the intervention
      * FIXME Use of Finding?
      */
@@ -90,11 +91,13 @@ public class DESRecord {
     boolean decisionParent;
     
     
+    /**
+     * Creates the record of {@code recordNode}, whose first potential must be a {@link DESSimulablePotential}.
+     */
     public DESRecord(Node recordNode) {
         this.recordNode = recordNode;
         recordVariable = recordNode.getVariable();
         recordVariableType = recordVariable.getVariableType();
-        //13/03/2023 - removing the necessity of an initial event.
 //        if (recordNode.getPurpose().equals(PurposeType.INITIAL_EVENT.getName()) && recordNode.getVariable().getVariableType() == VariableType.EVENT)
 
 //            recordPotential = new DistributionTablePotential(
@@ -102,7 +105,6 @@ public class DESRecord {
 //            );
 
 //     else
-        //13/03/2023 end
         
         recordPotential = (DESSimulablePotential) recordNode.getPotentials().getFirst();
         
@@ -117,6 +119,7 @@ public class DESRecord {
         
     }
     
+    /** Sets the value of the variable and the clock back to 0. */
     public void clear() {
         variableValue = 0;
         clock = 0;
@@ -124,11 +127,11 @@ public class DESRecord {
     
     
     /**
-     * Returns the children of the node whose NodeType is given by nodeType
+     * Returns the parents of the node whose NodeType is given by nodeType
      *
-     * @param nodeType NodeType of the children
+     * @param nodeType NodeType of the parents
      *
-     * @return the children of the node whose NodeType is given by nodeType
+     * @return the parents of the node whose NodeType is given by nodeType
      */
     public List<Node> getParentsByType(NodeType nodeType) {
         //For saving memory
@@ -160,7 +163,8 @@ public class DESRecord {
     }
     
     /**
-     * Gets the Event nodes from with there is a directed path to the node where nodes are only Chance nodes
+     * Adds to {@link #eventAncestors} the event nodes from which there is a directed path to {@code node} that goes
+     * through no other event node.
      */
     protected void addEventAncestors(Node node) {
         List<Node> parents = node.getParents();
@@ -198,9 +202,7 @@ public class DESRecord {
     
     
     /**
-     * @param possibleParent
-     *
-     * @return true if possibleParent is the possibleParent of this
+     * @return true if the node of {@code possibleParent} is a parent of the node of this record
      */
     public boolean isParent(DESRecord possibleParent) {
         return recordNode.isParent(possibleParent.recordNode);
@@ -208,11 +210,11 @@ public class DESRecord {
     
     
     /**
-     * Returns the value of the variable stored in this ChanceRecord.
+     * Returns the value of the variable stored in this record.
      * If VariableType is VariableType.NUMERIC the real value is returned.
      * If VariableType is VariableType.FINITE_STATES the number of state is returned.
      *
-     * @return the value of the variable stored in this ChanceRecord.
+     * @return the value of the variable stored in this record.
      */
     public double getVariableValue() {
         return variableValue;
@@ -220,10 +222,10 @@ public class DESRecord {
     
     
     /**
-     * @param configuration
+     * Samples the value of the variable from {@link #recordPotential} given the values of the parents in
+     * {@code configuration}, with as many random numbers of {@link #desRandomProvider} as the potential needs.
      */
     public void setVariableValue(Configuration configuration) throws OpenMarkovException {
-        //24/10/2023; considering an indeterminate number of random numbers to sample the potential
 //            variableValue = recordPotential.sampleConditionedVariable(desRandomProvider.getRandomNumber(), configuration);
         variableValue = recordPotential.sampleConditionedVariable(desRandomProvider.getRandomNumbers(recordPotential.numRandomNumbersNeeded()), configuration);
     }
@@ -286,6 +288,7 @@ public class DESRecord {
         return decisionParent;
     }
     
+    /** Two records are equal when they are of the same class and their variables have the same name. */
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;

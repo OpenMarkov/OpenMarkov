@@ -8,7 +8,7 @@
 package org.openmarkov.inference.heuristic;
 
 /**
- * Created by jorge on 02/12/2016 only for testing purposes.
+ * An empty class, only for testing purposes.
  */
 public class test {
 

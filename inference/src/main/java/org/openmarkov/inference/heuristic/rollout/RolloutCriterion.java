@@ -28,15 +28,8 @@ package org.openmarkov.inference.heuristic.rollout;
  * This table size is fed into {@link #combine(double, double)}, which updates
  * the running score. There is no need to store the full order and re-evaluate
  * it afterwards.
- *
- * <h2>Choosing a criterion</h2>
  * <p>
- * Empirical benchmarks show that {@link #JUNCTION_TREE_SUM} consistently
- * produces better overall junction trees than {@link #MAX_CLIQUE_TABLE_SIZE}.
- * The reason is that minimizing the sum optimizes the <em>total</em>
- * computational effort of Hugin propagation, while minimizing the maximum
- * clique only addresses the single worst bottleneck — potentially at the
- * expense of many moderately large cliques elsewhere.
+ * {@link RolloutElimination} uses {@link #JUNCTION_TREE_SUM} unless it is given another one.
  *
  * @see RolloutElimination
  * @see RolloutCostFunction
@@ -68,8 +61,7 @@ public enum RolloutCriterion {
      * </pre>
      * Measures the <em>total computational cost</em> of inference: the sum is
      * proportional to the total number of arithmetic operations during Hugin
-     * propagation. This is the recommended criterion for rollout, as it
-     * produces the best overall junction trees in empirical benchmarks.
+     * propagation.
      */
     JUNCTION_TREE_SUM {
         @Override

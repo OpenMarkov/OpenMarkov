@@ -33,15 +33,8 @@ package org.openmarkov.inference.heuristic.rollout;
  * They compute the same cost metric but operate on arrays instead of
  * {@code ProbNet} objects, which makes them suitable for the thousands of
  * simulated eliminations that rollout performs internally.
- *
- * <h2>Choosing a cost function</h2>
  * <p>
- * Empirical benchmarks on networks from 8 to 111 variables show that
- * {@link #WEIGHTED_MIN_FILL} is the strongest base policy for rollout,
- * consistently producing the smallest junction trees. {@link #MIN_CLIQUE_SIZE}
- * is a reasonable alternative when speed matters more than optimality.
- * {@link #MIN_FILL} is included for completeness but generally underperforms
- * the weighted variant.
+ * {@link RolloutElimination} uses {@link #WEIGHTED_MIN_FILL} unless it is given another one.
  *
  * @see RolloutElimination
  * @see RolloutCriterion
@@ -60,8 +53,7 @@ public enum RolloutCostFunction {
      * <p>
      * Equivalent to the standalone heuristic
      * {@link org.openmarkov.inference.heuristic.weightedMinFill.WeightedMinFill
-     * WeightedMinFill}. This is the recommended cost function for rollout: it
-     * produces the best junction trees in empirical benchmarks.
+     * WeightedMinFill}.
      */
     WEIGHTED_MIN_FILL {
         @Override

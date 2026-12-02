@@ -12,6 +12,10 @@ import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core.DANDecompositionIntoSymmetricDANsInference;
 
+/**
+ * Evaluation of a decision analysis network by decomposition into symmetric decision analysis networks
+ * ({@link DANDecompositionIntoSymmetricDANsInference}). The evidence given to the constructor may be {@code null}.
+ */
 public class DANDecompositionIntoSymmetricDANsEvaluation extends DANEvaluation {
     
     public DANDecompositionIntoSymmetricDANsEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NonProjectablePotentialException, IncompatibleEvidenceException, PotentialOperationException.DifferentSizesInPotentialsAndStates {

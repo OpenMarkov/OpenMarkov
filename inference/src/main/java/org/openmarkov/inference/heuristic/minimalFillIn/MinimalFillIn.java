@@ -18,7 +18,8 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Chooses the node that adds less links in network when eliminated.
+ * Elimination heuristic that chooses, in the last group of variables still to eliminate, the variable whose
+ * elimination adds the fewest links between its neighbours.
  *
  * @author Manuel Arias
  */
@@ -86,7 +87,6 @@ public class MinimalFillIn extends EliminationHeuristic {
 	}
 
 	/**
-     * @param node {@code Node}
 	 * @return Fill-in of node = number of links that need to be added to the
 	 * graph due to its elimination.
 	 */
@@ -106,6 +106,10 @@ public class MinimalFillIn extends EliminationHeuristic {
 		return fillIn;
 	}
     
+    /**
+     * Also, in the copy of the network, links the neighbours of the node of the removed variable to each other and
+     * removes that node.
+     */
     @Override public void afterEditExecutes(PNEdit edit) {
         super.afterEditExecutes(edit);
         Variable variable = getEventVariable(edit);

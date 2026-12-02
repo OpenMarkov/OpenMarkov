@@ -45,16 +45,24 @@ import java.util.Deque;
 import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
+/**
+ * Operations on decision analysis networks and influence diagrams used by their evaluation by decomposition into
+ * symmetric networks and by their expansion as decision trees.
+ */
 public class DANOperations {
     
     /**
-     * Returns an instance of the network in which the variable has taken the value given by the state. The links between
-     * the instantiated variable (the node of this variable) and their children are removed and the potentials are projected
-     * for the given state of the variable. The instantiated variable and the links with their parents are maintained in
-     * the instantiated network.
+     * Returns a copy of the network in which the variable has taken the value given by the state; the original
+     * network is not modified. In the copy, the potentials that contain the variable, except that of its own node,
+     * are projected for the given state, and the links from its node to its children are removed. A child all whose
+     * states the link restricts is removed, and so are the nodes that depend on it, except that a sum of utilities
+     * only loses that term, the last utility node stays with value 0 and some decisions are kept; a child with some
+     * states restricted gets a variable without them. A chance child that the link reveals for this state becomes
+     * always observed or, if a decision precedes it, gets revealing links from its preceding decisions. The node of
+     * a decision is removed; that of any other variable stays, with the links from its parents. Last, the chance
+     * nodes whose probability table is all zeros are removed in the same way.
      *
      * @param originalDAN original network
-     * @param variable    variable
      * @param state       state of the variable
      *
      * @return instantiated network
@@ -64,7 +72,7 @@ public class DANOperations {
         
         Node originalNode = originalDAN.getNode(variable.getName());
         
-        // If we are instantiating a decision variable we must project potentials for the selected state of the decision
+        // Project the potentials that contain the variable for the selected state
         if (originalNode != null /*&& originalNode.getNodeType().equals(NodeType.DECISION)*/) {
             projectPotentials(instantiatedNet, variable, state);
         }
@@ -88,7 +96,7 @@ public class DANOperations {
                         List<Node> predecessorDecisions = ProbNetOperations
                                 .getPredecessorDecisions(destinationNode, instantiatedNet);
                         // If it has predecessor decisions, do not reveal it yet, but add revealing links
-                        // from every predecessor decision to the originalNode
+                        // from every predecessor decision to the destination node
                         if (predecessorDecisions.isEmpty()) {
                             destinationNode.setAlwaysObserved(true);
                         } else {
@@ -118,9 +126,7 @@ public class DANOperations {
                         // through the nodes being removed does not keep a decision
                         // alive - but the link from the very node being instantiated
                         // counts even though it is gone from the copy: this same loop
-                        // removes that node's outgoing links one per iteration, so on
-                        // the copy alone the answer depended on the order in which the
-                        // links happened to be iterated.
+                        // removes that node's outgoing links one per iteration.
                         Node originalDisposable = originalDAN.getNode(disposableNode.getVariable().getName());
                         return disposableNode != destinationNode
                                 && disposableNode.getNodeType() == NodeType.DECISION
@@ -186,7 +192,8 @@ public class DANOperations {
      * Removes a node that this branch rules out, and the nodes that depend on it, except those that {@code spared}
      * keeps. A removed node is worth zero in the nodes that combine utilities: a sum just loses that term, and a
      * product becomes zero, so it is removed in turn, and so are the factors that only fed it. Otherwise those
-     * factors would be left as utilities of their own and added to the result.
+     * factors would be left as utilities of their own and added to the result. The last utility node of the network
+     * is not removed: its potential becomes a constant 0.
      */
     private static void removeWithDescendants(ProbNet net, Node start, Predicate<Node> spared) {
         Deque<Node> disposableNodes = new ArrayDeque<>();
@@ -259,6 +266,7 @@ public class DANOperations {
     }
     
     
+    /** Replaces the potentials of {@code node} with a constant potential of value 0. */
     public static void replaceUtilityPotentialWithZero(ProbNet dan, Node node) {
         dan.removePotentials(node);
         TablePotential newUtilityPotential = new TablePotential(Arrays.asList(node.getVariable()), PotentialRole.UNSPECIFIED);
@@ -303,11 +311,10 @@ public class DANOperations {
     }
     
     /**
-     * Returns one instance of the network for each state of the variable.
-     * In each instance the variable has taken one of its possible states.
+     * Returns one instance of the network for each state of the variable, as
+     * {@link #instantiate(ProbNet, Variable, State)} builds it, in the order of the states.
      *
      * @param originalDAN original network
-     * @param variable    variable
      *
      * @return list of instantiated networks
      */
@@ -320,7 +327,8 @@ public class DANOperations {
     }
     
     /**
-     * Draws links between decision variable and the other possible decisions (see getNextDecisions)
+     * Returns a copy of the network with a link from {@code decisionVariable} to each of the other decisions that
+     * {@link #getNextDecisions(ProbNet)} returns for it; the original network is not modified.
      *
      * @param probNet          original network
      * @param decisionVariable priority decision
@@ -346,7 +354,8 @@ public class DANOperations {
     }
     
     /**
-     * Get the decisions that could be made first
+     * Returns the decisions that could be made first, as {@link #getNextDecisions(ProbNet, EvidenceCase)} does
+     * without evidence.
      *
      * @param probNet network
      *
@@ -357,11 +366,10 @@ public class DANOperations {
     }
 
     /**
-     * Get the decisions that could be made first. A decision is discarded when
-     * another candidate reveals everything it reveals: considering it first adds
-     * no order worth exploring. When two candidates reveal exactly the same
-     * non-empty set, the one listed first stays — one of a tie is discardable,
-     * the whole tie is not, because an empty answer tells the caller the model
+     * Returns the decisions that could be made first: those without decisions among their ancestors. A decision is
+     * discarded when another candidate that reveals some node reveals everything it reveals: considering it first
+     * adds no order worth exploring. When two candidates reveal exactly the same non-empty set, the one listed first
+     * stays — one of a tie is discardable, the whole tie is not, because an empty answer tells the caller the model
      * has nothing left to decide.
      *
      * @param probNet network
@@ -415,14 +423,16 @@ public class DANOperations {
     }
     
     /**
-     * Project potentials where this variable appears.
+     * Projects for {@code state} the potentials where {@code variable} appears, except the potential of its own node,
+     * and puts each result in the node of the potential projected. The projection of a potential that is neither a
+     * {@code TablePotential} nor an {@code ExactDistrPotential} is a table; in a utility node, its first variable is
+     * made to be that of the node.
      *
      * @param probNet  network
-     * @param variable decision variable
-     * @param state    state of the decision
+     * @param variable the variable that takes the state
+     * @param state    state of the variable
      *
-     * @throws IncompatibleEvidenceException if the evidence is incompatible with the network
-     * @throws NonProjectablePotentialException if the potential cannot be projected
+     * @throws NonProjectablePotentialException if a potential cannot be projected
      */
     private static void projectPotentials(ProbNet probNet, Variable variable, State state)
             throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
@@ -474,7 +484,8 @@ public class DANOperations {
     }
     
     /**
-     * Returns true if the probNet is symmetric.
+     * Returns true if the probNet is symmetric: it has no structural asymmetry and, leaving aside the decisions with
+     * a finding in {@code evidence} (which may be {@code null}), no order asymmetry.
      *
      * @param probNet network
      */
@@ -486,8 +497,6 @@ public class DANOperations {
     }
     
     /**
-     * @param probNet the prob net
-     *
      * @return List of always observed variables
      */
     public static List<Variable> getAlwaysObservedVariables(ProbNet probNet) {
@@ -501,10 +510,8 @@ public class DANOperations {
     }
     
     /**
-     * @param probNet the prob net
-     *
-     * @return List of asymmetric observed variables (The A's variables given
-     * that the link A-&gt;B has restrictions)
+     * @return List of asymmetric observed variables: the always-observed variables A such that a link
+     * A-&gt;B has restrictions, once for each such link
      */
     public static List<Variable> getAsymmetricObservableVariables(ProbNet probNet) {
         List<Variable> asymetricObservableVariables = new ArrayList<>();
@@ -518,10 +525,8 @@ public class DANOperations {
     }
     
     /**
-     * @param list1 list of variables
-     * @param list2 list of variables
-     *
-     * @return Join two list of variables, without duplicates
+     * Returns a new list with the variables of {@code list1} followed by those of {@code list2} that are not already
+     * in it. Either list may be {@code null}.
      */
     public static List<Variable> join(List<Variable> list1, List<Variable> list2) {
         List<Variable> result = new ArrayList<>();
@@ -572,6 +577,10 @@ public class DANOperations {
         return variables.get(0);
     }
     
+    /**
+     * Returns a copy of {@code evidenceCase}, which may be {@code null}, with the finding that {@code x} takes
+     * {@code state}.
+     */
     static EvidenceCase extendEvidenceCase(EvidenceCase evidenceCase, Variable x, State state)
             throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         EvidenceCase newEvi = new EvidenceCase(evidenceCase);
@@ -579,6 +588,10 @@ public class DANOperations {
         return newEvi;
     }
     
+    /**
+     * Returns the sum of the potentials of {@code potentials} that have a criterion; with none, a constant
+     * potential of value 0.
+     */
     public static TablePotential sumUtilityPotentials(ProbNet dan, List<TablePotential> potentials) {
         List<TablePotential> utilPotentials = new ArrayList<>();
         
@@ -617,6 +630,10 @@ public class DANOperations {
      */
     public static final String ORDER_VARIABLE_NAME = "OD";
 
+    /**
+     * Returns a new variable named {@link #ORDER_VARIABLE_NAME} with one state for each node, named as the node and in
+     * the same order.
+     */
     public static Variable createDummyVariableOfOrder(List<Node> nodes) {
         Variable dummyVariable = new Variable(ORDER_VARIABLE_NAME);
         dummyVariable.setVariableType(VariableType.FINITE_STATES);
@@ -631,12 +648,9 @@ public class DANOperations {
     
     
     /**
-     * @param dan the dan
-     * @param conditioningVariablesList the conditioning variables list
-     * @param evidenceCase the evidence case
-     * @param isDAN                     if true is DAN, otherwise is ID
-     *
-     * @return the list variables observed from the beginning
+     * Returns the variables observed from the beginning that are not in {@code conditioningVariablesList} and have no
+     * finding in {@code evidenceCase}; both may be {@code null}. If {@code isDAN}, the variables observed from the
+     * beginning are the always-observed ones; otherwise, the parents of the first decision of an influence diagram.
      */
     public static List<Variable> getVariablesObservedFromTheBegginning(ProbNet dan, List<Variable> conditioningVariablesList,
                                                                        EvidenceCase evidenceCase, boolean isDAN) {
@@ -657,6 +671,9 @@ public class DANOperations {
     }
     
     
+    /**
+     * Returns the variables of the parents of the first decision of the influence diagram {@code dan}.
+     */
     public static List<Variable> getVariablesObservedByFirstDecision(ProbNet dan) {
         ProbNet idCopy = dan.copy(); // Copy influence diagram
         Deque<Variable> decisions = BasicOperations.getSequenceOfDecisions(idCopy);
@@ -668,6 +685,10 @@ public class DANOperations {
     }
     
     
+    /**
+     * Returns the chance variables of {@code dan} that have no finding in {@code evidenceCase}, which may be
+     * {@code null}; findings are matched by the name of their variable.
+     */
     public static List<Variable> getChanceVariablesNotInEvidence(ProbNet dan, EvidenceCase evidenceCase) {
         List<Variable> variables = DANOperations.getChanceVariables(dan);
         if (evidenceCase != null) {
@@ -692,12 +713,13 @@ public class DANOperations {
     }
     
     /**
-     * @param network the network
+     * Returns a copy of {@code evidenceCase} whose findings use the variables of {@code network} with the same names,
+     * or {@code null} if {@code evidenceCase} is {@code null}. Findings whose variable is not in {@code network} are
+     * left out. This method is necessary in case the evidence of 'evidenceCase' has variables whose names appear in
+     * 'network', but in different Variable objects.
      *
-     * @return Transforms an evidence case to the set of variables in network. This method is necessary in case the evidence
-     * of 'evidenceCase' has variables whose names appear in 'network', but in different Variable objects.
-     *
-     * @throws IncompatibleEvidenceException if the evidence is incompatible with the network
+     * @throws IncompatibleEvidenceException.FindingVariableIsMissingAState if the variable of {@code network} lacks
+     *                                                                      the state of a finding
      */
     static EvidenceCase translateEvidenceTo(ProbNet network, EvidenceCase evidenceCase) throws IncompatibleEvidenceException.FindingVariableIsMissingAState, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         if (evidenceCase == null) return null;

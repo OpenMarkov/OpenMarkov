@@ -36,7 +36,7 @@ public class DESRandomProvider {
     private RandomStream randomStream;
 
     /**
-     * Resets the seed of randomGenerator
+     * Creates a new random stream from a new random seed, which becomes the package seed of {@code MRG31k3p}.
      */
     public void setRandomGenerator() {
         generateSeed();
@@ -59,7 +59,8 @@ public class DESRandomProvider {
     }
 
     /**
-     * Returns generated random number
+     * Returns the next random number of the current individual: the one used at the same position in previous
+     * interventions, or a new one from the random stream. {@link #setRandomGenerator()} must have been called.
      */
     public double getRandomNumber() {
         if (randomNumbers.size() == nextIndex) {
@@ -70,7 +71,7 @@ public class DESRandomProvider {
 
 
     /**
-     * Returns an numNumbers random numbers from the random stream
+     * Returns {@code numNumbers} successive values of {@link #getRandomNumber()}.
      * @param numNumbers amount of numbers required
      * @return  an array of generated random numbers
      */
@@ -90,6 +91,9 @@ public class DESRandomProvider {
         nextIndex = 0;
     }
 
+    /**
+     * Makes the next random numbers of the current individual be the same ones again, from the first.
+     */
     public void resetIndex() {
         nextIndex = 0;
     }

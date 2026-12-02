@@ -10,8 +10,8 @@ import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.model.network.Node;
 
 /**
- * The relation of a node is of a kind that the simulation cannot use, such as the uniform one that adding or removing
- * a link leaves (error 99 of the pending list).
+ * Exception saying that the relation of a node is of a kind that the simulation cannot use, such as the uniform one
+ * that adding or removing a link leaves (error 99 of the pending list).
  */
 public class RelationCannotBeSimulated extends OpenMarkovException {
 

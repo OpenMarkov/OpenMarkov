@@ -10,7 +10,7 @@ public interface DecisionTreeComputation {
     /**
      * Returns the computed decision tree.
      *
-     * @return the root node of the decision tree
+     * @return the root node of the decision tree, or {@code null} if the computation was asked not to build it
      */
     DecisionTreeNode getDecisionTree();
 

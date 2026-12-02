@@ -26,7 +26,7 @@ import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * This heuristic reads a list of variable names from a file.
+ * Elimination heuristic that eliminates the variables in the order in which a file names them, one per line.
  *
  * @author manuel
  * @author fjdiez
@@ -39,15 +39,17 @@ public class FileElimination extends EliminationHeuristic {
 	private static final Pattern POSITION_AND_NAME = Pattern.compile("\\s*\\d+\\s+(.*?)\\s*");
 
 	// Attributes
+	/** The variables named in the file, in a single group, the first one named last. */
 	protected final List<List<Variable>> fileVariables;
 
 	// Constructor
 
 	/**
-     * @param probNet                    {@code ProbNet}
-     * @param setsOfVariablesToEliminate {@code ArrayList} of
-     *                                   {@code Variable}
-     * @param fileName                   = path + file name. {@code String}
+     * Reads the order with {@link #readEliminationOrder(String, List)}.
+     *
+     * @param setsOfVariablesToEliminate the variables that the file may name
+     * @param fileName                   path of the network file; the order is read from the file with the same
+     *                                   path and the extension {@code hugin}
 	 */
 	public FileElimination(ProbNet probNet, List<List<Variable>> setsOfVariablesToEliminate, String fileName) {
 		super(probNet, setsOfVariablesToEliminate);
@@ -55,13 +57,12 @@ public class FileElimination extends EliminationHeuristic {
 	}
 
 	/**
-	 * Reads from a file a set of variables names
+	 * Reads the elimination order from the file with the path of {@code fileName} and the extension {@code hugin}.
+	 * Each line that is not blank names a variable of {@code setsOfSetsVariables}, after its position or alone.
 	 *
-     * @param fileName            {@code String}
-     * @param setsOfSetsVariables {@code ArrayList} of
-     *                            {@code ? extends Variable}
-     * @return An ordered {@code ArrayList} of variables taken from
-     * {@code variables} corresponding to the given names
+     * @return a list with a single group: the variables named in the file, in reverse order
+     * @throws UncheckedIOException if the file cannot be read
+     * @throws InvalidArgumentException if a line names no variable of {@code setsOfSetsVariables}
 	 */
 	public static List<List<Variable>> readEliminationOrder(String fileName, List<List<Variable>> setsOfSetsVariables) {
 
@@ -71,8 +72,6 @@ public class FileElimination extends EliminationHeuristic {
 		try {
 			lines = Files.readAllLines(Path.of(orderFileName));
 		} catch (IOException ioException) {
-			// It used to be logged and swallowed, and the caller got an empty order: the network
-			// was then eliminated in whatever order the heuristic fell back to, with nothing said.
 			throw new UncheckedIOException("Cannot read the elimination order from " + orderFileName, ioException);
 		}
 
@@ -106,15 +105,9 @@ public class FileElimination extends EliminationHeuristic {
 	}
 
 	/**
-	 * The name of the variable a line names. A line of the file is the position and then the name,
+	 * Returns the name of the variable a line names. A line of the file is the position and then the name,
 	 * as Hugin writes it — {@code "   24 Row0"} — so the position is dropped; a line that is only a
 	 * name is taken whole.
-	 * <p>
-	 * The name used to be looked for with {@code line.contains(name)}, which took the position along
-	 * for the ride but also matched any variable whose name is part of another's. In BN-hepar, where
-	 * there is an {@code amn} and a {@code vh_amn}, the line naming {@code vh_amn} answered
-	 * {@code amn}: the order applied was not the order written, {@code amn} was eliminated twice and
-	 * {@code vh_amn} never, and nothing said so.
 	 */
 	private static String variableNameIn(String line) {
 		Matcher positionAndName = POSITION_AND_NAME.matcher(line);
@@ -122,9 +115,8 @@ public class FileElimination extends EliminationHeuristic {
 	}
 
 	/**
-	 * The same path with its extension replaced. It used to be {@code fileName.replace("elv",
-	 * "hugin")}, which replaces every occurrence anywhere in the path: a directory called
-	 * {@code elvira} became {@code huginira} and the file was then looked for where it is not.
+	 * Returns the same path with the extension of its file name replaced by {@code extension}, or with
+	 * {@code extension} appended if the file name has none.
 	 */
 	private static String replaceExtension(String fileName, String extension) {
 		int lastDot = fileName.lastIndexOf('.');
@@ -135,8 +127,7 @@ public class FileElimination extends EliminationHeuristic {
 
 	// Methods
 	@Override
-    /** @return The {@code Variable} that the heuristic suggest to
-	 *   eliminate */ public Variable getVariableToDelete() {
+    public Variable getVariableToDelete() {
 		Variable variable = null;
 		List<Variable> variables = null;
 		int i = fileVariables.size();
@@ -148,6 +139,10 @@ public class FileElimination extends EliminationHeuristic {
 		return variable;
 	}
     
+    /**
+     * Removes from the order the variable that {@link #getVariableToDelete()} suggests, whichever variable the edit
+     * refers to.
+     */
     @Override public void afterEditExecutes(PNEdit edit) {
 		Variable variableToEliminate = getVariableToDelete();
 		fileVariables.get(0).remove(variableToEliminate);

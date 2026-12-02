@@ -100,14 +100,15 @@ import java.util.Map;
  * <h2>Adaptive depth on large networks</h2>
  * <p>
  * The configured {@code depth} is automatically capped at runtime depending on
- * the number of active nodes remaining in the graph: above
- * {@value #DEPTH_CAP_TO_ONE_THRESHOLD} nodes any {@code k ≥ 2} is reduced to
- * {@code 1}; above {@value #DEPTH_CAP_TO_ZERO_THRESHOLD} nodes the algorithm
- * falls back to {@code k = 0} (plain greedy). This prevents pathological
+ * the number of nodes remaining in the graph: from
+ * {@value #DEPTH_CAP_TO_ONE_THRESHOLD} nodes on, any {@code k ≥ 2} is reduced to
+ * {@code 1}; from {@value #DEPTH_CAP_TO_ZERO_THRESHOLD} nodes on, the algorithm
+ * falls back to {@code k = 0} (plain greedy); and from
+ * {@value #SIMPLE_ELIMINATION_THRESHOLD} nodes on, it chooses the candidate with
+ * the fewest neighbors, without the cost function. This prevents pathological
  * running times on very large graphs (e.g., heavily expanded temporal networks)
  * where the {@code O(n⁴)} per-call cost would otherwise dominate the whole
- * inference. The improvement guarantee still holds: the produced order is at
- * least as good as the underlying base policy.
+ * inference.
  *
  * <h2>Degenerate case: depth = 0</h2>
  * <p>
@@ -122,37 +123,11 @@ import java.util.Map;
  * and Optimal Control", vol. I), the elimination order produced by rollout with
  * base policy {@code π} is guaranteed to score at least as well as the order
  * produced by {@code π} alone, measured by the {@link RolloutCriterion criterion}.
- * In other words: rollout with {@link RolloutCostFunction#WEIGHTED_MIN_FILL} can
- * never produce a worse junction tree than using {@code WeightedMinFill} directly.
  * <p>
  * This guarantee holds for any {@code k ≥ 1}. With {@code k = 0} the algorithm
  * degenerates to the base policy itself, so the guarantee is trivially satisfied
- * (equality).
- *
- * <h2>Default values: empirical justification</h2>
- * <p>
- * The defaults ({@code k=1}, {@code b=3},
- * {@link RolloutCostFunction#WEIGHTED_MIN_FILL WEIGHTED_MIN_FILL},
- * {@link RolloutCriterion#JUNCTION_TREE_SUM JUNCTION_TREE_SUM}) were selected
- * after systematic benchmarks on:
- * <ul>
- *   <li>Grid networks of increasing size (4×4 to 7×7 nodes).</li>
- *   <li>Real Bayesian networks from the OpenMarkov repository, including
- *       nasonet (111 variables), hepar (71), prostanet (47), and alarm (37).</li>
- * </ul>
- * <p>
- * Key findings:
- * <ul>
- *   <li>{@code k=1} with {@code WEIGHTED_MIN_FILL} / {@code JUNCTION_TREE_SUM}
- *       consistently ranked first in normalized junction-tree sum across all
- *       tested networks.</li>
- *   <li>{@code k=2} provides marginal improvement over {@code k=1} at
- *       significantly higher computational cost (roughly {@code b×} slower).</li>
- *   <li>{@code JUNCTION_TREE_SUM} dominates {@code MAX_CLIQUE_TABLE_SIZE} as
- *       a criterion for producing good overall orders.</li>
- *   <li>{@code WEIGHTED_MIN_FILL} is a stronger base policy than
- *       {@code MIN_CLIQUE_SIZE} or {@code MIN_FILL}.</li>
- * </ul>
+ * (equality). It does not hold from {@value #SIMPLE_ELIMINATION_THRESHOLD} nodes
+ * on, where the base policy is not used.
  *
  * <h2>Complexity</h2>
  * <p>
@@ -172,9 +147,7 @@ import java.util.Map;
  * <p>
  * All simulation runs on a lightweight {@code boolean[][]} adjacency matrix.
  * No {@code ProbNet} copies are created during the search — only the single
- * {@code graphCopy} maintained between actual eliminations. This makes the
- * per-candidate overhead very low compared to approaches that copy the full
- * network object at each simulation step.
+ * {@code graphCopy} maintained between actual eliminations.
  *
  * @author Manuel Arias
  * @see RolloutCostFunction
@@ -188,15 +161,14 @@ public class RolloutElimination extends EliminationHeuristic {
     public static final int DEFAULT_BEAM  = 3;
 
     /**
-     * Network sizes (active nodes remaining) above which the configured rollout
+     * Network sizes (nodes remaining) from which on the configured rollout
      * {@code depth} — and, for very large graphs, the entire rollout machinery —
      * are automatically scaled down to keep per-call cost bounded.
      * <p>
      * Rationale: with default {@code b=3, k=1} and {@code WEIGHTED_MIN_FILL},
      * per-call cost is roughly {@code O(n^4)} (rollout score) and the method is
-     * invoked {@code n} times per inference. The empirical benchmarks behind the
-     * defaults covered networks up to ~111 variables; on heavily expanded
-     * temporal networks (thousands of nodes after slice expansion) this is
+     * invoked {@code n} times per inference. On heavily expanded temporal
+     * networks (thousands of nodes after slice expansion) this is
      * unaffordable. The thresholds below progressively switch off the most
      * expensive layers:
      * <ul>
@@ -208,8 +180,8 @@ public class RolloutElimination extends EliminationHeuristic {
      *       function (which is itself {@code O(n^2)} for weighted-min-fill) is
      *       replaced by a plain min-degree pick over the current adjacency
      *       matrix — equivalent to {@code SimpleElimination} and {@code O(n)}
-     *       per candidate. The rollout improvement guarantee no longer holds in
-     *       this regime, but the alternative is no result at all.</li>
+     *       per candidate. The rollout improvement guarantee does not hold in
+     *       this regime.</li>
      * </ul>
      */
     public static final int DEPTH_CAP_TO_ONE_THRESHOLD     = 30;
@@ -280,10 +252,6 @@ public class RolloutElimination extends EliminationHeuristic {
      * {@code depth=1}, {@code beam=3},
      * {@link RolloutCostFunction#WEIGHTED_MIN_FILL WEIGHTED_MIN_FILL},
      * {@link RolloutCriterion#JUNCTION_TREE_SUM JUNCTION_TREE_SUM}.
-     * <p>
-     * These defaults were chosen empirically as the best trade-off between
-     * elimination quality and computation time across a range of network sizes
-     * and topologies (see class-level Javadoc for details).
      *
      * @param probNet              the network to triangulate
      * @param variablesToEliminate nested lists of variables to eliminate

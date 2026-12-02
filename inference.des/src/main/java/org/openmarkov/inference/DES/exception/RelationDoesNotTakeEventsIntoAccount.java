@@ -10,8 +10,9 @@ import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.model.network.Node;
 
 /**
- * The relation of a node has an event among its parents but is of a kind that does not take events into account,
- * such as a table: the simulation would read out of it when the event happens (error 98 of the pending list).
+ * Exception saying that the relation of a node has an event among its parents but is of a kind that does not take
+ * events into account, such as a table: the simulation would read out of it when the event happens (error 98 of the
+ * pending list).
  */
 public class RelationDoesNotTakeEventsIntoAccount extends OpenMarkovException {
 

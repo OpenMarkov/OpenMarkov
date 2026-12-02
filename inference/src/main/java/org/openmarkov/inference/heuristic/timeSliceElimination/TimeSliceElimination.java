@@ -21,14 +21,20 @@ import java.util.List;
 /**
  * This heuristic is meant for dynamic/temporal models and it eliminates variables starting
  * from the last slice and towards the first. It eliminates all variables of a slice before
- * proceeding to the next. Amongst the variables of each slice, it chooses the one that would
- * create the smallest potential.
+ * proceeding to the next, and the variables that are not temporal after those of every slice.
+ * Amongst the variables of each slice, it chooses the one that would create the smallest
+ * potential.
  *
  * @author inigo
  */
 public class TimeSliceElimination extends EliminationHeuristic {
 
+	/** The index, in each group of {@link #variablesToEliminateInSlices}, of the slice being eliminated. */
 	private int currentIndex;
+	/**
+	 * For each group of variables to eliminate, its variables by slice: index 0 holds the variables that are not
+	 * temporal, and index {@code i + 1} those of slice {@code i}.
+	 */
 	private final List<List<List<Variable>>> variablesToEliminateInSlices;
 
 	public TimeSliceElimination(ProbNet probNet, List<List<Variable>> variablesToEliminate) {
@@ -53,6 +59,7 @@ public class TimeSliceElimination extends EliminationHeuristic {
 		currentIndex = numSlices + 1;
 	}
     
+    /** Returns the highest time slice of the temporal variables, or -1 if there is none. */
     private static int getNumSlices(List<List<Variable>> variables) {
 
 		int numSlices = -1;

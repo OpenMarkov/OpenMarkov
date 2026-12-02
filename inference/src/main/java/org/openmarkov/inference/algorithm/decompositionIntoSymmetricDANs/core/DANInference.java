@@ -25,18 +25,26 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Base of the evaluations of a decision analysis network, or of an influence diagram, that split the network into
+ * subnetworks. It keeps the probability and the utility that result, and those of the evaluations of the
+ * subnetworks, which it combines by eliminating a chance variable or by maximizing over a decision.
+ */
 public abstract class DANInference {
     
     
     final boolean isCEAnalysis;
     
     /**
-     * These two attributes are the result of the evaluation
+     * The probability that results from the evaluation.
      */
     protected TablePotential probability;
     
     protected final ProbNet probNet;
     
+    /**
+     * The utility that results from the evaluation.
+     */
     protected Potential utility;
 
 
@@ -47,6 +55,9 @@ public abstract class DANInference {
     protected final List<TablePotential> childrenProbability;
     protected final List<Potential> childrenUtility;
     
+    /**
+     * Keeps a copy of {@code network} in {@link #probNet}.
+     */
     public DANInference(ProbNet network, boolean isCEAnalysis2) {
         this.probNet = network.copy();
         childrenProbability = new ArrayList<>();
@@ -54,6 +65,9 @@ public abstract class DANInference {
         isCEAnalysis = isCEAnalysis2;
     }
     
+    /**
+     * Sets the probability; {@code null} is replaced by a constant potential of value 1.
+     */
     public void setProbability(TablePotential probability) {
         if (probability == null) {
             probability = DiscretePotentialOperations.createUnityProbabilityPotential();
@@ -61,6 +75,9 @@ public abstract class DANInference {
         this.probability = probability;
     }
     
+    /**
+     * Sets the utility, first giving it the first decision criterion of the network if it has no criterion.
+     */
     protected void setUtility(Potential util) {
         if (util.getCriterion() == null) {
             util.setCriterion(this.probNet.getDecisionCriteria().get(0));
@@ -69,11 +86,12 @@ public abstract class DANInference {
     }
     
     /**
-     * @param x Variable
-     *          This method...:
-     *          First, it conditions on Vaiable 'x' the sets 'probabilityPotentials' and 'utilityPotentials'.
-     *          Second, it marginalizes 'x' out of the resulting potentials of the first step.
-     *          Third, it stores the resulting probability and utility potentials in the corresponding attributes.
+     * Merges the results of the evaluations of the subnetworks, one for each state of {@code x}, into a probability
+     * and a utility that depend on {@code x}, eliminates the chance variable {@code x} from them and stores the
+     * resulting probability and utility.
+     *
+     * @throws PotentialOperationException.DifferentSizesInPotentialsAndStates if the number of results differs from
+     *                                                                         the number of states of {@code x}
      */
     @SuppressWarnings("unchecked")
     protected void conditionEliminateChanceAndSetProbabilityAndUtility(ProbNet dan, Variable x) throws PotentialOperationException.DifferentSizesInPotentialsAndStates {
@@ -83,14 +101,9 @@ public abstract class DANInference {
     }
     
     /**
-     * @param dan                  Network
-     * @param x the index
-     * @param probabilityPotential the probability potential
-     * @param utilityPotential     It eliminates the variable 'x' from the sets of 'probability'
-     *                             and 'utility' potentials (as in a variable-elimination
-     *                             scheme). The result of the method are a probability and
-     *                             utility potential that are stored in the attributes
-     *                             "probability" and "utility" respectively.
+     * Eliminates the chance variable {@code x} from {@code probabilityPotential} and {@code utilityPotential}, as
+     * variable elimination does, and stores the resulting probability and utility in {@link #probability} and
+     * {@link #utility}.
      */
     protected void eliminateChanceVariable(ProbNet dan, Variable x, TablePotential probabilityPotential,
                                            Potential utilityPotential) {
@@ -108,6 +121,10 @@ public abstract class DANInference {
         }
     }
     
+    /**
+     * Maximizes the utility over the decision {@code rootDecision}, as variable elimination does, and stores the
+     * resulting probability and utility; the utility is a constant 0 if the elimination leaves none.
+     */
     protected void maximizeAndSetUtility(ProbNet dan, Variable rootDecision, TablePotential probability,
                                          Potential conditionedUtilityPotential) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         DecisionVariableElimination elimination = new DecisionVariableElimination(rootDecision, Arrays.asList(probability),
@@ -122,17 +139,16 @@ public abstract class DANInference {
     }
     
     /**
-     * @param dan the dan
-     * @param d   First, it conditions on 'd' the sets 'probabilityPotentials'
-     *            and 'utilityPotentials'. Second, it maximizes over 'd' the
-     *            resulting potentials. Third, it stores the resulting
-     *            probability and utility potentials in the corresponding
-     *            attributes of the object.
+     * Merges the results of the evaluations of the subnetworks, one for each state of the decision {@code d}, into a
+     * probability and a utility that depend on {@code d}, maximizes over {@code d} and stores the resulting
+     * probability and utility.
+     *
+     * @throws PotentialOperationException.DifferentSizesInPotentialsAndStates if the number of results differs from
+     *                                                                         the number of states of {@code d}
      */
     @SuppressWarnings("unchecked")
     protected void conditionMaximizeAndSetProbabilityAndUtility(ProbNet dan, Variable d) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
-        // The probability of a finding can depend on the option: the probability of the first child, taken as that of
-        // all, made a finding the first option rules out impossible (error 290). Merged over 'd', the elimination
+        // The probability of a finding can depend on the option (error 290). Merged over 'd', the elimination
         // leaves out the options that rule it out and keeps the probability of the option chosen. Where the variable
         // of the finding does not exist, its probability is 1: the finding does not count there (error 224).
         TablePotential conditionedProbabilityPotential =
@@ -162,6 +178,10 @@ public abstract class DANInference {
      * private TablePotential getDANInferenceProcessUtility() { return utility; }
      */
     
+    /**
+     * Returns the always-observed variables of {@code dan} that are not in {@code conditioningVariablesList} and
+     * have no finding in {@code evidenceCase}; both may be {@code null}.
+     */
     protected List<Variable> getAlwaysObservedVariables(ProbNet dan, List<Variable> conditioningVariablesList,
                                                         EvidenceCase evidenceCase) {
         return DANOperations.getVariablesObservedFromTheBegginning(dan, conditioningVariablesList, evidenceCase, true);

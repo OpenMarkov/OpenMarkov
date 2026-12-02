@@ -19,9 +19,10 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Elimination heuristic that chooses the variable whose elimination creates the smallest
- * clique (fewest variables). Ties are broken by the total potential size of the resulting clique.
- * Based on U. Kjaerulff's proposal (1993).
+ * Elimination heuristic that chooses, in the last group of variables still to eliminate, the variable whose
+ * elimination creates the smallest clique (fewest variables). Ties go to the variable for which the sum, over the
+ * potentials of the nodes of that clique, of the numbers of states of their variables is smaller. Based on
+ * U. Kjaerulff's proposal (1993).
  */
 public class minimalCliqueSize extends EliminationHeuristic {
 
@@ -52,7 +53,7 @@ public class minimalCliqueSize extends EliminationHeuristic {
 	// Methods
 
 	/**
-	 * @return Variable with minimal fill-in.
+	 * @return Variable whose elimination creates the smallest clique, or null if no variable is left.
 	 */
 	@Override public Variable getVariableToDelete() {
 		Variable variable = null;
@@ -102,25 +103,21 @@ public class minimalCliqueSize extends EliminationHeuristic {
 	}
 
 	/**
-     * @param node {@code Node}
-	 * @return Size of the clique where the node would be included
-	 * Variant one: choose a node with the least number of neighbours to be eliminated next
-	 * (the original proposal , U. Kjærulff.
-	 * Aspects of Efficiency Improvements in Bayesian Networks. PhD thesis, Aalborg University, 1993.)
-	 * <p>
-	 * This is the option implemented, just adding one to the number of neighbours of the node
-	 * <p>
-	 * <p>
-	 * Variant two: multiplying the states of all the nodes that will be part of the clique
-	 * (http://projekter.aau.dk/projekter/files/61072889/1212572184.pdf)
+	 * Returns the number of nodes of the clique that eliminating {@code node} would create: its neighbours plus the
+	 * node itself, as in the proposal of U. Kjærulff (Aspects of Efficiency Improvements in Bayesian Networks, PhD
+	 * thesis, Aalborg University, 1993).
 	 */
     private static int getCliqueSize(Node node) {
-		// The nodes that will belong to the clique are the neighbours of the clique plus the node itself
+		// The nodes that will belong to the clique are the neighbours of the node plus the node itself
 		return node.getNeighbors().size() + 1;
 	}
     
+    /**
+     * Returns the sum, over the potentials of the nodes of the clique that eliminating {@code node} would create, of
+     * the numbers of states of their variables.
+     */
     private static int getCliquePotentialSize(Node node) {
-		// The nodes that will belong to the clique are the neighbours of the clique plus the node itself
+		// The nodes that will belong to the clique are the neighbours of the node plus the node itself
 		List<Node> cliqueNodes = new ArrayList<>(node.getNeighbors());
 		cliqueNodes.add(node);
 		int potentialSize = 0;
@@ -134,6 +131,10 @@ public class minimalCliqueSize extends EliminationHeuristic {
 		return potentialSize;
 	}
     
+    /**
+     * Also, in the copy of the network, links the neighbours of the node of the removed variable to each other and
+     * removes that node.
+     */
     @Override public void afterEditExecutes(PNEdit edit) {
         super.afterEditExecutes(edit);
         Variable variable = getEventVariable(edit);

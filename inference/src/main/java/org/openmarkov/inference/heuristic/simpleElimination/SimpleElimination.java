@@ -15,8 +15,8 @@ import org.openmarkov.core.model.network.Variable;
 import java.util.List;
 
 /**
- * This heuristic chooses a {@code Node} to eliminate. The rule is:
- * Choose the node with fewer neighbors.
+ * Elimination heuristic that chooses, among the variables of the last group still to eliminate, the one whose node
+ * has the fewest siblings (neighbors through undirected links).
  *
  * @author manuel
  * @author fjdiez
@@ -24,18 +24,14 @@ import java.util.List;
 public class SimpleElimination extends EliminationHeuristic {
 
 	/**
-	 * @param probNet probNet
-	 * @param queryVariables queryVariables
+	 * @param queryVariables the variables to eliminate, in groups that are eliminated from the last to the first
 	 */
 	public SimpleElimination(ProbNet probNet, List<List<Variable>> queryVariables) {
 		super(probNet, queryVariables);
 	}
 
 	@Override
-    /** This method returns the {@code Node} that fulfils the rule
-	 * defined in the heuristic: It chooses the node with less neighbours
-	 * @see openmarkov.inference.CanoMoralElimination#getNextNodeToDelete()
-	 * @see openmarkov.inference.EliminationHeuristic#getNodeToDelete() */ public Variable getVariableToDelete() {
+    public Variable getVariableToDelete() {
 		Node bestNode = null;
 		int numNeighborsBestNode = Integer.MAX_VALUE;
 		for (int i = nodesToEliminate.size() - 1; i >= 0 && bestNode == null; i--) {

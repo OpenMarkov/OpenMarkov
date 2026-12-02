@@ -18,11 +18,16 @@ import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core.DANInference;
 
+/**
+ * Evaluation whose results are those of the {@link DANInference} that each subclass creates in its constructor. The
+ * evidence is given to the constructor: the setters of {@link Evaluation} are not supported.
+ */
 public abstract class DANEvaluation implements Evaluation {
 	
 	DANInference inferenceProcess;
 	
 		
+	/** Returns whether some value of {@code pot} is not in [0, 1]; false if {@code pot} is {@code null}. */
 	public static boolean hasIncorrectProbability(TablePotential pot) {
 		boolean isCorrect = true;
 		if (pot != null) {
@@ -35,6 +40,7 @@ public abstract class DANEvaluation implements Evaluation {
 		return !isCorrect;
 	}
 
+	/** Returns whether some value of {@code pot} is exactly {@code v}; false if {@code pot} is {@code null}. */
 	public static boolean containsValue(TablePotential pot, double v) {
 		boolean containsValue = false;
 		if (pot != null) {
@@ -55,19 +61,24 @@ public abstract class DANEvaluation implements Evaluation {
 		return (TablePotential) inferenceProcess.getUtility();
 	}
 	
+	/** Not supported: always throws {@code UnsupportedOperationException}. */
 	@Override
 	public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) {
 		throw new UnsupportedOperationException(
 				"setPreResolutionEvidence not implemented for " + getClass().getSimpleName());
 	}
 
+	/** Not supported: always throws {@code UnsupportedOperationException}. */
 	@Override
 	public void setConditioningVariables(List<Variable> conditioningVariables) {
 		throw new UnsupportedOperationException(
 				"setConditioningVariables not implemented for " + getClass().getSimpleName());
 	}
 
-	/** The optimal strategy, or null when what is known beforehand leaves nothing to decide. */
+	/**
+	 * Returns the optimal strategy that the utility carries, or null if it carries none, as when what is known
+	 * beforehand leaves nothing to decide.
+	 */
 	@Override
 	public @Nullable StrategyTree getOptimalStrategyTree() {
 		StrategyTree[] strategyTrees = getUtility() instanceof StrategyCarrier carrier ? carrier.getStrategyTrees() : null;
