@@ -17,7 +17,8 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * Spinner that only accepts numeric values.
+ * Spinner that only accepts numeric values. Text that is not a number is ignored, and a value outside the limits is
+ * replaced by the nearest limit.
  *
  * @param <N> can be any from {@link Integer}, {@link Short}, {@link Byte}, {@link Long}, {@link BigInteger},
  *            {@link Double}, {@link Float} and {@link BigDecimal}.
@@ -60,16 +61,27 @@ public class NumericSpinner<N extends Number & Comparable<N>> extends JSpinner {
         System.out.println(listeners);
     }
     
+    /**
+     * Sets the minimum and moves the current value inside the limits if needed; like every setting of the value, this
+     * tells the change listeners unless they are switched off.
+     */
     public void setMinimum(N minimum) {
         this.model.minimum = minimum;
         this.model.recheckValue();
     }
     
+    /**
+     * Sets the value, replaced by the nearest limit if it is outside them, and tells the change listeners unless they
+     * are switched off.
+     */
     public void setCurrentValue(N value) {
         this.model.value = value;
         this.model.recheckValue();
     }
     
+    /**
+     * Sets the value as {@link #setCurrentValue(Number)} does, without telling the change listeners.
+     */
     public void setCurrentValueNoListener(N value) {
         boolean oldUseListeners = this.model.useListeners;
         this.model.useListeners = false;
@@ -77,11 +89,17 @@ public class NumericSpinner<N extends Number & Comparable<N>> extends JSpinner {
         this.model.useListeners = oldUseListeners;
     }
     
+    /**
+     * Sets the maximum and moves the current value inside the limits if needed, as {@link #setMinimum(Number)} does.
+     */
     public void setMaximum(N maximum) {
         this.model.maximum = maximum;
         this.model.recheckValue();
     }
     
+    /**
+     * Runs the action without telling the change listeners about the values it sets.
+     */
     public void executeWithoutListeners(Runnable runnable) {
         boolean oldUseListeners = this.model.useListeners;
         this.model.useListeners = false;

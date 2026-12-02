@@ -10,7 +10,9 @@ package org.openmarkov.gui.component;
 import javax.swing.table.DefaultTableModel;
 
 /**
- * TableModel Component to manage a discretized values
+ * Model of the table of the states of a variable and their intervals. Its columns hold the hidden key of the row, the
+ * name of the state, the symbol and the value of the lower bound, the separator, and the value and the symbol of the
+ * upper bound.
  *
  * @author jlgozalo
  * @version 1.0
@@ -44,10 +46,7 @@ public class DiscretizeTableModel extends OMTableModel {
 	}
 
 	/**
-	 * retrieve the type of the object in a particular column of the table
-	 *
-	 * @param columnId position of the column in the table
-	 * @return class of the objects in the column
+	 * Returns {@code Double} for the columns of the values of the bounds and {@code String} for the others.
 	 */
 	@Override public Class<?> getColumnClass(int columnId) {
 		Class<?> value = String.class;
@@ -63,9 +62,8 @@ public class DiscretizeTableModel extends OMTableModel {
 	}
 
 	/**
-	 * @param row    of the cell
-	 * @param column of the cell
-	 * @return true if the cell is editable
+	 * Returns true for the name of the state and the values of the bounds, and false for the key, the symbols and the
+	 * separator.
 	 */
 	@Override public boolean isCellEditable(int row, int column) {
         return column != COLUMN_ID && column != COLUMN_LOWER_LIMIT_SYMBOL && column != COLUMN_SEPARATOR

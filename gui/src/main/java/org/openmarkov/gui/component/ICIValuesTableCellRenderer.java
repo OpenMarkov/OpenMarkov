@@ -15,7 +15,8 @@ import java.awt.Color;
 import java.util.List;
 
 /**
- * This class is used for painting and coloring the ICItable and the headers
+ * Renderer of the table of an ICI potential: in the first header row the text color changes from the columns of one
+ * parent to those of the next, and in the second from one column to the next.
  *
  * @author jlgozalo
  * @version 1.0 15/08/2009
@@ -52,7 +53,6 @@ import java.util.List;
             background = GUIColors.Tables.HEADER_BACKGROUND.getColor();
             foreground = GUIColors.Tables.FROZEN_CELL_FOREGROUND.getColor();
         }
-        // NEW
         if ((column < ValuesTable.FIRST_EDITABLE_COLUMN) & (row >= firstEditableRow)) { // NODE STATES CELLS
             background = GUIColors.Tables.FROZEN_CELL_BACKGROUND.getColor();
             foreground = GUIColors.Tables.FROZEN_CELL_FOREGROUND.getColor();

@@ -11,6 +11,10 @@ import org.openmarkov.gui.configuration.GUIColors;
 
 import javax.swing.table.TableModel;
 
+/**
+ * Renderer of the table of a link restriction: a cell of values holding 0 (incompatible pair of states) gets the
+ * incompatibility colors, and one holding 1 (compatible pair) the compatibility colors.
+ */
 @SuppressWarnings("serial") public class LinkRestrictionCellRenderer extends ValuesTableCellRenderer {
 
     private static final String INCOMPATIBILITY_VALUE = "0";

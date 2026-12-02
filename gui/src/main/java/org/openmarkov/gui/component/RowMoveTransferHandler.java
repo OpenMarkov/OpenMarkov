@@ -19,6 +19,11 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
+/**
+ * Transfer handler that lets the user move the selected rows of a table by dragging them. On the drop, the rows are
+ * moved one at a time in the model, and the listeners added with {@link #onRowMoved(OnRowMoved)} hear each move. Only
+ * drops of a drag that started in this handler are accepted.
+ */
 public class RowMoveTransferHandler extends TransferHandler {
     
     
@@ -32,6 +37,11 @@ public class RowMoveTransferHandler extends TransferHandler {
     private boolean transferSourceIsTablePanel;
     private boolean isMovingRows;
     
+    /**
+     * @param getModel        gives the model whose rows are moved
+     * @param getSelectedRows gives the rows selected when the drag starts
+     * @param setSelectedRows selects, after the drop, the rows from the first to the last one moved
+     */
     public RowMoveTransferHandler(Supplier<? extends DefaultTableModel> getModel,
                                   Supplier<int[]> getSelectedRows,
                                   BiConsumer<? super Integer, ? super Integer> setSelectedRows) {
@@ -47,6 +57,9 @@ public class RowMoveTransferHandler extends TransferHandler {
         }
     }
     
+    /**
+     * Adds a listener told of each single move of a row made by a drop.
+     */
     public void onRowMoved(OnRowMoved onRowMoved) {
         this.onRowMoved.add(onRowMoved);
     }
@@ -92,6 +105,11 @@ public class RowMoveTransferHandler extends TransferHandler {
                 info.isDataFlavorSupported(this.localObjectFlavor);
     }
     
+    /**
+     * Moves the dragged rows, keeping their order, to the row of the drop and selects them.
+     *
+     * @return false if the drop is not accepted or carries no rows
+     */
     public boolean importData(TransferSupport info) {
         if (!canImport(info)) {
             return false;
@@ -164,12 +182,22 @@ public class RowMoveTransferHandler extends TransferHandler {
         this.transferSourceIsTablePanel = false;
     }
     
+    /**
+     * Returns true while a row is being moved in the model, so that listeners of the model can tell those changes
+     * from edits.
+     */
     public boolean isMovingRows() {
         return this.isMovingRows;
     }
     
+    /**
+     * Listener of the moves of rows made by a drop.
+     */
     @FunctionalInterface
     public interface OnRowMoved {
+        /**
+         * Called after the row at index {@code from} has been moved to index {@code to}.
+         */
         public void onRowMoved(int from, int to);
     }
     

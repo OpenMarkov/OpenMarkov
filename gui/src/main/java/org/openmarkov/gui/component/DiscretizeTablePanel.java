@@ -56,23 +56,16 @@ import java.util.List;
 import java.util.Vector;
 
 /**
- * This class implements a panel to encapsulate a Discretize Table with the
- * following features:
+ * Panel with the table of the states of the variable of a node and, for a numeric or discretized variable, the
+ * intervals of values they cover. Each change is made on the node at once through an edit; adding, removing, moving
+ * and renaming states is also done on the nodes of the same variable in other time slices.
  * <ul>
- * <li>Its elements, except the first column that will be hidden, are
- * modifiable.</li>
- * <li>New elements can be added, creating a new key row with empty data.</li>
- * <li>The key data (first column) consist of a key string following of the
- * index of the row. This row is hidden</li>
- * <li>The information of a row (except the first column) can be taken up or
- * down.</li>
- * <li>The rows can be removed.</li>
- * <li>The initial lower value of a row is the upper value of the previous row
- * plus a delta, if the model monotony is DOWN</li>
- * <li>The initial upper value of a row is the lower value of the previous row
- * plus a delta, if the model monotony is UP</li>
- * <li>Infinite positive and negative are allowed as values through specific
- * buttons</li>
+ * <li>The first column holds a key made of a prefix and the index of the row, and is hidden.</li>
+ * <li>The names of the states and the values of the bounds can be edited, and the symbols of the bounds are chosen
+ * from a list.</li>
+ * <li>States can be added, with a default name, and removed.</li>
+ * <li>A state can be moved up or down with the buttons or by dragging its row.</li>
+ * <li>Two buttons set an infinite lower or upper limit.</li>
  * </ul>
  *
  * @author jlgozalo
@@ -141,7 +134,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
      */
     private JButton positiveInfinityButton = null;
     /**
-     * Infinite Positive Button
+     * Infinite Negative Button
      */
     private JButton negativeInfinityButton = null;
     /**
@@ -150,9 +143,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
     private DiscretizeTableModel discretizeTableModel = null;
     
     /**
-     * default constructor
-     *
-     *
+     * Creates the panel for the states of the variable of {@code node}, with an empty table.
      */
     public DiscretizeTablePanel(String[] newColumns, Node node) {
         this(newColumns, new Object[0][0], "s", node);
@@ -160,7 +151,10 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
     }
     
     /**
-     * constructor with parameters
+     * Creates the panel with the given rows; dragging a row moves the state on the node.
+     *
+     * @param noKeyData    the rows of the table, without the key column
+     * @param newKeyPrefix the prefix of the keys of the rows
      */
     public DiscretizeTablePanel(String[] newColumns, Object[][] noKeyData, String newKeyPrefix, Node node) {
         super(newColumns, new Object[0][0], true, true, false, true);// , notifier);
@@ -216,9 +210,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
     }
     
     /**
-     * This method initializes tableModel.
-     *
-     * @return a new tableModel.
+     * Returns the model of the table, creating it the first time.
      */
     @Override protected DiscretizeTableModel getTableModel() {
         if (discretizeTableModel == null) {
@@ -442,9 +434,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
     }
     
     /**
-     * This method initializes upValueButton.
-     *
-     * @return a new up value button.
+     * Returns the button to choose a standard domain of states, creating it the first time.
      */
     public JButton getStandardDomainButton() {
         if (standardDomainButton == null) {
@@ -460,9 +450,8 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
     }
     
     /**
-     * This method initializes infinitePositiveDoubleButton.
-     *
-     * @return a new positive infinite value button.
+     * Returns the button that makes plus infinity the upper limit of the last interval, creating it the first time;
+     * it starts hidden and disabled.
      */
     public JButton getPositiveInfinityButton() {
         if (positiveInfinityButton == null) {
@@ -479,9 +468,8 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
     }
     
     /**
-     * This method initializes infiniteNegativeDoubleButton.
-     *
-     * @return a new negative infinite value button.
+     * Returns the button that makes minus infinity the lower limit of the first interval, creating it the first time;
+     * it starts hidden and disabled.
      */
     public JButton getNegativeInfinityButton() {
         if (negativeInfinityButton == null) {
@@ -497,30 +485,22 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         return negativeInfinityButton;
     }
     
-    /**
-     *
-     */
     public static int getLowerLimitSymbolColumnNum() {
         return DiscretizeTablePanel.LOWER_BOUND_SYMBOL_COLUMN_INDEX;
     }
     
-    /**
-     * @return the upMonotony
-     */
     public boolean isUpMonotony() {
         return upMonotony;
     }
     
-    /**
-     * @param upMonotony the upMonotony to set
-     */
     public void setUpMonotony(boolean upMonotony) {
         this.upMonotony = upMonotony;
     }
     
     /**
-     * execute the change in the table when a set of default states have been
-     * selected in the combo box
+     * Fills the table with the states of the standard domain at {@code selectedIndex}, each with an interval of width
+     * 2 starting at 0, given out from the first state upwards or, if the monotony is down, backwards; an index out of
+     * range gives a single state over all the real numbers. Only the table changes, not the node.
      */
     public void setNewDataInTable(int selectedIndex) {
         StandardDomain[] domains = StandardDomain.values();
@@ -545,8 +525,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
     }
     
     /**
-     * execute the change in the table when a set of default states have been
-     * selected in the combo box
+     * Fills the table with the intervals of the variable of the node and the names of its states, in reverse order.
      */
     public void setPartitionedInterval() {
         PartitionedInterval partitionInterval = node.getVariable().getPartitionedInterval();
@@ -562,6 +541,11 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         setData(intervalTable);
     }
     
+    /**
+     * Fills the table with the intervals of {@code partitionInterval} and the names of {@code states}, the last state
+     * in the first row; the limits are written as {@link #convertToStringLimitValues(double[], String)} does, with the
+     * precision of the variable of the node.
+     */
     public void setDataFromPartitionedInterval(PartitionedInterval partitionInterval, State[] states) {
         int i;
         int numColumns = 6; // name-symbol-value-separator-value-symbol
@@ -596,6 +580,10 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         setData(data);
     }
     
+    /**
+     * Writes the limits as text: the infinite ones with the infinity sign, and the others cut or filled with zeros to
+     * the number of decimals of {@code precision}, or as they are when {@code precision} is not a finite number.
+     */
     public static String[] convertToStringLimitValues(double[] limits, String precision) {
         String[] tableLimits = new String[limits.length];
         String rounded;
@@ -769,8 +757,8 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
     }
     
     /**
-     * @param selectedRow the selected row
-     * @param e
+     * Removes the state of the row from the node, and from the nodes of the same variable in other time slices, and
+     * then from the table.
      */
     protected void removeState(int selectedRow, ActionEvent e) throws DoEditException {
         int rowCount;
@@ -895,6 +883,11 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         return keyPrefix + index;
     }
     
+    /**
+     * Applies to the node a change typed in the table: a new name of a state, refused with a warning when the network
+     * does not accept it, or a new value or symbol of a bound, after which the table is filled again from the
+     * variable.
+     */
     @Override public void tableChanged(TableModelEvent tableEvent) {
         int column = tableEvent.getColumn();
         int row = tableEvent.getLastRow();
@@ -1018,6 +1011,10 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         }
     }
     
+    /**
+     * Returns the value as a number: a {@code Double} as it is, a text with the infinity sign as an infinity, and any
+     * other text as the number it writes; null when it is none of these.
+     */
     public static @Nullable Double getValueAsDouble(Object value) {
         return switch (value) {
             case Double val -> val;
@@ -1038,6 +1035,9 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         };
     }
     
+    /**
+     * Enables or disables the button to add a state; disabling it also disables those to remove and to move states.
+     */
     public void setEnablePanelButton(boolean b) {
         addValueButton.setEnabled(b);
         if (!b) {
@@ -1138,14 +1138,11 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
     }
     
     /**
-     * Class to manage Discretize Render Table in columns "()" and "[]"
+     * Renderer that shows the symbol of a bound of an interval as a combo box with that symbol selected.
      *
      * @author Alberto Ruiz
      */
     public static class DiscretizeComboBoxRenderer extends JComboBox<String> implements TableCellRenderer {
-        /**
-         *
-         */
         private static final long serialVersionUID = 1L;
         
         public DiscretizeComboBoxRenderer(String[] items) {

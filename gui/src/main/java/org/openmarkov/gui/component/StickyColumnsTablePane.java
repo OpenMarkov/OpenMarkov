@@ -23,6 +23,14 @@ import java.util.function.Consumer;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+/**
+ * Scroll pane that shows a table model in two tables side by side: the first columns stay in place while the others
+ * scroll horizontally. Each table has a model of its own, made by splitting the main model, and a change in any of the
+ * three models is copied to the others; both tables share the selection and the row height.
+ * <p>
+ * Methods that take a {@code source} read the row and the column as indexes of the table, or of the model of the
+ * table, that {@code source} is; for any other source, as indexes of the main model.
+ */
 public class StickyColumnsTablePane extends JScrollPane {
     
     private final OMJTable stickyTable;
@@ -40,6 +48,10 @@ public class StickyColumnsTablePane extends JScrollPane {
         MAIN, STICKY, SCROLLABLE
     }
     
+    /**
+     * @param baseModel     the main model
+     * @param frozenColumns how many of its first columns stay in place
+     */
     public StickyColumnsTablePane(OMTableModel baseModel, int frozenColumns) {
         this.frozenColumns = frozenColumns;
         this.onModelChange = this::onModelChange;
@@ -80,6 +92,10 @@ public class StickyColumnsTablePane extends JScrollPane {
         onTables(omjTable -> omjTable.setBackground(GUIColors.Tables.KeyTable.BACKGROUND_COLOR.getColor()));
     }
     
+    /**
+     * Lets the user select several rows and move them by dragging, and returns the handler that moves them, to which
+     * listeners of the moves can be added. Without a display, dragging is not enabled.
+     */
     public RowMoveTransferHandler makeRowsMovable() {
         ListSelectionModel sharedSelectionModel = this.scrollableTable.getSelectionModel();
         this.stickyTable.setSelectionModel(sharedSelectionModel);
@@ -104,15 +120,25 @@ public class StickyColumnsTablePane extends JScrollPane {
         return this.rowMoveTransferHandler;
     }
     
+    /**
+     * Returns the handler made by {@link #makeRowsMovable()}, or null if the rows cannot be moved.
+     */
     public @Nullable RowMoveTransferHandler getRowMoveTransferHandler() {
         return this.rowMoveTransferHandler;
     }
     
+    /**
+     * Takes the table of the fixed columns out of the view, so that those columns are not shown.
+     */
     public void removeStickyTableFromView() {
         this.setRowHeaderView(null);
         this.setCorner(JScrollPane.UPPER_LEFT_CORNER, null);
     }
     
+    /**
+     * Copies the content of {@code baseModel} into the main model, as {@link OMTableModel#copyFromModel(OMTableModel)}
+     * does, or makes {@code baseModel} the main model if there is none yet.
+     */
     public void setModelData(OMTableModel baseModel) {
         if (this.model == null) {
             this.setModel(baseModel);
@@ -121,6 +147,9 @@ public class StickyColumnsTablePane extends JScrollPane {
         this.model.copyFromModel(baseModel);
     }
     
+    /**
+     * Makes {@code baseModel} the main model and splits it into the models of the two tables.
+     */
     public void setModel(OMTableModel baseModel) {
         if (this.model != null) {
             this.model.removeTableModelListener(this.onModelChange);
@@ -306,6 +335,9 @@ public class StickyColumnsTablePane extends JScrollPane {
     }
     
     
+    /**
+     * Runs the action on the two tables, the one of the fixed columns first.
+     */
     public void onTables(Consumer<? super OMJTable> consumer) {
         consumer.accept(this.stickyTable);
         consumer.accept(this.scrollableTable);
@@ -331,6 +363,9 @@ public class StickyColumnsTablePane extends JScrollPane {
         consumer.accept(this.model);
     }
     
+    /**
+     * Runs the action on the models of the two tables and then on the main model.
+     */
     public void onModels(Consumer<? super OMTableModel> consumer) {
         consumer.accept(this.stickyTableModel);
         consumer.accept(this.scrollableTableModel);
@@ -363,6 +398,10 @@ public class StickyColumnsTablePane extends JScrollPane {
         this.scrollableTable.setRowSelectionInterval(index0, index1);
     }
     
+    /**
+     * Returns the selected column, or -1 if there is none. For a source that is neither table nor its model, the
+     * column is an index of the main model.
+     */
     public int getSelectedColumn(Object source) {
         return switch (this.getSourceKindOf(source)) {
             case MAIN -> {
@@ -383,6 +422,9 @@ public class StickyColumnsTablePane extends JScrollPane {
         return this.model.getColumnCount();
     }
     
+    /**
+     * Returns the row at the point of the table {@code source}; -1 if {@code source} is neither table nor its model.
+     */
     public int rowAtPoint(Point point, Object source) {
         return switch (this.getSourceKindOf(source)) {
             case MAIN -> -1;
@@ -391,6 +433,10 @@ public class StickyColumnsTablePane extends JScrollPane {
         };
     }
     
+    /**
+     * Returns the column at the point of the table {@code source}, as an index of the main model; -1 if
+     * {@code source} is neither table nor its model.
+     */
     public int columnAtPoint(Point point, Object source) {
         return switch (this.getSourceKindOf(source)) {
             case MAIN -> -1;
@@ -438,6 +484,10 @@ public class StickyColumnsTablePane extends JScrollPane {
         };
     }
     
+    /**
+     * Returns the component that is editing a cell of the table {@code source} or, for any other source, of either
+     * table; null if there is none.
+     */
     public Component getEditorComponent(Object source) {
         return switch (this.getSourceKindOf(source)) {
             case MAIN -> {
@@ -451,6 +501,9 @@ public class StickyColumnsTablePane extends JScrollPane {
         };
     }
     
+    /**
+     * Returns the column of the main model with index {@code i}, from the table that shows it.
+     */
     public TableColumn getColumn(int i) {
         if (i < this.frozenColumns) {
             return this.stickyTable.getColumnModel().getColumn(i);
@@ -480,6 +533,9 @@ public class StickyColumnsTablePane extends JScrollPane {
     }
     
     
+    /**
+     * Converts a column index of one of the two tables into an index of the main model; -1 for any other table.
+     */
     public int resolveMainColumnIndex(JTable table, int column) {
         if (this.stickyTable == table) {
             return column;
@@ -490,6 +546,9 @@ public class StickyColumnsTablePane extends JScrollPane {
         return -1;
     }
     
+    /**
+     * Adds a condition, on the row and on the column of the main model, that a cell must meet to get an editor.
+     */
     public void canGenerateEditorWhen(BiPredicate<Integer, Integer> canGenerateEditor) {
         this.stickyTable.canGenerateEditorWhen(canGenerateEditor);
         this.scrollableTable.canGenerateEditorWhen((row, column) -> canGenerateEditor.test(row, column + this.frozenColumns));

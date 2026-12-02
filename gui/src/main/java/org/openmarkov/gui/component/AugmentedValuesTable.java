@@ -27,17 +27,9 @@ import javax.swing.ToolTipManager;
 import java.util.Collections;
 
 /**
- * This table implementation is responsible for the graphical and data model
- * manipulation of the Node Potentials (either in a general family or in a
- * canonical family potential). This table also shows the data in several ways,
- * depending upon the type of user selection:
- * <ul>
- * <li>Probabilities or states values</li>
- * <li>Probabilistic or Deterministic values allowed</li>
- * <li>All parameters or Only independent parameters</li>
- * <li>TPC or canonical parameters(for the Canonical families)</li>
- * <li>Net or Compound values (for the Canonical families)</li>
- * </ul>
+ * Table that shows and edits the expressions of an augmented potential, an {@link AugmentedProbTablePotential} or the
+ * table of a {@link UnivariateDistrPotential}. Editing a cell executes an {@link AugmentedPotentialValueEdit}, and the
+ * cells take the new expressions when the edit tells this table.
  *
  * @author carmenyago
  * @version 1 Apr/2017
@@ -49,11 +41,11 @@ public class AugmentedValuesTable extends ValuesTable {
     private static final long serialVersionUID = 1L;
     
     /**
-     * Default constructor
+     * Creates the table of the potential of the node, which must be an {@link AugmentedProbTablePotential}.
      *
-     * @param node       - the node with the TablePotential or ExactDistrPotential
-     * @param tableModel - the model of the TablePotential or ExactDistrPotential
-     * @param modifiable - true if the table can be edited and modified
+     * @param node       the node whose potential is shown
+     * @param tableModel the model with the cells of the table
+     * @param modifiable true if the table can be edited
      */
     public AugmentedValuesTable(Node node, ValuesTableModel tableModel, final boolean modifiable) {
         super(node, tableModel, modifiable);
@@ -61,10 +53,10 @@ public class AugmentedValuesTable extends ValuesTable {
     }
     
     /**
-     * @param node               the node
-     * @param tableModel         the table model
-     * @param AugmentedProbTable the augmented prob table
-     * @param modifiable         the modifiable
+     * Creates the table of an augmented table given apart from the potential of the node, such as that of a
+     * {@link UnivariateDistrPotential}.
+     *
+     * @param modifiable true if the table can be edited
      */
     public AugmentedValuesTable(Node node, ValuesTableModel tableModel, AugmentedProbTable AugmentedProbTable,
                                 final boolean modifiable) {
@@ -77,8 +69,6 @@ public class AugmentedValuesTable extends ValuesTable {
      */
     @Override protected void defaultConfiguration() {
         super.defaultConfiguration();
-        //CMI
-        //CHANGED
         this.onTables(omjTable -> {
             omjTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
             omjTable.setRowSelectionAllowed(true);
@@ -88,10 +78,13 @@ public class AugmentedValuesTable extends ValuesTable {
             ToolTipManager.sharedInstance().unregisterComponent(omjTable);
             ToolTipManager.sharedInstance().unregisterComponent(omjTable.getTableHeader());
         });
-        //CMF
     }
     
     
+    /**
+     * Changes the expression of the cell through an {@link AugmentedPotentialValueEdit}. When the editor is an
+     * expression field whose text is not a valid expression, nothing changes.
+     */
     @Override public void setValueAt(Object newValue, int row, int column, Object source) {
         Object oldValue = getValueAt(row, column, source);
         if (oldValue.equals(newValue)) {
@@ -124,7 +117,7 @@ public class AugmentedValuesTable extends ValuesTable {
     }
     
     /**
-     * Updates the edited column
+     * Shows in the table the expressions changed by an {@link AugmentedPotentialValueEdit}.
      */
     @Override public void afterEditExecutes(@UnknownNullability PNEdit edit) {
         if (edit instanceof AugmentedPotentialValueEdit) {
@@ -133,7 +126,8 @@ public class AugmentedValuesTable extends ValuesTable {
     }
     
     /**
-     * @param edit the edit
+     * Shows in the table the expressions changed by the edit: the whole edited column for an
+     * {@link AugmentedProbTablePotential}, only the edited cell otherwise.
      */
     public void augmentedPotentialValueEditHappened(AugmentedPotentialValueEdit edit) {
         int position = edit.getIndexSelected();
@@ -164,7 +158,7 @@ public class AugmentedValuesTable extends ValuesTable {
     }
     
     /**
-     * UNCLEAR--&gt;Priority list
+     * Writes in the edited cell the expression that the new potential of the edit has at the edited position.
      */
     @Override public void afterUndoingEdit(PNEdit edit) {
         if (edit instanceof AugmentedPotentialValueEdit augmentedEdit) {

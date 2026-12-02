@@ -16,7 +16,8 @@ import java.text.DecimalFormatSymbols;
 import java.util.Locale;
 
 /**
- * This class is used for painting and coloring the table and the headers
+ * Renderer of the cells of the table of a {@code TableWithEvents} potential, which paints the header rows, the first
+ * column and the cells of values with different colors.
  * To be mixed to ValuesTableCellRenderer when Tables change
  * @author cmyago
  * @version 1.0  01/09/2019
@@ -79,10 +80,9 @@ public class TableWithEventsCellRenderer extends DefaultTableCellRenderer {
 
 
 	/**
-	 * headers rows are displayed in a gray background color with red and blue
-	 * foreground alternatively non headers rows are displayed in an alternative
-	 * cyan and light gray background color with black foreground color the
-	 * first two column are in gray
+	 * Paints the cell: gray backgrounds for the header rows (those above the first editable row) and for the first
+	 * column, a text color that changes from one header row to the next, and alternating row colors for the cells of
+	 * values. Decimal numbers are written with at most six decimals.
 	 */
 	public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus,
 												   int row, int column) {
@@ -219,16 +219,10 @@ public class TableWithEventsCellRenderer extends DefaultTableCellRenderer {
 		}
 	}
 
-	/**
-	 * @return the firstEditableRow
-	 */
 	public int getFirstEditableRow() {
 		return firstEditableRow;
 	}
 
-	/**
-	 * @param firstEditableRow the firstEditableRow to set
-	 */
 	public void setFirstEditableRow(int firstEditableRow) {
 		this.firstEditableRow = firstEditableRow;
 	}

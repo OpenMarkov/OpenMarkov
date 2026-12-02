@@ -22,6 +22,11 @@ import org.openmarkov.gui.exception.MismatchedValueException;
 
 import java.util.ListIterator;
 
+/**
+ * Table that shows and edits the parameters of an ICI potential (noisy OR, noisy MAX and the like): after the column
+ * of the states of the child, one column per state of each parent with the noisy parameters, and a last column with
+ * the leak parameters.
+ */
 @SuppressWarnings("serial") public class ICIValuesTable extends ValuesTable implements PNEditListener {
 
     public ICIValuesTable(Node node, ValuesTableModel tableModel, final boolean modifiable) {
@@ -29,12 +34,10 @@ import java.util.ListIterator;
     }
     
     /**
-     * set the number of columns in the table for canonical models adding one
-     * column per parent state and adding one more for the id column (hidden)
+     * Returns the number of columns of the table of an ICI model: one for the states of the child, one per state of
+     * each parent and one for the leak parameters; 1 when the node has no list of parents.
      *
-     * @param properties - node properties
-     *
-     * @return the number of columns in the table
+     * @param properties the node whose potential is shown
      */
     public static int howManyCanonicalColumns(Node properties) {
         int numColumns;
@@ -52,10 +55,20 @@ import java.util.ListIterator;
         return numColumns;
     }
     
+    /**
+     * Returns the row of the table that shows the value at position {@code index} of the potential, when that value
+     * is in column {@code col}.
+     */
     public static int toPositionOnJtable(int index, int col, int numOfStates, int numOfParents) {
         return numOfParents - 1 + numOfStates + (numOfStates * (col - 1)) - index;
     }
     
+    /**
+     * For a chance or a decision node, changes a parameter through an {@link ICITablePotentialValueEdit}, which
+     * adjusts the other values of the column so that they still sum to one; the cells take the new values when the
+     * edit tells this table. Blank text changes nothing; a value that is not a non-negative number throws an
+     * {@link UnrecoverableException}.
+     */
     @Override public void setValueAt(Object newValue, int row, int column, Object source) {
         Object oldValue = this.getValueAt(row, column, source);
         // The new value has to be transformed to double
