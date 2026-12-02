@@ -57,8 +57,9 @@ import java.util.EventObject;
 import java.util.HashMap;
 
 /**
- * Dialog for configuring inference options, including multi-criteria weights,
- * discount rates, temporal settings, and analysis scope.
+ * Dialog for configuring inference options: the Monte Carlo options of a discrete-event simulation network, the number
+ * of cycles and the transition time of a temporal network, and, when there are several decision criteria, the type of
+ * multicriteria analysis with the scales, uses and discounts of the criteria. Pressing OK applies them to the network.
  */
 public class InferenceOptionsDialog extends OkCancelDialog {
     
@@ -75,7 +76,7 @@ public class InferenceOptionsDialog extends OkCancelDialog {
      */
     public static final int UNICRITERIA_DISCOUNT_COLUMN = 2;
     /**
-     * Constant for Discounts column if Unicriteria
+     * Constant for Discount units column if Unicriteria
      */
     public static final int UNICRITERIA_DISCOUNT_UNIT_COLUMN = 3;
     /**
@@ -91,7 +92,7 @@ public class InferenceOptionsDialog extends OkCancelDialog {
      */
     public static final int CE_DISCOUNT_COLUMN = 3;
     /**
-     * Constant for Discounts column if CE
+     * Constant for Discount units column if CE
      */
     public static final int CE_DISCOUNT_UNIT_COLUMN = 4;
     /**
@@ -148,7 +149,6 @@ public class InferenceOptionsDialog extends OkCancelDialog {
      * Boolean attribute that indicates if the probnet have multicriteria
      */
     private boolean isMulticriteria;
-    // 25/07/11019
     /**
      * Boolean attribute that indicates if the simulation will be done using Monte Carlo Simulation
      */
@@ -208,18 +208,18 @@ public class InferenceOptionsDialog extends OkCancelDialog {
     private JPanel temporalPanel;
 
     private boolean expandNetwork = false;
-    //  16/12/2019 Extracted Monte Carlo Panel to an independent class
     /**
      * Panel with Monte Carlo Options
      */
     private MonteCarloOptionsPanel monteCarloOptionsPanel;
     
     /**
-     * Constructor of the dialog
+     * Builds the dialog on copies of the network's options, and shows it when the network has Monte Carlo, temporal or
+     * multicriteria options to set. It also marks, in the network's multicriteria options, that the options of
+     * {@code onlyShowThisType}, or else of the network's current type, have been shown.
      *
-     * @param probNet the prob net
-     * @param owner the owner
-     * @param onlyShowThisType The task must filter by multicriteria type. Null if not necessary
+     * @param onlyShowThisType the only type of multicriteria analysis the user can choose, or {@code null} to allow
+     *                         both
      */
     public InferenceOptionsDialog(ProbNet probNet, Window owner, MulticriteriaOptions.Type onlyShowThisType) {
         super(owner);
@@ -234,7 +234,6 @@ public class InferenceOptionsDialog extends OkCancelDialog {
             this.isMulticriteria = true;
         }
         
-        // 25/08/2019
         //isMCSimulation may be used with another networks but currently is used only with DesNet
         isMonteCarloSimulation = false;
         if (probNet.getNetworkType() instanceof DESNetworkType) {
@@ -260,7 +259,7 @@ public class InferenceOptionsDialog extends OkCancelDialog {
         mainPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.PAGE_AXIS));
         
-        // 25/08/2019 -- if we have a Monte Carlo simulation, the panel with the Monte Carlo options is added. Currently it is only for DESNets
+        // If we have a Monte Carlo simulation, the panel with the Monte Carlo options is added. Currently it is only for DESNets
         if (isMonteCarloSimulation) {
             mainPanel.add(getMonteCarloOptionsPanel());
         }
@@ -333,7 +332,7 @@ public class InferenceOptionsDialog extends OkCancelDialog {
     }
     
     /**
-     * Auxiliar constructor that don't force any type of multicriteria analysis (unicriterion or cost-effectiveness)
+     * Builds and shows a dialog, titled for expanding the network, that only asks for the number of cycles.
      **/
     public InferenceOptionsDialog(ProbNet probNet, Window owner) {
         super(owner);
@@ -371,7 +370,7 @@ public class InferenceOptionsDialog extends OkCancelDialog {
     }
     
     /**
-     * Get multicriteria options panel	 *
+     * Returns the panel with the multicriteria options, building it the first time.
      *
      * @return the multi criteria panel
      */
@@ -591,7 +590,7 @@ public class InferenceOptionsDialog extends OkCancelDialog {
                 return component;
             }
             
-            // Gets only the numerical value and select all the foreground in editing mode
+            // Gets only the numerical value and select all the text in editing mode
             @Override public boolean editCellAt(int row, int column, EventObject e) {
                 boolean result = super.editCellAt(row, column, e);
                 final Component editor = getEditorComponent();
@@ -922,11 +921,8 @@ public class InferenceOptionsDialog extends OkCancelDialog {
         return temporalPanel;
     }
     
-    // -16/12/2019 extracted Monte Carlo Options to an independent panel
     /**
      * Returns a panel with the Monte Carlo Options
-     *
-     * @return
      */
     public JPanel getMonteCarloOptionsPanel() {
         if (monteCarloOptionsPanel == null) {
@@ -1035,6 +1031,10 @@ public class InferenceOptionsDialog extends OkCancelDialog {
         return multicriteriaOptions;
     }
     
+    /**
+     * Applies the options to the network: the criteria and the multicriteria options through an edit, only when they
+     * have changed; the temporal and the Monte Carlo options directly.
+     */
     @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
     @Override protected boolean doOkClickBeforeHide() throws Exception {
         super.doOkClickBeforeHide();
@@ -1090,6 +1090,9 @@ public class InferenceOptionsDialog extends OkCancelDialog {
         return super.doOkClickBeforeHide();
     }
     
+    /**
+     * Returns whether the user closed the dialog with OK or with Cancel.
+     */
     public ChosenOption requestData() {
         return getSelectedOption();
     }

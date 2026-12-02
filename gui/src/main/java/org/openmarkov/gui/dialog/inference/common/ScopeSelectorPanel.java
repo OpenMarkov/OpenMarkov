@@ -26,8 +26,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Panel for selecting the scope and pre-resolution evidence for inference,
- * including global vs. per-decision analysis options.
+ * Panel for selecting the scope of an inference: global, or a decision without an imposed policy together with a
+ * scenario, which gives a state to each informational predecessor of the decision. The pre-resolution findings fix
+ * the states of the predecessors they contain.
  */
 public class ScopeSelectorPanel extends JPanel {
     
@@ -67,7 +68,7 @@ public class ScopeSelectorPanel extends JPanel {
     /**
      * Creates a ScopeSelectorPanel where scope panel is only shown if the analysis is not temporal evolution.
      *
-     * @param probNet               network from which the temporal evolution of one/some of their nodes is shown
+     * @param probNet               network of the analysis
      * @param preResolutionEvidence evidence of probNet
      * @param isTemporalEvolution   if true, scope panel (for global/one decision) is removed because it makes no sense. It is shown otherwise
      */
@@ -77,6 +78,10 @@ public class ScopeSelectorPanel extends JPanel {
     }
     
     
+    /**
+     * Builds the content of the panel: the scope type, the decision selector and the scenario. Each call builds new
+     * components.
+     */
     public JPanel getMainPanel() {
         mainPanel = new JPanel();
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.PAGE_AXIS));
@@ -96,6 +101,11 @@ public class ScopeSelectorPanel extends JPanel {
         return mainPanel;
     }
     
+    /**
+     * Builds the selector of the scope type. The decision scope is selected when the network has a decision without
+     * an imposed policy and is not a decision analysis network; otherwise the global scope is selected and the
+     * decision scope is disabled.
+     */
     public JPanel getScopeTypePanel() {
         scopeTypePanel = new JPanel();
         scopeTypePanel.setLayout(new FlowLayout(FlowLayout.LEFT));
@@ -186,6 +196,9 @@ public class ScopeSelectorPanel extends JPanel {
         return scopeTypePanel;
     }
     
+    /**
+     * Builds the selector of the decisions without an imposed policy, disabled with the global scope.
+     */
     public JPanel getDecisionSelectorPanel() {
         
         decisionSelectorPanel = new JPanel();
@@ -223,6 +236,10 @@ public class ScopeSelectorPanel extends JPanel {
         return decisionSelectorPanel;
     }
     
+    /**
+     * Builds the scenario panel: with the decision scope, a selector for each informational predecessor of the
+     * selected decision, which offers only the states that are possible; with the global scope, an empty panel.
+     */
     public JPanel getDecisionScenarioPanel() {
         
         decisionScenarioPanel = new JPanel();
@@ -276,6 +293,9 @@ public class ScopeSelectorPanel extends JPanel {
         return decisionSelected;
     }
     
+    /**
+     * Selects the decision and rebuilds the scenario panel for it.
+     */
     public void setDecisionSelected(Variable decisionSelected) {
         this.decisionSelected = decisionSelected;
         refreshScenario();

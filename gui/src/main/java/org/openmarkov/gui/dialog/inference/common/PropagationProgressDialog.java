@@ -55,8 +55,10 @@ public final class PropagationProgressDialog {
     }
 
     /**
+     * Returns the posterior values of the propagation. On the event dispatch thread, with a screen, they are computed
+     * in another thread while this one waits; otherwise they are computed in the calling thread, without dialog.
+     *
      * @param owner the window the dialog belongs to
-     * @return the posterior values of the propagation, computed in another thread while this one waits
      * @throws org.openmarkov.core.exception.InferenceStoppedException if the user stops the propagation
      */
     public static HashMap<Variable, TablePotential> posteriorValues(Window owner, Propagation propagation,

@@ -11,11 +11,15 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.constraint.NoRevelationArc;
 
+/**
+ * Validator that tells whether a node can have the always-observed property.
+ */
 public class AlwaysObservedPropertyValidator {
 	/*****
 	 * Checks if a node can have the alwaysObserved property.
 	 * @param node the node
-     * @return {@code true} if the node can have the alwaysObserved property.
+     * @return {@code true} if the node is a chance node and its network does not have the {@link NoRevelationArc}
+     *         constraint.
 	 */
 	public static boolean validate(Node node) {
         if (!node.getProbNet().hasConstraintOfClass(NoRevelationArc.class)) {

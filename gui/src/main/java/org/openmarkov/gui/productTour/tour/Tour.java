@@ -25,6 +25,10 @@ import java.util.Optional;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
+/**
+ * A guided tour of the user interface. While it runs, each window it reaches is covered by a {@link TourGlassPane} that
+ * shows the tour's effects and blocks the user's input except where the tour's override inputs allow it.
+ */
 public abstract class Tour {
     
     private final @NotNull String name;
@@ -59,6 +63,11 @@ public abstract class Tour {
         return this.name;
     }
     
+    /**
+     * Runs the tour, starting in the given window, and returns when it ends. Windows that open, are activated or gain
+     * the focus during the tour, and those that hold a popup menu, are covered too. At the end, even after an
+     * exception, the windows get their own glass panes back, the effects are removed and {@link #cleanUp()} is called.
+     */
     public final <StartingWindow extends Window & RootPaneContainer> void launch(ActionRequester actionRequester, StartingWindow startingWindow) {
         AWTEventListener onWindowOpens = event -> {
             if (event.getID() == WindowEvent.WINDOW_OPENED || event.getID() == WindowEvent.WINDOW_GAINED_FOCUS || event.getID() == WindowEvent.WINDOW_ACTIVATED) {
@@ -102,8 +111,14 @@ public abstract class Tour {
         }
     }
     
+    /**
+     * Runs the steps of the tour, asking the user for each action through {@code actionRequester}.
+     */
     protected abstract void execute(ActionRequester actionRequester);
     
+    /**
+     * Called when the tour ends, even after an exception, once the windows have their own glass panes back.
+     */
     protected abstract void cleanUp();
     
     private void generalCleanUp() {
@@ -116,6 +131,11 @@ public abstract class Tour {
     }
     
     
+    /**
+     * Returns the first component of the class that meets the predicate in the windows covered by the tour or in their
+     * popup windows. It searches again until it finds one, and returns {@code null} only when it has found none after
+     * at least one second and a thousand searches.
+     */
     //It should always return a non null value, otherwise, something is wrong with the code of the caller, not here.
     @SuppressWarnings("DataFlowIssue")
     protected  final <T extends Component> @NotNull T findComponent(Class<? extends T> componentClass, Predicate<? super T> predicate) {
@@ -175,6 +195,10 @@ public abstract class Tour {
         return this.findComponent(Component.class, predicate);
     }
     
+    /**
+     * Covers the window with a new tour glass pane, keeping its own glass pane to give it back later, and makes it the
+     * active window. If the window is already covered, it only returns its entry.
+     */
     protected synchronized final <T extends Window & RootPaneContainer> WindowAndGlass<T> addWindow(T jWindow) {
         var alreadyAddedWindow = this.openWindows.stream()
                                                  .filter(openWindow -> openWindow.frame.equals(jWindow))
@@ -192,10 +216,17 @@ public abstract class Tour {
         return frameAndGlass;
     }
     
+    /**
+     * Makes the window the active one, covering it first if it is not covered yet.
+     */
     protected final <T extends Window & RootPaneContainer> void setActiveWindow(T jWindow) {
         this.activeWindow = this.addWindow(jWindow);
     }
     
+    /**
+     * Gives the window its own glass pane back and stops covering it. If it was the active window, the last covered
+     * window becomes the active one.
+     */
     protected synchronized final <T extends Window & RootPaneContainer> void removeWindow(T jWindow) {
         var iter = this.openWindows.iterator();
         while (iter.hasNext()) {
@@ -217,6 +248,9 @@ public abstract class Tour {
         });
     }
     
+    /**
+     * Returns the override inputs whose target is the given component or lies inside it.
+     */
     public Stream<OverrideInput> overrideInputsOf(Component target) {
         return this.overrideInput.stream()
                                  .filter(overrideInput1 -> ComponentUtilities.parentsWithSelfUpToWindow(overrideInput1.getTarget())
@@ -271,6 +305,9 @@ public abstract class Tour {
         this.repaintWindows();
     }
     
+    /**
+     * Returns the last applied effect of the type that no {@link TourEffects.Deny} effect cancels.
+     */
     <T extends TourEffects.TourEffect> @NotNull Optional<T> getEffect(Class<T> effectType) {
         try {
             return Optional.of(getEffects(effectType).toList().getLast());
@@ -279,6 +316,10 @@ public abstract class Tour {
         }
     }
     
+    /**
+     * Returns the applied effects of the type that no {@link TourEffects.Deny} effect cancels, in the order they were
+     * applied.
+     */
     <T extends TourEffects.TourEffect> @NotNull Stream<T> getEffects(Class<T> effectType) {
         return this.effects.stream()
                            .filter(effectType::isInstance)
@@ -290,6 +331,10 @@ public abstract class Tour {
         return this.activeWindow.frame;
     }
     
+    /**
+     * Returns the glass pane of the covered window that contains the component, or {@code null} if no covered window
+     * contains it.
+     */
     public TourGlassPane<? extends Window> getWindowTourGlassPaneOf(Component component) {
         var parents = ComponentUtilities.parentsWithSelfUpToWindow(component);
         for (var openWindows : this.openWindows) {

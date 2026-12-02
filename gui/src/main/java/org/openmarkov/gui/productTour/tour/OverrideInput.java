@@ -10,6 +10,12 @@ import java.awt.event.MouseEvent;
 import java.util.Arrays;
 import java.util.stream.Collectors;
 
+/**
+ * A rule that lets some mouse or keyboard events reach its target component while a {@link TourGlassPane} blocks the
+ * input, with actions to run before and after the component processes them. Conditions and actions are added with
+ * chained calls; the rule lets an event through only when it has conditions for that kind of event and all of them
+ * hold, and the actions of a kind run in the order they were added.
+ */
 public class OverrideInput {
     
     private @NotNull Component target;
@@ -68,6 +74,10 @@ public class OverrideInput {
         return this;
     }
     
+    /**
+     * Adds a condition that lets through only the mouse events whose identifier, such as
+     * {@link MouseEvent#MOUSE_CLICKED}, is one of those given.
+     */
     public OverrideInput allowProcessMouseEventOn(int... mouseEvents) {
         var mouseEventsSet = Arrays.stream(mouseEvents).mapToObj(Integer::valueOf).collect(Collectors.toSet());
         return this.allowProcessMouseEventWhen((mouseEvent, component) -> mouseEventsSet.contains(mouseEvent.getID()));
@@ -91,6 +101,10 @@ public class OverrideInput {
         return this;
     }
     
+    /**
+     * Returns whether this rule lets the key event reach the component: the rule must apply to the component and have
+     * key conditions, and all of them must hold.
+     */
     public boolean allowsProcessKeyEventFor(KeyEvent keyEvent, Component component) {
         if(this.allowProcessKeyEventWhen==null){
             return false;
@@ -101,6 +115,10 @@ public class OverrideInput {
         return this.allowProcessKeyEventWhen.allowWhen(keyEvent, component);
     }
     
+    /**
+     * Runs on the event the actions added with {@link #beforeProcessingKeyEvent(KeyEventProcessor)}, if the rule
+     * applies to the component.
+     */
     public void beforeProcessingKeyEvent(KeyEvent keyEvent, Component component) {
         if(this.beforeProcessingKeyEvent==null){
             return;
@@ -111,6 +129,10 @@ public class OverrideInput {
         this.beforeProcessingKeyEvent.process(keyEvent, component);
     }
 
+    /**
+     * Runs on the event the actions added with {@link #afterProcessingKeyEvent(KeyEventProcessor)}, if the rule applies
+     * to the component.
+     */
     public void afterProcessingKeyEvent(KeyEvent keyEvent, Component component) {
         if(this.afterProcessingKeyEvent==null){
             return;
@@ -121,6 +143,10 @@ public class OverrideInput {
         this.afterProcessingKeyEvent.process(keyEvent, component);
     }
     
+    /**
+     * Returns whether this rule lets the mouse event reach the component: the rule must apply to the component and have
+     * mouse conditions, and all of them must hold.
+     */
     public boolean allowsProcessMouseEventFor(MouseEvent mouseEvent, Component component) {
         if(this.allowProcessMouseEventWhen==null){
             return false;
@@ -131,6 +157,10 @@ public class OverrideInput {
         return this.allowProcessMouseEventWhen.allowWhen(mouseEvent, component);
     }
     
+    /**
+     * Runs on the event the actions added with {@link #afterProcessingMouseEvent(MouseEventProcessor)}, if the rule
+     * applies to the component.
+     */
     public void afterProcessingMouseEvent(MouseEvent mouseEvent, Component component) {
         if(this.afterProcessingMouseEvent ==null){
             return;
@@ -141,6 +171,10 @@ public class OverrideInput {
         this.afterProcessingMouseEvent.process(mouseEvent, component);
     }
     
+    /**
+     * Runs on the event the actions added with {@link #beforeProcessingMouseEvent(MouseEventProcessor)}, if the rule
+     * applies to the component.
+     */
     public void beforeProcessingMouseEvent(MouseEvent mouseEvent, Component component) {
         if(this.beforeProcessingMouseEvent ==null){
             return;
@@ -165,6 +199,9 @@ public class OverrideInput {
         return this.target;
     }
     
+    /**
+     * A condition on a key event and the component it is sent to.
+     */
     @FunctionalInterface
     public interface AllowProcessKeyEventWhen {
         boolean allowWhen(KeyEvent keyEvent, Component component);
@@ -174,6 +211,9 @@ public class OverrideInput {
         };
     }
     
+    /**
+     * An action on a key event and the component it is sent to.
+     */
     @FunctionalInterface
     public interface KeyEventProcessor {
         void process(KeyEvent keyEvent, Component component);
@@ -186,6 +226,9 @@ public class OverrideInput {
         }
     }
     
+    /**
+     * A condition on a mouse event and the component it is sent to.
+     */
     @FunctionalInterface
     public interface AllowProcessMouseEventWhen {
         boolean allowWhen(MouseEvent mouseEvent, Component component);
@@ -195,6 +238,9 @@ public class OverrideInput {
         };
     }
     
+    /**
+     * An action on a mouse event and the component it is sent to.
+     */
     @FunctionalInterface
     public interface MouseEventProcessor {
         void process(MouseEvent mouseEvent, Component component);

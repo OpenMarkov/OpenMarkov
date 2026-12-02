@@ -29,8 +29,8 @@ import java.nio.file.Path;
 
 /**
  * Panel with the options/parameters for Monte Carlo Simulations.
- * There are two types of options: those which establish how the simulation is carried out and what is calculated,
- * and those which determine how this simulation is logged (log options)
+ * There are three types of options: those which establish how the simulation is carried out and what is calculated,
+ * those which determine how this simulation is logged (log options), and the input file of the simulation
  * @version 1.0 cyago - 04/01/2019 - In this version Monte Carlo options is only used for DESNets
  * @version 1.1 cyago - 24/04/2021 - Added support for an input file
  * @version 1.2 cyago - 16/08/2023 - Keeping data from previous simulation
@@ -105,11 +105,8 @@ public class MonteCarloOptionsPanel extends JPanel implements ActionListener {
 	 */
 	private JButton addInputFileJButton = null;
 
-	//26/08/2023
 	private JButton clearInputFileJButton = null;
 
-	//26/08/2023 Path will be used because File is considered legacy code
-	//https://www.baeldung.com/java-path-vs-file
 	private Path inputFile = null;
 
 
@@ -120,7 +117,8 @@ public class MonteCarloOptionsPanel extends JPanel implements ActionListener {
 
 
 	/**
-	 * Constructor of panel containing the monte carlo options
+	 * Constructor of panel containing the monte carlo options. The panel works on a copy of the Monte Carlo options of
+	 * the network.
 	 *
 	 * @param probNet probNet to be simulated
 	 */
@@ -165,7 +163,7 @@ public class MonteCarloOptionsPanel extends JPanel implements ActionListener {
 		this.monteCarloOptions.setNumSeries(numSeries);
 		this.monteCarloOptions.setNumSimulations(numSimulations);
 		this.monteCarloOptions.setTextualLog(textualLogCheckBox.isSelected());
-		//26/08/2023 - set inputFile options
+		// set inputFile options
 		this.monteCarloOptions.setInputFilePath(inputFile);
 		return monteCarloOptions;
 	}
@@ -213,13 +211,6 @@ public class MonteCarloOptionsPanel extends JPanel implements ActionListener {
 		}
 		return numSimulationsTextField;
 	}
-
-
-	/**
-	 * This method returns the JTextField for number of simulations
-	 * @return the JTextField for number of simulations
-	 */
-
 
 
 	/**
@@ -274,7 +265,7 @@ public class MonteCarloOptionsPanel extends JPanel implements ActionListener {
 
 	/**
 	 * This method returns panel for DesNet Log Options
-	 * @return the label for number of series
+	 * @return the panel for DesNet Log Options
 	 */
 	private JPanel getDesNetLogOptionsPanel() {
 		if (desNetLogOptionsPanel == null) {
@@ -288,8 +279,8 @@ public class MonteCarloOptionsPanel extends JPanel implements ActionListener {
 
 
 	/**
-	 * Returns the JCheckBox for "Detailed Textual Log"
-	 * @return the JCheckBox for "Event Log"
+	 * Returns the JCheckBox for the textual log, labelled "Generate evaluation algorithm trace"
+	 * @return the JCheckBox for the textual log
 	 */
 	private JCheckBox getTextualLogCheckBox() {
 		if (textualLogCheckBox == null) {
@@ -370,8 +361,9 @@ public class MonteCarloOptionsPanel extends JPanel implements ActionListener {
 	}
 
 	/**
-	 * Action for inputFileJButton. Selects the input file, stores it in monteCarloOptions and write the name in the panel
-	 * @param e actionEvent for inputFileButton
+	 * Action for the input file buttons. "Add Input File" lets the user choose a CSV file and writes its path in the
+	 * panel; "Clear" removes it. The file is passed to the Monte Carlo options by {@link #getMonteCarloOptions()}.
+	 * @param e actionEvent of the button
 	 */
 	public void actionPerformed(ActionEvent e) {
 

@@ -33,6 +33,9 @@ import javax.swing.*;
 		this.setActionCommand(actionCommand);
 	}
 
+	/**
+	 * Creates a localized checkbox menu item without mnemonic.
+	 */
 	public LocalizedCheckBoxMenuItem(String name, String actionCommand) {
 		this(name, actionCommand, false);
 	}
@@ -42,6 +45,9 @@ import javax.swing.*;
         this.setIcon(iconBind.icon());
 	}
     
+    /**
+     * Creates a localized checkbox menu item with an icon and with the mnemonic from the string database.
+     */
     public LocalizedCheckBoxMenuItem(String name, String actionCommand, IconBind iconBind) {
         this(name, actionCommand, iconBind, true);
 	}

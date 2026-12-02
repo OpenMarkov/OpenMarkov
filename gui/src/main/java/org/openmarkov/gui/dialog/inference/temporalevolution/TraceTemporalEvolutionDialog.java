@@ -106,7 +106,10 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * Plot of temporal evolution of variables in CEA
+ * Dialog that shows the temporal evolution of a chance or utility node, or of each decision criterion of a network,
+ * in a chart and in a table, conditioned on a decision when one is given. The evaluation runs in another thread with a
+ * progress monitor, and the dialog opens when it ends. The user can choose the states or criteria shown and how they
+ * are aggregated, and save the chart as a PNG image or the table as an Excel file.
  *
  * @author myebra
  * @version 2 cmyago   16/11/2022; progress bar; reworked constructors
@@ -116,21 +119,20 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     private static final String NODEC = "No decision nodes";
     private final Dimension legendsDimension = new Dimension(200, 450);
     
-    //23-24/10/2022 javadoc; added fields: temporalEvolutionByCriterion, temporalEvolutionWithDiscount, originalProbnet, isByCriterion,
     /**
-     * Atemporal values (corresponding to upfront values in CEA) for @link{Criterion} of @code{#originalProbNet}.
+     * Atemporal values (corresponding to upfront values in CEA) for {@link Criterion} of {@code originalProbNet}.
      * This values are not discounted because they are allocated in time=0.
      */
     private final TreeMap<String, TablePotential> upfrontEvolutionByCriterion = new TreeMap<>();
     
     /**
-     * Temporal evolution of each @link{Criterion} of @code{#originalProbNet} without discount.
+     * Temporal evolution of each {@link Criterion} of {@code originalProbNet} without discount.
      */
     private final TreeMap<String, List<TablePotential>> temporalEvolutionByCriterion = new TreeMap<>();
     
     
     /**
-     * Discounted temporal evolution of each @link{Criterion} of @code{#originalProbNet}.
+     * Discounted temporal evolution of each {@link Criterion} of {@code originalProbNet}.
      */
     private final TreeMap<String, List<TablePotential>> temporalEvolutionByCriterionDiscount = new TreeMap<>();
     private final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
@@ -148,9 +150,10 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     private List<Variable> conditioningVariables;
     /**
      * Conditioning decision for displaying temporal evolution; if there is one it corresponds
-     * to the first element of@code{#conditioningVariables}
-     * TODO remove? At least To be used for displaying purposes when there is not decision
+     * to the first element of {@code conditioningVariables}. When there is none, it is a placeholder variable
+     * named "No decision nodes", used for display.
      */
+    // TODO remove?
     private Variable decisionSelected;
     /**
      * True if temporal evolution by criterion is displayed
@@ -158,14 +161,12 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     private boolean isByCriterion = false;
     private Map<Variable, TablePotential> temporalEvolutionResults;
     /**
-     * Temporal evolution of a node or set of nodes
+     * Discounted temporal evolution of a utility node, or of the utility nodes of a criterion
      */
     private Map<Variable, TablePotential> temporalEvolutionDiscount;
-    //end
     
     private ChartPanel chartPanel;
     private TemporalEvolutionTablePane tablePane;
-    //31/10/2022; isUtility, conditioningVariables, stringDatabase, conditiningVariables made final; javadoc added; 07/11/2022; fields added: arrayXYSeriesUpfront, arrayXYSeriesDiscount, jCheckBoxUpfrontValues,jCheckBoxDiscounted,markedCheckBoxes
     private OMTabbedPane tabbedPane;
     private Variable variableOfInterest;
     private ProbNet expandedNetwork;
@@ -239,7 +240,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
      * JFreeChart when data is shown
      */
     private JFreeChart chart;
-    //end
     
     
     /**
@@ -262,7 +262,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     private JScrollPane legendPanel;
     
     
-    // 07/11/2022 - checkbox for displaying upfront values
     /**
      * When checked upfront values are shown for criteria
      */
@@ -274,25 +273,18 @@ public class TraceTemporalEvolutionDialog extends JDialog {
      */
     private JCheckBox jCheckBoxDiscounted = null;
     
-    //variable  with the value of the state check boxes; made field to be available for the table
     /**
-     * Reflect the states to be displayed
+     * Reflect the states, or the criteria, to be displayed
      */
     private boolean[] markedCheckBoxes;
     
-    //  end
-    
-    //15/11/2022 - progress bar
     private ProgressMonitor progressMonitor;
-    //end
     
-    //15/11/2022  constructors reworked
     private TraceTemporalEvolutionDialog(Window owner, ProbNet probNet, Variable decisionSelected) throws NotAllNodesHavePoliciesException {
         super(owner);
         this.originalProbNet = probNet;
-        //10/11/2022 error message when there is more than one node without policy
+        //error message when there is more than one node without policy
         MIDTemporalEvolution.checkDecision(this.originalProbNet, this.originalProbNet.getNode(decisionSelected));
-        //end
         this.numSlices = originalProbNet.getInferenceOptions().getTemporalOptions().getHorizon();
         conditioningVariables = new ArrayList<>();
         if (decisionSelected != null) {
@@ -317,7 +309,9 @@ public class TraceTemporalEvolutionDialog extends JDialog {
      * @param owner            dialog window owner
      * @param node             node whose temporal evolution is displayed
      * @param evidence         MID current evidence
-     * @param decisionSelected conditioning decision for which temporal evolution by criterion is displayed
+     * @param decisionSelected conditioning decision, or {@code null}; it is not used when the node is a decision
+     *                         without policy
+     * @throws NotAllNodesHavePoliciesException if there is a conditioning decision and another decision has no policy
      */
     public TraceTemporalEvolutionDialog(Window owner, Node node, EvidenceCase evidence, Variable decisionSelected) throws NotAllNodesHavePoliciesException {
         this(owner, node.getProbNet(), conditioningDecision(node, decisionSelected));
@@ -337,7 +331,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
                 if (isUtility) {
                     this.temporalEvolutionDiscount = temporalEvolution.getTemporalEvolutionWithDiscount();
                 }
-                // end
                 initialize(owner);
             } catch (IncompatibleEvidenceException | NonProjectablePotentialException | ConstraintViolatedException |
                      CannotNormalizePotentialException | NotEvaluableNetworkException.NotApplicableNetwork |
@@ -356,8 +349,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         return node.getNodeType() == NodeType.DECISION && !node.hasPolicy() ? null : decisionSelected;
     }
     
-    // 02/11/2022
-    
     /**
      * Constructor for displaying a temporal evolution dialog by criterion
      *
@@ -365,6 +356,7 @@ public class TraceTemporalEvolutionDialog extends JDialog {
      * @param probNet          MID whose temporal evolution by criterion is displayed
      * @param evidence         MID current evidence
      * @param decisionSelected conditioning decision for which temporal evolution by criterion is displayed
+     * @throws NotAllNodesHavePoliciesException if there is a conditioning decision and another decision has no policy
      */
     public TraceTemporalEvolutionDialog(Window owner, ProbNet probNet, EvidenceCase evidence, Variable decisionSelected) throws NotAllNodesHavePoliciesException {
         this(owner, probNet, decisionSelected);
@@ -430,6 +422,10 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         
     }
     
+    /**
+     * Returns a thread that advances the progress monitor each time the evaluation notifies that it has finished a
+     * cycle, and interrupts the evaluation when the user cancels.
+     */
     private Thread progressMonitorThread(Thread evaluationThread) {
         return new Thread(() -> {
             int completed = 0;
@@ -455,7 +451,7 @@ public class TraceTemporalEvolutionDialog extends JDialog {
      * @param isDiscounted if true, discounted series are shown
      * @param showUpfront  if true, upfront values are added to time 0
      *
-     * @return List of @link(XYSeries) ready to be displayed
+     * @return List of {@link XYSeries} ready to be displayed
      */
     private List<XYSeries> displaySeries(boolean isDiscounted, boolean showUpfront) {
         List<XYSeries> display;
@@ -488,10 +484,8 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     }
     
     /**
-     * Creates the XYSeries and displays them in chartPanel ChartPanel according to markedCheckBoxes and
-     * whether there is a cumulative or individual display.
-     * For criteria temporal evolution it is necessary to show Display=(individual, cumulative), Checkboxes (criteria)
-     * Based on this#showChartSeriesWithFilter.
+     * Displays in chartPanel the series of the criteria marked in markedCheckBoxes, cumulative or not as
+     * {@code isCumulative} says, creating the series the first time.
      *
      * @param markedCheckBoxes array of boolean representing the MID criteria; when an item is true its temporal evolution is displayed.
      * @param isDiscounted     if true, discounted series are shown
@@ -549,8 +543,8 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     
     
     /**
-     * Create the series to be showed for temporal evolution by criterion and stores it in field arrayXYSeries
-     * Adapted from createSeries(). Deeply changed.
+     * Create the series to be showed for temporal evolution by criterion, one for each option of the decision and each
+     * criterion, and stores them in fields arrayXYSeries, arrayXYSeriesDiscount and arrayXYSeriesUpfront.
      * This method only will be launched at the first time. In later
      * modifications and filters the established series are used to get other combined data
      */
@@ -565,7 +559,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         
         for (State decisionState : decisionSelected.getStates()) {
             for (String criterionName : decisionCriteria) {
-                //Adapted form nameOfSerie in createSeries() lines 1032-1051 for probabilistic variables
                 String nameOfSeries = criterionName + " [" + decisionSelected.getName() + " = " + decisionState.getName() + "]";
                 //probNet is sometimes copied; careful regarding comparing objects
                 XYSeries xySeries = new XYSeries(nameOfSeries);
@@ -607,7 +600,7 @@ public class TraceTemporalEvolutionDialog extends JDialog {
                         }
                         default ->
                                 throw new UnexpectedInferenceException.ThereIsMoreThanOneConditioningVariable(tablePotential);
-                    }//if it is greater than two -->exception
+                    }//if it is greater than one -->exception
                     xySeries.add(slice, value);
                     xySeriesDiscount.add(slice, valueDiscount);
                 }
@@ -664,7 +657,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         XYPlot plot = chart.getXYPlot();
         XYToolTipGenerator generator = new StandardXYToolTipGenerator("{0}: ({1}, {2})", new DecimalFormat("0.00"),
                                                                       new DecimalFormat("0.00"));
-        // TODO Manolo> When migrating to JFreeChart 1.5, I have replaced the call to the method setBaseToolTipGenerator by the new method setDefaultToolTipGenerator  
         //renderer.setBaseToolTipGenerator(generator);
         renderer.setDefaultToolTipGenerator(generator);
         plot.setRenderer(renderer);
@@ -690,7 +682,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
             //for left side axis
             renderer = new XYLineAndShapeRenderer();
             
-            // TODO Manolo> When migrating to JFreeChart 1.5, I have replaced the call to the method setBaseToolTipGenerator by the new method setDefaultToolTipGenerator
             //renderer.setBaseToolTipGenerator(generator);
             renderer.setDefaultToolTipGenerator(generator);
             plot.setRenderer(numDisplayedCriterion, renderer);
@@ -724,9 +715,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         chartPanel.setMouseZoomable(true);
         return chartPanel;
     }
-    
-    // end 02/11/2022
-    
     
     private void createExcel(ProbNet probNet, EvidenceCase evidence, Variable decisionSelected) throws IOException, NotEvaluableNetworkException, NonProjectablePotentialException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException {
         OMFileChooser omFileChooser = new OMFileChooser();
@@ -858,15 +846,12 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         return jtable;
     }
     
-    // 31/10/2022 -refactored to avoid code repetition
-    
     /**
-     * Initializes TraceTemporalEvolutionDialog
+     * Initializes TraceTemporalEvolutionDialog: sets its title, contents and size, and shows it.
      *
      * @param owner dialog window owner
      */
     private void initialize(Window owner) {
-        // 24/10/2022
         if (isByCriterion) {
             setTitle(stringDatabase.getString("TemporalEvolutionResultDialog.ByCriterionTitle"));
         } else {
@@ -876,13 +861,11 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         setContentPane(getJContentPane());
         pack();
         
-        // 31/10/2022 -moved from constructor to avoid code repetition
         Toolkit toolkit = Toolkit.getDefaultToolkit();
         Dimension screenSize = toolkit.getScreenSize();
         Rectangle bounds = owner.getBounds();
         int width = screenSize.width / 2;
         int height = screenSize.height / 2;
-        // center point of the owner window
         int x = bounds.x / 2 - width / 2;
         int y = bounds.y / 2 - height / 2;
         this.setBounds(x, y, width, height);
@@ -892,7 +875,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         repaint();
         pack();
         setVisible(true);
-        // end
     }
     
     /**
@@ -954,9 +936,7 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     }
     
     /**
-     * This method initialises tabbedPane.
-     *
-     * @return a new tabbed pane.
+     * Returns the tabbed pane with the chart and the table, building it the first time.
      */
     protected JTabbedPane getTabbedPane() {
         if (tabbedPane == null) {
@@ -980,7 +960,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         if (chartPanelWithCheckBox == null) {
             chartPanelWithCheckBox = new JPanel();
             chartPanelWithCheckBox.setLayout(new BorderLayout());
-            // 28/10/2022 - new method for byCriterion in order to address several indexes
             if (isByCriterion) {
                 try {
                     createByCriterionSeries();
@@ -989,7 +968,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
                 }
                 chartPanelWithCheckBox.add(getChartsByCriterionPanel(displaySeries(true, true), markedCheckBoxes), BorderLayout.CENTER);
             } else
-                // end
                 chartPanelWithCheckBox.add(getChartsPanel(createDataset()), BorderLayout.CENTER);
             chartPanelWithCheckBox.add(getChartOptionsPanel(), BorderLayout.LINE_START);
             getLegendsPanel();
@@ -1066,7 +1044,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         
         XYToolTipGenerator generator = new StandardXYToolTipGenerator("{0}: ({1}, {2})", new DecimalFormat("0.00"),
                                                                       new DecimalFormat("0.00"));
-        // TODO Manolo> When migrating to JFreeChart 1.5, I have replaced the call to the method setBaseToolTipGenerator by the new method setDefaultToolTipGenerator
         //renderer.setBaseToolTipGenerator(generator);
         renderer.setDefaultToolTipGenerator(generator);
         
@@ -1199,7 +1176,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
             displayType.add(radioSummatory);
         }
         if (isByCriterion) {
-            //TODO add StringDatabase
             jCheckBoxUpfrontValues = new JCheckBox(stringDatabase.getString("TemporalEvolutionResultDialog.Display.Upfront"));//new JCheckBox("Upfront values");
             jCheckBoxUpfrontValues.addActionListener(e -> checkBoxChanged());
             jCheckBoxUpfrontValues.setSelected(true);
@@ -1218,8 +1194,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     
     /**
      * Action that trigger a change in a radio button.
-     *
-     * @param e the e
      */
     private void radioButtonChanged(ActionEvent e) {
         if (e.getSource().equals(radioIndividual)) {
@@ -1253,18 +1227,16 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     }
     
     /**
-     * Method triggered by a change in a checkbox.
+     * Method triggered by a change in a checkbox. It redraws the chart with the marked states or criteria and, for a
+     * utility or for criteria, rebuilds the table.
      */
     protected void checkBoxChanged() {
-        // 09/11/2022 - made field to be available for the  table
 //        boolean[] markedCheckBoxes = new boolean[jcheckBoxList.size()];
         markedCheckBoxes = new boolean[jcheckBoxList.size()];
-        // end
         for (int i = 0; i < jcheckBoxList.size(); i++) {
             markedCheckBoxes[i] = jcheckBoxList.get(i).isSelected();
         }
         // Update the visual info and repaint
-        // 24/10/2022
         if (isByCriterion) {
             try {
                 showByCriterionSeries(markedCheckBoxes, jCheckBoxDiscounted.isSelected(), jCheckBoxUpfrontValues.isSelected());
@@ -1275,7 +1247,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
             tabbedPane.addTab(stringDatabase.getString("TemporalEvolutionTable.Title"), null, getTablePane(),
                               null);
         } else
-            // end
             if (isUtility) {
                 showUtilitySeries(jCheckBoxDiscounted.isSelected());
                 //
@@ -1292,8 +1263,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     /**
      * Allows to update the info in the chart. With the filter, the painted
      * series will change
-     *
-     * @param markedCheckBoxes the marked check boxes
      */
     private void showChartSeriesWithFilter(boolean[] markedCheckBoxes) {
         XYSeriesCollection result = new XYSeriesCollection();
@@ -1342,8 +1311,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         
     }
     
-    
-    // 07/11/2022 showUtilitySeries() refactored to include discount/no discount option
     
     /**
      * Method that updates utility series. Really similar to "showChartSeriesWithFilter", but in this
@@ -1403,8 +1370,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     
     /**
      * Sum a list of series to get a new series
-     *
-     * @param arraySeries the array series
      *
      * @return The XY series
      */
@@ -1557,8 +1522,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         }
     }
     
-    // 24/11/2022 temporal evolution by criterion extracted to getCriteriaLegendTitle method
-    
     /**
      * Sorts and formats the temporal evolution by criterion chart legends (stored in {@code legendLabels}) and updates the legend panel.
      *
@@ -1581,11 +1544,11 @@ public class TraceTemporalEvolutionDialog extends JDialog {
                                                                                   .getSeriesPaint(item.getSeriesIndex())));
             // get metrics from the graphics
             FontMetrics metrics = itemLegendLabel.getFontMetrics(itemLegendLabel.getFont());
-            // get the height of a line of foreground in this font and render context
+            // get the height of a line of text in this font and render context
             int hgt = metrics.getHeight();
-            // get the advance of my foreground in this font and render context
+            // get the advance of my text in this font and render context
             int adv = metrics.stringWidth(itemLegendLabel.getText());
-            // calculate the size of a box to hold the foreground with some padding.
+            // calculate the size of a box to hold the text with some padding.
             Dimension size = new Dimension(adv + 30, hgt + 10);
             itemLegendLabel.setMinimumSize(size);
             itemLegendLabel.setMaximumSize(size);
@@ -1605,11 +1568,11 @@ public class TraceTemporalEvolutionDialog extends JDialog {
             groupLabel.setFont(new Font(groupLabel.getFont().getName(), Font.BOLD, groupLabel.getFont().getSize()));
             // get metrics from the graphics
             FontMetrics metrics = groupLabel.getFontMetrics(groupLabel.getFont());
-            // get the height of a line of foreground in this font and render context
+            // get the height of a line of text in this font and render context
             int hgt = metrics.getHeight();
-            // get the advance of my foreground in this font and render context
+            // get the advance of my text in this font and render context
             int adv = metrics.stringWidth(groupLabel.getText());
-            // calculate the size of a box to hold the foreground with some padding.
+            // calculate the size of a box to hold the text with some padding.
             Dimension size = new Dimension(adv + 5, hgt + 10);
             groupLabel.setMinimumSize(size);
             groupLabel.setMaximumSize(size);
@@ -1620,7 +1583,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         
         getLegendsPanel();
     }
-    //end
     
     /**
      * Gets the LegendTitles and updates the LegendPanel at the end
@@ -1636,20 +1598,18 @@ public class TraceTemporalEvolutionDialog extends JDialog {
             subListTitle = optionsOfSeries.getOrDefault(subListTitle, subListTitle);
             
             boolean isSamePolicy = true;
-            //24/11/2022 temporal evolution by criterion extracted to getCriteriaLegendTitle method
             if (isIndividual && !isUtility && conditioningVariables != null && !conditioningVariables.isEmpty()) {
-                // end
                 JLabel groupLabel = new JLabel(subListTitle);
                 Font font = groupLabel.getFont();
                 groupLabel.setFont(new Font(font.getName(), Font.BOLD, font.getSize()));
                 
                 // get metrics from the graphics
                 FontMetrics metrics = groupLabel.getFontMetrics(groupLabel.getFont());
-                // get the height of a line of foreground in this font and render context
+                // get the height of a line of text in this font and render context
                 int hgt = metrics.getHeight();
-                // get the advance of my foreground in this font and render context
+                // get the advance of my text in this font and render context
                 int adv = metrics.stringWidth(subListTitle);
-                // calculate the size of a box to hold the foreground with some padding.
+                // calculate the size of a box to hold the text with some padding.
                 Dimension size = new Dimension(adv + 5, hgt + 10);
                 
                 groupLabel.setMinimumSize(size);
@@ -1675,11 +1635,11 @@ public class TraceTemporalEvolutionDialog extends JDialog {
                     JLabel itemLegendLabel = makeLegendLabel(nameItem2, img);
                     // get metrics from the graphics
                     FontMetrics metrics = itemLegendLabel.getFontMetrics(itemLegendLabel.getFont());
-                    // get the height of a line of foreground in this font and render context
+                    // get the height of a line of text in this font and render context
                     int hgt = metrics.getHeight();
-                    // get the advance of my foreground in this font and render context
+                    // get the advance of my text in this font and render context
                     int adv = metrics.stringWidth(nameItem2);
-                    // calculate the size of a box to hold the foreground with some padding.
+                    // calculate the size of a box to hold the text with some padding.
                     
                     Dimension size = new Dimension(adv + 30, hgt + 10);
                     itemLegendLabel.setMinimumSize(size);
@@ -1697,7 +1657,7 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     }
     
     /**
-     * Create the data set using the result given by createSeries method*
+     * Create the data set using the result given by createSeries method; for a utility, with the discounted series
      *
      * @return The data set created
      */
@@ -1774,8 +1734,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     /**
      * Allows to create an excel of a report
      *
-     * @param filename the filename
-     *
      * @throws IOException if an I/O error occurs
      */
     private void createExcel(String filename) throws IOException {
@@ -1784,9 +1742,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     
     /**
      * Auxiliary method to make a legend JLabel with a title and an image
-     *
-     * @param title the title
-     * @param image the image
      *
      * @return The legend label made
      */
@@ -1799,9 +1754,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     
     /**
      * Auxiliary method to obtain an Image from an LegendItem of JFreeChart and a color
-     *
-     * @param item the item
-     * @param color the color
      *
      * @return The image made
      */

@@ -1,5 +1,9 @@
 package org.openmarkov.gui.productTour.tour;
 
+/**
+ * Where a tour message is placed with respect to a component: outside it, next to one of its sides; inside it, against
+ * one of its sides; or at its center.
+ */
 public enum MessagePlacement {
     CENTER_OF_COMPONENT,
     TOP,
@@ -11,12 +15,18 @@ public enum MessagePlacement {
     RIGHT_INSIDE,
     LEFT_INSIDE;
     
+    /**
+     * The vertical alignment of a message with respect to the component.
+     */
     public enum VerticalPlacement{
         TOP,
         CENTER,
         BOTTOM,
     }
     
+    /**
+     * The horizontal alignment of a message with respect to the component.
+     */
     public enum HorizontalPlacement{
         LEFT,
         CENTER,
