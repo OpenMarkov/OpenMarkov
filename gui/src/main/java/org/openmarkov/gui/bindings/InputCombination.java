@@ -10,6 +10,10 @@ import java.util.Set;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * A set of inputs that must be held together to use a binding, such as Ctrl + Shift or Alt + left click. An empty
+ * combination is shown as "Unassigned".
+ */
 public class InputCombination {
     
     public InputCombination(Collection<? extends Input> inputs) {
@@ -30,6 +34,13 @@ public class InputCombination {
         return this.inputs.stream();
     }
     
+    /**
+     * Returns whether the combination meets {@code metCondition} for the last input event, comparing what
+     * {@link InputTracer} says was held before and after it.
+     *
+     * @param exclusivity        whether other inputs may be held at the same time
+     * @param directionIsForward false to swap what was held before and after the event
+     */
     public boolean isMet(Binding.MeetCondition metCondition, Binding.Exclusivity exclusivity, boolean directionIsForward) {
         InputTracer.InputStack previousInput = InputTracer.INSTANCE.previousInput;
         InputTracer.InputStack currentInput = InputTracer.INSTANCE.currentInput;

@@ -13,6 +13,13 @@ import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Optional;
 
+/**
+ * Helper that adds components to a panel with a {@code GridBagLayout}, placing each one in the first free cell, from
+ * the current one onwards, of a grid with a fixed number of columns. The width, height, insets and anchor set before an
+ * {@link #add(Component)} apply to that component only; without them, the component spans one cell and takes the
+ * global insets, fill and anchor. The weights and the cell set with {@link #gridx(int)} and {@link #gridy(int)} stay
+ * for the following components.
+ */
 public class SimplifiedGridBagConstraint {
     
     private final GridBagConstraints constraints;
@@ -32,6 +39,14 @@ public class SimplifiedGridBagConstraint {
     private @Nullable Anchor anchor;
     
     
+    /**
+     * Creates the helper.
+     *
+     * @param panel       the panel, whose layout must be a {@code GridBagLayout}
+     * @param constraints the constraints to start from, which every call changes; its insets and fill become the global
+     *                    ones
+     * @param columns     the number of columns of the grid
+     */
     public SimplifiedGridBagConstraint(JPanel panel, GridBagConstraints constraints, int columns) {
         this.panel = panel;
         this.constraints = constraints;
@@ -105,11 +120,18 @@ public class SimplifiedGridBagConstraint {
         return this;
     }
     
+    /**
+     * Sets both weights to 1 and adds a glue component, which takes up the free space of the panel.
+     */
     public SimplifiedGridBagConstraint addCorrectionGlue() {
         this.weighty(1).weightx(1).add(Box.createGlue());
         return this;
     }
     
+    /**
+     * Adds the component to the panel in the first cell, from the current one onwards, where it fits within the
+     * columns without overlapping the components already added.
+     */
     public SimplifiedGridBagConstraint add(Component component) {
         this.constraints.insets = Optional.ofNullable(this.insets).orElse(this.globalInsets);
         this.constraints.gridwidth = Optional.ofNullable(this.gridwidth).orElse(1);
@@ -160,6 +182,9 @@ public class SimplifiedGridBagConstraint {
         }
     }
     
+    /**
+     * How a component fills its cell, as the fill values of {@link GridBagConstraints}.
+     */
     public enum Fill {
         
         NONE, BOTH, HORIZONTAL, VERTICAL;
@@ -174,6 +199,9 @@ public class SimplifiedGridBagConstraint {
         }
     }
     
+    /**
+     * Where a component sits in its cell, as the anchor values of {@link GridBagConstraints}.
+     */
     public enum Anchor {
         CENTER, NORTH, NORTHEAST, EAST, SOUTHEAST, SOUTH, SOUTHWEST, WEST, NORTHWEST;
         

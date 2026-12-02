@@ -14,7 +14,9 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.PartitionedInterval;
 
 /*****
- * A simple edit which allows to add and modify intervals and modify them.
+ * Edit that adds, removes or changes the revealing intervals of a link, supporting undo. ADD appends an interval that
+ * starts where the last one ends, REMOVE deletes one, MODIFY_VALUE_INTERVAL sets the lower or upper limit of one, and
+ * MODIFY_DELIMITER_INTERVAL switches whether that limit belongs to the interval.
  *
  * @author caroline
  *
@@ -22,15 +24,15 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 @SuppressWarnings("serial") public class RevelationIntervalEdit extends PNEdit {
 
 	/***
-	 * Object which stores the revelation conditions
+	 * The source node of the link whose revealing intervals are edited
 	 */
 	private final Node from;
 	private final Node to;
 	private final boolean directed;
 
 	/**
-	 * The link of the network, looked for each time: undoing and redoing the drawing of the link replaces it by
-	 * another object, and the edit used to write in the old one (error 27 of the pending list).
+	 * Returns the link of the network, looked up each time because undoing and redoing the drawing of the link replaces
+	 * it by another object (error 27 of the pending list).
 	 */
 	private Link<Node> link() {
 		return probNet.getLink(from, to, directed);
@@ -59,17 +61,16 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 	 */
 	private final boolean isLower;
 	/*****
-	 * The interval prior to the modification
+	 * The interval added by ADD or removed by REMOVE, which undo removes or puts back
 	 */
 	private PartitionedInterval lastInterval;
 
 	/**
-	 * Creates a RevelationConditionEdit which carries out the modifications of
-	 * a revealing condition interval.
+	 * Creates an edit that adds, removes or modifies a revealing interval of the link.
 	 *
 	 * @param link        the link containing the revelation conditions
 	 * @param stateAction the action to perform (ADD, REMOVE, MODIFY_VALUE_INTERVAL, MODIFY_DELIMITER_INTERVAL)
-	 * @param row         the index of the selected interval row
+	 * @param row         the index of the selected interval row; ADD does not use it
 	 * @param newValue    the new limit value (used for value modifications)
 	 * @param isLower     whether the modification targets the lower limit ({@code true}) or upper limit ({@code false})
 	 */
@@ -147,10 +148,10 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 	}
 
 	/**
-	 * This method add a new default subInterval, in the current
-	 * PartitionedInterval object
+	 * Returns a new interval that starts where the last revealing interval of the link ends and goes up to plus
+	 * infinity, or from minus to plus infinity when the link has none. It does not add it to the link.
 	 *
-	 * @return The PartitionedInterval object with a new default subInterval
+	 * @return the new interval
 	 */
 
 	private PartitionedInterval getNewPartitionedInterval() {

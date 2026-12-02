@@ -16,7 +16,7 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * A full on-screen keyboard visualization for Java Swing.
+ * A full on-screen keyboard visualization for Java Swing, with one button per key.
  * <p>
  * Design:
  * - The physical shape of the keyboard (which key sits where, how wide it is,
@@ -25,7 +25,7 @@ import java.util.stream.Stream;
  * - Only the LABEL printed on each key changes between QWERTY / AZERTY / QWERTZ.
  * - So we define ONE template of KeySpecs (positions + key codes, QWERTY labels
  * as the default), then apply a small "label override" map per layout to
- * relabel (and in a couple of cases, functionally swap) specific keys.
+ * relabel specific keys.
  * <p>
  * This mirrors how real layout switching works at the OS level: the same
  * physical key continues to report the same position, but produces a
@@ -45,12 +45,17 @@ public class KeyboardPanel extends JPanel {
     private static final int ROW_PX = 40;
     private static final int PAD = 3;
     
+    /**
+     * The place of a key on the keyboard: its QWERTY label, its {@link KeyEvent} key code, its column and width in
+     * half-key units, and its row and height in rows.
+     */
     public record KeySpec(String defaultLabel, int keyCode, int x, int y, int w, int h) {
         KeySpec(String label, int keyCode, int x, int y, int w) {
             this(label, keyCode, x, y, w, 1);
         }
     }
     
+    /** The keyboard layouts whose labels the keys can show. */
     public enum Layout {QWERTY, AZERTY, QWERTZ}
     
     // Several physical keys share a KeyEvent code (left/right Shift, left/right
@@ -60,6 +65,9 @@ public class KeyboardPanel extends JPanel {
     private final java.util.List<JButton> buttonsInTemplateOrder = new ArrayList<>();
     private Layout currentLayout = Layout.QWERTY;
     
+    /**
+     * Returns, for each key code, the buttons of the keys that send it (two for Shift, Ctrl and Enter).
+     */
     public Stream<Map.Entry<Integer, List<JButton>>> buttonsByKeyCode() {
         return this.buttonsByKeyCode.entrySet().stream();
     }
@@ -79,6 +87,9 @@ public class KeyboardPanel extends JPanel {
         setPreferredSize(new Dimension(maxX * UNIT_PX + PAD, maxY * ROW_PX + PAD));
     }
     
+    /**
+     * Shows the buttons of {@code keyCode} as bound and pressed ({@code pressed} true) or as unbound and released.
+     */
     public void setKeyHighlight(int keyCode, boolean pressed) {
         java.util.List<JButton> btns = buttonsByKeyCode.get(keyCode);
         if (btns != null) {

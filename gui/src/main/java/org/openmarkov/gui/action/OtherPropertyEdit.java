@@ -23,7 +23,8 @@ import java.util.Objects;
 import java.util.stream.IntStream;
 
 /**
- * {@code OtherPropertyEdit} is a simple edit that allow modify the additional properties of one node.
+ * Edit that adds, removes, renames or moves up or down one of the additional properties of a node or of a network,
+ * supporting undo.
  *
  * @author agoni
  * @version 1.1 jrico. Simplified edit and corrected a bug where the "Rename", "Up" and "Down" operations would throw
@@ -36,7 +37,7 @@ public class OtherPropertyEdit extends PNEdit {
     private final Map<String, String> oldProperties;
     /** The properties after the edition */
     private Map<String, String> newProperties;
-    /** The new property */
+    /** The name and the value of the new property, for ADD and RENAME */
     private final String[] newProperty;
     /** The action to carry out */
     private final String otherPropertyAction;
@@ -44,16 +45,16 @@ public class OtherPropertyEdit extends PNEdit {
     private final int propertyIndex;
     /** The node that the property belongs to */
     private final @Nullable Node node;
-    /** The network that the property belongs to */
     
     /**
      * Creates a new {@code OtherPropertyEdit} to carry out the specified
      * action on the specified property.
      *
      * @param node                the node that will be edited.
-     * @param otherPropertyAction the action to carry out
+     * @param otherPropertyAction the action to carry out: "ADD", "REMOVE", "RENAME", "UP" or "DOWN"
      * @param propertyIndex       the index (in the table) associated to the property to edit
-     * @param newData             a new string for the property edited if the action is ADD or RENAME.
+     * @param newData             the name ({@code newData[0]}) and the value ({@code newData[1]}) of the property, if
+     *                            the action is ADD or RENAME
      */
     public OtherPropertyEdit(Node node, String otherPropertyAction, int propertyIndex, String[] newData) {
         super(node.getProbNet());
@@ -68,10 +69,11 @@ public class OtherPropertyEdit extends PNEdit {
      * Creates a new {@code OtherPropertyEdit} to carry out the specified
      * action on the specified property.
      *
-     * @param probNet             network.
-     * @param otherPropertyAction the action to carry out
+     * @param probNet             the network whose additional properties will be edited
+     * @param otherPropertyAction the action to carry out: "ADD", "REMOVE", "RENAME", "UP" or "DOWN"
      * @param propertyIndex       the index (in the table) associated to the property to edit
-     * @param newData             a new string for the property edited if the action is ADD or RENAME.
+     * @param newData             the name ({@code newData[0]}) and the value ({@code newData[1]}) of the property, if
+     *                            the action is ADD or RENAME
      */
     public OtherPropertyEdit(ProbNet probNet, String otherPropertyAction, int propertyIndex, String[] newData) {
         super(probNet);
@@ -82,6 +84,13 @@ public class OtherPropertyEdit extends PNEdit {
         this.otherPropertyAction = otherPropertyAction;
     }
     
+    /**
+     * Applies the action. ADD with the name of an existing property replaces its value.
+     *
+     * @throws OtherPropertyAlreadyExistsException          if RENAME gives the property the name of another one
+     * @throws OtherPropertyNameIsUsedByTheProgramException if, on a node, ADD or RENAME uses a name under which the
+     *                                                      files keep data of the program
+     */
     @Override protected void doEdit()
             throws OtherPropertyAlreadyExistsException, OtherPropertyNameIsUsedByTheProgramException {
         switch (this.otherPropertyAction) {

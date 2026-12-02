@@ -20,27 +20,26 @@ import java.util.List;
 
 /**
  * Edit that modifies a single cell value in a link restriction potential table,
- * supporting undo and redo. When the restriction becomes trivial (all ones), the
+ * supporting undo and redo. When undoing or redoing it leaves the restriction trivial (all ones), the
  * restriction potential is removed.
  * <p>
- * Marking a pair of states as incompatible also puts that cell of the table of the child at zero, spreading the
- * probability of its column among the states still allowed. That change used to be made by the window outside any
- * edit, so neither «Cancel» nor undo gave the table back (error 25 of the pending list); now it is part of this edit.
- * And the link is looked for in the network each time: undoing and redoing the drawing of the link replaces it by
- * another one, and the restriction used to be written in the old one (error 27).
+ * Marking a pair of states as incompatible also puts at zero the cells of the table of the child for that pair and,
+ * in a chance node, spreads the probability of each column changed among the states still allowed; undo gives that
+ * table back too (error 25 of the pending list). The link is looked up in the network each time, because undoing and
+ * redoing the drawing of the link replaces it by another object (error 27).
  */
 public class LinkRestrictionPotentialValueEdit extends PNEdit {
 
 	/**
-	 * The column of the table where is the potential
+	 * The column of the edited cell in the table
 	 */
 	private final int col;
 	/**
-	 * The row of the table where is the potential
+	 * The row of the edited cell in the table
 	 */
 	private final int row;
 	/**
-	 * The new value of the potential
+	 * The new value of the cell: 1 for compatible, 0 for incompatible
 	 */
 	private final Integer newValue;
 
@@ -54,7 +53,7 @@ public class LinkRestrictionPotentialValueEdit extends PNEdit {
 	private final Node node2;
 
 	/**
-	 * the table potential before the edit
+	 * the values of the restriction potential before the edit
 	 */
 	private final double[] lastTable;
 
@@ -64,21 +63,23 @@ public class LinkRestrictionPotentialValueEdit extends PNEdit {
 	private final int oldValue;
 
 	/***
-	 * the table potential after the edit
+	 * the values of the restriction potential after the edit
 	 */
 	private double[] newTable;
 
-	/** The relations of the child before and after the edit, when the edit changes its table; null otherwise */
+	/** The potentials of the child before and after the edit, when the edit changes its table; null otherwise */
 	private List<Potential> oldChildPotentials;
 	private List<Potential> newChildPotentials;
 
 	/**
-	 * Creates a new edit for modifying a link restriction value.
+	 * Creates a new edit for modifying a link restriction value. The link must already have a restriction potential.
 	 *
 	 * @param link     the link whose restriction potential is being edited
 	 * @param newValue the new compatibility value (0 or 1)
-	 * @param row      the row in the restriction table
-	 * @param col      the column in the restriction table
+	 * @param row      the row in the restriction table; row {@code r} stands for the state of index
+	 *                 {@code numStates - r} of the child
+	 * @param col      the column in the restriction table; column {@code c} stands for the state of index {@code c - 1}
+	 *                 of the parent
 	 */
 	public LinkRestrictionPotentialValueEdit(Link<Node> link, Integer newValue, int row, int col) {
         super(link.getFrom().getProbNet());
@@ -152,7 +153,7 @@ public class LinkRestrictionPotentialValueEdit extends PNEdit {
 	/**
 	 * Returns the link restriction potential.
 	 *
-	 * @return the restriction potential of the link
+	 * @return the restriction potential of the link, or {@code null} if the link has none
 	 */
 	public TablePotential getPotential() {
 		return link().getRestrictionsPotential();

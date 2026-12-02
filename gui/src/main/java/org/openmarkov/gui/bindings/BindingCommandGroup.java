@@ -16,15 +16,31 @@ import java.util.function.BiConsumer;
 import java.util.function.BiPredicate;
 import java.util.stream.Collectors;
 
+/**
+ * A command that runs an action when a binding, or a list of bindings, meets a condition on an input event, for
+ * instance when its combination has just been pressed. A {@link BindingCommandReactor} passes the events to it.
+ *
+ * @param <TInputEvent> the class of the events the action receives
+ * @param <BindGroup>   a single {@link Binding} or a {@link BindingGroup.BindingList}
+ */
 public class BindingCommandGroup<TInputEvent extends InputEvent, BindGroup extends BindingCommandGroup.BindingGroup> {
     
+    /**
+     * A single {@link Binding}, or a list of bindings, that a command reacts to.
+     */
     public sealed interface BindingGroup permits Binding, BindingGroup.BindingList {
+        /**
+         * A list of bindings that a command reacts to together, as its {@link GroupReaction} says.
+         */
         public final class BindingList extends ArrayList<Binding> implements BindingGroup {
             public BindingList(Binding... bindings) {
                 this.addAll(List.of(bindings));
             }
         }
         
+        /**
+         * Returns the locator of the binding, or the locators of the bindings of the list between brackets.
+         */
         public default String name() {
             return switch (this) {
                 case Binding binding -> binding.locator;
@@ -36,6 +52,9 @@ public class BindingCommandGroup<TInputEvent extends InputEvent, BindGroup exten
     }
     
     
+    /**
+     * The kinds of input events a command can react to.
+     */
     public enum OnEvent {
         KEY_PRESSED,
         KEY_RELEASED,
@@ -52,6 +71,10 @@ public class BindingCommandGroup<TInputEvent extends InputEvent, BindGroup exten
         
         public static final List<OnEvent> ALL = Arrays.stream(OnEvent.values()).toList();
         
+        /**
+         * Returns the kind of {@code inputEvent}, or null when its class is not exactly {@code KeyEvent},
+         * {@code MouseEvent} or {@code MouseWheelEvent}.
+         */
         static @Nullable OnEvent of(InputEvent inputEvent) {
             return switch (inputEvent) {
                 case KeyEvent keyEvent when keyEvent.getClass() == KeyEvent.class -> switch (keyEvent.getID()) {
@@ -77,6 +100,9 @@ public class BindingCommandGroup<TInputEvent extends InputEvent, BindGroup exten
             };
         }
         
+        /**
+         * Returns true for mouse moves and drags.
+         */
         public boolean isMovement() {
             return switch (this) {
                 case KEY_PRESSED, MOUSE_EXITED, MOUSE_ENTERED, MOUSE_RELEASED, MOUSE_PRESSED, MOUSE_CLICKED,
@@ -86,6 +112,10 @@ public class BindingCommandGroup<TInputEvent extends InputEvent, BindGroup exten
         }
     }
     
+    /**
+     * Whether a command triggers when all the bindings of its list meet the condition, when any of them does, or when
+     * none does. For a single binding, ALL and ANY mean that it meets the condition.
+     */
     public enum GroupReaction {
         ALL, ANY, NONE;
     }
@@ -99,12 +129,22 @@ public class BindingCommandGroup<TInputEvent extends InputEvent, BindGroup exten
     
     final @NotNull Set<OnEvent> eventsToReact;
     
+    /** Whether, once this command has run its action, the reactor stops trying the commands after it. */
     public final boolean isBlocker;
+    /** The class of the events this command accepts; events of other classes do not trigger it. */
     public final @NotNull Class<TInputEvent> inputKind;
     
     private @NotNull BiConsumer<TInputEvent, BindGroup> onCommand;
     private @NotNull List<BiPredicate<TInputEvent, BindGroup>> processIf;
     
+    /**
+     * Creates a command that does nothing until {@link #withAction} gives it an action, and that triggers when any of
+     * the bindings meets {@code meetCondition}.
+     *
+     * @param blocksOtherCommands whether, once it has run its action, the commands after it are not tried
+     * @param inputKind           the class of the events it accepts, or {@code null} for any input event
+     * @param eventsToReact       the kinds of events it reacts to
+     */
     public static <TInputEvent extends InputEvent, BindGroup extends BindingGroup> BindingCommandGroup<TInputEvent, BindGroup> of(
             BindGroup binding,
             @NotNull Binding.MeetCondition meetCondition,
@@ -138,11 +178,20 @@ public class BindingCommandGroup<TInputEvent extends InputEvent, BindGroup exten
         this.processIf = new ArrayList<>();
     }
     
+    /**
+     * Sets the action to run when the command triggers, replacing the previous one, and returns this command.
+     */
     public BindingCommandGroup<TInputEvent, BindGroup> withAction(BiConsumer<TInputEvent, BindGroup> onCommand) {
         this.onCommand = onCommand;
         return this;
     }
     
+    /**
+     * Makes the command trigger only when the previous condition was met before the last input event and the next
+     * condition is met after it, each combined over the bindings as its group reaction says; returns this command. The
+     * previous condition is checked with what was held before and after the event swapped, so {@code ON_GAIN} there
+     * means that the event lost the combination.
+     */
     public BindingCommandGroup<TInputEvent, BindGroup> reactingOn(@NotNull Binding.MeetCondition previousMeetCondition, @NotNull GroupReaction previousGroupReaction, @NotNull Binding.MeetCondition nextMeetCondition, @NotNull GroupReaction nextGroupReaction) {
         this.previousMeetCondition = previousMeetCondition;
         this.previousGroupReaction = previousGroupReaction;
@@ -151,11 +200,19 @@ public class BindingCommandGroup<TInputEvent extends InputEvent, BindGroup exten
         return this;
     }
     
+    /**
+     * Adds a condition on the event and the bindings, and returns this command. When it has conditions, the command
+     * triggers only if at least one of them is true.
+     */
     public BindingCommandGroup<TInputEvent, BindGroup> processIf(BiPredicate<TInputEvent, BindGroup> condition) {
         this.processIf.add(condition);
         return this;
     }
     
+    /**
+     * Returns whether the bindings meet the conditions of this command for the last input event; it does not look at
+     * the conditions added with {@link #processIf}.
+     */
     public boolean isTriggered() {
         if (this.previousMeetCondition != null && this.previousGroupReaction != null) {
             boolean pastTriggered = isTriggeredBy(this.previousGroupReaction, this.previousMeetCondition, false);

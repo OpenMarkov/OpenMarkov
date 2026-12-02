@@ -36,8 +36,15 @@ import java.util.function.Supplier;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+/**
+ * Helpers for Swing components: walking up and down the tree of components, adding and removing listeners, wrapping
+ * components in panels, placing dialogs, and giving buttons keyboard shortcuts.
+ */
 public class ComponentUtilities {
     
+    /**
+     * Returns the ancestors of the component, from its parent up to the top.
+     */
     public static ArrayList<Component> parents(Component component) {
         var parents = new ArrayList<Component>();
         while (component.getParent() != null) {
@@ -47,6 +54,9 @@ public class ComponentUtilities {
         return parents;
     }
     
+    /**
+     * Returns the component and its ancestors, from the component up to the top.
+     */
     public static ArrayList<Component> parentsWithSelf(Component component) {
         var parents = new ArrayList<Component>();
         parents.add(component);
@@ -57,6 +67,9 @@ public class ComponentUtilities {
         return parents;
     }
     
+    /**
+     * Returns the ancestors of the component, from its parent up to the first {@link Window}, included.
+     */
     public static ArrayList<Component> parentsUpToWindow(Component component) {
         var parents = new ArrayList<Component>();
         while (component.getParent() != null) {
@@ -69,6 +82,10 @@ public class ComponentUtilities {
         return parents;
     }
     
+    /**
+     * Returns the component and its ancestors, from the component up to the first {@link Window}, included. The
+     * parent of a popup menu with no parent is the component that invoked it.
+     */
     public static ArrayList<Component> parentsWithSelfUpToWindow(Component component) {
         var parents = new ArrayList<Component>();
         parents.add(component);
@@ -90,12 +107,20 @@ public class ComponentUtilities {
         return parents;
     }
     
+    /**
+     * Options of the searches of components: {@code DO_NOT_SEARCH_OWNED_WINDOWS} leaves out the windows owned by a
+     * window.
+     */
     public enum ComponentSearchOptions {
         DO_NOT_SEARCH_OWNED_WINDOWS
     }
     
     public static final EnumSet<ComponentSearchOptions> DEFAULT_COMPONENT_SEARCH_OPTIONS = EnumSet.noneOf(ComponentSearchOptions.class);
     
+    /**
+     * Returns the component and all the components inside it, at any depth, including the items of menus and, unless
+     * the options leave them out, the windows owned by a window.
+     */
     public static Stream<Component> flatComponentsAsStream(Component component, EnumSet<ComponentSearchOptions> searchOptionsSet) {
         return Stream.concat(Stream.of(component),
                              ComponentUtilities.extractSubComponents(component, searchOptionsSet)
@@ -103,12 +128,20 @@ public class ComponentUtilities {
         );
     }
     
+    /**
+     * Returns the first component, among {@code component} and those inside it, that is of {@code componentClass} and
+     * satisfies {@code predicate}, or {@code null} if there is none.
+     */
     public static <T> @Nullable T findComponent(Component component, Class<? extends T> componentClass, Predicate<? super T> predicate, ComponentSearchOptions... searchOptions) {
         return findComponents(component, componentClass, predicate, searchOptions)
                 .findFirst()
                 .orElse(null);
     }
     
+    /**
+     * Returns the components, among {@code component} and those inside it, that are of {@code componentClass} and
+     * satisfy {@code predicate}.
+     */
     public static <T> Stream<T> findComponents(Component component, Class<? extends T> componentClass, Predicate<? super T> predicate, ComponentSearchOptions... searchOptions) {
         EnumSet<ComponentSearchOptions> searchOptionsSet = EnumSet.noneOf(ComponentSearchOptions.class);
         searchOptionsSet.addAll(Arrays.asList(searchOptions));
@@ -134,6 +167,9 @@ public class ComponentUtilities {
         };
     }
     
+    /**
+     * Adds {@code mouseListener} to the component ahead of the mouse listeners it already has.
+     */
     public static void addMouseListenerFirst(Component component, MouseListener mouseListener) {
         addListenerAtBeggining(mouseListener, component::getMouseListeners, component::removeMouseListener, component::addMouseListener);
     }
@@ -149,6 +185,9 @@ public class ComponentUtilities {
         }
     }
     
+    /**
+     * Disables the component and removes all its mouse, focus and key listeners.
+     */
     public static void removeInputsFor(Component component) {
         component.setEnabled(false);
         while (component.getMouseListeners().length > 0) {
@@ -168,7 +207,7 @@ public class ComponentUtilities {
      * @param component component whose top level window will be returned.
      *
      * @return the top level ancestor of the component, if it exists and it is a
-     * Window instance, of null if it isn't a window instance.
+     * Window instance, or null if it isn't a window instance.
      */
     public static Window getOwner(JComponent component) {
         Container ancestor = component.getTopLevelAncestor();
@@ -179,11 +218,12 @@ public class ComponentUtilities {
     }
     
     /**
-     * Checks if the mouse event hasn't key modifiers.
+     * Checks if the only modifier of the mouse event is the left button held down: no key such as Shift or Ctrl, and
+     * no other button.
      *
      * @param e mouse event information.
      *
-     * @return true if the mouse event hasn't modifiers; otherwise, false.
+     * @return true if the left button is the only modifier of the event; otherwise, false.
      */
     public static boolean noMouseModifiers(MouseEvent e) {
         int modifiersEx = e.getModifiersEx();
@@ -208,6 +248,10 @@ public class ComponentUtilities {
         }
     }
     
+    /**
+     * Returns a transparent panel, with no gaps, that holds only the component, aligned as {@code alignment} says (a
+     * {@link FlowLayout} alignment).
+     */
     public static @NotNull JPanel wrapInJPanel(@NotNull Component component,
                                                @SuppressWarnings("AbsoluteAlignmentInUserInterface")
                                                @MagicConstant(intValues = {FlowLayout.LEFT, FlowLayout.CENTER, FlowLayout.RIGHT, FlowLayout.LEADING, FlowLayout.TRAILING})
@@ -218,10 +262,17 @@ public class ComponentUtilities {
         return wrapper;
     }
     
+    /**
+     * Returns a transparent panel, with no gaps, that holds only the component, aligned to the leading side.
+     */
     public static @NotNull JPanel wrapInJPanel(@NotNull Component component) {
         return wrapInJPanel(component, FlowLayout.LEADING);
     }
     
+    /**
+     * Returns a transparent panel that lays out the components in a row, with no gaps, aligned as {@code align} says
+     * (a {@link FlowLayout} alignment).
+     */
     public static @NotNull JPanel joinComponents(
             @SuppressWarnings("AbsoluteAlignmentInUserInterface")
             @MagicConstant(intValues = {FlowLayout.LEFT, FlowLayout.CENTER, FlowLayout.RIGHT, FlowLayout.LEADING, FlowLayout.TRAILING})
@@ -236,6 +287,13 @@ public class ComponentUtilities {
     
     private static final Pattern HTML_TAG_PATTERN = Pattern.compile("<[^>]*>");
     
+    /**
+     * Lets the user press each button with the key of the first letter of its text, which is underlined, while the
+     * window of {@code keyReader} has the focus. A key taken by an earlier button is not given again; a button left
+     * with no key loses the HTML tags of its text. Pressing the key presses the button, unless a text component has
+     * the focus, and releasing it clicks the button. Escape releases the pressed buttons without clicking them or,
+     * when none is pressed, calls {@code onCancel}.
+     */
     public static void assignButtonsToKeys(JComponent keyReader, Iterable<? extends JButton> buttons, Consumer<ActionEvent> onCancel) {
         InputMap inputMap = keyReader.getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW);
         ActionMap actionMap = keyReader.getActionMap();
@@ -313,6 +371,10 @@ public class ComponentUtilities {
         });
     }
     
+    /**
+     * Returns the key codes that type {@code c}; for the digits and for + - * / . they include the key of the numeric
+     * keypad.
+     */
     public static int[] getAllKeyCodesForChar(char c) {
         int primaryCode = KeyEvent.getExtendedKeyCodeForChar(c);
         return switch (c) {

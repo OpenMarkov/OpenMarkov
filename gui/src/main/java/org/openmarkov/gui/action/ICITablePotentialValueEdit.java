@@ -20,27 +20,25 @@ import java.util.LinkedList;
 import java.util.List;
 
 /**
- * Edit that modifies a single cell value in an ICI (noisy-OR/noisy-MAX) potential table,
- * automatically redistributing probabilities across the column to ensure they sum to 1.
- * Supports both noisy parameters and leaky parameters.
+ * Edit that modifies a single cell value in the table of an ICI potential (independence of causal interactions, such
+ * as noisy-OR or noisy-MAX), automatically redistributing probabilities across the column to ensure they sum to 1.
+ * Supports both noisy parameters and leaky parameters. The potential is changed by an {@link ICIPotentialEdit} that
+ * this edit executes; undoing this edit itself changes nothing.
  */
 @SuppressWarnings("serial") public class ICITablePotentialValueEdit extends PNEdit {
     
     /**
-     * The column of the table where is the potential
+     * The column of the edited cell in the table
      */
     private final int col;
     /**
-     * The row of the table where is the potential
+     * The row of the edited cell in the table
      */
     private final int row;
     /**
-     * The new value of the potential
+     * The new value of the edited cell
      */
     private final Double newValue;
-    /**
-     * The node
-     */
     private final Node node;
     /** The ICI potential being edited. */
     private final ICIPotential iciPotential;
@@ -68,20 +66,21 @@ import java.util.List;
     /** Number of conditioned (child) states. */
     private final int conditionedStates;
     /**
-     * A list that store the edition order
+     * The positions of the values of the edited column in the order they were edited, the last edited one last
      */
     private LinkedList<Integer> priorityList;
     // Constructor
     
     /**
-     * Creates a new {@code NodePotentialEdit} specifying the node to be
-     * edited, the new value of the potential, the row and column where is the
-     * value to be modified and a priority list for potentials updating.
+     * Creates an edit that sets the cell at {@code row} and {@code col} of the table of the ICI potential of the node:
+     * a noisy parameter of the parent whose columns include {@code col}, or a leaky parameter in the last column.
      *
-     * @param node     the node to be edited
+     * @param node     the node to be edited; its first potential must be an {@link ICIPotential}
      * @param newValue the new value
      * @param col      the column in the edited table
      * @param row      the row in the edited table
+     * @param priorityList the positions edited before in the same column, or an empty list for a new column; doing the
+     *                     edit updates it in place
      */
     public ICITablePotentialValueEdit(Node node, Double newValue, int row, int col, LinkedList<Integer> priorityList) {
         super(node.getProbNet());
@@ -177,6 +176,10 @@ import java.util.List;
         
     }
     
+    /**
+     * Writes the new value in a copy of the parameters, adjusts the other values of the column so that they sum to 1,
+     * and executes an {@link ICIPotentialEdit} that gives the copy to the potential.
+     */
     @Override protected void doEdit() throws DoEditException {
         if (priorityList.isEmpty()) {
             //User is editing a new column of potentials //node
@@ -205,7 +208,7 @@ import java.util.List;
     }
     
     /**
-     * Initializes the priority list for probability redistribution.
+     * Fills the priority list, which must be empty, with the positions of the column of the edited cell.
      * The edited cell is placed last so it has the lowest priority during redistribution.
      *
      * @return the initialized priority list
@@ -253,51 +256,39 @@ import java.util.List;
         return leakyFlag;
     }
     
-    /**
-     * Gets the new value
-     *
-     * @return newValue
-     */
     public double getNewValue() {
         return newValue;
     }
     
-    /**
-     * Gets the table-potential of the node
-     *
-     * @return iciPotential
-     */
     public ICIPotential getPotential() {
         return iciPotential;
     }
     
     /**
-     * Gets the table-potential of the node
-     *
-     * @return variable1 {@code Variable}
+     * Returns the parent whose noisy parameters are edited, or {@code null} when the edit changes the leaky parameters.
      */
     public Variable getNoisyVariable() {
         return noisyVariable;
     }
     
     /**
-     * Gets the position edited
-     *
-     * @return position {@code Integer}
+     * Returns the position of the edited value in the noisy parameters of the parent or in the leaky parameters.
      */
     public int getPosition() {
         return position;
     }
     
     /**
-     * Gets the row position associated to value edited if priorityList no exists
-     *
-     * @return the position in the table
+     * Returns the row of the edited cell.
      */
     public int getRowPosition() {
         return row;
     }
     
+    /**
+     * Returns the row of the table that shows the value at {@code position} in the parameters being edited, for a
+     * position in the edited column.
+     */
     public int getRowPosition(int position) {
         
         return toPositionOnJtable(position, columnGroup, node.getVariable().
@@ -306,19 +297,12 @@ import java.util.List;
     }
     
     /**
-     * Gets the column position associated to value edited if priorityList no exists
-     *
-     * @return the position in the table
+     * Returns the column of the edited cell.
      */
     public int getColumnPosition() {
         return col;
     }
     
-    /**
-     * Gets the priority list
-     *
-     * @return the priority list
-     */
     public LinkedList<Integer> getPriorityList() {
         return priorityList;
     }

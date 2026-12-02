@@ -15,6 +15,10 @@ import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Object that passes the key and mouse events of the components it listens to on to a list of binding commands, and
+ * runs the action of each command that an event triggers.
+ */
 public class BindingCommandReactor {
     
     private final List<BindingCommandGroup<?, ?>> bindingCommandGroups;
@@ -23,6 +27,12 @@ public class BindingCommandReactor {
         this.bindingCommandGroups = Collections.unmodifiableList(Arrays.asList(commands));
     }
     
+    /**
+     * Runs, in the order of the list, the action of each command that reacts to the kind of {@code inputEvent},
+     * accepts its class, is triggered and passes its conditions. After the action of a blocking command, the commands
+     * after it are not tried. Events whose class is not exactly {@code KeyEvent}, {@code MouseEvent} or
+     * {@code MouseWheelEvent} are ignored.
+     */
     public void process(@NotNull InputEvent inputEvent) {
         var event = BindingCommandGroup.OnEvent.of(inputEvent);
         if (event == null) {
@@ -52,6 +62,7 @@ public class BindingCommandReactor {
         }
     }
     
+    /** Listener that passes every mouse, mouse motion and mouse wheel event to {@link #process(InputEvent)}. */
     public final Lazy<MouseAdapter> mouseAdapter = new Lazy<>(() -> new MouseAdapter() {
         @Override public void mouseClicked(MouseEvent e) {
             BindingCommandReactor.this.process(e);
@@ -85,6 +96,7 @@ public class BindingCommandReactor {
             BindingCommandReactor.this.process(e);
         }
     });
+    /** Listener that passes every key event to {@link #process(InputEvent)}. */
     public final Lazy<KeyListener> keyListener = new Lazy<>(() -> new KeyListener() {
         
         @Override public void keyTyped(KeyEvent e) {
@@ -100,6 +112,10 @@ public class BindingCommandReactor {
         }
     });
     
+    /**
+     * Makes {@code component} pass its key, mouse, mouse motion and mouse wheel events to this reactor. Calling it
+     * again for the same component does not add the listeners twice.
+     */
     public void addListenersTo(Component component) {
         component.removeKeyListener(this.keyListener.get());
         component.removeMouseListener(this.mouseAdapter.get());

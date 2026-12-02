@@ -8,8 +8,15 @@ import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
 import java.io.Serializable;
 
+/**
+ * An input that can be part of the combination of a binding: a key, a mouse button clicked a number of times, or a
+ * turn of the mouse wheel. Keys sort before clicks, and clicks before wheel turns.
+ */
 public sealed interface Input extends Serializable, Comparable<Input> {
     
+    /**
+     * A key of the keyboard, by its {@link KeyEvent} key code.
+     */
     record Key(int key) implements Input {
         @Override public @NotNull String toString() {
             return KeyEvent.getKeyText(this.key);
@@ -20,6 +27,9 @@ public sealed interface Input extends Serializable, Comparable<Input> {
         }
     }
     
+    /**
+     * A mouse button, by its {@link MouseEvent} button number, clicked {@code times} times in a row.
+     */
     record Click(int mouseButton, int times) implements Input {
         @Override public @NotNull String toString() {
             boolean isPlural = this.times != 1;
@@ -33,6 +43,9 @@ public sealed interface Input extends Serializable, Comparable<Input> {
         }
     }
     
+    /**
+     * A turn of the mouse wheel, up or down.
+     */
     record MouseWheel(boolean up) implements Input {
         @Override public @NotNull String toString() {
             return "Mouse wheel " + (this.up ? "up" : "down");
@@ -61,6 +74,10 @@ public sealed interface Input extends Serializable, Comparable<Input> {
         };
     }
     
+    /**
+     * Returns the name shown for a mouse button: left, middle, right, first or second side button, or {@code "Button"}
+     * followed by its number.
+     */
     static String buttonName(int button) {
         return switch (button) {
             case MouseEvent.BUTTON1 -> "Left click";

@@ -19,9 +19,10 @@ import org.openmarkov.gui.component.PotentialsTablePanelOperations;
 import java.util.LinkedList;
 
 /**
- * {@code NodePotentialEdit} is a simple edit that allows to modify the
- * node's {@code Potential} values. It is implemented for TablePotential
- * Only
+ * Edit that changes one value of the potential of a node, a {@link TablePotential} or the table of an
+ * {@link ExactDistrPotential}, by replacing the potential with a changed copy. In a {@code TablePotential}, the other
+ * editable values of the column are adjusted, in the order of the priority list, so that they sum to 1 with the new
+ * value.
  *
  * @author mpalacios
  * @version 1.1 28/05/2016 - cmyago - Eliminated the different treatment of the utility nodes and introduces the behaviour of ExactDistrPotential
@@ -29,27 +30,27 @@ import java.util.LinkedList;
  */
 public class TablePotentialValueEdit extends PotentialChangeEdit {
     /**
-     * The column of the table where is the potential
+     * The column of the edited cell in the table
      */
     private final int col;
     /**
-     * The row of the table where is the potential
+     * The row of the edited cell in the table
      */
     private final int row;
     /**
-     * The new value of the potential
+     * The new value of the edited cell
      */
     private Double newValue;
     /**
-     * A list that store the edition order
+     * The positions of the values of the edited column in the order they were edited, the last edited one last
      */
     private final LinkedList<Integer> priorityList;
     /**
-     * The index of the value selected in the graphic table
+     * The index of the state of the node whose value is edited
      */
     private final int indexSelected;
     /**
-     * The potential
+     * The changed copy of the table
      */
     private final TablePotential tablePotential;
     /**
@@ -58,17 +59,17 @@ public class TablePotentialValueEdit extends PotentialChangeEdit {
     private TablePotential oldTablePotential;
     
     /**
-     * True is the tablePotential belongs to a ExactDistrPotential
+     * True if the tablePotential belongs to a ExactDistrPotential
      */
     private final boolean isExactDistrPotential;
     
     /**
-     * For doEdit
+     * The potential of the node and its changed copy, when the potential is an {@link ExactDistrPotential}
      */
     private ExactDistrPotential oldExactDistrPotential;
     private ExactDistrPotential exactDistrPotential;
     /**
-     * the increment to get the real position of the value modified
+     * The position, in the values of the table, of the value of the first state in the edited column
      */
     private final int increment;
     
@@ -83,18 +84,16 @@ public class TablePotentialValueEdit extends PotentialChangeEdit {
     // Constructor
     
     /**
-     * Creates a new {@code NodePotentialEdit} specifying the node to be
-     * edited, the new value of the potential, the row and column where is the
-     * value to be modified and a priority list for potentials updating.
+     * Creates the edit and computes the changed copy of the potential at once.
      *
      * @param node                 the node to be edited
      * @param newValue             the new value
      * @param col                  the column in the edited table
      * @param row                  the row in the edited table
-     * @param priorityList         the priority lists for potentials update.
-     * @param notEditablePositions two dimensional array with the information about editable
-     *                             positions.
-     *                             cmyago added the new initialisation of getExactDistrPotential
+     * @param priorityList         the positions edited before in the same column, or an empty list for a new
+     *                             column; for a {@code TablePotential} the edit updates it in place
+     * @param notEditablePositions the cells of the table, by row and column, that are not editable: those that hold
+     *                             a non-null value
      */
     public TablePotentialValueEdit(Node node, Double newValue, int row, int col, LinkedList<Integer> priorityList,
                                    Object[][] notEditablePositions) throws ThereIsNoPotentialInNodeException {
@@ -118,11 +117,10 @@ public class TablePotentialValueEdit extends PotentialChangeEdit {
         this.increment = PotentialsTablePanelOperations.getPotentialStartIndexOfColumn(col, node);
 
         /**
-         * the table potential
+         * the values of the changed copy
          */
         double[] newTable;
         if (isExactDistrPotential) {
-            //copy returns null so
             this.exactDistrPotential = new ExactDistrPotential(potential.getVariables(),
                                                                potential.getPotentialRole());
             
@@ -131,9 +129,7 @@ public class TablePotentialValueEdit extends PotentialChangeEdit {
             this.tablePotential = newPotential;
             newTable = this.exactDistrPotential.getTablePotential().getValues();
         } else {
-            // Reorder the values table of TablePotential
             this.tablePotential = (TablePotential) oldTablePotential.copy();
-            // values table reordered
             newTable = this.tablePotential.getValues();
         }
         
@@ -166,11 +162,10 @@ public class TablePotentialValueEdit extends PotentialChangeEdit {
     }
     
     /***
-     * Checks if the position in the table of tablePotential corresponds to an editable cell if there is a priority list
-     * UNCLEAR --&gt; Have I to change the behaviour; depends on doEdit()
+     * Checks if the value at {@code position} in the values of tablePotential is in an editable cell: one that the
+     * not-editable positions leave empty, or that lies outside them. The cell is looked up in the edited column.
      * @param position the position
      * @return true if the cell is editable
-     * revised --&gt; not changed
      */
     private boolean isEditablePosition(int position) {
         boolean editable = false;
@@ -186,24 +181,21 @@ public class TablePotentialValueEdit extends PotentialChangeEdit {
     }
     
     /**
-     * Gets the table-potential of the node
-     *
-     * @return variable1 {@code Variable}
+     * Returns the changed copy of the table: the new potential itself, or the table of the new
+     * {@link ExactDistrPotential}.
      */
     public TablePotential getPotential() {
         return tablePotential;
     }
     
     /**
-     * Gets the priority list initialisation.
-     * Creates a list with the positions in the table of tablePotential of the column containing the edited value.
+     * Fills the priority list, which must be empty, with the positions in the table of tablePotential of the column
+     * containing the edited value.
      * The list first contains the positions corresponding to the not edited cells
      * and the last position corresponds to the edited cell
      *
-     * @return the priority list initialised with the the value edited in the
+     * @return the priority list initialised with the value edited in the
      * last place of the list
-     * <p>
-     * revised --&gt; not changed
      */
     private LinkedList<Integer> getPriorityListInitialization() {
         for (int i = 0; i < node.getVariable().getNumStates(); i++) {
@@ -215,11 +207,6 @@ public class TablePotentialValueEdit extends PotentialChangeEdit {
         return priorityList;
     }
     
-    /**
-     * Gets the priority list
-     *
-     * @return the priority list
-     */
     public LinkedList<Integer> getPriorityList() {
         return priorityList;
     }
@@ -231,10 +218,10 @@ public class TablePotentialValueEdit extends PotentialChangeEdit {
      */
     
     /**
-     * Gets the row position associated to value edited if priorityList exists
+     * Returns the row of the table that shows the value at {@code position} in the values of the potential.
      *
      * @param position position of the value in the array of values
-     * @return the position in the table
+     * @return the row in the table
      */
     public int getRowPosition(int position) {
         try {
@@ -246,10 +233,7 @@ public class TablePotentialValueEdit extends PotentialChangeEdit {
     }
     
     /**
-     * Gets the row position associated to value edited if priorityList no
-     * exists
-     *
-     * @return the position in the table
+     * Returns the row of the edited cell.
      */
     public int getRowPosition() {
         return row;

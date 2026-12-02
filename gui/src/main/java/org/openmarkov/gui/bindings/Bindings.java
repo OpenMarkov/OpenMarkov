@@ -16,8 +16,13 @@ import static org.openmarkov.gui.bindings.Bindings.General.SHOW_HELP;
 import static org.openmarkov.gui.bindings.Bindings.Network.CREATE_LINK_SHORTCUT;
 import static org.openmarkov.gui.bindings.Bindings.Network.DEFINE_CHANCE_NODE;
 
+/**
+ * The bindings of the interface, grouped by the tab of the settings where they are listed. Loading this class checks
+ * whether their combinations are valid.
+ */
 public class Bindings {
     
+    /** Every binding declared in this class and in its nested classes. */
     public static final List<Binding> ALL_BINDINGS;
     
     static {
@@ -43,6 +48,10 @@ public class Bindings {
                               .toList();
     }
     
+    /**
+     * Groups of bindings that cannot share a combination: «Create link (Shortcut)» with «Define chance node», and
+     * «Show help» and «Exit» with every other binding.
+     */
     public static final List<Set<Binding>> INCOMPATIBLE_GROUPS;
     
     static {
@@ -61,6 +70,9 @@ public class Bindings {
         Binding.checkValidity(null);
     }
     
+    /**
+     * Bindings listed in the «General» tab of the settings.
+     */
     public class General {
         
         public static final Binding SHOW_HELP =
@@ -105,6 +117,9 @@ public class Bindings {
         
     }
     
+    /**
+     * Bindings listed in the «Network editor» tab of the settings.
+     */
     public class Network {
         public static final Binding CREATE_LINK_SHORTCUT =
                 new Binding("network/create_link_shortcut",

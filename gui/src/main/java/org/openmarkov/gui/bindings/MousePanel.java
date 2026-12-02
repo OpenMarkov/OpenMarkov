@@ -30,20 +30,19 @@ import java.util.List;
 
 /**
  * A visual representation of the user's mouse: left/right/middle buttons,
- * scroll wheel (with last-scroll direction), and side (thumb) buttons.
+ * scroll wheel (with an arrow for each direction), and side (thumb) buttons.
  * <p>
- * The panel can be driven two ways, and both keep the drawing in sync:
+ * The panel can be driven two ways:
  * <ul>
  *   <li>Externally, by calling {@link #markMouseButtonsAsPressed(int, boolean)}
- *       and {@link #markWheel(boolean, boolean)} - e.g. from an app-wide
- *       AWTEventListener that reports real mouse activity anywhere in the app.</li>
+ *       and {@link #markWheel(boolean, boolean)}, which highlight a button or
+ *       an arrow of the wheel.</li>
  *   <li>Directly, by clicking on the drawing itself: the regions for each
  *       button/wheel direction are hit-tested against real mouse clicks on
- *       this panel, and registered {@link RegionClickListener}s are notified.</li>
+ *       this panel, and registered {@link RegionClickListener}s are notified.
+ *       Presses and releases outside those regions are passed on to the
+ *       components that contain the panel.</li>
  * </ul>
- * Note: this only sees events inside this Java application - not system-wide
- * clicks made in other programs. That needs a native hook (e.g. JNativeHook),
- * which is out of scope here.
  */
 public class MousePanel extends JPanel {
     
@@ -111,6 +110,10 @@ public class MousePanel extends JPanel {
         this.regionClickListeners.remove(listener);
     }
     
+    /**
+     * Highlights {@code button}, or removes its highlight: {@code MouseEvent.BUTTON1}, {@code BUTTON2} or
+     * {@code BUTTON3}, or 4 and 5 for the side buttons. Any other number is ignored.
+     */
     public void markMouseButtonsAsPressed(int button, boolean pressed) {
         switch (button) {
             case MouseEvent.BUTTON1 -> this.leftPressed = pressed;
@@ -125,6 +128,10 @@ public class MousePanel extends JPanel {
         this.repaint();
     }
     
+    /**
+     * Highlights only the arrow above the wheel ({@code up} true) or only the one below it; with {@code pressed}
+     * false, removes the highlight of both.
+     */
     public void markWheel(boolean up, boolean pressed) {
         this.scrollFlash = pressed ? (up ? -1 : 1) : 0;
         this.repaint();
@@ -315,10 +322,9 @@ public class MousePanel extends JPanel {
     }
     
     /**
-     * A small chevron icon, separate from the wheel graphic, sitting just
-     * north (direction < 0, scroll up) or south (direction > 0, scroll down)
-     * of it. Drawn faint at rest, and highlighted when that direction was
-     * the most recent scroll event.
+     * Draws a small chevron icon, separate from the wheel graphic, sitting just
+     * north (direction &lt; 0, scroll up) or south (direction &gt; 0, scroll down)
+     * of it. Drawn faint at rest, and highlighted when {@code active}.
      */
     private void drawChevron(Graphics2D g2, double cx, double cy, int direction, boolean active) {
         if (active) {

@@ -18,6 +18,12 @@ import java.awt.event.MouseEvent;
 import java.util.Collection;
 import java.util.HashSet;
 
+/**
+ * Panel to change the combination of a binding. It shows the combination, a keyboard and a mouse on which the inputs
+ * of the combination are highlighted. Clicking a key of the keyboard, a button or an arrow of the wheel of the mouse,
+ * or pressing a key, adds that input to the combination or removes it; clicking or turning the wheel on the panel
+ * adds the click or the turn. Each change is stored at once as the user's combination for the binding.
+ */
 public final class BindingPanel extends JPanel {
     
     private final @NotNull MousePanel mousePanel;
@@ -117,6 +123,10 @@ public final class BindingPanel extends JPanel {
         SwingUtilities.invokeLater(this::requestFocusInWindow);
     }
     
+    /**
+     * Shows the combination of {@code newBinding} instead of that of the current binding; later changes go to the new
+     * binding.
+     */
     public void setBinding(@NotNull Binding newBinding) {
         this.binding.inputCombination().inputs().forEach(combination -> this.markInput(combination, false, false));
         this.binding = newBinding;

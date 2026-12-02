@@ -14,12 +14,20 @@ import java.util.Set;
 import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
+/**
+ * A combination of inputs (keys, mouse clicks, mouse wheel) bound to an action of the interface, with the name and the
+ * description shown to the user, the tab and the section of the settings where it is listed, its default combination
+ * and the rules a combination must follow. A binding with a locator can be changed by the user, and the combination the
+ * user chooses is kept in the user preferences under that locator.
+ */
 public final class Binding implements BindingCommandGroup.BindingGroup {
     
+    /** The key of the user's combination in the user preferences, or null for a binding the user cannot change. */
     public final @Nullable String locator;
     public final @NotNull String name;
     public final @Nullable String description;
     
+    /** The tab and the section of the settings where the binding is listed; the section may be empty. */
     public final @NotNull String tab;
     public final @NotNull String sectionInTab;
     
@@ -52,6 +60,11 @@ public final class Binding implements BindingCommandGroup.BindingGroup {
         this.exclusivity = exclusivity;
     }
     
+    /**
+     * Returns whether the combination of this binding meets {@code metCondition} for the last input event; an invalid
+     * or empty combination never does. With {@code directionIsForward} false, what was held before and after the
+     * event is swapped.
+     */
     public boolean isMet(MeetCondition metCondition, boolean directionIsForward) {
         if (!this.invalidReasons.isEmpty() || this.inputCombination().inputs().findFirst().isEmpty()) {
             return false;
@@ -59,6 +72,10 @@ public final class Binding implements BindingCommandGroup.BindingGroup {
         return this.inputCombination().isMet(metCondition, this.exclusivity, directionIsForward);
     }
     
+    /**
+     * Returns the combination the user chose for this binding, or the default one when the user chose none or cannot
+     * change it.
+     */
     public @NotNull InputCombination inputCombination() {
         if (this.locator == null) {
             return defaultCombination;
@@ -80,6 +97,10 @@ public final class Binding implements BindingCommandGroup.BindingGroup {
         return this.locator != null && UserPreferences.COMBINATIONS.get().containsKey(this.locator);
     }
     
+    /**
+     * Stores {@code inputCombination} in the user preferences as the user's combination for this binding; does nothing
+     * for a binding the user cannot change.
+     */
     public void setInputCombination(InputCombination inputCombination) {
         if (this.locator == null) {
             return;
@@ -89,6 +110,10 @@ public final class Binding implements BindingCommandGroup.BindingGroup {
         });
     }
     
+    /**
+     * Removes the user's combination for this binding, so that the default one applies again; {@code inputCombination}
+     * is not used. Does nothing for a binding the user cannot change.
+     */
     public void resetInputCombination(InputCombination inputCombination) {
         if (this.locator == null) {
             return;
@@ -98,6 +123,10 @@ public final class Binding implements BindingCommandGroup.BindingGroup {
         });
     }
     
+    /**
+     * When a combination counts as met for an input event: {@code ON_GAIN} when the event completes it,
+     * {@code ON_LOSE} when the event breaks it, {@code HELD} while it is held and {@code NOT_PRESENT} while it is not.
+     */
     public enum MeetCondition {
         ON_GAIN,
         ON_LOSE,
@@ -105,6 +134,10 @@ public final class Binding implements BindingCommandGroup.BindingGroup {
         NOT_PRESENT,
     }
     
+    /**
+     * Whether a combination is met only when its inputs are exactly those held ({@code EXCLUSIVE}), or also when other
+     * inputs are held at the same time ({@code INCLUSIVE}).
+     */
     public enum Exclusivity {
         EXCLUSIVE,
         INCLUSIVE
@@ -114,6 +147,10 @@ public final class Binding implements BindingCommandGroup.BindingGroup {
         return !this.invalidReasons.isEmpty();
     }
     
+    /**
+     * Returns, as an HTML text, the reasons why the combination of this binding is not valid, or an empty value when
+     * it is valid.
+     */
     public Optional<String> invalidReasonsAsString() {
         if (this.invalidReasons.isEmpty()) {
             return Optional.empty();
@@ -145,6 +182,10 @@ public final class Binding implements BindingCommandGroup.BindingGroup {
         return Optional.of(sb.toString());
     }
     
+    /**
+     * Checks again whether the combination of {@code binding}, or of every binding when it is null, is valid, and
+     * keeps the reasons why it is not. A clash is also kept in the binding it clashes with.
+     */
     public static void checkValidity(@Nullable Binding binding) {
         var sourcesToCheck = switch (binding) {
             case Binding source -> List.of(source);
@@ -248,6 +289,9 @@ public final class Binding implements BindingCommandGroup.BindingGroup {
         }
     }
     
+    /**
+     * Rules on the keys of a combination; the mouse wheel counts as a key.
+     */
     public enum KeyAcceptance {
         ALLOWED,
         REQUIRES_AT_LEAST_ONE,
@@ -262,6 +306,9 @@ public final class Binding implements BindingCommandGroup.BindingGroup {
         }
     }
     
+    /**
+     * Rules on the mouse buttons of a combination and on the number of clicks.
+     */
     public enum MouseAcceptance {
         REQUIRED,
         REQUIRED_WITH_JUST_ONE_MOUSE,
@@ -285,21 +332,30 @@ public final class Binding implements BindingCommandGroup.BindingGroup {
         }
     }
     
+    /**
+     * A reason why the combination of a binding is not valid.
+     */
     public sealed interface InvalidReason {
+        /** The combination is the same as that of another binding that cannot share it. */
         record ClashesWithBinding(Binding clashingBinding) implements InvalidReason {
         }
         
+        /** The combination breaks the rule of the binding on keys. */
         record DoesNotMeetKeyAcceptance() implements InvalidReason {
         }
         
+        /** The combination breaks the rule of the binding on mouse buttons and clicks. */
         record DoesNotMeetMouseAcceptance() implements InvalidReason {
         }
     }
     
-    /// Tries to add or delete the input.
+    /// Adds the input to the combination of the binding (`selected` true) or removes it, and stores the result as the
+    /// user's combination. An input of the same mouse button, of the same key, or of the wheel is replaced.
     ///
-    /// It will return the input if it could be added, and it might be different from the original input, for example,
-    /// if the input is Left Click 3 times, but it has a restriction of only 1 click.
+    /// It returns the input used, which might be different from the original input, for example, if the input is
+    /// Left Click 3 times, but the binding admits only 1 click; or `null` when the binding does not admit that kind of
+    /// input. Clicks of other buttons that the binding does not admit together with this one are removed, and
+    /// `onInputIsRemoved` receives each of them.
     public static @Nullable Input tryUpdateBinding(@NotNull Binding binding, Input input, boolean selected, Consumer<? super Input> onInputIsRemoved) {
         if (selected) {
             if (binding.keyAcceptance == KeyAcceptance.FORBIDDEN && (input instanceof Input.Key || input instanceof Input.MouseWheel)) {

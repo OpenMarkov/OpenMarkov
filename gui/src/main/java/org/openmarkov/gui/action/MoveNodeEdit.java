@@ -15,8 +15,7 @@ import org.openmarkov.gui.graphic.VisualNode;
 import java.util.List;
 
 /**
- * {@code MoveNodeEdi} is a simple edit that allows to modify the position
- * of a group of nodes
+ * Edit that moves a group of nodes to new positions, supporting undo.
  *
  * @author Miguel Palacios
  * @version 1.0 21/12/10
@@ -33,11 +32,10 @@ public class MoveNodeEdit extends PNEdit {
     }
     
     /**
-     * Creates a new {@code MoveNodeEdit} with the nodes, and new X, Y
-     * coordinates.
+     * Creates the edit. Each node moves from the position stored in its node to the position where it is drawn
+     * ({@link VisualNode#getTemporalPosition()}).
      *
-     * @param movedNodes the nodes that will be edited, with their new
-     *                   positions.
+     * @param movedNodes the nodes to move; it must not be empty
      */
     public MoveNodeEdit(List<VisualNode> movedNodes) {
         super(movedNodes.getFirst().getNode().getProbNet());
