@@ -106,19 +106,13 @@ public class DeltaPotential extends Potential implements Projectable, Scalable, 
     }
     
     /**
-     * Returns whether this type of Potential is suitable for the list of
-     * variables and the potential role given.
-     *
-     * @param node      . {@code Node}
-     * @param variables . {@code List} of {@code Variable}.
-     * @param role      . {@code PotentialRole}.
-     *
-     * @return True if it is valid
+     * Returns true in a discrete-event simulation network. In any other network, returns true if
+     * there are no parents, if the role is policy, or if the role is conditional probability and
+     * the variable of {@code node} is numeric.
      */
     @ToCheck(reasonKind = ToCheck.ReasonKind.PROBABLE_BUG,
             reasonDescription = "The boolean expression might be wrong, as there are no parentheses used.")
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
-        //I have tried to add DeltaPotential to the DESnet set of potentials; haphazardly OM returned Uniform and Sum potentials whereas in the GUI appears Delta potentials
         if ((node.getProbNet().getNetworkType() instanceof DESNetworkType)) {
             return true;
         }
@@ -142,10 +136,10 @@ public class DeltaPotential extends Potential implements Projectable, Scalable, 
     }
     
     /**
-     * Projects this delta onto a table potential. For a numeric variable it
-     * returns a constant equal to the stored numeric value; for a finite-states
-     * variable it returns a table assigning probability 1 to the delta state and
-     * 0 to the rest (a constant 1 if that variable is already in the evidence).
+     * Projects this delta onto a table potential. When it holds a numeric value
+     * it returns a constant equal to that value; when it holds a state it
+     * returns a table assigning probability 1 to that state and 0 to the rest
+     * (a constant 1 if that variable is already in the evidence).
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> projectedPotentials) {

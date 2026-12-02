@@ -17,13 +17,13 @@ public interface ImpossibleConfiguration {
 
 
     /**
-     * Sets configuration as impossible. That is, this configuration cannot exit in the model
+     * Sets configuration as impossible. That is, this configuration cannot exist in the model
      * @param configuration - the configuration which cannot exist in the model
      */
     public void addImpossibleConfiguration(Configuration configuration) ;
 
     /**
-     * Sets configuration as possible. That is, this configuration can exit in the model.
+     * Sets configuration as possible. That is, this configuration can exist in the model.
      *
      * @param configuration - the configuration which now may exist in the model
      */
@@ -36,7 +36,7 @@ public interface ImpossibleConfiguration {
     public boolean hasImpossibleConfiguration();
 
     /**
-     * Returns true if configuration is possible or not.
+     * Returns true if configuration is impossible.
      * @param configuration - the configuration to check
      * @return true if the configuration is impossible, false otherwise
      */
@@ -46,7 +46,7 @@ public interface ImpossibleConfiguration {
      * Returns true if the list of findings form an impossible configuration
      * Useful when having events treated internally in a TableWithEvents. Events are joined together in a TableWithEvents whereas treated as different variables in other cases
      * @param findings - set of findings
-     * @return
+     * @return true if the findings form an impossible configuration
      */
     public boolean isImpossibleConfiguration(List<Finding> findings);
 
@@ -61,13 +61,13 @@ public interface ImpossibleConfiguration {
 
 
     /**
-     * This method returns an ArrayList with the impossible configurations of the potential. If there is not impossible configurations an empy array is returned
+     * This method returns an ArrayList with the impossible configurations of the potential. If there is not impossible configurations an empty list is returned
      * @return an ArrayList with the impossible configurations of the potential.
      */
     public ArrayList<Configuration> getImpossibleConfigurations();
 
     /**
-     * Adds an ArrayList of impossible configurations to the potential
+     * Replaces the impossible configurations of the potential with {@code impossibleConfigurations}
      * @param impossibleConfigurations the ArrayList with the set of impossible configurations
      */
     public void setImpossibleConfigurations(ArrayList<Configuration> impossibleConfigurations);

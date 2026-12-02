@@ -27,9 +27,11 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * This class represents a conditional Gaussian potential for discrete variables.
- * It is defined by two potentials, namely the mean and the variance potentials
- * In the case of discrete variables it uses each state index
+ * A potential for a finite-states or discretized variable whose probabilities come from a normal
+ * distribution, with the mean and the variance given by two potentials. For a discretized variable
+ * each state takes the probability of its interval; for a finite-states variable, state {@code i}
+ * takes the probability of the values between {@code i - 0.5} and {@code i + 0.5}. In both cases
+ * the first and the last states reach to infinity.
  *
  * @author Manuel Arias
  */
@@ -39,6 +41,10 @@ import java.util.List;
     private Potential mean;
     private Potential variance;
     
+    /**
+     * Copies {@code potential}; its mean and variance are copied only if it is a
+     * {@code ConditionalGaussianPotential}, otherwise they are left {@code null}.
+     */
     public ConditionalGaussianPotential(Potential potential) {
         super(potential);
         
@@ -69,13 +75,8 @@ import java.util.List;
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role.
-     *
-     * @param variables {@code ArrayList} of {@code Variable}.
-     * @param role      {@code PotentialRole}.
-     *
-     * @return True if valid
+     * Returns true if the network is not a discrete-event simulation network, the potential is not
+     * a utility potential (role {@code UNSPECIFIED}) and the first variable is not numeric.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         if (node.getProbNet().getNetworkType() instanceof DESNetworkType) {
@@ -126,14 +127,12 @@ import java.util.List;
             TablePotential projectedVariancePotential = variance.tableProject(evidenceCase, inferenceOptions, projectedPotentials);
             
             int numConfigurations = projectedMeanPotential.tableSize;
-            // Go trough this potential using accumulatedOffests
             int numStates = getConditionedVariable().getNumStates();
             // TODO define thresholds
             double[] thresholds = getThresholds();
             // Only the cumulative distribution function is used below, which is deterministic,
             // so a single engine shared by every configuration is enough.
             RandomEngine randomEngine = new MersenneTwister();
-            // Copy configurations using the accumulated offsets algorithm
             for (int configuration = 0; configuration < numConfigurations; configuration++) {
                 int configurationIndex = configuration * numStates;
                 double mean = projectedMeanPotential.getValues()[configuration];
@@ -191,8 +190,6 @@ import java.util.List;
         List<Variable> meanPotentialVariables = new ArrayList<>(variables);
         // Remove conditioned variable
         // meanPotentialVariables.remove(0);
-        // We create a utility potential because it is the only kind of
-        // potential assumed to have a numeric conditioned variable
         return new TablePotential(meanPotentialVariables, PotentialRole.CONDITIONAL_PROBABILITY);
         //return new TablePotential(meanVariable, meanPotentialVariables);
         
@@ -204,13 +201,10 @@ import java.util.List;
         List<Variable> variancePotentialVariables = new ArrayList<>(variables);
         // Remove conditioned variable
         //variancePotentialVariables.remove(0);
-        // We create a utility potential because it is the only kind of
-        // potential assumed to have a numeric conditioned variable
         //TablePotential variancePotential = new TablePotential(varianceVariable, variancePotentialVariables);
         TablePotential variancePotential = new TablePotential(variancePotentialVariables,
                                                               PotentialRole.CONDITIONAL_PROBABILITY);
-        // Set the variance to 1 for every configuration, the first one included: leaving it at 0
-        // made that configuration a degenerate distribution, with all the mass on a single state.
+        // Set the variance to 1 for every configuration
         Arrays.fill(variancePotential.getValues(), 1);
         return variancePotential;
     }

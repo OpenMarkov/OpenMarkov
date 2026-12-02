@@ -25,13 +25,12 @@ import java.util.Map;
 
 
 /**
- * Potential when the parameters of the probabilistic distribution which describe the TTE in an Event variable may vary in base of the Configuration of the parents.
- * This potential is described by the probabilistic distribution chosen and a Table where there are the values of the distribution parameters.
- * The rows of the Table represent the distribution parameters of the distribution, and may be indicated by a number or a Funcion of the parents with Numeric Variables.
- * Each configuration of the parents are formed by a state of every Chance Variable and a Event parent. There have to be at least one Event variable.
- * Parents with Numeric Variables are treated as "Function Parameters", and may be used to configure the values of the distribution parameters.
- * This potential may have impossible configuration of parents
- * TODO Rephrase.
+ * A potential whose conditioned variable follows a probability distribution (for an event, the
+ * time to event, TTE) whose parameters depend on the configuration of the parents.
+ * The parameters are stored in a {@link TableWithEvents}, with one row per parameter of the
+ * distribution and one column per configuration of the parents that are not numeric; the event
+ * parents are joined there into a single variable. Numeric parents do not index the table, but
+ * the parameters can be functions of them.
  *
  * @author cmyago
  * @version 1.5 -07/10/2022 -cmyago- changed to be used also with continuous variables (UTILITY and CHANCE nodes)
@@ -39,7 +38,6 @@ import java.util.Map;
 
 @PotentialType(names = "DistributionTable")
 public class DistributionTablePotential extends Potential implements DESSimulablePotential {
-    //14/08/2022 ImpossibleConfiguration removed
 //        implements ImpossibleConfiguration {
 
 
@@ -105,10 +103,8 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
      */
     public DistributionTablePotential(DistributionTablePotential potential) {
         this(potential.getVariables(), potential.getPotentialRole(), potential.getDistributionName(), potential.getParametrizationName());
-        // A shallow copy shares the variables of the original, so it shares the distribution
-        // variable too - the delegated constructor had built a fresh one, and the table is
-        // indexed by the original's. And the table itself is cloned: it used to be the very
-        // same object in copy and original, so writing a parameter in one wrote it in both.
+        // The copy shares the distribution variable of the original, by which the table is
+        // indexed, and has its own copy of the table.
         this.distributionVariable = potential.distributionVariable;
         this.setTableWithEvents((TableWithEvents) potential.getTableWithEvents().copy());
         copyAttributesFrom(potential);
@@ -167,13 +163,7 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
 
 
     /**
-     * Returns true if the node has type Event and one of its parents is an event
-     * This potential makes sense when at least one of the parents
-     * is an event.
-     *
-     * @param node      . <code>Node</code> where the potential is set
-     * @param variables . <code>List</code> of <code>Variable</code>.
-     * @param role      . <code>PotentialRole</code>.
+     * Returns true if the node is an event node or the first of {@code variables} is numeric.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         VariableType variableType = variables.getFirst().getVariableType();
@@ -183,10 +173,11 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
 
 
     /**
-     * Changes the probabilistic distribution contained is this potential. The values of the distribution parameters are se to default.
+     * Changes the probabilistic distribution contained is this potential. The values of the distribution parameters are set to default.
+     * Any exception is printed and not thrown.
      *
-     * @param distributionName
-     * @param distributionParametrization name of the new probabilistic distribution
+     * @param distributionName name of the new probabilistic distribution
+     * @param distributionParametrization name of its parametrization
      */
     public void changeDistribution(String distributionName, String distributionParametrization) {
         try {
@@ -261,7 +252,8 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
     }
 
     /**
-     * Sets the probabilistic distribution used for computing TTE to distributionName
+     * Sets the name of the probabilistic distribution used for computing TTE to distributionName.
+     * The parameters and their table do not change; {@link #changeDistribution} rebuilds them.
      *
      * @param distributionName String with the name of the distribution to be set
      */
@@ -298,14 +290,11 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
 
     /**
      * Sets List of Variable with the Numeric Parent Variables which can be used as function parameters.
-     *
-     * @param numericVariables
      */
     public void setNumericVariables(ArrayList<Variable> numericVariables) {
         this.numericVariables = numericVariables;
     }
 
-    //14/08/2022 changed for nuisance variable
     //14/08/2022 FIXME revise functions use
     @Override
     public double sampleConditionedVariable(double[] randomNumbers, EvidenceCase parents) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
@@ -337,7 +326,6 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
                 }
                 stateConfiguration.removeFinding(distributionVariable);
             }
-            //24/10/2023 clazz.newInstance deprecated since Java 9
             distribution = ParametrizedFunctionManager.getUniqueInstance().getParametrizedClass(distributionName, parametrizationName).getDeclaredConstructor().newInstance();
 //            distribution = ParametrizedFunctionManager.getUniqueInstance().getParametrizedClass(distributionName, parametrizationName).newInstance();
             distribution.setParameters(paramValues);
@@ -408,7 +396,6 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
     }
 
 
-    //03/01/2023; added after merge because it was added to Potential as an abstract method
     /**
      * Not supported by this potential: always returns {@code null}.
      */
@@ -416,7 +403,6 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
     public Potential reorder(List<Variable> newOrderOfVariables) {
         return null;
     }
-    //03/01/2023; added after merge because it was added to Potential as an abstract method
     /**
      * Not supported by this potential: always returns {@code null}.
      */
@@ -425,7 +411,6 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
         return null;
     }
 
-//ImpossibleConfiguration interface
 
 
     //Table projects
@@ -447,7 +432,6 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions,
                                                 List<TablePotential> alreadyProjectedPotentials)
             throws NonProjectablePotentialException {
-        // get the projected TablePotential, which will be returned inside a list
         throw new NonProjectablePotentialException.PotentialCannotBeConvertedToATable(this);
     }
 

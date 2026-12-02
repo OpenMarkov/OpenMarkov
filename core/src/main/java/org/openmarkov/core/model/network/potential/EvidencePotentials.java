@@ -30,12 +30,10 @@ public class EvidencePotentials {
 	 * Finally the method inserts the new potential in
 	 * {@code individualProbabilities}.
 	 *
-	 * @param individualProbabilities {@code HashMap} of key = String
-	 *                                with variable name and value = Potential.
-	 * @param variablesOfInterest     {@code ArrayList} of
-	 *                                {@code Variable}
-	 * @param evidence                {@code EvidenceCase}
-	 * @return Evidence potentials
+	 * @param individualProbabilities potential of each variable; the evidence
+	 *                                potentials are put into it.
+	 * @param evidence                if {@code null} or empty, nothing is added.
+	 * @return {@code individualProbabilities}
 	 */
 	public static HashMap<Variable, TablePotential> addEvidencePotentials(
 			HashMap<Variable, TablePotential> individualProbabilities, List<Variable> variablesOfInterest,

@@ -29,7 +29,8 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Wrapper for TablePotential
+ * A potential that gives the exact value of the conditioned variable for each configuration of
+ * its parents. The values are kept in a {@link TablePotential} on the parents only.
  *
  * @author Manuel Arias
  */
@@ -72,7 +73,6 @@ import java.util.Random;
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions) throws NonProjectablePotentialException {
-        // get the projected TablePotential, which will be returned inside a list
         TablePotential projectedPotential = tablePotential.tableProject(evidenceCase, inferenceOptions);
         projectedPotential.setCriterion(getChildVariable().getDecisionCriterion());
         projectedPotential.setPotentialRole(PotentialRole.UNSPECIFIED);
@@ -96,7 +96,6 @@ import java.util.Random;
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> alreadyProjectedPotentials) throws NonProjectablePotentialException {
-        // get the projected TablePotential, which will be returned inside a list
         TablePotential projectedPotential = tablePotential
                 .tableProject(evidenceCase, inferenceOptions, alreadyProjectedPotentials);
         projectedPotential.setCriterion(getChildVariable().getDecisionCriterion());
@@ -209,10 +208,12 @@ import java.util.Random;
         return tablePotential.getValue(parents);
     }
     
+    /** Returns the list of variables itself, not a copy: changing it changes the potential. */
     @Override public List<Variable> getVariables() {
         return variables;
     }
     
+    /** Also sets the parents (all the variables but the first) as the variables of the inner table. */
     @Override public void setVariables(List<Variable> variables) {
         super.setVariables(variables);
         this.tablePotential.setVariables(variables.subList(1, variables.size()));
@@ -264,14 +265,9 @@ import java.util.Random;
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given
-     * the variables and the potential role.
-     *
-     * @param node      {@code Node}
-     * @param variables {@code ArrayList} of {@code Variable}.
-     * @param role      {@code PotentialRole}.
-     *
-     * @return True if it is valid
+     * In a discrete-event simulation network, returns true if the variable of {@code node} is
+     * numeric and none of {@code variables} is an event. In any other network, returns true if the
+     * node is not a chance node, its variable is numeric, or some parent is numeric.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         //11/01/2023 FIXME Provisional; validate for DESnets
@@ -288,6 +284,10 @@ import java.util.Random;
     }
     
     
+    /**
+     * Returns a copy whose parents are in the order of {@code newOrderOfVariables}, which holds the
+     * parents only: the conditioned variable stays first.
+     */
     @Override
     public Potential reorder(List<Variable> newOrderOfVariables) {
         TablePotential auxPotential = (TablePotential) getTablePotential().reorder(newOrderOfVariables);

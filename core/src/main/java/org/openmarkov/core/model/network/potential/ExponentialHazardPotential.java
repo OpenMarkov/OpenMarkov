@@ -67,13 +67,8 @@ public class ExponentialHazardPotential extends WeibullHazardPotential {
 	}
 
 	/**
-	 * Returns if an instance of a certain Potential type makes sense given the
-	 * variables and the potential role.
-	 *
-	 * @param node      . {@code Node}
-	 * @param variables . {@code List} of {@code Variable}.
-	 * @param role      . {@code PotentialRole}.
-	 * @return True if it is valid
+	 * Returns true if the network is not a discrete-event simulation network and the first
+	 * variable is finite-states with two states.
 	 */
 	public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
 		if (node.getProbNet().getNetworkType() instanceof DESNetworkType) {

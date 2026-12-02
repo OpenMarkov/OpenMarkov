@@ -51,13 +51,8 @@ import java.util.Map;
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role.
-     *
-     * @param node      . {@code Node}
-     * @param variables . {@code List} of {@code Variable}.
-     * @param role      . {@code PotentialRole}.
-     * @return True if it is valid
+     * Returns true if the network is not a discrete-event simulation network and either the
+     * potential is a utility potential (role {@code UNSPECIFIED}) or its first variable is numeric.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         if (node.getProbNet().getNetworkType() instanceof DESNetworkType) {
@@ -82,7 +77,6 @@ import java.util.Map;
     @Override protected TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions,
                                                     double[] coefficients, VariableExpression[] covariates, List<Variable> evidencelessVariables,
                                                     Map<Variable, String> variableValues) throws NonProjectablePotentialException.CannotEvaluate, NonProjectablePotentialException.CannotResolveVariable {
-        // Fill arrays numericValues and evidencelessVariables
         int constantIndex = getConstantIndex(covariates);
         
         List<Variable> projectedPotentialVariables = new ArrayList<>(evidencelessVariables);

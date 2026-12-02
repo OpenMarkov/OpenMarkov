@@ -15,7 +15,8 @@ import org.openmarkov.core.model.network.type.DESNetworkType;
 import java.util.List;
 
 /**
- * Potential which represents when value is taken from an external source such a file.
+ * A potential whose value is meant to be taken from an external source, such as a file; it cannot
+ * be projected, and its samples are always {@code Double.MAX_VALUE}.
  * @author cmyago
  * @version 1.0 28/08/2023 - Adapted from IncrementPotential
  *
@@ -25,31 +26,15 @@ public class ExternalPotential extends Potential implements DESSimulablePotentia
 
 
 
-	/**
-	 * Creates a new ExternalPotential with variables as its list of Variable and role as PotentialRole
-	 * @param variables <code>ArrayList</code> of <code>Variable</code> . Variables of ExternalPotential
-	 * @param role      <code>PotentialRole</code> of ExternalPotential
-	 */
 	public ExternalPotential(List<Variable> variables, PotentialRole role) {
 		super(variables, role);
 	}
 
 
-	/**
-	 * Creates a new ExternalPotential with variables as its list of Variable and role as PotentialRole
-	 * @param role      <code>PotentialRole</code> of ExternalPotential
-	 * @param variables  Group of <code>Variable</code> which are the variables of the new ExternalPotential
-	 */
 	public ExternalPotential(PotentialRole role, Variable... variables) {
 		this(toList(variables), role);
 	}
 
-	/**
-	 * Creates a new ExternalPotential equal to potential
-	 * Copy constructor for IncrementPotential
-	 *
-	 * @param potential ExternalPotential from which the new ExternalPotential is created
-	 */
 	public ExternalPotential(ExternalPotential potential) {
 		super(potential);
 	}
@@ -57,12 +42,8 @@ public class ExternalPotential extends Potential implements DESSimulablePotentia
 	// Methods
 
 	/**
-	 * Returns if an instance of a certain Potential type makes sense given the
-	 * variables and the potential role
-	 *
-	 * @param node      <code>Node</code>
-	 * @param variables <code>ArrayList</code> of <code>Variable</code>
-	 * @param role      <code>PotentialRole</code>
+	 * Returns true if the network is a discrete-event simulation network and the node is a chance
+	 * node.
 	 */
 	public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
 		//28/08/2023 FIXME Provisional; only for DESnets
@@ -102,10 +83,10 @@ public class ExternalPotential extends Potential implements DESSimulablePotentia
 	}
 
 	@Override public String toString() {
-		// It used to say "= Increment", copied from IncrementPotential.
 		return super.toString() + " = External";
 	}
 
+	/** Does nothing. */
 	@Override public void scalePotential(double scale) {
 
 	}
@@ -119,7 +100,6 @@ public class ExternalPotential extends Potential implements DESSimulablePotentia
 	 * Not implemented: returns {@code null} instead of throwing
 	 * {@code UnsupportedOperationException} as the base implementation does.
 	 */
-	//03/01/2023; added after merge because it was added to Potential as an abstract method
 	@Override
 	public Potential reorder(List<Variable> newOrderOfVariables) {
 		return null;
@@ -128,7 +108,6 @@ public class ExternalPotential extends Potential implements DESSimulablePotentia
 	 * Not implemented: returns {@code null} instead of throwing
 	 * {@code UnsupportedOperationException} as the base implementation does.
 	 */
-	//03/01/2023; added after merge because it was added to Potential as an abstract method
 	@Override
 	public Potential reorder(Variable variable, State[] newOrder) {
 		return null;

@@ -78,15 +78,8 @@ public class FunctionPotential extends GLMPotential implements DESSimulablePoten
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role.
+     * Returns true if the first variable is numeric or the node is an event node.
      * UNCLEAR--&#62; Should the parents be numeric
-     *
-     * @param node      . {@code Node}
-     * @param variables . {@code ArrayList} of {@code Variable}.
-     * @param role      . {@code PotentialRole}.
-     *
-     * @return True if it is valid
      */
     
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
@@ -115,20 +108,15 @@ public class FunctionPotential extends GLMPotential implements DESSimulablePoten
         return covariates[0];
     }
     
-    /**
-     * Process and sets  {codefunction}
-     *
-     * @param function - The function (unprocessed) to be set
-     */
     
     public void setFunction(VariableExpression function) {
         setCovariates(new VariableExpression[]{function});
     }
     
     /**
-     * Only throws NonProjectablePotentialException because this potential cannot be projected to a table
+     * Only throws an exception because this potential cannot be projected to a table
      *
-     * @throws NonProjectablePotentialException NonProjectablePotentialException
+     * @throws NonProjectablePotentialException.PotentialCannotBeConvertedToATable always
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> projectedPotentials) throws NonProjectablePotentialException.PotentialCannotBeConvertedToATable {
@@ -141,9 +129,9 @@ public class FunctionPotential extends GLMPotential implements DESSimulablePoten
     }
     
     /**
-     * Only throws NonProjectablePotentialException because this potential cannot be projected to a table
+     * Only throws an exception because this potential cannot be projected to a table
      *
-     * @throws NonProjectablePotentialException NonProjectablePotentialException
+     * @throws NonProjectablePotentialException.PotentialCannotBeConvertedToATable always
      */
     @Override protected TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions,
                                                     double[] coefficients, VariableExpression[] covariates, List<Variable> evidencelessVariables,
@@ -160,11 +148,6 @@ public class FunctionPotential extends GLMPotential implements DESSimulablePoten
         return new FunctionPotential(this);
     }
     
-    /**
-     * Multiplies function by {@code scale}
-     *
-     * @param scale - the scale factor
-     */
     /** A formula has no Constant: it is the whole expression. */
     @Override public VariableExpression[] getMandatoryCovariatesOfThisPotential() {
         return new VariableExpression[0];
@@ -180,7 +163,7 @@ public class FunctionPotential extends GLMPotential implements DESSimulablePoten
      *
      * @param variable - the variable to be added
      *
-     * @return a FunctionPotential with the new variabla
+     * @return a FunctionPotential with the new variable, or a copy of this one if it already has it
      */
     @Override public Potential addVariable(Variable variable) {
         FunctionPotential newPotential;
@@ -212,7 +195,7 @@ public class FunctionPotential extends GLMPotential implements DESSimulablePoten
             if (covariates[0].references().contains(variable)) {
                 newPotential = new FunctionPotential(newVariables, this.role);
             } else {
-                // The function stays, on the variables that remain: the copy used to keep the removed one
+                // The function stays, on the variables that remain
                 newPotential = new FunctionPotential(newVariables, this.role,
                         new VariableExpression(newVariables, covariates[0].asStringExpression()));
             }

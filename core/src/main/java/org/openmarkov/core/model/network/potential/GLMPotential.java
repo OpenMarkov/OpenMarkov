@@ -29,7 +29,9 @@ import java.util.regex.Pattern;
 import java.util.regex.Matcher;
 
 /**
- * Generalised Linear Model potential
+ * Generalised Linear Model potential: a linear combination of covariates, which are expressions on
+ * the parents, each with its coefficient; each subclass turns the combination into its result. The
+ * coefficients may be uncertain, with a covariance matrix or its Cholesky decomposition.
  */
 public abstract class GLMPotential extends Potential {
     /**
@@ -41,18 +43,20 @@ public abstract class GLMPotential extends Potential {
      */
     protected double[] coefficients;
     /**
-     * Sampled coefficients
+     * Coefficients drawn by {@link #sample}; when not {@code null}, projection uses them instead of
+     * {@link #coefficients}.
      */
     protected double[] sampledCoefficients;
     /**
-     * Covariance matrix
+     * Covariance matrix of the coefficients, as its lower triangle written row by row
      */
     protected double[] covarianceMatrix = null;
     /**
-     * Colesky decomposition
+     * Cholesky decomposition of the covariance matrix, as its lower triangle written row by row
      */
     protected double[] choleskyDecomposition = null;
     
+    /** Creates a potential with the covariate Constant and one covariate per parent, all with coefficient 0. */
     public GLMPotential(List<Variable> variables, PotentialRole role) {
         super(variables, role);
         this.sampledCoefficients = null;
@@ -67,6 +71,10 @@ public abstract class GLMPotential extends Potential {
         setCovariates(covariates);
     }
     
+    /**
+     * @param uncertaintyMatrix the covariance matrix of the coefficients or, if {@code matrixType} is
+     *                          {@code CHOLESKY}, its Cholesky decomposition
+     */
     public GLMPotential(List<Variable> variables, PotentialRole role, VariableExpression[] covariates, double[] coefficients,
                         double[] uncertaintyMatrix, MatrixType matrixType) {
         this(variables, role, covariates, coefficients);
@@ -138,7 +146,10 @@ public abstract class GLMPotential extends Potential {
         return getMandatoryCovariates();
     }
 
-    /** @return the position of a mandatory covariate, or an exception that names it */
+    /**
+     * @return the position of a mandatory covariate
+     * @throws InvalidArgumentException naming the covariate, if the potential lacks it
+     */
     protected int indexOfMandatory(VariableExpression covariate) {
         for (int i = 0; i < covariates.length; i++) {
             if (covariates[i].asStringExpression().equals(covariate.asStringExpression())) {
@@ -153,6 +164,7 @@ public abstract class GLMPotential extends Potential {
         return getDefaultCovariates(variables, role, getMandatoryCovariates());
     }
     
+    /** Returns {@code mandatoryCovariates} followed by one covariate per parent (every variable but the first). */
     protected static VariableExpression[] getDefaultCovariates(List<Variable> variables, PotentialRole role,
                                                                VariableExpression[] mandatoryCovariates) {
         int firstParentIndex = 1;
@@ -197,6 +209,7 @@ public abstract class GLMPotential extends Potential {
         return covarianceMatrix;
     }
     
+    /** Sets the covariance matrix and computes its Cholesky decomposition. */
     public void setCovarianceMatrix(double[] covarianceMatrix) {
         this.covarianceMatrix = covarianceMatrix;
         this.choleskyDecomposition = calculateCholesky(covarianceMatrix);
@@ -220,7 +233,10 @@ public abstract class GLMPotential extends Potential {
      * Projects the generalized linear model onto the evidence by resolving each parent
      * variable to a numeric value (from the evidence or defaulted) and delegating to the
      * subclass-specific {@code tableProject} that evaluates the covariates and coefficients.
-     * Throws {@link NonProjectablePotentialException} if a parent without evidence is numeric.
+     * The sampled coefficients are used if there are any.
+     * Throws {@link NonProjectablePotentialException} if the numbers of coefficients and
+     * covariates differ, if a mandatory covariate is missing, or if a parent without evidence
+     * is numeric.
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> projectedPotentials) throws NonProjectablePotentialException {
@@ -271,10 +287,19 @@ public abstract class GLMPotential extends Potential {
         return tableProject(evidenceCase, inferenceOptions, coefficients, covariates, evidencelessVariables, variableValues);
     }
     
+    /**
+     * Computes the projected table from {@code coefficients} and {@code covariates}.
+     * {@code variableValues} holds the value of each parent with a finding; the table ranges over
+     * the parents in {@code evidencelessVariables}.
+     */
     protected abstract TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions,
                                                    double[] coefficients, VariableExpression[] covariates, List<Variable> evidencelessVariables,
                                                    Map<Variable, String> variableValues) throws NonProjectablePotentialException;
     
+    /**
+     * Draws new sampled coefficients from the uncertainty of the coefficients and keeps them in this
+     * potential, which is returned; without uncertainty, returns this potential unchanged.
+     */
     @Override public Potential sample(Random randomGenerator) {
         if (choleskyDecomposition != null) {
             if (this.sampledCoefficients == null) {
@@ -331,6 +356,7 @@ public abstract class GLMPotential extends Potential {
         return covariates;
     }
     
+    /** Returns the position of the covariate Constant, or -1 if there is none. */
     protected static int getConstantIndex(VariableExpression[] covariates) {
         int constantIndex = -1;
         int i = 0;
@@ -447,6 +473,7 @@ public abstract class GLMPotential extends Potential {
         return potential;
     }
     
+    /** How the uncertainty matrix given to a constructor is read: as a covariance matrix or as its Cholesky decomposition. */
     public enum MatrixType {
         COVARIANCE, CHOLESKY
     }

@@ -24,15 +24,21 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * This class represents a conditional Cauchy potential for discrete variables.
- * It is defined by two potentials, namely the median and the scale potentials
- * In the case of discrete variables it uses each state index
+ * A potential for a finite-states or discretized variable whose probabilities come from a Cauchy
+ * distribution, with the median and the scale given by two potentials. For a discretized variable
+ * each state takes the probability of its interval; for a finite-states variable, state {@code i}
+ * takes the probability of the values between {@code i - 0.5} and {@code i + 0.5}. In both cases
+ * the first and the last states reach to infinity.
  */
 @PotentialType(names = "Discretized Cauchy") public class DiscretizedCauchyPotential extends Potential {
     
     private Potential median;
     private Potential scale;
     
+    /**
+     * Copies {@code potential}; its median and scale are copied only if it is a
+     * {@code DiscretizedCauchyPotential}, otherwise they are left {@code null}.
+     */
     public DiscretizedCauchyPotential(Potential potential) {
         super(potential);
         
@@ -64,14 +70,8 @@ import java.util.List;
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role.
-     *
-     * @param node      {@code Node}
-     * @param variables {@code ArrayList} of {@code Variable}.
-     * @param role      {@code PotentialRole}.
-     *
-     * @return True if it is valid
+     * Returns true if the network is not a discrete-event simulation network, the potential is not
+     * a utility potential (role {@code UNSPECIFIED}) and the first variable is not numeric.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         if (node.getProbNet().getNetworkType() instanceof DESNetworkType) {
@@ -124,11 +124,9 @@ import java.util.List;
                     .tableProject(evidenceCase, inferenceOptions, projectedPotentials);
             
             int numConfigurations = projectedMedianPotential.tableSize;
-            // Go trough this potential using accumulatedOffests
             int numStates = getConditionedVariable().getNumStates();
             // TODO define thresholds
             double[] thresholds = getThresholds();
-            // Copy configurations using the accumulated offsets algorithm
             for (int configuration = 0; configuration < numConfigurations; configuration++) {
                 int configurationIndex = configuration * numStates;
                 double median = projectedMedianPotential.getValues()[configuration];

@@ -80,6 +80,10 @@ public final class ColumnsThatDoNotAddUpToOne {
         }
     }
 
+    /**
+     * Returns true if the role of {@code table} is conditional probability or policy and its first
+     * variable exists and is not numeric.
+     */
     static boolean isProbabilityTable(TablePotential table) {
         PotentialRole role = table.getPotentialRole();
         List<Variable> variables = table.getVariables();

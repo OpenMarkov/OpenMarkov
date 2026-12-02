@@ -26,10 +26,8 @@ import java.util.stream.Collectors;
  *
  * The starting value is defined by initTimeFunction.
  *
- * The table has the following format:
- *
  * The table is organised in the following format:
- * time_0, probabilityPerTimeUnit in the interval [0, time_1)
+ * time_0, probabilityPerTimeUnit in the interval [time_0, time_1)
  * time_1, probabilityPerTimeUnit  in the interval [time_1, time_2)
  * ...
  * time_i, probabilityPerTimeUnit  in the interval [time_i, time_i+1)
@@ -37,9 +35,9 @@ import java.util.stream.Collectors;
  * time_n, probabilityPerTimeUnit  in the interval [time_n, infinite)
  *
  * The cycle units are the same of the rest of the model and are those in which the discount is expressed.
- * 0 > time_1 >...> time_i>...time_n
+ * time_0 &lt; time_1 &lt; ... &lt; time_i &lt; ... &lt; time_n
  *
- * When time_0 = 0, time unit is year, and every time_i - time_i+1 =1 we have the traditional life table
+ * When time_0 = 0, time unit is year, and every time_i+1 - time_i = 1 we have the traditional life table
  *
  * FIXME The table can be introduced in the GUI graph or read from a file ??
  * @author cmyago
@@ -59,19 +57,19 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 	private boolean useRates;
 	/**
 	 * Piecewise table; intervals; probabilities
-	 * <time_i, prob_i>
+	 * {@code <time_i, prob_i>}
 	 */
 	private TreeMap<Double, Double> piecewiseTable= new TreeMap<>();
 
 	/**
 	 * a_i = (1-p_i)^(t_i+1-t_i), or e^(-rate_i*(t_i+1-t_i)) with rates
 	 * Product(a_i) = a_0*a_1*...*a_i
-	 * <t_i, a_i-1*...*a_0>
+	 * {@code <t_i, a_i-1*...*a_0>}
 	 */
 	private TreeMap<Double, Double> aProduct;
 
 	/**
-	 * < a_i*a_i-1*...*a_0, t_i>
+	 * {@code < a_i*a_i-1*...*a_0, t_i>}; the last time, t_n, has the key 0
 	 */
 	private TreeMap<Double,Double> inverseAProduct;
 
@@ -98,24 +96,20 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 //	 private final TreeMap<Double, Double> survivalProduct = new TreeMap<>();
 
 	/**
-	 * TreeMap with pairs <key=(1-prob_i)^(time_i+1 -time_i)*(1-prob_i-1)^(time_i - time_i-1)*...*(1-prob_0)^(time_1 - time_0),log(key)>
+	 * TreeMap with pairs {@code <key=(1-prob_i)^(time_i+1 -time_i)*(1-prob_i-1)^(time_i - time_i-1)*...*(1-prob_0)^(time_1 - time_0),log(key)>}
 	 * from time_0 to time_n-1
 	 */
 	 private TreeMap<Double,Double> survivalProductLog;
 
 	/**
-	 * Function
+	 * Formula on the parents that gives the time in the table from which the time to event is
+	 * counted (for example, the age at which a patient enters the model)
 	 */
 	private FunctionPotential initTimeFunction;
 
 
 
 
-	/**
-	 * Creates a new PiecewiseExponentialPotential with variables as its list of Variable and role as PotentialRole
-	 * @param variables <code>ArrayList</code> of <code>Variable</code> . Variables of PiecewiseExponentialPotential
-	 * @param role      <code>PotentialRole</code> of PiecewiseExponentialPotential
-	 */
 //	public PiecewiseExponentialPotential(List<Variable> variables, PotentialRole role, TreeMap piecewiseTable) {
 //		this(variables,role);
 //		setPiecewiseTable(piecewiseTable);
@@ -124,9 +118,8 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 
 
 	/**
-	 * Creates a new PiecewiseExponentialPotential with variables as its list of Variable and role as PotentialRole
-	 * @param variables <code>ArrayList</code> of <code>Variable</code> . Variables of PiecewiseExponentialPotential
-	 * @param role      <code>PotentialRole</code> of PiecewiseExponentialPotential
+	 * Creates a potential given by probabilities, not rates, whose table holds a probability 1 from
+	 * time 0 and whose starting time is 0.
 	 */
 	public PiecewiseExponentialPotential(List<Variable> variables, PotentialRole role) {
 		super(variables, role);
@@ -140,10 +133,10 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 	}
 
 	/**
-	 * Creates a new PiecewiseExponentialPotential with variables as its list of Variable and role as PotentialRole
-	 *
-	 * @param variables <code>ArrayList</code> of <code>Variable</code> . Variables of PiecewiseExponentialPotential
-	 * @param role      <code>PotentialRole</code> of PiecewiseExponentialPotential
+	 * @param piecewiseTable   starting time of each interval and its probability per unit of time or,
+	 *                         if {@code useRates}, its rate; the map is kept, not copied
+	 * @param initTimeFunction formula that gives the time from which the time to event is counted
+	 * @throws InvalidArgumentException if a value of the table is out of range as a rate or as a probability
 	 */
 	public PiecewiseExponentialPotential(List<Variable> variables, PotentialRole role, TreeMap piecewiseTable, FunctionPotential initTimeFunction, boolean useRates) {
 		this(variables,role);
@@ -155,26 +148,13 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 
 
 
-	/**
-	 * Creates a new PiecewiseExponentialPotential with variables as its list of Variable and role as PotentialRole
-	 * @param role      <code>PotentialRole</code> of PiecewiseExponentialPotential
-	 * @param variables  Group of <code>Variable</code> which are the variables of the new PiecewiseExponentialPotential
-	 */
 	public PiecewiseExponentialPotential(PotentialRole role, Variable... variables) {
 		this(toList(variables), role);
 	}
 
-	/**
-	 * Creates a new PiecewiseExponentialPotential equal to potential
-	 * Copy constructor for IncrementPotential
-	 *
-	 * @param potential PiecewiseExponentialPotential from which the new PiecewiseExponentialPotential is created
-	 */
 	public PiecewiseExponentialPotential(PiecewiseExponentialPotential potential) {
-		// The table and the function are copied: they used to be shared by reference, so
-		// editing a piece in the copy edited the original. (What deepCopy still does not do
-		// is re-point numericVariables to the destination network - the field is final and
-		// derived in the constructor; noted in the report of the subpackage.)
+		// The table and the function are copied. deepCopy does not re-point numericVariables
+		// to the destination network: the field is final and derived in the constructor.
 		this(potential.getVariables(),potential.getPotentialRole(),
 				new TreeMap<>(potential.getPiecewiseTable()),
 				(FunctionPotential) potential.initTimeFunction.copy(),
@@ -183,8 +163,14 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 	}
 
 	// Methods
+	/**
+	 * Sets the table, which is kept, not copied, and computes the survival products from it.
+	 *
+	 * @throws InvalidArgumentException if a value of the table is out of range as a rate or as a
+	 *         probability; the potential is left as it was
+	 */
 	public void setPiecewiseTable(TreeMap<Double, Double> piecewiseTable) {
-		// A value out of range used to give times that were not numbers, or negative, without a warning
+		// A value out of range would give times that are not numbers, or negative
 		for (double value : piecewiseTable.values()) {
 			if (!isValidValue(value, useRates)) {
 				throw useRates
@@ -221,7 +207,7 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 
 	/**
 	 * The probability that the event does not happen during {@code duration} in a stretch whose value is
-	 * {@code value}. The only place, with {@link #logSurvivalPerUnitOfTime}, where rates and probabilities differ.
+	 * {@code value}. The only computation, with {@link #logSurvivalPerUnitOfTime}, where rates and probabilities differ.
 	 */
 	private double survival(double value, double duration) {
 		return useRates ? Math.exp(-value * duration) : Math.pow(1 - value, duration);
@@ -232,12 +218,8 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 		return useRates ? -value : Math.log(1 - value);
 	}
 	/**
-	 * Returns if an instance of a certain Potential type makes sense given the
-	 * variables and the potential role
-	 *
-	 * @param node      <code>Node</code>
-	 * @param variables <code>ArrayList</code> of <code>Variable</code>
-	 * @param role      <code>PotentialRole</code>
+	 * Returns true if the network is a discrete-event simulation network and either the node is an
+	 * event node or the first of {@code variables} is numeric.
 	 */
 	public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
 		return (node.getProbNet().getNetworkType() instanceof DESNetworkType) &&
@@ -261,7 +243,8 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 	 * <p>
 	 * Draws a time-to-event from the piecewise exponential distribution by inverse-CDF sampling,
 	 * conditioned on the entry time computed by {@link #getInitTimeFunction()}. The returned value
-	 * is the sampled time relative to that entry time (i.e. {@code sample - initValue}).
+	 * is the sampled time relative to that entry time (i.e. {@code sample - initValue}), or
+	 * {@code Double.POSITIVE_INFINITY} if the event never happens.
 	 *
 	 * @throws InvalidArgumentException if the entry time is lower than
 	 *         the first time in the piecewise table
@@ -279,7 +262,7 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 		double initValueProb = piecewiseTable.floorEntry(initValue).getValue().doubleValue(); //p_i
  		double initValueProduct = aProduct.floorEntry(initValue).getValue().doubleValue() ; //a_i
 		double initValueSurv = survival(initValueProb, initValue - initValueFloor)*initValueProduct;
-		//Get logarithm of conditioned random number:
+		//Get conditioned random number:
 		double u =randomNumbers[0]*initValueSurv;
 
 		// A drawn 0 means the survival never falls that low: the event does not happen in any
@@ -350,6 +333,7 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 		return super.toString() + " = Piecewise exponential";
 	}
 
+	/** Does nothing. */
 	@Override public void scalePotential(double scale) {
 
 	}
@@ -359,13 +343,11 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 		return potential;
 
 	}
-	//03/01/2023; added after merge because it was added to Potential as an abstract method
 	/** Reordering is not supported for this potential; always returns {@code null}. */
 	@Override
 	public Potential reorder(List<Variable> newOrderOfVariables) {
 		return null;
 	}
-	//03/01/2023; added after merge because it was added to Potential as an abstract method
 	/** Reordering is not supported for this potential; always returns {@code null}. */
 	@Override
 	public Potential reorder(Variable variable, State[] newOrder) {
@@ -373,12 +355,13 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 	}
 
 
+	/** Returns the parents that are numeric or events. */
 	public List<Variable> getNumericVariables() {
 		return numericVariables;	}
 
 	/**
-	 * Sorts the entries of the piecewise table by increasing time. Currently a no-op, since the
-	 * underlying {@code TreeMap} already keeps the intervals ordered by their lower bound.
+	 * Does nothing: the table, a {@code TreeMap}, always keeps the intervals ordered by their lower
+	 * bound.
 	 */
 	public void sort(){
 
@@ -393,9 +376,6 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 	}
 
 
-	/**
-	 * Function
-	 */
 	public FunctionPotential getInitTimeFunction() {
 		return initTimeFunction;
 	}

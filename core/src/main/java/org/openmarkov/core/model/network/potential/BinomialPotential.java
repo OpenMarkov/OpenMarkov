@@ -68,15 +68,8 @@ public class BinomialPotential extends Potential {
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role.
-     *
-     * @param node      . {@code Node}
-     * @param variables . {@code List} of {@code Variable}.
-     * @param role      . {@code PotentialRole}.
-     *
-     * @return if an instance of a certain Potential type makes sense given the
-     * variables and the potential role.
+     * Returns true if the network is not a discrete-event simulation network, the role is
+     * conditional probability and the first variable is numeric.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         if (node.getProbNet().getNetworkType() instanceof DESNetworkType) {

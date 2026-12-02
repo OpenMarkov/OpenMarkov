@@ -183,13 +183,8 @@ public class AugmentedProbTablePotential extends Potential {
     }
 
     /**
-     * Everything this potential holds beyond {@code variables} is derived from them, and
-     * {@link Potential#deepCopy} only re-points {@code variables} itself: it builds the copy through
-     * the copy constructor, which sorted the variables of the SOURCE network into
-     * {@code finiteStatesVariables} and {@code parameterVariables} and built the inner table over
-     * them. The copy came out pointing at the network it was leaving. Both are rebuilt here from the
-     * variables the copy now has, and the inner table - a potential in its own right - is deep-copied
-     * into the destination as well.
+     * Besides the variables, the two lists they are sorted into are rebuilt from the variables of
+     * {@code copyNet}, and the inner table is deep-copied into {@code copyNet} as well.
      */
     @Override public Potential deepCopy(ProbNet copyNet) {
         AugmentedProbTablePotential potential = (AugmentedProbTablePotential) super.deepCopy(copyNet);
@@ -199,18 +194,17 @@ public class AugmentedProbTablePotential extends Potential {
     }
     
     @Override public boolean isUncertain() {
-        // TODO Auto-generated method stub
         return false;
     }
     
+    /** Does nothing. */
     @Override public void scalePotential(double scale) {
-        // TODO Auto-generated method stub
         
     }
     
     /**
      * Returns a copy with the finite-state variables reordered as given; the numeric parameter
-     * variables are kept and appended to the new order.
+     * variables are kept and appended to the new order, that is, to {@code newOrderOfVariables} itself.
      */
     @Override
     public Potential reorder(List<Variable> newOrderOfVariables) {

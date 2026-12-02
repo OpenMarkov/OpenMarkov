@@ -27,8 +27,8 @@ import java.util.Map;
 /**
  * A GLM potential using the identity link function: the conditioned variable's
  * value equals a linear combination of covariates and their coefficients.
- * Also known as "linear regression" potential. Used for numeric or discretized
- * conditioned variables.
+ * Also known as "linear regression" potential. Used for numeric conditioned
+ * variables and for utilities.
  *
  * @author Manuel Arias
  */
@@ -49,13 +49,8 @@ public class LinearCombinationPotential extends GLMPotential implements Scalable
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role.
-     *
-     * @param node      . {@code Node}
-     * @param variables . {@code ArrayList} of {@code Variable}.
-     * @param role      . {@code PotentialRole}.
-     * @return True if it is valid
+     * Returns true if the network is not a discrete-event simulation network and either the
+     * potential is a utility potential (role {@code UNSPECIFIED}) or its first variable is numeric.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         if (node.getProbNet().getNetworkType() instanceof DESNetworkType) {
@@ -87,7 +82,6 @@ public class LinearCombinationPotential extends GLMPotential implements Scalable
                                                     Map<Variable, String> variableValues) throws NonProjectablePotentialException.CannotEvaluate, NonProjectablePotentialException.CannotResolveVariable {
         Variable conditionedVariable = getConditionedVariable();
         int numStates = conditionedVariable.getNumStates();
-        // Fill arrays numericValues and evidencelessVariables
         
         int constantIndex = getConstantIndex(covariates);
         
@@ -156,6 +150,10 @@ public class LinearCombinationPotential extends GLMPotential implements Scalable
         scalePotential(factor);
     }
     
+    /**
+     * Returns a new potential with {@code variable} as a new parent and as a new covariate with
+     * coefficient 0, or a copy of this one if it already has the variable.
+     */
     @Override
     public Potential addVariable(Variable variable) {
         LinearCombinationPotential newPotential;
@@ -179,6 +177,10 @@ public class LinearCombinationPotential extends GLMPotential implements Scalable
         
     }
     
+    /**
+     * Returns a new potential without {@code variable} and without the covariates that mention it,
+     * or a copy of this one if it does not have the variable.
+     */
     @Override
     public Potential removeVariable(Variable variable) {
         LinearCombinationPotential newPotential;
@@ -187,10 +189,7 @@ public class LinearCombinationPotential extends GLMPotential implements Scalable
             newVariables.remove(variable);
             newPotential = new LinearCombinationPotential(newVariables, this.role);
             // Keep every covariate that does not mention the removed variable, each one with
-            // its coefficient - the mirror of addVariable, which appends both. This used to
-            // rebuild the coefficients from an empty list, so the potential came back with
-            // its covariates and no coefficients at all, and the next projection failed far
-            // from here.
+            // its coefficient - the mirror of addVariable, which appends both.
             List<VariableExpression> newCovariates = new ArrayList<>();
             List<Double> newCoefficients = new ArrayList<>();
             String removedVariableMark = "{" + variable.getName() + "}";

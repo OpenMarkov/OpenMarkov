@@ -13,8 +13,6 @@ import org.openmarkov.core.model.network.EvidenceCase;
  */
 public interface DESSimulablePotential {
 
-    // 11/04/2020; 14/08/2022 sampleConditionedVariable(Random randomGenerator, EvidenceCase parents) refactored to  sampleConditionedVariable(double randomNumber, EvidenceCase parents)  for dealing with nuisance variance
-    //15/01/2023; moved from Potential
 
 //    /**
 //     * Gets a sample of this potential conditioned by its parents the using inverse cumulative distribution method. If this variable is finite-states, it returns the index of
@@ -37,9 +35,9 @@ public interface DESSimulablePotential {
     }
 
     /**
-     * Gets a sample of this potential conditioned by its parents the using inverse cumulative distribution method. If this variable is finite-states, it returns the index of
+     * Gets a sample of this potential conditioned by its parents using the inverse cumulative distribution method. If this variable is finite-states, it returns the index of
      * the sampled state. If the variable is numeric, it returns the value sampled.
-     * @param randomNumbers array of numbers before 0 an 1 from which inverse cumulative value is computed
+     * @param randomNumbers array of numbers between 0 and 1 from which inverse cumulative value is computed
      * @param parents parents configuration with their values
      * @return  a sample of the potential when exists; Double.MAX_VALUE otherwise
      */

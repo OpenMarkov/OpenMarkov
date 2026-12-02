@@ -22,7 +22,9 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Potential identical to another but moved to another temporal slice.
+ * A potential that makes a temporal variable equal to the same variable in the previous time slice
+ * plus one cycle length: a numeric variable adds the cycle length to its value, and a finite-states
+ * variable moves the probability of each state of the parent to the next state.
  *
  * @author Manuel Arias
  * @version 1.0
@@ -35,8 +37,7 @@ public class CycleLengthShift extends Potential {
     // Constructor
     
     /**
-     * @param variables   list of variables
-     * @param cycleLength cycle length of the potential
+     * Creates the potential with the role of conditional probability.
      */
     public CycleLengthShift(List<Variable> variables, CycleLength cycleLength) {
         super(variables, PotentialRole.CONDITIONAL_PROBABILITY);
@@ -81,20 +82,14 @@ public class CycleLengthShift extends Potential {
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role
-     *
-     * @param variables List of variables
-     * @param role      PotentialRole
-     *
-     * @return True if it is valid
+     * Returns true if the network is not a discrete-event simulation network, the role is
+     * conditional probability and the two variables are the same temporal variable in two
+     * consecutive time slices, the first one in the later slice.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         if (node.getProbNet().getNetworkType() instanceof DESNetworkType) {
             return false;
         }
-        // 10/01/2023 Issue #483. Signature changed. It used to be:
-        // public static boolean validate(List<Variable> variables, PotentialRole role) {
         if (!(role == PotentialRole.CONDITIONAL_PROBABILITY && variables.size() == 2)) {
             return false;
         }
@@ -114,8 +109,9 @@ public class CycleLengthShift extends Potential {
     /**
      * Projects this shift onto a table potential. For a numeric conditioned
      * variable it returns a constant equal to the parent's numeric value plus
-     * the cycle length; for a finite-states variable it returns the parent's
-     * projected potential with its values shifted one state.
+     * the cycle length, and throws if the parent has no finding; for a
+     * finite-states variable it returns the parent's projected potential with
+     * its values shifted one state.
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> projectedPotentials) throws NonProjectablePotentialException {

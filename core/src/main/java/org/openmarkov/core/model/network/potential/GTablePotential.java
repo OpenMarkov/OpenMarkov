@@ -15,42 +15,36 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A generalized {@code TablePotential} that contains an
- * {@code Objects} table of the same type: {@code Element}.
+ * A table potential whose cells hold objects of type {@code E} instead of numbers, one per
+ * configuration of its variables.
  */
 public class GTablePotential<E> extends AbstractIndexedPotential implements CEUtilityPotential {
 
 	// Attributes
 	/**
-	 * The array buffer into which the elements of the
-	 * {@code GeneralizedTablePotential} are stored. This attribute is
-	 * public for the sake of efficiency.
+	 * The list into which the elements of the
+	 * {@code GTablePotential} are stored, one per configuration. This attribute is
+	 * public for the sake of efficiency. The constructors that take no elements leave it empty.
 	 */
 	public final List<E> elementTable;
 
 	// Constructors
 
 	/**
-	 * @param variables List of variables
+	 * Creates a potential with no role.
 	 */
 	public GTablePotential(List<Variable> variables) {
 		super(variables, null);
 		elementTable = new ArrayList<>(tableSize);
 	}
 
-	/**
-	 * @param variables List of variables
-	 * @param role Potential role
-	 */
 	public GTablePotential(List<Variable> variables, PotentialRole role) {
 		super(variables, role);
 		elementTable = new ArrayList<>(tableSize);
 	}
 
 	/**
-	 * @param variables List of variables
-	 * @param role Potential role
-	 * @param elementTable List of elements
+	 * @param elementTable List of elements, one per configuration; it is kept, not copied
 	 */
 	public GTablePotential(List<Variable> variables, PotentialRole role, List<E> elementTable) {
 		super(variables, role);
@@ -58,15 +52,14 @@ public class GTablePotential<E> extends AbstractIndexedPotential implements CEUt
 	}
 
 	// Methods
+	/** Creates a potential with the variables and the role of {@code potential} and no elements. */
 	public GTablePotential(Potential potential) {
 		this(potential.getVariables(), potential.getPotentialRole());
 	}
 
 	/**
-	 * Copy constructor. It routes through the copy constructor of the base class - which is
-	 * what replicates the comment and clones the criterion - and it is also the constructor
-	 * {@code Potential.deepCopy} looks up by reflection: without one whose parameter is
-	 * exactly this class, every deep copy of a generalized table threw.
+	 * Copy constructor; {@code Potential.deepCopy} finds it by reflection. The new potential has its
+	 * own list, with the same elements.
 	 */
 	public GTablePotential(GTablePotential<E> potential) {
 		super(potential);

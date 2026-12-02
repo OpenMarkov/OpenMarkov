@@ -36,6 +36,10 @@ public class AugmentedProbTable extends UncertainTablePotential {
     private VariableExpression[] functionValues;
     
     /*Note should be discrete variables*/
+    /**
+     * Creates a table whose cells all hold the constant {@code 1/n}, where {@code n} is the number of
+     * states of the first variable; with no variables, the only cell is {@code null}.
+     */
     @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
     public AugmentedProbTable(List<Variable> stateVariables, PotentialRole role) {
         super(stateVariables, role);
@@ -82,15 +86,13 @@ public class AugmentedProbTable extends UncertainTablePotential {
     }
     
     /**
-     * Internal constructor used to create a projected potential.
+     * Creates a potential on {@code table}, which is kept, not copied, as in a projected potential.
      *
-     * @param stateVariables  . {@code ArrayList} of {@code Variable}
-     * @param role            . {@code PotentialRole}
-     * @param table           . {@code double[]}
+     * @param table           Cells of the table.
      * @param initialPosition First position in {@code table} (used in projected
      *                        potentials).
-     * @param offsets         of variables. {@code int[]}
-     * @param dimensions      . Number of states of each variable. {@code int[]}
+     * @param offsets         Offsets of the variables.
+     * @param dimensions      Number of states of each variable.
      */
     private AugmentedProbTable(List<Variable> stateVariables, PotentialRole role, VariableExpression[] table, int initialPosition,
                            int[] offsets, int[] dimensions) {
@@ -113,15 +115,8 @@ public class AugmentedProbTable extends UncertainTablePotential {
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role.
-     * Firstly I suppose we have only discrete variables and at least one parent is NUMERIC
-     *
-     * @param node      . {@code Node}
-     * @param variables . {@code List} of {@code Variable}.
-     * @param role      . {@code PotentialRole}.
-     *
-     * @return True if an instance of a certain Potential type makes sense given the variables and the potential role.
+     * Returns true if the variable of {@code node} is finite-states or discretized and some variable
+     * of {@code variables} other than the first is numeric.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         VariableType variableType = node.getVariable().getVariableType();
@@ -134,13 +129,11 @@ public class AugmentedProbTable extends UncertainTablePotential {
     }
     
     /*******
-     * Assigns a value at the table for the combination of a set of variables
-     * and the corresponding state indices.
+     * Assigns a function to the cell given by the state indices of a set of variables.
+     * Variables that are not in this potential are ignored; those of the potential
+     * that are missing from {@code variables} are taken in their first state.
      *
-     * @param variables the variables
-     *            . {@code ArrayList} of {@code Variable}
-     * @param statesIndexes the states indexes
-     *            . {@code int[]}
+     * @param statesIndexes state index of each variable of {@code variables}
      * @param function value to be assigned
      */
     public void setValue(List<Variable> variables, int[] statesIndexes, VariableExpression function) {
@@ -157,14 +150,11 @@ public class AugmentedProbTable extends UncertainTablePotential {
     
     /**
      * Given a set of variables and a set of corresponding states indices, gets
-     * the corresponding value in the table.
+     * the corresponding function in the table. Variables that are not in this
+     * potential are ignored; those of the potential that are missing from
+     * {@code stateVariables} are taken in their first state.
      *
-     * @param stateVariables . {@code ArrayList} of {@code Variable}
-     * @param statesIndices  . {@code int[]}
-     *
-     * @return {@code double}
-     * Condition: All the variables in this potentials are included into the
-     * received variables.
+     * @param statesIndices  state index of each variable of {@code stateVariables}
      */
     public VariableExpression getFunctionValue(List<Variable> stateVariables, int[] statesIndices) {
         int position = 0;
@@ -222,6 +212,7 @@ public class AugmentedProbTable extends UncertainTablePotential {
         return isEqual;
     }
     
+    /** Always throws: the cells hold expressions, not numbers. */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> alreadyProjectedPotentials) throws NonProjectablePotentialException.PotentialCannotBeConvertedToATable {
         throw new NonProjectablePotentialException.PotentialCannotBeConvertedToATable(this);
@@ -235,6 +226,7 @@ public class AugmentedProbTable extends UncertainTablePotential {
         return false;
     }
     
+    /** Does nothing. */
     @Override public void scalePotential(double scale) {
     }
     

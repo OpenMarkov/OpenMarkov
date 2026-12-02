@@ -39,6 +39,10 @@ public class IndicatorPotential extends Potential implements DESSimulablePotenti
      */
     private double pOccurrence = 1;
     
+    /**
+     * @throws InvalidArgumentException if {@code tte} or {@code pOccurrence} is not valid; see
+     *         {@link #isValidTte} and {@link #isValidPOccurrence}
+     */
     public IndicatorPotential(List<Variable> variables, PotentialRole role, double tte, double pOccurrence) {
         this(variables, role);
         setTte(tte);
@@ -96,14 +100,7 @@ public class IndicatorPotential extends Potential implements DESSimulablePotenti
     }
     
     /**
-     * Returns whether this type of Potential is suitable for the list of
-     * variables and the potential role given.
-     *
-     * @param node      . {@code Node}
-     * @param variables . {@code List} of {@code Variable}.
-     * @param role      . {@code PotentialRole}.
-     *
-     * @return True the node is an event
+     * Returns true if the node is an event node.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         return (node.getNodeType() == NodeType.EVENT);
@@ -170,7 +167,6 @@ public class IndicatorPotential extends Potential implements DESSimulablePotenti
      */
     @Override
     public Potential reorder(List<Variable> newOrderOfVariables) {
-        // TODO Auto-generated method stub
         return null;
     }
     
@@ -180,7 +176,6 @@ public class IndicatorPotential extends Potential implements DESSimulablePotenti
      */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
-        // TODO Auto-generated method stub
         return null;
     }
     
@@ -191,6 +186,7 @@ public class IndicatorPotential extends Potential implements DESSimulablePotenti
         return pOccurrence;
     }
     
+    /** @throws InvalidArgumentException if {@code pOccurrence} is not valid; see {@link #isValidPOccurrence} */
     public void setpOccurrence(double pOccurrence) {
         // Written so that NaN does not pass either
         if (!isValidPOccurrence(pOccurrence)) {
@@ -206,8 +202,9 @@ public class IndicatorPotential extends Potential implements DESSimulablePotenti
         return tte;
     }
     
+    /** @throws InvalidArgumentException if {@code tte} is not valid; see {@link #isValidTte} */
     public void setTte(double tte) {
-        // NaN and infinity used to pass: the event never happened, without a warning. A probability 0 says that
+        // NaN and infinity are refused: a probability 0 says that the event never happens
         if (!isValidTte(tte)) {
             throw new InvalidArgumentException(tte, "time to event", "must be a finite number not below 0");
         }

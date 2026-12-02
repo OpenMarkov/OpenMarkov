@@ -28,6 +28,7 @@ import java.util.Map;
 
 /**
  * This class implements a potential which is function of the values provided by the parents.
+ * It is not offered for any node: {@link #validate} always returns false.
  * TODO Which parents???
  * Has they to be numeric or may we have "finites states" which have one value associated? For example male=1, female=0
  *
@@ -44,9 +45,6 @@ public class FunctionPotentialOld extends GLMPotential implements DESSimulablePo
      */
     protected static final double COEFFICIENT = 1;
     
-    /**
-     * Evaluates the function 19/08/2022 - changed to final field to speed the simulation
-     */
     private final Evaluator evaluator = new Evaluator();
     
     /**
@@ -80,14 +78,8 @@ public class FunctionPotentialOld extends GLMPotential implements DESSimulablePo
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role.
+     * Always returns false.
      * UNCLEAR--&#62; Should the parents be numeric
-     *
-     * @param node      . {@code Node}
-     * @param variables . {@code ArrayList} of {@code Variable}.
-     * @param role      . {@code PotentialRole}.
-     * @return True if it is valid
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
 // 17/10/2020
@@ -112,11 +104,6 @@ public class FunctionPotentialOld extends GLMPotential implements DESSimulablePo
         return this.covariates[0].asStringExpression();
     }
     
-    /**
-     * Process and sets  {codefunction}
-     *
-     * @param function - The function (unprocessed) to be set
-     */
     
     public void setFunction(String function) {
         setCovariates(new VariableExpression[]{new VariableExpression(this.variables, function)});
@@ -125,7 +112,7 @@ public class FunctionPotentialOld extends GLMPotential implements DESSimulablePo
     /**
      * Only throws NonProjectablePotentialException because this potential cannot be projected to a table
      *
-     * @throws NonProjectablePotentialException NonProjectablePotentialException
+     * @throws NonProjectablePotentialException always
      */
     @Override public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions,
                                                           List<TablePotential> projectedPotentials) throws NonProjectablePotentialException {
@@ -146,7 +133,7 @@ public class FunctionPotentialOld extends GLMPotential implements DESSimulablePo
     /**
      * Only throws NonProjectablePotentialException because this potential cannot be projected to a table
      *
-     * @throws NonProjectablePotentialException NonProjectablePotentialException
+     * @throws NonProjectablePotentialException always
      */
     @Override protected TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions,
                                                           double[] coefficients, String[] covariates, List<Variable> evidencelessVariables,
@@ -159,18 +146,12 @@ public class FunctionPotentialOld extends GLMPotential implements DESSimulablePo
         return new FunctionPotentialOld(this);
     }
     
-    /**
-     * Multiplies function by {@code scale}
-     *
-     * @param scale - the scale factor
-     */
     /** A formula has no Constant: it is the whole expression. */
     @Override public VariableExpression[] getMandatoryCovariatesOfThisPotential() {
         return new VariableExpression[0];
     }
 
     @Override public void scalePotential(double scale) {
-// 24/10/2023 'Double(double)' is deprecated and marked for removal
 //		String scaleString = new Double(scale).toString();
 //
         String scaleString = ReferencedExpression.toExpression(scale);
@@ -182,11 +163,11 @@ public class FunctionPotentialOld extends GLMPotential implements DESSimulablePo
      * Adds the variable to the new potential. The function does not change
      *
      * @param variable - the variable to be added
-     * @return a FunctionPotential with the new variabla
+     * @return a FunctionPotential with the new variable, or a copy of this one if it already has it as a parent
      */
     @Override public Potential addVariable(Variable variable) {
         FunctionPotentialOld newPotential = null;
-        //18/03/2023 -- for self-loop in DESnets; added check with conditioned variable; FIXME this can happen when it is not a DESnet?
+        // for self-loop in DESnets; FIXME this can happen when it is not a DESnet?
         if (!(variables.subList(1, variables.size()).contains(variable))) {
             //
             List<Variable> newVariables = new ArrayList<>(variables);
@@ -199,11 +180,6 @@ public class FunctionPotentialOld extends GLMPotential implements DESSimulablePo
         }
         return newPotential;
     }
-/*
-Potential#removeVariable changes the potential to Uniform and org.openmarkov.core.action.RemoveLinkEdit.doEdit then checks
-if the potential is projectable. If the potential is not, does not remove the link properly. I do not know the reason, so I do not change it.
-As FunctionPotential is not projectable I leave the default behaviour
- */
 //	/**
 //	 * Removes a variable from FunctionPotential. If the function does not use the variable,
 //	 * the function does not change, otherwise the function is set to its default value
@@ -225,11 +201,11 @@ As FunctionPotential is not projectable I leave the default behaviour
 //	}
     
     /**
-     * Removes a variable from FunctionPotential. If the function does not use the variable,
-     * the function does not change, otherwise the function is set to its default value
+     * Removes a variable from FunctionPotential. If the function contains {@code #{vN}}, where
+     * {@code N} is the position of the variable, returns a potential without the variable and with
+     * the default function; otherwise returns a copy of this potential, which keeps the variable.
      *
      * @param variable - the variable to be removed
-     * @return a FunctionPotential without the variable
      */
     @Override public Potential removeVariable(Variable variable) {
         if (variables.contains(variable)) {
@@ -262,12 +238,9 @@ As FunctionPotential is not projectable I leave the default behaviour
         return false;
     }
 
-// 19/08/2022 - used double instead of Random and evaluator object only create once
     
     /**
-     * @param values Values
      * @return The value obtained by evaluation the function for the assignment of variables given by 'values'
-     * @throws EvaluationException EvaluationException
      */
     public String getValue(Map<Variable, String> values) throws EvaluationException, NonProjectablePotentialException.CannotEvaluate, NonProjectablePotentialException.CannotResolveVariable {
         return this.covariates[0].evaluateWith(values);
@@ -292,7 +265,6 @@ As FunctionPotential is not projectable I leave the default behaviour
      */
     @Override
     public Potential reorder(List<Variable> newOrderOfVariables) {
-        // TODO Auto-generated method stub
         return null;
     }
 
@@ -302,7 +274,6 @@ As FunctionPotential is not projectable I leave the default behaviour
      */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
-        // TODO Auto-generated method stub
         return null;
     }
     

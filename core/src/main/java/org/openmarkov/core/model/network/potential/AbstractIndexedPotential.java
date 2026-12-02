@@ -18,9 +18,9 @@ import java.util.List;
  * {@link TablePotential} and {@link GTablePotential}.
  * <p>
  * It does <em>not</em> own a {@code values} array; subclasses decide how to
- * store their data.  The fields {@code dimensions}, {@code offsets},
- * {@code tableSize} and {@code initialPosition} are computed once in the
- * constructor and are available to all descendants.
+ * store their data.  The constructors compute {@code dimensions},
+ * {@code offsets} and {@code tableSize} from the variables;
+ * {@code initialPosition} starts at 0.
  *
  * @author Manuel Arias Calleja
  * @since OpenMarkov 0.3
@@ -76,15 +76,8 @@ public abstract class AbstractIndexedPotential extends Potential {
     }
 
     /**
-     * Copy constructor.
-     * <p>
-     * {@code super(source)} invokes {@code Potential(Potential)} which calls
-     * {@code this(variables, role)} within the {@code Potential} class — that
-     * path does <em>not</em> pass through
-     * {@code AbstractIndexedPotential(variables, role)}, so
-     * {@code dimensions}, {@code offsets} and {@code tableSize} would remain
-     * uninitialised after the super-chain.  We therefore recompute them
-     * explicitly here.
+     * Copy constructor. It copies the initial position of {@code source} and
+     * computes the dimensions, offsets and table size again from its variables.
      *
      * @param source Source potential to copy from.
      */
@@ -148,8 +141,6 @@ public abstract class AbstractIndexedPotential extends Potential {
 
     /**
      * Calculates the product of the number of states of all variables.
-     * In projected potentials {@code tableSize} can be less than the backing
-     * array length.
      *
      * @param variables List of variables.
      * @return Product of the number of states of all variables.
@@ -178,7 +169,8 @@ public abstract class AbstractIndexedPotential extends Potential {
      * <p>
      * The accumulated offset for position {@code i} represents the increment
      * (positive or negative) in the position of the {@code otherVariables}
-     * table when variable {@code i} of {@code variables} is incremented by one.
+     * table when variable {@code i} of {@code variables} is incremented by one
+     * and the variables before it go back to their first state.
      *
      * @param variables      Variables whose order drives the traversal.
      * @param otherVariables Variables of the other potential.
@@ -216,7 +208,6 @@ public abstract class AbstractIndexedPotential extends Potential {
 
     /**
      * Uses accumulated offsets to calculate the next position in a potential.
-     * The content of {@code actualPosition} will be modified.
      *
      * @param actualPosition   Current position.
      * @param actualCoordinate Array of current coordinates (modified in place).
@@ -259,6 +250,9 @@ public abstract class AbstractIndexedPotential extends Potential {
     /**
      * Returns the linear position for a configuration of variables that are
      * not necessarily in the same order as the variables in the potential.
+     * If the number of findings differs from the number of variables, the
+     * first variable is taken to be missing from {@code configuration} and its
+     * first state is used.
      *
      * @param configuration Evidence case.
      * @return Linear position.

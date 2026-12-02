@@ -13,8 +13,7 @@ package org.openmarkov.core.model.network.potential;
  *
  * <p>Implementations can be returned by variable-elimination cores and
  * consumed by CE-specific tasks (VECEAnalysis, VECEPSA, ...). The interface
- * is intentionally empty; it exists to replace unchecked downcasts in the
- * CE pipeline with a typed return value.</p>
+ * has no methods: it only marks the type.</p>
  */
 public interface CEUtilityPotential {
 }
