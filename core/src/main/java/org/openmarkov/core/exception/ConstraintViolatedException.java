@@ -47,6 +47,9 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 import java.util.stream.Collectors;
 
+/**
+ * A network, or an edit of it, that breaks a constraint of the network. Each nested class is one way of breaking one.
+ */
 public abstract class ConstraintViolatedException extends OpenMarkovException {
     public final PNConstraint constraint;
     
@@ -55,6 +58,10 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         this.constraint = constraint;
     }
     
+    /**
+     * Returns the message that names the constraint, followed on another line by the message of the concrete
+     * exception.
+     */
     @Override public @NotNull String localize(LocalizationFormatter formatter) {
         String constraintExceptionMessage = Localizable.localize(this, formatter, ConstraintViolatedException.class.getName());
         String concreteExceptionMessage = Localizable.localize(this, formatter, this.getClass().getName());
@@ -73,6 +80,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         return constraint == null ? List.of() : List.of(constraint);
     }
 
+    /** Several violations found together; the message groups them by constraint. */
     public static class MultipleConstraintsViolated extends ConstraintViolatedException {
         
         private final TreeMap<PNConstraint, TreeSet<ConstraintViolatedException>> exceptionsMap;
@@ -157,6 +165,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         
     }
     
+    /** A link to be added or inverted already exists. */
     public static class LinkAlreadyExists extends ConstraintViolatedException {
         public LinkAlreadyExists(DistinctLinks constraint, Node from, Node to) {
             super(constraint);
@@ -168,6 +177,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Node to;
     }
     
+    /** A variable gets the name of another variable of the network. */
     public static class VariableNameIsAlreadyPresent extends ConstraintViolatedException {
         
         public VariableNameIsAlreadyPresent(DistinctVariableNames constraint, String name) {
@@ -178,6 +188,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final String name;
     }
     
+    /** A link would give a node more parents than the network allows. */
     public static class NodeCannotHaveMoreParents extends ConstraintViolatedException {
         
         public NodeCannotHaveMoreParents(MaxNumParents constraint, Node node, int parentsSize) {
@@ -190,6 +201,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final int parentsSize;
     }
     
+    /** A link that learning cannot add, because the model network it follows does not allow it. */
     public static class ModelDoesNotAllowAddingLink extends ConstraintViolatedException {
         
         public ModelDoesNotAllowAddingLink(ModelNetworkConstraint constraint, Variable from, Variable to) {
@@ -202,6 +214,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Variable to;
     }
     
+    /** A link that learning cannot invert, because the model network it follows does not allow it. */
     public static class ModelDoesNotAllowInvertingLink extends ConstraintViolatedException {
         
         public ModelDoesNotAllowInvertingLink(ModelNetworkConstraint constraint, Variable from, Variable to) {
@@ -214,6 +227,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Variable to;
     }
     
+    /** A link that learning cannot remove, because the model network it follows does not allow it. */
     public static class ModelDoesNotAllowRemovingLink extends ConstraintViolatedException {
         
         public ModelDoesNotAllowRemovingLink(ModelNetworkConstraint constraint, Variable from, Variable to) {
@@ -226,6 +240,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Variable to;
     }
     
+    /** A chance variable without a potential of its own. */
     public static class VariableHasNoPotentials extends ConstraintViolatedException {
         
         public VariableHasNoPotentials(AllChanceVariablesHaveChancePotentials constraint, Variable variable) {
@@ -236,6 +251,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Variable variable;
     }
     
+    /** A node with more than one link to the same node. */
     public static class NodeHasRepeatedLinks extends ConstraintViolatedException {
         
         public NodeHasRepeatedLinks(DistinctLinks distinctLinks, Node node) {
@@ -246,6 +262,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Node node;
     }
     
+    /** A node with more than one probability or utility relation. */
     public static class NodeHasMoreThanOneRelation extends ConstraintViolatedException {
         
         public NodeHasMoreThanOneRelation(OneRelationPerNode constraint, Node node, int numRelations) {
@@ -258,6 +275,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final int numRelations;
     }
     
+    /** A node with more parents than the network allows. */
     public static class NodeHasMoreParentsThanAllowed extends ConstraintViolatedException {
         
         public NodeHasMoreParentsThanAllowed(MaxNumParents maxNumParents, Node child, int numParents, int maxNumOfParentsAllowed) {
@@ -272,6 +290,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final int maxNumOfParentsAllowed;
     }
     
+    /** An always-observed variable that is a descendant of a decision node. */
     public static class AlwaysObservedVariableIsDescendantOfDecisionNode extends ConstraintViolatedException {
         
         public AlwaysObservedVariableIsDescendantOfDecisionNode(NoAlwaysObservedDescendantOfDecision constraint, Node alwaysObservedNode, Node decisionNode) {
@@ -285,6 +304,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
     }
     
     
+    /** A link from a time slice to an earlier one. */
     public static class CannotAddLinkToAPreviousTimeSlice extends ConstraintViolatedException {
         
         public CannotAddLinkToAPreviousTimeSlice(NoBackwardLink constraint, Variable parentVariable, Variable childVariable) {
@@ -297,6 +317,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Variable childVariable;
     }
     
+    /** A link that is part of a cycle of more than one node with no event node. */
     public static class CycleWithoutAnEvent extends ConstraintViolatedException {
         
         public CycleWithoutAnEvent(EveryCycleHasAnEvent constraint, Node parent, Node child) {
@@ -309,6 +330,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Node child;
     }
     
+    /** A link that closes a cycle. */
     public static class ThereIsACycle extends ConstraintViolatedException {
         
         public ThereIsACycle(NoCycle noCycle, Node parent, Node child) {
@@ -321,6 +343,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Node child;
     }
     
+    /** A variable with an empty name. */
     public static class NameOfVariableCannotBeEmpty extends ConstraintViolatedException {
         
         public NameOfVariableCannotBeEmpty(PNConstraint constraint, Variable variable) {
@@ -331,6 +354,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Variable variable;
     }
     
+    /** A variable name with a character that a network file cannot keep. */
     public static class NameOfVariableHasACharacterAFileCannotKeep extends ConstraintViolatedException {
         
         public NameOfVariableHasACharacterAFileCannotKeep(PNConstraint constraint, String variableName,
@@ -344,6 +368,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final String character;
     }
     
+    /** A variable renamed with the name of another variable. */
     public static class NameOfVariableIsAlreadyPresent extends ConstraintViolatedException {
         
         public NameOfVariableIsAlreadyPresent(PNConstraint constraint, String variableName) {
@@ -355,6 +380,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
     }
     
     
+    /** A link that would mix, among the parents of a utility node, utility nodes with chance or decision nodes. */
     public static class MixedParentDoesntAllowThisNodeType extends ConstraintViolatedException {
         
         public MixedParentDoesntAllowThisNodeType(NoMixedParents constraint, Node child, Node parent) {
@@ -367,6 +393,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Node parent;
     }
     
+    /** A utility node whose parents mix utility nodes with chance or decision nodes. */
     public static class MixedParentContainsMoreThanOneSet extends ConstraintViolatedException {
         
         public MixedParentContainsMoreThanOneSet(NoMixedParents constraint, Node child, List<Node> chanceOrDecisionNodes, List<Node> utilityNodes) {
@@ -382,6 +409,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
     }
     
     
+    /** Two nodes joined by both a directed and an undirected link. */
     public static class DirectedLinkCannotMatchAnUndirectedLink extends ConstraintViolatedException {
         
         public DirectedLinkCannotMatchAnUndirectedLink(NoMultipleLinks constraint, Node node1, Node node2) {
@@ -394,6 +422,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Node node2;
     }
     
+    /** A link from a node to itself. */
     public static class CannotSelfLink extends ConstraintViolatedException {
         
         public CannotSelfLink(NoSelfLoop constraint, Node node) {
@@ -405,6 +434,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
     }
     
     
+    /** A node that is not a utility node with a utility node as parent. */
     public static class CannotHaveUtilityParent extends ConstraintViolatedException {
         
         public CannotHaveUtilityParent(NoUtilityParent constraint, Node child, Node utilityNode) {
@@ -417,6 +447,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Node utilityNode;
     }
     
+    /** A temporal variable in a network that admits only atemporal ones. */
     public static class OnlyAtemporalVariablesAllowed extends ConstraintViolatedException {
         
         public OnlyAtemporalVariablesAllowed(OnlyAtemporalVariables onlyAtemporalVariables, Variable variable) {
@@ -427,6 +458,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Variable variable;
     }
     
+    /** A node that is not a chance node in a network that admits only chance nodes. */
     public static class OnlyChanceNodesAllowed extends ConstraintViolatedException {
         
         public OnlyChanceNodesAllowed(OnlyChanceNodes onlyChanceNodes, Variable variable) {
@@ -438,8 +470,8 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
     }
     
     /**
-     * A network that does not admit events would get one. It names the variable, which exists before the node: the
-     * node, when it was to be added, did not, and the message said «>>> eventNode is null <<<» (error 178)
+     * A network that does not admit events would get one. It names the variable, which exists before the node
+     * (error 178).
      */
     public static class CannotHaveEventNodeException extends ConstraintViolatedException {
         
@@ -453,6 +485,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
     }
     
     
+    /** More than one event node without parents, in a network that admits only one initial event. */
     public static class OnlyOneOrphanInitialEventException extends ConstraintViolatedException {
         
         public final List<Node> orphanEventNodes;
@@ -475,6 +508,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         }
     }
 
+    /** A link from a node to itself, in a network that admits such links only on event and chance nodes. */
     public static class OnlySelfLoopsWithEventAndChanceNodesException extends ConstraintViolatedException {
         
         public final Node node;
@@ -486,6 +520,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
     }
     
     
+    /** A variable that is not continuous in a network that admits only continuous variables. */
     public static class OnlyContinuousVariablesAllowed extends ConstraintViolatedException {
         
         public OnlyContinuousVariablesAllowed(OnlyContinuousVariables onlyContinuousVariables, Variable variable) {
@@ -496,6 +531,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Variable variable;
     }
     
+    /** A node with undirected links in a network that admits only directed links. */
     public static class OnlyDirectedLinksAllowed extends ConstraintViolatedException {
         
         public OnlyDirectedLinksAllowed(OnlyDirectedLinks onlyDirectedLinks, Node node, List<Node> siblings) {
@@ -509,6 +545,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final List<Node> siblings;
     }
     
+    /** A variable that is not discrete in a network that admits only discrete variables. */
     public static class OnlyDiscreteVariablesAllowed extends ConstraintViolatedException {
         
         public OnlyDiscreteVariablesAllowed(OnlyDiscreteVariables onlyDiscreteVariables, Variable variable) {
@@ -522,6 +559,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
     
     
     
+    /** A variable with an agent in a network that admits only one agent, where variables have none. */
     public static class OnlyOneAgentAllowed extends ConstraintViolatedException {
         
         public OnlyOneAgentAllowed(OnlyOneAgent constraint, Variable variable) {
@@ -532,6 +570,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Variable variable;
     }
     
+    /** An atemporal variable in a network that admits only temporal ones. */
     public static class OnlyTemporalVariablesAllowed extends ConstraintViolatedException {
         
         public OnlyTemporalVariablesAllowed(OnlyTemporalVariables constraint, Variable variable) {
@@ -542,6 +581,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Variable variable;
     }
     
+    /** A network that admits only one agent and has a list of agents. */
     public static class OnlyOneAgentAllowedInNetwork extends ConstraintViolatedException {
         
         public OnlyOneAgentAllowedInNetwork(OnlyOneAgent onlyOneAgent, ProbNet probNet) {
@@ -552,6 +592,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final ProbNet probNet;
     }
     
+    /** A node with directed links to children in a network that admits only undirected links. */
     public static class OnlyUndirectedLinksCannotHaveChildren extends ConstraintViolatedException {
         
         public OnlyUndirectedLinksCannotHaveChildren(OnlyUndirectedLinks onlyUndirectedLinks, Node node, List<Node> children) {
@@ -564,6 +605,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final List<Node> children;
     }
     
+    /** A node with directed links from parents in a network that admits only undirected links. */
     public static class OnlyUndirectedLinksCannotHaveParents extends ConstraintViolatedException {
         
         public OnlyUndirectedLinksCannotHaveParents(OnlyUndirectedLinks onlyUndirectedLinks, Node node, List<Node> parents) {
@@ -576,6 +618,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final List<Node> parents;
     }
     
+    /** A network without utility nodes, which it must have. */
     public static class NetworkHasNoUtilityNodes extends ConstraintViolatedException {
         
         public NetworkHasNoUtilityNodes(PNConstraint properUtilityPotentials, ProbNet probNet) {
@@ -587,6 +630,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
     }
 
     
+    /** A network whose number of utility potentials differs from its number of utility nodes. */
     public static class NumOfPotentialsMismatchesNumOfUtilities extends ConstraintViolatedException {
         
         public NumOfPotentialsMismatchesNumOfUtilities(UtilityNodes utilityNodes, int numUtilityNodes, int numUtilityPotentials) {
@@ -599,6 +643,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final int numUtilityPotentials;
     }
     
+    /** A link with revelation conditions in a network that does not admit them. */
     public static class NetworkCannotHaveRevelationArcs extends ConstraintViolatedException {
 
         public NetworkCannotHaveRevelationArcs(PNConstraint constraint, Variable parentVariable,
@@ -612,6 +657,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Variable childVariable;
     }
 
+    /** A link with restrictions in a network that does not admit them. */
     public static class NetworkCannotHaveLinkRestrictions extends ConstraintViolatedException {
 
         public NetworkCannotHaveLinkRestrictions(PNConstraint constraint, Variable parentVariable,
@@ -625,6 +671,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Variable childVariable;
     }
 
+    /** A decision criterion with an empty name. */
     public static class CriterionNameIsEmpty extends ConstraintViolatedException {
         
         public CriterionNameIsEmpty(ValidCriterionName constraint, Criterion criterion) {
@@ -635,6 +682,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Criterion criterion;
     }
     
+    /** A decision criterion with the name of another criterion. */
     public static class CriterionNameIsAlreadyPresent extends ConstraintViolatedException {
         
         public CriterionNameIsAlreadyPresent(ValidCriterionName constraint, Criterion criterion, String name) {
@@ -647,6 +695,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final String name;
     }
     
+    /** A state of a node with an empty name. */
     public static class NameOfStateCannotBeEmpty extends ConstraintViolatedException {
         
         public NameOfStateCannotBeEmpty(ValidState constraint, Node node) {
@@ -657,6 +706,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final Node node;
     }
     
+    /** A state name with a character that a network file cannot keep. */
     public static class NameOfStateHasACharacterAFileCannotKeep extends ConstraintViolatedException {
         
         public NameOfStateHasACharacterAFileCannotKeep(ValidState constraint, Node node, String stateName,
@@ -672,6 +722,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final String character;
     }
     
+    /** A new state with the name of a state that the node already has. */
     public static class StateAlreadyExists extends ConstraintViolatedException {
         
         public StateAlreadyExists(ValidState validState, Node node, String newState) {
@@ -684,6 +735,7 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final String newState;
     }
     
+    /** A node with two states of the same name. */
     public static class StateDuplicated extends ConstraintViolatedException {
         
         public StateDuplicated(ValidState validState, Node node, String stateName) {

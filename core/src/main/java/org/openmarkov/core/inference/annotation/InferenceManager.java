@@ -55,7 +55,7 @@ public class InferenceManager {
     private final Map<String, Class<? extends InferenceAlgorithm>> inferenceAlgorithms;
 
     /**
-     * Constructor for InferenceManager.
+     * Finds the inference algorithms annotated with {@link InferenceAnnotation}.
      */
     public InferenceManager() {
         this.inferenceAlgorithms = new TreeMap<>();
@@ -68,8 +68,6 @@ public class InferenceManager {
     /**
      * Returns the list of the names of the algorithms that can evaluate the
      * given instance of ProbNet
-     *
-     * @param probNet Network
      *
      * @return the list of the names of the algorithms that can evaluate the network
      */
@@ -85,8 +83,6 @@ public class InferenceManager {
 
     /**
      * Returns an instance of every algorithm that can evaluate the given instance of ProbNet
-     *
-     * @param probNet Network
      *
      * @return the algorithms that can evaluate the network, one instance each
      */
@@ -105,11 +101,8 @@ public class InferenceManager {
      * Returns an instance of the algorithm whose names we receive as a
      * parameter, given the ProbNet
      *
-     * @param algorithmName Algorithm name
-     * @param probNet       Network
-     *
      * @return an instance of the algorithm of that name, or {@code null} if no algorithm
-     * is registered under it
+     * is registered under it or it cannot be built
      *
      * @throws NotEvaluableNetworkException if the algorithm exists but refuses the network
      * @throws ConstraintViolatedException  if the network breaks a constraint the algorithm imposes
@@ -123,8 +116,6 @@ public class InferenceManager {
     /**
      * Returns an instance of the default algorithm given the ProbNet: variable elimination
      * when it accepts the network, and otherwise any registered algorithm that does.
-     *
-     * @param probNet Network
      *
      * @return an instance of the default algorithm, or {@code null} if no registered
      * algorithm can evaluate the network
@@ -146,8 +137,6 @@ public class InferenceManager {
     /**
      * Returns an instance of the default approximate algorithm given the
      * ProbNet
-     *
-     * @param probNet Network
      *
      * @return an instance of the default approximate algorithm, or {@code null} if it
      * is not registered or does not accept the network
@@ -199,9 +188,7 @@ public class InferenceManager {
     }
 
     /**
-     * This method gets all the plugins with InferenceType annotations
-     *
-     * @return a list with the plugins detected with InferenceType annotations.
+     * Returns the subclasses of {@link InferenceAlgorithm} annotated with {@link InferenceAnnotation}.
      */
     private static @NotNull Stream<Class<? extends InferenceAlgorithm>> findAllInferencePlugins() {
         return PluginSearch.init()

@@ -12,6 +12,10 @@ import org.openmarkov.core.localize.ClassLocalizable;
 import org.openmarkov.core.localize.Localizable;
 import org.openmarkov.core.stringformat.LocalizationFormatter;
 
+/**
+ * Options for the evaluation of a temporal network: the horizon, as a number of time slices, and the moment of each
+ * cycle at which the transitions between states happen.
+ */
 public class TemporalOptions implements Cloneable, ClassLocalizable {
 
 	private int horizon;
@@ -49,6 +53,10 @@ public class TemporalOptions implements Cloneable, ClassLocalizable {
 		return new TemporalOptions(this);
 	}
     
+    /**
+     * Moment of a cycle at which the transitions happen: at its beginning, in its middle, which halves the utilities
+     * of the first and last cycles, or at its end.
+     */
     public enum TransitionTime implements Localizable {
         BEGINNING, HALF, END;
         

@@ -26,6 +26,7 @@ import java.util.List;
 // or shown with JOptionPanel, leading to further bugs. This might be a RuntimeException.
 public abstract sealed class NonProjectablePotentialException extends OpenMarkovException {
 
+    /** A utility node whose utility function is being computed has a potential that is neither a sum nor a product. */
     public static final class SuperValueMustBeSumOrProduct extends NonProjectablePotentialException {
         public SuperValueMustBeSumOrProduct(Potential potential) {
             this.potential = potential;
@@ -34,6 +35,7 @@ public abstract sealed class NonProjectablePotentialException extends OpenMarkov
         public final Potential potential;
     }
     
+    /** A potential that cannot be projected as a table. */
     public static final class PotentialCannotBeConvertedToATable extends NonProjectablePotentialException {
         public PotentialCannotBeConvertedToATable(Potential potential) {
             this.potential = potential;
@@ -42,12 +44,6 @@ public abstract sealed class NonProjectablePotentialException extends OpenMarkov
         public final Potential potential;
     }
     
-    /**
-     * A generalized linear model needs exactly one coefficient per covariate. Nothing stops the
-     * two from being set separately and out of step — the file readers set the coefficients first
-     * and the covariates only if the file carries them — so the mismatch is caught here, when the
-     * potential is asked to project itself, and reported with both counts.
-     */
     /** A numeric variable with a uniform distribution has no value to compute with until it gets a finding. */
     public static final class NumericVariableNeedsAFinding extends NonProjectablePotentialException {
         public NumericVariableNeedsAFinding(Variable variable) {
@@ -166,6 +162,7 @@ public abstract sealed class NonProjectablePotentialException extends OpenMarkov
         public final Variable utilityVariable;
     }
 
+    /** A generalized linear model that lacks a covariate it must have. */
     public static final class MissingMandatoryCovariate extends NonProjectablePotentialException {
         public MissingMandatoryCovariate(Potential potential, String covariate) {
             this.potential = potential;
@@ -176,6 +173,10 @@ public abstract sealed class NonProjectablePotentialException extends OpenMarkov
         public final String covariate;
     }
 
+    /**
+     * A generalized linear model whose number of coefficients differs from its number of covariates: it needs exactly
+     * one coefficient per covariate.
+     */
     public static final class CoefficientsDoNotMatchCovariates extends NonProjectablePotentialException {
         public CoefficientsDoNotMatchCovariates(Potential potential, int coefficientCount, int covariateCount) {
             this.potential = potential;
@@ -188,6 +189,7 @@ public abstract sealed class NonProjectablePotentialException extends OpenMarkov
         public final int covariateCount;
     }
 
+    /** A potential that cannot be projected as a table because one of its variables is numeric and has no finding. */
     public static final class PotentialCannotBeConvertedToATableDueToVariable extends NonProjectablePotentialException {
         public PotentialCannotBeConvertedToATableDueToVariable(Potential potential, Variable variable) {
             this.potential = potential;
@@ -198,6 +200,7 @@ public abstract sealed class NonProjectablePotentialException extends OpenMarkov
         public final Variable variable;
     }
     
+    /** A potential that cannot be projected because the evidence has no finding on one of its variables. */
     public static final class MissingVariableInEvidence extends NonProjectablePotentialException {
         public MissingVariableInEvidence(Variable variable, EvidenceCase evidenceCase) {
             this.variable = variable;
@@ -208,6 +211,10 @@ public abstract sealed class NonProjectablePotentialException extends OpenMarkov
         public final EvidenceCase evidenceCase;
     }
     
+    /**
+     * A potential that cannot be projected without a finding on a numeric variable, such as the time variable of a
+     * hazard or the root variable of a tree, and the evidence has none.
+     */
     public static final class MissingEvidenceInVariable extends NonProjectablePotentialException {
         public MissingEvidenceInVariable(Potential potential, Variable timeVariable) {
             this.potential = potential;
@@ -218,6 +225,7 @@ public abstract sealed class NonProjectablePotentialException extends OpenMarkov
         public final Variable timeVariable;
     }
     
+    /** The finding on the numeric root variable of a tree falls in none of its branches. */
     public static final class TopVariableNotInDomain extends NonProjectablePotentialException {
         public TopVariableNotInDomain(TreeADDPotential treeADDPotential, List<TreeADDBranch> branches) {
             this.treeADDPotential = treeADDPotential;
@@ -229,6 +237,7 @@ public abstract sealed class NonProjectablePotentialException extends OpenMarkov
     }
     
     //TODO: Only used once and wrapped into an UnrecheableException, this might be a RuntimeException.
+    /** A formula that cannot be evaluated, or whose value is a number that is not finite. */
     public static final class CannotEvaluate extends NonProjectablePotentialException {
         public CannotEvaluate(String elementToEvaluate, EvaluationException evaluationException) {
             this.elementToEvaluate = elementToEvaluate;
@@ -244,6 +253,7 @@ public abstract sealed class NonProjectablePotentialException extends OpenMarkov
         public final EvaluationException evaluationException;
     }
     
+    /** A formula refers to a variable that has no value to put in it. */
     public static final class CannotResolveVariable extends NonProjectablePotentialException {
         public CannotResolveVariable(String reference) {
             this.reference = reference;

@@ -13,35 +13,28 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * The utility table of each decision, from which a {@link Strategy} is built.
+ */
 public class StrategyUtilities {
 
 	Map<Variable, TablePotential> utilities;
 
-	/**
-	 *
-	 */
 	public StrategyUtilities() {
 		super();
 		utilities = new HashMap<>();
 	}
 
-	/**
-	 * @return the utilities
-	 */
 	public Map<Variable, TablePotential> getUtilities() {
 		return utilities;
 	}
 
-	/**
-	 * @param utilities the utilities to set
-	 */
 	public void setUtilities(Map<Variable, TablePotential> utilities) {
 		this.utilities = utilities;
 	}
 
 	/**
-	 * @param decision Decision variable
-	 * @return the utilities
+	 * Returns the utility table of the decision, or null if it has none.
 	 */
 	public TablePotential getUtilities(Variable decision) {
 		return utilities.get(decision);

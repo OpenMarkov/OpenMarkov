@@ -18,8 +18,12 @@ import java.util.stream.Collectors;
 //TODO: Exceptions of this class are caught for just shown a message from the StringDatabase like
 // 'Network is not evaluable', hindering the real reason behind the exception.
 // This might be turned into a RuntimeException.
+/**
+ * A network that an inference algorithm cannot evaluate.
+ */
 public abstract sealed class NotEvaluableNetworkException extends OpenMarkovException {
 
+    /** A network whose type is not one of those the algorithm can evaluate. */
     public static final class NotApplicableNetwork extends NotEvaluableNetworkException {
 		public NotApplicableNetwork(ProbNet probNet, List<NetworkType> possibleNetworkTypes) {
             this.probNet = probNet;
@@ -30,6 +34,7 @@ public abstract sealed class NotEvaluableNetworkException extends OpenMarkovExce
         public final List<NetworkType> possibleNetworkTypes;
     }
 	
+	/** A network that does not satisfy the constraints the algorithm needs. */
 	public static final class UnsatisfiedConstraints extends NotEvaluableNetworkException {
 		public UnsatisfiedConstraints(ProbNet probNet, List<PNConstraint> unsatisfiedConstraints) {
             this.probNet = probNet;
@@ -40,6 +45,10 @@ public abstract sealed class NotEvaluableNetworkException extends OpenMarkovExce
         public final List<PNConstraint> unsatisfiedConstraints;
     }
 	
+	/**
+	 * A network whose uncertainty cannot be sampled, because some columns of probabilities have distributions that
+	 * cannot go together.
+	 */
 	public static final class DistributionsCannotGoTogether extends NotEvaluableNetworkException {
 		public DistributionsCannotGoTogether(ProbNet probNet, List<String> wrongColumns) {
             this.networkName = probNet.getName();
@@ -60,6 +69,7 @@ public abstract sealed class NotEvaluableNetworkException extends OpenMarkovExce
         public final String nodes;
     }
 	
+	/** The temporal evolution of a variable is asked for in a network that admits only atemporal variables. */
 	public static final class VariableIsNotTemporal extends NotEvaluableNetworkException {
 		public VariableIsNotTemporal(Variable variable) {
             this.variable = variable;

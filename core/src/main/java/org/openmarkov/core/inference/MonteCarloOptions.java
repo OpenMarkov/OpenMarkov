@@ -3,9 +3,8 @@ package org.openmarkov.core.inference;
 import java.nio.file.Path;
 
 /**
- * This class contains the parameter for doing Monte Carlo simulations.
- * There are three types or parameters: Those which establish how the simulation is carried out and what is calculated,
- * those which determine the simulation log and the input files
+ * The options of Monte Carlo simulations: the number of simulations and of series, whether a probabilistic
+ * sensitivity analysis is done, whether a textual log is written, and a file with input values for the variables.
  *
  * @author cmyago
  * 04/10/2023 FIXME Merge with inference options
@@ -30,9 +29,6 @@ public class MonteCarloOptions implements Cloneable {
     private boolean psa = false;
 
     //Log options
-    /**
-     *
-     */
     public static final String DESNET_RESULTS_DIRECTORY = "DESNetFiles";
     public static final String TEXTUAL_LOG_DIRECTORY = "TextualLog";
     public static final String EXPORT_DIRECTORY = "Export";
@@ -59,8 +55,6 @@ public class MonteCarloOptions implements Cloneable {
 
     /**
      * Creates a new monteCarloOptions object with the values of montecarloOptions
-     *
-     * @param monteCarloOptions
      */
     public MonteCarloOptions(MonteCarloOptions monteCarloOptions) {
         this.setNumSimulations(monteCarloOptions.numSimulations);
@@ -90,7 +84,7 @@ public class MonteCarloOptions implements Cloneable {
     /**
      * This method returns the number of series of simulations
      *
-     * @returnthe number of series of simulations
+     * @return the number of series of simulations
      */
     public int getNumSeries() {
         return numSeries;
@@ -113,7 +107,7 @@ public class MonteCarloOptions implements Cloneable {
     }
 
     /**
-     * Sets the detailedTextLog option. When true the detailed text log is created.
+     * Sets the textual log option. When true the detailed text log is created.
      *
      * @param textualLog - true if the detailed text log is created, false otherwise
      */
@@ -132,11 +126,9 @@ public class MonteCarloOptions implements Cloneable {
 
 
     /**
-     * Name of the input file with values for the variables
-     */ /**
-     * This method returns the name of the file with the input values for simulation
+     * This method returns the path of the file with the input values for simulation
      *
-     * @return the name of the file with the input values for simulation
+     * @return the path of the file with the input values for simulation, or null if none is set
      */
     public Path getInputFilePath() {
         return inputFilePath;

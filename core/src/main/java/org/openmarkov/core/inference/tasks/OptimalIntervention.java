@@ -12,14 +12,13 @@ import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 
 /**
+ * Task that computes the optimal intervention of a network: its optimal strategy, as a strategy tree.
+ *
  * @author jperez-martin
  * @author artasom
  */
 public interface OptimalIntervention extends Task {
 
-	/**
-	 * @return The optimal intervention
-     */
 	StrategyTree getOptimalIntervention()
             throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther;
 

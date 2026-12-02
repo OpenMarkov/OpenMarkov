@@ -9,6 +9,9 @@ package org.openmarkov.core.exception;
 
 import org.openmarkov.core.model.network.potential.Potential;
 
+/**
+ * A potential that cannot be normalized because all its values are zero.
+ */
 public class CannotNormalizePotentialException extends OpenMarkovException {
 
     private final Potential potential;

@@ -15,6 +15,8 @@ import org.openmarkov.core.model.network.potential.Potential;
 import java.util.HashMap;
 
 /**
+ * Task that computes the optimal policy of each decision of a network.
+ *
  * @author jperez-martin
  * @author artasom
  */

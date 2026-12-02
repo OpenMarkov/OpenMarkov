@@ -9,7 +9,8 @@ import java.util.stream.Collectors;
 /**
  * Adapts a Java's {@link Exception} to {@link IOpenMarkovException}.
  * <p>
- * You might get a {@link LocalizedJavaException} using {@link IOpenMarkovException#of(Exception)}.
+ * {@link IOpenMarkovException#of(Exception)} gives one when no bundle has a title or a message for the class of the
+ * exception or for its superclasses.
  */
 public final class UnlocalizedJavaException extends Exception implements IOpenMarkovException {
     
@@ -21,7 +22,7 @@ public final class UnlocalizedJavaException extends Exception implements IOpenMa
     /**
      * Constructs an instance of {@code UnlocalizedJavaException} with the provided {@link Exception}.
      *
-     * @param exception the original exception to be wrapped and adapted to {@code OpenMarkovException}.
+     * @param exception the original exception to be wrapped and adapted to {@code IOpenMarkovException}.
      */
     UnlocalizedJavaException(Exception exception) {
         this.exception = exception;

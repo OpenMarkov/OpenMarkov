@@ -16,16 +16,15 @@ import java.util.Arrays;
 import java.util.stream.Collectors;
 
 /**
- * Stores attributes for use in {@code SimpleMarkovEvaluation}
+ * Options of an inference: the multicriteria, temporal and Monte Carlo options, and whether variable elimination
+ * keeps the factorization of MAX and MIN models.
  */
 public class InferenceOptions {
 
 	// Attributes
 
-	/** */
 	public Variable simulationIndexVariable;
 
-	/** */
 	public final double discountRate = 1.0;
 
 	public ProbNet probNet;
@@ -88,7 +87,7 @@ public class InferenceOptions {
 	}
 
 	/**
-	 * Prints decision criteria, simulation indices and discount rate
+	 * Returns the simulation index variable, with its states, and the discount rate.
 	 */
 	public String toString() {
 		String out = "";
@@ -117,8 +116,9 @@ public class InferenceOptions {
 	}
 
 	/**
-	 * Whether variable elimination keeps the factorization of ICI models instead of expanding
-	 * each one to its conditional probability table. Off by default.
+	 * Whether variable elimination keeps the factorization of MAX and MIN models instead of expanding
+	 * each one to its conditional probability table; it applies only in networks without utility
+	 * nodes. Off by default.
 	 */
 	public boolean isIciAwareVE() {
 		return iciAwareVE;

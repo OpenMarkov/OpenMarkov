@@ -15,6 +15,9 @@ import org.openmarkov.core.model.network.type.NetworkType;
 
 import java.util.List;
 
+/**
+ * A network that cannot be saved to a file.
+ */
 //TODO
 public abstract sealed class WriterException extends UserInputException {
     
@@ -22,6 +25,7 @@ public abstract sealed class WriterException extends UserInputException {
         return IBundledOpenMarkovException.toString(this);
     }
     
+    /** The file for the network cannot be created or written. */
     public static final class CannotCreateFile extends WriterException {
         public CannotCreateFile(String filename) {
             this.filename = filename;
@@ -30,6 +34,7 @@ public abstract sealed class WriterException extends UserInputException {
         public final String filename;
     }
     
+    /** A network of a type that the format cannot save. */
     public static final class UnknownNetworkType extends WriterException {
         public UnknownNetworkType(NetworkType networkType, List<Class<? extends NetworkType>> allowedTypes) {
             this.networkType = networkType;
@@ -40,6 +45,7 @@ public abstract sealed class WriterException extends UserInputException {
         public final List<Class<? extends NetworkType>> allowedTypes;
     }
     
+    /** A model of independence of causal influence that the Elvira format cannot save. */
     public static final class ICIModelNotSupportedByElvira extends WriterException {
         public ICIModelNotSupportedByElvira(ICIModelType modelType) {
             this.modelType = modelType;
@@ -93,9 +99,11 @@ public abstract sealed class WriterException extends UserInputException {
         public final String formatVersion;
     }
     
+    /** The writer receives no network. */
     public static final class TryingToWriteANullProbNet extends WriterException {
     }
     
+    /** The writer receives no name for the file of the network. */
     public static final class TryingToWriteAProbNetWithoutName extends WriterException {
         public TryingToWriteAProbNetWithoutName(ProbNet probNet) {
             this.probNet = probNet;

@@ -12,6 +12,10 @@ import org.openmarkov.core.localize.ClassLocalizable;
 import org.openmarkov.core.localize.Localizable;
 import org.openmarkov.core.stringformat.LocalizationFormatter;
 
+/**
+ * Options for the criteria of an evaluation: whether it uses a single criterion or two, for a cost-effectiveness
+ * analysis, the main unit, and whether the options dialog has shown the options of each kind.
+ */
 public class MulticriteriaOptions implements Cloneable, ClassLocalizable {
 
 	private Type multicriteriaType;
@@ -72,6 +76,7 @@ public class MulticriteriaOptions implements Cloneable, ClassLocalizable {
 		this.ceOptionsShowed = ceOptionsShowed;
 	}
     
+    /** Kind of analysis: a single criterion, or cost-effectiveness. */
     public enum Type implements Localizable {
         UNICRITERION, COST_EFFECTIVENESS;
         

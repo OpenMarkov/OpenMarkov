@@ -13,6 +13,9 @@ import org.openmarkov.core.model.network.Node;
 import java.util.List;
 import java.util.stream.Collectors;
 
+/**
+ * A temporal evolution conditioned on one decision, in a network where some other decisions have no policy.
+ */
 //TODO: It is caught and then thrown as UnreachableException. This might be a RuntimeException.
 public class NotAllNodesHavePoliciesException extends OpenMarkovException {
     

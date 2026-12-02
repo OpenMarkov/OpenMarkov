@@ -26,6 +26,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * Base class of the inference algorithms. It accepts a network only if the algorithm can evaluate its type and the
+ * network meets its constraints and those the algorithm adds, and then works on a copy of it.
+ *
  * @author mluque
  * @author Manuel Arias
  * @author fjdiez
@@ -57,10 +60,8 @@ public abstract class InferenceAlgorithm implements Task {
      * Replaces the pre-resolution evidence with one derived from it during preprocessing - extending
      * it with the findings the deterministic potentials force, for instance.
      *
-     * <p>Deliberately NOT {@link #setPreResolutionEvidence}: that one is the public entry point,
-     * several algorithms override it to do more than store the value, and it copies what it is given.
-     * Preprocessing is replacing this algorithm's own evidence with a derived version, which is a
-     * different act from a caller supplying evidence from outside.
+     * <p>Unlike {@link #setPreResolutionEvidence}, it keeps the evidence it is given, not a copy, and
+     * does not run what subclasses add to that method.
      *
      * @param evidence the evidence to hold from now on
      */
@@ -69,16 +70,18 @@ public abstract class InferenceAlgorithm implements Task {
     }
 
     /**
+     * Checks that the algorithm can evaluate the network and keeps a copy of it, in which the probability
+     * potentials whose columns add up to one only within rounding are normalized.
+     *
      * @param network The network used in the inference
      *
-     * @throws NotEvaluableNetworkException NotEvaluableNetworkException
+     * @throws NotEvaluableNetworkException.NotApplicableNetwork if the algorithm cannot evaluate networks of its type
+     * @throws ConstraintViolatedException if the network breaks its own constraints or those the algorithm adds
      */
     public InferenceAlgorithm(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         // Accept or refuse the network before paying for its copy. The checks only read the
         // network type and the algorithm's own constraints, so they can run on the caller's
-        // network; copying first meant that every refusal cost a full copy of the network —
-        // and the manager refuses often: asking which algorithms accept an influence diagram
-        // copied the network once per registered algorithm, to answer with one name.
+        // network.
         this.probNet = network;
         this.preResolutionEvidence = new EvidenceCase();
         this.conditioningVariables = new ArrayList<>();
@@ -90,9 +93,11 @@ public abstract class InferenceAlgorithm implements Task {
     }
     
     /**
-     * Checks the network and constraints applicability
+     * Checks that the algorithm can evaluate the network: its type, the constraints the algorithm adds, and the
+     * constraints of the network itself.
      *
-     * @throws NotEvaluableNetworkException NotEvaluableNetworkException
+     * @throws NotEvaluableNetworkException.NotApplicableNetwork if the algorithm cannot evaluate networks of its type
+     * @throws ConstraintViolatedException if the network breaks its own constraints or those the algorithm adds
      */
     public void checkEvaluability() throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         checkApplicability();
@@ -103,8 +108,7 @@ public abstract class InferenceAlgorithm implements Task {
     }
     
     /**
-     * Checks the network and evidence consistency
-     *
+     * Runs the consistency checks of the network and of the evidence, which do nothing yet.
      */
     private void checkConsistency() {
         checkNetworkConsistency();
@@ -112,25 +116,23 @@ public abstract class InferenceAlgorithm implements Task {
     }
     
     /**
-     * Checks network consistency
-     *
+     * Does nothing yet.
      */
     private void checkNetworkConsistency() {
         //TODO: Implement
     }
     
     /**
-     * Checks evidence consistency
-     *
+     * Does nothing yet.
      */
     private void checkEvidenceConsistency() {
         //TODO: Implement
     }
     
     /**
-     * Check if the network type can be evaluated by the algorithm
+     * Checks that the network type is one of those the algorithm can evaluate.
      *
-     * @throws NotEvaluableNetworkException NotEvaluableNetworkException
+     * @throws NotEvaluableNetworkException.NotApplicableNetwork if it is not
      */
     private void checkApplicability() throws NotEvaluableNetworkException.NotApplicableNetwork {
         List<NetworkType> networkTypes = getPossibleNetworkTypes();
@@ -146,16 +148,14 @@ public abstract class InferenceAlgorithm implements Task {
     }
     
     /**
-     * List of networks that the algorithm can evaluate
-     *
-     * @return List of evaluable networks
+     * Returns the types of network that the algorithm can evaluate.
      */
     protected abstract List<NetworkType> getPossibleNetworkTypes();
     
     /**
-     * Check if the network satisfies all the constraints that requires the algorithm
+     * Checks that the network satisfies the constraints that the algorithm adds.
      *
-     * @throws NotEvaluableNetworkException TODO - Remove additional constraints
+     * @throws ConstraintViolatedException if it does not
      */
     private void checkConstraintsApplicability() throws ConstraintViolatedException {
         // Check that the probNet satisfies the specific constraints of the algorithm
@@ -170,21 +170,17 @@ public abstract class InferenceAlgorithm implements Task {
     }
     
     /**
-     * List of additional constraints that network must satisfy in order to be evaluated by the algorithm
-     *
-     * @return List of additional constraints
+     * Returns the constraints, besides those of the network, that a network must satisfy to be evaluated by the
+     * algorithm; null or an empty list if there are none.
      */
     protected abstract List<PNConstraint> getAdditionalConstraints();
     
-    /**
-     * @return The pre-resolution evidence
-     */
     public EvidenceCase getPreResolutionEvidence() {
         return this.preResolutionEvidence;
     }
     
     /**
-     * @param preResolutionEvidence The pre-resolution evidence to set
+     * Keeps a copy of the evidence; null leaves the current evidence unchanged.
      */
     @Override
     public void setPreResolutionEvidence(EvidenceCase preResolutionEvidence) throws IncompatibleEvidenceException, NonProjectablePotentialException {
@@ -193,15 +189,12 @@ public abstract class InferenceAlgorithm implements Task {
         }
     }
     
-    /**
-     * @return The conditioning variables
-     */
     public List<Variable> getConditioningVariables() {
         return conditioningVariables;
     }
     
     /**
-     * @param conditioningVariables The conditioning variables to set
+     * Keeps the list itself, not a copy; null leaves the current variables unchanged.
      */
     @Override public void setConditioningVariables(List<Variable> conditioningVariables) {
         if (conditioningVariables != null) {

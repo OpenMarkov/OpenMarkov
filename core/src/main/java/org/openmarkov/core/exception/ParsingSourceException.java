@@ -2,9 +2,13 @@ package org.openmarkov.core.exception;
 
 import org.openmarkov.core.exception.IBundledOpenMarkovException;
 
+/**
+ * A file of cases that cannot be read as a dataset.
+ */
 //TODO: Catches of this class just show the exception and ignore it, leading to further bugs.
 public abstract sealed class ParsingSourceException extends UserInputException {
     
+    /** Wraps the error of the parser that could not read a file of cases. */
     public static final class CouldNotParseSourceException extends ParsingSourceException {
         public final Exception originException;
 
@@ -25,9 +29,8 @@ public abstract sealed class ParsingSourceException extends UserInputException {
     }
 
     /**
-     * A line of a file of comma-separated values has more or fewer values than the first one names columns: the
-     * missing values used to be taken as the first state seen in their column, and one value too many stopped the
-     * reading without saying where (error 124 of the pending list).
+     * A line of a file of separated values has more or fewer values than the first one names columns (error 124 of
+     * the pending list).
      */
     public static final class WrongNumberOfValues extends ParsingSourceException {
         public final String source;

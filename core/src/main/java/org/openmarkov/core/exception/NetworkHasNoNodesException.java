@@ -4,6 +4,9 @@ import org.openmarkov.core.exception.IBundledOpenMarkovException;
 
 import org.openmarkov.core.model.network.ProbNet;
 
+/**
+ * A network without nodes, given to an operation that needs some.
+ */
 public class NetworkHasNoNodesException extends OpenMarkovException {
     
     public NetworkHasNoNodesException(ProbNet probNet) {

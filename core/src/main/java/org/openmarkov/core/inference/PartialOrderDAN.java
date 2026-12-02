@@ -17,8 +17,11 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * The transitive reduction of the partial temporal order among decisions induced by the DAN (decision analysis
+ * network). It is kept as a network with only the decision nodes and a link from each decision to each of those
+ * that come right after it.
+ *
  * @author mluque
- * The transitive reduction of the partial temporal order among decisions induced by the DAN.
  */
 public class PartialOrderDAN {
 
@@ -53,12 +56,6 @@ public class PartialOrderDAN {
 
 		// Transitive reduction: the link dec -> nodeJ is redundant when another successor of dec,
 		// nodeI, already reaches nodeJ.
-		//
-		// This walked the links *incident* to dec, incoming ones included, and read the end of each
-		// as if it were a successor. For an incoming link that end is dec itself, so nodeI could be
-		// dec, and "does nodeI reach nodeJ?" was then trivially true through the very link being
-		// examined. The effect was that every outgoing link of a decision that had a predecessor got
-		// deleted: in a chain of three phases of tests, the order kept only the links of the first.
 		List<Link<Node>> linksToRemove = new ArrayList<>();
 		for (Node dec : order.getNodes()) {
 			List<Link<Node>> successorLinks = order.getLinks(dec).stream().filter(link -> link.getFrom() == dec).toList();

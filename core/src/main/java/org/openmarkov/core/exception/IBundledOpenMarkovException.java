@@ -9,7 +9,8 @@ import org.openmarkov.core.stringformat.LocalizationFormatter;
 import java.util.*;
 
 /**
- * Common interface for exceptions declared in OpenMarkov.
+ * An OpenMarkov exception whose message, by default, comes from the class localization bundle, under the full name of
+ * its class, filled in with its fields, and whose title is made from the name of its class.
  *
  * @author jrico
  */
@@ -26,7 +27,7 @@ public interface IBundledOpenMarkovException extends IOpenMarkovException, Class
     /**
      * The title of an exception made of its name: «WrongVersionException» gives «Wrong version». A series of capitals
      * stays together and in capitals, so that «TreeADDWithoutPotential» gives «Tree ADD without potential» and
-     * «XMLInvalid» «XML invalid»: letter by letter, they used to give «Tree a d d…» and «X m l invalid» (error 182).
+     * «XMLInvalid» «XML invalid» (error 182).
      */
     @NotNull static String titlifyExceptionName(@NotNull Object exception) {
         String simpleName = exception.getClass().getSimpleName();

@@ -2,6 +2,10 @@ package org.openmarkov.core.exception;
 
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * An argument that a method refuses. The message gives the reason and, when they are not null, the name of the
+ * argument and its value.
+ */
 public class InvalidArgumentException extends IllegalArgumentException implements IOpenMarkovException {
 
     public final boolean valueIsSet;

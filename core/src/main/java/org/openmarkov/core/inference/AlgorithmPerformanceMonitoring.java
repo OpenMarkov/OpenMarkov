@@ -9,6 +9,9 @@ package org.openmarkov.core.inference;
 
 import java.util.List;
 
+/**
+ * An inference algorithm that reports the storage space it used along the inference.
+ */
 public interface AlgorithmPerformanceMonitoring {
 	/**
 	 * @return An array list containing, for each important operation performed in the inference, the storage space in that moment.

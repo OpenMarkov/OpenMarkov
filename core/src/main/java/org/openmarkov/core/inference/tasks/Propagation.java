@@ -16,6 +16,8 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
+ * Task that computes the posterior values of the variables of interest given the evidence.
+ *
  * @author jorgepmartin
  * @author artasom
  */

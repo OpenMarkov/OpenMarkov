@@ -16,13 +16,13 @@ import java.util.List;
 
 //TODO Write a real documentation
 /**
- * 
  * This interface represents a user action related to inference.
  */
 public interface Task {
     
     void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) throws IncompatibleEvidenceException, NonProjectablePotentialException;
 
+	/** Sets the variables that the inference does not eliminate, so that the results contain them in their domain. */
 	void setConditioningVariables(List<Variable> conditioningVariables);
 
 }

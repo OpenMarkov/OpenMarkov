@@ -13,14 +13,11 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import java.util.HashMap;
 
 /**
- * @author jperez-martin
- */
-/**
  * The task behind the three sensitivity-analysis views of the interface — map, plot, and
- * tornado/spider. It used to be three interfaces, {@code SensAnMap}, {@code SensAnPlot} and
- * {@code SensAnTornadoSpider}, each declaring exactly this method: the same rule written in
- * three places. What tells the analyses apart is how each implementation is configured when it
+ * tornado/spider. What tells the analyses apart is how each implementation is configured when it
  * is built, not the contract.
+ *
+ * @author jperez-martin
  */
 public interface SensitivityAnalysis extends Task {
 

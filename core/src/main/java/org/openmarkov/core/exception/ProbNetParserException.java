@@ -20,6 +20,9 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+/**
+ * A network file that cannot be read. When the file name is set, the message adds it and the line number.
+ */
 @SuppressWarnings("NonFinalFieldOfException")
 //TODO: Not all, but many of the uses of this exceptions just show a dialog and then ignore the exception.
 public abstract class ProbNetParserException extends UserInputException {
@@ -58,6 +61,7 @@ public abstract class ProbNetParserException extends UserInputException {
         return exceptionMessage;
     }
     
+    /** A potential of the file refers to a relation that the file does not define. */
     public static final class MissingPotential extends ProbNetParserException {
         public MissingPotential(String potential) {
             this.potential = potential;
@@ -66,12 +70,15 @@ public abstract class ProbNetParserException extends UserInputException {
         public final String potential;
     }
     
+    /** The type of the network, which says its constraints, cannot be read from the file. */
     public static final class CannotReadConstraint extends ProbNetParserException {
     }
     
+    /** The file does not give the type of the network where it should. */
     public static final class ProbabilisticNetworkTypeMissing extends ProbNetParserException {
     }
     
+    /** The file gives a type of network that is not known. */
     public static final class ProbabilisticNetworkTypeNotRecognized extends ProbNetParserException {
         public ProbabilisticNetworkTypeNotRecognized(String networkType) {
             this.networkType = networkType;
@@ -80,6 +87,7 @@ public abstract class ProbNetParserException extends UserInputException {
         public final String networkType;
     }
     
+    /** A variable of the file lists a number of states other than the one it declares. */
     public static final class WrongNumberOfStates extends ProbNetParserException {
         public WrongNumberOfStates(String variableName, int expectedLength, int actualLength) {
             this.variableName = variableName;
@@ -92,6 +100,7 @@ public abstract class ProbNetParserException extends UserInputException {
         public final int actualLength;
     }
     
+    /** A continuous variable of the file lacks some of the properties it needs. */
     public static final class MissingPropertiesOfContinuousVariable extends ProbNetParserException {
         public MissingPropertiesOfContinuousVariable(String variableName, ArrayList<String> missingProperties) {
             this.variableName = variableName;
@@ -102,6 +111,7 @@ public abstract class ProbNetParserException extends UserInputException {
         public final ArrayList<String> missingProperties;
     }
     
+    /** The file refers to a variable that it does not declare. */
     public static final class MissingVariable extends ProbNetParserException {
         public MissingVariable(String variableName) {
             this.variableName = variableName;
@@ -110,6 +120,7 @@ public abstract class ProbNetParserException extends UserInputException {
         public final String variableName;
     }
     
+    /** Some relations of the file are not used by any of its models of independence of causal influence. */
     public static final class SomeSubpotentialsAreNotLinkedToAnICIPotential extends ProbNetParserException {
         public SomeSubpotentialsAreNotLinkedToAnICIPotential(HashMap<String, TablePotential> subPotentials) {
             this.subPotentials = subPotentials;
@@ -118,6 +129,7 @@ public abstract class ProbNetParserException extends UserInputException {
         public final HashMap<String, TablePotential> subPotentials;
     }
     
+    /** A word that the file must have at some place is missing. */
     public static final class MissingToken extends ProbNetParserException {
         public MissingToken(String token) {
             this.token = token;
@@ -127,8 +139,7 @@ public abstract class ProbNetParserException extends UserInputException {
     }
     
     /**
-     * A file ends before the sign that closes a list, as a file cut short does. The reader of Elvira used to go on
-     * reading nothing until the memory ran out, or for ever (error 447 of the pending list).
+     * A file ends before the sign that closes a list, as a file cut short does (error 447 of the pending list).
      */
     public static final class ListNotClosed extends ProbNetParserException {
         public ListNotClosed(String closing, int startLine) {
@@ -140,6 +151,7 @@ public abstract class ProbNetParserException extends UserInputException {
         public final int startLine;
     }
 
+    /** The file has a word or sign other than the one expected at some place. */
     public static final class MismatchedToken extends ProbNetParserException {
         public MismatchedToken(int expected, int found) {
             this.expected = expected + "";
@@ -155,9 +167,11 @@ public abstract class ProbNetParserException extends UserInputException {
         public final String found;
     }
     
+    /** The information read from a file has no network. */
     public static final class MissingProbabilisticNetworkInformation extends ProbNetParserException {
     }
     
+    /** A ProbModelXML file whose version or structure does not pass the checks of its format. */
     public static final class PGMXInvalid extends ProbNetParserException {
         public PGMXInvalid(String message) {
             this.message = message;
@@ -166,6 +180,7 @@ public abstract class ProbNetParserException extends UserInputException {
         public final String message;
     }
     
+    /** A ProbModelXML file that the XML parser cannot read. */
     public static final class XMLInvalid extends ProbNetParserException {
         public XMLInvalid(String netName, JDOMException originException) {
             this.netName = netName;
@@ -176,6 +191,7 @@ public abstract class ProbNetParserException extends UserInputException {
         public final JDOMException originException;
     }
     
+    /** A network file that cannot be opened. */
     public static final class CannotOpenFile extends ProbNetParserException {
         public CannotOpenFile(String filename, IOException ioException) {
             initCause(ioException);
@@ -187,6 +203,7 @@ public abstract class ProbNetParserException extends UserInputException {
         public final IOException ioException;
     }
     
+    /** A ProbModelXML file of a version that is not supported. */
     public static final class WrongVersion extends ProbNetParserException {
         public WrongVersion(String version) {
             this.version = version;
@@ -195,6 +212,7 @@ public abstract class ProbNetParserException extends UserInputException {
         public final String version;
     }
     
+    /** A network file that is not well-formed XML. */
     public static final class BadlyStructuredFile extends ProbNetParserException {
 
         public BadlyStructuredFile(URL url, SAXParseException saxParseException) {
@@ -207,6 +225,7 @@ public abstract class ProbNetParserException extends UserInputException {
         public final SAXParseException saxParseException;
     }
     
+    /** An unexpected error while checking a network file against its XML schema. */
     public static final class CannotParseFile extends ProbNetParserException {
         public CannotParseFile(SAXException originException, URL url) {
             initCause(originException);

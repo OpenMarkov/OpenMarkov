@@ -5,6 +5,9 @@ import org.openmarkov.core.exception.IBundledOpenMarkovException;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Values whose number of subintervals is not even, as the half-cycle correction by Simpson's one-third rule needs.
+ */
 public class IntervalsAreNotEvenException extends OpenMarkovException {
     
     public final List<Double> values;

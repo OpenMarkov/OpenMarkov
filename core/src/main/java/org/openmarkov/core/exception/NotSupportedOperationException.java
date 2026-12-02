@@ -5,6 +5,8 @@ import org.jetbrains.annotations.Nullable;
 /**
  * An operation that is not supported for a certain target. Mostly used when a class has many
  * inheritors and some cannot implement a certain operation that most should.
+ * <p>
+ * The message names the method that creates the exception as the operation.
  *
  * @author jrico
  */

@@ -12,6 +12,10 @@ import org.openmarkov.core.model.network.Variable;
 
 import java.util.List;
 
+/**
+ * Builds the elimination heuristic for a network and the variables to eliminate, given in groups that are eliminated
+ * from the last to the first.
+ */
 public interface HeuristicFactory {
 
 	EliminationHeuristic getHeuristic(ProbNet probNet, List<List<Variable>> variables);

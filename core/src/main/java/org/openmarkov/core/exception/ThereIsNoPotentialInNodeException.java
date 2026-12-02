@@ -2,6 +2,9 @@ package org.openmarkov.core.exception;
 
 import org.openmarkov.core.model.network.Node;
 
+/**
+ * A node without potentials, met where one is needed.
+ */
 public class ThereIsNoPotentialInNodeException extends OpenMarkovException {
     
     public ThereIsNoPotentialInNodeException(String nodeName) {

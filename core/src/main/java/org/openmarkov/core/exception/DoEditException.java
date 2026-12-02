@@ -17,6 +17,9 @@ import org.openmarkov.core.model.network.potential.Potential;
 
 import java.util.List;
 
+/**
+ * An edit of a network that could not be done.
+ */
 public abstract class DoEditException extends OpenMarkovException {
     
     @Override public String toString() {
@@ -31,6 +34,7 @@ public abstract class DoEditException extends OpenMarkovException {
     
     //TODO: This is a wrapper, meaning either design is poor, or the exceptions it encloses
     // could be turned into RuntimeExceptions.
+    /** Wraps the exception that stopped an edit, and shows that exception's title and message. */
     public static final class CannotDoEditException extends DoEditException {
         public CannotDoEditException(IOpenMarkovException originException, PNEdit failedEdit) {
             super(failedEdit);
@@ -51,6 +55,7 @@ public abstract class DoEditException extends OpenMarkovException {
     
     //TODO: Used by RemoveNodeEdit in case a node isn't selected, but... Can that really happen? It is likely this
     // can be removed
+	/** An edit that removes a node was given no node. */
 	public static final class NodeIsNull extends DoEditException {
 		public NodeIsNull(ProbNet probNet, PNEdit failedEdit) {
             super(failedEdit);
@@ -63,6 +68,7 @@ public abstract class DoEditException extends OpenMarkovException {
     //TODO: It is caught and ignored in almost every catch block, probably leading to unexpected
     // bugs.
     // Perhaps it could be turned into a RuntimeException.
+	/** An edit that changes a potential could not remove the old potential from its node. */
 	public static final class CannotRemovePotential extends DoEditException {
 		public CannotRemovePotential(ProbNet probNet,PNEdit failedEdit, Potential oldPotential) {
             super(failedEdit);
@@ -74,6 +80,7 @@ public abstract class DoEditException extends OpenMarkovException {
         public final Potential oldPotential;
     }
 	
+	/** A link inversion that was undone because it broke constraints that the network met before. */
 	public static final class CannotInvertLink extends DoEditException {
 		public CannotInvertLink(Node from, Node to, ProbNet probNet, PNEdit failedEdit, List<PNConstraint> unsatisfiedConstraint) {
             super(failedEdit);

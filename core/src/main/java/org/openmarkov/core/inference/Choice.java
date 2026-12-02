@@ -41,9 +41,8 @@ public class Choice {
 	// Constructors
 
 	/**
-	 * @param variable {@code Variable}
-	 * @param values   {@code int[]}. Most times only one value; in case of
-	 *                 draws more than one value.
+	 * @param values   indices of the chosen states of the variable: most times only one; in case of
+	 *                 draws more than one. The array is copied.
 	 */
 	public Choice(Variable variable, int[] values) {
 		this.variable = variable;
@@ -51,8 +50,7 @@ public class Choice {
 	}
 
 	/**
-	 * @param variable {@code Variable}
-	 * @param value    {@code int}. Only one value (no draws)
+	 * @param value    index of the chosen state. Only one value (no draws)
 	 */
 	public Choice(Variable variable, int value) {
 		values = new int[1];
@@ -64,9 +62,7 @@ public class Choice {
 	// Methods
 
 	/**
-	 * @return A copy of the values. Handing out the internal array would let any caller
-	 * mutate this choice from outside; the copy costs a few ints, since a choice holds one
-	 * value, or a handful in case of draws.
+	 * @return A copy of the indices of the chosen states.
 	 */
 	public int[] getValues() {
 		int[] copy = new int[numValues];
@@ -93,9 +89,7 @@ public class Choice {
 	}
 
 	/**
-	 * Used in case of draw.
-	 *
-	 * @param value {@code int}.
+	 * Adds the state with the given index to the chosen ones. Used in case of draw.
 	 */
 	public void addValue(int value) {
 		int[] newValues = new int[numValues + 1];
@@ -105,7 +99,7 @@ public class Choice {
 	}
 
 	/**
-	 * @param value {@code int}.
+	 * Makes the state with the given index the only chosen one.
 	 */
 	public void setValue(int value) {
 		numValues = 1;
@@ -113,22 +107,16 @@ public class Choice {
 		values[0] = value;
 	}
 
-	/**
-	 * @return numValues {@code int}.
-	 */
 	public int getNumValues() {
 		return numValues;
 	}
 
-	/**
-	 * @return variable {@code Variable}.
-	 */
 	public Variable getVariable() {
 		return variable;
 	}
 
 	/**
-	 * @return A deep copy of this object. {@code Choice}
+	 * @return A copy of this choice, with its own array of values and the same variable.
 	 */
 	public Choice copy() {
 		int[] copyValues = new int[numValues];
@@ -136,11 +124,6 @@ public class Choice {
 		return new Choice(variable, copyValues);
 	}
 
-	/**
-	 * Overrides {@code toString} method. Mainly for test purposes.
-	 *
-	 * @return String
-	 */
 	public String toString() {
 		if (numValues == 1) {
 			return variable.getName() + "=" + variable.getStateName(values[0]);
@@ -151,15 +134,12 @@ public class Choice {
 	}
 
 	/**
-	 * Overrides {@code equals} method. Mainly for test purposes.
+	 * Checks whether the object is a choice with the same information as this one. Mainly for test purposes.
 	 *
-	 * @param object {@code Object}. {@code Object} must be of type {@code Choice}
-	 * @return {@code true} if the object received has the same variable
-	 * and the same option (or options set)
+	 * @return {@code true} if the object received is a {@code Choice} of a variable with the same name
+	 * and the same options, in the same order; {@code false} otherwise
 	 */
 	public boolean sameInformation(Object object) {
-		// Guarded: this used to cast without checking, so asking about anything that is
-		// not a Choice was a ClassCastException instead of the "no" it means.
 		if (!(object instanceof Choice choice)) {
 			return false;
 		}

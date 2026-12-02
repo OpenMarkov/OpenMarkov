@@ -26,10 +26,14 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * Steps that the inference tasks apply to a network before evaluating it: expanding a temporal network, imposing
+ * policies, applying discounts, scaling utilities, discretizing numeric variables and absorbing numeric nodes.
+ *
  * @author artasom
  */
 public class TaskUtilities {
 
+	/** Returns the network expanded over its time slices if {@code isTemporal}, or the same network otherwise. */
 	public static ProbNet expandNetwork(ProbNet probNet, boolean isTemporal) {
 		if (isTemporal) {
 			return TemporalNetOperations.expandNetwork(probNet);
@@ -41,8 +45,7 @@ public class TaskUtilities {
 	/**
 	 * Returns the pre-resolution evidence extended with the findings the network's deterministic
 	 * potentials force. The evidence given is NOT modified: callers must keep what comes back.
-	 * It used to be extended in place and the network returned instead, which quietly rewrote the
-	 * caller's own evidence - including the network editor's, the one the user is looking at.
+	 * Returns null if the evidence is null.
 	 */
 	public static EvidenceCase extendPreResolutionEvidence(ProbNet probNet, EvidenceCase preResolutionEvidence)
 			throws IncompatibleEvidenceException.FindingIsNotTheFixedValue {
@@ -57,12 +60,20 @@ public class TaskUtilities {
 
 	// TODO: the imposed policies are already added, aren't they? The nodes must be
 	// transformed to chance nodes. And the policies into conditional probabilities?
+	/**
+	 * Replaces each decision node that has a policy by a chance node whose potential is that policy, unless the network
+	 * admits only chance nodes or has no decisions.
+	 */
 	public static void imposePolicies(ProbNet probNet) {
 		if (!hasOnlyChanceNodes(probNet) && hasDecisions(probNet)) {
 			replaceDecisionsWithPoliciesByChanceNodes(probNet, null);
 		}
 	}
 
+	/**
+	 * Applies to the network itself, if {@code isTemporal}, the moment of the cycles at which the transitions happen;
+	 * returns the same network.
+	 */
 	public static ProbNet applyTransitionTime(ProbNet probNet, boolean isTemporal) {
 		if (isTemporal) {
 			TemporalNetOperations.applyTransitionTime(probNet);
@@ -70,6 +81,9 @@ public class TaskUtilities {
 		return probNet;
 	}
 
+	/**
+	 * Applies the discounts to the utility nodes of the network itself, if {@code isTemporal}; returns the same network.
+	 */
 	public static ProbNet applyDiscounts(ProbNet probNet, boolean isTemporal) {
 		if (isTemporal) {
 			TemporalNetOperations.applyDiscountToUtilityNodes(probNet);
@@ -77,11 +91,13 @@ public class TaskUtilities {
 		return probNet;
 	}
 
+	/** Scales the utilities of the network itself for a single-criterion analysis; returns the same network. */
 	public static ProbNet scaleUtilitiesUnicriterion(ProbNet probNet) {
 		UtilityOperations.transformToUnicriterion(probNet);
 		return probNet;
 	}
 
+	/** Scales the utilities of the network itself for a cost-effectiveness analysis; returns the same network. */
 	public static ProbNet scaleUtilitiesCostEffectiveness(ProbNet probNet) {
 		UtilityOperations.applyCEUtilityScaling(probNet);
 		return probNet;
@@ -91,6 +107,7 @@ public class TaskUtilities {
 		return ProbNetOperations.convertNumericalVariablesToFS(probNet, preResolutionEvidence);
 	}
 
+	/** Does what {@link #imposePolicies} does, and returns the same network. */
 	public static ProbNet addPoliciesFromResolution(ProbNet probNet) {
 		if (!hasOnlyChanceNodes(probNet) && hasDecisions(probNet)) {
 			replaceDecisionsWithPoliciesByChanceNodes(probNet, null);
@@ -112,11 +129,9 @@ public class TaskUtilities {
 		 */
 
 	/**
-	 * Remove intermediate numeric nodes from probNet
-	 *
-	 * @param probNet Network
-	 * @param evidenceCase Evidence case
-	 * @return ProbNet without intermediate numeric nodes
+	 * Returns a copy of the network in which the intermediate numeric nodes have been absorbed by their children, as
+	 * {@link BasicOperations#absorbAllIntermediateNumericNodes} does; if the network admits only chance nodes, returns
+	 * the same network unchanged.
 	 */
 	public static ProbNet absorbAllIntermediateNumericNodes(ProbNet probNet, EvidenceCase evidenceCase) {
 
@@ -124,10 +139,6 @@ public class TaskUtilities {
 				: probNet;
 	}
 
-	/**
-	 * @param network Network
-	 * @return boolean
-	 */
 	public static boolean hasDecisions(ProbNet network) {
 
 		return !network.getNodes(NodeType.DECISION).isEmpty();
@@ -142,8 +153,7 @@ public class TaskUtilities {
 	}
 
 	/**
-	 * @param network A probabilistic network
-	 * @return True if the network has only chance nodes.
+	 * @return True if the network has the constraint {@link OnlyChanceNodes}, which admits only chance nodes.
 	 */
 	public static boolean hasOnlyChanceNodes(ProbNet network) {
         
@@ -151,14 +161,10 @@ public class TaskUtilities {
 	}
 
 	/**
-	 * @param probNet                   Replaces decision nodes in 'probNet' by
-	 *                                  chance nodes by using the corresponding
-	 *                                  policies. In PRERESOLUTION phase only
-	 *                                  imposed policies are used. In POSTRESOLUTION
-	 *                                  phase both imposed and calculated policies
-	 *                                  are used. Decision nodes in
-	 *                                  'informationalPredecessors' are not changed.
-	 * @param informationalPredecessors Informational predecessors
+	 * Replaces each decision node that has a policy, its first potential, by a chance node whose potential is that
+	 * policy. Decision nodes in 'informationalPredecessors' are not changed.
+	 *
+	 * @param informationalPredecessors decisions to leave unchanged; null for none
 	 */
 	private static void replaceDecisionsWithPoliciesByChanceNodes(ProbNet probNet,
 			List<Variable> informationalPredecessors) {
@@ -179,7 +185,7 @@ public class TaskUtilities {
 					// Create a chance node for the same variable
 					Node decisionNode = probNet.addNode(varDecision, NodeType.CHANCE);
 
-					// Add the links to the children (chance) of decision node
+					// Add the links to the children (chance and utility) of decision node
 					for (Node child : childrenOfDecision) {
 						NodeType type = child.getNodeType();
 						if (type == NodeType.CHANCE || type == NodeType.UTILITY) {
@@ -209,8 +215,6 @@ public class TaskUtilities {
 	}
 
 	/**
-	 * @param probNet Network
-	 * @param decision Decision variable
 	 * @return True if the decision has an imposed policy.
 	 */
 	public static boolean hasImposedPolicy(ProbNet probNet, Variable decision) {
@@ -218,9 +222,7 @@ public class TaskUtilities {
 	}
 
 	/**
-	 * @param probNet  a probNet
-	 * @param decision a decision variable
-	 * @return The imposed policy of the decision
+	 * @return The imposed policy of the decision, or null if its node has no potential or is not in the network
 	 */
 	private static Potential getPolicy(ProbNet probNet, Variable decision) {
 		Potential policy;
@@ -240,9 +242,9 @@ public class TaskUtilities {
 	}
 
 	/**
-	 * @param network Network
-	 * @param evidence Evidence
-	 * @return Projected network
+	 * Projects the potentials of the network as tables, given the evidence, and builds with them the network of
+	 * {@link ProbNet#buildMarkovDecisionNetwork}. It leaves out the potentials without variables that would not change
+	 * the result: utilities of zero and probabilities of one.
 	 */
 	public static ProbNet projectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence)
 			throws NonProjectablePotentialException {

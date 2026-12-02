@@ -5,6 +5,10 @@ import org.openmarkov.core.exception.IBundledOpenMarkovException;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Values whose number of subintervals is not a multiple of three, as the half-cycle correction by Simpson's
+ * three-eighths rule needs.
+ */
 public class IntervalsAreNotMultipleOf3Exception extends OpenMarkovException {
     
     public final List<Double> values;

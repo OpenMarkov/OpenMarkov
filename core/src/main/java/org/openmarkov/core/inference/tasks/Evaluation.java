@@ -13,6 +13,9 @@ import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
 /**
+ * Task that evaluates a network with decisions: it gives the global expected utility, the probability and the
+ * optimal strategy.
+ *
  * @author jperez-martin
  * @author artasom
  */
@@ -20,8 +23,7 @@ public interface Evaluation extends Task {
 
 	/**
 	 * @return The probability potential of the evaluation, defined over the conditioning
-	 * variables. (The javadoc used to say "the global expected utility", copied from
-	 * {@link #getUtility()}.)
+	 * variables.
 	 */
 	TablePotential getProbability()
             throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther;
@@ -33,9 +35,6 @@ public interface Evaluation extends Task {
 	TablePotential getUtility()
             throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther;
 
-	/**
-	 * @return The optimal strategy tree
-	 */
 	StrategyTree getOptimalStrategyTree()
             throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther;
 

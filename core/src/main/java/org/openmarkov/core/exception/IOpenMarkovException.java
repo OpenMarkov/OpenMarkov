@@ -13,14 +13,14 @@ import java.util.stream.IntStream;
 
 import static org.openmarkov.core.logging.OpenMarkovLogger.LOGGER;
 
-@ImplementationRequirements(
-        hasToExtendOneOfTheseClasses = Exception.class
-)
 /**
  * Common interface for exceptions declared in OpenMarkov.
  *
  * @author jrico
  */
+@ImplementationRequirements(
+        hasToExtendOneOfTheseClasses = Exception.class
+)
 public interface IOpenMarkovException extends Localizable {
     
     /**
@@ -42,8 +42,8 @@ public interface IOpenMarkovException extends Localizable {
      * Searches for a {@link String} in the {@link StringDatabase#getUniqueInstance()} matching the key
      * 'name of this exception + .title'.
      * <p>
-     * If the said key exists, it also tries to solve the contents of that Localized String using every field possible
-     * from the Exception class and its superclasses.
+     * If the said key exists, it also tries to solve the contents of that Localized String using the fields of the
+     * exception's class and of those of its superclasses that implement {@link IOpenMarkovException}.
      * <p>
      * This method is intended when you don't write the title in the code but in a Bundle File.
      *
@@ -58,8 +58,8 @@ public interface IOpenMarkovException extends Localizable {
      * Searches for a {@link String} in the {@link StringDatabase#getUniqueInstance()} matching the key
      * 'name of this exception + .message'.
      * <p>
-     * If the said key exists, it also tries to solve the contents of that Localized String using every field possible
-     * from the Exception class and its superclasses.
+     * If the said key exists, it also tries to solve the contents of that Localized String using the fields of the
+     * exception's class and of those of its superclasses that implement {@link IOpenMarkovException}.
      * <p>
      * This method is intended when you don't write the message in the code but in a Bundle File.
      *
@@ -76,8 +76,10 @@ public interface IOpenMarkovException extends Localizable {
      * <ul>
      *   <li>If it is already a {@link IOpenMarkovException}: it returns said exception</li>
      *   <li>If there is a localization key in {@link StringDatabase#getUniqueInstance()} with a title or message
-     *   matching "class name + .title or .message": A {@link LocalizedJavaException} containing the exception.</li>
-     *   <li>In any other case: A {@link UnlocalizedJavaException}</li>
+     *   matching "simple class name + .title or .message", for the class of the exception or one of its superclasses
+     *   up to {@link Exception}: A {@link LocalizedJavaException} with the stack trace and the cause of the
+     *   exception.</li>
+     *   <li>In any other case: A {@link UnlocalizedJavaException} that wraps the exception</li>
      * </ul>
      *
      * @param exception The exception to turn into {@link IOpenMarkovException}.
@@ -85,9 +87,6 @@ public interface IOpenMarkovException extends Localizable {
      * @return an exception turned into {@link IOpenMarkovException}.
      */
     @SuppressWarnings("unchecked")
-    // The parameter used to be annotated @Nullable while the body dereferenced
-    // it unconditionally; the method promises a non-null result, so it asks for
-    // a non-null argument.
     static @NotNull IOpenMarkovException of(@NotNull Exception exception) {
         if (exception instanceof IOpenMarkovException alreadyPrepared) {
             return alreadyPrepared;
@@ -159,12 +158,7 @@ public interface IOpenMarkovException extends Localizable {
         Map<String, Object> fieldsAndValues = new HashMap<>();
         Class<?> classForFields = openMarkovException.getClass();
         // Walk the exception's own classes: those are the ones whose fields fill
-        // the template. The old stop condition compared the superclass chain
-        // against IOpenMarkovException - an interface, which a superclass chain
-        // never reaches - so the walk climbed into the JDK, where making a field
-        // accessible dies with InaccessibleObjectException, and would have gone
-        // past Object to dereference null. Measured: the first exception to adopt
-        // the recommended bundled-message pattern died right there.
+        // the template.
         while (classForFields != null && IOpenMarkovException.class.isAssignableFrom(classForFields)) {
             Arrays.stream(classForFields.getDeclaredFields()).forEach(field -> {
                 try {

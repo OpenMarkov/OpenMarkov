@@ -14,6 +14,9 @@ import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
 /**
+ * Task that computes the expected utility of each option of a decision, for each configuration of its informational
+ * predecessors.
+ *
  * @author jperez-martin
  * @author artasom
  */

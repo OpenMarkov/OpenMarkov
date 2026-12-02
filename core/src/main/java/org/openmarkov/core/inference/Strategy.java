@@ -17,12 +17,15 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * A strategy: a policy for each decision.
+ */
 public class Strategy {
 
 	final Map<Variable, Policy> strategy;
 
 	/**
-	 * @param stratUtil constructs a strategy by maximizing over the utility tables
+	 * Builds a strategy with a policy for each decision of {@code stratUtil}, obtained by maximizing its utility table.
 	 */
 	public Strategy(StrategyUtilities stratUtil) {
 		this();
@@ -51,6 +54,10 @@ public class Strategy {
 
 	}
     
+    /**
+     * The policy of a decision: for each configuration of the other variables of its utility table, the options that
+     * maximize the utility.
+     */
     public static class Policy {
 
 		GTablePotential potential;
@@ -61,7 +68,6 @@ public class Strategy {
 		}
 
 		public Policy() {
-			// TODO Auto-generated constructor stub
 		}
 
 		public GTablePotential getPotential() {

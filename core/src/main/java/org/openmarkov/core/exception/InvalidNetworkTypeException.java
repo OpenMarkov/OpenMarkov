@@ -7,12 +7,16 @@ import org.openmarkov.core.model.network.type.NetworkType;
 import java.util.Collection;
 import java.util.List;
 
+/**
+ * A network whose type does not allow what is asked of it.
+ */
 public abstract sealed class InvalidNetworkTypeException extends OpenMarkovException {
     
 
     
     //TODO: It is always wrapped in UnreachableException or another exception, this might be turned into a
     // RuntimeException.
+    /** A network that cannot change to another type because it would break the constraints of that type. */
     public static final class UnmetConstraints extends InvalidNetworkTypeException {
         public final ProbNet probNet;
         public final NetworkType newNetworkType;
@@ -26,6 +30,7 @@ public abstract sealed class InvalidNetworkTypeException extends OpenMarkovExcep
         }
     }
     
+    /** A network whose type is not one of those that an operation accepts. */
     public static final class NotAllowedType extends InvalidNetworkTypeException {
     
         public NotAllowedType(ProbNet probNet, Collection<NetworkType> allowedTypes) {

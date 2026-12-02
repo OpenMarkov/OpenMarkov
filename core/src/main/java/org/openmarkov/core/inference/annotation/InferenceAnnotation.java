@@ -12,14 +12,13 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * This class sets the labels for the annotations inference
+ * Marks an inference algorithm so that the {@link InferenceManager} finds it and offers it under the given name.
  * @author myebra
  * @author mpalacios
  */
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface InferenceAnnotation {
 	/**
-	 * Gets the name of the class
-	 * @return The name of the inference algorithm
+	 * @return The name under which the inference algorithm is registered
 	 */
 	String name();
 }

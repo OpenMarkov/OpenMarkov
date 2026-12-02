@@ -13,6 +13,8 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 
 /**
+ * Evidence that cannot be used: findings that contradict each other, the network or the variables they are about.
+ *
  * @author Manuel Arias
  * @version 1.0
  */
@@ -25,6 +27,7 @@ public abstract class IncompatibleEvidenceException extends UserInputException {
     //TODO: It is caught and ignored in almost every catch block, probably leading to unexpected
     // bugs.
     // Perhaps it could be turned into a RuntimeException.
+    /** A new finding contradicts a finding already in the evidence. */
     public static sealed class EvidenceIsIncompatibleWithOther extends IncompatibleEvidenceException
             permits FindingIsNotTheFixedValue {
         public EvidenceIsIncompatibleWithOther(Finding newFinding, Finding oldFinding) {
@@ -56,6 +59,7 @@ public abstract class IncompatibleEvidenceException extends UserInputException {
     }
     
     
+    /** A variable that must be an event variable is not one. */
     public static final class VariableMustBeEvent extends IncompatibleEvidenceException {
         public final Variable variable;
         
@@ -64,6 +68,9 @@ public abstract class IncompatibleEvidenceException extends UserInputException {
         }
     }
     
+    /**
+     * A finding cannot be moved to the variable of the same name in another network, which has no state of that name.
+     */
     public static final class FindingVariableIsMissingAState extends IncompatibleEvidenceException {
         public FindingVariableIsMissingAState(Finding finding, Variable variable, String state) {
             this.finding = finding;
@@ -80,6 +87,7 @@ public abstract class IncompatibleEvidenceException extends UserInputException {
     public static final class EvidenceIsImpossible extends IncompatibleEvidenceException {
     }
     
+    /** Every sample of a likelihood weighting propagation has weight zero given the evidence. */
     public static final class SamplesWeightIsZero extends IncompatibleEvidenceException {
         public SamplesWeightIsZero(double[][] samples) {
             this.samples = samples;

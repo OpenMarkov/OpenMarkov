@@ -22,8 +22,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Here we define the skeleton (an abstract class) of a heuristic algorithm
- * that eliminates variables from a {@code MarkovNet}
+ * Base class of the heuristics that choose the order in which variable elimination removes the variables of a
+ * network. It listens to the edits of the network to forget the variables that are removed.
  *
  * @author manuel
  * @author fjdiez
@@ -40,24 +40,22 @@ public abstract class EliminationHeuristic implements PNEditListener {
 	protected final ProbNet probNet;
 
 	/**
-	 * A set of nodes that points to variables that are nor query variables nor
-	 * observed variables.
+	 * The variables still to eliminate, in groups that are eliminated from the last to the first.
 	 */
 	protected final List<List<Variable>> variablesToEliminate;
 
 	/**
-	 * A set of nodes that points to variables that are nor query variables nor
-	 * observed variables.
+	 * The nodes of {@link #variablesToEliminate}, in the same groups.
 	 */
 	protected final List<List<Node>> nodesToEliminate;
 
 	// Constructor
 
 	/**
-	 * Variables will be eliminated from the last array to the first.
+	 * Variables will be eliminated from the last array to the first. The heuristic keeps the network itself, not a
+	 * copy, and copies the lists, leaving out the variables that are not in the network and the lists left empty.
 	 *
-	 * @param probNet              {@code probNet} it's a network that can contain decisions. {@code ProbNet}
-	 * @param variablesToEliminate {@code ArrayList} of {@code ArrayList} of {@code Variable}
+	 * @param probNet              a network, which can contain decisions
 	 */
 	public EliminationHeuristic(ProbNet probNet, List<List<Variable>> variablesToEliminate) {
 		// TODO Revisar todas las heuristicas que suponian que trabajaban con una copia
@@ -100,6 +98,10 @@ public abstract class EliminationHeuristic implements PNEditListener {
 	 */
 	public abstract Variable getVariableToDelete();
     
+    /**
+     * After an edit that removes a node, removes its variable from the last group to eliminate, if it is there, and
+     * drops that group when it becomes empty.
+     */
     @Override public void afterEditExecutes(PNEdit edit) {
         Variable removedVariable = getEventVariable(edit);
 		if (removedVariable != null) {
@@ -126,9 +128,8 @@ public abstract class EliminationHeuristic implements PNEditListener {
 	}
 
 	/**
-	 * @param edit {@code PNEdit}
-	 * @return node ({@code Node}) in the heuristic
-	 * {@code ProbNet} that will be removed
+	 * Returns the variable of the edit if it implements {@link UsesVariable}, as the edits that remove a node do, or
+	 * null otherwise.
 	 */
     protected static @Nullable Variable getEventVariable(PNEdit edit) {
         if (edit instanceof UsesVariable usesVariableEdit) {
@@ -169,6 +170,7 @@ public abstract class EliminationHeuristic implements PNEditListener {
 		return string;
 	}
 
+	/** Returns the number of groups of variables still to eliminate, not the number of variables. */
 	public int getNumVariablesToEliminate() {
 		return variablesToEliminate.size();
 	}

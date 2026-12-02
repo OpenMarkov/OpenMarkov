@@ -36,10 +36,22 @@ import org.apache.logging.log4j.Logger;
 import java.util.*;
 import java.util.stream.Collectors;
 
+/**
+ * Operations on networks used by the inference algorithms: absorbing numeric nodes into their children, finding
+ * terminal utility nodes, computing the partial order of the variables for their elimination, and removing
+ * utility nodes.
+ */
 public class BasicOperations {
 
     private static final Logger logger = LogManager.getLogger(BasicOperations.class);
 
+    /**
+     * Returns a potential of {@code variable}, as an exact distribution, whose table combines the tables of its
+     * parents, {@code parentsPotentials}, as {@code nodePotential} says: their sum, their product times the scale of
+     * the product, or the value of the formula. The evidence is not used.
+     *
+     * @throws InvalidArgumentException if {@code nodePotential} is not a sum, a product or a formula
+     */
     public static Potential absorbParentPotentials(Variable variable,
                                                    Potential nodePotential,
                                                    ArrayList<TablePotential> parentsPotentials,
@@ -112,7 +124,7 @@ public class BasicOperations {
     /**
      * @param network Network from which we extract terminal numeric variables
      *
-     * @return A list of utility nodes that have no children
+     * @return the numeric variables that have no numeric children
      */
     public static List<Variable> getNumericVariablesWithoutNumericChildren(ProbNet network) {
         return network.getVariables().stream().filter(v -> (isNumeric(v) && !hasNumericChildren(network, v)))
@@ -146,6 +158,11 @@ public class BasicOperations {
      * }
      */
     
+    /**
+     * Returns a copy of the network in which each numeric node that can absorb all its parents, as
+     * {@link #haveParentsAndAreAllAbsorbable} says, has absorbed them, the parents before their children. The
+     * evidence is not used.
+     */
     public static ProbNet absorbAllIntermediateNumericNodes(ProbNet sourceProbNet, EvidenceCase evidence) {
         ProbNet network = sourceProbNet.copy();
         
@@ -182,9 +199,8 @@ public class BasicOperations {
     
     
     /**
-     * @param node Node
-     *
-     * @return true iff the node has parents and are all observable
+     * Returns whether the node has parents and can absorb them all: its potential is a sum, a product or a formula,
+     * {@link #areAllItsParentsAbsorbable} holds, and the potential of every parent can be projected as a table.
      */
     public static boolean haveParentsAndAreAllAbsorbable(Node node) {
         return !node.getParents().isEmpty() && combinesItsParents(node) && areAllItsParentsAbsorbable(node)
@@ -217,6 +233,8 @@ public class BasicOperations {
     /**
      * The table of a parent that a sum, a product or a formula absorbs. The table of a regression also
      * carries the parent's own variable, which has a single state; it is left out.
+     *
+     * @throws ThereIsNoPotentialInNodeException if the parent has no potential
      */
     public static TablePotential tableOfAParentToAbsorb(Node parent)
             throws NonProjectablePotentialException, ThereIsNoPotentialInNodeException {
@@ -227,6 +245,13 @@ public class BasicOperations {
         return (TablePotential) potential.tableProject(null, null).removeVariable(parent.getVariable());
     }
 
+    /**
+     * Replaces the potential of the node by one that absorbs the tables of its parents, links the node to the
+     * variables of those tables instead of to its parents, and removes the parents left without children. The
+     * evidence is not used.
+     *
+     * @throws ThereIsNoPotentialInNodeException if a parent has no potential
+     */
     public static void absorbParents(ProbNet network, Node node, EvidenceCase evidence) throws ThereIsNoPotentialInNodeException {
         List<Node> parents = network.getParents(node);
 
@@ -300,9 +325,10 @@ public class BasicOperations {
     }
     
     /**
+     * Removes the first sum node of the list and adds its parents to the list.
+     *
      * @param sourceProbNet source network
-     * @param nodesToKeep   list of variables of the nodes to keep Removes a sum
-     *                      node of the list and add its parents to the list
+     * @param nodesToKeep   list of variables of the nodes to keep
      */
     private static void removeASumNode(ProbNet sourceProbNet, List<Variable> nodesToKeep) {
         boolean removed = false;
@@ -322,7 +348,7 @@ public class BasicOperations {
      *
      * @return true if all the parents of a node can be absorbed. It must be fulfill
      * three conditions: 1) It is a numeric node 2) Its parents are all
-     * numeric 3) Its grandparents are all discrete
+     * numeric 3) Its grandparents all have finite states
      */
     public static boolean areAllItsParentsAbsorbable(Node node) {
         
@@ -374,9 +400,7 @@ public class BasicOperations {
      */
     
     /**
-     * @param probNet Network
-     *
-     * @return {@code List} of {@code List} of {@code Variable}s
+     * Returns the partial order of the variables of the network, as {@link #calculatePartialOrder} does.
      */
     public static List<List<Variable>> getOrder(ProbNet probNet) {
         List<List<Variable>> copyOfOrder = new ArrayList<>();
@@ -387,11 +411,13 @@ public class BasicOperations {
     }
     
     /**
-     * @param probNet A probabilistic network of which the partial order will be
-     *                calculated
+     * Returns the partial order of the chance and decision variables of the network, as a list of groups: for each
+     * decision, from the first to the last, the chance variables observed before it that are not in an earlier group,
+     * then the decision alone; the chance variables never observed come last. In a decision analysis network, the
+     * variables observed before the first decision are the always-observed ones, and before each other decision
+     * those that the previous decision reveals.
      *
-     * @return {@code ArrayList} of {@code ArrayList} of
-     * {@code Variables} with the partial order of the received probNet
+     * @throws InvalidArgumentException if the decisions cannot be ordered because the network has a cycle
      */
     public static @NotNull List<List<Variable>> calculatePartialOrder(ProbNet probNet) {
         ProbNet idCopy = probNet.copy(); // Copy influence diagram
@@ -452,9 +478,6 @@ public class BasicOperations {
     }
     
     /**
-     * @param variable Variable
-     * @param probNet  Network
-     *
      * @return The list of variables revealed by a variable in a DAN or by a chance
      * variable revealed by that variable, and so on...
      */
@@ -476,6 +499,13 @@ public class BasicOperations {
         return revealed;
     }
     
+    /**
+     * Returns the decisions of the network, the last one first: it removes the nodes without children again and
+     * again, and takes the decisions in the order in which they are removed. It removes nodes from the network it
+     * receives, so it must receive a copy.
+     *
+     * @throws InvalidArgumentException if the decisions cannot be ordered because the network has a cycle
+     */
     public static Deque<Variable> getSequenceOfDecisions(ProbNet idCopy) {
         int numDecisions = idCopy.getNumNodes(NodeType.DECISION);
         Deque<Variable> decisions = new ArrayDeque<>();
@@ -503,6 +533,7 @@ public class BasicOperations {
         return decisions;
     }
     
+    /** Returns the decisions of the network in the order of {@link #calculatePartialOrder}, the first one first. */
     public static List<Variable> getAnAdmissibleOrderOfDecisions(ProbNet probNet) {
         List<Variable> decisions = new ArrayList<>();
         
@@ -526,15 +557,9 @@ public class BasicOperations {
     }
     
     /**
-     * @param probNet               Network
-     * @param queryVariables        List of variables
-     * @param evidenceVariables     List of variables
-     * @param conditioningVariables List of variables
-     * @param variablesToEliminate  List of variables
-     *
-     * @return An order that has been pruned by eliminating the variables that are
+     * @return the partial order of the network pruned by eliminating the variables that are
      * in queryVariables or in evidenceVariables or in conditioningVariables
-     * or not in variablesToEliminate
+     * or not in variablesToEliminate, without the groups left empty
      */
     public static List<List<Variable>> projectPartialOrder(ProbNet probNet, List<Variable> queryVariables,
                                                            List<Variable> evidenceVariables, List<Variable> conditioningVariables,
@@ -563,11 +588,13 @@ public class BasicOperations {
         return newOrder2;
     }
     
+    /** Returns the number of variables in the partial order of the network: its chance and decision variables. */
     public static int getNumVariables(ProbNet probNet) {
         List<List<Variable>> partialOrder = calculatePartialOrder(probNet);
         return partialOrder.stream().filter(Objects::nonNull).mapToInt(List::size).sum();
     }
     
+    /** Returns a partial order with a single group that holds all the chance and decision variables of the network. */
     public static List<List<Variable>> resetPartialOrderToTrivial(ProbNet probNet) {
         List<Variable> variables = probNet.getChanceAndDecisionVariables();
         List<List<Variable>> variablesOrder = new ArrayList<>();
@@ -576,30 +603,20 @@ public class BasicOperations {
         return partialOrder;
     }
     
+    /** Returns a copy of the network that keeps, of its utility nodes, only those without children. */
     public static ProbNet removeSuperValueNodes(ProbNet sourceProbNet, EvidenceCase evidence) {
         return removeSuperValueNodes(sourceProbNet, evidence, false, false, null);
     }
     
     /**
-     * @param sourceProbNet         Network from which we remove super value nodes
-     * @param evidence              Evidence of the network
-     * @param keepComponents        keep (or not) components
-     * @param leaveImplicitSum      leave (or not) the implicit sum
-     * @param utilityVariableToKeep utility variable to keep
+     * Returns a copy of the network without some of its utility nodes. It only removes nodes: it does not compute any
+     * utility function, and the evidence is not used.
      *
-     * @return A copy of the probNet by removing super-value nodes. When
-     * keepComponents is false the output network is equivalent to
-     * 'sourceProbNet'. However, when keepComponents is true the output
-     * network has a utility node without children corresponding to each
-     * utility node in 'sourceProbNet', and the utility function is given
-     * explicitly in terms of the ancestors chance and decision nodes.
-     * Parameter 'leaveImplicitSum' only applies when 'keepComponents' is
-     * false. When 'leaveImplicitSum' is true then the output is in the form
-     * of influence diagrams with an implicit sum like those processed by
-     * Jensen's variable elimination algorithm; otherwise the structure of
-     * super-value nodes is reduced into an only utility node. If
-     * 'utilityVariableToKeep' is different from null then it is the only
-     * potential to keep. Otherwise all the variables are considered.
+     * @param keepComponents        if true, the copy keeps every node
+     * @param leaveImplicitSum      if true, and {@code utilityVariableToKeep} is null, the copy keeps the utility nodes
+     *                              without children, each sum node among them replaced by its parents, again and
+     *                              again; if false, it keeps the utility nodes without children
+     * @param utilityVariableToKeep if not null, the only utility node that the copy keeps
      */
     //TODO This method should never be used as we are moving from the UTILITY / SUPER-VALUE nodes ideas to the DISCRETE / NUMERIC ones.
     public static ProbNet removeSuperValueNodes(ProbNet sourceProbNet, EvidenceCase evidence, boolean keepComponents,
