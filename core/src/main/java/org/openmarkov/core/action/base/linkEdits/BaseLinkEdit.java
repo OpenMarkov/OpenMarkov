@@ -5,11 +5,6 @@
  * WITHOUT WARRANTIES OF ANY KIND.
  */
 
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
-
 package org.openmarkov.core.action.base.linkEdits;
 
 import org.openmarkov.core.model.network.ProbNet;
@@ -86,7 +81,7 @@ import org.openmarkov.core.action.base.PNEdit;
 
 	/**
 	 * @return A {@code String} with the type of link and the names of
-	 * {@code variable1} and {@code variable2}.
+	 * the two variables.
 	 */
 	@Override public String toString() {
 		String out = getOperationName() + ": ";

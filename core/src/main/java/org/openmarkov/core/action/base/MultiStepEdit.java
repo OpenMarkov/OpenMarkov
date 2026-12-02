@@ -16,8 +16,8 @@ import java.util.ArrayList;
 import java.util.stream.Stream;
 
 /**
- * A compound edit is a complex edition composed of several editions. This is an
- * abstract class.
+ * A {@link MultiEdit} whose sub-edits a subclass decides and executes one at a time in
+ * {@link #doMultiStepEdit(StepExecuter)}.
  */
 @SuppressWarnings("serial") public abstract non-sealed class MultiStepEdit extends MultiEdit {
     
@@ -42,8 +42,7 @@ import java.util.stream.Stream;
             this.doMultiStepEdit(stepExecuter);
             this.edits.addAll(stepExecuter.executedEdits);
         } catch (DoEditException | RuntimeException e) {
-            // Also for an unexpected error, which used to leave the steps already done in the network, out of the
-            // history and so impossible to undo (error 28 of the pending list)
+            // Also for an unexpected error (error 28 of the pending list)
             for (PNEdit editToUndo : stepExecuter.executedEdits.reversed()) {
                 editToUndo.undo();
             }
@@ -56,8 +55,16 @@ import java.util.stream.Stream;
         }
     }
     
+    /**
+     * Decides the steps of this edit and executes each one with {@code stepExecuter}. If this method throws, the
+     * steps already executed are undone in reverse order; a {@link ThereIsNoPotentialInNodeException} is then
+     * rethrown wrapped in an {@link UnrecoverableException}.
+     */
     protected abstract void doMultiStepEdit(StepExecuter stepExecuter) throws DoEditException, ThereIsNoPotentialInNodeException;
     
+    /**
+     * Executes the steps of a {@link MultiStepEdit} and keeps them, so that they are undone and redone with it.
+     */
     public static class StepExecuter {
         
         private final ArrayList<PNEdit> executedEdits;
@@ -66,12 +73,19 @@ import java.util.stream.Stream;
             this.executedEdits = new ArrayList<>();
         }
         
+        /**
+         * Executes {@code edit} at once and, if it succeeds, keeps it as a step; it is not recorded on its own in
+         * the undo history.
+         */
         public void execute(PNEdit edit) throws DoEditException {
             edit.markItBelongsToACompoundEdit();
             edit.executeEdit();
             this.executedEdits.add(edit);
         }
         
+        /**
+         * Returns the steps executed so far, in the order in which they were executed.
+         */
         public Stream<PNEdit> currentlyExecutedEdits() {
             return executedEdits.stream();
         }

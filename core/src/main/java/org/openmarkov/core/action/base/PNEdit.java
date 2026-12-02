@@ -21,10 +21,8 @@ public abstract class PNEdit implements ClassLocalizable {
     //Start interface
     
     /**
-     * This method acts as a contract saying no constraint will be violated after the edit is done.
-     * <p>
-     * If this method returns a {@link ConstraintViolatedException}, then it means
-     * this edit should not be applied, as it will violate that constraint.
+     * Adds to {@code constraintChecker} a violation for each constraint of the network that doing this edit would
+     * break. This default adds none.
      */
     public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
     }
@@ -55,18 +53,19 @@ public abstract class PNEdit implements ClassLocalizable {
     }
     
     /**
-     * Abstract method to be defined in derived classes
+     * Applies this edit to the network. {@link #executeEdit()} calls it once the constraints have been checked,
+     * and the default {@link #redo()} calls it again.
      *
-     * @throws DoEditException DoEditException
+     * @throws DoEditException if the edit cannot be done
      */
     protected abstract void doEdit() throws DoEditException;
     
     /**
-     * Validates constraints, executes the edit, records it in the undo history
-     * if applicable, and notifies listeners.
+     * Validates constraints, executes the edit, records it in the current undo history
+     * (when undo is enabled and the edit is not part of a compound edit), and notifies listeners.
      *
-     * @throws DoEditException if the edit fails during execution
-     * @throws ConstraintViolatedException if constraints would be violated
+     * @throws DoEditException if the edit would violate a constraint (as a
+     *                         {@link DoEditException.CannotDoEditException}) or fails during execution
      */
     public final void executeEdit() throws DoEditException {
         PNESupport pneSupport = getProbNet().getPNESupport();
@@ -108,7 +107,7 @@ public abstract class PNEdit implements ClassLocalizable {
     
     // Attributes
     /**
-     * {@code ProbNet} over witch the operations are defined.
+     * {@code ProbNet} over which the operations are defined.
      */
     protected ProbNet probNet;
     
@@ -125,9 +124,6 @@ public abstract class PNEdit implements ClassLocalizable {
     
     // Methods
     
-    /**
-     * @return probNet. {@code ProbNet}
-     */
     public final ProbNet getProbNet() {
         return probNet;
     }
@@ -136,10 +132,18 @@ public abstract class PNEdit implements ClassLocalizable {
         this.probNet = probNet;
     }
     
+    /**
+     * With {@code false}, the next call to the default {@link #redo()} does not call {@link #doEdit()}; for
+     * subclasses that redo the edit themselves.
+     */
     protected final void setTypicalRedo(boolean redo) {
         typicalRedo = redo;
     }
     
+    /**
+     * Applies this edit again after an undo. This default calls {@link #doEdit()} (see
+     * {@link #setTypicalRedo(boolean)}) and turns a {@link DoEditException} into an {@link UnreachableException}.
+     */
     public void redo() {
         if (typicalRedo) {
             try {
@@ -152,6 +156,9 @@ public abstract class PNEdit implements ClassLocalizable {
         }
     }
     
+    /**
+     * Reverts the changes this edit made to the network. This default does nothing.
+     */
     public void undo() {
     }
     

@@ -22,7 +22,8 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Inverts an existing link.
+ * Inverts an existing link. Unless the child is a decision node, the parent's variable is removed from the
+ * child's potentials and the child's variable is added to the parent's.
  *
  * @author Manuel Arias
  */
@@ -134,7 +135,7 @@ import java.util.List;
             parent.setPotentials(newPotentials);
         }
         
-        // Checks that the inversion is legal, i.e. it does not produce cycles.
+        // Undoes the inversion if it breaks a constraint of the network that was met before.
         List<PNConstraint> broken = new ArrayList<>(probNet.getUnsatisfiedConstraints());
         broken.removeAll(unmetBefore);
         if (!broken.isEmpty()) {
@@ -148,8 +149,7 @@ import java.util.List;
         probNet.removeLink(variableTo, variableFrom, isDirected);
         probNet.addLink(variableFrom, variableTo, isDirected);
         // doEdit only updates (and therefore only saves) the potentials when the child is not a
-        // decision node. Restoring them unconditionally would set them to the never-assigned null
-        // fields and wipe the parent's potentials. Mirror the doEdit guard.
+        // decision node.
         if (child.getNodeType() != NodeType.DECISION) {
             parent.setPotentials(parentOldPotentials);
             child.setPotentials(childOldPotentials);
@@ -160,7 +160,7 @@ import java.util.List;
      * Method to compare two InvertLinkEdits comparing the names of
      * the source and destination variable alphabetically.
      *
-     * @param obj InvertLinkEdit
+     * @param obj the edit to compare with
      *
      * @return Result of the comparison
      */
@@ -188,8 +188,6 @@ import java.util.List;
     
     /**
      * This method assumes that the link is directed, otherwise has no sense.
-     *
-     * @return {@code String}
      */
     public String toString() {
         return getOperationName() + ": " + variableFrom.getName() + "-->" + variableTo.getName() +

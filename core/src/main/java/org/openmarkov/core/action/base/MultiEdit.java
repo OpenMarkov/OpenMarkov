@@ -17,8 +17,7 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * A compound edit is a complex edition composed of several editions. This is an
- * abstract class.
+ * An edit made of several sub-edits, which are done and redone in order and undone in reverse order.
  */
 public abstract sealed class MultiEdit extends PNEdit permits CompoundPNEdit, ListPNEdit, MultiStepEdit {
     
@@ -26,12 +25,16 @@ public abstract sealed class MultiEdit extends PNEdit permits CompoundPNEdit, Li
         super(probNet);
     }
     
+    /**
+     * Returns the sub-edits, in the order in which they are done.
+     */
     public abstract Stream<PNEdit> getEdits();
     
     /**
-     * Generate edits and does them
+     * Executes the sub-edits in order. If one of them fails, undoes those already done, in reverse order, and
+     * rethrows the exception.
      *
-     * @throws DoEditException DoEditException
+     * @throws DoEditException if a sub-edit cannot be done
      */
     @Override protected void doEdit() throws DoEditException {
         ArrayList<PNEdit> doneEdits = new ArrayList<>((int) this.getEdits().count());
@@ -41,7 +44,7 @@ public abstract sealed class MultiEdit extends PNEdit permits CompoundPNEdit, Li
                 doneEdits.add(edit);
             }
         } catch (DoEditException | RuntimeException e) {
-            // Also for an unexpected error, which used to leave the edits already done out of the history (error 28)
+            // Also for an unexpected error (error 28)
             for (PNEdit editToUndo : doneEdits.reversed()) {
                 editToUndo.undo();
             }

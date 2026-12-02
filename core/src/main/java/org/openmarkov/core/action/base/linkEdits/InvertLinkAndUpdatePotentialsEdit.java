@@ -24,9 +24,6 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * @author artasom
- * @author iagoparis - summer 2018
- * <p>
  * Inverts the arc between two nodes.
  * <p>
  * Being X -&#62; Y the link that is going to be inverted and being:
@@ -46,6 +43,9 @@ import java.util.Set;
  * 4. Calculate P(y|a, b, c) through P(y|a, b, c) = Σ(x) P(x, y|a, b, c) and assign to node Y this probability.
  *
  * 5. Calculate P(x|a, b, c, y) through P(x|a, b, c, y) = P(x, y|a, b, c) / P(y|a, b, c) and assign to node X this probability.
+ *
+ * @author artasom
+ * @author iagoparis - summer 2018
  */
 public final class InvertLinkAndUpdatePotentialsEdit extends BaseLinkEdit {
     
@@ -80,8 +80,6 @@ public final class InvertLinkAndUpdatePotentialsEdit extends BaseLinkEdit {
 
 	// Methods
 
-	/**
-	 */
 	@Override protected void doEdit() throws DoEditException.CannotDoEditException {
 		// The parents of x are retrieved
         List<Node> parentParents = parent.getParents();
@@ -203,13 +201,11 @@ public final class InvertLinkAndUpdatePotentialsEdit extends BaseLinkEdit {
         for (Link<Node> linkToRedo : linksToUndo) {
             probNet.addLink(linkToRedo.getFrom(), linkToRedo.getTo(), true);
         }
-        // The potentials of X are restored to the original ones. I convert the only potential to a list of one
-        // element to use the same method in undo() and redo(). Using setPotential() (withous s) will modify the
-        // parentsOldPotentials and childOldPotential objects, making the next undo()'s useless.
+        // X gets again the potential computed by doEdit
         List<Potential> xNewPotentials= new ArrayList<>();
         xNewPotentials.add(parentNewPotential);
         parent.setPotentials(xNewPotentials);
-        // The potentials of Y are restored to the original ones
+        // Y gets again the potential computed by doEdit
         List<Potential> yNewPotentials= new ArrayList<>();
         yNewPotentials.add(childNewPotential);
         child.setPotentials(yNewPotentials);
@@ -217,10 +213,10 @@ public final class InvertLinkAndUpdatePotentialsEdit extends BaseLinkEdit {
     }
 
 	/**
-	 * Method to compare two InvertLinkEdits comparing the names of
+	 * Method to compare two InvertLinkAndUpdatePotentialsEdits comparing the names of
 	 * the source and destination variable alphabetically.
 	 *
-	 * @param obj InvertLinkAndUpdatePotentialsEdit
+	 * @param obj the edit to compare with
 	 * @return result of the comparison
 	 */
 	public int compareTo(InvertLinkAndUpdatePotentialsEdit obj) {

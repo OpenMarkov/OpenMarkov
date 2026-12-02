@@ -69,7 +69,7 @@ public class EditsHistory {
         if (!canUndo()) {
             return null;
         }
-        //Redoes the edit.
+        //Undoes the edit.
         PNEdit undoneEdit = this.doneEdits.getLast();
         undoneEdit.undo();
         //Then adds it to the undone list.
@@ -78,9 +78,10 @@ public class EditsHistory {
     }
     
     /**
-     * Similar to undo, but it does not append the undone edit to the undoneEdits list, nor it triggers the undo event.
-     * <p>
-     * This is used to make an edit to disappear silently.
+     * Removes the most recent done edit from the history without undoing it: the network keeps its changes, but
+     * the edit can no longer be undone or redone.
+     *
+     * @return the removed edit, or {@code null} if there is no done edit
      */
     public @Nullable PNEdit removeLastDone() {
         if (!canUndo()) {
@@ -101,7 +102,7 @@ public class EditsHistory {
         //Redoes the edit.
         PNEdit redoneEdit = this.undoneEdits.getFirst();
         redoneEdit.redo();
-        //Then adds it to the undone list.
+        //Then adds it back to the done list.
         this.doneEdits.addLast(this.undoneEdits.removeFirst());
         return redoneEdit;
     }
@@ -113,6 +114,9 @@ public class EditsHistory {
         this.undoneEdits.clear();
     }
     
+    /**
+     * Clears all done edits without undoing them, so they can no longer be undone.
+     */
     public void removeDoneEdits() {
         this.doneEdits.clear();
     }

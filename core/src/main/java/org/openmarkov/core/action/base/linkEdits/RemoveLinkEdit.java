@@ -40,12 +40,10 @@ import java.util.List;
 public final class RemoveLinkEdit extends BaseLinkEdit {
     
     /**
-     * Resulting link of addition or removal.
+     * The removed link, kept to restore its restrictions, revealing states and revealing intervals on undo.
      */
     private Link<Node> link;
     /**
-     * The last {@code Potential} of the second node before the edition
-     * /**
      * parent node
      */
     private final Node node1;
@@ -137,10 +135,8 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
                     } else {
                         
                         newPotential = oldPotential.removeVariable(node1.getVariable());
-                        // 10/01/2020 for removing a self-cycle end of "if condition"
                     }
                     
-                    //Before having selfloops it was only this line
 //					Potential newPotential = oldPotential.removeVariable(node1.getVariable());
                     //
                     
@@ -154,9 +150,9 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
                     
                     // Temporal patch to be removed when the above TO-DO is implemented: a table that adds up to
                     // zero without the parent becomes uniform. A relation that cannot be projected to a table
-                    // stays as its removeVariable left it - a formula or a regression without the parent, or a
-                    // uniform for the relations that cannot drop one - instead of always becoming uniform. An
-                    // exact distribution holds values, not probabilities, so it keeps a zero
+                    // stays as its removeVariable left it: a formula or a regression without the parent, or a
+                    // uniform for the relations that cannot drop one. An exact distribution holds values, not
+                    // probabilities, so it keeps a zero
                     boolean sumIs0;
                     try {
                         sumIs0 = !(newPotential instanceof ExactDistrPotential)
@@ -208,11 +204,8 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
     }
 
     /**
-     * Re-applies the edit without re-running {@code doEdit()}. Re-running it would append a second
-     * batch to the persistent {@code newPotentials} list (never cleared) and leave the child with
-     * twice its potentials. Instead we call {@code setTypicalRedo(false)} and re-apply the removal
-     * and the already-computed {@code newPotentials}, mirroring the fix of issue #472 in
-     * {@link InvertLinkAndUpdatePotentialsEdit}.
+     * Removes the link again and, when potentials are updated, gives the child the potentials computed when
+     * the edit was done, without calling {@code doEdit()}.
      */
     @Override public void redo() {
         setTypicalRedo(false);

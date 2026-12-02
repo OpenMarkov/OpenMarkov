@@ -22,7 +22,7 @@ import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
 	 * @param probNet    the probabilistic network
 	 * @param variable1  the source variable
 	 * @param variable2  the destination variable
-	 * @param isDirected whether the resulting link should be directed
+	 * @param isDirected returned by {@link #isDirected()}; the link this edit creates is directed in any case
 	 */
 	public OrientLinkEdit(ProbNet probNet, Variable variable1, Variable variable2, boolean isDirected) {
 		super(probNet, variable1, variable2, isDirected);
@@ -55,9 +55,9 @@ import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
     }
 
 	/**
-	 * Method to compare two directLinkEdits comparing the names of
+	 * Method to compare two OrientLinkEdits comparing the names of
 	 * the source and destination variables alphabetically.
-	 * @param obj Edit
+	 * @param obj the edit to compare with
 	 * @return result of the comparison
 	 */
 	public int compareTo(OrientLinkEdit obj) {

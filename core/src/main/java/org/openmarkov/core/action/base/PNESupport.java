@@ -14,13 +14,8 @@ import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
 /**
- * This class is used over a {@code openmarkov.inference.ProbNet} where
- * changes can be undone and redone. One edition has two parts:
- * <ol>
- * <li>Inform the listeners and
- * <li>If the action is not vetoed (with a {@code Exception}) for a
- * listener it does the edition.
- * </ol>
+ * The edit support of a {@link ProbNet}: its undo and redo history, the listeners notified of its edits, and
+ * whether it has been modified since it was last saved.
  *
  * @author Manuel Arias
  */
@@ -28,15 +23,13 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
 
     // Attributes
     /**
-     * If {@code true} stores editions in
-     * {@code openmarkov.undo#EditsHistory} for undo/redo.
+     * If {@code true}, executed edits are recorded in the {@link EditsHistory} so that they can be undone and
+     * redone.
      */
     private boolean withUndo;
     
     /**
-     * List of undoable edits.
-     *
-     * @see javax.swing.undo.UndoManager
+     * The main undo history and the stack of open sub-histories.
      */
     public final EditsHistoryStacker editsHistoryStacker;
 
@@ -50,7 +43,7 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     
     // Constructor
     /**
-     *
+     * Creates the edit support of {@code probNet}, with undo disabled.
      */
     public PNESupport(ProbNet probNet) {
         super();
@@ -65,9 +58,6 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
 
     /**
      * Set of listeners notified on edit events (undo, redo, execute).
-     * Uses a concurrent set to allow safe addition and removal of listeners
-     * from any thread while {@link #redo()}, {@link #undo()} or
-     * {@link PNEdit#executeEdit()} iterate over it.
      */
     private final Set<PNEditListener> listeners;
 
@@ -83,9 +73,9 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     }
 
     /**
-     * Replaces the entire listener set with the given collection.
-     * The replacement is performed atomically relative to other
-     * {@code addListener}/{@code removeListener} calls.
+     * Replaces the entire listener set with the given collection. This support is
+     * itself one of the listeners, and stops tracking whether the network is
+     * modified unless {@code listeners} contains it.
      *
      * @param listeners new set of listeners; must not be {@code null}
      */
@@ -95,11 +85,10 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     }
     
     /**
-     * Redoes the most recently undone edit and notifies listeners once
-     * with the top-level edit (which may be a {@link CompoundPNEdit}).
+     * Redoes the most recently undone edit of the current history and notifies
+     * listeners with that edit and with each of its sub-edits.
      *
-     * @see javax.swing.undo.UndoManager#canRedo()
-     * @see javax.swing.undo.UndoManager#redo()
+     * @return the redone edit followed by its sub-edits, or an empty list if there was nothing to redo
      */
     public ArrayList<PNEdit> redo() {
         var redoneEdit = this.editsHistoryStacker.getCurrentUndoManager().redo();
@@ -133,11 +122,10 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     }
     
     /**
-     * Undoes the most recent edit and notifies listeners once
-     * with the top-level edit (which may be a {@link CompoundPNEdit}).
+     * Undoes the most recent edit of the current history and notifies
+     * listeners with that edit and with each of its sub-edits.
      *
-     * @see javax.swing.undo.UndoManager#canUndo()
-     * @see javax.swing.undo.UndoManager#undo()
+     * @return the undone edit followed by its sub-edits, or an empty list if there was nothing to undo
      */
     public ArrayList<PNEdit> undo() {
         var undoneEdit = this.editsHistoryStacker.getCurrentUndoManager().undo();
@@ -161,7 +149,7 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     }
     
     /**
-     * Removes all undone edits from the current history, making redo unavailable.
+     * Removes all done edits from the current history without undoing them, making undo unavailable.
      */
     public void removeDoneEdits() {
         this.editsHistoryStacker.getCurrentUndoManager().removeDoneEdits();
@@ -191,8 +179,8 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     }
     
     /**
-     * Add a {@code OpenParenthesisEdit} edit instance to
-     * {@code basicUndoManager} and increases the parenthesis deph.
+     * Opens a new sub-history, where the following edits are recorded until
+     * {@link #closeSubEditHistory} is called. Does nothing if undo is disabled.
      */
     public void openNewSubEditHistory() {
         if (this.withUndo) {
@@ -201,8 +189,8 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     }
     
     /**
-     * Add a {@code CloseParenthesisEdit} edit instance to
-     * {@code basicUndoManager} and decreases the parenthesis deph.
+     * Closes the most recently opened sub-history as
+     * {@link EditsHistoryStacker#closeSubEditHistory(List)} does. Does nothing if undo is disabled.
      */
     public void closeSubEditHistory(CloseEditStackOptions... closeOperations) {
         if (this.withUndo) {
@@ -217,23 +205,14 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
         this.closeSubEditHistory(CloseEditStackOptions.FORGET, CloseEditStackOptions.UNDO);
     }
     
-    /**
-     * @return withUndo {@code boolean}.
-     */
     public boolean isWithUndo() {
         return this.withUndo;
     }
     
-    /**
-     * @param withUndo {@code boolean}.
-     */
     public void setWithUndo(boolean withUndo) {
         this.withUndo = withUndo;
     }
     
-    /**
-     * @return probNet {@code ProbNet}.
-     */
     /*
      * public ProbNet getProbNet() { return (ProbNet)realSource; }
      */
@@ -246,7 +225,6 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     
     /**
      * Registers a listener to be notified of edit events on this network.
-     * Safe to call from any thread.
      *
      * @param listener the listener to add; no-op if already registered
      */
@@ -256,7 +234,6 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
 
     /**
      * Unregisters a previously added listener.
-     * Safe to call from any thread, including from within a listener callback.
      *
      * @param listener the listener to remove; no-op if not registered
      */
@@ -267,6 +244,10 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     private @Nullable PNEdit lastDoneEditWhenSave;
     private boolean networkIsModified = false;
     
+    /**
+     * Returns whether the network has been edited since the state recorded by {@link #onSave()}. With undo
+     * enabled, undoing or redoing back to that state makes it unmodified again.
+     */
     public boolean networkIsModified() {
         return this.networkIsModified;
     }
@@ -294,6 +275,10 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
                                                                             .nextEditToUndo() != lastDoneEditWhenSave);
     }
     
+    /**
+     * Records the latest done edit of the main history as the saved state. {@link #networkIsModified()} keeps
+     * its value until the next edit, undo or redo.
+     */
     public void onSave() {
         this.lastDoneEditWhenSave = this.editsHistoryStacker.getMainEditsHistory().nextEditToUndo();
     }

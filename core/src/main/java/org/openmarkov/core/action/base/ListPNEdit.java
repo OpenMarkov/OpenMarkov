@@ -16,13 +16,16 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * A compound edit is a complex edition composed of several editions. This is an
- * abstract class.
+ * A {@link MultiEdit} whose sub-edits are a list given when it is created.
  */
 @SuppressWarnings("serial") public non-sealed class ListPNEdit extends MultiEdit {
     
     private final List<PNEdit> edits;
     
+    /**
+     * Creates the edit from the given edits, marking each one as part of a compound edit so that it is not
+     * recorded on its own in the undo history.
+     */
     public ListPNEdit(ProbNet probNet, List<PNEdit> doneEdits) {
         super(probNet);
         this.edits = Collections.unmodifiableList(doneEdits);

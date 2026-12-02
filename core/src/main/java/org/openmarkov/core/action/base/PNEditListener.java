@@ -17,7 +17,7 @@ import org.openmarkov.core.exception.DoEditException;
 public interface PNEditListener {
     
     /**
-     * Triggered before an edit is about to happen happened.
+     * Triggered just before an edit is done, once its constraints have been checked.
      */
     default void beforeEditExecutes(PNEdit edit) {
     }

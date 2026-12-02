@@ -29,7 +29,7 @@ import java.util.List;
 public final class AddLinkEdit extends BaseLinkEdit {
     
     /**
-     * Resulting link of addition or removal.
+     * The link added by this edit.
      */
     private Link<Node> link;
     /**
@@ -46,6 +46,10 @@ public final class AddLinkEdit extends BaseLinkEdit {
     private Node nodeTo;
     private boolean updatePotentials;
     
+    /**
+     * Sets whether doing the edit also updates the potentials of the child node to include the new parent
+     * ({@code true} by default).
+     */
     public void setUpdatePotentials(boolean updatePotentials) {
         this.updatePotentials = updatePotentials;
     }
@@ -200,11 +204,7 @@ public final class AddLinkEdit extends BaseLinkEdit {
                     newPotentials.add(newPotential);
                 }
                 
-                // 05/04/2020 - There may be self-loops in DESNets for EVENT and CHANCE nodes.
-                // Previous code is supposing there is no self loops so methods consider there is no duplicated variables
-                // method Potential#addVariable only adds the variable if the variable is not there.
-                //To avoid regressions, and keep the changes in previous classes to a minumun, the Uniform Potential is created here.
-                //Because of this previous assumption I am also checking the constrain.
+                // There may be self-loops in DESNets for EVENT and CHANCE nodes.
                 //Currently networks with OnlySelfLoopsWithEventAndChanceNodes only have one potential
             } else if ((nodeFrom == nodeTo ) && ( (nodeFrom.getNodeType() ==NodeType.EVENT) || (nodeFrom.getNodeType() ==NodeType.CHANCE))
                     && nodeFrom.getProbNet().getNetworkType().isApplicableConstraint(new OnlySelfLoopsWithEventAndChanceNodes())){
@@ -245,11 +245,8 @@ public final class AddLinkEdit extends BaseLinkEdit {
     }
 
     /**
-     * Re-applies the edit without re-running {@code doEdit()}. Re-running it would append a second
-     * batch to the persistent {@code newPotentials} list (never cleared) and leave the child with
-     * twice its potentials. Instead we call {@code setTypicalRedo(false)} and re-apply the link and
-     * the already-computed {@code newPotentials}, mirroring the fix of issue #472 in
-     * {@link InvertLinkAndUpdatePotentialsEdit}.
+     * Adds the link again and, when potentials are updated, gives the child the potentials computed when the
+     * edit was done, without calling {@code doEdit()}.
      */
     @Override public void redo() {
         setTypicalRedo(false);

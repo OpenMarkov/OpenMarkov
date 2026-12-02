@@ -19,8 +19,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Creates a directed or undirected link between two nodes associated to two
- * variables in a {@code ProbNet}
+ * Compound edit that adds a link from each node of a first list to each node of a second list. It skips, when it
+ * is created, the pairs that already have that link and, if the network has the {@link NoSelfLoop} constraint,
+ * the pairs of a node with itself.
  */
 public final class MultiAddLinkEdit extends CompoundPNEdit {
     

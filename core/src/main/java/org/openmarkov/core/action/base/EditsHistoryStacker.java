@@ -41,7 +41,8 @@ public class EditsHistoryStacker {
     /**
      * Pops the topmost sub-history and applies the given close operations
      * (e.g., forget, undo). If not forgotten, the edits are merged into
-     * the parent history as a single compound edit.
+     * the parent history as a single {@link ListPNEdit}. Does nothing if no
+     * sub-history is open.
      *
      * @param closeOperations options controlling how the sub-history is closed
      */

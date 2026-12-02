@@ -14,7 +14,7 @@ import org.openmarkov.core.stringformat.LocalizationFormatter;
 import java.io.Serializable;
 
 /**
- * Defines the different actions on the state an PartitionedInterval objects
+ * Defines the different actions on states and PartitionedInterval objects
  *
  * @author mpalacios
  * @version 1.0

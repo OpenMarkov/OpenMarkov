@@ -15,8 +15,8 @@ import java.util.ArrayList;
 import java.util.stream.Stream;
 
 /**
- * A compound edit is a complex edition composed of several editions. This is an
- * abstract class.
+ * A {@link MultiEdit} whose sub-edits a subclass builds in {@link #generateEdits()}, the first time they are
+ * needed.
  */
 public abstract non-sealed class CompoundPNEdit extends MultiEdit {
     
@@ -35,9 +35,11 @@ public abstract non-sealed class CompoundPNEdit extends MultiEdit {
     
     /**
      * Returns the sub-edits, generating them on first call. All sub-edits are
-     * marked as belonging to this compound edit.
+     * marked as belonging to this compound edit. If generating them throws a
+     * {@link ThereIsNoPotentialInNodeException}, this method throws it wrapped in an
+     * {@link org.openmarkov.core.exception.UnrecoverableException}.
      *
-     * @return the list of sub-edits
+     * @return the sub-edits, in the order in which they are done
      */
     public Stream<PNEdit> getEdits() {
         return this.edits.get().stream();
