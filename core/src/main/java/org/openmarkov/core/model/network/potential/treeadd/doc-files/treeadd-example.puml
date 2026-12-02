@@ -1,0 +1,62 @@
+@startuml treeadd-example
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam nodesep 30
+skinparam ranksep 45
+
+object "tree : TreeADDPotential" as tree {
+  topVariable = A
+}
+object "absent : TreeADDBranch" as bAbsent {
+  states = [absent]
+}
+object "present : TreeADDBranch" as bPresent {
+  states = [present]
+}
+object "subtree1 : TreeADDPotential" as sub1 {
+  topVariable = B
+}
+object "subtree2 : TreeADDPotential" as sub2 {
+  topVariable = B
+}
+object "no1 : TreeADDBranch" as no1 {
+  states = [no]
+  label = "L1"
+}
+object "yes1 : TreeADDBranch" as yes1 {
+  states = [yes]
+}
+object "no2 : TreeADDBranch" as no2 {
+  states = [no]
+  reference = "L1"
+  potential = null
+}
+object "yes2 : TreeADDBranch" as yes2 {
+  states = [yes]
+}
+object "p1 : TablePotential" as p1
+object "p2 : TablePotential" as p2
+object "p3 : TablePotential" as p3
+
+tree --> bAbsent : branches
+tree --> bPresent : branches
+bAbsent --> sub1 : potential
+bPresent --> sub2 : potential
+sub1 --> no1 : branches
+sub1 --> yes1 : branches
+sub2 --> no2 : branches
+sub2 --> yes2 : branches
+no1 --> p1 : potential
+yes1 --> p2 : potential
+yes2 --> p3 : potential
+no2 ..> no1 : referencedBranch
+
+note bottom of no2
+  A reference has no potential of its own:
+  getPotential() returns that of the branch
+  labeled "L1", so p1 is stored once and
+  used for A = absent, B = no and for
+  A = present, B = no. A label names
+  a single branch in the whole tree.
+end note
+@enduml
