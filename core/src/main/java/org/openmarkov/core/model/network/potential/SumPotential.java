@@ -44,16 +44,12 @@ import java.util.List;
     //		super(utilityVariable, variables);
     //	}
     
-    /**
-     * @param variables List of variables
-     * @param role      Potential role
-     */
     public SumPotential(List<Variable> variables, PotentialRole role) {
         super(variables, role);
     }
     
     /**
-     * @param variables List of variables
+     * Creates a sum potential with the role {@link PotentialRole#CONDITIONAL_PROBABILITY}.
      */
     public SumPotential(List<Variable> variables) {
         this(variables, PotentialRole.CONDITIONAL_PROBABILITY);
@@ -66,14 +62,10 @@ import java.util.List;
     // Methods
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given
-     * the variables and the potential role.
-     *
-     * @param node      {@code Node}
-     * @param variables {@code ArrayList} of {@code Variable}.
-     * @param role      {@code PotentialRole}.
-     *
-     * @return True if it is valid
+     * Returns whether a sum potential makes sense for {@code node}: never in a discrete-event
+     * simulation network; otherwise, for a super-value node with the role
+     * {@link PotentialRole#UNSPECIFIED}, or for a conditional probability or a policy whose first
+     * variable is numeric.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         if (node.getProbNet().getNetworkType() instanceof DESNetworkType) {
@@ -90,8 +82,6 @@ import java.util.List;
      * Projects this potential as the sum of the already-projected table potentials
      * of its parent variables.
      *
-     * @param evidenceCase        {@code EvidenceCase}
-     * @param inferenceOptions    Inference options
      * @param projectedPotentials Projected potentials
      * @return The table potential resulting from summing the parents' potentials.
      */

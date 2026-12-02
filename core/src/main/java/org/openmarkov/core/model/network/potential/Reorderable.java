@@ -16,12 +16,7 @@ import java.util.List;
  *
  * <p>Reordering is needed in variable elimination and cost-effectiveness analysis to
  * align the variable indices of two potentials before multiplying or marginalising them.
- * Only potentials backed by an indexed table ({@link TablePotential} and its subclasses,
- * plus {@link GTablePotential}) support this operation in a well-defined way.</p>
- *
- * <p>Declaring this interface instead of forcing an abstract method on every
- * {@link Potential} subclass eliminates the pattern of {@code return null} seen in
- * {@code UniformPotential}, {@code DeltaPotential} and others.</p>
+ * {@link TablePotential} and its subclasses implement it.</p>
  *
  * @author Manuel Arias
  * @see Projectable

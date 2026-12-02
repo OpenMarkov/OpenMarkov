@@ -92,14 +92,8 @@ public class WeibullHazardPotential extends GLMPotential implements DESSimulable
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role.
-     *
-     * @param node      . {@code Node}
-     * @param variables . {@code List} of {@code Variable}.
-     * @param role      . {@code PotentialRole}.
-     *
-     * @return True if it is valid
+     * Returns whether the first variable is temporal, finite-states and with two states, or the network
+     * of {@code node} is a discrete-event simulation network.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         return !variables.isEmpty() && variables.get(0).isTemporal()
@@ -124,10 +118,16 @@ public class WeibullHazardPotential extends GLMPotential implements DESSimulable
         return MANDATORY_COVARIATES;
     }
 
+    /**
+     * Returns the coefficient of gamma, which is the logarithm of the shape parameter.
+     */
     public double getGamma() {
         return coefficients[indexOfMandatory(VariableExpression.Common.GAMMA)];
     }
     
+    /**
+     * Sets the coefficient of gamma, which is the logarithm of the shape parameter.
+     */
     public void setGamma(double gamma) {
         this.coefficients[indexOfMandatory(VariableExpression.Common.GAMMA)] = gamma;
     }
@@ -137,7 +137,6 @@ public class WeibullHazardPotential extends GLMPotential implements DESSimulable
                                                 double[] coefficients, VariableExpression[] covariates, List<Variable> evidencelessVariables,
                                                 Map<Variable, String> variableValues) throws NonProjectablePotentialException.MissingEvidenceInVariable, NonProjectablePotentialException.CannotEvaluate, NonProjectablePotentialException.CannotResolveVariable, NonProjectablePotentialException.HazardRateIsNegative, NonProjectablePotentialException.HazardIsNotAProbability {
         Variable conditionedVariable = getConditionedVariable();
-        // Fill arrays numericValues and evidencelessVariables
         
         int gammaIndex = getGammaIndex(covariates);
         int constantIndex = getConstantIndex(covariates);
@@ -265,7 +264,7 @@ public class WeibullHazardPotential extends GLMPotential implements DESSimulable
         return value;
     }
     
-    // 21/11/2023 implementing DESSimulablePotential; it also samples if failure occurs in the present cycle for comparing with MIDs
+    // It also samples if failure occurs in the present cycle for comparing with MIDs
     //FIXME Consider using this potential for DESnets in general
 
 
@@ -314,7 +313,10 @@ public class WeibullHazardPotential extends GLMPotential implements DESSimulable
      * transition probability from the shape parameter, the lambda finding and the time finding, and
      * returns the index {@code 1} if the event occurs in this cycle or {@code 0} otherwise.
      *
-     * @throws RuntimeException if this potential has no time variable, as the hazard cannot be computed
+     * @throws ThereIsNoTimeVariableInWeibullHazardPotential if this potential has no time variable, as the
+     *                                                      hazard cannot be computed
+     * @throws InvalidArgumentException if no covariate is gamma, or there is no parent named Lambda or no
+     *                                  finding for it
      */
     @Override
     public double sampleConditionedVariable(double[] randomNumbers, EvidenceCase parents)
@@ -390,8 +392,7 @@ public class WeibullHazardPotential extends GLMPotential implements DESSimulable
     }
     
     /**
-     * Replaces a variable of the relation and, if it is the time variable, the one kept apart too: a pasted relation
-     * used to count the time with the variable of the original node.
+     * Replaces a variable of the relation and, if it is the time variable, the one kept apart too.
      */
     @Override public void replaceVariable(int position, Variable variable) {
         Variable oldVariable = variables.get(position);
@@ -413,6 +414,9 @@ public class WeibullHazardPotential extends GLMPotential implements DESSimulable
         }
     }
     
+    /**
+     * Returns the position of gamma in {@code covariates}, or -1 if it is not there.
+     */
     protected static int getGammaIndex(VariableExpression[] covariates) {
         int gammaIndex = -1;
         int i = 0;

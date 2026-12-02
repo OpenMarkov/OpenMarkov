@@ -19,8 +19,8 @@ import org.openmarkov.core.model.network.VariableType;
 import java.util.List;
 
 /**
- * Adapted class from Augmented Table, to be used with Table With Events
- * It allows to use a table with functions instead of numeric values
+ * A table that holds a function, written as text, in each cell instead of a number. It is used by
+ * {@link TableWithEvents} when the node has numeric parents.
  */
 public class TableWithFunctions extends TablePotential {
 	/**
@@ -71,11 +71,9 @@ public class TableWithFunctions extends TablePotential {
 	}
 
 	/**
-	 * Internal constructor used to create a projected potential.
+	 * Creates a table that keeps {@code table} as its functions, with the given indexing.
 	 *
-	 * @param stateVariables  . <code>ArrayList</code> of <code>Variable</code>
-	 * @param role            . <code>PotentialRole</code>
-	 * @param table           . <code>double[]</code>
+	 * @param table           the function of each cell
 	 * @param initialPosition First position in <code>table</code> (used in projected
 	 *                        potentials).
 	 * @param offsets         of variables. <code>int[]</code>
@@ -106,13 +104,8 @@ public class TableWithFunctions extends TablePotential {
 	}
 
 	/**
-	 * Returns if an instance of a certain Potential type makes sense given the
-	 * variables and the potential role.
-	 * Firstly I suppose we have only discrete variables and at least one parent is NUMERIC
-	 *
-	 * @param node      . <code>Node</code>
-	 * @param variables . <code>List</code> of <code>Variable</code>.
-	 * @param role      . <code>PotentialRole</code>.
+	 * Returns whether the variable of {@code node} is finite-states or discretized and at least one
+	 * of the other variables in {@code variables} is numeric.
 	 */
 	public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
 		boolean suitable = false;
@@ -131,12 +124,8 @@ public class TableWithFunctions extends TablePotential {
 
 	/*******
 	 * Assigns a value at the table for the combination of a set of variables
-	 * and the corresponding state indices.
+	 * and the corresponding state indices. Variables that are not in this potential are ignored.
 	 *
-	 * @param variables
-	 *            . <code>ArrayList</code> of <code>Variable</code>
-	 * @param statesIndexes
-	 *            . <code>int[]</code>
 	 * @param function value to be assigned
 	 */
 	public void setValue(List<Variable> variables, int[] statesIndexes, String function) {
@@ -208,9 +197,7 @@ public class TableWithFunctions extends TablePotential {
 //	}
 
 	/**
-	 * @return : Table containing the values of the
-	 * potential.
-	 * @consultation
+	 * @return the functions of the table, one per cell: the array itself, not a copy
 	 */
 	public String[] getFunctionValues() {
 		return functionValues;
@@ -265,7 +252,6 @@ public class TableWithFunctions extends TablePotential {
 	}
 
 	@Override public boolean isUncertain() {
-		// TODO Auto-generated method stub
 		return false;
 	}
 

@@ -11,13 +11,10 @@ package org.openmarkov.core.model.network.potential;
  * Capability interface for potentials whose numeric values can be multiplied by a scalar factor.
  *
  * <p>Scaling is used in temporal discounting of utilities and in normalisation steps during
- * inference.  Only potentials that store explicit numeric values ({@link TablePotential} and
- * its subclasses, {@link DeltaPotential}, {@link LinearCombinationPotential}) support this
- * operation in a meaningful way.</p>
- *
- * <p>This interface introduces the canonical name {@link #scale(double)} for the operation.
- * Implementations that also override the legacy {@link Potential#scalePotential(double)}
- * should delegate one to the other to keep behaviour consistent during the migration period.</p>
+ * inference.  {@link TablePotential} and its subclasses, {@link DeltaPotential} and
+ * {@link LinearCombinationPotential} implement it, delegating {@link #scale(double)} to
+ * {@link Potential#scalePotential(double)}; some other potentials override only
+ * {@link Potential#scalePotential(double)}.</p>
  *
  * @author Manuel Arias
  * @see Projectable

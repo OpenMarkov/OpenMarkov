@@ -20,9 +20,7 @@ import org.openmarkov.core.model.network.EvidenceCase;
  * {@code TablePotential} whose remaining variables are conditioned on that assignment.</p>
  *
  * <p>Not every {@link Potential} subclass supports projection (e.g. {@code FunctionPotential}
- * does not); only those that implement this interface are guaranteed to do so.
- * This eliminates the pattern of abstract methods that many subclasses satisfy with
- * {@code throw new UnsupportedOperationException()} or {@code return null}.</p>
+ * does not); only those that implement this interface are guaranteed to do so.</p>
  *
  * @author Manuel Arias
  * @see Reorderable

@@ -32,8 +32,6 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     
     /**
      * Creates an intervention without branches.
-     *
-     * @param topVariable Top variable
      */
     public StrategyTree(Variable topVariable) {
         this(null, topVariable);
@@ -41,22 +39,19 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * Creates an intervention having as much states in each branch as equal interventions.
-     * The number of states and interventions must be the same.
+     * Creates an intervention with one branch for each distinct tree in {@code strategyTrees}, holding
+     * the states paired with that tree (state {@code i} goes with tree {@code i}). The number of
+     * states and interventions must be the same. States paired with a {@code null} tree get no branch.
      *
-     * @param topVariable   {@code Variable}
      * @param states        One state for each intervention in the list. {@code List} of {@code State}
-     * @param strategyTrees It is possible that this list contains some equal interventions.
-     *                      {@code List} of {@code Intervention}
+     * @param strategyTrees It is possible that this list contains some equal interventions, which
+     *                      then share a branch.
      */
     public StrategyTree(Variable topVariable, List<State> states, List<StrategyTree> strategyTrees) {
         this(null, topVariable);
         List<StrategyTree> distinctStrategyTrees = new ArrayList<>();
-        // Keyed by identity. A strategy tree inherits from Potential an equality that only looks at
-        // the class, the variables and the role, so two different trees over the same variables count
-        // as the same key - and since potentials now hash the way they compare, a plain HashMap would
-        // hand back the states of the wrong tree. The real comparison between trees is the deep one
-        // below, which this loop calls explicitly.
+        // Keyed by identity. The comparison between trees is the deep one below, which this loop calls
+        // explicitly.
         Map<StrategyTree, Set<State>> correspondingStates = new IdentityHashMap<>();
         int numInterventions = strategyTrees.size();
         for (int i = 0; i < numInterventions; i++) {
@@ -74,8 +69,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
             }
             if (noMatch) { // If no, add it to distinctInterventions and create a set of states in corresponding states
                 distinctStrategyTrees.add(strategyTree);
-                // In the order in which they come, that of the variable: a HashSet gave them in that of the hash
-                // codes of their names, «excellentgood» instead of «good, excellent» (error 360)
+                // In the order in which they come, that of the variable (error 360)
                 Set<State> statesIntervention = new LinkedHashSet<>();
                 statesIntervention.add(states.get(i));
                 correspondingStates.put(strategyTree, statesIntervention);
@@ -98,9 +92,6 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     
     /**
      * Creates an intervention with only one branch containing several states.
-     *
-     * @param topVariable Top variable
-     * @param states      States
      */
     public StrategyTree(Variable topVariable, State... states) {
         this(null, topVariable);
@@ -111,9 +102,6 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     
     /**
      * Creates an intervention with only one branch containing several states.
-     *
-     * @param topVariable Top variable
-     * @param states      List of states
      */
     public StrategyTree(Variable topVariable, List<State> states) {
         this(null, topVariable);
@@ -124,11 +112,8 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * Creates an intervention with only one branch.
-     *
-     * @param topVariable  Top variable
-     * @param states       List of states
-     * @param strategyTree Strategy tree
+     * Creates an intervention with only one branch, which holds {@code states} and leads to
+     * {@code strategyTree}.
      */
     public StrategyTree(Variable topVariable, List<State> states, StrategyTree strategyTree) {
         this(null, topVariable);
@@ -141,10 +126,6 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     /**
      * Creates an intervention with a continuous variable with a partitioned interval.
      * The partitioned interval must have the same number of sub-intervals than interventions.
-     *
-     * @param partitionedInterval Partitioned interval
-     * @param topVariable         Top variable
-     * @param strategyTrees       List of strategy trees
      */
     public StrategyTree(Variable topVariable, PartitionedInterval partitionedInterval,
                         List<StrategyTree> strategyTrees) {
@@ -177,13 +158,12 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * Creates an intervention from a set of interventions and probabilities.
+     * Creates an intervention from the interventions of the states of {@code chanceVariable} whose
+     * probability is greater than 0: {@code null} if there are none, that intervention if there is
+     * only one or all are equal, and otherwise a new tree with {@code chanceVariable} at the root.
      *
-     * @param chanceVariable {@code Variable}
-     * @param probabilities  {@code double[]}
-     * @param strategyTrees  {@code Intervention[]}
-     *
-     * @return A Intervention. {@code Intervention}
+     * @param probabilities  the probability of each state of {@code chanceVariable}
+     * @param strategyTrees  the intervention that follows each state of {@code chanceVariable}
      */
     public static StrategyTree averageOfInterventions(Variable chanceVariable, double[] probabilities,
                                                       StrategyTree[] strategyTrees) {
@@ -220,12 +200,12 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * Creates an intervention
+     * Creates an intervention with {@code decisionVariable} at the root for the states of maximum
+     * utility, followed by their interventions.
      *
-     * @param decisionVariable       Decision variable
-     * @param utilities              Array of utilities
-     * @param strategyTrees          Array of strategy trees
-     * @param coalescedInterventions Coalesced interventions
+     * @param utilities              the utility of each state of {@code decisionVariable}
+     * @param strategyTrees          the intervention that follows each state of {@code decisionVariable}
+     * @param coalescedInterventions whether to return a {@link SDAGStrategyTree}
      *
      * @return Optimal intervention
      */
@@ -275,12 +255,12 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * Creates an intervention
+     * Creates an intervention with {@code decisionVariable} at the root and a single branch: the first
+     * state of maximum utility, followed by its intervention.
      *
-     * @param decisionVariable       Decision Variable
-     * @param utilities              Array of utilities
-     * @param strategyTrees          Array of strategy trees
-     * @param coalescedInterventions Coalesced Interventions
+     * @param utilities              the utility of each state of {@code decisionVariable}
+     * @param strategyTrees          the intervention that follows each state of {@code decisionVariable}
+     * @param coalescedInterventions whether to return a {@link SDAGStrategyTree}
      *
      * @return Optimal intervention
      */
@@ -317,11 +297,12 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * Creates an intervention
+     * Creates an intervention with {@code decisionVariable} at the root that holds all the states of
+     * maximum utility; states followed by equal interventions share a branch. If the first of those
+     * states has no intervention, all of them go in a single branch.
      *
-     * @param decisionVariable Decision variable
-     * @param utilities        Array of utilities
-     * @param strategyTrees    Array of strategy trees
+     * @param utilities        the utility of each state of {@code decisionVariable}
+     * @param strategyTrees    the intervention that follows each state of {@code decisionVariable}
      *
      * @return Optimal intervention
      */
@@ -358,12 +339,12 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * Creates an intervention
+     * Creates an intervention with {@code decisionVariable} at the root and a single branch: a state of
+     * maximum utility whose intervention has the smallest depth, followed by that intervention.
      *
-     * @param decisionVariable       Decision variable
-     * @param utilities              Array of utilities
-     * @param strategyTrees          Array of strategy trees
-     * @param coalescedInterventions Coalesced interventions
+     * @param utilities              the utility of each state of {@code decisionVariable}
+     * @param strategyTrees          the intervention that follows each state of {@code decisionVariable}
+     * @param coalescedInterventions whether to return a {@link SDAGStrategyTree}
      *
      * @return Optimal intervention
      */
@@ -412,8 +393,6 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * @param strategyTrees Array of strategy trees
-     *
      * @return {@code true} when all the interventions are equal.
      */
     protected static boolean equalInterventions(StrategyTree[] strategyTrees) {
@@ -433,8 +412,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     
     /**
      * Returns a concise string for display in a collapsed tree view.
-     * For leaf decisions (single branch), shows "Variable = state(s)".
-     * For inner nodes, shows the top variable name.
+     * With a single branch, shows "Variable = state(s)"; otherwise, the top variable name.
      */
     @Override
     public String treeADDString() {
@@ -454,9 +432,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * @param branch TreeADDBranch
-     *
-     * @return The intervention corresponding to 'branch'
+     * @return The intervention corresponding to {@code branch}, or {@code null} if it has none
      */
     public static StrategyTree getInterventionBranch(TreeADDBranch branch) {
         return (StrategyTree) (branch.getPotential());
@@ -483,11 +459,10 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * Add {@code Intervention} to edges of this intervention
+     * Adds {@code strategyTree} at the end of every branch of this intervention, the same object at
+     * all of them. This intervention is modified.
      *
-     * @param strategyTree Strategy tree
-     *
-     * @return A concatenated Strategy tree
+     * @return this intervention
      */
     public StrategyTree concatenate(StrategyTree strategyTree) {
         //
@@ -527,9 +502,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * @param strategyTree StrategyTree
-     *
-     * @return True iff 'intervention' can be reached from 'this'
+     * @return True iff {@code strategyTree} can be reached from this intervention through its branches
      */
     private boolean isReachable(StrategyTree strategyTree) {
         boolean isReachable = false;
@@ -548,9 +521,9 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * @param strategyTree {@code Intervention}
-     *
-     * @return True when {@code this} and {@code intervention} are equals.
+     * Returns {@code true} when {@code strategyTree} has the same top variable and, for each branch of
+     * this intervention, a branch with the same states whose intervention is equal, compared in the
+     * same way.
      */
     public boolean equals(StrategyTree strategyTree) {
         int numBranches = branches.size();
@@ -579,7 +552,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
                     stillEqual &= !(
                             strategyTreeBranchPotential == null ? branchPotential != null : branchPotential == null
                     );
-                    // Recursive part (it won't be evaluated when already false)
+                    // Recursive part
                     stillEqual &= strategyTreeBranchPotential == null || strategyTreeBranchPotential.equals(branchPotential);
                 }
             }
@@ -602,7 +575,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * @return {@code List} of {@code State}
+     * Returns the states of all the branches of this intervention.
      */
     public List<State> getNonZeroProbabilityStates() {
         List<State> states = new ArrayList<>();
@@ -613,8 +586,6 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * @param state State
-     *
      * @return branch that contains state or null
      */
     public TreeADDBranch getBranch(State state) {
@@ -736,6 +707,9 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         return str;
     }
     
+    /**
+     * Returns the intervention of each branch, in order, with {@code null} for a branch without one.
+     */
     public List<StrategyTree> getInterventionsChildren() {
         
         List<StrategyTree> list = new ArrayList<>();
@@ -802,10 +776,8 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * A set that tells its members apart by identity, which is what every collection of strategy
-     * trees in this class means: the nodes of a tree are distinct objects even when two of them have
-     * the same shape. Their inherited equality cannot make that distinction - it compares only class,
-     * variables and role - and potentials hash the way they compare.
+     * Returns a set that tells its members apart by identity: the nodes of a tree are distinct objects
+     * even when two of them have the same shape, which {@link #equals(Object)} would take as equal.
      */
     private static Set<StrategyTree> identitySetOfStrategyTrees() {
         return Collections.newSetFromMap(new IdentityHashMap<>());

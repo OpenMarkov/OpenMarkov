@@ -39,10 +39,6 @@ import java.util.List;
     
     // Constructor
     
-    /**
-     * @param variables variables
-     * @param role      potential role
-     */
     public ProductPotential(List<Variable> variables, PotentialRole role) {
         super(variables, role);
     }
@@ -57,21 +53,17 @@ import java.util.List;
     }
     
     /**
-     * @param variables variables
+     * Creates a product potential with the role {@link PotentialRole#CONDITIONAL_PROBABILITY}.
      */
     public ProductPotential(List<Variable> variables) {
         this(variables, PotentialRole.CONDITIONAL_PROBABILITY);
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given
-     * the variables and the potential role.
-     *
-     * @param node      {@code Node}
-     * @param variables {@code ArrayList} of {@code Variable}.
-     * @param role      {@code PotentialRole}.
-     *
-     * @return True if it is valid
+     * Returns whether a product potential makes sense for {@code node}: never in a discrete-event
+     * simulation network; otherwise, for a super-value node with the role
+     * {@link PotentialRole#UNSPECIFIED}, or for a conditional probability or a policy whose first
+     * variable is numeric.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         if (node.getProbNet().getNetworkType() instanceof DESNetworkType) {
@@ -87,13 +79,10 @@ import java.util.List;
     // Methods
     
     /**
-     * Project the potential and return a list of projected table potentials
+     * Returns the product of the projections of the parents, found in {@code projectedPotentials},
+     * multiplied by the scale.
      *
-     * @param evidenceCase        {@code EvidenceCase}
-     * @param inferenceOptions    Inference options
      * @param projectedPotentials Projected potentials
-     *
-     * @return a list of projected table potentials
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> projectedPotentials)

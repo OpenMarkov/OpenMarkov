@@ -51,18 +51,19 @@ public class UnivariateDistrPotential extends TableWithEvents
     private static final VariableExpression INITIALIZATION_VALUE = new VariableExpression(Collections.emptyList(), "1");
     protected AugmentedProbTable distributionTable;
     /**
-     * finiteStateVariables contains the node variable (Numeric) and the finite-states parents
+     * finiteStatesVariables contains the finite-states and discretized parents
      */
     protected List<Variable> finiteStatesVariables;
     /**
-     * parameterStateVariables contains the numeric  parents
+     * parameterVariables contains the other parents, such as the numeric ones
      */
     protected List<Variable> parameterVariables;
-    protected Variable pseudoVariableDistribution;
     /**
      * Represents the probability distribution of the values of the table. It is internally described as a finite-states
-     * variable whose states are given by the parameters of the distribution
+     * variable whose states are given by the parameters of the distribution, and it is the first variable of the
+     * distribution table.
      */
+    protected Variable pseudoVariableDistribution;
     private Class<? extends ProbDensFunction> probDensFunctionClass;
     private String probDensFunctionName;
     private String probDensFunctionUnivariateName;
@@ -71,10 +72,8 @@ public class UnivariateDistrPotential extends TableWithEvents
     private ProbDensFunctionManager probDensFunctionManager;
     
     /**
-     * Constructor
-     *
-     * @param variables List of variables
-     * @param role      Potential role
+     * Creates the potential with the distribution {@link ExactFunction} and the expression 1 for every
+     * parameter; a {@code null} role is taken as {@link PotentialRole#CONDITIONAL_PROBABILITY}.
      */
     
     public UnivariateDistrPotential(List<Variable> variables, PotentialRole role) {
@@ -89,12 +88,8 @@ public class UnivariateDistrPotential extends TableWithEvents
     }
     
     /**
-     * Constructor
-     *
-     * @param variables       List of variables
-     * @param name            Name
-     * @param parametrization Parametrization
-     * @param role            Potential role
+     * Creates the potential with the distribution of the given name and parametrization, and the
+     * expression 1 for every parameter.
      */
     public UnivariateDistrPotential(List<Variable> variables, String name, String parametrization, PotentialRole role) {
         
@@ -104,11 +99,8 @@ public class UnivariateDistrPotential extends TableWithEvents
     }
     
     /**
-     * Constructor
-     *
-     * @param variables             List of variables
-     * @param probDensFunctionClass Class of the probability density function
-     * @param role                  Potential role
+     * Creates the potential with the distribution {@code probDensFunctionClass} and the expression 1
+     * for every parameter.
      */
     public UnivariateDistrPotential(List<Variable> variables, Class<? extends ProbDensFunction> probDensFunctionClass,
                                     PotentialRole role) {
@@ -117,16 +109,10 @@ public class UnivariateDistrPotential extends TableWithEvents
         setDistributionTable();
     }
     
-    /**
-     * Constructor
-     *
-     * @param potential Univariate distribution potential
-     */
     public UnivariateDistrPotential(UnivariateDistrPotential potential) {
         super(potential);
-        // Copies of the lists, not the lists themselves: sharing them made the copy and its original
-        // the same potential wherever either was edited, and a comparison by value cannot see it -
-        // sharing makes the two look MORE alike, not less.
+        // Copies of the lists, not the lists themselves, so that editing one potential does not
+        // change the other.
         finiteStatesVariables = new ArrayList<>(potential.getFiniteStatesVariables());
         parameterVariables = new ArrayList<>(potential.getParameterVariables());
 
@@ -143,24 +129,15 @@ public class UnivariateDistrPotential extends TableWithEvents
     }
     
     /**
-     * Constructor
-     *
-     * @param variables List of variables
+     * Creates the potential with the role {@link PotentialRole#CONDITIONAL_PROBABILITY}.
      */
     public UnivariateDistrPotential(List<Variable> variables) {
         this(variables, PotentialRole.CONDITIONAL_PROBABILITY);
     }
     
     /**
-     * Now it is always true
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role.
-     *
-     * @param node      . {@code Node}
-     * @param variables . {@code List} of {@code Variable}.
-     * @param role      . {@code PotentialRole}.
-     *
-     * @return True if it is valid
+     * Returns {@code false} in a discrete-event simulation network and, otherwise, whether the variable
+     * of {@code node} is numeric.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         if (node.getProbNet().getNetworkType() instanceof DESNetworkType) {
@@ -170,9 +147,6 @@ public class UnivariateDistrPotential extends TableWithEvents
         
     }
     
-    /**
-     * @return the probDensFunctionManager
-     */
     public ProbDensFunctionManager getProbDensFunctionManager() {
         if (probDensFunctionManager == null) {
             probDensFunctionManager = ProbDensFunctionManager.getUniqueInstance();
@@ -180,9 +154,6 @@ public class UnivariateDistrPotential extends TableWithEvents
         return probDensFunctionManager;
     }
     
-    /**
-     * @param probDensFunctionManager the probDensFunctionManager to set
-     */
     public void setProbDensFunctionManager(ProbDensFunctionManager probDensFunctionManager) {
         this.probDensFunctionManager = probDensFunctionManager;
     }
@@ -192,15 +163,14 @@ public class UnivariateDistrPotential extends TableWithEvents
         return getProbDensFunctionManager().getProbDensFunctionClass(univariateName, parametrization);
     }
     
-    /**
-     * @return the distribution
-     */
     public Class<? extends ProbDensFunction> getProbDensFunctionClass() {
         return probDensFunctionClass;
     }
     
     /**
-     * @param distributionClass the distribution to set
+     * Sets the density function, takes from its annotation the names of the function, of its parameters
+     * and of its parametrization, and builds a new pseudo variable for the parameters. The distribution
+     * table is not rebuilt: {@link #setDistributionTable()} does that.
      */
     public void setProbDensFunctionClass(Class<? extends ProbDensFunction> distributionClass) {
         this.probDensFunctionClass = distributionClass;
@@ -219,44 +189,26 @@ public class UnivariateDistrPotential extends TableWithEvents
         translateDistributionIntoPseudoVariable(probDensFunctionParametersName);
     }
     
-    /**
-     * @return the probDensFunctionName
-     */
     public String getProbDensFunctionName() {
         return probDensFunctionName;
     }
     
-    /**
-     * @param probDensFunctionName the probDensFunctionName to set
-     */
     public void setProbDensFunctionName(String probDensFunctionName) {
         this.probDensFunctionName = probDensFunctionName;
     }
     
-    /**
-     * @return the probDensUnivariateParameters
-     */
     public String[] getProbDensFunctionParametersName() {
         return probDensFunctionParametersName;
     }
     
-    /**
-     * @param probDensFunctionParametersName the probDensUnivariateParameters to set
-     */
     public void setProbDensFunctionParametersName(String[] probDensFunctionParametersName) {
         this.probDensFunctionParametersName = probDensFunctionParametersName;
     }
     
-    /**
-     * @return the probDensUnivariateName
-     */
     public String getProbDensFunctionUnivariateName() {
         return probDensFunctionUnivariateName;
     }
     
-    /**
-     * @param probDensUnivariateName the probDensUnivariateName to set
-     */
     public void setProbDensFunctionUnivariateName(String probDensUnivariateName) {
         this.probDensFunctionUnivariateName = probDensUnivariateName;
     }
@@ -269,51 +221,33 @@ public class UnivariateDistrPotential extends TableWithEvents
         this.probDensFunctionParametrizationName = probDensFunctionParametrizationName;
     }
     
-    /**
-     * @return the finiteStatesVariables
-     */
     public List<Variable> getFiniteStatesVariables() {
         return finiteStatesVariables;
     }
     
-    /**
-     * @param finiteStatesVariables the finiteStatesVariables to set
-     */
     public void setFiniteStatesVariables(List<Variable> finiteStatesVariables) {
         this.finiteStatesVariables = finiteStatesVariables;
     }
     
-    /**
-     * @return the parameterVariables
-     */
     public List<Variable> getParameterVariables() {
         return parameterVariables;
     }
     
-    /**
-     * @param parameterVariables the parameterVariables to set
-     */
     public void setParameterVariables(List<Variable> parameterVariables) {
         this.parameterVariables = parameterVariables;
     }
     
     /**
-     * @param probDensFunctionParametersName Probability function parameters name
+     * Builds a new pseudo variable whose states are the given names of the parameters.
      */
     protected void translateDistributionIntoPseudoVariable(String[] probDensFunctionParametersName) {
         pseudoVariableDistribution = new Variable(PSEUDO_VARIABLE, probDensFunctionParametersName);
     }
     
-    /**
-     * @return the pseudoVariableDistribution
-     */
     public Variable getPseudoVariableDistribution() {
         return pseudoVariableDistribution;
     }
     
-    /**
-     * @param pseudoVariableDistribution the pseudoVariableDistribution to set
-     */
     public void setPseudoVariableDistribution(Variable pseudoVariableDistribution) {
         this.pseudoVariableDistribution = pseudoVariableDistribution;
     }
@@ -330,6 +264,10 @@ public class UnivariateDistrPotential extends TableWithEvents
         this.distributionTable = tableDistr;
     }
     
+    /**
+     * Replaces the distribution table with a new one over the pseudo variable and the finite-states
+     * parents, with the expression 1 in every cell.
+     */
     public void setDistributionTable() {
         List<Variable> vDistributionTable = new ArrayList<>(finiteStatesVariables);
         vDistributionTable.addFirst(pseudoVariableDistribution);
@@ -489,12 +427,10 @@ public class UnivariateDistrPotential extends TableWithEvents
     }
 
     /**
-     * This potential keeps three lists of variables besides {@code variables}, and
-     * {@link Potential#deepCopy} re-points only that one: the two the parents are sorted into, the
-     * list the table of events is built on, and the variables of the distribution table itself. All
-     * of them were worked out from the variables of the SOURCE network and carried over untouched, so
-     * a copy went into its new network still pointing at the old one. They are worked out again here
-     * from the variables the copy has.
+     * {@link Potential#deepCopy} re-points only {@code variables}; this method also works out again,
+     * from the variables the copy has, the two lists the parents are sorted into, the list the table of
+     * events is built on, and the variables of the distribution table, which would otherwise still be
+     * those of the source network.
      *
      * <p>The first variable of the distribution table is the pseudo variable that stands for the
      * parameters of the density function. It is not a node of the network and cannot be looked up
@@ -572,7 +508,8 @@ public class UnivariateDistrPotential extends TableWithEvents
     /**
      * Returns a copy with the finite-state variables reordered as given; the numeric parameter
      * variables are re-added and the distribution table is reordered accordingly, keeping the
-     * pseudo-variable as its first variable.
+     * pseudo-variable as its first variable. The list {@code newOrderOfVariables} is changed by this
+     * method.
      */
     @Override
     public Potential reorder(List<Variable> newOrderOfVariables) {

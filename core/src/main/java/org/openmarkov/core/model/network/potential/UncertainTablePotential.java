@@ -32,7 +32,6 @@ public class UncertainTablePotential extends TablePotential implements Uncertain
 
     /**
      * Uncertain values for sensitivity analysis.  {@code null} means no uncertainty.
-     * Public and volatile for efficiency reasons.
      */
     public volatile UncertainValue[] uncertainValues;
 

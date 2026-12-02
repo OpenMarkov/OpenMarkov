@@ -17,10 +17,6 @@ import java.util.List;
  * A {@link TablePotential} that carries an array of {@link StrategyTree}s —
  * one per table position — used during influence diagram solving to record the
  * optimal strategy at each configuration.
- * <p>
- * Separating this concern from {@link TablePotential} removes the nullable
- * {@code strategyTrees} field from every ordinary potential, eliminating the
- * null-checks scattered across the arithmetic operations and copy paths.
  *
  * @author Manuel Arias Calleja
  * @since OpenMarkov 0.3
@@ -62,12 +58,12 @@ public class StrategicTablePotential extends TablePotential implements StrategyC
     // StrategyCarrier implementation
     // -------------------------------------------------------------------------
 
-    /** Implements {@link StrategyCarrier#getStrategyTrees()}. */
     @Override
     public StrategyTree[] getStrategyTrees() {
         return strategyTrees;
     }
 
+    /** Returns {@code true} if there are strategy trees and the first one is not {@code null}. */
     @Override
     public boolean hasInterventions() {
         return strategyTrees != null && strategyTrees.length > 0 && strategyTrees[0] != null;
@@ -100,8 +96,8 @@ public class StrategicTablePotential extends TablePotential implements StrategyC
     }
 
     /**
-     * Reorders both the {@code values} table and the {@code strategyTrees}
-     * array to match {@code newOrderOfVariables}.
+     * Returns a copy with both the {@code values} table and the {@code strategyTrees}
+     * array reordered to match {@code newOrderOfVariables}.
      */
     @Override
     public StrategicTablePotential reorder(List<Variable> newOrderOfVariables) {
@@ -148,8 +144,8 @@ public class StrategicTablePotential extends TablePotential implements StrategyC
     }
 
     /**
-     * Reorders both {@code values} and {@code strategyTrees} when the states of
-     * {@code variable} are renumbered to {@code newOrder}.
+     * Returns a copy with both {@code values} and {@code strategyTrees} reordered for the states of
+     * {@code variable} renumbered to {@code newOrder}.
      * <p>
      * The inherited {@link TablePotential#reorder(Variable, State[])} only
      * rearranges {@code values}; overriding here keeps {@code strategyTrees} in

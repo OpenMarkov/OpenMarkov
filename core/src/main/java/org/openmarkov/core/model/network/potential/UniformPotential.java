@@ -27,7 +27,8 @@ import java.util.Map;
 import java.util.Random;
 
 /**
- * Potential with discrete and/or continuous variables.
+ * A potential that stands for a uniform table of its role (see {@link TablePotential#setUniform()});
+ * for a utility or a link restriction it cannot be converted to a table.
  *
  * @author Manuel Arias
  * @version 1.0
@@ -36,15 +37,12 @@ import java.util.Random;
 
     // Attributes
     /**
-     * Value of a potential configuration when all the variables are discrete.
+     * 1 divided by the product of the numbers of states of the variables other than the first, when
+     * all the variables are finite-states; otherwise 0.
      */
     private double discreteValue = 0.0;
     
     // Constructors
-    /**
-     * @param variables {@code ArrayList} of {@code Variable}
-     * @param role      {@code PotentialRole}
-     */
     public UniformPotential(List<Variable> variables, PotentialRole role) {
         super(variables, role);
         if (allVariablesAreDiscrete(variables)) {
@@ -52,40 +50,25 @@ import java.util.Random;
         }
     }
     
-    /**
-     * @param role      {@code PotentialRole}
-     * @param variables {@code Variable}
-     */
     public UniformPotential(PotentialRole role, Variable... variables) {
         this(toList(variables), role);
     }
     
-    /**
-     * Copy constructor for UniformPotential
-     *
-     * @param potential Uniform potential
-     */
     public UniformPotential(UniformPotential potential) {
         super(potential);
-        // Copied, not recalculated: setDiscreteValue overrides the computed value (the
-        // discount in cost-effectiveness analyses), and recalculating here lost it while
-        // deepCopy preserved it - the two copies of the same potential disagreed.
+        // Copied, not recalculated, so that a value set with setDiscreteValue is kept.
         discreteValue = potential.discreteValue;
     }
     
     // Methods
     /**
-     * @param evidenceCase        {@code evidenceCase}
-     * @param projectedPotentials List of projected potentials
+     * For a conditional probability, a joint probability or a policy, returns a new table with the
+     * uniform values of its role (see {@link TablePotential#setUniform()}) over the variables not
+     * observed in {@code evidenceCase}; if the first variable is observed, a constant equal to 1
+     * divided by its number of states.
      *
-     * @return If this is a utility potential, it represents the case in
-     * which all the utilities are zero; therefore, it suffices to return
-     * an empty list. If this is a conditional probability P(Y|X1,...,Xn), it
-     * returns a TablePotential that is uniform potential P(y).
-     * If this is a joint probability, P(X1,...,Xn), it returns a
-     * TablePotential that is equal to this potential.
-     * In all cases, the argument evidenceCase is irrelevant.
-     *
+     * @throws NonProjectablePotentialException for a utility or a link restriction, and when the first
+     *                                          variable is numeric
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> projectedPotentials) throws NonProjectablePotentialException {
@@ -130,8 +113,6 @@ import java.util.Random;
     }
     
     /**
-     * @param variables {@code ArrayList} of {@code Variable}
-     *
      * @return {@code true} if all the variables are FINITE_STATES.
      */
     private static boolean allVariablesAreDiscrete(List<Variable> variables) {
@@ -144,8 +125,6 @@ import java.util.Random;
     }
     
     /**
-     * @param variables {@code ArrayList} of {@code Variable}
-     *
      * @return 1 / multiplication of the number of states of conditioning
      * variables.
      */
@@ -157,19 +136,10 @@ import java.util.Random;
         return 1 / (double) statesSpace;
     }
     
-    /**
-     * @return discreteValue. {@code double}
-     */
     public double getDiscreteValue() {
         return discreteValue;
     }
     
-    /**
-     * Used to apply discount rates in cost effectiveness analysis for utility
-     * variables has no sense in chance nodes
-     *
-     * @param discreteValue Discrete value
-     */
     public void setDiscreteValue(double discreteValue) {
         this.discreteValue = discreteValue;
     }
@@ -195,13 +165,7 @@ import java.util.Random;
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role
-     *
-     * @param node      {@code Node}
-     * @param variables {@code ArrayList} of {@code Variable}
-     * @param role      {@code PotentialRole}
-     * @return True if it is valid
+     * Returns {@code false} in a discrete-event simulation network and {@code true} otherwise.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         //11/01/2023 FIXME Provisional; Potential for DESnets

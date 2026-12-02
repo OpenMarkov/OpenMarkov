@@ -20,7 +20,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Implement a table with Events in the configuration of parents
+ * A potential for a node with event parents: a table whose variables are the conditioned variable,
+ * the parents that are not events, and one variable whose states are the names of the event parents.
  *
  * @author cmyago
  * @version 2.0 -14/08/2022 - changed for rework sampling  for avoiding nuisance variance
@@ -31,7 +32,6 @@ import java.util.Map;
 
 @PotentialType(names = "TableWithEvents")
 public class TableWithEvents extends Potential implements DESSimulablePotential {
-    //14/08/2022  ImpossibleConfiguration removed
     //implements ImpossibleConfiguration {
     
     protected TablePotential tablePotential = null;
@@ -57,9 +57,6 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
     
     
     /**
-     *
-     * @param variables
-     * @param role
      * @param useTableWithFunctions true if the node containing this potential has parents with variables with VariableType.NUMERIC
      */
     public TableWithEvents(List<Variable> variables, PotentialRole role, boolean useTableWithFunctions) {
@@ -142,14 +139,7 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
     
     
     /**
-     * Returns true  if certain Potential type makes sense given the
-     * variables and the potential role.
-     * This potential makes sense when at least one of the parents
-     * is an event and no event parents have Finite States or Discretized variables
-     *
-     * @param node      . <code>Node</code> where the potential is set
-     * @param variables . <code>List</code> of <code>Variable</code>.
-     * @param role      . <code>PotentialRole</code>.
+     * Always returns {@code false}.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         
@@ -158,11 +148,10 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
     
     
     /**
-     * Extract the event parents and fill the states of eventAsStates with its names. For example,
-     * if node A has as parents events E1, E2 and E3 eventAsStates will be a Finite-States variable with
+     * Extract the event parents and fill the states of {@code events} with its names, or set it to
+     * {@code null} if there are no event variables. For example,
+     * if node A has as parents events E1, E2 and E3 {@code events} will be a Finite-States variable with
      * three states: E1, E2, E3
-     *
-     * @param variables
      */
     public void setEventAsStates(List<Variable> variables) {
         ArrayList<State> states = new ArrayList<>();
@@ -180,11 +169,13 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
     
     
     /**
-     * Converts a Configuration of variables to the Configuration structure of a TableWithEvents
+     * Converts an evidence case to the variables of the table: a finding of an event variable becomes
+     * a finding of {@code events} in the state named after it, findings of finite-states variables are
+     * kept, and the rest are dropped.
      *
      * @param configuration configuration to be converted
      *
-     * @return a Configuration of variables with Configuration structure of a TableWithEvents
+     * @return the converted evidence case
      */
     public EvidenceCase convert(EvidenceCase configuration) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         EvidenceCase tteConfiguration = new EvidenceCase();
@@ -266,6 +257,9 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
         }
     }
     
+    /**
+     * Returns the list of variables itself, not a copy.
+     */
     @Override public List<Variable> getVariables() {
         return variables;
     }
@@ -452,7 +446,6 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
     @Override public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions,
                                                           List<TablePotential> alreadyProjectedPotentials)
             throws NonProjectablePotentialException {
-        // get the projected TablePotential, which will be returned inside a list
         throw new NonProjectablePotentialException.PotentialCannotBeConvertedToATable(this);
     }
     
@@ -508,8 +501,6 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
         this.getTablePotential().scalePotential(scale);
     }
     
-    //03/01/2023; added after merge because it was added to Potential as an abstract method
-    
     /**
      * Not supported by this potential: always returns {@code null}.
      */
@@ -517,8 +508,6 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
     public Potential reorder(List<Variable> newOrderOfVariables) {
         return null;
     }
-    
-    //03/01/2023; added after merge because it was added to Potential as an abstract method
     
     /**
      * Not supported by this potential: always returns {@code null}.

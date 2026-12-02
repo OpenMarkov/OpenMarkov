@@ -92,8 +92,7 @@ public abstract class Potential implements Localizable {
     // Constructor
     
     /**
-     * @param variables {@code ArrayList} of {@code Variable}.
-     * @param role      {@code PotentialRole}
+     * Creates a potential over a copy of {@code variables} (no variables if it is {@code null}).
      */
     public Potential(List<Variable> variables, PotentialRole role) {
         this.variables = variables != null ? new ArrayList<>(variables) : new ArrayList<>();
@@ -112,11 +111,9 @@ public abstract class Potential implements Localizable {
     //    }
     
     /**
-     * Copy-constructor helper for subclasses. {@link Potential} is abstract, so this
-     * constructor is never invoked from outside the hierarchy: subclasses call it via
-     * {@code super(potential)} from their own copy constructor to replicate the shared
-     * state (variables, role, comment, criterion). Public copying is offered through
-     * {@link #copy()}, which every subclass overrides.
+     * Creates a potential with the variables and the role of {@code potential}, and its comment,
+     * criterion and properties (see {@link #copyAttributesFrom}). Subclasses call it from their copy
+     * constructors.
      *
      * @param potential potential whose shared state is copied into the new instance
      */
@@ -141,14 +138,8 @@ public abstract class Potential implements Localizable {
     // Methods
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role.
-     *
-     * @param node      {@code Node}
-     * @param variables {@code ArrayList} of {@code Variable}.
-     * @param role      {@code PotentialRole}.
-     *
-     * @return if an instance of a certain Potential type makes sense given the variables and the potential role.
+     * Returns whether a potential of this type makes sense for {@code node} with the given variables
+     * and role. Potential types declare their own {@code validate}; this one accepts everything.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         // Default implementation: always return true
@@ -169,20 +160,14 @@ public abstract class Potential implements Localizable {
     }
     
     /**
-     * The projection of the given variable's potential: the factor already projected that is
+     * Returns the projection of the given variable's potential: the factor already projected that is
      * conditioned on it or, failing that, the single table its potential projects to.
      *
-     * <p>Potentials hand their projection over as one or more factors. Almost all of them give a
-     * single table conditioned on their own variable, and that is the case this finds at once. A
-     * canonical model gives its factorization instead - one small table per parent, written on a
-     * pseudo variable - and then nothing in the list is conditioned on the variable being asked
-     * about, because the point of the factorization is that the child's table is never built.
-     *
-     * <p>So it is built here, for the caller that needs it. That is what {@code tableProject} does and
-     * has always done: multiply the factors and marginalize them back. The factorization is an
-     * optimization, and whoever cannot use it pays for the table rather than making everyone else pay
-     * for it. Reaching the potential needs the network, which travels in the inference options; if
-     * those are absent there is nothing to fall back on and the failure is reported as before.
+     * <p>Almost all potentials project to a single table conditioned on their own variable. A
+     * canonical model may give one small table per parent instead, written on a pseudo variable, and
+     * then nothing in the list is conditioned on the variable asked about: in that case this method
+     * takes the variable's potential from the network carried by {@code inferenceOptions} and
+     * projects it to a single table.
      *
      * @param variable         the variable whose projection is wanted
      * @param potentials       the factors projected so far
@@ -209,9 +194,7 @@ public abstract class Potential implements Localizable {
         }
         // Two things bring you here. Either nothing has projected that variable yet, which means the
         // potentials are being visited out of topological order; or its potential factorizes and the
-        // network was not reachable to ask it for the table. Saying so rather than handing back a null
-        // that travels: of the callers, two put the answer into a sum - which returns null without
-        // complaint when the list holds a single element - and one dereferences it at once.
+        // network was not reachable to ask it for the table.
         throw new UnrecoverableException(new InvalidArgumentException(
                 "No projected potential is conditioned on " + variable.getName()
                         + ", so it cannot be found among the " + potentials.size()
@@ -235,12 +218,10 @@ public abstract class Potential implements Localizable {
     }
     
     /**
-     * @param evidenceCase {@code EvidenceCase}
-     *
      * @return The conditional probability table of this potential given the
      * evidence
      *
-     * @throws NonProjectablePotentialException NonProjectablePotentialException
+     * @throws NonProjectablePotentialException if this potential cannot be converted to a table
      */
     public TablePotential getCPT(EvidenceCase evidenceCase)
             throws NonProjectablePotentialException {
@@ -256,21 +237,16 @@ public abstract class Potential implements Localizable {
     }
     
     /**
-     * The conditional probability table given by this potential
+     * Returns the conditional probability table given by this potential, with no evidence.
      *
-     * @return {@code TablePotential}
-     *
-     * @throws NonProjectablePotentialException NonProjectablePotentialException
+     * @throws NonProjectablePotentialException if this potential cannot be converted to a table
      */
     public TablePotential getCPT() throws NonProjectablePotentialException {
         return getCPT(new EvidenceCase());
     }
     
     /**
-     * Checks if all the variables belongs to the type received. The utility
-     * variable is not considered.
-     *
-     * @return {@code boolean}
+     * Returns {@code true} if no variable of this potential is numeric.
      */
     protected boolean noNumericVariables() {
         if (variables != null) {
@@ -284,7 +260,7 @@ public abstract class Potential implements Localizable {
     }
     
     /**
-     * @return A {@code List} of {@code Variable}s
+     * Returns a copy of the list of variables: changing it does not change the potential.
      */
     public List<Variable> getVariables() {
         return new ArrayList<>(variables);
@@ -294,17 +270,13 @@ public abstract class Potential implements Localizable {
         this.variables = variables;
     }
     
-    /**
-     * @param position Position
-     *
-     * @return The variable in the place {@code position}
-     */
     public Variable getVariable(int position) {
         return variables.get(position);
     }
     
     /**
-     * Replaces one variable with another in this potential's variable list.
+     * Replaces one variable with another in this potential's variable list. Does nothing if
+     * {@code variableToReplace} is not in the list.
      *
      * @param variableToReplace the variable to be replaced
      * @param variable          the replacement variable
@@ -333,23 +305,20 @@ public abstract class Potential implements Localizable {
         variables.add(position, variable);
     }
     
-    /**
-     * @param variable {@code Variable}
-     *
-     * @return {@code true} if contains the received {@code Variable}.
-     */
     public boolean contains(Variable variable) {
         return variables.contains(variable);
     }
     
     /**
-     * @param evidenceCase               {@code EvidenceCase}
-     * @param inferenceOptions           Inference options
+     * Projects this potential onto the evidence and returns it as a single table. This default
+     * throws {@link NonProjectablePotentialException}; potentials that can be converted to a table
+     * override it.
+     *
      * @param alreadyProjectedPotentials {@code List} of already projected potentials
      *
-     * @return List of potentials resulting from the projection
+     * @return the table resulting from the projection
      *
-     * @throws NonProjectablePotentialException NonProjectablePotentialException
+     * @throws NonProjectablePotentialException if this potential cannot be converted to a table
      */
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions,
                                                 List<TablePotential> alreadyProjectedPotentials)
@@ -358,22 +327,13 @@ public abstract class Potential implements Localizable {
     }
 
     /**
-     * The factors this potential contributes to inference, projected onto the evidence. By default
-     * exactly one - the table {@link #tableProject} returns - which is what all but one kind of
-     * potential is: a single table.
+     * Returns the factors this potential contributes to inference, projected onto the evidence. By
+     * default exactly one: the table {@link #tableProject} returns. A canonical model may override it
+     * to return one small table per parent instead, so that its whole table is never built.
      *
-     * <p>The point of the plural is the canonical models. A noisy-MAX or noisy-MIN over k parents
-     * factorizes into one small table per parent plus a delta, and multiplying those back into a
-     * single table is what makes it cost 2^(k+1) numbers instead of 4k+6. Projection is where that
-     * multiplication happens today, so this is the door through which the factors can reach variable
-     * elimination unmultiplied. A potential that wants to hand over several factors overrides this;
-     * one that is a table need do nothing.
-     *
-     * <p>Note for whoever overrides it: {@code alreadyProjectedPotentials} is searched by conditioned
-     * variable, by {@link SumPotential} and {@link ProductPotential}, to find the projections of their
-     * parents. A potential that returns factors none of which is conditioned on its own variable
-     * therefore becomes invisible to a super-value node above it. That has to be dealt with before any
-     * potential starts returning more than one.
+     * <p>{@link #findPotentialByVariable} looks for a parent's projection in
+     * {@code alreadyProjectedPotentials} by conditioned variable; when none of the factors of the
+     * parent is conditioned on it, it builds the parent's table from the network.
      *
      * @param evidenceCase               evidence to project onto
      * @param inferenceOptions           inference options
@@ -424,8 +384,8 @@ public abstract class Potential implements Localizable {
     public abstract Potential project(EvidenceCase evidenceCase) throws NonProjectablePotentialException;
     
     /**
-     * @return isAdditive {@code boolean}
-     * Whether the potential is additive in the inference. Only the potentials that are in a Markov network
+     * Returns whether the potential is additive in the inference, which is the case when it has a
+     * criterion. Only the potentials that are in a Markov network
      * and were associated to a utility node/variable in the original network have a criterion and we must maximize them.
      * This characterization of "utility potentials" is relevant only during inference.
      */
@@ -433,13 +393,13 @@ public abstract class Potential implements Localizable {
         return criterion != null;
     }
     
-    /**
-     * @return number of variables: {@code int}
-     */
     public int getNumVariables() {
         return variables.size();
     }
     
+    /**
+     * Returns the first variable of this potential, or {@code null} if it has no variables.
+     */
     public Variable getConditionedVariable() {
         return variables.isEmpty() ? null : variables.getFirst();
     }
@@ -448,52 +408,32 @@ public abstract class Potential implements Localizable {
      * Generates new {@code Finding}s generated by an
      * {@code EvidenceCase}. In principle this method does not generate any
      * new finding, but it is overridden in some of its subclasses.
-     *
-     * @param evidenceCase {@code EvidenceCase}
-     *
-     * @return {@code Collection} of {@code Finding}s
      */
     public Collection<Finding> getInducedFindings(EvidenceCase evidenceCase) {
         return new ArrayList<>();
     }
     
-    /**
-     * @return role. {@code PotentialRole}
-     */
     public PotentialRole getPotentialRole() {
         return role;
     }
     
-    /**
-     * Modifies the frozen variable role. This method exists to avoid some
-     * problems with legacy code in DiscretePotentialOperations class and it
-     * does not be used except in very special cases.
-     *
-     * @param role {@code PotentialRole}
-     */
     public void setPotentialRole(PotentialRole role) {
         this.role = role;
     }
     
-    /**
-     * @return comment. {@code String}
-     */
     public String getComment() {
         return comment;
     }
     
-    /**
-     * @param comment {@code String}
-     */
     public void setComment(String comment) {
         this.comment = comment;
     }
     
     /**
-     * Shifts the potential in time as indicated by {@code timeDifference}.<p>
-     * Subclasses of Potential must override this method.
+     * Shifts the potential in time as indicated by {@code timeDifference}, replacing its variables
+     * with those returned by {@link #getShiftedVariables}. Subclasses that keep variables elsewhere
+     * override it.
      *
-     * @param timeDifference {@code int}
      * @param probNet        This parameter is necessary because the shifted variables
      *                       are taken from the network. {@code ProbNet}
      */
@@ -502,13 +442,12 @@ public abstract class Potential implements Localizable {
     }
     
     /**
-     * Creates links between the first variable of a potential and the rest of the variables.
+     * Adds to {@code probNet} a directed link from each of the other variables of the potential to its
+     * first variable.
      * <p>
-     * Condition: The role of the potential must be utility of conditional
+     * Condition: The role of the potential must be utility or conditional
      * probability
      * Condition: The network must contain all the variables of the potential
-     *
-     * @param probNet Network
      */
     public void createDirectedLinks(ProbNet probNet) {
         int numVariables = variables.size();
@@ -522,20 +461,14 @@ public abstract class Potential implements Localizable {
     }
     
     /**
-     * Returns a list with the same variables as this potential, including the
-     * utility variable but shifted in time as indicated by timeDifference
-     *
-     * @param probNet        Network
-     * @param timeDifference Time difference
-     *
-     * @return a list with the same variables as this potential, including the
-     * utility variable but shifted in time as indicated by timeDifference
-     * Condition: The network must contain the shifted variables.
+     * Returns the variables of this potential, with each temporal variable replaced by the variable
+     * of {@code probNet} that has the same base name and is {@code timeDifference} time slices later.
+     * Condition: The network must contain the shifted variables; otherwise the list holds
+     * {@code null} in their place.
      */
     public List<Variable> getShiftedVariables(ProbNet probNet, int timeDifference) {
         List<Variable> shiftedVariables = new ArrayList<>(variables.size());
         
-        // also shift variables within the tree
         for (Variable variable : variables) {
             if (variable.isTemporal()) {
                 shiftedVariables.add(probNet.getShiftedVariable(variable, timeDifference));
@@ -547,23 +480,21 @@ public abstract class Potential implements Localizable {
         return shiftedVariables;
     }
     
-    /**
-     * Overrides {@code toString} method. Mainly for test purposes
-     */
     public String toString() {
         return toShortString();
     }
     
     /**
      * Returns a compact string representation of this potential, showing variables
-     * and role (e.g., "P(X | Y, Z)" for conditional probability).
+     * and role (e.g., "P(X | Y, Z)" for conditional probability). It is empty for a potential with no
+     * variables.
      *
      * @return short string representation
      */
     public String toShortString() {
         String out = new String();
         int numVariables = (variables != null) ? variables.size() : 0;
-        if (numVariables != 0) { // Constant potential
+        if (numVariables != 0) { // Not a constant potential
             switch (role) {
                 case CONDITIONAL_PROBABILITY -> {
                     out += "P(" + variables.getFirst().getName();
@@ -599,8 +530,7 @@ public abstract class Potential implements Localizable {
     
     
     /**
-     * Prints in buffer the variables and in case of TablePotential the
-     * configurations
+     * Returns the names of the variables from position {@code firstVariable} on, separated by commas.
      */
     private String stringifyVariables(int firstVariable) {
         // Print variables
@@ -635,20 +565,10 @@ public abstract class Potential implements Localizable {
     }
 
     /**
-     * Hashed on what every equality in this hierarchy demands: the exact class, the variables and the
-     * role. Subclasses compare more than that - a TablePotential also compares its values - but
-     * comparing more only makes equality stricter, and stricter equality sharing a hash is precisely
-     * what the contract allows. So this one definition serves the whole hierarchy.
-     *
-     * <p>The values are deliberately left out. They are edited in place throughout the code, and a
-     * potential whose hash changes while it sits in a hash-based collection is a potential that
-     * collection can no longer find: it stays in the bucket its old hash chose, invisible to
-     * {@code contains} and to {@code remove}. Variables and role do not shift under a potential's
-     * feet during inference; values do, constantly.
-     *
-     * <p>Note that {@link #setVariables} does move one of the two, so a potential must not be put
-     * into a hash-based collection before its variables are settled. Deep copies set them on a fresh
-     * object, before anyone can hold it.
+     * Hashes the exact class, the variables and the role, which every subclass also compares in
+     * {@link #equals}; the values, which are edited in place, are left out. Changing the variables or
+     * the role changes the hash, so a potential must not be put into a hash-based collection before
+     * they are settled.
      */
     @Override public int hashCode() {
         return Objects.hash(getClass(), variables, role);
@@ -660,8 +580,7 @@ public abstract class Potential implements Localizable {
      * the sampled state. If the variable is numeric, it returns the value sampled.
      *
      * <p>Default implementation throws {@link UnsupportedOperationException}; subclasses that support
-     * sampling must override it. A future redesign may promote this to a dedicated
-     * {@code Sampleable} capability interface.</p>
+     * sampling must override it.</p>
      *
      * @param randomGenerator Random generator
      * @param sampledParents  Sampled parents
@@ -691,11 +610,10 @@ public abstract class Potential implements Localizable {
     }
     
     /**
-     * Adds variable to a potential implemented in each child class
-     *
-     * @param variable Variable
-     *
-     * @return Uniform potential
+     * Returns a potential with the variables of this one plus {@code variable}. Unless a subclass says
+     * otherwise, the result is a new {@link UniformPotential} with the same role, or this potential
+     * itself when it already contains {@code variable}, except when {@code variable} is its first
+     * variable (a link from its node to itself), which is then added again.
      */
     public Potential addVariable(Variable variable) {
         Potential newPotential;
@@ -725,12 +643,9 @@ public abstract class Potential implements Localizable {
     }
 
     /**
-     * Creates a new uniform potential removing the received variable from the variables list of this potential,
-     * with the comment, the criterion and the properties of this one.
-     *
-     * @param variable Variable
-     *
-     * @return Uniform potential
+     * Returns a potential without {@code variable} among its variables. Unless a subclass says otherwise, the
+     * result is a new uniform potential with the comment, the criterion and the properties of this one, or this
+     * potential itself if it does not contain {@code variable}.
      */
     public Potential removeVariable(Variable variable) {
         Potential newPotential;
@@ -746,7 +661,7 @@ public abstract class Potential implements Localizable {
     }
     
     /**
-     * Returns the probability for the given configuration of state indices.
+     * Returns the probability for the given configuration of state indices. This default returns 0.
      *
      * @param sampledStateIndexes map from each variable to its state index
      *
@@ -793,22 +708,15 @@ public abstract class Potential implements Localizable {
     }
     
     /**
-     * Multiply the potential by a scale. If the Potential is not scalable it must throw NotSupportedOperationException
-     *
-     * @param scale Scale
+     * Multiplies the values of the potential by {@code scale}. This default throws
+     * {@link UnsupportedOperationException}; scalable potentials override it.
      */
     public void scalePotential(double scale) {
         throw new UnsupportedOperationException(getClass().getSimpleName() + " is not scalable");
     }
     
     /**
-     * Copy this potential attributes to the newPotential potential of the copyNet
-     *
-     * @param copyNet Network
-     *
-     * @return A deep copy of the potential
-     */
-    /**
+     * @param copiedObject what is being copied, for the error message
      * @return the variable of {@code copyNet} named as {@code variable}
      * @throws InvalidArgumentException if {@code copyNet} has no such variable
      */
@@ -821,6 +729,12 @@ public abstract class Potential implements Localizable {
         return copied;
     }
 
+    /**
+     * Returns a copy of this potential, made with the copy constructor of its class, whose variables
+     * are the variables of {@code copyNet} with the same names.
+     *
+     * @throws InvalidArgumentException if {@code copyNet} lacks one of the variables
+     */
     public Potential deepCopy(ProbNet copyNet) {
         Potential potential;
         try {
@@ -855,12 +769,11 @@ public abstract class Potential implements Localizable {
     
     /**
      * Copy this potential to another potential with the same variables but
-     * with the order received in {@code newOrderOfVariables}
+     * with the order received in {@code newOrderOfVariables}, which must hold the same variables as
+     * this potential. This default throws {@link UnsupportedOperationException}; reorderable
+     * potentials override it.
      *
-     * @param newOrderOfVariables {@code ArrayList} of {@code Variable}
-     *
-     * @return The {@code Potential} generated Condition:
-     * {@code newOrderOfVariables} are the same variables than the variables of this potential
+     * @return The {@code Potential} generated
      */
     public Potential reorder(List<Variable> newOrderOfVariables) {
         throw new UnsupportedOperationException(getClass().getSimpleName() + " is not reorderable");
@@ -868,9 +781,10 @@ public abstract class Potential implements Localizable {
     
     /**
      * Copy this potential to another potential with the same variables but
-     * with changes in the order of states in one of the variables
+     * with changes in the order of states in one of the variables. This default throws
+     * {@link UnsupportedOperationException}; reorderable potentials override it.
      *
-     * @param variable {@code VariableList} whose order of states has changed
+     * @param variable the variable whose order of states has changed
      * @param newOrder array of {@code State}s in the new order
      *
      * @return The {@code Potential} generated

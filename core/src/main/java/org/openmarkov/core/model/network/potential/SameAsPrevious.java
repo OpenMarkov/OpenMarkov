@@ -35,29 +35,18 @@ import java.util.Random;
     // Constructors
     
     /**
-     * @param variables List of variables
+     * Creates the potential with the role {@link PotentialRole#CONDITIONAL_PROBABILITY}.
      */
     public SameAsPrevious(List<Variable> variables) {
         super(variables, PotentialRole.CONDITIONAL_PROBABILITY);
     }
     
-    /**
-     * Copy constructor
-     *
-     * @param potential Potential
-     */
     public SameAsPrevious(SameAsPrevious potential) {
         super(potential);
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role
-     *
-     * @param node      Node
-     * @param variables List of variables
-     * @param role      Potential role
-     * @return True if it is valid
+     * Returns whether the variable of {@code node} is temporal and not in the first time slice.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         return node.getVariable().isTemporal() && node.getVariable().getTimeSlice() > 0;

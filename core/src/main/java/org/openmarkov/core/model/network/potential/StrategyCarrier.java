@@ -17,11 +17,7 @@ import org.openmarkov.core.model.network.Variable;
  * They are attached to potentials only during the resolution phase and are absent from
  * all ordinary (non-strategic) potentials.</p>
  *
- * <p>Only {@link StrategicTablePotential} currently implements this interface.  The
- * interface encapsulates the {@code strategyTrees} field that was previously declared
- * directly in {@code TablePotential} (before Rediseño 1), eliminating the need for
- * callers to check {@code if (potential.strategyTrees != null)} or to cast to
- * {@code StrategicTablePotential} before accessing the trees.</p>
+ * <p>Only {@link StrategicTablePotential} currently implements this interface.</p>
  *
  * @author Manuel Arias
  * @see UncertaintyCarrier
@@ -31,16 +27,13 @@ public interface StrategyCarrier {
     /**
      * Returns the strategy-tree array, one entry per table position.
      *
-     * @return the strategy trees; must not be {@code null} for objects that implement
-     *         this interface
+     * @return the strategy trees, or {@code null} if none have been recorded
      */
     StrategyTree[] getStrategyTrees();
 
     /**
-     * Returns {@code true} if this potential has at least one non-{@code null} strategy tree
-     * that encodes an intervention policy.
-     *
-     * @return {@code true} if intervention policies are present
+     * Returns {@code true} if this potential carries strategy trees that encode intervention
+     * policies.
      */
     boolean hasInterventions();
 

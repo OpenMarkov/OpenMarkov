@@ -13,8 +13,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A <code>TransitionTablePotential</code> is a type of relation with a list of
- * probabilistic nodes.
+ * A {@link TableWithEvents} for a chance node of a discrete-event simulation network, which can be
+ * sampled.
  *  Transition class to be merged with the new structure of tables
  * There have to be at least one Event variable
  * @author cmyago
@@ -29,11 +29,6 @@ public class TransitionTablePotential extends TableWithEvents implements DESSimu
 
 
 
-    /**
-     *
-     * @param variables
-     * @param role
-     */
     public TransitionTablePotential(List<Variable> variables, PotentialRole role) {
 
         super(variables, role);
@@ -55,7 +50,11 @@ public class TransitionTablePotential extends TableWithEvents implements DESSimu
         return new TransitionTablePotential(this);
     }
 
-    /** {@inheritDoc} Each state of a new parent gets the values that the node had (error 99). */
+    /**
+     * Returns a copy with {@code variable} added as a parent, in which each state of the new parent gets
+     * the values that the node had (error 99). With a table of functions, a numeric variable or a
+     * variable that is already a parent, returns what {@link Potential#addVariable} returns.
+     */
     @Override public Potential addVariable(Variable variable) {
         if (!keepsItsValuesWithOrWithout(variable) || variables.subList(1, variables.size()).contains(variable)) {
             return super.addVariable(variable);
@@ -65,7 +64,11 @@ public class TransitionTablePotential extends TableWithEvents implements DESSimu
         return withParents(newVariables);
     }
 
-    /** {@inheritDoc} The values kept are those with the removed parent in its first state (error 99). */
+    /**
+     * Returns a copy without the parent {@code variable}; the values kept are those with the removed
+     * parent in its first state (error 99). If {@code variable} is not a parent, or with a table of
+     * functions or a numeric variable, returns what {@link Potential#removeVariable} returns.
+     */
     @Override public Potential removeVariable(Variable variable) {
         int parent = variables.lastIndexOf(variable);
         if (parent < 1 || !keepsItsValuesWithOrWithout(variable)) {
@@ -78,14 +81,8 @@ public class TransitionTablePotential extends TableWithEvents implements DESSimu
 
 
     /**
-     * Returns true  if certain Potential type makes sense given the
-     * variables and the potential role.
-     * This potential makes sense when at least one of the parents
-     * is an event and no event parents have Finite States or Discretized variables
-     *
-     * @param node      . <code>Node</code> where the potential is set
-     * @param variables . <code>List</code> of <code>Variable</code>.
-     * @param role      . <code>PotentialRole</code>.
+     * Returns whether {@code node} is a chance node of a discrete-event simulation network, its
+     * variable is finite-states and at least one of its parents is an event.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
 //For using it with utility nodes

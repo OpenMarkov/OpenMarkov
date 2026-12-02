@@ -38,8 +38,8 @@ import java.util.Objects;
 import java.util.Random;
 
 /**
- * A {@code TablePotential} is a type of relation with a list of
- * probabilistic nodes. All variables will be discrete in this class.
+ * A potential that stores one value for each configuration of its variables, all of which are
+ * discrete.
  * <p>
  * Attributes {@code dimensions} and {@code offsets} only make sense
  * when the number of variables is greater than 0. Please be careful to check it
@@ -63,9 +63,7 @@ public class TablePotential extends AbstractIndexedPotential
     // Constructors
     
     /**
-     * @param variables . {@code List} of {@code Variable} used to build the
-     *                  {@code TablePotential}.
-     * @param role      . {@code PotentialRole}
+     * Creates a table with the uniform values of its role (see {@link #setUniform()}).
      */
     public TablePotential(List<Variable> variables, PotentialRole role) {
         super(variables, role); // AbstractIndexedPotential: computes dimensions, offsets, tableSize
@@ -74,14 +72,15 @@ public class TablePotential extends AbstractIndexedPotential
     }
     
     /**
-     * @param variables . {@code ArrayList} of {@code Variable}
-     * @param role      . {@code PotentialRole}
+     * Creates a table that keeps {@code table} itself, not a copy, as its values.
+     *
      * @param table     . {@code double[]} whose length must be the product of
      *                  the numbers of states of {@code variables}.
      *                  Condition: All variables must be discrete.
+     * @throws InvalidArgumentException if the length of {@code table} is not that product
      */
     public TablePotential(List<Variable> variables, PotentialRole role, double[] table) {
-        // Not this(variables, role): it made a uniform table of the same size, only to throw it away (error 190)
+        // Not this(variables, role), which would fill a uniform table only to throw it away (error 190)
         super(variables, role); // AbstractIndexedPotential: computes dimensions, offsets, tableSize
         if (table.length != tableSize) {
             throw new InvalidArgumentException(table.length, "table",
@@ -91,9 +90,7 @@ public class TablePotential extends AbstractIndexedPotential
     }
     
     /**
-     * @param role      . {@code PotentialRole}
-     * @param variables . {@code ArrayList} of {@code Variable}
-     *                  Condition: All variables must be discrete.
+     * Creates a table with the uniform values of its role. Condition: All variables must be discrete.
      */
     public TablePotential(PotentialRole role, Variable... variables) {
         
@@ -126,22 +123,11 @@ public class TablePotential extends AbstractIndexedPotential
         this.values = newValues;
     }
 
-    // Static methods calculateDimensions, calculateOffsets, computeTableSize,
-    // getAccumulatedOffsets and getNextPosition have moved to AbstractIndexedPotential.
-    // They are still accessible as TablePotential.calculateDimensions(...) etc.
-    // via Java static-method inheritance.
-
-    // TODO This method is not used and the parameters node and role are not used. Remove the method or the parameters.
+    // TODO The parameter role is not used.
 
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role.
-     *
-     * @param node      . {@code Node}
-     * @param variables . {@code List} of {@code Variable}.
-     * @param role      . {@code PotentialRole}.
-     *
-     * @return True   if an instance of a certain Potential type makes sense given the variables and the potential role.
+     * Returns {@code false} for an event node and, otherwise, whether all the variables are
+     * finite-states or discretized.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         if (node.getNodeType() == NodeType.EVENT) {
@@ -153,11 +139,9 @@ public class TablePotential extends AbstractIndexedPotential
     }
 
     /**
-     * Remove a variable of the potential
-     *
-     * @param variable Variable to be removed
-     *
-     * @return Potential without the removed variable
+     * Returns a new table without {@code variable}, holding the values that this one has for the
+     * first state of {@code variable}, with the comment, the criterion and the properties of this
+     * one; this table itself if it does not contain {@code variable}.
      */
     @Override public Potential removeVariable(Variable variable) {
         Potential newPotential = this;
@@ -177,10 +161,9 @@ public class TablePotential extends AbstractIndexedPotential
     }
     
     /**
-     * @param evidenceCase {@code EvidenceCase}
-     *
-     * @return A {@code List} of {@code TablePotential}s containing
-     * only one element, which is a {@code ProjectedPotential}
+     * Returns the table restricted to the states that {@code evidenceCase} gives to the observed
+     * variables, over the variables not observed. When none of its variables is observed, returns this
+     * table itself, not a copy.
      * <p>
      * Note: uncertain values are handled by {@link UncertainTablePotential#tableProject}.
      */
@@ -237,18 +220,9 @@ public class TablePotential extends AbstractIndexedPotential
         return tableProject(evidenceCase, null);
     }
     
-    // Instance methods getAccumulatedOffsets, getProjectedAccumulatedOffsets,
-    // getPosition, getConfiguration, getDimensions, getOffsets, getInitialPosition,
-    // getTableSize have moved to AbstractIndexedPotential.
-
         /**
      * Given a set of variables and a set of corresponding states indices, gets
-     * the corresponding value in the table.
-     *
-     * @param variables     . {@code ArrayList} of {@code Variable}
-     * @param statesIndices . {@code int[]}
-     *
-     * @return {@code double}
+     * the corresponding value in the table. Variables that are not in this potential are ignored.
      * Condition: All the variables in this potentials are included into the
      * received variables.
      */
@@ -265,11 +239,7 @@ public class TablePotential extends AbstractIndexedPotential
     }
     
     /**
-     * Given a set an EvidenceCase, gets the corresponding value in the table.
-     *
-     * @param configuration . {@code EvidenceCase}
-     *
-     * @return {@code double}
+     * Given an EvidenceCase, gets the corresponding value in the table.
      * Condition: All the variables in this potentials are included into the
      * variables field of the evidence case (configuration).
      */
@@ -286,13 +256,7 @@ public class TablePotential extends AbstractIndexedPotential
     
     /*******
      * Assigns a value at the table for the combination of a set of variables
-     * and the corresponding state indices.
-     *
-     * @param variables the variables
-     *            . {@code ArrayList} of {@code Variable}
-     * @param statesIndexes the states indexes
-     *            . {@code int[]}
-     * @param value Value
+     * and the corresponding state indices. Variables that are not in this potential are ignored.
      */
     public void setValue(List<Variable> variables, int[] statesIndexes, double value) {
         int position = 0;
@@ -334,7 +298,8 @@ public class TablePotential extends AbstractIndexedPotential
 
     /**
      * Consistently sets uncertain values and the corresponding numeric values for one column.
-     * Dispatches via virtual methods so that {@link UncertainTablePotential} handles the storage.
+     * Dispatches via virtual methods so that {@link UncertainTablePotential} handles the storage; on a
+     * plain {@code TablePotential} it throws {@link UnsupportedOperationException}.
      */
     public void setUncertainValuesConsistently(List<UncertainValue> uncertainValues, List<Double> newValuesColumn, int basePosition) {
         // Allocate the uncertain-values table only if it does not exist yet; allocating on every
@@ -343,7 +308,7 @@ public class TablePotential extends AbstractIndexedPotential
         // placeUncertainColumn and placeValuesColumn write at i + basePosition, and basePosition is
         // a position in the values array (> 0 for any column other than the first). getValues().length
         // is used rather than tableSize because in projected potentials tableSize can be smaller than
-        // the backing array, which would otherwise re-introduce the out-of-bounds write.
+        // the backing array.
         if (getUncertainValues() == null) {
             setUncertainValues(new UncertainValue[getValues().length]);  // virtual dispatch
         }
@@ -403,17 +368,8 @@ public class TablePotential extends AbstractIndexedPotential
      * Compares two {@code TablePotential}s using {@code tableSize} as
      * a criterion.
      *
-     * @param other {@code Object}.
-     *
-     * @return {@code int}:
-     * <p>
-     * &#60;0 if {@code this} table size is minor than the received
-     * potential
-     * =
-     * 0 if tables size is equal
-     * &#62;
-     * 0 if {@code this} table size is greater than the table size
-     * of received potential.
+     * @return a negative number, zero or a positive number if the table size of this potential is
+     * smaller than, equal to or greater than that of {@code other}
      */
     @Override public int compareTo(TablePotential other) {
         // Integer.compare, not subtraction: the difference of two large table sizes can
@@ -422,8 +378,6 @@ public class TablePotential extends AbstractIndexedPotential
     }
     
     /**
-     * @param configuration Evidence case
-     *
      * @return true if and only if the potential contains uncertainty values for
      * a certain configuration
      */
@@ -496,7 +450,11 @@ public class TablePotential extends AbstractIndexedPotential
     }
     
     /**
-     * Initialize the table as a uniform potential.
+     * Fills the table with the uniform values of its role: 1 divided by the number of states of the
+     * first variable for a conditional probability or a policy, 1 divided by the table size for a
+     * joint probability, and 1 for a link restriction. Other roles, such as utilities, and tables with
+     * numeric variables keep their values; a table with no variables gets 1 for a joint probability
+     * and 0 otherwise.
      */
     public void setUniform() {
         int numVariables;
@@ -510,12 +468,7 @@ public class TablePotential extends AbstractIndexedPotential
                 setValue = true;
                 value = 0.0;
                 switch (role) {
-                /*
-                20/10/2014 - Solving issue 211
-                https://bitbucket.org/cisiad/org.openmarkov.issues/issue/211/policy-tables-imposed-should-be-a
-                Moved the case POLICY statement to share the code with CONDITIONAL_PROBABILITY.
-                Before, it was acting as JOINT_PROBABILITY
-                 */
+                // Issue 211: POLICY shares the code of CONDITIONAL_PROBABILITY
                     case CONDITIONAL_PROBABILITY:
                     case POLICY:
                         value = 1.0 / variables.getFirst().getNumStates();
@@ -546,9 +499,6 @@ public class TablePotential extends AbstractIndexedPotential
         }
     }
     
-    /**
-     * Overrides {@code toString} method. Mainly for test purposes
-     */
     public String toString() {
         DecimalFormat formatter = new DecimalFormat("0.###", new DecimalFormatSymbols(Locale.US));
         // writes variables names
@@ -594,9 +544,8 @@ public class TablePotential extends AbstractIndexedPotential
     }
     
     /**
-     * Generates a sampled potential.
-     * For plain {@code TablePotential} (no uncertain values) returns {@code this}.
-     * {@link UncertainTablePotential} overrides this via {@link #getUncertainValues()}.
+     * Returns a potential sampled from the uncertain values, or this potential itself when there are
+     * none, which is always the case for a plain {@code TablePotential}.
      */
     public Potential sample(Random randomGenerator, boolean isInsideOfExactDistrPotential) {
         if (getUncertainValues() != null) {
@@ -660,6 +609,11 @@ public class TablePotential extends AbstractIndexedPotential
         return getProbability(sampledStateIndexes);
     }
     
+    /**
+     * Returns a new table with {@code newVariable} added as its last variable, repeating the values of
+     * this one for each state of {@code newVariable}, with the comment, the criterion and the
+     * properties of this one.
+     */
     @Override public TablePotential addVariable(Variable newVariable) {
         // creates the new potential
         List<Variable> newVariables = new ArrayList<>(variables);
@@ -741,7 +695,6 @@ public class TablePotential extends AbstractIndexedPotential
     }
 
     /**
-     * @param decision Decision variable
      * @return true iff this potential has an intervention for {@code decision}.
      * Always {@code false} for plain {@code TablePotential}; overridden in
      * {@link StrategicTablePotential}.
@@ -750,7 +703,6 @@ public class TablePotential extends AbstractIndexedPotential
         return false;
     }
     
-    // 14/08/2022 - sampleConditionedVariable refactored for dealing with nuisance variance
     @Override
     public double sampleConditionedVariable(double[] randomNumbers, EvidenceCase parents) {
         
@@ -761,7 +713,6 @@ public class TablePotential extends AbstractIndexedPotential
             index += parents.getState(variables.get(i)) * offsets[i];
         }
         double accumulatedProbability = values[index + sampleIndex];
-        //24/10/2023; adapted to indeterminate number of random numbers to sample potentials
         while (randomNumbers[0] > accumulatedProbability
                 // Make sure we don't go out of bounds even if the sum of probabilities
                 // is smaller than one.

@@ -19,9 +19,7 @@ import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
  * distribution rather than a fixed point estimate.</p>
  *
  * <p>A potential implements this interface when it can carry that uncertainty, whether it stores
- * the array itself or delegates it to a table it holds inside.  One that never carries it does not
- * implement the interface, which is what removes the {@code if (uncertainValues != null)} guards
- * from the operation classes.</p>
+ * the array itself or delegates it to a table it holds inside.</p>
  *
  * @author Manuel Arias
  * @see StrategyCarrier
@@ -31,8 +29,7 @@ public interface UncertaintyCarrier {
     /**
      * Returns the array of parametric uncertainty distributions, one per table entry.
      *
-     * @return the uncertain-values array; must not be {@code null} for objects that
-     *         implement this interface
+     * @return the uncertain-values array, or {@code null} if there is no uncertainty
      */
     UncertainValue[] getUncertainValues();
 
