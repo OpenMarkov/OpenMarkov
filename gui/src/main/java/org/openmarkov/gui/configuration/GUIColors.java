@@ -6,11 +6,16 @@ import org.openmarkov.gui.component.ValuesTableCellRenderer;
 import java.awt.Color;
 import java.util.List;
 
+/**
+ * The colors of the interface, grouped by the part of the interface that uses them. Each color can take a different
+ * value in each theme.
+ */
 public class GUIColors {
     
     private GUIColors() {
     }
     
+    /** Colors used across the interface. */
     public static final class General {
         public static final GUIColor CORRECT = new GUIColor(new Color(0, 255, 0));
         public static final GUIColor WRONG = new GUIColor(new Color(255, 0, 0));
@@ -25,14 +30,17 @@ public class GUIColors {
         public static final GUIColor TRANSPARENT = new GUIColor(new Color(0, 0, 0, 0));
     }
     
+    /** Colors of the network drawn in the editor. */
     public static final class Network {
         
+        /** Colors of the links. */
         public static final class Link{
             
-            /** Black on the light canvas; on the dark one it would sit at 2.3:1, so it is lightened there. */
+            /** Black on the light canvas; lightened on the dark one, so that it stands out against it. */
             public static final GUIColor FOREGOUND = new GUIColor(new Color(0, 0, 0))
                     .inDark(new Color(227, 227, 227));
             
+            /** Colors of the line drawn while the user creates a link. */
             public static final class Creation{
                 // The line that follows the pointer while a link is being drawn. Each colour keeps its
                 // meaning in both themes: grey for nothing under the pointer, red for a target that
@@ -41,12 +49,11 @@ public class GUIColors {
                         .inDark(new Color(178, 178, 178));
                 public static final GUIColor FOREGROUND_ON_SELECTS_FAILURE = new GUIColor(new Color(255, 0, 0))
                         .inDark(new Color(255, 143, 143));
-                // The dark variant used to be darker than the light one, which is the wrong way round: on
-                // the dark canvas it sat at 1.3:1.
                 public static final GUIColor FOREGROUND_ON_SELECTS_SUCCESS = new GUIColor(new Color(0, 25, 209))
                         .inDark(new Color(178, 188, 255));
             }
             
+            /** Colors of the cells of the tables that show the restrictions of a link. */
             public static final class LinkRestriction {
                 public static final GUIColor INCOMPATIBILITY_BACKGROUND = new GUIColor(new Color(255, 88, 88));
                 public static final GUIColor COMPATIBILITY_BACKGROUND = new GUIColor(new Color(174, 255, 174));
@@ -60,9 +67,11 @@ public class GUIColors {
                 .inDark(new Color(69, 72, 74));
         public static final GUIColor SELECTION_RECTANGLE = new GUIColor(new Color(0, 0, 0))
                 .inDark(new Color(227, 227, 227));
+        /** Color of a link that has revealing conditions. */
         public static final GUIColor REVELATION_ARC_VARIABLE = new GUIColor(new Color(128, 0, 0))
                 .inDark(new Color(217, 141, 141));
         
+        /** Outline of a node that is always observed. */
         public static final GUIColor ALWAYS_OBSERVED = new GUIColor(new Color(128, 0, 0))
                 .inDark(new Color(217, 141, 141));
         
@@ -73,14 +82,12 @@ public class GUIColors {
          *
          * Each type has one outline, and it is the hue of its own fill at 30% lightness and 70%
          * saturation. That keeps the outline saying which type the node is while clearing 3:1 against
-         * both the canvas and the lighter fills of its type. The outlines used to be lighter than the
-         * fills they surrounded: the outline of a utility node sat at 1.9:1 against the white canvas, so
-         * the node had barely any outline at all, and the outline of a chance node with pre-resolution
-         * evidence sat at 1.0:1 against its own fill, so it was not there.
+         * both the canvas and the lighter fills of its type.
          *
          * The text is black on every fill. On a light fill black is the highest contrast there is, and
          * every fill here is light enough that it beats white by a wide margin.
          */
+        /** Colors of the chance nodes. */
         public static final class ChanceNode {
             public static final GUIColor BACKGROUND = new GUIColor(new Color(251, 242, 153));
             public static final GUIColor FOREGROUND = new GUIColor(new Color(130, 120, 23));
@@ -90,26 +97,29 @@ public class GUIColors {
             public static final GUIColor BACKGROUND_ON_POST_RESOLUTION_FINDING = new GUIColor(new Color(225, 198, 143));
         }
         
+        /** Colors of the decision nodes. */
         public static final class DecisionNode {
             public static final GUIColor BACKGROUND = new GUIColor(new Color(205, 222, 249));
             public static final GUIColor FOREGROUND = new GUIColor(new Color(23, 64, 130));
             public static final GUIColor TEXT = new GUIColor(new Color(0, 0, 0));
             
             public static final GUIColor BACKGROUND_ON_POLICY = new GUIColor(new Color(89, 151, 253));
-            // These two were the only greys left of the old palette, one grey for two different states.
-            // They are now the blue of the decision node, at the same two steps the chance node takes.
+            // The blue of the decision node, at the same two steps the chance node takes.
             public static final GUIColor BACKGROUND_ON_PRE_RESOLUTION_FINDING = new GUIColor(new Color(95, 134, 197));
             public static final GUIColor BACKGROUND_ON_POST_RESOLUTION_FINDING = new GUIColor(new Color(143, 175, 225));
             
         }
         
+        /** Colors of the utility nodes. */
         public static final class UtilityNode {
             public static final GUIColor BACKGROUND = new GUIColor(new Color(208, 230, 178));
+            /** Background of a utility node that has an event node among its parents. */
             public static final GUIColor BACKGROUND_WITH_EVENT = new GUIColor(new Color(91, 177, 43));
             public static final GUIColor FOREGROUND = new GUIColor(new Color(85, 130, 23));
             public static final GUIColor TEXT = new GUIColor(new Color(0, 0, 0));
         }
         
+        /** Colors of the event nodes. */
         public static final class EventNode {
             public static final GUIColor BACKGROUND = new GUIColor(new Color(255, 184, 97));
             public static final GUIColor BACKGROUND_TERMINAL = new GUIColor(new Color(230, 126, 0));
@@ -123,6 +133,7 @@ public class GUIColors {
         
     }
     
+    /** Colors of the decision tree window. */
     public static final class DecisionTree {
         public static final GUIColor BACKGROUND = Network.BACKGROUND;
         public static final GUIColor WINDOW = new GUIColor(new Color(0, 0, 255));
@@ -130,6 +141,7 @@ public class GUIColors {
         public static final GUIColor EXPANDABLE_NODE_SHADE = new GUIColor(new Color(0, 0, 0, 45));
     }
     
+    /** Colors of the tables of the interface. */
     public static final class Tables {
         
         public static final List<GUIColor> HEADER_FOREGROUND_COLORS = List.of(
@@ -172,6 +184,7 @@ public class GUIColors {
         };
         
         
+        /** Colors of the tables built on {@code KeyTable}. */
         public static final class KeyTable {
             public static final GUIColor GRID_COLOR = new GUIColor(new Color(64, 64, 64)).negativizeInDark();
             public static final GUIColor SELECTION_BACKGROUND_COLOR = new GUIColor(new Color(211, 211, 211)).negativizeInDark();
@@ -181,6 +194,7 @@ public class GUIColors {
             
         }
         
+        /** Colors of the tables of values of the potentials. */
         public static final class ValuesTable {
             public static final GUIColor GRID_COLOR = new GUIColor(new Color(128, 128, 128));
             public static final GUIColor UNCERTAINTY_BACKGROUND = new GUIColor(new Color(255, 255, 255));
@@ -189,23 +203,28 @@ public class GUIColors {
         }
     }
     
+    /** Colors of the results of cost-effectiveness analysis. */
     public static final class CostEffectiveness {
         public static final GUIColor WTP_SLOPE = new GUIColor(new Color(0, 0, 0));
         public static final GUIColor BACKGROUND = new GUIColor(new Color(255, 255, 255));
     }
     
+    /** Colors of the tools for the developers of OpenMarkov. */
     public static final class DevelopmentTools {
+        /** Colors of the tool that shows the history of edits. */
         public static final class EditHistory {
             public static final GUIColor EDIT_TO_REDO_BACKGROUND = General.CORRECT;
             public static final GUIColor EDIT_TO_UNDO_BACKGROUND = General.WRONG;
         }
     }
     
+    /** Default colors of the boxes drawn on the canvas, such as the messages of the editor. */
     public static final class Graphics {
         public static final GUIColor DEFAULT_BACKGROUND_COLOR = new GUIColor(new Color(192, 192, 192)).inDark(new Color(64, 64, 64));
         public static final GUIColor DEFAULT_BOX_BORDER_COLOR = new GUIColor(new Color(0, 0, 0)).inDark(new Color(255, 255, 255));
     }
     
+    /** Colors of the splash screen shown while OpenMarkov starts. */
     public static final class SplashScreen {
         
         public static final GUIColor PROGRESS_BAR_FOREGROUND = new GUIColor(new Color(250, 203, 141));
@@ -213,17 +232,20 @@ public class GUIColors {
         public static final GUIColor MESSAGE_FOREGROUND = new GUIColor(new Color(186, 182, 182));
     }
     
+    /** Colors of the temporal evolution of variables. */
     public static final class TemporalEvoluation {
         public static final GUIColor BACKGROUND = new GUIColor(new Color(255, 255, 255));
         public static final GUIColor DOMAIN = new GUIColor(new Color(64, 64, 64));
     }
     
+    /** Colors of the network in inference mode. */
     public static final class Inference {
         public static final GUIColor BOX_BACKGROUND = new GUIColor(new Color(255, 255, 255));
         public static final GUIColor BOX_FOREGROUND = new GUIColor(new Color(0, 0, 0));
         public static final GUIColor BOX_TEXT = new GUIColor(new Color(0, 0, 0));
         public static final GUIColor STATE_BAR_BORDER = new GUIColor(new Color(0, 0, 0));
         
+        /** The colors with which the results of one evidence case are drawn. */
         public record EvidenceCaseColor(GUIColor background, GUIColor foreground) {
         }
         
@@ -237,6 +259,7 @@ public class GUIColors {
         
     }
     
+    /** Colors of the sensitivity analysis charts. */
     public static final class SensitivityAnalysis {
         public static final GUIColor TEXT = new GUIColor(new Color(0, 0, 0));
         public static final GUIColor POINT_PER_PARAMETER_BACKGROUND = new GUIColor(new Color(255, 255, 255));
@@ -257,10 +280,12 @@ public class GUIColors {
         
     }
     
+    /** Colors of the fast menu, which shows the options of a contextual menu as buttons around a circle. */
     public static final class FastMenu {
         
         public static final GUIColor OPTION_BACKGROUND = new GUIColor(new Color(255, 255, 255));
         
+        /** Colors of the circle drawn behind the buttons. */
         public static final class Radial {
             public static final GUIColor CIRCLE_BACKGROUND = new GUIColor(new Color(200, 219, 220, 50));
             public static final GUIColor CIRCLE_OUTLINE = new GUIColor(new Color(130, 178, 180, 140));
@@ -268,6 +293,7 @@ public class GUIColors {
         }
     }
     
+    /** Colors of the panel where the user assigns keys and mouse actions. */
     public static final class Bindings {
         public static final GUIColor BOUND = new GUIColor(new Color(103, 190, 114, 102));
         public static final GUIColor UNBOUND = new GUIColor(new Color(134, 134, 134, 255));
@@ -276,14 +302,18 @@ public class GUIColors {
         public static final GUIColor INVALID = new GUIColor(new Color(217, 70, 70));
     }
     
+    /** Colors of the split of a dataset into training and testing sets, in the evaluation of Bayesian networks. */
     public static final class SplitSet {
+        /** Colors of the dialog that shows the split. */
         public static final class Dialog {
             public static final GUIColor VARIABLE_SEPARATOR = new GUIColor(new Color(97, 97, 97))
                     .inDark(new Color(186, 186, 186));
         }
     }
     
+    /** Colors of the evaluation of Bayesian networks. */
     public static final class BayesianNetworkEvaluation {
+        /** Colors of the spreadsheet in which the results of the evaluation are written. */
         public static final class ResultingExcel {
             public static final GUIColor HEADER = new GUIColor(new Color(0, 111, 255));
             public static final GUIColor LIGHT_HEADER = new GUIColor(new Color(100, 169, 255));

@@ -14,30 +14,28 @@ import java.util.HashMap;
 import java.util.Properties;
 
 /**
- * This class contains the OpenMarkov system variables and methods to change and
- * recover those variables.
+ * The configuration of one component, kept as a map from property names to values.
  */
 @SuppressWarnings("serial") public class ComponentConfiguration implements Configuration, Serializable {
 
 	// Attributes
 	private final HashMap<String, Object> componentVariables;
 
-	/**
-	 * frozen
-	 */
 	private final String componentName;
 
 	// Constructor
 
-	/**
-     * @param componentName {@code String}
-	 */
 	public ComponentConfiguration(String componentName) {
 		this.componentName = componentName;
 		componentVariables = new HashMap<>();
 	}
 
 	// Methods
+	/**
+	 * Sets the properties {@code initialPath} (the working directory), {@code windows} and {@code unix} (the
+	 * operating system), and the paths {@code netsDirectory}, {@code localizeDirectory}, {@code ceTestDirectory},
+	 * {@code netsTestDirectory} and {@code ioTestDirectory}.
+	 */
 	@Override public void generateDefaultConfiguration() {
 		String initialPath = System.getProperty("user.dir");
 		componentVariables.put("initialPath", initialPath + "\\");

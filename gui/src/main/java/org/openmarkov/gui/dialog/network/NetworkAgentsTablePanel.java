@@ -26,13 +26,13 @@ import java.util.stream.Collectors;
 
 /**
  * Table panel for editing the list of agents defined in a network, supporting
- * add, remove, rename, and reorder operations.
+ * add, remove, rename, and reorder operations. Each change is applied to the network at once, as an edit.
  */
 @SuppressWarnings("serial") public class NetworkAgentsTablePanel extends AdvancedPropertiesTablePanel {
     
     private final ProbNet probNet;
     /**
-     * Each time an agent has been edited the corresponding edit would be stored
+     * Each time an agent has been edited the corresponding edit is stored
      */
     private final ArrayList<PNEdit> edits = new ArrayList<PNEdit>();
     
@@ -41,6 +41,11 @@ import java.util.stream.Collectors;
         this.probNet = probNet;
     }
     
+    /**
+     * Renames the agent of the edited row with the name typed in the table.
+     *
+     * @throws org.openmarkov.core.exception.UnrecoverableException if another agent already has that name
+     */
     @Override public void tableChanged(TableModelEvent tableEvent) {
         if (tableEvent.getType() == TableModelEvent.UPDATE) {
             int column = tableEvent.getColumn();
@@ -85,6 +90,7 @@ import java.util.stream.Collectors;
         return arr.stream().toArray(Object[][]::new);
     }
     
+    /** Adds an agent named {@code Agent n}, with the smallest number {@code n} that no agent has, and selects it. */
     @Override protected void actionPerformedAddValue(ActionEvent e) throws DoEditException {
         var existingAgents = probNet.getAgents().stream().map(agent -> agent.string).collect(Collectors.toSet());
         int prependedIndex = 1;

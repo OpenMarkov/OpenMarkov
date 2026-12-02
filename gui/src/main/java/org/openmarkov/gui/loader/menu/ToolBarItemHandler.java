@@ -17,8 +17,7 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ItemEvent;
 
 /**
- * Menu XML uses this interface to notify client objects of ToolBar Component
- * events.
+ * Receives the events of toolbar components: activation, selection and deselection.
  *
  * @author jlgozalo
  * @version 1.0

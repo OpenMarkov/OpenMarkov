@@ -7,7 +7,7 @@ import javax.swing.*;
 import java.net.URL;
 
 /**
- * Safe bindings to icons files.
+ * The icons of the interface, each bound to its image file in the {@code /icons/} resource folder.
  *
  * @author jrico
  */
@@ -61,12 +61,18 @@ public enum IconBind {
     COST_EFFECTIVENESS(Locations.STANDARD_RESOURCE_ICONS_PATH + "costEffectiveness.png"),
     SENS_ANALYSIS(Locations.STANDARD_RESOURCE_ICONS_PATH + "sensAnalysis.png");
     
+    /** Path of the image file, from the root of the resources. */
     public final String fileName;
     
     IconBind(String fileName) {
         this.fileName = fileName;
     }
     
+    /**
+     * Loads the icon at the size that the interface scale asks for.
+     *
+     * @throws UnreachableException if the image file does not exist
+     */
     public ImageIcon icon() {
         URL icon = IconBind.class.getResource(this.fileName);
         if (icon == null) {

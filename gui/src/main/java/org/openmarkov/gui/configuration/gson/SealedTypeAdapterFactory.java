@@ -14,6 +14,11 @@ import com.google.gson.stream.JsonWriter;
 import java.util.HashMap;
 import java.util.Map;
 
+/**
+ * Gson factory for a base type with several subtypes: it writes each object with an extra field that holds the label
+ * of its subtype, and reads that label to know which subtype to create. Writing an object whose class was not
+ * registered, or reading an unknown label or an object without the field, throws a {@link JsonParseException}.
+ */
 public class SealedTypeAdapterFactory implements TypeAdapterFactory {
     
     private final Class<?> baseClass;
@@ -21,11 +26,16 @@ public class SealedTypeAdapterFactory implements TypeAdapterFactory {
     private final Map<String, Class<?>> labelToSubtype = new HashMap<>();
     private final Map<Class<?>, String> subtypeToLabel = new HashMap<>();
     
+    /**
+     * @param baseClass     the type whose subtypes are told apart
+     * @param typeFieldName the name of the JSON field that holds the label of the subtype
+     */
     public SealedTypeAdapterFactory(Class<?> baseClass, String typeFieldName) {
         this.baseClass = baseClass;
         this.typeFieldName = typeFieldName;
     }
     
+    /** Registers {@code subtype} under {@code label} and returns this factory. */
     public <T> SealedTypeAdapterFactory registerSubtype(Class<? extends T> subtype, String label) {
         labelToSubtype.put(label, subtype);
         subtypeToLabel.put(subtype, label);

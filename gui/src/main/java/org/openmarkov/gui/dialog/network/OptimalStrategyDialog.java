@@ -28,6 +28,10 @@ import java.awt.*;
  */
 @SuppressWarnings("serial") public class OptimalStrategyDialog extends OkCancelDialog {
 
+	/**
+	 * Creates the dialog for the strategy tree that {@code optimalIntervention} gives; {@code probNet} is the network
+	 * whose variables the tree shows.
+	 */
 	public OptimalStrategyDialog(Window owner, ProbNet probNet, OptimalIntervention optimalIntervention)
             throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		super(owner);
@@ -59,6 +63,10 @@ import java.awt.*;
 		setResizable(true);
 	}
 
+	/**
+	 * Creates the dialog for {@code optimalStrategyTree}; {@code probNet} is the network whose variables the tree
+	 * shows.
+	 */
 	public OptimalStrategyDialog(Window owner, ProbNet probNet, StrategyTree optimalStrategyTree) {
 		super(owner);
 		TreeADDCellRenderer cellRenderer = new TreeADDCellRenderer(probNet);

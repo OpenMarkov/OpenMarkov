@@ -38,6 +38,9 @@ public class StandardCriteriaPanel extends JPanel {
 		repaint();
 	}
 
+	/**
+	 * Adds a radio button for each standard set of decision criteria; the constructor calls it.
+	 */
 	public void initialize() {
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 		// ButtonGroup buttonGroup = new ButtonGroup();

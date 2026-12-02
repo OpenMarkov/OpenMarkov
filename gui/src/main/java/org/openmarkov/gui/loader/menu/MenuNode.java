@@ -10,8 +10,8 @@ package org.openmarkov.gui.loader.menu;
 import javax.swing.*;
 
 /**
- * MenuNode encapsulates the definition for a entry in the OpenMarkov Menu when
- * reading from files prior to generate the definitive JMenuXX components.
+ * MenuNode encapsulates an entry of a menu: its name and its Swing component. An entry
+ * whose component is a menu or a menu bar also has the list of its own entries.
  *
  * @author jlgozalo
  * @version 1.0 18/11/2008
@@ -49,57 +49,36 @@ public class MenuNode {
 		}
 	}
 
-	/**
-	 * @return the name
-	 */
 	public String getName() {
 
 		return name;
 	}
 
-	/**
-	 * @param name the name to set
-	 */
 	public void setName(String name) {
 
 		this.name = name;
 	}
 
-	/**
-	 * @return the object
-	 */
 	public JComponent getObject() {
 
 		return object;
 	}
 
-	/**
-	 * @param object the object to set
-	 */
 	public void setObject(JComponent object) {
 
 		this.object = object;
 	}
 
-	/**
-	 * @return the list
-	 */
 	public MenuNodeLinkedList getList() {
 
 		return list;
 	}
 
-	/**
-	 * @param list the list to set
-	 */
 	public void setList(MenuNodeLinkedList list) {
 
 		this.list = list;
 	}
 
-	/**
-	 * toString
-	 */
 	public String toString() {
 		String out = "[MenuNode -> name= " + this.name + " ,object=" + this.getObject().getName();
 		if (this.list != null) {

@@ -1,5 +1,9 @@
 package org.openmarkov.gui.configuration;
 
+/**
+ * An action that OpenMarkov can take when it starts; the user chooses them in the settings, and they are kept in
+ * {@link UserPreferences#STARTUP_ACTIONS}.
+ */
 public enum StartupAction {
     SHOW_CREATE_NEW_NETWORK,
     RESTORE_LAST_GUI_DIMENSIONS,

@@ -10,8 +10,8 @@ package org.openmarkov.gui.loader.menu;
 import java.util.LinkedList;
 
 /**
- * MenuNodeLinkedList defines an object to manipulate MenuNode objects prior to
- * define the final menus in the OpenMarkov Tool
+ * MenuNodeLinkedList holds the entries of a menu or of a menu bar, as {@link MenuNode}
+ * objects.
  *
  * @author jlgozalo
  * @version 1.0 18/11/2008
@@ -41,12 +41,12 @@ public class MenuNodeLinkedList {
 	}
 
 	/**
-	 * Look for the name of the sName element in the list and returns the
+	 * Look for the first element named sName in the list and returns the
 	 * position
 	 *
-	 * @param sName sName element
-	 * @return the position of the first ocurrence of a MenuNode element equal
-	 * to the specified element or -1 if no matching element is found
+	 * @param sName name of the element
+	 * @return the position of the first MenuNode element named {@code sName}; when there is
+	 * none, the position of the last element, or -1 if the list is empty
 	 */
 	public int indexOf(String sName) {
 
@@ -61,24 +61,18 @@ public class MenuNodeLinkedList {
 		return pos;
 	}
 
-	/**
-	 * @return the menuList
-	 */
 	public LinkedList<MenuNode> getMenuList() {
 
 		return menuList;
 	}
 
-	/**
-	 * @param menuList the menuList to set
-	 */
 	public void setMenuList(LinkedList<MenuNode> menuList) {
 
 		this.menuList = menuList;
 	}
 
 	/**
-	 * @return the size
+	 * @return the number of elements, 0 if there is no list
 	 */
 	public int getSize() {
 
@@ -90,7 +84,7 @@ public class MenuNodeLinkedList {
 	}
 
 	/**
-	 * @return true if the element is empty (list=null)
+	 * @return true if the list has no elements or there is no list
 	 */
 	public boolean isEmpty() {
         
@@ -105,11 +99,6 @@ public class MenuNodeLinkedList {
 		return this.menuList.get(indexPos);
 	}
 
-	/**
-	 * toString method
-	 *
-	 * @return String the element
-	 */
 	public String toString() {
 		String out = "[MenuNodeLinkedList -> size= " + getSize() + " ,elements= [";
 		if (!this.isEmpty()) {

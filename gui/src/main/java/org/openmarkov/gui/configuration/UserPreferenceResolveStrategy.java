@@ -12,8 +12,8 @@ import java.util.prefs.Preferences;
 
 /**
  * Strategy for resolving preference values from different backing stores.
- * Supports the Java Preferences API, user home directory files, local installation files,
- * and in-memory session storage.
+ * Supports files in the user's home directory, files in the working directory, the Java Preferences API,
+ * and a session strategy that stores nothing, so that values last only while OpenMarkov runs.
  */
 enum UserPreferenceResolveStrategy {
     USER_FOLDER,

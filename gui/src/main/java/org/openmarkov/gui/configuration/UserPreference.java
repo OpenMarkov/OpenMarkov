@@ -16,40 +16,21 @@ import java.util.function.Supplier;
 import java.util.prefs.Preferences;
 
 /**
- * A simplified mechanism to access the contents of a {@link Preferences} node's value, alleviating you from manually
- * serializing and deserializing values to that node, verifying the node, or checking whether it is already written.
+ * A user preference of type {@code T}, stored as text under a path such as {@code user_interface/ui_scale}. The
+ * preferences of OpenMarkov are declared in {@link UserPreferences}.
  * <p>
- * <strong>Example of use</strong>
+ * The value is read from storage the first time it is needed, and stored each time it is set. The storage is the
+ * first one that works on this machine, in this order: the folder {@code .openmarkov/preferences} in the user's home,
+ * the folder {@code openmarkov_preferences} in the working directory, the Java {@link Preferences}, and, when none of
+ * them works, memory for the current session only. When nothing is stored, or the stored text does not give a value of
+ * type {@code T}, the preference takes its default value.
  * <p>
- * Consider you have a node such as org/openmarkov/favourite_color to represent an accent {@link java.awt.Color} the
- * user can change, for this, you need to provide:
+ * The main operations are:
  * <ul>
- *     <li>The node and the key, in this case: {@code org/openmarkov} and {@code favourite_color}.</li>
- *     <li>The class of the value (Optional), in this case: {@link java.awt.Color}.class, this is used to verify
- *     the contents of the node are correct, in this case, if it was a {@link List} of Integers instead of a
- *     {@link java.awt.Color}, it would be incorrect.</li>
- *     <li>A default value when the user hasn't specified it's favourite color, in this case, this default color is
- *     Green.</li>
- * </ul>
- *
- * <pre>
- * {@code
- * private static final Preferences OPENMARKOV_PREFERENCES = Preferences.userRoot().node("org").node("openmarkov");
- * private static final UserPreference<Color> FAVOURITE_COLOR = new UserPreference<>
- *     (OPENMARKOV_PREFERENCES, "favourite_color", Color.class, () -> new Color(0, 255, 0));
- * }
- * </pre>
- * <br><br>
- * With this {@code FAVOURITE_COLOR} you can use the following functions to help you using the node's value:
- *
- * <ul>
- *     <li>{@link UserPreference#get()}: This will give you the {@link java.awt.Color} calculating it from the node's
- *     value, or giving you the default value if not present.</li>
- *     <li>{@link UserPreference#set(T)}: You set the new {@link java.awt.Color} of the node's value, which will also
- *     be persistently overwritten in the node.</li>
- *     <li>{@link UserPreference#save()}: Persistently saves the current {@link java.awt.Color} to the node.</li>
- *     <li>{@link UserPreference#clear()}: Removes the current {@link java.awt.Color}, and persistently removes the
- *     Preference node.</li>
+ *     <li>{@link UserPreference#get()}: gives the value, reading it from storage or taking the default value.</li>
+ *     <li>{@link UserPreference#set(T)}: changes the value and stores it.</li>
+ *     <li>{@link UserPreference#save()}: stores the current value.</li>
+ *     <li>{@link UserPreference#clear()}: removes the value, from memory and from storage.</li>
  * </ul>
  *
  * @param <T> The type of the Value.
@@ -59,8 +40,9 @@ import java.util.prefs.Preferences;
 public final class UserPreference<T> {
     
     /**
-     * When set to true, the {@link UserPreference#save()} operation takes no effect, and
-     * {@link UserPreference#initialize()} no longer gets the value from the {@link UserPreference#RESOLVE_STRATEGY}.
+     * When set to true, {@link UserPreference#save()} stores nothing and {@link UserPreference#initialize()} takes the
+     * default value instead of reading storage. {@link UserPreference#isSet()} and {@link UserPreference#clear()} still
+     * use the storage.
      */
     public static boolean IGNORE_STORAGE = false;
     
@@ -130,6 +112,10 @@ public final class UserPreference<T> {
         return this.value;
     }
     
+    /**
+     * Reads the value from storage, unless it has already been read or set. The value is the default one when nothing
+     * is stored, when the stored text does not give a value of type {@code T}, or when {@link #IGNORE_STORAGE} is set.
+     */
     public void initialize() {
         if (this.isInitialized) return;
         if (UserPreference.IGNORE_STORAGE) {
@@ -158,11 +144,9 @@ public final class UserPreference<T> {
     }
     
     /**
-     * Gets whether the node contains a value or not.
+     * Returns whether the value has been set during this session or is present in storage.
      * <p>
      * This does not trigger initialization of the value.
-     *
-     * @return whether the node contains a value or not.
      */
     public boolean isSet() {
         return this.modified || UserPreference.RESOLVE_STRATEGY.isSet(this.preferencePath);
@@ -201,10 +185,18 @@ public final class UserPreference<T> {
         }
     }
     
+    /**
+     * Returns the current value as the text it is stored as. It does not read the value from storage: before the
+     * value is read or set, it gives the text of {@code null}.
+     */
     public String getSerialized() {
         return this.serializeWith.apply(this.value);
     }
     
+    /**
+     * Sets the value from the text it is stored as, and saves it, as {@link #set} does. Text that gives {@code null} or
+     * a value of the wrong type is ignored; text that cannot be decoded makes the decoder throw its exception.
+     */
     public void setSerialized(String serialized) {
         T deserializedValue = this.deserializeWith.apply(serialized);
         boolean isInvalid = !this.verifyIsInstance.test(deserializedValue) || !this.tClass.isInstance(deserializedValue);
@@ -214,10 +206,8 @@ public final class UserPreference<T> {
     }
     
     /**
-     * Removes the value and also removes it persistently from the {@link Preferences}' node.
-     * <p>
-     * This implies you won't find this node in your {@link Preferences}, and the next time you call to
-     * {@link UserPreference#get()}, you will get the {@link UserPreference#defaultValue}.
+     * Removes the value from memory and from storage. The next call to {@link UserPreference#get()} reads the storage
+     * again and, with nothing stored, gives the default value.
      */
     public void clear() {
         UserPreference.RESOLVE_STRATEGY.clear(this.preferencePath);
@@ -261,6 +251,17 @@ public final class UserPreference<T> {
         return this.backupInfo;
     }
     
+    /**
+     * How a preference takes part in the backups of the settings dialog, which writes the chosen preferences to a file
+     * and restores them from it.
+     *
+     * @param backupByDefault       whether its check box starts ticked; when creating a backup, only if the preference
+     *                              is set
+     * @param preferenceTitle       the text of its check box
+     * @param preferenceDescription the help text shown beside its check box
+     * @param onBackup              run after the preference is restored from a backup with a different value, or reset
+     *                              to its default value
+     */
     public record BackupInfo(boolean backupByDefault, @NotNull String preferenceTitle,
                              @NotNull String preferenceDescription, @NotNull Runnable onBackup) {
         

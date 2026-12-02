@@ -18,8 +18,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 
 /**
- * Singleton that manages the serialized configuration for OpenMarkov.
- * Reads configuration from disk on startup and provides per-component property access.
+ * Singleton that holds the configuration of each OpenMarkov component (only {@code "kernel"}) and provides
+ * per-component property access.
  */
 @SuppressWarnings("serial")
 public class OpenMarkovConfiguration implements DefaultConfiguration, Serializable {
@@ -38,7 +38,8 @@ public class OpenMarkovConfiguration implements DefaultConfiguration, Serializab
 
 	/**
 	 * Singleton pattern (private constructor).<p>
-	 * Reads configuration from disk or generates default configuration.
+	 * Generates the default configuration of each component, unless the configuration file exists and cannot be
+	 * read; what the file holds is not used.
 	 */
 	private OpenMarkovConfiguration() {
         readConfiguration();
@@ -46,11 +47,6 @@ public class OpenMarkovConfiguration implements DefaultConfiguration, Serializab
 
 	// Methods
 
-	/**
-	 * Singleton pattern.
-	 *
-     * @return {@code OpenMarkovConfiguration}
-	 */
 	public static OpenMarkovConfiguration getUniqueInstance() {
         return OPEN_MARKOV_CONFIGURATION;
 	}
@@ -71,7 +67,8 @@ public class OpenMarkovConfiguration implements DefaultConfiguration, Serializab
 	}
 
 	/**
-	 * Write configuration to disk in serialized format.
+	 * Writes the singleton, with Java serialization, to the file {@code OpenMarkov.conf} of the working directory;
+	 * write errors are ignored.
 	 */
     public static void writeConfiguration() {
 		try {
@@ -84,7 +81,7 @@ public class OpenMarkovConfiguration implements DefaultConfiguration, Serializab
 	}
 
 	/**
-	 * Generates a default configuration for each component.
+	 * Replaces the configuration of each component with a new, empty one.
 	 */
 	@Override public void generateDefaultConfiguration() {
 		configurations = createConfigurationObjects();
@@ -103,14 +100,14 @@ public class OpenMarkovConfiguration implements DefaultConfiguration, Serializab
 	/**
 	 * Creates configurations for each component.<p>
 	 * To extend this method for each component:<ol>
-     * <li>Create a class that implements {@code ComponentConfiguration}.
+     * <li>Create a class that implements {@code Configuration}.
 	 * <li>Create an object of that class.
 	 * <li>Put that object in the HashMap.
 	 * </ol>
 	 *
      * @return {@code HashMap} with key = {@code String} (component
      * name) and value = an {@code object} that implements
-     * {@code ComponentConfiguration}.
+     * {@code Configuration}.
 	 */
     private static HashMap<String, Configuration> createConfigurationObjects() {
         HashMap<String, Configuration> configurations = new HashMap<String, Configuration>();
@@ -138,6 +135,9 @@ public class OpenMarkovConfiguration implements DefaultConfiguration, Serializab
     }
 
 	/**
+	 * Generates the default configuration of each component of {@code configurationsCollection}, makes them the
+	 * current configuration and writes the configuration file.
+	 *
      * @param configurationsCollection {@code HashMap} with {@code key =
      *                                 String} and {@code value = ComponentConfiguration}
 	 */

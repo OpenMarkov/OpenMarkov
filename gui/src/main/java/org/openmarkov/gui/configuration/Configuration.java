@@ -7,24 +7,20 @@
 
 package org.openmarkov.gui.configuration;
 
+/**
+ * The configuration of one OpenMarkov component: a set of named properties that can take default values.
+ */
 public interface Configuration extends DefaultConfiguration {
 
-	/**
-     * @return Component name. {@code String}
-	 */
 	String getComponentName();
 
 	/**
-     * @param name {@code String}. Property name.
-     * @return An {@code Object} whose name = {@code name}.
+	 * Returns the value of the property {@code name}, or {@code null} if the configuration does not have it.
 	 */
 	Object getProperty(String name);
 
 	/**
 	 * Creates or modifies a property.
-	 *
-     * @param name  {@code String}. Property name.
-     * @param value {@code Object}.
 	 */
 	void setProperty(String name, Object value);
 

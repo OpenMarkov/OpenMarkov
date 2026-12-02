@@ -25,14 +25,17 @@ import java.util.EnumSet;
 import java.util.MissingResourceException;
 
 /**
- * This class is used to load icons from a folder.
+ * This class is used to create icons from images and image resources. Unless told otherwise, it scales each image to a
+ * square whose side depends on the interface scale chosen by the user.
  *
  * @author jlgozalo
  * @version 1.0 jlgozalo 25/08 based on IconLoader
  */
 public class ImageLoader {
     
+    /** Options for creating an icon. */
     public enum ImageOptions {
+        /** Keeps the image at its own size, instead of scaling it to the interface scale. */
         SkipAutoScale
     }
     
@@ -52,11 +55,12 @@ public class ImageLoader {
     /**
      * This method loads an image resource.
      *
-     * @param imageName name of the image to load.
+     * @param imageName path of the image resource, relative to the package of this class unless it starts with
+     *                  {@code /}.
      *
      * @return a reference to the image resource.
      *
-     * @throws MissingResourceException if the resource doesn't exist.
+     * @throws IllegalArgumentException if the resource doesn't exist.
      */
     public static ImageIcon load(String imageName) throws MissingResourceException {
         return ImageLoader.createImage(ImageLoader.class.getResource(imageName));
@@ -65,17 +69,18 @@ public class ImageLoader {
     /**
      * This method loads an image resource.
      *
-     * @param imageName name of the image to load.
+     * @param location location of the image to load.
      *
      * @return a reference to the image resource.
      *
-     * @throws MissingResourceException if the resource doesn't exist.
+     * @throws IllegalArgumentException if {@code location} is null.
      */
     public static ImageIcon load(URL location, ImageOptions... imageOptions) throws MissingResourceException {
         return ImageLoader.createImage(location, imageOptions);
     }
     
     
+    /** Returns an icon of {@code image}, scaled to the interface scale. */
     public static Icon of(Image image) {
         return createImage(image);
     }
@@ -88,6 +93,11 @@ public class ImageLoader {
         return g2d;
     }
     
+    /**
+     * Reads the image at {@code url} and returns an icon of it, as {@link #createImage(Image, ImageOptions...)} does.
+     *
+     * @throws UnreachableException if the image cannot be read
+     */
     public static ImageIcon createImage(URL url, ImageOptions... imageOptions) {
         try {
             return createImage(ImageIO.read(url), imageOptions);
@@ -96,6 +106,10 @@ public class ImageLoader {
         }
     }
     
+    /**
+     * Returns an icon of {@code source}, scaled to a square whose side depends on the interface scale (24 pixels at
+     * scale 1), unless {@link ImageOptions#SkipAutoScale} is given.
+     */
     public static ImageIcon createImage(Image source, ImageOptions... imageOptions) {
         var options = EnumSet.noneOf(ImageOptions.class);
         options.addAll(Arrays.asList(imageOptions));

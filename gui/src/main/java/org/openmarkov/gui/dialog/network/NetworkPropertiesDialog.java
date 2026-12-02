@@ -24,7 +24,12 @@ import java.util.function.Supplier;
 import java.util.stream.IntStream;
 
 /**
- * Dialog box to set the options of a network.
+ * Dialog box to set the properties of a network, in tabs: definition, variables, decision criteria, agents, temporal
+ * options and other properties. The tabs of decision criteria, agents and temporal options are shown only when they
+ * apply to the network.
+ * <p>
+ * The changes made in the tabs are applied to the network as edits, most of them at once and the cycle length on OK;
+ * Cancel undoes the edits made while the dialog was open.
  *
  * @author jmendoza
  * @version 1.2 jlgozalo new Group layout and semantic errors fixed
@@ -56,7 +61,7 @@ public class NetworkPropertiesDialog extends OkCancelDialog implements PropertyN
      */
     private NetworkOtherPropertiesPanel networkOtherPropertiesPanel = null;
     /**
-     * Panel containing 'Decision Criteria' only for probNet with chance nodes??????????.
+     * Panel containing 'Decision Criteria', shown only for networks that have nodes other than chance nodes.
      * It is used to place the fields at the top of the panel.
      */
     private NetworkDecisionCriteriaPanel networkDecisionCriteriaPanel = null;
@@ -66,17 +71,18 @@ public class NetworkPropertiesDialog extends OkCancelDialog implements PropertyN
      */
     private NetworkAgentsPanel networkAgentsPanel;
     /**
-     * Panel containing 'temporal Options' for probNet contains the received
-     * constraint type. It is used to place the fields at the top of the panel.
+     * Panel containing 'temporal Options', shown only for networks not restricted to atemporal variables.
+     * It is used to place the fields at the top of the panel.
      */
     private NetworkTemporalOptionsPanel networkTemporalOptionsPanel;
     
     /**
-     * This method initialises this instance.
+     * Creates the dialog and opens, in the edit history of {@code probNet}, a group for the edits made in the dialog,
+     * which OK closes and Cancel undoes.
      *
      * @param owner    window that owns the dialog.
-     * @param probNet  network
-     * @param readOnly
+     * @param probNet  network whose properties are shown
+     * @param readOnly if true, the fields take no input and OK applies nothing
      */
     public NetworkPropertiesDialog(Window owner, ProbNet probNet, boolean readOnly) {
         super(owner);
@@ -134,9 +140,7 @@ public class NetworkPropertiesDialog extends OkCancelDialog implements PropertyN
     );
     
     /**
-     * This method initialises tabbedPane.
-     *
-     * @return a new tabbed pane.
+     * Returns the tabbed pane; the first call creates it with the tabs that apply to the network.
      */
     private JTabbedPane getTabbedPane() {
         if (tabbedPane == null) {
@@ -182,9 +186,7 @@ public class NetworkPropertiesDialog extends OkCancelDialog implements PropertyN
     }
     
     /**
-     * Initialising NetworkDecisionCriteriaPanel.
-     *
-     * @return a new Decision criteria panel.
+     * Returns the decision criteria panel, creating it on the first call.
      */
     private NetworkDecisionCriteriaPanel getNetworkDecisionCriteriaPanel() {
         if (networkDecisionCriteriaPanel == null) {
@@ -195,9 +197,7 @@ public class NetworkPropertiesDialog extends OkCancelDialog implements PropertyN
     }
     
     /**
-     * Initialising NetworkAgentsPanel.
-     *
-     * @return a new Agents panel.
+     * Returns the agents panel, creating it on the first call.
      */
     private NetworkAgentsPanel getNetworkAgentsPanel() {
         if (networkAgentsPanel == null) {
@@ -208,9 +208,7 @@ public class NetworkPropertiesDialog extends OkCancelDialog implements PropertyN
     }
     
     /**
-     * Initialising NetworkTemporalOptionsPanel.
-     *
-     * @return a new Temporal options panel.
+     * Returns the temporal options panel, creating it on the first call.
      */
     private NetworkTemporalOptionsPanel getNetworkTemporalOptionsPanel() {
         if (networkTemporalOptionsPanel == null) {
@@ -221,9 +219,7 @@ public class NetworkPropertiesDialog extends OkCancelDialog implements PropertyN
     }
     
     /**
-     * This method initialises networkDefinitionPanel.
-     *
-     * @return a new definition panel.
+     * Returns the definition panel, creating it on the first call.
      */
     private NetworkDefinitionPanel getNetworkDefinitionPanel() {
         if (networkDefinitionPanel == null) {
@@ -234,9 +230,7 @@ public class NetworkPropertiesDialog extends OkCancelDialog implements PropertyN
     }
     
     /**
-     * This method initialises networkVariablesPanel.
-     *
-     * @return a new variables definition panel.
+     * Returns the variables panel, creating it on the first call.
      */
     private NetworkVariablesPanel getNetworkVariablesPanel() {
         if (networkVariablesPanel == null) {
@@ -247,9 +241,7 @@ public class NetworkPropertiesDialog extends OkCancelDialog implements PropertyN
     }
     
     /**
-     * This method initialises networkOtherPropertiesPanel.
-     *
-     * @return a new other additionalProperties panel.
+     * Returns the panel of other properties, creating it on the first call.
      */
     private NetworkOtherPropertiesPanel getNetworkOtherPropertiesPanel() {
         if (networkOtherPropertiesPanel == null) {
@@ -264,9 +256,10 @@ public class NetworkPropertiesDialog extends OkCancelDialog implements PropertyN
     
     /**
      * This method carries out the actions when the user press the Ok button
-     * before hide the dialog.
+     * before hide the dialog: unless the dialog is read-only, it applies the cycle length; then it closes the group of
+     * edits of the dialog.
      *
-     * @return true always
+     * @return false, leaving the dialog open, if the cycle length written is not valid; true otherwise
      */
     @Override protected boolean doOkClickBeforeHide() {
         // Nothing can be changed in a dialog to read: none of its tabs is applied
@@ -288,7 +281,7 @@ public class NetworkPropertiesDialog extends OkCancelDialog implements PropertyN
     
     /**
      * This method carries out the actions when the user press the Cancel button
-     * before hide the dialog.
+     * before hide the dialog: it undoes the edits made while the dialog was open.
      */
     @Override protected void doCancelClickBeforeHide() {
         probNet.getPNESupport().cancelLastSubEditHistory();
@@ -297,28 +290,23 @@ public class NetworkPropertiesDialog extends OkCancelDialog implements PropertyN
     
     /**
      * This method shows the dialog and requests the user the network
-     * additionalProperties.
+     * properties.
      *
-     * @return OK_BUTTON if the user has pressed the 'OK' button or
-     * CANCEL_BUTTON if the user has pressed the 'Cancel' button.
+     * @return {@link ChosenOption#Ok} if the user has pressed the 'OK' button or
+     * {@link ChosenOption#Cancel} if the user has pressed the 'Cancel' button.
      */
     public ChosenOption showProperties() {
         setVisible(true);
         return getSelectedOption();
     }
     
-    /**
-     * Returns the probNet.
-     *
-     * @return the probNet.
-     */
     public ProbNet getProbNet() {
         return probNet;
     }
     
     /**
-     * Updates the features of a probNet when it´s set in the definition panel
-     *
+     * Shows or hides the tabs of decision criteria, agents and temporal options as they apply to the network, for
+     * example after its type changes in the definition panel.
      */
     public void update() {
         setOnlyNecesaryTabs();

@@ -19,7 +19,8 @@ import java.util.OptionalInt;
 import java.util.stream.IntStream;
 
 /**
- * Utility class to store the last open files
+ * Utility class for the list of recently opened networks, kept, the most recent first, in
+ * {@link UserPreferences#LAST_OPEN_NETWORKS_SOURCES}.
  *
  * @author jlgozalo
  * @version 1.0 25 Jul 2009
@@ -27,21 +28,20 @@ import java.util.stream.IntStream;
 public class LastOpenFiles {
     
     /**
-     * retrieves the name of the file that is located in the position index
+     * Returns the source of the network at position {@code index} of the list of recent networks, 0 being the most
+     * recent.
      *
-     * @param index - the position of file in the list of last open files
-     *
-     * @return the fileName or empty
+     * @throws IndexOutOfBoundsException if the list has no such position
      */
     public static NetworkEditorPanel.NetworkSource getSourceAt(int index) {
         return UserPreferences.LAST_OPEN_NETWORKS_SOURCES.get().get(index);
     }
     
     /**
-     * reorder the list of last open files considering that if the file was
-     * already open, only some of the files must be reorder
-     *
-     * @param source - name of the file to find
+     * Puts {@code source} first in the list of recent networks, removing its earlier place in the list, if any, and
+     * the oldest networks beyond the number chosen in the settings. On Windows, when
+     * {@link UserPreferences#UPDATE_RECENTS_ON_OPEN_NETWORK} is set, a file is also added to the recent documents of
+     * the operating system.
      */
     public static void setLastSource(NetworkEditorPanel.NetworkSource source) {
         UserPreferences.LAST_OPEN_NETWORKS_SOURCES.use(latestOpenFiles -> {
@@ -88,11 +88,8 @@ public class LastOpenFiles {
     }
     
     /**
-     * retrieves the position of a specific file in the list of last open files
-     *
-     * @param fileName - name of the file to find the position
-     *
-     * @return index for the filename if exist; otherwise, return -1
+     * Returns the position of {@code source} in the list of recent networks, or an empty result if it is not there.
+     * Two files are the same when their paths are equal; two addresses, when they are written the same way.
      */
     public static OptionalInt getIndexForSource(NetworkEditorPanel.NetworkSource source) {
         return IntStream.range(0, UserPreferences.LAST_OPEN_NETWORKS_SOURCES.get().size())
@@ -116,7 +113,10 @@ public class LastOpenFiles {
         };
     }
     
-    /** @return what the list of recent networks shows for {@code source}: the whole path or the whole address */
+    /**
+     * @return what the list of recent networks shows for {@code source}: the whole path, the whole address, or
+     * {@code "None"} when it has no source
+     */
     public static String textOf(NetworkEditorPanel.NetworkSource source) {
         return switch (source) {
             case NetworkEditorPanel.NetworkSource.SourceFile sourceFile -> sourceFile.file().getAbsolutePath();
@@ -133,7 +133,7 @@ public class LastOpenFiles {
     }
     
     /**
-     * @return index the index for the oldest open file
+     * @return the index of the oldest network in the list of recent networks, or -1 if the list is empty
      */
     public static int getOldestOpenFileIndex() {
         return UserPreferences.LAST_OPEN_NETWORKS_SOURCES.get().size() - 1;

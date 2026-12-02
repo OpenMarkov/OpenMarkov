@@ -23,12 +23,13 @@ import java.util.List;
 
 /**
  * Central registry of all persistent user preferences for OpenMarkov.
- * Each preference is a typed {@link UserPreference} backed by the Java Preferences API
- * and serialized via GSON. Preferences cover directories, UI settings, colors, formats,
- * and language.
+ * Each preference is a typed {@link UserPreference} stored as JSON text by the first storage that works on this
+ * machine (see {@link UserPreference}). Preferences cover directories, recent networks, UI settings, key bindings,
+ * formats, language, the default domains and the currency of new networks.
  */
 public final class UserPreferences {
     
+    /** Whether the developers' tool that logs the component under the mouse pointer is switched on. */
     public static final UserPreference<Boolean> HOVER_LOGGER_ENABLED = UserPreference
             .of("dev_tools/hover_logger_enabled", () -> false, null, new TypeToken<>() {
             });
@@ -59,10 +60,12 @@ public final class UserPreferences {
             .of("directories/latest_saved_dataset_directory", () -> new File("."), null, new TypeToken<>() {
             });
     
+    /** The recently opened networks, the most recent first; {@link LastOpenFiles} manages this list. */
     public static final UserPreference<ArrayList<NetworkEditorPanel.NetworkSource>> LAST_OPEN_NETWORKS_SOURCES = UserPreference
             .of("directories/last_open_networks_files", () -> new ArrayList<>(), null, new TypeToken<>() {
             });
     
+    /** How many networks the list of recent networks keeps. */
     public static final UserPreference<Integer> LAST_OPEN_NETWORKS_SOURCES_MAX = UserPreference
             .of("directories/last_open_networks_files_max", () -> 10, null, new TypeToken<>() {
             });
@@ -78,6 +81,10 @@ public final class UserPreferences {
                 new TypeToken<>() {
                 });
     
+    /**
+     * The files and addresses of the networks open when OpenMarkov was last closed; they are saved and reopened only
+     * when {@link #STARTUP_ACTIONS} contains {@link StartupAction#RESTORE_LAST_SESSION}.
+     */
     public static final UserPreference<ArrayList<NetworkEditorPanel.NetworkSource>> LAST_SESSION_NETWORK_FILES = UserPreference
             .of("directories/last_session_networks_files", ArrayList::new, null, new TypeToken<>() {
             });
@@ -103,6 +110,7 @@ public final class UserPreferences {
                 null, new TypeToken<>() {
                     });
     
+    /** Scale of the interface: 1 is the normal size; icons and cursors are drawn bigger or smaller with it. */
     public static final UserPreference<Double> UI_SCALE = UserPreference
             .of("user_interface/ui_scale", () -> 1.0, null,
                 
@@ -119,6 +127,7 @@ public final class UserPreferences {
             }), new TypeToken<>() {
             });
     
+    /** The key and mouse combinations the user has assigned to bindings, by the locator of each binding. */
     public static final UserPreference<HashMap<String, InputCombination>> COMBINATIONS = UserPreference
             .of("user_interface/bindings", HashMap::new, null, new TypeToken<>() {
             });
@@ -140,6 +149,7 @@ public final class UserPreferences {
             .of("formats/latest_saved_network_writer", () -> PGMXWriter_1_0.class, null, new TypeToken<>() {
             });
     
+    /** The reader of the format in which a network was last saved. */
     public static final UserPreference<Class<? extends ProbNetReader>> LATEST_SAVED_NETWORK_READER_CLASS = UserPreference
             .of("formats/latest_saved_network_reader", () -> PGMXReader.class, null, new TypeToken<>() {
             });
@@ -152,12 +162,14 @@ public final class UserPreferences {
             .of("formats/latest_saved_dataset_format", () -> "xlsx", null, new TypeToken<>() {
             });
     
+    /** Domains defined by the user, each a list of state names, offered together with the standard domains. */
     public static final UserPreference<ArrayList<ArrayList<String>>> CUSTOM_DOMAINS = UserPreference
             .of("network/custom_domains", () -> new ArrayList<>(), new UserPreference.BackupInfo(true, "Custom domains", "Custom domain used for new nodes", () -> {
 
             }), new TypeToken<>() {
             });
 
+    /** Code of the currency given to new networks; empty means the currency of the machine. */
     public static final UserPreference<String> NEW_NETWORKS_CURRENCY = UserPreference
             .of("network/new_networks_currency", () -> "", new UserPreference.BackupInfo(true, "Currency of new networks", "Currency in which the cost of a new network is measured", () -> {
 

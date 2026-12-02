@@ -4,12 +4,13 @@ import javax.swing.*;
 import java.awt.*;
 import java.awt.image.BufferedImage;
 
-/// This creates an icon out of a {@link Component}.
+/// An icon that shows a picture of a {@link Component}, taken when the icon is created.
 public final class ComponentIcon implements Icon {
     private final BufferedImage image;
     private final int width;
     private final int height;
 
+    /// Paints `component` into the image of the icon; a component without a size is first given its preferred size.
     public ComponentIcon(Component component) {
         // This forces components that haven't been rendered to render. This is useful when creating Components that you
         // want turn into an Icon, but the component themselves are never rendered in the UI.

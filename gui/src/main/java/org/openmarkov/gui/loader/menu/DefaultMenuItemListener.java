@@ -14,6 +14,9 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 
 /**
+ * Listener of menu items that passes their events to the handler registered for each item in
+ * {@link MenuHandlersTable}.
+ *
  * @author jlgozalo
  * @version 1.0 07/12/2008
  */
@@ -27,7 +30,7 @@ public class DefaultMenuItemListener implements ActionListener, ItemListener {
 	}
 
 	/**
-	 * Dispatch check/uncheck events from CheckboxMenuItems.
+	 * Dispatch check/uncheck events from check box menu items to their handlers.
 	 */
 	@Override public void itemStateChanged(ItemEvent e) {
 

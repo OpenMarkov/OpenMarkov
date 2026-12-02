@@ -14,10 +14,9 @@ import java.lang.reflect.InvocationTargetException;
 import java.util.Hashtable;
 
 /**
- * The table stores the defined menu handlers associated to the menu items. Even
- * if there is any element that has not an already proper element (default
- * settings), try to find the corresponding class. If not, there will be an
- * error
+ * The table stores the menu item handlers, registered by menu item or by name. A handler
+ * asked for by a name that is not registered is created from the class of that name and
+ * registered.
  *
  * @author jlgozalo
  * @version 1.0 06/12/2008
@@ -65,17 +64,19 @@ public class MenuHandlersTable {
      * Given a MenuItem, return its handler
      *
      * @param mi the menu item which handler we are looking for
-     * @return the menu item handler
+     * @return the menu item handler, or null if none is registered for {@code mi}
      */
     public static MenuItemHandler menuitemhandlerFind(JMenuItem mi) {
         return htMenuItemHandlers.get(mi);
     }
     
     /**
-     * Get a MenuItemHandler by name
+     * Get a MenuItemHandler by name. If none is registered under that name, one is created
+     * from the class of that name and registered.
      *
      * @param sName the name of the menu item handler we are looking for
-     * @return the menu item handler
+     * @return the menu item handler, or null if {@code sName} is null
+     * @throws UnreachableException if no handler can be created from a class of that name
      */
     public static MenuItemHandler menuitemhandlerFind(String sName) {
         
