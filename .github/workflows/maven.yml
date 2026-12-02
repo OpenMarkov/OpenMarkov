@@ -63,7 +63,8 @@ jobs:
       fail-fast: false
       #max-parallel: 1
       matrix:
-        os: [ ubuntu-latest, windows-latest, macos-26-intel ]
+        #        os: [ ubuntu-latest, windows-latest, macos-26-intel ]
+        os: [ ubuntu-latest, windows-latest ]
     runs-on: ${{ matrix.os }}
     timeout-minutes: 20
     steps:
@@ -108,7 +109,7 @@ jobs:
           cp artifacts/openmarkov-jar/OpenMarkov.jar public/
           cp -r artifacts/installer-ubuntu-latest/.  public/installers/
           cp -r artifacts/installer-windows-latest/. public/installers/
-          cp -r artifacts/installer-macos-latest/.   public/installers/
+          #          cp -r artifacts/installer-macos-latest/.   public/installers/
           ls -lR public
 
       - name: Upload Pages Artifact
