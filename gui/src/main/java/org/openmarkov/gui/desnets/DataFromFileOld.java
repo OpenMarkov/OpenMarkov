@@ -19,8 +19,7 @@ import java.util.List;
  * Each column contains the values for a node and each row is used in one simulation.
  * The first row contains the name of the nodes whose values are given in the file.
  * If there is less rows than the number of simulations, the algorithm iterates circularly
- * and extract the correspondent values in the current simulation
- * Currently, openMarkov is using Apache POI 3.17, in this version getCellType() is deprecated, but version 4 uses it again and  deprecated getCellTypeEnum()
+ * and extract the correspondent values in the current simulation. Only the numeric cells are read.
  *
  * @author cmyago
  * @version 1.1 - 24/04/2021
@@ -50,7 +49,8 @@ public class DataFromFileOld {
 
 
     /**
-     * Creates a DataFromFile object, reads the values from filename and stares them into dataList
+     * Reads into {@code dataList} the numeric values of each row of the first sheet of {@code dataFile}. If the file
+     * cannot be read, a message is shown.
      *
      * @param dataFile File where simulation data is stored
      */
@@ -72,7 +72,6 @@ public class DataFromFileOld {
                 while (cellIterator.hasNext()) {
                     Cell dataCell = cellIterator.next();
                     Cell keyCell = keyCellIterator.next();
-//                    Currently, openMarkov is using Apache POI 3.17, in this version getCellType() is deprecated, but version 4 uses it again and  deprecated getCellTypeEnum
                     CellType cellType = dataCell.getCellType();
                     switch (cellType) {
                         case STRING:
@@ -103,7 +102,7 @@ public class DataFromFileOld {
     }
 
     /**
-     * Returns a HashMap with the input values used in the current simulation
+     * Moves to the next row, back to the first one after the last, and returns its values by node name.
      *
      * @return the input values used in the current simulation
      */

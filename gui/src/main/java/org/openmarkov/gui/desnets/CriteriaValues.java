@@ -10,11 +10,11 @@ import java.util.List;
  * This class associates a set of criteria with its simulation results
  *
  * @version 2.1 13/11/2020 added discounted values
- * @autor cmyago
+ * @author cmyago
  */
 public class CriteriaValues {
     /**
-     * TreeMap where the key is the Criterion and the value its simulationResults
+     * Simulation results of each criterion.
      */
     private HashMap<EqualCriterion, SimulationResults> criteriaValuesHashMap;
     /**
@@ -28,9 +28,6 @@ public class CriteriaValues {
 
     /**
      * Creates a CriteriaValues with the set of criteria given by criteria and any criteria has numberOfValues values of simulation
-     *
-     * @param criteria
-     * @param numberOfValues
      */
     CriteriaValues(List<EqualCriterion> criteria, int numberOfValues) {
         this.criteria = criteria;
@@ -41,12 +38,7 @@ public class CriteriaValues {
     }
 
     /**
-     * Sets value in position for criterion
-     *
-     * @param criterion
-     * @param position
-     * @param value
-     * @param discountedValue
+     * Sets the value and the discounted value of {@code criterion} in {@code position}.
      */
     public void setValue(EqualCriterion criterion, int position, double value, double discountedValue) {
         SimulationResults simulationValues = criteriaValuesHashMap.get(criterion);
@@ -55,10 +47,6 @@ public class CriteriaValues {
 
     /**
      * Sets value for criterion in position=0
-     *
-     * @param criterion
-     * @param value
-     * @param discountedValue
      */
     public void setValue(EqualCriterion criterion, double value, double discountedValue) {
         setValue(criterion, 0, value, discountedValue);
@@ -66,12 +54,7 @@ public class CriteriaValues {
 
 
     /**
-     * Sums value to the value of criterion stored in position
-     *
-     * @param criterion
-     * @param position
-     * @param value
-     * @param discountedValue
+     * Adds {@code value} and {@code discountedValue} to the values of {@code criterion} stored in {@code position}.
      */
     public void sumValue(EqualCriterion criterion, int position, double value, double discountedValue) {
         SimulationResults simulationValues = criteriaValuesHashMap.get(criterion);
@@ -80,11 +63,7 @@ public class CriteriaValues {
 
 
     /**
-     * Sums value to the value of criterion stored in position
-     *
-     * @param criterion
-     * @param value
-     * @param discountedValue
+     * Adds {@code value} and {@code discountedValue} to the values of {@code criterion} stored in position 0.
      */
     public void sumValue(EqualCriterion criterion, double value, double discountedValue) {
         sumValue(criterion, 0, value, discountedValue);
@@ -92,10 +71,7 @@ public class CriteriaValues {
 
 
     /**
-     * This method gets the value for criterion in position
-     *
-     * @param criterion
-     * @param position
+     * Returns the value, not discounted, of {@code criterion} in {@code position}.
      */
     public double getValue(EqualCriterion criterion, int position) {
         SimulationResults simulationValues = criteriaValuesHashMap.get(criterion);
@@ -105,9 +81,7 @@ public class CriteriaValues {
 
 
     /**
-     * This method gets  value for criterion in position=0
-     *
-     * @param criterion
+     * Returns the value, not discounted, of {@code criterion} in position 0.
      */
     public double getValue(EqualCriterion criterion) {
         return getValue(criterion, 0);
@@ -116,9 +90,6 @@ public class CriteriaValues {
 
     /**
      * This method sets in the position simulationNumber and correspondent criterion the values in criteriaToAdd
-     *
-     * @param criteriaToAdd
-     * @param simulationNumber
      */
     public void setValuesForCriteria(CriteriaValues criteriaToAdd, int simulationNumber) {
         for (EqualCriterion criterionToAdd : criteriaToAdd.getCriteria()) {
@@ -147,9 +118,6 @@ public class CriteriaValues {
 
     /**
      * True if criterion is in CriteriaValues
-     *
-     * @param criterion
-     * @return
      */
     public boolean contains(EqualCriterion criterion) {
         return criteriaValuesHashMap.containsKey(criterion);
@@ -162,10 +130,7 @@ public class CriteriaValues {
 
 
     /**
-     * Returns the simulationResults assotiated to criterion
-     *
-     * @param criterion
-     * @return
+     * Returns the simulation results of {@code criterion}, or null if it is not one of the criteria.
      */
     public SimulationResults getSimulationResults(EqualCriterion criterion) {
         return criteriaValuesHashMap.get(criterion);

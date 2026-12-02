@@ -5,8 +5,8 @@ import org.apache.commons.math3.stat.StatUtils;
 import javax.swing.JOptionPane;
 
 /**
- * Simulation results stores a set of results of n simulations and calculates statistics
- * Using StatUtils
+ * Values and discounted values of a criterion in n simulations, with their mean, sample variance and sample standard
+ * deviation.
  *
  * @author cmyago
  * @version 1 30/12/2021
@@ -51,19 +51,12 @@ public class SimulationResults {
         discountedSampleSD = Math.sqrt(discountedSampleVariance);
     }
 
-    /**
-     * This method return the stored values
-     *
-     * @return
-     */
     public double[] getValues() {
         return values;
     }
 
     /**
      * This method returns the first value. To be used when there is only one value
-     *
-     * @return
      */
     public double getValue() {
         return getValue(0);
@@ -71,10 +64,8 @@ public class SimulationResults {
 
 
     /**
-     * This method returns the value stored in position
-     *
-     * @param position
-     * @return
+     * Returns the value stored in {@code position}; if there is no such position, shows an error message and returns
+     * -1.
      */
     public double getValue(int position) {
         try {
@@ -90,10 +81,8 @@ public class SimulationResults {
     }
 
     /**
-     * This method returns the value stored in position
-     *
-     * @param position
-     * @return
+     * Returns the discounted value stored in {@code position}; if there is no such position, shows an error message
+     * and returns -1.
      */
     public double getDiscountedValue(int position) {
         try {
@@ -107,20 +96,14 @@ public class SimulationResults {
 
     /**
      * This method set the value in the first position (position 0). To be used when there is only one value
-     *
-     * @param value
-     * @param discountedValue
      */
     public void setValue(double value, double discountedValue) {
         setValue(0, value, discountedValue);
     }
 
     /**
-     * This method set the value in position
-     *
-     * @param position
-     * @param value
-     * @return
+     * Sets the value and the discounted value in {@code position}; if there is no such position, shows an error
+     * message.
      */
     public void setValue(int position, double value, double discountedValue) {
         try {
@@ -132,10 +115,7 @@ public class SimulationResults {
     }
 
     /**
-     * This methods increments the first position of values in valueToAdd
-     *
-     * @param valueToAdd
-     * @param discountedValueToAdd
+     * Adds {@code valueToAdd} and {@code discountedValueToAdd} to the values in position 0.
      */
     public void sumValue(double valueToAdd, double discountedValueToAdd) {
 
@@ -143,11 +123,8 @@ public class SimulationResults {
     }
 
     /**
-     * This methods increments the value stored in postion  in valueToAdd
-     *
-     * @param position
-     * @param valueToAdd
-     * @param discountedValueToAdd
+     * Adds {@code valueToAdd} and {@code discountedValueToAdd} to the values in {@code position}; if there is no such
+     * position, shows an error message.
      */
     public void sumValue(int position, double valueToAdd, double discountedValueToAdd) {
         try {

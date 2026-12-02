@@ -17,7 +17,7 @@ import java.util.regex.PatternSyntaxException;
  * If there is less rows than the number of simulations, the algorithm iterates circularly
  * and extract the correspondent values in the current simulation
  *
- *  FIXME --> Currently (v2) the whole file is kept in memory for speed; it will be upgraded with the option of reading the file row by row in order to save memory
+ *  FIXME: Currently the whole file is kept in memory for speed; it will be upgraded with the option of reading the file row by row in order to save memory
  *
  *  @author cmyago
  *  @version 1.1 - 24/04/2021 - Kept in DataFromFileOld
@@ -41,16 +41,16 @@ public class DataFromFile {
     private  String[][] data;
 
     /**
-     * Element of dataList used in the current simulation
+     * Row of {@code data} used in the current simulation; -1 before the first one.
      */
     private int dataIndex = -1;
 
 
     /**
-     * Creates a new DataFromFile instance.
-     * Reads the values from filename and stares them into dataList
+     * Reads the rows of the file {@code dataFilePath}; if it is null, there is no data.
      *
-     * @param dataFilePath <code>File</code> where simulation data is stored
+     * @param dataFilePath <code>File</code> where simulation data is stored, or null
+     * @throws IOException if the file cannot be read, after showing a message
      */
     DataFromFile(Path dataFilePath) throws IOException {
         if (dataFilePath==null) return;
@@ -88,7 +88,7 @@ public class DataFromFile {
 
     /**
      * Returns the index of the next data row to be processed
-     * @return the index of the next data row to be processed (following the last used row; if the final is reached, <code>1</code> is returned*
+     * @return the row after the last one used, the first one (0) after the last row, or -1 if there is no data
      */
     public int nextDataIndex(){
         if (data == null) return -1;
@@ -101,9 +101,9 @@ public class DataFromFile {
     }
 
     /**
-     * Takes the input data corresponding to
+     * Returns the values of row {@code dataIndex}, by node name, or null if there is no data.
+     *
      * @param dataIndex index which the row of data to be used in the simulation
-     * @return a {@link HashMap} <nodeName, value> with the row corresponding to <code>dataIndex</code>
      */
     public HashMap<String, String> getInputValues(int dataIndex) {
         if (data ==null) return null;

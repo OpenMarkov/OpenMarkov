@@ -25,7 +25,8 @@ import java.util.function.Predicate;
 /**
  * Opens case databases from the windows of OpenMarkov. The readers of text refuse a file that starts with a byte
  * order mark; here the user is offered to save the file without it, overwriting it, and then it is read (error 250
- * of the pending list).
+ * of the pending list). Before an Excel file whose first sheet has cells with an error is read, the user is asked
+ * whether to read them as unknown values.
  *
  * @author Manuel Arias
  */
@@ -35,6 +36,9 @@ public final class CaseDatabaseLoading {
     }
 
     /**
+     * Reads {@code file} with {@code reader}, asking the user first about the cells with an error of an Excel file and,
+     * if the file starts with a byte order mark, about removing it.
+     *
      * @return the database of the file, or null if the user does not want it opened: because it has cells with an
      * error and they do not want them read as unknown values, or because it starts with a byte order mark and they
      * do not want it removed

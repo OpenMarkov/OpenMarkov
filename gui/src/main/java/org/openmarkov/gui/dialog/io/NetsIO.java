@@ -82,11 +82,13 @@ public class NetsIO {
     //	}
     
     /**
-     * Saves a network in a file.
+     * Saves the network of {@code networkPanel}, with the evidence cases of the panel, in {@code fileName}, using the
+     * writer of the panel. If the writer does not take that type of network and the file is an Elvira file
+     * ({@code .elv}), the file is deleted before the exception is thrown again.
      *
-     * @param network    - network to save in the file
-     * @param evidence   - list of evidence cases
-     * @param fileName   - file where the network is going to be saved
+     * @param networkPanel panel whose network, evidence cases and writer are used
+     * @param fileName     path of the file where the network is saved
+     * @throws WriterException if the writer cannot save the network
      */
     public static void saveNetworkFile(NetworkEditorPanel networkPanel, String fileName) throws WriterException {
         ProbNet network = networkPanel.getProbNet();
@@ -141,7 +143,7 @@ public class NetsIO {
      *
      * @param fileName file where the network is saved.
      *
-     * @return an ProbNetInfo object with the information of the network.
+     * @return a ProbNetInfo object with the information of the network.
      */
     @ToCheck(reasonKind = {ToCheck.ReasonKind.CODE_QUALITY, ToCheck.ReasonKind.EXCEPTIONS_REWORK},
             reasonDescription = "Reading a network file should always throw the exceptions " +
@@ -158,12 +160,13 @@ public class NetsIO {
     }
     
     /**
-     * Opens a network from a URL.
+     * Opens a network from a URL. A web address is first followed through its redirections; the reader is chosen by
+     * the extension of the address finally reached.
      *
-     * @param url The full url of the file to be opened file where the network
-     *            is saved.
+     * @param url address of the file where the network is saved
      *
-     * @return an ProbNetInfo object with the information of the network.
+     * @return a ProbNetInfo object with the information of the network.
+     * @throws CorruptNetworkFile if the reader fails with an unexpected error while reading the file
      */
     public static ProbNetInfo openNetworkURL(URL url) throws IOException, ProbNetParserException, NoReaderForFileException, CorruptNetworkFile {
         // The reader, and the name of the network, are those of the address that has the file

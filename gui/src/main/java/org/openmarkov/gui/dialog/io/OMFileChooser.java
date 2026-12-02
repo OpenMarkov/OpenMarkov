@@ -22,7 +22,8 @@ import java.io.File;
 import java.util.Arrays;
 
 /**
- * This class implements a file chooser dialog file to select OpenMarkov files.
+ * File chooser of OpenMarkov. It starts in the user's home folder, adds the extension of the selected filter to the
+ * names chosen without it, and asks before replacing an existing file when saving.
  *
  * @author jmendoza
  * @author m.arias
@@ -32,7 +33,7 @@ import java.util.Arrays;
 public class OMFileChooser extends JFileChooser {
     
     /**
-     * Static field representing the default file format
+     * Name of the format selected by {@link #setFileFilter(String)} when the name it receives has no filter.
      */
     public static final String DEFAULT_FILE_FORMAT = "OpenMarkov.1.0";
     /**
@@ -41,13 +42,12 @@ public class OMFileChooser extends JFileChooser {
     private static final long serialVersionUID = 9076351651764305920L;
     
     /**
-     * Directory where the dialog box searchs the files.
+     * Folder where the chooser starts: the user's home folder.
      */
     private static final String directoryPath = System.getProperty("user.home");
     
     /**
-     * Creates a new file chooser that starts in the current directory,
-     * filtering the files with the file filters.
+     * Creates a file chooser that starts in the user's home folder.
      */
     public OMFileChooser() {
         super();
@@ -57,6 +57,11 @@ public class OMFileChooser extends JFileChooser {
         rescanCurrentDirectory();
     }
     
+    /**
+     * Returns the chosen file, or null if there is none. If the selected filter is a {@link FileFilterByExtension} and
+     * the name does not end with one of its extensions, the first one is added. On Windows, a name typed in quotes is
+     * taken without them.
+     */
     @Override public @Nullable File getSelectedFile() {
         File selectedFile = super.getSelectedFile();
         if (selectedFile == null) return null;
@@ -65,6 +70,9 @@ public class OMFileChooser extends JFileChooser {
     }
     
     
+    /**
+     * Returns the chosen file as Swing gives it, without the changes of {@link #getSelectedFile()}.
+     */
     public @Nullable File getRawSelectedFile() {
         return super.getSelectedFile();
     }
@@ -93,9 +101,9 @@ public class OMFileChooser extends JFileChooser {
     }
     
     /**
-     * The chosen files, each with the extension of the filter if it was typed without it, as {@link #getSelectedFile()}
-     * (error 444). Swing leaves without folder a name typed in quotes that is not in the folder as written, so it gets
-     * the folder shown.
+     * Returns the chosen files, each with the extension of the filter if it was typed without it, as
+     * {@link #getSelectedFile()} (error 444). Swing leaves without folder a name typed in quotes that is not in the
+     * folder as written, so it gets the folder shown.
      */
     @Override public File[] getSelectedFiles() {
         File[] selectedFiles = super.getSelectedFiles();
@@ -108,8 +116,8 @@ public class OMFileChooser extends JFileChooser {
     }
     
     /**
-     * to fix the bug in JFileChooser to display foreground in different languages the
-     * foreground of the components must be set explicitly
+     * Puts in the defaults of {@link UIManager}, under the keys {@code OMFileChooser.*}, the texts of the file chooser
+     * taken from the string database.
      */
     private static void setTextsInLocale() {
         
@@ -146,9 +154,11 @@ public class OMFileChooser extends JFileChooser {
     }
     
     /**
-     * Sets the file given by description
+     * Selects the filter whose format name is {@code description}. If there is none, stores
+     * {@link #DEFAULT_FILE_FORMAT} as the latest network format in the user preferences and selects the filter of that
+     * format, if there is one.
      *
-     * @param description - description of the filter: "Elvira" or "OpenMarkov_version"
+     * @param description name of the format, such as "Elvira" or "OpenMarkov.1.0"
      */
     public void setFileFilter(String description) {
         boolean isSet = false;
@@ -175,6 +185,9 @@ public class OMFileChooser extends JFileChooser {
         rescanCurrentDirectory();
     }
     
+    /**
+     * When saving, asks the user before replacing an existing file, and keeps the chooser open if they do not agree.
+     */
     @Override
     public void approveSelection() {
         if (getDialogType() == SAVE_DIALOG) {

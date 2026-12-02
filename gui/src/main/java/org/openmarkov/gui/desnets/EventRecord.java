@@ -14,7 +14,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Stores event data.
+ * Simulation data of an event node: whether it is terminal or initial, its time of occurrence, its event and utility
+ * children, and the chance and utility nodes it reaches through chance nodes.
  *
  * @author cmyago
  * @version 2.1 -16/08/2022 - time of occurrence is variableValue
@@ -30,7 +31,7 @@ public class EventRecord extends DESRecord {
 
 
     /**
-     * Is initial event. With this event the simulation has ended
+     * True if the purpose of the node is initial event.
      */
     private boolean initial = false;
 
@@ -52,19 +53,17 @@ public class EventRecord extends DESRecord {
      */
     private HashSet<EventRecord> eventChildren;
 
-    //12/03/2023 - removing the necessity of an initial node
     /**
-     * True if it hasn't an event parent or event ancestor
+     * True if no parent of the node is an event node.
      */
     private final boolean isEventOrphan;
 
-    //12/03/2023 - end
 
     /**
-     * Constructor. Currently the event is only once in the queue altough it can be inserted again after it has happened
+     * Creates the record of {@code event}.
      *
      * @param event Node with NodeType.EVENT stored in this EventRecord
-     * @throws OpenMarkovException
+     * @throws OpenMarkovException if the node is not an event node
      */
     public EventRecord(Node event) throws OpenMarkovException {
         super(event);
@@ -81,6 +80,10 @@ public class EventRecord extends DESRecord {
         this.clock = 0;
     }
 
+    /**
+     * Collects, as records of {@code desInference}, the event and utility children of the node, the chance nodes
+     * reached from it through chance nodes only, and the utility children of the node and of those chance nodes.
+     */
     public void findDescendants(DESInference desInference) {
         eventChildren = new HashSet<>();
         utilityChildren = new HashSet<>();
@@ -108,7 +111,7 @@ public class EventRecord extends DESRecord {
             Node chanceNode = pending.remove(0);
             chanceDescendants.add((ChanceRecord) desInference.getChanceEvaluation().getDESRecord(chanceNode));
             for (Node child : chanceNode.getChildren()) {
-                //08/03/2023 - self-loop
+                //self-loop
                 if (child.equals(chanceNode)) continue;
                 switch (child.getNodeType()) {
                     case CHANCE:
@@ -126,11 +129,14 @@ public class EventRecord extends DESRecord {
     }
     
     
+    /**
+     * Samples the time to the event from its relation given {@code configuration}, and sets the time of occurrence,
+     * and also the value of the variable, to that time plus {@code clock}.
+     */
     public void setVariableValue(Configuration configuration, double clock) throws OpenMarkovException {
 //        super.setVariableValue(configuration);
 //        timeOfOccurrence =variableValue + clock;
         
-        //24/10/2023; considering an indeterminate number of random numbers to sample the potential
 //            variableValue = recordPotential.sampleConditionedVariable(desRandomProvider.getRandomNumber(), configuration);
             variableValue = recordPotential.sampleConditionedVariable(desRandomProvider.getRandomNumbers(recordPotential.numRandomNumbersNeeded()), configuration);
             timeOfOccurrence =variableValue + clock;
@@ -171,7 +177,7 @@ public class EventRecord extends DESRecord {
 
 
     /**
-     * Is initial event. With this event the simulation has ended
+     * True if the purpose of the node is initial event.
      */
     public boolean isInitial() {
         return initial;
@@ -202,7 +208,7 @@ public class EventRecord extends DESRecord {
     }
 
     /**
-     * True if it has an event parent
+     * True if no parent of the node is an event node.
      */
     public boolean isEventOrphan() {
         return isEventOrphan;

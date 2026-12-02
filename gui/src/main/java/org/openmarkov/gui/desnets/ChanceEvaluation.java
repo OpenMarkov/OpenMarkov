@@ -21,21 +21,17 @@ import java.util.List;
  * @version 3.1 -25/08/2023 - Recoded orphan nodes  and data from file treatment
  * @version 3 - 08/03/2023 - Adapted to paper and version 1.2 of the simulation algorithm
  * @version 2 -10/06/2022 - Adapted to Collections and reducing time
- * @version1 1.1 -14/05/2020 - added one Decision node
+ * @version 1.1 -14/05/2020 - added one Decision node
  */
 public class ChanceEvaluation extends GenericEvaluation<ChanceRecord> {
 
 
 
     /**
-     * Records with data from file
-     */
-
-    /**
      * Creates a ChanceEvaluation object
      *
      * @param probNet DESnet in evaluation
-     * @throws OpenMarkovException
+     * @throws OpenMarkovException if a chance node cannot be simulated
      */
     ChanceEvaluation(ProbNet probNet, DESInference desInference) throws OpenMarkovException {
         super(probNet, NodeType.CHANCE, ChanceRecord.class, desInference);
@@ -49,6 +45,10 @@ public class ChanceEvaluation extends GenericEvaluation<ChanceRecord> {
     }
     
     
+    /**
+     * Prepares the records for a new simulation and computes the values of the chance nodes that have no event
+     * ancestor, taking from row {@code dataIndex} of the data file the values it has (-1 for none).
+     */
     void startSimulation(Finding decisionFinding, int dataIndex) throws OpenMarkovException {
        startSimulation(decisionFinding);
        //Simulate initial Chance nodes (those which does not have an event ancestor)
@@ -67,7 +67,7 @@ public class ChanceEvaluation extends GenericEvaluation<ChanceRecord> {
 
         List<ChanceRecord> remainingOrphan = new ArrayList<>(orphanRecords);
         remainingOrphan.forEach(ChanceRecord::resetEvaluationStatus);
-        //26/08/2023 - compute value for nodes whose value is in the data file
+        //compute value for nodes whose value is in the data file
         HashMap<String, String> valuesHash = desInference.getDataFromFile().getInputValues(dataIndex);
 
         while (!remainingOrphan.isEmpty()) {
@@ -91,7 +91,8 @@ public class ChanceEvaluation extends GenericEvaluation<ChanceRecord> {
 
 
     /**
-     * Updates the value of Chance variables when an event happens. Data from event happened is stored in eventRecord*
+     * Computes again the values of the chance descendants of {@code eventHappened}, parents before children, and logs
+     * them. A node whose relation is a transition table keeps its value unless the event is its parent.
      *
      * @param eventHappened - Event happened data
      */
@@ -143,7 +144,8 @@ public class ChanceEvaluation extends GenericEvaluation<ChanceRecord> {
      * The parents values have already been calculated
      *
      * @param nodeToComputeRecord node whose variable value is computed using a potential not a file
-     * @param eventHappened       event for which the value of chanceNode variable is computed
+     * @param eventHappened       event for which the value of chanceNode variable is computed; null for the nodes
+     *                            that have no event ancestor
      */
     private void computeChanceValue(ChanceRecord nodeToComputeRecord, EventRecord eventHappened) throws OpenMarkovException {
 
@@ -162,7 +164,7 @@ public class ChanceEvaluation extends GenericEvaluation<ChanceRecord> {
                 configuration.addFinding(eventHappened.getRecordVariable(), eventHappened.getVariableValue());
             }
             for (Node chanceParent : nodeToComputeRecord.getParentsByType(NodeType.CHANCE)) {
-                //18/03/2023 check commented code; why is it there?
+                //check commented code; why is it there?
                 //When having a loop and the computeNodeRecord is being initialised at the beginning of each simulation
 //                if (nodeToComputeRecord.getRecordNode().equals(chanceParent) && !nodeToComputeRecord.isEvaluated()) {
 //                    continue;

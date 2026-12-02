@@ -17,8 +17,8 @@ import org.openmarkov.inference.DES.exception.NodeMustBeUtility;
 public class UtilityRecord extends DESRecord {
 
     /**
-     * True is represents an Event utility. That is a punctual utility.
-     * It is an Event utility y one of its parents is an Utility Node
+     * True if no parent of the node is an event node: its value is accrued over time. Otherwise it is an immediate
+     * utility, accrued when one of its parent events happens.
      */
     private final boolean cumulative;
     /**
@@ -37,7 +37,9 @@ public class UtilityRecord extends DESRecord {
 
 
     /**
-     * @param utilityNode
+     * Creates the record of {@code utilityNode}.
+     *
+     * @throws OpenMarkovException if the node is not a utility node
      */
     public UtilityRecord(Node utilityNode) throws OpenMarkovException {
         super(utilityNode);
@@ -60,11 +62,11 @@ public class UtilityRecord extends DESRecord {
 
 
     /**
-     * Returns the utility gathered by recordVariable between the last time it was computed and this time
+     * Adds the current value of the utility to the accrued utility, and that value discounted to the time of
+     * {@code eventRecord} to the accrued discounted utility.
      *
      * @param eventRecord event which has caused the computation
-     * @return the utility gathered by recordVariable between the last time it was computed and this time
-     * @throws OpenMarkovException if the node of eventRecord is not an ancestor of recordNode
+     * @throws OpenMarkovException if the node of eventRecord is not a parent of recordNode
      */
     public void accrueImmediateUtility(EventRecord eventRecord) throws OpenMarkovException {
         if (eventRecord.getRecordNode().isChild(recordNode)) {
@@ -77,12 +79,12 @@ public class UtilityRecord extends DESRecord {
 
 
     /**
-     * Returns the utility gathered by recordVariable between the clock and the last update.
-     * This is only computed if the instantaneous value given by variableValue has changed.
+     * Adds to the accrued utility the current value of the utility multiplied by the length of the interval from
+     * {@code previousEvaluationTime} to {@code clock}, and to the accrued discounted utility that amount discounted
+     * continuously over the interval.
      *
-     * @param previousEvaluationTime
-     * @param clock
-     * @throws OpenMarkovException if the node of eventRecord is not an ancestor of recordNode
+     * @param previousEvaluationTime start of the interval
+     * @param clock                  end of the interval
      */
     public void accrueCumulativeUtility(double previousEvaluationTime, double clock) {
         //Cumulative Utility
@@ -99,8 +101,9 @@ public class UtilityRecord extends DESRecord {
     /**
      * Returns the discounted between startTime and endTime with instant value
      * variableValue and the discount rate given by the node Criterion discount rate.
-     * DiscountedValue = (variableValue/rate)*(exp (-rate*startTime)  - exp (-rate*endTime) )
-     * TODO --> Problem with discount. I find different discount formulae in different models
+     * DiscountedValue = (variableValue/rate)*(exp (-rate*startTime)  - exp (-rate*endTime) ),
+     * where rate = ln(1 + discount rate of the criterion)
+     * TODO: Problem with discount. I find different discount formulae in different models
      *
      * @param startTime start time
      * @param endTime   end time
@@ -117,8 +120,6 @@ public class UtilityRecord extends DESRecord {
         double discountedValue = (variableValue / usedRate) * (Math.exp(-usedRate * startTime) - Math.exp(-usedRate * endTime));
 
         return discountedValue;
-        //10/2020 Changed to compare with DSU
-        // 10/2021 Used to compare with Graves2021
 //        double	discountedValue = (variableValue /discountRate)*(Math.exp(-discountRate*startTime)-Math.exp(-discountRate*endTime));
 //        r <- (1 + ar)^(1/365)-1
 //        (exp(-r*A)-exp(-r*B)) / r
@@ -127,7 +128,6 @@ public class UtilityRecord extends DESRecord {
 //        double b = Math.exp(-r*endTime*365);
 //        double	discountedValue = (a-b)/r;
 //        discountedValue *= (instantValue/365);
-        // 10/2020 Used for TSD discount
 //       double instantdrq = Math.log(1+discountRate);
 //        double	discountedValue = (instantValue /instantdrq)*(Math.exp(-instantdrq*startTime)-Math.exp(-instantdrq*endTime));
 
@@ -137,10 +137,6 @@ public class UtilityRecord extends DESRecord {
     /**
      * Returns the discounted value of variableValue at time with the discount rate given by the node Criterion discount rate
      * Discounted_value = value/(1+discount_rate)^time
-     *
-     * @param variableValue
-     * @param time
-     * @return
      */
     private double instantDiscount(double variableValue, double time) {
         double discountRate = recordVariable.getDecisionCriterion().getDiscount();

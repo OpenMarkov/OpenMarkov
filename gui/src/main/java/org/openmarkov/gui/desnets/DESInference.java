@@ -53,7 +53,9 @@ import java.util.function.Consumer;
 import java.util.stream.Collectors;
 
 /**
- * Performs DES simulation using a DESNet
+ * Discrete-event simulation (DES) of a DES network: for each series, each individual and each option of the decision,
+ * it runs the events until a terminal one or the time horizon, accrues the utilities of each criterion, and at the
+ * end shows the results window.
  *
  * @author cmyago
  * @version 5.2 - 12/03/2023 - removed necessity of an Initial Event; now events without an event ancestor are enqueued at clock=0; Fixme self-loops?
@@ -61,11 +63,11 @@ import java.util.stream.Collectors;
 public class DESInference {
     
     /**
-     * When the network has no Decision nodes
+     * Name of the only option of the decision variable created when the network has no decision node.
      */
     static String NODEC = "No Decision";
     /**
-     * ProbNet
+     * Network simulated.
      */
     private ProbNet probNet;
     /**
@@ -105,7 +107,7 @@ public class DESInference {
      */
     Node decisionNode = null;
 
-//Decision - 14/05/2020 Currently there is only one decision although the algorithm may accept several decisions in the future.
+//Decision - Currently there is only one decision although the algorithm may accept several decisions in the future.
 //What about simulating several decisions at the same time by sampling them??
     /**
      * Variable of the Decision Node of the model
@@ -125,6 +127,11 @@ public class DESInference {
     List<TablePotential> tablePotentials = null;
     
     //Constructor
+    /**
+     * Simulates {@code probNet} with the Monte Carlo options of its inference options and shows the results window,
+     * which also has a cost-effectiveness plane when the options ask for a probabilistic sensitivity analysis. If the
+     * network cannot be simulated, a message tells the user why and nothing is simulated.
+     */
     public DESInference(ProbNet probNet, ProgressMonitor simulationProgressMonitor) throws OpenMarkovException, IOException {
         long start = System.currentTimeMillis();
         try {
@@ -204,9 +211,7 @@ public class DESInference {
     }
     
     /**
-     * Sampling TablePotentials for DistributionTablePotential
-     *
-     * @param tablePotential
+     * Replaces each uncertain value of {@code tablePotential} with a fixed value sampled from it.
      */
     private void samplePSATablePotential(TablePotential tablePotential, Random random) {
         if (tablePotential.getUncertainValues() != null) {
@@ -223,9 +228,12 @@ public class DESInference {
     //Constructor
     
     /**
-     * Simulates the probNet using a DES algorithm. Takes the simulation parameters from the MonteCarloOptions field of probNet
+     * Simulates the probNet using a DES algorithm and shows the results window. Takes the simulation parameters from
+     * the Monte Carlo options of the inference options of probNet. If the network cannot be simulated, a message tells
+     * the user why and nothing is simulated.
      *
      * @param probNet network to be simulated
+     * @param psa     not used
      */
     public DESInference(ProbNet probNet, ProgressMonitor simulationProgressMonitor, boolean psa) throws IOException, OpenMarkovException {
 
@@ -272,10 +280,12 @@ public class DESInference {
     }
     
     /**
-     * @param simulationProgressMonitor progress monitor
-     * @param series
+     * Simulates every individual of a series with each option of the decision and stores the values of the criteria.
      *
-     * @return true if the series has been successfully simulated
+     * @param simulationProgressMonitor progress monitor
+     * @param series                    number of the series
+     *
+     * @return false if the user cancelled the simulation, true otherwise
      */
     private boolean simulateOneSeries(ProgressMonitor simulationProgressMonitor, int series) throws OpenMarkovException {
         forAllRandomProviders(DESRandomProvider::setRandomGenerator);
@@ -311,8 +321,7 @@ public class DESInference {
      * relation; a chance node divided into intervals (error 106); a relation of a kind that cannot be simulated, such
      * as the uniform one that adding or removing a link leaves (error 99); and a relation that has an event among its
      * parents but does not take events into account, such as a table, which the simulation would read out of when the
-     * event happens (error 98). Whether a relation takes them into account is what the editor asks to offer it. Those
-     * networks used to start the simulation and end in an unexpected error that named no node.
+     * event happens (error 98). Whether a relation takes them into account is what the editor asks to offer it.
      */
     static void checkThatEveryNodeCanBeSimulated(ProbNet probNet) throws OpenMarkovException {
         for (Node node : probNet.getNodes()) {
@@ -367,8 +376,6 @@ public class DESInference {
 
     /**
      * Applies the given action to the random providers of all the DES records.
-     *
-     * @param action
      */
     private void forAllRandomProviders(Consumer<DESRandomProvider> action) {
         desRecords.forEach(desRecord -> action.accept(desRecord.desRandomProvider));
@@ -379,7 +386,7 @@ public class DESInference {
      * TODO Store all results in only one CriteriaValues object
      *
      * @param decisionFinding decision for which the simulation is performed
-     * @param dataIndex
+     * @param dataIndex       row of the data file for this individual, or -1 for none
      *
      * @return the simulation results
      */
@@ -392,7 +399,6 @@ public class DESInference {
         double clock = 0;
 
 //Restarting simulation structure (clearing records and scheduled event list)
-        //13/03/2023 - removing the necessity of an initial event.
 //1. Set up the simulation.
         // It is necessary to compute orphan nodes first because they can affect the "constant" events
 //1.1 Compute orphan nodes value
@@ -430,15 +436,14 @@ public class DESInference {
                 eventEvaluation.emptyEventQueue();
             } else {
 //                utilityEvaluation.finishUpdate(desLogTextWriter::logUtilityUpdate);
-                //09/02/2025
                 eventEvaluation.update(eventHappened);
             }
-//2.7 Update queue; 09/02/2025; the restriction that a terminal node cannot have chidren isn't set. FIXME I'm not setting it until debug is finished; therefore this sentence is into the if
+//2.7 Update queue; the restriction that a terminal node cannot have chidren isn't set. FIXME I'm not setting it until debug is finished; therefore this sentence is into the if
 
 //            eventEvaluation.update(eventHappened);
         }
 //3. Compute criteria results.Out of the loop because scheduledEventList if empty.
-//28/08/2023; with the algorithm v2, there is no necessity of an event;
+//There is no necessity of an event;
         if ((eventHappened == null) || (!eventHappened.isTerminal()))
             try {
                 desLogTextWriter.logTimeHorizon(timeHorizon);
@@ -452,7 +457,7 @@ public class DESInference {
     }
     
     /**
-     * Provisionally presents the simulation results
+     * Shows the results window, with {@code psaPanel} in a second tab if it is not null.
      */
     private void showResultsWindow(double simulationTime, JPanel psaPanel) {
         boolean[] usingDiscount = new boolean[criteria.size()];
@@ -491,7 +496,12 @@ public class DESInference {
     
     
     /**
-     * Initialize simulations. Performed at the beginning of the set of simulations performed.
+     * Prepares the records and the results of the simulation of {@code probNet}.
+     *
+     * @return false, after telling the user why, if a cycle has no event, the network has fewer than two decision
+     * criteria or more than one decision node
+     * @throws OpenMarkovException if the network is not a DES network or a node cannot be simulated
+     * @throws IOException         if the data file cannot be read
      */
     protected boolean initialize(ProbNet probNet) throws OpenMarkovException, IOException {
         
@@ -503,7 +513,7 @@ public class DESInference {
         //Time
         this.timeHorizon = probNet.getInferenceOptions().getTemporalOptions().getHorizon();
         
-        //26/08/2023 - Data from file
+        //Data from file
         
         dataFromFile = new DataFromFile(monteCarloOptions.getInputFilePath());
         
@@ -520,7 +530,7 @@ public class DESInference {
         
         //Decision criteria
         this.criteria = new ArrayList<>();
-        //FIXME Currently cannot perform evaluation if there is not at least one decision Criteria
+        //FIXME Currently cannot perform evaluation if there are not at least two decision Criteria
         if (probNet.getDecisionCriteria().size() < 2) {
             
             JOptionPane.showMessageDialog(null, "For simulating the network at least two decision criteria are needed", "Cannot simulate", JOptionPane.WARNING_MESSAGE);

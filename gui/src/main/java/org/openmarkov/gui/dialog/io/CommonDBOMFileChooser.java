@@ -18,6 +18,11 @@ import java.awt.Container;
 import java.awt.event.HierarchyEvent;
 import java.io.File;
 
+/**
+ * File chooser for case databases. When shown, it starts in the folder of the last database opened, selects the
+ * filter of the extension of the file already chosen or, if none matches, of the last extension used, and puts the
+ * keyboard focus on the list of files.
+ */
 public abstract class CommonDBOMFileChooser extends OMFileChooser {
     
     protected static CaseDatabaseManager caseDbManager = new CaseDatabaseManager();
@@ -53,6 +58,10 @@ public abstract class CommonDBOMFileChooser extends OMFileChooser {
         return null;
     }
     
+    /**
+     * Shows the dialog and, if the user accepts, stores in the user preferences the chosen file, whose folder the next
+     * dialog starts in, and its extension.
+     */
     @Override
     public int showOpenDialog(Component parent) {
         setCurrentDirectory(UserPreferences.LATEST_OPEN_DATASET_DIRECTORY.get());
@@ -66,6 +75,10 @@ public abstract class CommonDBOMFileChooser extends OMFileChooser {
         return result;
     }
     
+    /**
+     * Shows the dialog and, if the user accepts, stores in the user preferences the extension and the folder of the
+     * chosen file.
+     */
     @Override
     public int showSaveDialog(Component parent) {
         setCurrentDirectory(UserPreferences.LATEST_OPEN_DATASET_DIRECTORY.get());
@@ -79,6 +92,9 @@ public abstract class CommonDBOMFileChooser extends OMFileChooser {
         return result;
     }
     
+    /**
+     * Selects the filter of the extension of the file already chosen or, if none matches, of the last extension used.
+     */
     private void autoPickFilter() {
         File selectedFile = getRawSelectedFile();
         if (selectedFile != null) {

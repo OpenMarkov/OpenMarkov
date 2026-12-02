@@ -16,8 +16,9 @@ import java.awt.*;
 import java.text.MessageFormat;
 
 /**
- * This class implements the revelation arc dialog box for the edition of the
- * revelation arc properties.
+ * Dialog that edits the revealing conditions of a link: the states of the parent, or the intervals of its values when
+ * it is numeric, that reveal the child. The changes are recorded in a sub-history of edits of the network, which OK
+ * keeps and Cancel undoes.
  */
 @SuppressWarnings("serial") public class RevelationArcEditDialog extends OkCancelDialog {
 	private final Link<Node> link;
@@ -26,6 +27,9 @@ import java.text.MessageFormat;
 	 */
 	private RevelationArcPanel revelationArcPanel;
 
+	/**
+	 * Creates the dialog for {@code link} and opens a sub-history of edits in its network.
+	 */
 	public RevelationArcEditDialog(Window owner, Link<Node> link) {
 		super(owner);
 		this.link = link;
@@ -69,8 +73,8 @@ import java.text.MessageFormat;
 	}
 
 	/**
-	 * @return An integer indicating the button clicked by the user when closing
-	 * this dialog
+	 * Fills the panel with the revealing conditions of the link, shows the dialog and returns the button the user
+	 * pressed to close it.
 	 */
     public ChosenOption requestValues() {
 		revelationArcPanel.setFieldsFromProperties(link);
@@ -79,10 +83,9 @@ import java.text.MessageFormat;
 	}
 
 	/**
-	 * This method carries out the actions when the user presses the OK button
-	 * before hiding the dialog.
+	 * Closes the sub-history of edits, keeping the changes made in the panel.
 	 *
-	 * @return true if all the fields are correct.
+	 * @return always true, so the dialog closes
 	 */
 	@Override protected boolean doOkClickBeforeHide() {
 		getRevelationArcPanel().saveChanges();
@@ -90,6 +93,9 @@ import java.text.MessageFormat;
 		return true;
 	}
 
+	/**
+	 * Undoes the changes made in the panel.
+	 */
 	@Override protected void doCancelClickBeforeHide() {
         link.getFrom().getProbNet().getPNESupport().cancelLastSubEditHistory();
 	}
