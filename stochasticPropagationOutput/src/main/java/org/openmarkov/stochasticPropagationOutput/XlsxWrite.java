@@ -36,8 +36,9 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Writes the result of propagating a stochastic algorithm to a xlsx file when clicked from the stochastic
- * propagation output dialog. It is parallel.
+ * Task that writes to an Excel (.xlsx) file the samples drawn by a stochastic propagation algorithm, together with the
+ * approximate posterior probabilities they give and the exact ones. The stochastic propagation output dialog runs it
+ * in its own thread.
  *
  * @author iagoparis - spring 2018
  */
@@ -62,11 +63,11 @@ public class XlsxWrite implements Runnable {
 
 
     /**
-     * Creates the class with these data:
-     * @param dialog the StochasticPropagationOutputFrame that must provide as attributes:
- *               - A probNet and
- *               - A stringDatabase for localization
-     * @param algorithm the StochasticPropagationAlgorithm which comes from imports.
+     * Creates the task.
+     *
+     * @param dialog the dialog that gives the localized texts, the name of the chosen algorithm, and the parent of
+     *               the final message.
+     * @param algorithm the stochastic algorithm, already propagated with the storing of samples enabled.
      * @param exactPosteriorValues the posteriorValues of an exact algorithm to compare.
      * @param fileName the name of the output file.
      */
@@ -80,8 +81,12 @@ public class XlsxWrite implements Runnable {
     }
 
     /**
-     * The act of writing. Creates the xlsx programatically and writes it to a file in the last folder used.
-     * Uses apache.poi.
+     * Writes the file with two sheets: the samples, one row per sample with the index of the state of each variable
+     * and the weight, in red when the weight is 0 and in green otherwise; and general statistics of the run, with
+     * the occurrences and the approximate and exact probabilities of each state of each variable. Then tells the user
+     * where the file is. If there are no samples, it shows an error and writes nothing.
+     *
+     * @throws UnrecoverableException if the file cannot be written
      */
 
     /* The bulk of the computing time is dedicated to writing samples (to the workbook object) and writing the workbook
@@ -144,13 +149,13 @@ public class XlsxWrite implements Runnable {
         incompatibleSample.setFillForegroundColor(new XSSFColor(INCOMPATIBLE_SAMPLE, null));
         incompatibleSample.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
-        // Weight = 1
+        // Weight other than 0
         XSSFCellStyle compatibleSample = (XSSFCellStyle) workbook.createCellStyle();
         compatibleSample.setFillForegroundColor(new XSSFColor(COMPATIBLE_SAMPLE, null));
         compatibleSample.setFillPattern(FillPatternType.SOLID_FOREGROUND);
 
 
-        /// Font with big emphasis for the next styles
+        // Font with big emphasis for the next styles
         XSSFFont bigBoldArial = (XSSFFont) workbook.createFont();
         bigBoldArial.setFontName("Arial");
         bigBoldArial.setFontHeightInPoints((short) 11);
@@ -173,7 +178,7 @@ public class XlsxWrite implements Runnable {
         centeredTopTable.setFont(bigBoldArial);
 
 
-        /// Font with some emphasis
+        // Font with some emphasis
         XSSFFont bigArial = (XSSFFont) workbook.createFont();
         bigArial.setFontName("Arial");
         bigArial.setFontHeightInPoints((short) 10);
@@ -192,7 +197,7 @@ public class XlsxWrite implements Runnable {
         subTopTable.setFont(bigArial);
 
 
-        /// Font with some emphasis and white for contrast
+        // Font with some emphasis and white for contrast
         XSSFFont bigWhiteArial = (XSSFFont) workbook.createFont();
         bigWhiteArial.setFontName("Arial");
         bigWhiteArial.setFontHeightInPoints((short) 11);
@@ -479,7 +484,7 @@ public class XlsxWrite implements Runnable {
             // Write the title of the row
             Cell exactProbs = exactProbsRow.createCell(0);
             exactProbs.setCellValue(dialog.stringDatabase.getString("RowTitles.ExactProbability"));
-            // Write how many times each state has been sampled
+            // Write the exact probability of each state
             for (int colNum = 1; colNum < variableToWrite.getNumStates() + 1; colNum++) {
                 exactProbsRow.createCell(colNum)
                         .setCellValue(exactPosteriorValues.get(variableToWrite).getValues()[colNum - 1]);

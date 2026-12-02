@@ -7,18 +7,15 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.http.converter.json.GsonHttpMessageConverter;
 
+/**
+ * Spring configuration that makes the REST service read and write JSON with Gson.
+ */
 @Configuration
 public class Config {
 
     /**
-     * The JSON (de)serializer of this service.
-     *
-     * <p>This used to be {@code GsonCommon.GSON}, borrowed from the {@code gui} module — which made
-     * a web service without windows depend on the whole Swing module for one class. That instance
-     * is tuned for the desktop settings file: it carries adapters for {@code File} and
-     * {@code Class} fields, which this service does not have, and a factory that rejects any JSON
-     * body with a missing or unknown field — which contradicted the controller, whose code handles
-     * a missing {@code department} explicitly. A plain Gson is what the controller was written for.
+     * Returns a new JSON reader and writer for this service: it indents what it writes and accepts only strict JSON.
+     * A field missing from the JSON keeps its initial value, and an unknown field is ignored.
      */
     @Bean
     public static Gson gson() {
@@ -28,6 +25,7 @@ public class Config {
                 .create();
     }
 
+    /** Returns the converter that makes Spring read the request bodies and write the responses with {@code gson}. */
     @Bean
     public static GsonHttpMessageConverter gsonHttpMessageConverter(Gson gson) {
         GsonHttpMessageConverter converter = new GsonHttpMessageConverter();

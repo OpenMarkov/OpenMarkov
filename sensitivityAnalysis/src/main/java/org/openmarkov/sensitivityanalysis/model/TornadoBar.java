@@ -18,9 +18,6 @@ import org.openmarkov.core.model.network.modelUncertainty.UncertainParameter;
  */
 public class TornadoBar implements Comparable<TornadoBar> {
 
-	/**
-     * {@code UncertainParameter }
-	 */
 	private UncertainParameter uncertainParameter;
 
 	/**

@@ -87,6 +87,12 @@ import java.util.Set;
 import java.util.Locale;
 
 /**
+ * Dialog with the results of the cost-effectiveness analysis of a network for each option of a decision. Its three
+ * tabs show a table with the cost, the effectiveness and, if there are any, the intervention of each option; the
+ * cost-effectiveness plane, in absolute values or relative to one option; and the options on the frontier with their
+ * incremental cost-effectiveness ratios (ICER). When the results depend on the willingness to pay, a list on the left
+ * of each tab lets the user choose the interval of thresholds shown.
+ *
  * @author jperez-martin
  */
 public class CEDecisionResults extends JDialog {
@@ -98,25 +104,16 @@ public class CEDecisionResults extends JDialog {
     private static final int COLUMN_ICER = 3;
     private static final String CLICKABLE_COLUMN_COLOR = "#DDF5D8";
     private static final int DEFAULT_NUM_SIGNIFICANT_NUMBERS = 6;
-	/**
-	 * ProbNet
-	 */
 	private ProbNet probNet;
 	/**
-	 * Cost-effectiveness task (conditioned on a DecisionVariable)
+	 * Cost-effectiveness task (conditioned on the decision variable)
 	 */
 	private CEAnalysis veceAnalysis;
 	/**
 	 * Conditioning decision variable
 	 */
 	private Variable decisionVariable;
-	/**
-	 * Tabbed pane
-	 */
 	private OMTabbedPane tabbedPane;
-	/**
-	 * Localized stringDatabase
-	 */
 	private StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
 	/**
 	 * Selected minimal threshold of the cost-effectiveness partition
@@ -139,7 +136,8 @@ public class CEDecisionResults extends JDialog {
 	 */
 	private GTablePotential gtablePotentialResult;
 	/**
-	 * Compacted? Thresholds?
+	 * Thresholds of the options in increasing order: the bounds of the intervals the user chooses from. Set only
+	 * when there is more than one interval.
 	 */
 	private List<Double> thresholdList;
 	/**
@@ -161,6 +159,12 @@ public class CEDecisionResults extends JDialog {
 	private JPanel frontierInterventionsTablePanel;
 	private boolean hasInterventions;
 
+	/**
+	 * Runs the cost-effectiveness analysis of {@code probNet} with {@code evidenceCase} for each option of
+	 * {@code decisionVariable}, and shows the dialog.
+	 *
+	 * @throws IncompatibleEvidenceException if the evidence is impossible with every option
+	 */
 	public CEDecisionResults(Window owner, ProbNet probNet, EvidenceCase evidenceCase, Variable decisionVariable)
             throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
 		super(owner);
@@ -195,7 +199,6 @@ public class CEDecisionResults extends JDialog {
 		Rectangle bounds = owner.getBounds();
 		int width = screenSize.width / 2;
 		int height = screenSize.height / 2;
-		// center point of the owner window
 		int x = bounds.x / 2 - width / 2;
 		int y = bounds.y / 2 - height / 2;
 		this.setBounds(x, y, width, height);
@@ -232,9 +235,8 @@ public class CEDecisionResults extends JDialog {
 	}
 
 	/**
-	 * Gets the tabbed pane with tornado and spider panels
-	 *
-	 * @return tabbed pane
+	 * Returns the tabbed pane with the analysis, the cost-effectiveness plane and the frontier interventions tabs,
+	 * creating it the first time.
 	 */
 	private JTabbedPane getTabbedPane() {
 		if (tabbedPane == null) {
@@ -295,9 +297,9 @@ public class CEDecisionResults extends JDialog {
 	}
 
 	/**
-	 * Get the intervals panel with all the compact intervals
-	 *
-	 * @return intervals panel with all the compact intervals
+	 * Returns a scroll pane with a radio button for each interval between consecutive thresholds of the options, the
+	 * first one selected; choosing another one updates the three tabs. The pane is empty when the results do not
+	 * depend on the threshold.
 	 */
 	public JScrollPane getIntervalsPanel(final AnalysisTab analysisTab) {
 
@@ -389,9 +391,8 @@ public class CEDecisionResults extends JDialog {
 	}
 
 	/**
-	 * Get the table with the CEPs
-	 *
-	 * @return table with the CEPs
+	 * Returns a table, which cannot be edited, with a row per option of the decision: its cost and effectiveness at
+	 * the selected threshold and, if there are interventions, a cell that shows the intervention when clicked.
 	 */
 	public JTable getAnalysisTable() {
 		int numColumns = getColumns(AnalysisTab.ANALYSIS).length;
@@ -533,9 +534,9 @@ public class CEDecisionResults extends JDialog {
 	}
 
 	/**
-	 * Get the table with the CEPs
-	 *
-	 * @return table with the CEPs
+	 * Returns a table, which cannot be edited, with the options on the frontier among those checked in the frontier
+	 * interventions tab, in frontier order: their cost and effectiveness at the selected threshold and their ICER with
+	 * respect to the previous option on the frontier ({@code "--"} for the first one).
 	 */
 	public JTable getFrontierInterventionsTable() {
 
@@ -569,7 +570,7 @@ public class CEDecisionResults extends JDialog {
             actualEfectiveness = frontierInterventions.get(row).getEffectiveness(meanThreshold);
             values[row][COLUMN_EFFECTIVENESS] = actualEfectiveness;
 
-			// Set the ICER between the first (cheaper) intervention and the current intervention
+			// Set the ICER between the previous intervention and the current intervention
 			double icer = 0.0;
 			if (row != 0) {
 				icer = (actualCost - previousCost) / (actualEfectiveness - previousEffectiveness);
@@ -601,10 +602,10 @@ public class CEDecisionResults extends JDialog {
 	}
 
 	/**
-	 * Calculate the frontier interventions using the same algorithm as the GLOBAL CEA path
-	 * (CEBaseOperations.deterministicCEA), ensuring consistent results between both analysis modes.
+	 * Calculates the frontier interventions among the options checked in the tab, at the selected threshold, with
+	 * {@link #frontierOptions}.
 	 *
-	 * @return List of frontier interventions (per-decision-state CEPs, in frontier order)
+	 * @return the CEPs of the options on the frontier, in frontier order
 	 */
 	public List<CEP> calculateFrontierInterventions(AnalysisTab analysisTab) {
 		return frontierOptions(decisionVariable, cepsForDecision, selectedOptions(analysisTab), meanThreshold).stream()
@@ -669,9 +670,8 @@ public class CEDecisionResults extends JDialog {
 	}
 
 	/**
-	 * Get column names
-	 *
-	 * @return column names
+	 * Returns the column names of the table of the tab, or {@code null} for the cost-effectiveness plane tab, which
+	 * has no table.
 	 */
 	public String[] getColumns(AnalysisTab analysisTab) {
 		String[] columnNames;
@@ -712,9 +712,8 @@ public class CEDecisionResults extends JDialog {
 	}
 
 	/**
-	 * Returns the scroll pane with the absolute/relative functionality
-	 *
-	 * @return the scroll pane with the absolute/relative functionality
+	 * Returns the panel where the user chooses to draw the plane in absolute values or relative to one option, chosen
+	 * in a list of the options that are possible with the evidence.
 	 */
 	public JPanel getAbsoluteRelativePanel() {
 		JPanel absoluteRelativePanel = new JPanel();
@@ -774,9 +773,8 @@ public class CEDecisionResults extends JDialog {
 	}
 
 	/**
-	 * Returns the scroll pane with the show/hide functionality
-	 *
-	 * @return scroll pane with the show/hide functionality
+	 * Returns a scroll pane with a check box for each option, which shows or hides it in the tab. The options that are
+	 * impossible with the evidence are unchecked and disabled.
 	 */
 	public JScrollPane getShowHidePanel(final AnalysisTab analysisTab) {
 		JPanel showHidePanel = new JPanel();
@@ -892,9 +890,9 @@ public class CEDecisionResults extends JDialog {
 	}
 
 	/**
-	 * Get cost-effectiveness plane chart
-	 *
-	 * @return cost-effectiveness plane chart
+	 * Builds the chart of the cost-effectiveness plane: a point for each option checked in the plane tab and the line
+	 * of the frontier, at the selected threshold. The user can zoom with the mouse, and the tooltip of a point gives
+	 * its coordinates.
 	 */
 	public ChartPanel getCEPlaneChartPanel() {
 		// JFreeChart attributes definition
@@ -910,7 +908,7 @@ public class CEDecisionResults extends JDialog {
 		plot.setDomainAxis(0, domain);
 		plot.setRangeAxis(0, range);
 
-		// Create the line data, renderer, and axis
+		// Create the line data and renderer
 		XYDataset collection2 = getLineFrontierInterventionsData();
 		XYItemRenderer renderer2 = new XYLineAndShapeRenderer(true, false);   // Lines only
         renderer2.setSeriesPaint(0, GUIColors.CostEffectiveness.WTP_SLOPE.getColor());
@@ -919,7 +917,7 @@ public class CEDecisionResults extends JDialog {
 				new BasicStroke(2.0f, BasicStroke.CAP_ROUND, BasicStroke.JOIN_ROUND, 1.0f, new float[] { 6.0f, 6.0f },
 						0.0f));
 
-		// Set the line data, renderer, and axis into plot
+		// Set the line data and renderer into plot
 		plot.setDataset(1, collection2);
 		plot.setRenderer(1, renderer2);
         JFreeChart chart = new JFreeChart(stringDatabase.getString("CostEffectivenessResults.Plane"), plot);
@@ -935,7 +933,6 @@ public class CEDecisionResults extends JDialog {
 		XYItemRenderer renderer = plot.getRenderer();
 		NumberFormat format = new DecimalFormat("0.00", new DecimalFormatSymbols(Locale.US));
 		XYToolTipGenerator generator = new StandardXYToolTipGenerator("{0}: ({1}, {2})", format, format);
-		 // TODO Manolo> When migrating to JFreeChart 1.5, I have replaced the call to the method setBaseToolTipGenerator by the new method setDefaultToolTipGenerator  
         //renderer.setBaseToolTipGenerator(generator);
         renderer.setDefaultToolTipGenerator(generator);
 
@@ -943,9 +940,8 @@ public class CEDecisionResults extends JDialog {
 	}
 
 	/**
-	 * Get the scatter plot data from selected interventions
-	 *
-	 * @return scatter plot data from selected interventions
+	 * Returns a series for each option checked in the plane tab, with its effectiveness and cost at the selected
+	 * threshold; in the relative display, those of the chosen option are subtracted.
 	 */
 	public XYSeriesCollection getScatterPlotData() {
 		XYSeriesCollection dataset = new XYSeriesCollection();
@@ -988,9 +984,8 @@ public class CEDecisionResults extends JDialog {
 	}
 
 	/**
-	 * Get frontier interventions lines
-	 *
-	 * @return frontier interventions lines
+	 * Returns the series of the frontier among the options checked in the plane tab, with the same coordinates as
+	 * {@link #getScatterPlotData()}.
 	 */
 	public XYSeriesCollection getLineFrontierInterventionsData() {
 		XYSeriesCollection dataset = new XYSeriesCollection();

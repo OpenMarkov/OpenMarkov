@@ -17,7 +17,9 @@ import java.util.List;
 import java.util.Observable;
 
 /**
- * Parameters of the sensitivity analysis
+ * Options the user chooses for a sensitivity analysis: its type, the uncertain parameters of each axis and their
+ * variation, the scope, the scenario, the number of simulations and others. The observers are notified only when the
+ * type, the parameters of either axis or the number of iterations change, with the new value as argument.
  *
  * @author jperez-martin
  */
@@ -69,7 +71,7 @@ public class SensitivityAnalysisModel extends Observable {
 	private List<Finding> selectedScenario;
 
 	/**
-	 * Selected flag
+	 * The choice of the user for a probability above one: {@code true} to throw an error, {@code false} to ignore it
 	 */
 	private boolean throwErrorMessageIfProbAboveOne;
 
@@ -89,7 +91,8 @@ public class SensitivityAnalysisModel extends Observable {
 	private Long seed;
 
 	/**
-	 * Constructor
+	 * Creates the options of a tornado and spider analysis with global scope, no uncertain parameters selected and more
+	 * than one thread allowed. The configuration is {@code null} until it is set.
 	 */
 	public SensitivityAnalysisModel() {
 		analysisType = AnalysisType.TORNADO_SPIDER;
@@ -109,8 +112,6 @@ public class SensitivityAnalysisModel extends Observable {
 
 	/**
 	 * Set the analysis type and notify to observers
-	 *
-	 * @param analysisType analysis type
 	 */
 	public void setAnalysisType(AnalysisType analysisType) {
 		this.analysisType = analysisType;
@@ -124,8 +125,6 @@ public class SensitivityAnalysisModel extends Observable {
 
 	/**
 	 * Set the selected uncertain parameters of X axis and notify to observers
-	 *
-	 * @param selectedUncertainParametersXAxis Selected uncertain parameters of X axis
 	 */
 	public void setSelectedUncertainParametersXAxis(List<UncertainParameter> selectedUncertainParametersXAxis) {
 		this.selectedUncertainParametersXAxis = selectedUncertainParametersXAxis;
@@ -139,8 +138,6 @@ public class SensitivityAnalysisModel extends Observable {
 
 	/**
 	 * Set the selected uncertainty parameters of Y axis and notify to observers
-	 *
-	 * @param selectedUncertainParametersYAxis Selected uncertain parameters of Y axis
 	 */
 	public void setSelectedUncertainParametersYAxis(List<UncertainParameter> selectedUncertainParametersYAxis) {
 		this.selectedUncertainParametersYAxis = selectedUncertainParametersYAxis;
@@ -210,8 +207,6 @@ public class SensitivityAnalysisModel extends Observable {
 
 	/**
 	 * Set the number of iterations/simulations and notify to observers
-	 *
-	 * @param numberOfIterationsSimulations number of iterations/simulatios
 	 */
 	public void setNumberOfIterationsSimulations(int numberOfIterationsSimulations) {
 		this.numberOfIterationsSimulations = numberOfIterationsSimulations;

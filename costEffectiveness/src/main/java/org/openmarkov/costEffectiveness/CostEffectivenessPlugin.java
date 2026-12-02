@@ -57,7 +57,14 @@ public final class CostEffectivenessPlugin implements ToolPlugin {
                 .build();
     }
     
-    /** What the button does with a network that is not of events: it calls this. */
+    /**
+     * What the button does with a network that is not of events: it calls this. It runs the cost-effectiveness
+     * analysis of the network of the selected tab with its pre-resolution evidence, after asking for the inference
+     * options and the scope, and shows the results for the chosen decision or for the whole network. Nothing is shown
+     * if the user cancels either dialog.
+     *
+     * @throws IncompatibleEvidenceException if the evidence is impossible
+     */
     private static void onClick() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
         JFrame parent = MainGUI.INSTANCE.mainPanel.getMainFrame();
         ProbNet probNet = MainPanel.getCurrentProbNet();

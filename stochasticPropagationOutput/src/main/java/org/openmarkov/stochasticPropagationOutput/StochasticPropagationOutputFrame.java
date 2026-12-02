@@ -54,7 +54,9 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Creates the plugin dialog for exporting stochastic propagation data.
+ * Dialog where the user chooses a sampling algorithm, logic sampling or likelihood weighting, and the number of
+ * samples, and saves to an Excel (.xlsx) file the samples drawn from the Bayesian network of the selected tab, with
+ * the approximate posterior probabilities they give and the exact ones of the Hugin algorithm.
  *
  * @author iagoparis - spring 2018
  */
@@ -70,13 +72,12 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
     private ButtonGroup algorithms;
     private JTextField sampleSizeNumber;
     
-    /**
-     * Localized stringDatabase
-     */
     final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     
     /**
-     * The constructor creates the dialog's window.
+     * Creates the dialog for the network of the selected tab and its evidence. If there is no network, or
+     * {@link #boundError()} finds a problem in it, the dialog is left empty: callers must check {@link #boundError()}
+     * before showing it.
      *
      * @param owner window that owns the dialog.
      */
@@ -213,6 +214,12 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         }
     } // end of actionPerformed
     
+    /**
+     * Runs the chosen sampling algorithm and the Hugin algorithm with the evidence, asks for the file to save, closes
+     * the dialog and writes the file in another thread. Nothing is written if the user cancels the file dialog.
+     *
+     * @throws UnrecoverableException if the number of samples typed is not a whole number of 0 or more
+     */
     private void onActionRequest() throws IncompatibleEvidenceException, ConstraintViolatedException, NotEvaluableNetworkException.NotApplicableNetwork, NonProjectablePotentialException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         ButtonModel algorithmButton = algorithms.getSelection();
         ClusterPropagation exactAlgorithm;

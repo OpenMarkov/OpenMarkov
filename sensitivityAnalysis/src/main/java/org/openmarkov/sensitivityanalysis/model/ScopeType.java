@@ -10,15 +10,16 @@ package org.openmarkov.sensitivityanalysis.model;
 import org.openmarkov.java.enumUtils.EnumUtils;
 
 /**
- * Enum with the scope types
+ * Scopes of a sensitivity analysis: the whole network or one decision.
  *
  * @author jperez-martin
  */
 public enum ScopeType {
-	// Analysis type options
+	// Scope options
     GLOBAL,
     DECISION;
     
+    /** Returns the key of the localized name of this scope. */
     @Override public String toString() {
         return "ScopeSelector.Scenario." + EnumUtils.toPascalCase(this);
 	}

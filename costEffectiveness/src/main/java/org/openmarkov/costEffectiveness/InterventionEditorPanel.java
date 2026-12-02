@@ -14,8 +14,8 @@ import org.openmarkov.gui.dialog.treeadd.TreeADDEditorPanel;
 import java.awt.event.ActionListener;
 
 /**
- * Panel for editing intervention strategy trees in cost-effectiveness analysis.
- * Extends {@link TreeADDEditorPanel} with default read-only behavior.
+ * A {@link TreeADDEditorPanel} that starts in read-only mode unless the caller asks otherwise. It shows a copy of
+ * the first potential of a node, which must be a tree potential.
  */
 @SuppressWarnings("serial") public class InterventionEditorPanel extends TreeADDEditorPanel implements ActionListener {
 
@@ -23,8 +23,8 @@ import java.awt.event.ActionListener;
 	 * Creates an intervention editor panel.
 	 *
 	 * @param cellRenderer the renderer for tree ADD cells
-	 * @param node         the node whose intervention to edit
-	 * @param readOnly     whether the panel is read-only
+	 * @param node         the node whose tree potential the panel shows
+	 * @param readOnly     whether the panel starts in read-only mode
 	 */
 	public InterventionEditorPanel(TreeADDCellRenderer cellRenderer, Node node, boolean readOnly) {
 		super(cellRenderer, node, readOnly);
@@ -34,7 +34,7 @@ import java.awt.event.ActionListener;
 	 * Creates a read-only intervention editor panel.
 	 *
 	 * @param cellRenderer the renderer for tree ADD cells
-	 * @param node         the node whose intervention to display
+	 * @param node         the node whose tree potential the panel shows
 	 */
 	public InterventionEditorPanel(TreeADDCellRenderer cellRenderer, Node node) {
 		super(cellRenderer, node, true);

@@ -11,8 +11,8 @@ import org.openmarkov.gui.window.MainGUI;
 import javax.swing.JMenuItem;
 
 /**
- * Tool plugin that adds a "DB Generator" entry to the Tools menu, allowing users
- * to generate synthetic case databases from a Bayesian network.
+ * Tool plugin that adds to the Tools menu the item that opens {@link DBGeneratorGUI}, where the user generates a
+ * database of cases by sampling a Bayesian network.
  */
 public final class DBGeneratorPlugin implements ToolPlugin {
     

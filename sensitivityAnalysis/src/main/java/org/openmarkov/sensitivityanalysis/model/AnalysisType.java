@@ -8,12 +8,11 @@
 package org.openmarkov.sensitivityanalysis.model;
 
 /**
- * Enum with the analysis types
+ * Types of sensitivity analysis the user can choose.
  *
  * @author jperez-martin
  */
 public enum AnalysisType {
-    // Deterministic
     TORNADO_SPIDER("SensitivityAnalysis.Type.TornadoSpider"),
     PLOT("SensitivityAnalysis.Type.Plot"),
     MAP("SensitivityAnalysis.Type.Map"),
@@ -29,6 +28,7 @@ public enum AnalysisType {
         this.display = display;
     }
     
+    /** Returns the key of the localized name of this analysis type. */
     @Override public String toString() {
         return display;
     }

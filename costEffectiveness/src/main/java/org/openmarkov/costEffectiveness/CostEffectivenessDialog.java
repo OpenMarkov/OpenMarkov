@@ -17,10 +17,8 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Input dialog for cost effectiveness purposes used to introduce relevant
- * information such as cycle length, number of cycles, introduce findings to
- * numerical variables within the network, cost and effectiveness discount
- * rate...
+ * Dialog where the user chooses the scope of the cost-effectiveness analysis of a network: the whole network, or
+ * a decision together with a scenario for its informational predecessors.
  *
  * @author myebra
  */
@@ -31,7 +29,7 @@ public class CostEffectivenessDialog extends OkCancelDialog {
 	private EvidenceCase preResolutionEvidence;
 
 	/**
-	 * Creates a CostEffectivenessDialog for temporal evolution.
+	 * Creates the dialog for {@code probNet}, centered on {@code owner}, without showing it.
 	 *
 	 * @param owner                the parent window of the dialog
 	 * @param probNet              the probabilistic network to analyze
@@ -89,6 +87,10 @@ public class CostEffectivenessDialog extends OkCancelDialog {
 		return true;
 	}
 
+	/**
+	 * Sets as title the localized name of the scope selector followed by {@code netName} without its folder and
+	 * extension.
+	 */
 	@Override public void setTitle(String netName) {
 		String title = stringDatabase.getString("CostEffectivenessResults.Scope");
 		super.setTitle(title + " - " + FilenameUtils.getBaseName(netName));
