@@ -36,7 +36,7 @@ class StandardDomainsWaitForAChoiceTest {
         UserPreference.IGNORE_STORAGE = true;
         try {
             SwingUtilities.invokeAndWait(() -> {
-                StandardDomainsDialog dialog = new StandardDomainsDialog(null, new Node(new ProbNet(), new Variable("A"), NodeType.CHANCE));
+                StandardDomainsDialog dialog = new StandardDomainsDialog(null, new Node(new ProbNet(), new Variable("A", "absent", "present"), NodeType.CHANCE));
                 try {
                     assertEquals("Standard domains", dialog.getTitle());
                     assertFalse(dialog.getOKButton().isEnabled());
