@@ -365,51 +365,51 @@
                                     </arguments>
                                 </configuration>
                             </execution>
-                            <execution>
-                                <id>create-portable</id>
-                                <phase>package</phase>
-                                <goals>
-                                    <goal>exec</goal>
-                                </goals>
-                                <configuration>
-                                    <skip>${installer.portable.skip}</skip>
-                                    <executable>${java.home}/bin/jpackage</executable>
-                                    <arguments>
-                                        <argument>--type</argument>
-                                        <argument>app-image</argument>
-                                        <argument>--dest</argument>
-                                        <!--                                        <argument>-->
-                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
-                                        <!--                                        </argument>-->
-                                        <argument>
-                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
-                                        </argument>
-                                        <argument>--name</argument>
-                                        <argument>OpenMarkov</argument>
-                                        <argument>--app-version</argument>
-                                        <argument>${installer.app.version}</argument>
-                                        <argument>--copyright</argument>
-                                        <argument>Copyright (c) CISIAD, UNED, Spain, 2026. Licensed under the GPLv3
-                                            licence.
-                                        </argument>
-                                        <argument>--description</argument>
-                                        <argument>An open-source software tool for probabilistic graphical models (PGMs)
-                                            developed by the Research Centre for Intelligent Decision-Support Systems of
-                                            the UNED in Madrid, Spain.
-                                        </argument>
-                                        <argument>--vendor</argument>
-                                        <argument>CISIAD, UNED</argument>
-                                        <argument>--input</argument>
-                                        <argument>${project.build.directory}/libs</argument>
-                                        <argument>--main-jar</argument>
-                                        <argument>${project.build.finalName}.jar</argument>
-                                        <argument>--main-class</argument>
-                                        <argument>org.openmarkov.full.OpenMarkov</argument>
-                                        <argument>--icon</argument>
-                                        <argument>${installer.icon}</argument>
-                                    </arguments>
-                                </configuration>
-                            </execution>
+                            <!--                            <execution>-->
+                            <!--                                <id>create-portable</id>-->
+                            <!--                                <phase>package</phase>-->
+                            <!--                                <goals>-->
+                            <!--                                    <goal>exec</goal>-->
+                            <!--                                </goals>-->
+                            <!--                                <configuration>-->
+                            <!--                                    <skip>${installer.portable.skip}</skip>-->
+                            <!--                                    <executable>${java.home}/bin/jpackage</executable>-->
+                            <!--                                    <arguments>-->
+                            <!--                                        <argument>&#45;&#45;type</argument>-->
+                            <!--                                        <argument>app-image</argument>-->
+                            <!--                                        <argument>&#45;&#45;dest</argument>-->
+                            <!--                                        &lt;!&ndash;                                        <argument>&ndash;&gt;-->
+                            <!--                                        &lt;!&ndash;                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}&ndash;&gt;-->
+                            <!--                                        &lt;!&ndash;                                        </argument>&ndash;&gt;-->
+                            <!--                                        <argument>-->
+                            <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                            <!--                                        </argument>-->
+                            <!--                                        <argument>&#45;&#45;name</argument>-->
+                            <!--                                        <argument>OpenMarkov</argument>-->
+                            <!--                                        <argument>&#45;&#45;app-version</argument>-->
+                            <!--                                        <argument>${installer.app.version}</argument>-->
+                            <!--                                        <argument>&#45;&#45;copyright</argument>-->
+                            <!--                                        <argument>Copyright (c) CISIAD, UNED, Spain, 2026. Licensed under the GPLv3-->
+                            <!--                                            licence.-->
+                            <!--                                        </argument>-->
+                            <!--                                        <argument>&#45;&#45;description</argument>-->
+                            <!--                                        <argument>An open-source software tool for probabilistic graphical models (PGMs)-->
+                            <!--                                            developed by the Research Centre for Intelligent Decision-Support Systems of-->
+                            <!--                                            the UNED in Madrid, Spain.-->
+                            <!--                                        </argument>-->
+                            <!--                                        <argument>&#45;&#45;vendor</argument>-->
+                            <!--                                        <argument>CISIAD, UNED</argument>-->
+                            <!--                                        <argument>&#45;&#45;input</argument>-->
+                            <!--                                        <argument>${project.build.directory}/libs</argument>-->
+                            <!--                                        <argument>&#45;&#45;main-jar</argument>-->
+                            <!--                                        <argument>${project.build.finalName}.jar</argument>-->
+                            <!--                                        <argument>&#45;&#45;main-class</argument>-->
+                            <!--                                        <argument>org.openmarkov.full.OpenMarkov</argument>-->
+                            <!--                                        <argument>&#45;&#45;icon</argument>-->
+                            <!--                                        <argument>${installer.icon}</argument>-->
+                            <!--                                    </arguments>-->
+                            <!--                                </configuration>-->
+                            <!--                            </execution>-->
                             <!-- The deb package covers Debian, Ubuntu and their derivatives; it
                                  needs the fakeroot and dpkg-deb programs on the machine that
                                  builds it. The package name has to be lower case, since Debian

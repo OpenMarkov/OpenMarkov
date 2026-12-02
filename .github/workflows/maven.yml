@@ -93,7 +93,7 @@ jobs:
       - Build_and_test
       - Build_installers
     runs-on: ubuntu-latest
-    timeout-minutes: 4
+    timeout-minutes: 100
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
