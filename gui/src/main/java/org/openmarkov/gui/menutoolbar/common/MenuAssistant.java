@@ -12,26 +12,23 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * This class implements the basic features of a class that assists to another
- * to manage various menus and toolbars. It manages only menus and toolbars that
- * implements the interface 'MenuToolBarBasic'. The management of another types
- * of menus and toolbars (that implements, for example, the interface
- * 'ZoomMenuToolBar'), must be implemented in subclasses.
+ * Assistant that applies a change of an option, identified by its action command, to every menu and toolbar it
+ * manages: enabling, selecting or changing its label. It handles them only through {@link MenuToolBarBasic}; other
+ * kinds of menus and toolbars, such as a {@link ZoomMenuToolBar}, are handled by subclasses.
  *
  * @author jmendoza
  */
 public class MenuAssistant {
 
 	/**
-	 * Basic menus and toolbars. Only have the options to enabled, select a set
-     * foreground.
+	 * Menus and toolbars managed by this assistant.
 	 */
     protected final List<MenuToolBarBasic> basicMenus;
 
 	/**
-	 * Constructor that registers the array of menus.
+	 * Constructor that registers the list of menus. The list is kept, not copied.
 	 *
-	 * @param newBasicMenus array of basic menus and toolbars.
+	 * @param newBasicMenus list of basic menus and toolbars; if null, the assistant starts with none.
 	 */
 	public MenuAssistant(List<MenuToolBarBasic> newBasicMenus) {
 
@@ -98,7 +95,7 @@ public class MenuAssistant {
     }
 
 	/**
-	 * Enables or disabled an option identified by an action command on the
+	 * Enables or disables an option identified by an action command on the
 	 * menus and toolbars.
 	 *
 	 * @param actionCommand action command that identifies the option.
@@ -111,7 +108,7 @@ public class MenuAssistant {
     }
     
     /**
-     * Enables or disabled an option identified by an action command on the
+     * Enables or disables an option identified by an action command on the
      * menus and toolbars.
      *
      * @param actionCommand action command that identifies the option.
@@ -124,7 +121,7 @@ public class MenuAssistant {
     }
 
 	/**
-	 * Enables or disabled a group of options on the menus and toolbars.
+	 * Enables or disables a group of options on the menus and toolbars.
 	 *
 	 * @param actionCommandGroup array of action command.
 	 * @param b                  true to enable the options, false to disable.
@@ -138,7 +135,7 @@ public class MenuAssistant {
     }
     
     /**
-     * Enables or disabled a group of options on the menus and toolbars.
+     * Enables or disables a group of options on the menus and toolbars.
      *
      * @param actionCommandGroup array of action command.
      * @param b                  true to enable the options, false to disable.
@@ -152,11 +149,11 @@ public class MenuAssistant {
     }
 
 	/**
-     * Adds a foreground to the label of an option identified by an action command on
+     * Adds a text to the label of an option identified by an action command on
 	 * the menus and toolbars.
 	 *
 	 * @param actionCommand action command that identifies the option.
-     * @param text          foreground to add to the label of the options. If null, nothing is
+     * @param text          text to add to the label of the options. If null, nothing is
 	 *                      added.
 	 */
 	public void addOptionText(String actionCommand, String text) {
@@ -172,8 +169,7 @@ public class MenuAssistant {
 	 * the menus and toolbars.
 	 *
 	 * @param actionCommand action command that identifies the option.
-     * @param text          foreground to add to the label of the options. If null, nothing is
-	 *                      added.
+     * @param text          new caption of the options. If null, the caption does not change.
 	 */
 	public void setText(String actionCommand, String text) {
 

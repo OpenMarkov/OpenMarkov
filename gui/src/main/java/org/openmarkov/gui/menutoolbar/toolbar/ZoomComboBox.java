@@ -21,8 +21,9 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 
 /**
- * This class fills its combobox and listen to it to send action commands
- * defined in the class ActionCommands.
+ * Editable combo box of the zoom, from 10% to 500%. When the user chooses or types a value, it sends the zoom action
+ * command of that value (see {@link ActionCommands#getZoomActionCommandValue}) to the listener; Escape restores the
+ * last value.
  *
  * @author jmendoza
  */
@@ -50,7 +51,7 @@ public class ZoomComboBox extends JComboBox<String> implements ItemListener, Key
     /**
      * Constructor that fills and initialize the combobox.
      *
-     * @param newListener object that listens to the zoomManager values.
+     * @param newListener object that listens to the zoom values.
      */
     public ZoomComboBox(ActionListener newListener) {
         super(ZOOM_VALUES);
@@ -101,9 +102,9 @@ public class ZoomComboBox extends JComboBox<String> implements ItemListener, Key
      * Returns an integer that contains the value of the string. The string can
      * contain the symbol '%' at the end.
      *
-     * @param zoomString string that contains a zoomManager value.
+     * @param zoomString string that contains a zoom value.
      *
-     * @return the integer zoomManager value or null if the string has not a correct
+     * @return the integer zoom value or null if the string has not a correct
      * value.
      */
     private static Integer getZoomValue(String zoomString) {
@@ -128,9 +129,12 @@ public class ZoomComboBox extends JComboBox<String> implements ItemListener, Key
     }
     
     /**
-     * Invoked when an item has been selected.
+     * When another value is selected or typed, shows it as a percentage and sends its zoom action command to the
+     * listener. A value that is not a whole number from 10 to 500, with or without '%', is replaced by the previous
+     * one.
      *
      * @param e event information.
+     * @throws UnrecoverableException with a {@link ZoomOutOfRangeException} if the value is not valid.
      */
     @Override public void itemStateChanged(ItemEvent e) {
         String newActionCommand;
@@ -154,16 +158,16 @@ public class ZoomComboBox extends JComboBox<String> implements ItemListener, Key
     }
     
     /**
-     * This method sets the value of the combobox.
+     * This method sets the value of the combobox, which is then handled as {@link #itemStateChanged} does.
      *
-     * @param value new value of zoomManager.
+     * @param value new zoom factor (1 for 100%).
      */
     public void setZoom(double value) {
         setSelectedItem((int) Math.round(value * 100) + "%");
     }
     
     /**
-     * Invoked when a key has been pressed.
+     * Restores the last value when the key is Escape.
      *
      * @param e event information.
      */

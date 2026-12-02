@@ -44,9 +44,10 @@ public class ToolbarManager {
     
     /**
      * Activates a toolbar by name. If the toolbar is not already active,
-     * it is instantiated and added to the main panel.
+     * it is instantiated with the listener of the main panel and added to the main panel.
      *
      * @param name the name of the toolbar plugin to activate
+     * @throws NullPointerException if the toolbar is not active and no toolbar plugin has that name
      */
     public void addToolbar(String name) {
         ToolBarBasic instance = null;

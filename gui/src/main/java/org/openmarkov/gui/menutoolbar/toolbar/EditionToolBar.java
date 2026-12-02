@@ -27,7 +27,8 @@ import java.util.Arrays;
 import java.util.EnumMap;
 
 /**
- * This class implements the edition toolbar of the application.
+ * Edition toolbar of the main window: buttons to cut, copy, paste, remove, undo and redo, and toggle buttons to choose
+ * the tool of the network editor (object selection, creation of nodes of each type, link creation).
  *
  * @author jmendoza
  */
@@ -66,7 +67,7 @@ public class EditionToolBar extends ToolBarBasic implements MouseMotionListener 
     private JToggleButton objectSelectionButton = null;
 
     /**
-     * Button to activate chance creation.
+     * Button to activate link creation.
      */
     private JToggleButton linkCreationButton = null;
     
@@ -80,7 +81,8 @@ public class EditionToolBar extends ToolBarBasic implements MouseMotionListener 
     private final EnumMap<NodeType, JToggleButton> nodeCreationButtons = new EnumMap<>(NodeType.class);
     
     /**
-     * This method initialises this instance.
+     * Creates the toolbar. The cut, copy, paste, remove, undo and redo buttons send their actions to
+     * {@code newListener}; the tool buttons set the tool of the network editor of the selected tab.
      *
      * @param newListener object that listens to the buttons events.
      */
@@ -89,6 +91,10 @@ public class EditionToolBar extends ToolBarBasic implements MouseMotionListener 
         initialize();
     }
 
+    /**
+     * For a network editor, shows only the node creation buttons of the node types its network can have and selects
+     * the button of its current tool. Does nothing for any other panel.
+     */
     public void updateFor(EditorPanel editorPanel) {
         if (editorPanel instanceof NetworkEditorPanel networkEditorPanel) {
             for (var entry : nodeCreationButtons.entrySet()) {
@@ -130,6 +136,10 @@ public class EditionToolBar extends ToolBarBasic implements MouseMotionListener 
         add(Box.createHorizontalGlue());
     }
     
+    /**
+     * Creates a toggle button for each node type that is drawn, which makes the network editor of the selected tab
+     * create nodes of that type.
+     */
     private void generateNodeCreationButtons() {
         for (var nodeInfo : Arrays.stream(NodeTypeInfo.NODE_TYPE_INFOS)
                                   .filter(NodeTypeInfo::isVisuallyRepresented)
@@ -306,7 +316,7 @@ public class EditionToolBar extends ToolBarBasic implements MouseMotionListener 
      * Returns the component that correspond to an action command.
      *
      * @param actionCommand action command that identifies the component.
-     * @return a components identified by the action command.
+     * @return the component identified by the action command, or null if this toolbar has none.
      */
     @Override
     protected JComponent getJComponentActionCommand(String actionCommand) {
@@ -330,9 +340,11 @@ public class EditionToolBar extends ToolBarBasic implements MouseMotionListener 
 
     @Override
     public void mouseDragged(MouseEvent e) {
-        // TODO Auto-generated method stub
     }
 
+    /**
+     * Sets again, from the string database, the tooltip of the button the mouse moves over.
+     */
     @Override
     public void mouseMoved(MouseEvent e) {
         if (e.getSource().equals(getCutButton())) {

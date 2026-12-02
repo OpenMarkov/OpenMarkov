@@ -5,9 +5,6 @@
  * WITHOUT WARRANTIES OF ANY KIND.
  */
 
-/**
- *
- */
 package org.openmarkov.gui.menutoolbar.menu;
 
 import org.openmarkov.gui.localize.LocalizedMenuItem;
@@ -19,8 +16,8 @@ import javax.swing.JMenuItem;
 import java.awt.event.ActionListener;
 
 /**
- * Contextual menu when calculating TTE in Event nodes
- * Adapted from UncertaintyContextualMenu
+ * Contextual menu of the table of a {@code TableWithEvents} potential, with the item 'Add Function' that asks for a
+ * function for the selected cell.
  *
  * @author cyago
  * @version 2 - 29/08/2023 impossible configuration commented
@@ -47,11 +44,18 @@ public class TableWithEventsContextualMenu extends ContextualMenu {
     private JMenuItem addFunctionMenuItem = null;
     
     
+    /**
+     * Creates the menu with the item 'Add Function', whose action goes to {@code newListener}.
+     */
     public TableWithEventsContextualMenu(ActionListener newListener) {
         this(newListener, true);
     }
     
     
+    /**
+     * Creates the menu with the item 'Add Function', whose action goes to {@code newListener}. The item is added
+     * whatever the value of {@code setAddFunction}, which is not used.
+     */
     public TableWithEventsContextualMenu(ActionListener newListener, boolean setAddFunction) {
         super(newListener);
 //		initialize(setAddFunction);
@@ -59,7 +63,7 @@ public class TableWithEventsContextualMenu extends ContextualMenu {
     }
     
     /**
-     * This method initializes this instance.
+     * Adds the item 'Add Function' if {@code setAddFunction} is true.
      */
     private void initialize(boolean setAddFunction) {
 
@@ -110,9 +114,9 @@ public class TableWithEventsContextualMenu extends ContextualMenu {
 //	}
     
     /**
-     * This method initializes AddFunctionMenuItem.
+     * Returns the item 'Add Function', creating it the first time.
      *
-     * @return a new 'Add Function' menu item.
+     * @return the 'Add Function' menu item.
      */
     private JMenuItem getAddFunctionMenuItem() {
         if (addFunctionMenuItem == null) {
@@ -158,7 +162,8 @@ public class TableWithEventsContextualMenu extends ContextualMenu {
      *
      * @param actionCommand action command that identifies the component.
      *
-     * @return a components identified by the action command.
+     * @return the item 'Add Function' for its action command, or null for another command of {@link ActionCommands}.
+     * @throws NullPointerException if {@code actionCommand} is not the name of any {@link ActionCommands}.
      */
     @Override public JComponent getJComponentActionCommand(String actionCommand) {
         return switch (ActionCommands.of(actionCommand)) {

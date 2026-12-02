@@ -26,8 +26,9 @@ import javax.swing.*;
 import java.awt.event.ActionListener;
 
 /**
- * This class implements a contextual menu that is displayes when the user clicks on
- * a link.
+ * Contextual menu shown when the user clicks on a link. It lets the user remove the link, add, edit or remove its
+ * restrictions, edit its revelation conditions and invert it updating the potentials; in inference mode the options
+ * other than the removal are disabled.
  *
  * @author jmendoza
  * @author jlgozalo
@@ -47,22 +48,22 @@ class LinkContextualMenu extends ContextualMenu {
     private JMenuItem removeMenuItem = null;
     
     /**
-     * Object that represents the item 'Edit restriction'.
+     * Object that represents the item 'Edit restrictions', or 'Add restrictions' when the link has none.
      */
     private JMenuItem linkRestrictionEditMenuItem = null;
     
     /**
-     * Object that represents the item 'Remove restriction'.
+     * Object that represents the item 'Remove restrictions'.
      */
     private JMenuItem linkRestrictionDisableMenuItem = null;
     
     /**
-     * Object that represents the item 'Add revelation arc'.
+     * Object that represents the item 'Edit revelation conditions'.
      */
     private JMenuItem revelationArcMenuItem = null;
     
     /**
-     * Object that represents the item 'Invert arc'.
+     * Object that represents the item 'Invert link'.
      */
     private JMenuItem invertLinkAndUpdatePotentialsMenuItem = null;
     
@@ -74,10 +75,11 @@ class LinkContextualMenu extends ContextualMenu {
     private final Link<Node> link;
     
     /**
-     * This constructor creates a new instance.
+     * Creates the menu of a link and enables its options according to the working mode and to what the link allows.
+     * When the link cannot be inverted, the tooltip of 'Invert link' says why.
      *
      * @param newListener  object that listens to the menu events.
-     * @param panel        the panel
+     * @param panel        the editor panel whose working mode decides which options are enabled
      * @param selectedLink the selected link
      */
     public LinkContextualMenu(ActionListener newListener, VisualLink selectedLink, NetworkEditorPanel panel) {
@@ -115,7 +117,6 @@ class LinkContextualMenu extends ContextualMenu {
         }
         
         
-        // Test if arc reversal should be enabled. Validate method returns true if that's the case
         
     }
     
@@ -173,7 +174,8 @@ class LinkContextualMenu extends ContextualMenu {
     }
     
     /**
-     * This method initialises the editLinkRestriction menu item.
+     * This method initialises the editLinkRestriction menu item, labelled 'Edit restrictions' if the link has
+     * restrictions and 'Add restrictions' otherwise.
      *
      * @return a new 'LinkRestrictionEdit' menu item.
      */
@@ -208,7 +210,7 @@ class LinkContextualMenu extends ContextualMenu {
     /**
      * This method initialises invertLinkAndUpdatePotentialsMenuItem.
      *
-     * @return a new 'Invert link and update potentials' menu item.
+     * @return a new 'Invert link' menu item.
      */
     public JMenuItem getInvertLinkAndUpdatePotentialsMenuItem() {
         
@@ -242,7 +244,7 @@ class LinkContextualMenu extends ContextualMenu {
      *
      * @param actionCommand action command that identifies the component.
      *
-     * @return a components identified by the action command.
+     * @return the component identified by the action command, or null if this menu has none.
      */
     @Override protected JComponent getJComponentActionCommand(String actionCommand) {
         return switch (ActionCommands.of(actionCommand)) {
