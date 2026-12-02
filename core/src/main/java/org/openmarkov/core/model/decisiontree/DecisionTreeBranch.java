@@ -16,8 +16,9 @@ import java.util.List;
  * node. A branch is a state of the variable of its parent node, and keeps the
  * probability of that state given the path down to the parent.
  * <p>
- * The only branch without a state is the one the interface hangs the root node
- * from: it has a child but no parent.
+ * The only branch without a state is the one that holds the root node of a tree
+ * built by {@link org.openmarkov.core.model.decisiontree.operation.DecisionTreeManager}:
+ * it has a child but no parent.
  */
 public non-sealed class DecisionTreeBranch implements DecisionTreeVisualNode {
 
@@ -89,9 +90,9 @@ public non-sealed class DecisionTreeBranch implements DecisionTreeVisualNode {
 	}
 
 	/**
-	 * Returns the branch state
+	 * Returns the state of the variable of the parent node that this branch stands for.
 	 *
-	 * @return the branch state
+	 * @return the state of this branch, or {@code null} for the branch that holds the root node.
 	 */
 	public State getBranchState() {
 		return branchState;
@@ -100,7 +101,7 @@ public non-sealed class DecisionTreeBranch implements DecisionTreeVisualNode {
 	/**
 	 * Returns the child node attached to this branch.
 	 *
-	 * @return The child DecisionTreeNode.
+	 * @return the child node, or {@code null} if no node hangs from this branch yet.
 	 */
 	public DecisionTreeNode getChild() {
 		return child;
@@ -109,7 +110,7 @@ public non-sealed class DecisionTreeBranch implements DecisionTreeVisualNode {
 	/**
 	 * Hangs a node from this branch.
 	 *
-	 * @param child the child to set.
+	 * @param child the node to hang; it must not be {@code null}.
 	 */
 	public void setChild(DecisionTreeNode child) {
 		this.child = child;
@@ -129,13 +130,14 @@ public non-sealed class DecisionTreeBranch implements DecisionTreeVisualNode {
 	/**
 	 * Returns the parent node of this branch.
 	 *
-	 * @return The parent DecisionTreeNode.
+	 * @return the parent node, or {@code null} for the branch that holds the root node and for a
+	 * branch not yet added to a node.
 	 */
 	public DecisionTreeNode getParent() {
 		return parent;
 	}
 
-	/** Called by {@link DecisionTreeNode#addChild}, which is the only way to hang a branch from a node. */
+	/** Called by {@link DecisionTreeNode#addChild} and {@link DecisionTreeNode#copy}, the only ways of hanging a branch from a node. */
 	void setParent(DecisionTreeNode parent) {
 		this.parent = parent;
 	}

@@ -16,10 +16,13 @@ import org.openmarkov.core.model.network.type.BayesianNetworkType;
 
 import java.util.List;
 
+/**
+ * Builds small Bayesian networks used in tests.
+ */
 public class BNFactory extends NetsFactory {
 
 	/**
-	 * @return a Bayesian network with one node node (Disease)
+	 * @return a Bayesian network with one node, Disease, which is present with probability {@code prevalence}
 	 */
 	public static ProbNet createBN_X(double prevalence) {
         
@@ -41,14 +44,15 @@ public class BNFactory extends NetsFactory {
 	}
 
 	/**
-	 * @return a Bayesian network with two nodes (X and Y) and a link X -> Y
+	 * @return a Bayesian network with two nodes (X and Y) and a link X -&gt; Y
 	 */
 	public static ProbNet createBN_XY(double prevalence, double sensitivity, double specificity) {
 		return createBN_XY("X", "Y", prevalence, sensitivity, specificity);
 	}
 
 	/**
-	 * @return a Bayesian network with two nodes (X and Y) and a link X -> Y
+	 * @return a Bayesian network with two nodes, named {@code nameX} and {@code nameY}, and a link from
+	 * the first to the second
 	 */
 	public static ProbNet createBN_XY(String nameX, String nameY, double prevalence, double sensitivity,
 			double specificity) {
@@ -77,7 +81,7 @@ public class BNFactory extends NetsFactory {
 	}
 
 	/**
-	 * @return a Bayesian network with three nodes (X, Y and Z) and two links X -> Y, and Y -> Z
+	 * @return a Bayesian network with three nodes (X, Y and Z) and two links X -&gt; Y, and Y -&gt; Z
 	 */
 	public static ProbNet createBN_XYZ(double prevalence, double sensitivityY, double specificityY, double sensitivityZ,
 			double specificityZ) {
@@ -111,7 +115,7 @@ public class BNFactory extends NetsFactory {
 
 	/**
 	 * @return A Bayesian network with three nodes (A, B and C) and three links: A -&gt; B, A -&gt; C
-	 * and B -&gt; C. The javadoc used to say two links, and to name a file this method does not read.
+	 * and B -&gt; C.
 	 */
 	public static ProbNet createBN_ABC() {
         
@@ -158,8 +162,7 @@ public class BNFactory extends NetsFactory {
 
 	/**
 	 * @return The Asia network: eight nodes about a visit to Asia, tuberculosis, lung cancer and
-	 * bronchitis. The javadoc used to be a copy of the one of {@link #createBN_ABC()}, describing a
-	 * network of three nodes.
+	 * bronchitis.
 	 */
 	public static ProbNet createBN_Asia() {
         

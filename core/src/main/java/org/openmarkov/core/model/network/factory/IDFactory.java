@@ -21,6 +21,10 @@ import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Builds influence diagrams used in tests, from diagrams of two nodes to the Arthronet and Mediastinet
+ * networks.
+ */
 public class IDFactory extends NetsFactory {
 	public static final String decTestName = "Do test?";
 	public static final String therapyName = "Therapy";
@@ -29,7 +33,7 @@ public class IDFactory extends NetsFactory {
 	public static final String testCostName = "Cost of test";
 
 	/**
-	 * @return An influence diagram without decisions, with only two nodes: X (chance) and U (utility).
+	 * @return An influence diagram without decisions, with only two nodes: Disease (chance) and Health state (utility).
 	 */
 	public static ProbNet createSimpleIDWithoutDecisions() {
         double[] util = {20, 90};
@@ -37,7 +41,7 @@ public class IDFactory extends NetsFactory {
 	}
 
 	/**
-	 * @return An influence diagram without decisions, with only two nodes: X (chance) and U (utility).
+	 * @return An influence diagram without decisions, with only two nodes: Disease (chance) and Health state (utility).
 	 */
 	public static ProbNet createSimpleIDWithoutDecisions(double prevalence, double[] tableUX) {
         
@@ -71,10 +75,10 @@ public class IDFactory extends NetsFactory {
 	}
 
 	/**
-	 * @return An influence diagram with four nodes: X, Y, D and U. It represents a diagnosis problem.
+	 * @return An influence diagram with four nodes: Disease (X), Result of test (Y), Therapy (D) and
+	 * Health state (U). It represents a diagnosis problem.
 	 * It is the example of influence diagram described in page 11 in the book available online at URL:
 	 * http://www.cisiad.uned.es/techreports/decision-medicina.pdf
-	 * The numerical parameters of this method are
 	 */
 	public static ProbNet createInfluenceDiagramDiagnosisProblem(double prevalence, double sensitivity,
 			double specificity, double[] tableUXD) {
@@ -120,7 +124,8 @@ public class IDFactory extends NetsFactory {
 	}
 
 	/**
-	 * @return An influence diagram with three nodes: X, D and U. It represents a diagnosis problem without tests.
+	 * @return An influence diagram with three nodes: Disease (X), Therapy (D) and Health state (U). It represents a
+	 * diagnosis problem without tests.
 	 */
 	public static ProbNet createIDNoKnowledge(double prevalence, double[] tableUXD) {
         
@@ -158,7 +163,8 @@ public class IDFactory extends NetsFactory {
 	}
 
 	/**
-	 * @return An influence diagram with four nodes: X, Y, D and U. It represents a diagnosis problem.
+	 * @return An influence diagram with four nodes: Disease (X), Result of test (Y), Therapy (D) and
+	 * Health state (U). It represents a diagnosis problem.
 	 * It is the example of influence diagram described in page 11 in the book available online at URL:
 	 * http://www.cisiad.uned.es/techreports/decision-medicina.pdf
 	 */
@@ -171,7 +177,7 @@ public class IDFactory extends NetsFactory {
 	}
 
 	/**
-	 * @return An influence diagram with two nodes: D and U
+	 * @return An influence diagram with two nodes: Therapy (decision) and Health state (utility)
 	 */
 	public static ProbNet buildIDOneDecision() {
 		double[] tableUXD = { 87.4, 63.0 };
@@ -179,7 +185,7 @@ public class IDFactory extends NetsFactory {
 	}
 
 	/**
-	 * @return An influence diagram with two nodes: D and U
+	 * @return An influence diagram with two nodes: Therapy (decision) and Health state (utility)
 	 */
 	public static ProbNet createIDOneDecision(double[] tableUD) {
         
@@ -214,9 +220,9 @@ public class IDFactory extends NetsFactory {
 	}
 
 	/**
-	 * @return An influence diagram with four nodes: X, Y, D and U. It represents a diagnosis problem.
-	 * It is the example of influence diagram described in page 11 in the book available online at URL:
-	 * http://www.cisiad.uned.es/techreports/decision-medicina.pdf
+	 * @return The diagnosis problem of
+	 * {@link #createInfluenceDiagramDiagnosisProblem(double, double, double, double[])} with prevalence,
+	 * sensitivity and specificity 0.5 and the same utility, 10, in every configuration.
 	 */
 	public static ProbNet createUniformInfluenceDiagramDiagnosisProblem() {
 		double sameUtility = 10;
@@ -228,7 +234,7 @@ public class IDFactory extends NetsFactory {
 		return createInfluenceDiagramDiagnosisProblem(prevalence, sensitivity, specificity, tableUXD);
 	}
 
-	/**
+	/*
 	 * @return An influence diagram with four nodes: X, Y, D and U. It represents a diagnosis problem.
 	 * It is the example of influence diagram described in page 11 in the book available online at URL:
 	 * http://www.cisiad.uned.es/techreports/decision-medicina.pdf
@@ -347,6 +353,10 @@ public class IDFactory extends NetsFactory {
 		return probNet;
 	}
 
+	/**
+	 * @return The network of {@link #buildIDDecideTestSymptom()} with a super-value node, U, that adds up
+	 * its utility nodes.
+	 */
 	public static ProbNet buildIDSVDecideTestSymptom() {
 		ProbNet probNet = buildIDDecideTestSymptom();
 
@@ -367,7 +377,7 @@ public class IDFactory extends NetsFactory {
         String value = "7.0";
 		setAdditionalProperties(relevance, value, variableU);
 
-		// Potential U2
+		// Potential U
 		SumPotential potentialU = createSumPotential(variableU, utilVariables);
 
         for (Variable utilVar : utilVariables) {
@@ -1745,7 +1755,8 @@ public class IDFactory extends NetsFactory {
 	}
 
 	/**
-	 * @return A network identical to id/ID-redundant-chance.pgmx
+	 * @return An influence diagram in which the chance node E is known before the decision D but only
+	 * affects the utility U1, while D only affects the utility U.
 	 */
 	public static ProbNet buildIDRedundantChance() {
 		ProbNet probNet = new ProbNet(InfluenceDiagramType.getUniqueInstance());
@@ -1786,7 +1797,8 @@ public class IDFactory extends NetsFactory {
 	}
 
 	/**
-	 * @return A network identical to id/ID-two-independent-decisions.pgmx
+	 * @return An influence diagram with two decisions, D before D1, each affecting only its own utility:
+	 * D affects U1 and D1 affects U.
 	 */
 	public static ProbNet buildIDTwoIndependentDecisions() {
 		ProbNet probNet = new ProbNet(InfluenceDiagramType.getUniqueInstance());

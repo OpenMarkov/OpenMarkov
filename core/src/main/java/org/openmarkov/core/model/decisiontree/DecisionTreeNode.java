@@ -20,8 +20,9 @@ import java.util.List;
  * A node of a decision tree.
  * Nodes can be of type CHANCE, DECISION, or UTILITY.
  * <p>
- * A node hangs from one branch, its parent branch, and has one branch per
- * state of its variable, its child branches; only branches hang from a node.
+ * A node hangs from one branch, its parent branch, and, once expanded, has one
+ * branch per state of its variable, its child branches; only branches hang from
+ * a node.
  */
 public non-sealed class DecisionTreeNode implements DecisionTreeVisualNode {
 
@@ -116,11 +117,6 @@ public non-sealed class DecisionTreeNode implements DecisionTreeVisualNode {
 		this.evaluation = evaluation;
 	}
 
-	/**
-	 * Returns the variable.
-	 *
-	 * @return the Variable.
-	 */
 	public Variable getVariable() {
 		return variable;
 	}
@@ -148,7 +144,7 @@ public non-sealed class DecisionTreeNode implements DecisionTreeVisualNode {
 	/**
 	 * Returns the branches that hang from this node, one per state of its variable.
 	 *
-	 * @return the child branches, in a list that cannot be modified.
+	 * @return the child branches, in a list that cannot be modified; empty if the node has not been expanded.
 	 */
 	public List<DecisionTreeBranch> getChildBranches() {
 		return Collections.unmodifiableList(childBranches);
@@ -245,26 +241,21 @@ public non-sealed class DecisionTreeNode implements DecisionTreeVisualNode {
 	}
 
 	/**
-	 * Returns the probabilistic network associated with this node.
+	 * Returns the network of this node.
 	 *
-	 * @return The ProbNet.
+	 * @return the network, or {@code null} if the node was created without one.
 	 */
 	public ProbNet getNetwork() {
 		return network;
 	}
 
 	/**
-	 * Copies the state from another node into this one, keeping this node's place
-	 * in the tree. Its one use is grafting a freshly built subtree onto a leaf of
-	 * an existing tree: the leaf takes the subtree root's content and stays where
-	 * it hangs.
+	 * Copies the content of another node into this one: its variable, node type,
+	 * evaluation, network and child branches. This node keeps its own parent
+	 * branch and evidence, which are its place in the tree.
 	 * <p>
-	 * The list of child branches is duplicated as a new {@link ArrayList}
-	 * containing the same branches (shallow copy of the list, not of the
-	 * branches), and each branch is re-parented to this node — otherwise the
-	 * branches would keep pointing at the source, an orphan outside the tree. The
-	 * parent branch and the evidence are left untouched for the same reason: they
-	 * are this node's place in the tree.
+	 * The child branches are the same objects as in {@code node}, in a new
+	 * {@link ArrayList}, and each of them gets this node as its parent.
 	 *
 	 * @param node The node to copy from.
 	 */

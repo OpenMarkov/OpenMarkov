@@ -25,6 +25,9 @@ import org.openmarkov.core.model.network.type.MIDType;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Builds small Markov influence diagrams used in tests.
+ */
 public class MIDFactory extends NetsFactory {
 	/**
 	 * @return A Markov influence diagram proposed for jdiez for testing cost-effectiveness analysis and inference
@@ -81,7 +84,7 @@ public class MIDFactory extends NetsFactory {
 		TablePotential potentialState1 = createTablePotential(PotentialRole.CONDITIONAL_PROBABILITY,
 				probabilitiesState1, variableState1, variableState0, variableTreatment);
 
-		//Potential Treatment
+		//Potential Cost of treatment
         ExactDistrPotential potentialCostOfTreatment = createExactDistrPotential(PotentialRole.CONDITIONAL_PROBABILITY,
                                                                                  tableCostOfTreatment, variableCostOfTreatment, variableTreatment);
 
@@ -113,8 +116,7 @@ public class MIDFactory extends NetsFactory {
 		probNet.setDecisionCriteria(decisionCriteria);
 
 		//Variables
-		// Setting the time slice already rebuilds the full name as "Duration [0]"; these four
-		// variables used to spell that rule out by hand, which is the same rule written twice.
+		// Setting the time slice already rebuilds the full name as "Duration [0]"
 		Variable duration0 = temporal(new Variable("Duration", true, 0.0, 20.0, true, 1), 0);
 		Variable duration1 = temporal(new Variable("Duration", true, 0.0, 20.0, true, 1), 1);
 
@@ -299,11 +301,11 @@ public class MIDFactory extends NetsFactory {
 		variablesQoL.add(variableTreatment);
 		variablesQoL.add(state0);
 
-		//cost no treatment
+		//qol no treatment
         double[] qolNoTreat = {0.0};
 		ExactDistrPotential qolNoTreatment = createExactDistrPotential(PotentialRole.CONDITIONAL_PROBABILITY,
 				qolNoTreat, variableQoL);
-		//cost treatment
+		//qol treatment
         double[] qolTreat = {1500.0, 0.0};
 		ExactDistrPotential qolTreatment = createExactDistrPotential(PotentialRole.CONDITIONAL_PROBABILITY, qolTreat,
 				variableQoL, state0);
@@ -392,7 +394,7 @@ public class MIDFactory extends NetsFactory {
         ExactDistrPotential potentialQoL = createExactDistrPotential(PotentialRole.CONDITIONAL_PROBABILITY, tableQoL, variableQoL,
                                                                      variableTreatment);
 
-		//Potential Treatment
+		//Potential Cost of treatment
         ExactDistrPotential potentialCostOfTreatment = createExactDistrPotential(PotentialRole.CONDITIONAL_PROBABILITY,
                                                                                  tableCostOfTreatment, variableCostOfTreatment, variableTreatment);
 

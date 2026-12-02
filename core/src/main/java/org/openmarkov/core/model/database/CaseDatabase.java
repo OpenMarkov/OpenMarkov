@@ -44,7 +44,7 @@ public class CaseDatabase {
 	/**
 	 * Constructor for CaseDatabase.
 	 *
-	 * @param variables List of variables
+	 * @param variables the variables, in the order of the columns; the list is copied
 	 * @param cases     bidimensional array with the cases; it is copied, so what the caller does with
 	 *                  its own array afterwards does not reach the database
 	 *
@@ -70,9 +70,6 @@ public class CaseDatabase {
 		Objects.requireNonNull(database, "The case database to copy cannot be null");
 		this.variables = new ArrayList<>(database.variables);
 		int[][] casesToCopy = database.cases;
-		// Cloning row by row, instead of over a matrix built with variables.size() columns: that
-		// assumed every row had exactly that many values, and a shorter one aborted the copy with
-		// ArrayIndexOutOfBoundsException while a longer one lost its extra values in silence.
 		this.cases = new int[casesToCopy.length][];
 		for (int i = 0; i < casesToCopy.length; ++i) {
 			this.cases[i] = casesToCopy[i].clone();
@@ -175,8 +172,6 @@ public class CaseDatabase {
 	 * same name read from somewhere else — a network, another database — does not match, and the
 	 * answer is then {@code null}. {@link #getCases(String)} looks it up by name instead.
 	 *
-	 * @param variable Variable
-	 *
 	 * @return the cases for a given variable, or {@code null} if that very variable is not one of the
 	 * variables of the database.
 	 */
@@ -208,11 +203,6 @@ public class CaseDatabase {
 		return casesOfVariable;
 	}
 
-	/**
-	 * Returns the number of cases
-	 *
-	 * @return number of cases
-	 */
 	public int getNumCases() {
 		return cases.length;
 	}

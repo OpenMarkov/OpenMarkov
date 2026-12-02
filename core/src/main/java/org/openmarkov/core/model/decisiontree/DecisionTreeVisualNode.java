@@ -11,8 +11,8 @@ import java.util.List;
 
 /**
  * Interface that represents an element in a decision tree.
- * Both nodes and branches implement this interface: it is what the interface
- * walks to paint the tree.
+ * Both nodes and branches implement this interface: it is what the user
+ * interface walks to paint the tree.
  */
 public sealed interface DecisionTreeVisualNode permits DecisionTreeBranch, DecisionTreeNode {
 	/**

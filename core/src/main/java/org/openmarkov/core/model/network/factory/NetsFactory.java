@@ -22,9 +22,11 @@ import java.util.Collections;
 import java.util.List;
 
 /**
+ * Base class of the factories that build some of the networks used in the tests, with the names,
+ * states and helper methods they share. Networks are built with Java statements, without parsing
+ * any file.
+ *
  * @author manolo
- * This class is used for building ProbNets corresponding to some networks used in the tests.
- * Networks are built via Java sentences not requiring any parser.
  */
 public class NetsFactory {
 
@@ -36,10 +38,6 @@ public class NetsFactory {
     
     public static final String[] yesNoStates = {"yes", "no"};
 
-	/**
-	 * @param variables the variables
-	 * @return An ArrayList containing the variables
-	 */
 	private static List<Variable> createVariableList(Variable... variables) {
 		List<Variable> list = new ArrayList<>();
         Collections.addAll(list, variables);
@@ -47,6 +45,10 @@ public class NetsFactory {
 
 	}
 
+	/**
+	 * Returns the probabilities of the two states of a disease, present and absent, in that order:
+	 * {@code prevalence} and its complement.
+	 */
 	protected static double[] valuesAPrioriDisease(double prevalence) {
         
         double[] values = new double[2];
@@ -56,6 +58,10 @@ public class NetsFactory {
 		return values;
 	}
 
+	/**
+	 * Returns the conditional probability table of a test result with states positive and negative
+	 * given a disease with states present and absent, the result being the first variable of the table.
+	 */
 	protected static double[] valuesCPTResultTest(double sensitivity, double specificity) {
 
 		double[] values = { sensitivity, 1.0 - sensitivity, 1.0 - specificity, specificity };
@@ -64,6 +70,12 @@ public class NetsFactory {
 		return values;
 	}
 
+	/**
+	 * Returns the conditional probability table of a test result Y with three states (positive,
+	 * negative, no result) given a disease X (present, absent) and the decision T of doing the test
+	 * (yes, no), with the variables in the order Y, X, T. When the test is not done, the result is
+	 * always the third state.
+	 */
 	protected static double[] valuesCPTResultTestDecisionTestYXT(double sensitivity, double specificity) {
 
 		double[] values = { sensitivity, 1.0 - sensitivity, 0.0, 1.0 - specificity, specificity, 0.0, 0.0, 0.0, 1.0,
@@ -72,10 +84,6 @@ public class NetsFactory {
 		return values;
 	}
 
-	/**
-	 * @param net the net
-	 * @param potentials It adds a list of potentials to the network.
-	 */
 	protected static void addPotentials(ProbNet net, Potential... potentials) {
 		for (int i = 0; i < potentials.length; i++) {
 			net.addPotential(potentials[i]);
@@ -83,10 +91,7 @@ public class NetsFactory {
 	}
 
 	/**
-	 * @param net       Network
-	 * @param nodeType  The type of node
-	 * @param variables List of variables to add
-	 *                  It adds a list of variables to the network.
+	 * Adds to the network a node of type {@code nodeType} for each variable.
 	 */
 	protected static void addVariables(ProbNet net, NodeType nodeType, Variable... variables) {
 		for (int i = 0; i < variables.length; i++) {
@@ -94,23 +99,11 @@ public class NetsFactory {
 		}
 	}
 
-	/**
-	 * @param role      Role of the potential
-	 * @param values    Values of the potential
-	 * @param variables Variables
-	 * @return A TablePotential
-	 */
 	protected static TablePotential createTablePotential(PotentialRole role, double[] values, Variable... variables) {
 
 		return new TablePotential(createVariableList(variables), role, values);
 	}
 
-	/**
-	 * @param role      Role of the potential
-	 * @param values    Values of the potential
-	 * @param variables Variables
-	 * @return A TablePotential
-	 */
 	protected static ExactDistrPotential createExactDistrPotential(PotentialRole role, double[] values,
 			Variable... variables) {
 
@@ -119,10 +112,6 @@ public class NetsFactory {
 
 	/**
 	 * Creates the potential of a super-value node: the sum of the utilities of its parents.
-	 *
-	 * <p>The list started as {@code Arrays.asList(varSV)}, which is backed by an array and therefore
-	 * of fixed size, so the {@code addAll} that came next threw {@code UnsupportedOperationException}
-	 * every time this method was called.
 	 *
 	 * @param varSV the variable of the super-value node, which goes first
 	 * @param parents the variables whose utilities are added up
@@ -136,9 +125,7 @@ public class NetsFactory {
 	}
 
 	/**
-	 * @param relevance the relevance
-	 * @param value the value
-	 * @param variables It sets the relevance to a set of variables
+	 * Sets, in each variable, the additional property named {@code relevance} to {@code value}.
 	 */
 	protected static void setAdditionalProperties(String relevance, String value, Variable... variables) {
 		for (Variable variable : variables) {
@@ -154,6 +141,9 @@ public class NetsFactory {
 		return potentialX;
 	}
 
+	/**
+	 * Names that some factory methods give to the networks they build.
+	 */
 	public enum NamesNetworks {
 		//IDs
 		ONE_CHANCE_ID, ONE_DECISION_ID, NO_KNOWLEDGE_ID, PERFECT_KNOWLEDGE_ID, DIAGNOSIS_ID, DECIDE_TEST_ID, DECIDE_TEST_SYMPTOM_ID,

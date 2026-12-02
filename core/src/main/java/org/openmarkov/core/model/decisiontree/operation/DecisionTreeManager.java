@@ -27,7 +27,7 @@ public interface DecisionTreeManager {
      * 
      * @param probNet The network.
      * @param depth   Maximum depth.
-     * @return The root element of the tree.
+     * @return The root element of the tree: the branch without a state that holds the root node.
      */
     DecisionTreeVisualNode buildDecisionTree(ProbNet probNet, int depth)
             throws NotEvaluableNetworkException, IncompatibleEvidenceException,
@@ -40,7 +40,7 @@ public interface DecisionTreeManager {
      * @param probNet        The network.
      * @param depth          Maximum depth.
      * @param branchEvidence Evidence accumulated in the branch.
-     * @return The decision tree branch/root.
+     * @return The root element of the tree: the branch without a state that holds the root node.
      */
     DecisionTreeVisualNode buildDecisionTree(ProbNet probNet, int depth, EvidenceCase branchEvidence)
             throws NotEvaluableNetworkException, IncompatibleEvidenceException,
@@ -48,8 +48,9 @@ public interface DecisionTreeManager {
             NotSupportedOperationException;
 
     /**
-     * Expands the decision tree by a specified number of levels.
-     * 
+     * Expands by the given number of levels each leaf of the tree that can still be
+     * expanded, changing the tree in place.
+     *
      * @param root   The current root or branch to expand.
      * @param levels The number of levels to expand.
      */

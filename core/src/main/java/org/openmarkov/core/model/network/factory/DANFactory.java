@@ -27,6 +27,10 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Builds decision analysis networks used in tests, from a network of two nodes to the Mediastinet
+ * network.
+ */
 public class DANFactory extends NetsFactory {
 
 	public static ProbNet buildOneChanceDAN() {
@@ -1520,7 +1524,8 @@ public class DANFactory extends NetsFactory {
 	}
 
 	/**
-	 * @return A DAN with 2*numTestsPerPhase tests, similarly to the diabetes problem, but where the partial order of tests Ti is: {T0,T1,...,Tn-1}&lt;{Tn,Tn+1,T2n-1}.
+	 * @return A DAN with 2*numTestsPerPhase tests, similarly to the diabetes problem, but where the partial order of tests Ti is: {T0,T1,...,Tn-1}&lt;{Tn,Tn+1,...,T2n-1},
+	 * where n is {@code numTestsPerPhase}.
 	 */
 	public static ProbNet buildTwoPhasesOfTestsDAN(int numTestsPerPhase) {
 
@@ -1565,7 +1570,7 @@ public class DANFactory extends NetsFactory {
 		}
 		probNet.addLink(nodeDiabetes, nodeQuality_of_life, true);
 		probNet.addLink(nodeTherapy, nodeQuality_of_life, true);
-		//Create the three phases of tests
+		//Create the two phases of tests
 		for (int i = 0; i < numTests / 2; i++) {
 			for (int j = numTests / 2; j < numTests; j++) {
 				probNet.addLink(nodeDecTest[i], nodeDecTest[j], true);
@@ -1622,7 +1627,8 @@ public class DANFactory extends NetsFactory {
 	}
 
 	/**
-	 * @return A DAN with n tests. The diabetes problem is an instance where n=2.
+	 * @return A DAN with {@code numTests} tests of a disease, like the diabetes problem of {@link #buildDiabetesDAN()}
+	 * but with the same numbers for every test and no link from the test decisions to the therapy.
 	 */
 	public static ProbNet buildNTestsDAN(int numTests) {
 
