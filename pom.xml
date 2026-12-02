@@ -118,6 +118,37 @@
                     </executions>
                 </plugin>
                 <plugin>
+                    <!--
+                        Copies the doc-files folders of the sources into the Javadoc pages, where the
+                        images they hold are linked. The copy is off here: a module that has doc-files
+                        binds the execution javadoc-doc-files to generate-sources and sets
+                        javadoc.moduleName to the name in its module-info.java.
+                    -->
+                    <groupId>org.apache.maven.plugins</groupId>
+                    <artifactId>maven-resources-plugin</artifactId>
+                    <version>3.3.1</version>
+                    <executions>
+                        <execution>
+                            <id>javadoc-doc-files</id>
+                            <phase>none</phase>
+                            <goals>
+                                <goal>copy-resources</goal>
+                            </goals>
+                            <configuration>
+                                <outputDirectory>${project.reporting.outputDirectory}/apidocs/${javadoc.moduleName}</outputDirectory>
+                                <resources>
+                                    <resource>
+                                        <directory>src/main/java</directory>
+                                        <includes>
+                                            <include>**/doc-files/**</include>
+                                        </includes>
+                                    </resource>
+                                </resources>
+                            </configuration>
+                        </execution>
+                    </executions>
+                </plugin>
+                <plugin>
                     <groupId>org.codehaus.mojo</groupId>
                     <artifactId>exec-maven-plugin</artifactId>
                     <version>3.1.0</version>
