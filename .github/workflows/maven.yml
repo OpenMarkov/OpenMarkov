@@ -45,6 +45,11 @@ jobs:
         distribution: 'temurin'
         cache: maven
 
+    - name: Write commit hash
+      shell: bash
+      run: |
+        printf '%s\n' "${{ github.sha }}" > "full/src/main/resources/workflow-commit.txt"
+
       # A single Maven run tests every module and builds OpenMarkov.jar, so that the modules are compiled once; it stops
       # before the jar is published if a test fails. Coverage is not measured here, since nothing reads the report.
     - name: Run tests and build OpenMarkov.jar
@@ -76,6 +81,11 @@ jobs:
           java-version: '25'
           distribution: 'temurin'
           cache: maven
+
+      - name: Write commit hash
+        shell: bash
+        run: |
+          printf '%s\n' "${{ github.sha }}" > "full/src/main/resources/workflow-commit.txt"
 
       - name: Build installer
         shell: bash
