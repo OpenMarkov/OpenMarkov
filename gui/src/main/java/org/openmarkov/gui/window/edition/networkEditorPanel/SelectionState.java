@@ -12,10 +12,9 @@ import org.openmarkov.gui.loader.element.CursorLoader;
 import java.awt.Cursor;
 
 /**
- * Types of states when selecting nodes: - DEFAULT: the mouse cursor is set to
- * default and nothing is happening. - MOVING_NODES: the mouse cursor is set to
- * moveCursor and the nodes can be moved. - SELECTING_NODES: the mouse cursor is
- * set to selectionCursor and various visual elements can be selected
+ * States of the mouse and keyboard interaction in the network editor: nothing
+ * happening, moving the selected nodes, drawing a selection rectangle, or
+ * drawing a link. Each state has its own mouse cursor.
  *
  * @author jmendoza
  * @version 1.0

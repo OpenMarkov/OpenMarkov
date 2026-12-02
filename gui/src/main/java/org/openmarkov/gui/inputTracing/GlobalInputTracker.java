@@ -25,8 +25,17 @@ import java.util.HashSet;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Follows, for the whole application, the keys and mouse buttons held down and the direction in which the mouse
+ * wheel turns, and passes the new state to {@link InputTracer} after each key, mouse or wheel event. Loading the
+ * class installs its listeners; when no component has the focus, it lets go of every key and button.
+ */
 public class GlobalInputTracker {
     
+    /**
+     * Direction in which the mouse wheel turns; it goes back to {@code NONE} when the wheel has been still for
+     * 150 milliseconds.
+     */
     public enum MouseWheel {
         UP, DOWN, NONE
     }
@@ -123,6 +132,7 @@ public class GlobalInputTracker {
         });
     }
 
+    /** Records that {@code button} is held down with {@code clicks} clicks. */
     static void pressed(int button, int clicks, InputEvent event) {
         GlobalInputTracker.LET_GO_BY_THE_FOCUS.remove(button);
         GlobalInputTracker.HELD_MOUSE_BUTTONS.add(button);
@@ -130,6 +140,10 @@ public class GlobalInputTracker {
         GlobalInputTracker.updateState("Global listener - Mouse Pressed: " + GlobalInputTracker.getButtonName(button), event);
     }
 
+    /**
+     * Records that {@code button} has been let go. If the loss of the focus had already let it go, it is first held
+     * again for an instant, with its clicks, so that its release is still seen.
+     */
     static void released(int button, InputEvent event) {
         Integer clicks = GlobalInputTracker.LET_GO_BY_THE_FOCUS.remove(button);
         if (clicks != null && !GlobalInputTracker.HELD_MOUSE_BUTTONS.contains(button)) {
@@ -162,14 +176,20 @@ public class GlobalInputTracker {
         GlobalInputTracker.updateState("Global listener - Wheel Auto-Reset (NONE)", null);
     }
     
+    /** Returns a copy of the codes of the keys held down. */
     public static Set<Integer> getHeldKeyCodes() {
         return new HashSet<>(GlobalInputTracker.HELD_KEY_CODES);
     }
     
+    /** Returns a copy of the numbers of the mouse buttons held down. */
     public static Set<Integer> getHeldMouseButtons() {
         return new HashSet<>(GlobalInputTracker.HELD_MOUSE_BUTTONS);
     }
     
+    /**
+     * Returns a copy of the click count of the last press or click of each mouse button, whether it is still held
+     * or not.
+     */
     public static Map<Integer, Integer> getMouseClickCounts() {
         return new HashMap<>(GlobalInputTracker.MOUSE_CLICK_COUNTS);
     }
@@ -202,6 +222,10 @@ public class GlobalInputTracker {
     }
     
     // --- Demo Application ---
+    /**
+     * Opens a window to try the tracker by hand: a panel that takes the focus and a button that opens a modal
+     * dialog.
+     */
     public static void main(String[] args) {
         SwingUtilities.invokeLater(() -> {
             JFrame frame = new JFrame("Global vs Component Listener State Test");

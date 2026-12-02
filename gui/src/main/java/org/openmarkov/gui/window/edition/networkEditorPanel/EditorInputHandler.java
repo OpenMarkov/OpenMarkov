@@ -58,8 +58,12 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
- * Handles all mouse and keyboard input for the {@link NetworkEditorPanel},
- * delegating to the current {@link EditionMode} and managing contextual menus.
+ * Mouse, keyboard and focus listener for a {@link NetworkEditorPanel}. It selects
+ * elements, draws the selection rectangle, moves the selected nodes with the mouse
+ * or the arrow keys, creates nodes and links with the node and link tools, opens the
+ * contextual menus, opens the properties dialog with a double click and the relation
+ * dialog with Alt and a click, and, in inference mode, adds or removes a finding with
+ * a double click on a state.
  */
 public class EditorInputHandler implements MouseListener, MouseMotionListener, KeyListener, FocusListener {
     
@@ -69,12 +73,6 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
         this.networkEditorPanel = networkEditorPanel;
     }
     
-    /**
-     * Invoked when a mouse button has been clicked (pressed and released) on
-     * the component.
-     *
-     * @param e mouse event information.
-     */
     @Override
     public void mouseClicked(MouseEvent e) {
         this.networkEditorPanel.requestFocus();
@@ -84,11 +82,6 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
     private boolean lastLeftClickProducedANode = false;
     
     
-    /**
-     * Invoked when a mouse button has been pressed on the component.
-     *
-     * @param e mouse event information.
-     */
     @Override
     public void mousePressed(MouseEvent e) {
         this.networkEditorPanel.requestFocus();
@@ -281,11 +274,6 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
         }
     }
     
-    /**
-     * Invoked when a mouse button is pressed on a component and then dragged.
-     *
-     * @param e mouse event information.
-     */
     @Override
     public void mouseDragged(MouseEvent e) {
         Graphics2D g = (Graphics2D) this.networkEditorPanel.getGraphics();
@@ -311,12 +299,6 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
         this.networkEditorPanel.repaint();
     }
     
-    /**
-     * Invoked when the mouse cursor has been moved onto a component but no
-     * buttons have been pushed.
-     *
-     * @param e mouse event information.
-     */
     @Override
     public void mouseMoved(MouseEvent e) {
         Graphics2D g = (Graphics2D) this.networkEditorPanel.getGraphics();
@@ -386,11 +368,6 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
         
     }
     
-    /**
-     * Invoked when a mouse button has been released on the component.
-     *
-     * @param e mouse event information.
-     */
     @Override
     public void mouseReleased(MouseEvent e) {
         Graphics2D g = (Graphics2D) this.networkEditorPanel.getGraphics();
@@ -427,20 +404,10 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
         }
     }
     
-    /**
-     * Invoked when the mouse button enters the component.
-     *
-     * @param e mouse event information.
-     */
     @Override
     public void mouseEntered(MouseEvent e) {
     }
     
-    /**
-     * Invoked when the mouse button exits the component.
-     *
-     * @param e mouse event information.
-     */
     @Override
     public void mouseExited(MouseEvent e) {
     }
@@ -568,6 +535,11 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
     private final Set<Integer> currentlyHeldKeys = new HashSet<>();
     
     
+    /**
+     * Starts drawing new links between the selected nodes and the mouse pointer; {@code sourceDirection} says
+     * whether the selected nodes will be the parents or the children of the links. Returns false, doing nothing,
+     * if no node is selected.
+     */
     public boolean startLinkCreation(Point2D.Double cursorPosition, VisualNetwork.LinkCreationSourceDirection sourceDirection) {
         if (this.networkEditorPanel.getVisualNetwork().getSelectedNodes().isEmpty()) {
             return false;
@@ -590,6 +562,7 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
         this.setSelectionState(SelectionState.NOTHING);
     }
     
+    /** Returns whether the selected nodes are being moved with the mouse button or an arrow key held down. */
     public boolean isMovingNodes() {
         return this.selectionState == SelectionState.MOVING && (this.currentlyHoldingMouse || isHoldingAnArrow());
     }
@@ -602,8 +575,7 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
     }
     
     /**
-     * Changes the state of the selection and carries out the necessary actions
-     * in each case.
+     * Changes the state of the selection and sets the cursor of the new state.
      *
      * @param newState new mouse state.
      */
@@ -637,21 +609,20 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
     
     private VisualNode visualNodeOfToolTip;
     
+    /** Returns the node that was under the mouse pointer when it last moved, or {@code null} if there was none. */
     public VisualNode getVisualNodeOfToolTip() {
         return this.visualNodeOfToolTip;
     }
     
     
     /**
-     * Position of the mouse cursor when it is pressed.
+     * Position of the mouse cursor at its last press, drag or move, in panel coordinates (without zoom).
      */
     private final Point2D.Double cursorPosition = new Point2D.Double();
     
     /**
-     * Shows contextual menu
-     *
-     * @param e MouseEvent
-     * @param g Graphics2D
+     * Shows the contextual menu of the element under the mouse and selects that element (only it, if it was not
+     * already selected), or the contextual menu of the network when there is no element there.
      */
     private void showContextualMenu(MouseEvent e, Graphics2D g) {
         VisualNetwork visualNetwork = this.networkEditorPanel.getVisualNetwork();
@@ -684,9 +655,7 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
     }
     
     /**
-     * Retrieves the contextual menu that corresponds to the selectedElement.
-     *
-     * @return the contextual menu corresponding the the parameter.
+     * Returns the contextual menu of {@code selectedElement}, or {@code null} if no menu factory has been set.
      */
     private @Nullable ContextualMenu getContextualMenu(VisualElement selectedElement, NetworkEditorPanel panel) {
         return Optional.ofNullable(this.contextualMenuFactory)
@@ -694,6 +663,11 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
                        .orElse(null);
     }
     
+    /**
+     * Adds to {@code currentNetwork} a new node of type {@code nodeType}, centred at {@code position}, with the
+     * next free default name and the default states of its type, and resizes and repaints the panel. It turns
+     * undo on for the network.
+     */
     public static void createNode(ProbNet currentNetwork, NodeType nodeType, Point2D.Double position, NetworkEditorPanel networkEditorPanel) {
         HashSet<String> existingNames = new HashSet<>();
         for (Node node : currentNetwork.getNodes()) {

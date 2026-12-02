@@ -12,6 +12,10 @@ import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+/**
+ * A block of text lines inside a box with rounded corners, with margins and its own colours for the text, the
+ * fill and the outline. It can carry another box, painted below the text at the right, that acts as a button.
+ */
 public class PopupTextbox implements Paintable {
     
     private @NotNull List<String> lines;
@@ -26,10 +30,17 @@ public class PopupTextbox implements Paintable {
     private int verticalMargin;
     private static final int VERTICAL_GAP_FOR_BUTTON = 1;
     
+    /**
+     * Horizontal alignment of the lines.
+     */
     public enum Align {
         LEFT, CENTER, RIGHT,
     }
     
+    /**
+     * Creates a box with {@code content}, aligned to the left, with margins of 3 pixels, black text, white fill
+     * and black outline.
+     */
     public PopupTextbox(String content) {
         this.withContent(content)
             .withAlign(Align.LEFT)
@@ -42,17 +53,26 @@ public class PopupTextbox implements Paintable {
         return this;
     }
     
+    /**
+     * Replaces the text, which is split into lines at line breaks and at {@code <br>}.
+     */
     public PopupTextbox withContent(String content) {
         this.lines = PopupTextbox.extractLines(content).toList();
         return this;
     }
     
+    /**
+     * Sets the space, in pixels, between the outline and the text.
+     */
     public PopupTextbox withMargins(int horizontalMargin, int verticalMargin) {
         this.horizontalMargin = horizontalMargin;
         this.verticalMargin = verticalMargin;
         return this;
     }
     
+    /**
+     * Sets the box painted as a button below the text, at the right; {@code null} removes it.
+     */
     public PopupTextbox withButton(PopupTextbox button) {
         this.button = button;
         return this;
@@ -99,6 +119,10 @@ public class PopupTextbox implements Paintable {
         return new Rectangle(x, y, dimensions.width, dimensions.height);
     }
     
+    /**
+     * Returns the area that the button covers when this box is painted at ({@code x}, {@code y}), or {@code null}
+     * if the box has no button.
+     */
     public @Nullable Rectangle buttonRect(Graphics g, int x, int y) {
         if(this.button == null) {
             return null;

@@ -7,17 +7,31 @@ import java.util.Arrays;
 import java.util.EnumMap;
 import java.util.stream.Stream;
 
+/**
+ * A paintable element surrounded by a border; each side of the border can have its own thickness, gap and colour.
+ */
 public class BoxedElement<Element extends Paintable> implements Paintable {
     
+    /**
+     * A side of the border.
+     */
     public enum BorderSide {
         LEFT, RIGHT, TOP, BOTTOM
     }
     
+    /**
+     * Thickness, gap and colour of a side of the border.
+     */
     public static class Border {
+        /** Thickness of the border, in pixels. */
         public byte size;
+        /** Gap between the border and the element, in pixels. */
         public byte spacing;
         public Color color;
         
+        /**
+         * Creates a border 2 pixels thick, 2 pixels away from the element, in the default box border colour.
+         */
         public Border() {
             this.size = 2;
             this.spacing = 2;
@@ -54,6 +68,10 @@ public class BoxedElement<Element extends Paintable> implements Paintable {
     }
     
     
+    /**
+     * Puts {@code border} on the given sides, or on the four sides when none is given. The sides share the same
+     * {@link Border} object.
+     */
     public BoxedElement withBorder(Border border, BorderSide... borderSides) {
         Arrays.stream(borderSides.length == 0 ? BorderSide.values() : borderSides)
               .forEach(borderSide -> this.borders.put(borderSide, border));

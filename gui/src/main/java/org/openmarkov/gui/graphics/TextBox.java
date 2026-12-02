@@ -7,15 +7,24 @@ import java.util.List;
 import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
+/**
+ * A block of text lines painted in black, aligned to the left, the centre or the right of the widest line.
+ */
 public class TextBox implements Paintable {
     
     private List<String> lines;
     private Align align;
     
+    /**
+     * Horizontal alignment of the lines.
+     */
     public enum Align {
         LEFT, CENTER, RIGHT,
     }
     
+    /**
+     * Creates a box with {@code content}, aligned to the left.
+     */
     public TextBox(String content) {
         this.withContent(content).withAlign(Align.LEFT);
     }
@@ -25,6 +34,9 @@ public class TextBox implements Paintable {
         return this;
     }
     
+    /**
+     * Replaces the text, which is split into lines at line breaks and at {@code <br>}.
+     */
     public TextBox withContent(String content) {
         this.lines = TextBox.extractLines(content).toList();
         return this;

@@ -40,8 +40,9 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 
 /**
- * Manages pre-resolution and post-resolution evidence cases for inference,
- * including adding/removing findings and triggering evidence propagation.
+ * Manages the pre-resolution evidence and the post-resolution evidence cases of a
+ * {@link NetworkEditorPanel}, including adding/removing findings and triggering
+ * evidence propagation.
  */
 public class EvidenceManager {
     
@@ -127,7 +128,8 @@ public class EvidenceManager {
     }
     
     /**
-     * This method adds a finding in a node.
+     * Opens the dialog to set a finding of the last selected node: in the current
+     * evidence case in inference mode, in the pre-resolution evidence in edition mode.
      */
     public void addFinding() {
         VisualNode node = this.networkEditorPanel.getVisualNetwork().getLastSelectedNode();
@@ -148,7 +150,13 @@ public class EvidenceManager {
     }
     
     /**
-     * This method removes findings from selected nodes.
+     * This method removes findings from selected nodes: their pre-resolution
+     * findings in edition mode, their findings of the current evidence case in
+     * inference mode. In inference mode it then propagates the current case if
+     * propagation is active.
+     *
+     * @throws PreResolutionNodeInInferenceException in inference mode, if a selected
+     *                                               node has a pre-resolution finding
      */
     public void removeFinding() throws PreResolutionNodeInInferenceException {
         this.networkEditorPanel.setPropagationActive(this.networkEditorPanel.isAutomaticPropagation());
@@ -181,13 +189,6 @@ public class EvidenceManager {
         }
         try {
             if ((this.networkEditorPanel.isPropagationActive()) && (this.networkEditorPanel.getNetworkEditorPanel().getWorkingMode() == NetworkEditorPanel.WorkingMode.INFERENCE)) {
-        /*
-        23/10/2014
-        Solving issue 226
-        https://bitbucket.org/cisiad/org.openmarkov.issues/issue/226/remove-finding-in-inference-mode-displays
-        The previously code was setting the propagation active to false when the propagation was actually success,
-        and thus the propagation was not being performed
-        */
                 this.doPropagation(this.postResolutionEvidence.get(this.currentCase), this.currentCase);
             }
         } catch (NotEvaluableNetworkException | NonProjectablePotentialException | NotEnoughMemoryException |
@@ -230,7 +231,8 @@ public class EvidenceManager {
     }
     
     /**
-     * This method returns list of evidence cases
+     * This method returns the evidence cases that have findings, preceded by the
+     * pre-resolution evidence; the list is empty when there are no findings at all.
      *
      * @return the list of Evidence Cases.
      */
@@ -281,10 +283,14 @@ public class EvidenceManager {
     }
     
     /**
-     * This method sets the list of evidence cases
+     * This method sets the list of evidence cases, makes the last one the current
+     * case, marks the nodes that have findings, and marks every case as not
+     * propagated.
      *
      * @param preResolutionEvidence   pre-resolution evidence.
-     * @param postResolutionInference a list of evidence case.
+     * @param postResolutionInference a list of evidence case, kept (not copied); if
+     *                                it is {@code null} or empty, a single empty case
+     *                                is used.
      */
     public void setEvidence(EvidenceCase preResolutionEvidence, List<EvidenceCase> postResolutionInference) {
         forgetOptimalPolicies();
@@ -327,15 +333,17 @@ public class EvidenceManager {
         }
     }
     
-    /**
-     * This method updates the value of each state for each node in the network
-     * with the current individual probabilities.
-     */
     /** Makes the next propagation compute the optimal policies again. */
     public void forgetOptimalPolicies() {
         this.optimalPolicies = null;
     }
 
+    /**
+     * This method updates the value of each state for each node in the network
+     * with the current individual probabilities: when propagation is active in
+     * inference mode, it propagates every evidence case; otherwise, it propagates
+     * the current case if it has not been propagated.
+     */
     public void updateIndividualProbabilitiesAndUtilities() throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException {
         forgetOptimalPolicies();
         // if some visualNode has a number of values different from the
@@ -356,9 +364,7 @@ public class EvidenceManager {
         
         try {
             if ((this.networkEditorPanel.isPropagationActive()) && (this.networkEditorPanel.getNetworkEditorPanel().getWorkingMode() == NetworkEditorPanel.WorkingMode.INFERENCE)) {
-                // if the network has been changed, propagation must be done in
-                // each evidence case in memory. Otherwise, only propagation in
-                // current case is needed.
+                // Propagation is done in each evidence case in memory.
                 for (int i = 0; i < this.postResolutionEvidence.size(); i++) {
                     this.doPropagation(this.getEvidenceCase(i), i);
                 }
@@ -378,8 +384,8 @@ public class EvidenceManager {
     }
     
     /**
-     * @param innerBox the inner box
-     * @param visualState the visual state
+     * Makes {@code innerBox} hold one value per evidence case, and marks every case
+     * as not propagated, when {@code visualState} holds a different number of values.
      */
     private void updateVisualStateAndEvidence(InnerBox innerBox, VisualState visualState) {
         if (visualState.getNumberOfValues() != this.postResolutionEvidence.size()) {
@@ -392,7 +398,7 @@ public class EvidenceManager {
     
     /**
      * This method removes all the findings established in the current evidence
-     * case.
+     * case and propagates it again.
      */
     public void removeAllFindings() throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         this.networkEditorPanel.setPropagationActive(this.networkEditorPanel.isAutomaticPropagation());
@@ -425,8 +431,9 @@ public class EvidenceManager {
     
     /**
      * This method removes the findings that a node could have in all the
-     * evidence cases in memory. It is invoked when a change takes place in
-     * properties or probabilities of a the node
+     * post-resolution evidence cases in memory, and propagates again each case
+     * that changes when it is in inference mode with automatic propagation. It is
+     * invoked when a change takes place in properties or probabilities of the node
      *
      * @param node the node in which to remove the findings.
      */
@@ -482,8 +489,9 @@ public class EvidenceManager {
     }
     
     /**
-     * This method returns the number of the Evidence Case that is currently
-     * selected
+     * Sets on {@code visualNode} the finding of {@code state}, or removes it if the
+     * node already has that finding, as {@link #setNewFinding} does with
+     * {@code toggle} true.
      *
      * @param visualNode a node
      * @param state      the visual state in which the finding is going to be
@@ -495,12 +503,18 @@ public class EvidenceManager {
     }
     
     /**
-     * This method returns the number of the Evidence Case that is currently
-     * selected
+     * Sets {@code finding} on {@code visualNode}, replacing the finding its variable
+     * had: in the current evidence case in inference mode, in the pre-resolution
+     * evidence, with an {@link AddFindingEdit}, in edition mode. In inference mode,
+     * if propagation is active, it then propagates the current case; if that
+     * fails, the previous finding is restored and the exception is thrown again.
      *
-     * @param visualNode a node.
-     * @param finding    a finding.
-     * @param toggle     a boolean value.
+     * @param visualNode      a node.
+     * @param previousFinding the finding that undoing the edit restores in edition
+     *                        mode, or {@code null}.
+     * @param finding         a finding.
+     * @param toggle          whether to remove the finding instead when the variable
+     *                        already has a finding of the same state.
      */
     public void setNewFinding(VisualNode visualNode, Finding previousFinding, Finding finding, boolean toggle) throws IncompatibleEvidenceException, DoEditException, NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, CannotNormalizePotentialException, ConstraintViolatedException, ThereIsNoPotentialInNodeException {
         Variable variable = visualNode.getNode().getVariable();
@@ -566,8 +580,7 @@ public class EvidenceManager {
     
     /**
      * Calculates minUtilityRange and maxUtilityRange fields. It is an
-     * approximate implementation. The correct computation is given by a method
-     * with the same name, but commented above.
+     * approximate implementation.
      */
     private void calculateMinAndMaxUtilityRanges() {
         computeUtilityRanges(this.networkEditorPanel.getVisualNetwork().getProbNet(), this.minUtilityRange,
@@ -587,11 +600,6 @@ public class EvidenceManager {
                                      Map<Variable, Double> maxRanges) {
         minRanges.clear();
         maxRanges.clear();
-        // The call to TaskUtilities.extendPreResolutionEvidence that used to be here did
-        // nothing for this computation - the utility ranges below do not look at the evidence,
-        // and the method returned the network unchanged. Its only effect was a side one: it
-        // extended the panel's own evidence in place, putting findings the user never entered
-        // in front of them. The extension now belongs to inference, which keeps its own copy.
         ProbNet copy = probNet.copy();
         for (Variable utility : probNet.getVariables(NodeType.UTILITY)) {
             Node node = copy.getNode(utility);
@@ -607,7 +615,9 @@ public class EvidenceManager {
     }
     
     /**
-     * This method does the propagation of the evidence in the network
+     * This method does the propagation of the evidence in the network, with the
+     * pre-resolution evidence and {@code evidenceCase}, keeps the optimal policies
+     * it computes, shows the results in the nodes and marks the case as propagated.
      *
      * @param evidenceCase the evidence case with which the propagation must be
      *                     done.
@@ -640,7 +650,9 @@ public class EvidenceManager {
     }
     
     /**
-     * This method updates the "finding state" of each node
+     * This method updates the "finding state" of each node: it marks the nodes with
+     * a finding in {@code evidenceCase} or in the pre-resolution evidence, unmarks
+     * the others, and repaints.
      *
      * @param evidenceCase the evidence case with which the update must be done.
      */
@@ -669,7 +681,8 @@ public class EvidenceManager {
     }
     
     /**
-     * This method creates a new evidence case
+     * This method creates a new evidence case with the findings of the current one
+     * and makes it the current case.
      */
     public void createNewEvidenceCase() throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         EvidenceCase newEvidenceCase = new EvidenceCase();
@@ -682,7 +695,8 @@ public class EvidenceManager {
     }
     
     /**
-     * This method adds a new evidence case
+     * This method adds a new evidence case and makes it the current case; it
+     * propagates it when propagation is active in inference mode.
      */
     public void addNewEvidenceCase(EvidenceCase newEvidenceCase) throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         this.networkEditorPanel.setPropagationActive(this.networkEditorPanel.isAutomaticPropagation());
@@ -843,8 +857,9 @@ public class EvidenceManager {
     }
     
     /**
-     * This method does the propagation of the evidence for all the evidence
-     * cases in memory.
+     * This method turns propagation on and, in inference mode, propagates the
+     * current evidence case if some case has not been propagated; then it updates
+     * the menu options.
      *
      * @param mainPanelMenuAssistant the menu assistant associated to the main
      *                               panel.

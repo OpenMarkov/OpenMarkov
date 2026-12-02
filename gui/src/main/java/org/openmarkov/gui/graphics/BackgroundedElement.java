@@ -2,6 +2,9 @@ package org.openmarkov.gui.graphics;
 
 import java.awt.*;
 
+/**
+ * A paintable element drawn over a rectangle filled with a given colour, of the size of the element.
+ */
 public class BackgroundedElement<Element extends Paintable> implements Paintable {
     
     private final Element element;

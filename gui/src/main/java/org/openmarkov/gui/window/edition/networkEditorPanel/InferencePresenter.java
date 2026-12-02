@@ -80,7 +80,8 @@ class InferencePresenter {
      *
      * @param caseNumber              number of this evidence case.
      * @param individualProbabilities the results of the evaluation for each variable.
-     * @param evidence                evidence.
+     * @param evidence                findings of the case; a numeric node shows the value
+     *                                of its finding, or that of its pre-resolution finding.
      * @param visualNode              a node.
      */
     private void paintInferenceResultsChanceOrDecisionNode(int caseNumber,

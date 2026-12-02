@@ -103,8 +103,11 @@ import java.util.Objects;
 import java.util.function.Consumer;
 
 /**
- * This class implements the behaviour of a panel where a network will be
- * edited.
+ * Panel that draws a network and lets the user edit it: its nodes and links, their
+ * properties, relations and policies, the zoom, the clipboard and the automatic
+ * layout. In inference mode it shows the findings of the evidence cases and the
+ * results of their propagation in the nodes. Its mouse and keyboard input is
+ * handled by {@link EditorCommandHandlerGenerator}.
  *
  * @author jmendoza
  * @author jlgozalo
@@ -141,6 +144,9 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
 
     private @NotNull BaseTool baseTool = BaseTool.SELECTION;
 
+    /**
+     * Tool chosen in the edition toolbar: selecting and moving elements, drawing links, or creating nodes.
+     */
     public enum BaseTool {
         SELECTION, LINK, NODE,
     }
@@ -154,11 +160,11 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
      */
     private final VisualNetwork visualNetwork;
     /**
-     * Maximum width of the panel.
+     * Width, without zoom, of the area that holds the network, up to {@link #MAX_WIDTH}.
      */
     private double currentWidth = Toolkit.getDefaultToolkit().getScreenSize().getWidth() * 20;
     /**
-     * Maximum height of the panel.
+     * Height, without zoom, of the area that holds the network, up to {@link #MAX_HEIGHT}.
      */
     private double currentHeight = Toolkit.getDefaultToolkit().getScreenSize().getHeight() * 20;
 
@@ -187,6 +193,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         this.preferredNodeToCreate = preferredNodeToCreate;
     }
 
+    /** Returns the type of the nodes that the node tool creates. */
     public NodeType getPreferredNodeToCreate() {
         return this.preferredNodeToCreate;
     }
@@ -196,7 +203,9 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
                                 InputStreamUtils.read(Objects.requireNonNull(NetworkEditorPanel.class.getResourceAsStream("/html/help/network_help.html"))));
 
     /**
-     * Constructor that creates the instance.
+     * Creates the panel for {@code probNet}, in edition mode and with automatic
+     * propagation, with a zoom that fits the network in the tab area, and listens
+     * to the edits of the network.
      *
      * @param probNet   network that will be edited.
      * @param mainPanel application main panel.
@@ -230,16 +239,25 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         this.setBackground(GUIColors.Network.BACKGROUND.getColor());
     }
 
+    /**
+     * Returns the width, without zoom, of the area from the left edge of the panel to the right edge of the
+     * right-most node, as computed by the last {@link #adjustPanelDimension()}.
+     */
     public double getCurrentWidth() {
         return this.currentWidth;
     }
 
+    /**
+     * Returns the height, without zoom, of the area from the top edge of the panel to the bottom edge of the
+     * lowest node, as computed by the last {@link #adjustPanelDimension()}.
+     */
     public double getCurrentHeight() {
         return this.currentHeight;
     }
 
     /**
-     * Changes the presentation mode of the foreground of the nodes.
+     * Records in every node whether it must show its title (true) or its name (false),
+     * and resizes and repaints the panel.
      *
      * @param value new value of the presentation mode of the foreground of the nodes.
      */
@@ -294,10 +312,10 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * Changes the state of the edition and carries out the necessary actions in
-     * each case.
+     * Chooses the tool named by an action command: link creation, object selection
+     * or node creation. Other commands are ignored.
      *
-     * @param baseToolCommand new edition mode state.
+     * @param baseToolCommand name of the action command.
      */
     public void setBaseTool(String baseToolCommand) {
         ActionCommands command = ActionCommands.of(baseToolCommand);
@@ -313,6 +331,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         }
     }
 
+    /** Chooses the tool, updates the edition toolbar and sets the cursor of the tool. */
     public void setBaseTool(@NotNull BaseTool tool) {
         this.baseTool = tool;
         mainPanel.getEditionToolBar().updateFor(this);
@@ -381,21 +400,17 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * Returns the value of the zoomManager.
-     *
-     * @return actual value of zoomManager.
+     * Returns the zoom factor.
      */
     public double getZoom() {
         return this.zoomManager.getZoom();
     }
 
     /**
-     * Changes the value of the zoomManager.
-     *
-     * @param value new zoomManager.
+     * Sets the zoom factor and resizes and repaints the panel; does nothing if the factor does not change.
      */
     public void setZoom(double value) {
-        if (Double.compare(this.zoomManager.getZoom(), value) != 0) { // jlgozalo. 24/08 fix condition to !=
+        if (Double.compare(this.zoomManager.getZoom(), value) != 0) {
             this.zoomManager.setZoom(value);
             Dimension newDimension = new Dimension((int) Math.round(this.getNewWidth()), (int) Math.round(this.getNewHeight()));
             this.setPreferredSize(newDimension);
@@ -414,6 +429,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
 
+    /** Returns the node of the last selected visual node; throws {@link UnreachableException} if none is selected. */
     public Node getSelectedNode() {
         VisualNode selectedNode = this.visualNetwork.getLastSelectedNode();
         if (selectedNode == null) { // This never happens
@@ -423,14 +439,14 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
     
     /**
-     * This method shows a dialog box with the additionalProperties of a node.
-     * If some property has changed, insert a new undo point into the network
-     * undo manager.
+     * Opens the properties dialog of {@code selectedNode}. If the user accepts it,
+     * removes the findings of the node from all the evidence cases and resizes and
+     * repaints the panel.
      *
      * @param selectedNode the selected node
-     * @param newNode      the new node
+     * @param newNode      whether the node has just been created
      *
-     * @return the result
+     * @return whether the user accepted the dialog
      */
     boolean changeNodeProperties(VisualNode selectedNode, boolean newNode) throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         boolean userAcceptedChanges = NetworkEditorPanel.requestNodePropertiesToUser2(ComponentUtilities.getOwner(this), this, selectedNode, newNode);
@@ -443,6 +459,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         return userAcceptedChanges;
     }
 
+    /** Opens the properties dialog of the last selected node; does nothing if no node is selected. */
     public void changeNodeProperties() throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         var selectedNode = this.visualNetwork.getLastSelectedNode();
         if (selectedNode == null) {
@@ -486,6 +503,10 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         }
     }
 
+    /**
+     * Opens the relation dialog of the last selected node. If the user accepts it, removes the findings of the node
+     * from all the evidence cases and resizes and repaints the panel.
+     */
     public void showPotentialDialog(boolean readOnly) throws IncompatibleEvidenceException, NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         Node node = this.visualNetwork.getLastSelectedNode().getNode();
         if (this.requestPotentialValues(ComponentUtilities.getOwner(this), node, readOnly)) {
@@ -496,13 +517,14 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * This method requests to the user the additionalProperties of a node.
+     * Opens the properties dialog of a node, read-only unless the panel is in
+     * edition mode, while the main window is frozen.
      *
      * @param owner              owner window that shows the dialog box.
-     * @param networkEditorPanel
-     * @param node               object that contains the additionalProperties of the node
+     * @param networkEditorPanel panel that shows the node.
+     * @param node               object that contains the properties of the node
      *                           and where changes will be saved.
-     * @param newNode            specifies if the node whose additionalProperties are going
+     * @param newNode            specifies if the node whose properties are going
      *                           to be edited is new.
      *
      * @return true, if the user save the changes on node; otherwise, false.
@@ -520,7 +542,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     private boolean requestPotentialValues(Window owner, Node node, boolean readOnly) throws ThereIsNoPotentialInNodeException {
-        /**
+        /*
          * Object Dialog for potentials edition
          */
         PotentialEditDialog potentialsDialog = new PotentialEditDialog(owner, node, readOnly);
@@ -534,9 +556,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * This method shows a dialog box with the additionalProperties of a link.
-     * If some property has changed, insert a new undo point into the network
-     * undo manager.
+     * Does nothing: links have no properties dialog.
      *
      * @param link the link
      */
@@ -548,9 +568,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * This method shows a dialog box with the additionalProperties of the
-     * network. If some property has changed, insert a new undo point into the
-     * network undo manager.
+     * Opens the properties dialog of the network, read-only outside edition mode.
      */
     public void changeNetworkProperties() {
         // TODO be careful with local pNESupport and extern pNESupport
@@ -560,7 +578,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * This method imposes a policy in a decision node.
+     * Opens the dialog to impose a policy on the last selected node, then deselects all the nodes.
      */
     public void imposePolicyInNode() throws ThereIsNoPotentialInNodeException {
         VisualNode visualNode = this.visualNetwork.getLastSelectedNode();
@@ -570,7 +588,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * This method edits an imposed policy of a decision node.
+     * Opens the dialog of the imposed policy of the last selected node, then deselects all the nodes.
      */
     public void editNodePolicy() throws ThereIsNoPotentialInNodeException {
         VisualNode visualNode = this.visualNetwork.getLastSelectedNode();
@@ -580,7 +598,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * This method removes an imposed policy from a decision node; it does nothing if the node has none.
+     * This method removes the imposed policy from the last selected node; it does nothing if the node has none.
      */
     public void removePolicyFromNode() {
         VisualNode visualNode = this.visualNetwork.getLastSelectedNode();
@@ -713,9 +731,11 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
 
     /**
      * This method updates the expansion state (expanded/contracted) of the
-     * nodes. It is used in transitions from edition to inference mode and vice
-     * versa, and also when the user modifies the current expansion threshold in
-     * the Inference tool bar
+     * nodes: in edition mode every node is contracted; in inference mode the
+     * nodes whose relevance is at least the expansion threshold are expanded and
+     * the others contracted. It is used in transitions from edition to inference
+     * mode and vice versa, and also when the user modifies the current expansion
+     * threshold in the Inference tool bar
      *
      * @param newWorkingMode new value of the working mode.
      */
@@ -744,6 +764,10 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         }
     }
 
+    /**
+     * Opens the temporal evolution dialog of the selected node, or of the whole network when no node is selected;
+     * does nothing when several nodes are selected.
+     */
     public void temporalEvolution() {
         List<VisualNode> selectedNode = this.visualNetwork.getSelectedNodes();
         if (selectedNode.size() == 1) {
@@ -762,9 +786,12 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     /**
      * This method updates all visual states of all visual nodes when it is
      * needed for a navigation operation among the existing evidence cases, a
-     * creation of a new case or when all cases are cleared out.
+     * creation of a new case or when all cases are cleared out, and repaints.
      *
-     * @param option the specific operation to be done over the visual states.
+     * @param option     the operation: {@code "new"} adds a value for a new case,
+     *                   {@code "clear"} leaves the value of a single case, and any
+     *                   other value only changes the case shown.
+     * @param caseNumber the evidence case that the nodes show afterwards.
      */
     public void updateAllVisualStates(String option, int caseNumber) {
         List<VisualNode> allVisualNodes = this.visualNetwork.getAllNodes();
@@ -798,7 +825,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * Sets workingMode
+     * Sets the working mode; changing to inference mode also chooses the selection tool.
      *
      * @param newWorkingMode the new working mode
      */
@@ -814,9 +841,8 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     private static final int EXTRA_PIXELS_SPACE_ON_BOTTOM_SIDE = 140;
 
     /**
-     * If the dimensions of the network are greater than the dimensions of the
-     * panel, changes the dimensions of the panel in order to accommodate the
-     * whole network.
+     * Resizes the panel to hold the whole network, with a margin on the right and
+     * at the bottom, and never smaller than the visible area of its scroll pane.
      */
     public void adjustPanelDimension() {
         double[] bounds = this.visualNetwork.getNetworkBounds((Graphics2D) this.getGraphics());
@@ -834,7 +860,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * Sets the zoomManager so the displayed network fits in the panel.
+     * Lowers the zoom from 1 in steps of 0.1 until the network fits in the tab area of the main panel.
      */
     private void setZoomToFitNetwork() {
         double[] networkBounds = this.visualNetwork.getNetworkBounds((Graphics2D) this.getGraphics());
@@ -872,12 +898,13 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         return this.zoomManager;
     }
     
+    /** Sets the name of this component to {@code "NetworkEditorOf"} followed by {@code baseName}. */
     public void updateName(String baseName) {
         this.setName("NetworkEditorOf" + baseName);
     }
 
     /**
-     * Application main
+     * Application main panel.
      */
     private final MainPanel mainPanel;
     /**
@@ -897,6 +924,9 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
 
     private final ArrayList<DecisionTreeEditor> decisionTreeEditors;
 
+    /**
+     * Whether the panel is used to edit the network or to enter findings and see the results of the inference.
+     */
     public enum WorkingMode {
         EDITION, INFERENCE
     }
@@ -904,9 +934,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     private final List<Consumer<NetworkEditorPanel>> onModificationListener;
 
     /**
-     * This method initializes this.
-     *
-     * @return a new editor panel.
+     * Returns this panel.
      */
     public NetworkEditorPanel getEditorPanel() {
         return this;
@@ -939,12 +967,14 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         return modified;
     }
 
+    /** Adds an action that runs every time the modification state is set, and after saving. */
     public void addOnModification(Consumer<NetworkEditorPanel> action) {
         this.onModificationListener.add(action);
     }
 
     /**
-     * Sets the modification state of the network to a new value.
+     * Sets the modification state of the network to a new value and runs the
+     * actions added with {@link #addOnModification(Consumer)}.
      *
      * @param value new value of the modification state of the network.
      */
@@ -955,6 +985,10 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         }
     }
 
+    /**
+     * Marks the network as saved: records the save in the edit history, clears the modification state and runs the
+     * actions added with {@link #addOnModification(Consumer)}.
+     */
     public void onSave() {
         this.getProbNet().getPNESupport().onSave();
         modified = false;
@@ -964,9 +998,8 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * Returns the name of the file where the network is saved.
-     *
-     * @return a string that contains the name of the file.
+     * Returns {@code null}: nothing sets this file name. The file or address of
+     * the network is given by {@link #source()}.
      */
     public String getNetworkFile() {
         return networkFile;
@@ -982,6 +1015,10 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         return workingMode;
     }
 
+    /**
+     * Returns a tooltip that shows the tooltip text as HTML in a scrollable area of at most 500 × 250 pixels, and
+     * that does not disappear while it is shown.
+     */
     @Override
     public JToolTip createToolTip() {
         JToolTip customTip = new JToolTip();
@@ -1056,8 +1093,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * This method absorbs a node into the rest of the net arc-reversal style. This means updating the only utility
-     * child it might have and removing it next.
+     * Absorbs the last selected node into its utility child and removes it, with an {@link AbsorbNodeEdit}.
      */
     public void absorbNode() throws DoEditException {
         Node node = this.getSelectedNode();
@@ -1065,7 +1101,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * This method absorbs intermediate utility nodes.
+     * Absorbs the parents of the last selected node into it, with an {@link AbsorbParentsEdit}.
      */
     public void absorbParents() throws DoEditException {
         Node node = this.getSelectedNode();
@@ -1073,7 +1109,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * This method has been created for testing.
+     * Opens the relation dialog of the last selected node, read-only outside edition mode.
      */
     public void changePotential() throws IncompatibleEvidenceException, NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         this.showPotentialDialog(workingMode != WorkingMode.EDITION);
@@ -1120,9 +1156,10 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * This method copies the selected nodes to the clipboard.
+     * This method copies the selected nodes, and the selected links between them,
+     * to the clipboard.
      *
-     * @param cut if true, the nodes copied to the clipboard are also removed.
+     * @param cut if true, the selected nodes and links are also removed.
      */
     public void exportToClipboard(boolean cut) {
         this.getVisualNetwork().exportToClipboard(cut, NetworkEditorPanel.CLIPBOARD_ASSISTANT);
@@ -1135,7 +1172,8 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
 
     /**
      * This method imports the content from the clipboard and creates it in the
-     * network.
+     * network, centred at {@code centerNodesTo}. It does nothing outside edition
+     * mode or when the clipboard is empty.
      */
     public void pasteFromClipboard(Point2D.Double centerNodesTo) throws DoEditException {
         if (!NetworkEditorPanel.CLIPBOARD_ASSISTANT.isThereDataStored() || this.getWorkingMode() != WorkingMode.EDITION) {
@@ -1169,8 +1207,8 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     /**
      * Returns the presentation mode of the foreground of the nodes.
      *
-     * @return true if the title of the nodes is the name or false if it is the
-     * name.
+     * @return true if the nodes must show their titles; false if they must show
+     * their names.
      */
     public boolean getByTitle() {
         return this.getVisualNetwork().getByTitle();
@@ -1303,10 +1341,16 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
 
     private final ArrayList<Consumer<NetworkEditorPanel>> onNetworkClose = new ArrayList<>();
 
+    /** Adds an action that runs when this panel is closed. */
     public void onNetworkClose(Consumer<NetworkEditorPanel> onNetworkClose) {
         this.onNetworkClose.add(onNetworkClose);
     }
 
+    /**
+     * Asks whether to save the network if it has unsaved changes, and closes the panel unless the user cancels or
+     * the network is not saved. On closing, also closes its decision tree windows and runs the actions added with
+     * {@link #onNetworkClose(Consumer)}. Returns whether the panel was closed.
+     */
     @Override
     public boolean close() {
         try {
@@ -1326,6 +1370,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
 
     // TODO OOPN end
 
+    /** Registers a decision tree window, so that it is closed with this panel. */
     public void addDecisionTreeWindows(DecisionTreeEditor decisionTreeWindows) {
         this.decisionTreeEditors.add(decisionTreeWindows);
     }
@@ -1334,8 +1379,12 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         this.decisionTreeEditors.remove(decisionTreeWindows);
     }
     
+    /**
+     * Where the network of the panel was read from or last saved to: a file, an address, or none.
+     */
     public sealed interface NetworkSource {
         
+        /** A network kept in a file. */
         public record SourceFile(File file) implements NetworkSource {
             
             @Override public boolean equals(Object other) {
@@ -1343,6 +1392,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
             }
         }
         
+        /** A network read from an address. */
         public record SourceURL(URL url) implements NetworkSource {
             
             @Override public boolean equals(Object other) {
@@ -1350,6 +1400,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
             }
         }
         
+        /** A network with no file or address, such as a new one. */
         public record NoSource() implements NetworkSource {
             
             @Override public boolean equals(Object other) {
@@ -1357,6 +1408,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
             }
         }
         
+        /** Returns whether there is a file or an address. */
         public default boolean isSpecific() {
             return switch (this) {
                 case NoSource noSource -> false;

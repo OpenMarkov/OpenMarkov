@@ -15,6 +15,11 @@ import java.util.Map;
 import java.util.Set;
 import java.util.stream.Collectors;
 
+/**
+ * The keys, mouse buttons and wheel direction held after the last input event and before it, which the input
+ * bindings compare to tell whether an input has just been gained or lost. {@link GlobalInputTracker} updates it;
+ * loading this class installs that tracker.
+ */
 public class InputTracer {
 
     static {
@@ -27,7 +32,9 @@ public class InputTracer {
 
     public static final InputTracer INSTANCE = new InputTracer();
     
+    /** What is held after the last input event. */
     public @NotNull InputStack currentInput;
+    /** What was held before the last input event. */
     public @NotNull InputStack previousInput;
     private @NotNull InputChange currentInputChange;
     private @Nullable InputEvent changeCausingEvent;
@@ -53,11 +60,19 @@ public class InputTracer {
                 '}';
     }
     
+    /**
+     * The keys, mouse buttons and wheel direction held at one moment.
+     */
     public class InputStack {
+        /** Codes of the keys held down, as in {@link KeyEvent#getKeyCode()}. */
         public final Set<Integer> heldKeys;
+        /** Click count of each mouse button held down, by button number ({@code MouseEvent.BUTTON1}...). */
         public final Map<Integer, Integer> heldClicks;
         public final MouseWheel wheel;
         
+        /**
+         * Direction in which the mouse wheel is turning, or {@code NONE}.
+         */
         public enum MouseWheel {
             UP, DOWN, NONE
         }
