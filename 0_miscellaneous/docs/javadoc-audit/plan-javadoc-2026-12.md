@@ -146,19 +146,21 @@ Qué hacer con ellas se decide aparte (ver «Decisiones abiertas»).
 
 | Módulo | Ficheros | Líneas | Problemas de `javadoc` | Agentes previstos |
 |---|---:|---:|---:|---:|
-| `io` | 69 | 17 777 | 9 | 3 |
+| `io`, sin Elvira | 56 | 10 198 | 9 | 2 |
 | `inference` + `inference.des` | 83 | 13 879 | 12 | 3 |
 | `gui` | 424 | 83 809 | 33 | 14 |
 | `learning.algorithm`, `learning.core`, `learning.metric`, `learning.gui` | 91 | 14 626 | 5 | 3 |
 | `bnEvaluation` | 41 | 6 301 | 0 | 1 |
 | `full`, `integrationTests`, `costEffectiveness`, `stochasticPropagationOutput`, `dbGenerator`, `sensitivityAnalysis`, `resttemplate` | 78 | 7 968 | 1 | 2 |
-| **Total** | **786** | **144 360** | **60** | **26** |
+| **Total** | **773** | **136 781** | **60** | **25** |
 
-`annotationProcessing` queda fuera, porque está desactivado en el `pom.xml` raíz y no se compila. Las
+`annotationProcessing` queda fuera, porque está desactivado en el `pom.xml` raíz y no se compila. También
+quedan fuera los paquetes de Elvira de `io` (13 ficheros, 7 579 líneas), porque el equipo decidió no tocar
+ese formato. Las
 líneas cuentan solo `src/main/java`. Las pruebas no se revisan.
 
 **Coste previsto.** En `core` se gastaron unos 53 tokens por línea. Con ese ritmo, el resto son unos
-7,6 millones de tokens, de los que `gui` se lleva unos 4,4.
+7,2 millones de tokens, de los que `gui` se lleva unos 4,4.
 
 **Cómo se reparte.**
 
