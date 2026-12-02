@@ -16,17 +16,10 @@ import javax.swing.tree.TreePath;
 import java.awt.*;
 
 /**
- * Custom {@link BasicTreeUI} that suppresses expand/collapse
- * controls for TreeADD leaf branches.
+ * Look of the tree of a TreeADD editor that draws the expand and collapse controls only for the rows that show a
+ * branch or a potential.
  */
 public class TreeADDUserInterface extends BasicTreeUI {
-	/*
-	 * (non-Javadoc)
-	 * @see
-	 * javax.swing.plaf.basic.BasicTreeUI#paintExpandControl(java.awt.Graphics,
-	 * java.awt.Rectangle, java.awt.Insets, java.awt.Rectangle,
-	 * javax.swing.tree.TreePath, int, boolean, boolean, boolean)
-	 */
 	@Override
     protected void paintExpandControl(Graphics g, Rectangle clipBounds, Insets insets, Rectangle bounds, TreePath path,
                                       int row, boolean isExpanded, boolean hasBeenExpanded, boolean isLeaf) {

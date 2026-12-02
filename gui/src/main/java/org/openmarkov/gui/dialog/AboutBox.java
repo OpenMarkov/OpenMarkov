@@ -22,7 +22,8 @@ import java.util.Objects;
 import java.util.Properties;
 
 /**
- * Class to show an About Box window for the OpenMarkov Project
+ * Modal About window of OpenMarkov: it shows the logo, the product name, the version and date of the build, the
+ * copyright, the license, the authors and the disclaimer, with an OK button that hides it.
  *
  * @author jlgozalo
  * @version 1.0 17/03/2009
@@ -51,24 +52,23 @@ public class AboutBox extends JDialog implements ActionListener {
     private final JButton jButtonOK = new JButton();
     private final GridLayout gridLayoutText = new GridLayout();
     private final FlowLayout flowLayoutButtons = new FlowLayout();
-    /**
-     * String database
-     */
     private final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     /**
-     * AboutBox visual components
+     * This dialog, once it is built.
      */
     private AboutBox anAboutBox = null;
     
     /**
-     * constructor on a open window
+     * Builds the About window with no owner and shows it; since it is modal, the constructor returns when the user
+     * closes it.
      */
     public AboutBox() {
         this(null);
     }
     
     /**
-     * constructor on a parent JFrame
+     * Builds the About window and shows it centred over {@code parent}; since it is modal, the constructor returns when
+     * the user closes it.
      *
      * @param parent the parent frame for centering the dialog, or {@code null}
      */
@@ -158,7 +158,7 @@ public class AboutBox extends JDialog implements ActionListener {
     }
 
     /**
-     * align a foreground in a label with a center alignment
+     * Sets the text of a label and its horizontal alignment.
      */
     private static void setTextInLabelAligned(JLabel theLabel, String theText, int alignment) {
         theLabel.setHorizontalAlignment(alignment);
@@ -166,19 +166,15 @@ public class AboutBox extends JDialog implements ActionListener {
     }
     
     /**
-     * singleton for AboutBox
-     *
-     * @return anAboutBox dialog
+     * Shows this window again and returns it.
      */
     public AboutBox getUniqueInstance() {
         return getUniqueInstance(null);
     }
     
     /**
-     * singleton for AboutBox
-     *
-     * @param parent the parent for the AboutBox frame
-     * @return anAboutBox dialog
+     * Shows this window again and returns it. If this window is not fully built yet, builds and shows a new one owned
+     * by {@code parent} instead, and returns {@code null}.
      */
     private AboutBox getUniqueInstance(JFrame parent) {
         if (anAboutBox == null) { // singleton
@@ -192,8 +188,6 @@ public class AboutBox extends JDialog implements ActionListener {
     /**
      * Close the dialog on a button event. Really, this action only hides the
      * dialog to be reused if required.
-     *
-     * @param actionEvent ActionEvent
      */
     @Override public void actionPerformed(ActionEvent actionEvent) {
         if (actionEvent.getActionCommand().equals(stringDatabase.getString("AboutBox.OK.Text"))) {

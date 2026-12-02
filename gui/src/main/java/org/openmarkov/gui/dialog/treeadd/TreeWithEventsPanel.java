@@ -21,7 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Panel with shows a TreeWithEvents formed by a TreeADDEditorsPanel for each Event Variable of the Potential
+ * Panel that shows a {@link TreeWithEventsPotential} as one {@link TreeADDEditorPanel} for each event variable of the
+ * potential.
  */
 @SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = TreeWithEventsPotential.class) public class TreeWithEventsPanel
 		extends PotentialPanel {
@@ -32,7 +33,7 @@ import java.util.List;
 	public static final int EVENT_TREE_HEIGHT = 200;
 
 	/**
-	 * The builder object of Tree - ADDs
+	 * The tree editors, one for each event variable.
 	 */
 	private ArrayList<TreeADDEditorPanel>  treeADDControllerList;
 
@@ -51,10 +52,6 @@ import java.util.List;
 	 */
 	private List<Variable> events;
 
-	/**
-	 * Constructor
-	 * @param node node edited
-	 */
 	public TreeWithEventsPanel(Node node) {
 		super();
 		try {
@@ -80,10 +77,6 @@ import java.util.List;
 //		return true;
 //	}
 
-	/**
-	 *
-	 * @param node Node to be edited
-	 */
 	@Override public void setData(Node node) {
 
 		this.node = node;
@@ -112,6 +105,5 @@ import java.util.List;
 	}
 
 	@Override public void close() {
-		// TODO Auto-generated method stub
 	}
 }

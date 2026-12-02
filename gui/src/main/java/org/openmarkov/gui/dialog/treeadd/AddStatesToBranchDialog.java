@@ -14,7 +14,8 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Dialog for selecting states to add to a TreeADD branch.
+ * Dialog for selecting states to add to a TreeADD branch. It does not change the branch: the caller reads the check
+ * boxes after {@link #requestValues()}.
  */
 @SuppressWarnings("serial") public class AddStatesToBranchDialog extends OkCancelDialog {
 
@@ -24,7 +25,7 @@ import java.awt.*;
 
 	public AddStatesToBranchDialog(Window owner, TreeADDBranch treeADDBranch, TreeADDPotential parentTreeADD) {
 		super(owner);
-		// Named as the entry of the menu that opens it: it opened without a title (error 181)
+		// Named as the entry of the menu that opens it (error 181)
 		setTitle(stringDatabase.getString("TreeADD.JoinBranches"));
 		this.treeADDBranch = treeADDBranch;
 		this.parentTreeADD = parentTreeADD;
@@ -75,6 +76,9 @@ import java.awt.*;
 		return statesCheckBoxPanel;
 	}
     
+    /**
+     * Shows the dialog and returns the button the user closed it with.
+     */
     public ChosenOption requestValues() {
 		setVisible(true);
         return getSelectedOption();

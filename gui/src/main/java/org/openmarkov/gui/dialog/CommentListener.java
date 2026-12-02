@@ -10,12 +10,11 @@ package org.openmarkov.gui.dialog;
 import org.openmarkov.core.exception.DoEditException;
 
 /**
- * Listener interface notified when a comment foreground associated with a network element
- * has been modified by the user.
+ * Listener notified when the user has changed the text of a comment, such as the comment of a node or of a network.
  */
 public interface CommentListener {
     /**
-     * Called when the comment foreground has changed so the edit can be applied to the model.
+     * Called when the comment text has changed, so that the listener can apply it to the model.
      *
      * @throws DoEditException if the edit cannot be executed
      */

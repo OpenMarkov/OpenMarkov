@@ -17,7 +17,10 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 /**
- * Listener associated to OptionsInferenceDialog.
+ * Listener of the OK and Cancel buttons of a {@link PropagationOptionsDialog}. On OK it sets the propagation of the
+ * network editor panel to automatic or manual, as chosen in the dialog; when automatic propagation is chosen in
+ * inference mode, it also propagates the evidence cases that have not been propagated yet. Both buttons hide the
+ * dialog.
  *
  * @author asaez
  * @version 1.0
@@ -36,9 +39,6 @@ public class PropagationOptionsDialogListener implements ActionListener {
 	 */
     final InferenceToolBar inferenceToolBar;
 
-	/**
-	 * constructor
-	 */
 	public PropagationOptionsDialogListener(PropagationOptionsDialog optionsInferenceDialog, NetworkEditorPanel networkEditorPanel,
 			InferenceToolBar inferenceToolBar) {
 		this.automaticPropagationOptionsDialog = optionsInferenceDialog;
@@ -46,11 +46,6 @@ public class PropagationOptionsDialogListener implements ActionListener {
 		this.inferenceToolBar = inferenceToolBar;
 	}
 
-	/**
-	 * Invoked when an action occurs.
-	 *
-	 * @param actionEvent event information.
-	 */
 	@Override public void actionPerformed(ActionEvent actionEvent) {
 		String command = actionEvent.getActionCommand();
 		String inferenceType = automaticPropagationOptionsDialog.getButtonGroup().getSelection().getActionCommand();

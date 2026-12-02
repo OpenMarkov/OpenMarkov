@@ -15,7 +15,8 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Dialog for removing variables from a TreeADD subtree.
+ * Dialog for selecting variables to remove from the potential of a leaf of a tree. It does not change the potential:
+ * the caller reads the check boxes after {@link #requestValues()}.
  */
 @SuppressWarnings("serial") public class RemoveVariablesDialog extends OkCancelDialog {
 
@@ -25,7 +26,7 @@ import java.awt.*;
 
 	public RemoveVariablesDialog(Window owner, TreeADDBranch treeADDBranch, TreeADDPotential parentTreeADD) {
 		super(owner);
-		// Named as the entry of the menu that opens it: it opened without a title (error 181)
+		// Named as the entry of the menu that opens it (error 181)
 		setTitle(stringDatabase.getString("TreeADD.RemoveVariables"));
 		this.treeADDBranch = treeADDBranch;
 		this.parentTreeADD = parentTreeADD;
@@ -69,6 +70,9 @@ import java.awt.*;
 
 	}
     
+    /**
+     * Shows the dialog and returns the button the user closed it with.
+     */
     public ChosenOption requestValues() {
 
 		setVisible(true);

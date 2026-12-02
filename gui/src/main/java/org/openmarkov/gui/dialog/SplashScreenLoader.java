@@ -32,8 +32,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * SplashScreenOpenMarkov Splash Screen Loader in OpenMarkov to prevent impatient user
- * and to show the progress of loading elements in the Main Program
+ * Splash screen shown while OpenMarkov loads its texts, its preferences and the classes of its plugins, with a
+ * progress bar and a message for each step.
  *
  * @author jlgozalo
  * @version 1.1 - jrico: Reduced most of the complexity of this class while moving it to a {@link SwingWorker} to allow safe
@@ -80,6 +80,10 @@ public class SplashScreenLoader {
     private record Operation(String description, int progress, Runnable action) {
     }
 
+    /**
+     * Shows the splash window and runs the loading steps in a background thread, updating the progress bar and the
+     * message; when the steps end, closes the window and runs {@code onLoadFinishes} on the Swing event thread.
+     */
     public static void asyncLoadWithSplash(final Runnable onLoadFinishes) {
         SwingUtilities.invokeLater(() -> {
             var splashWindow = new JWindow();

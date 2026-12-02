@@ -16,7 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Panel with checkboxes for selecting which variables to add to a TreeADD subtree.
+ * Panel with a check box for each variable that can be added to the potential of a leaf of a tree.
  */
 @SuppressWarnings("serial") public class AddVariablesCheckBoxPanel extends JPanel {
 
@@ -33,6 +33,10 @@ import java.util.List;
 		repaint();
 	}
 
+	/**
+	 * Adds a check box for each variable that {@link TreeADDBranch#getAddableVariables()} gives for the branch; the
+	 * constructor calls it.
+	 */
 	public void initialize() {
 		// setLayout(new BorderLayout());
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));

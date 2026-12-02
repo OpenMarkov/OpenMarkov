@@ -26,6 +26,10 @@ import javax.swing.*;
 	private final JComboBox<String> jComboBoxUpperSymbol;
 	private final JComboBox<String> jComboBoxLowerSymbol;
 
+	/**
+	 * Fills the fields with the bounds of the interval of {@code treeBranch}. A bound equal to the matching end of the
+	 * domain of the root variable, included or left out as in the domain, cannot be edited.
+	 */
 	public ChangeIntervalPanel(TreeADDBranch treeBranch) {
 		min = treeBranch.getLowerBound();
 		max = treeBranch.getUpperBound();
@@ -55,9 +59,9 @@ import javax.swing.*;
 		jComboBoxLowerSymbol.setBounds(10, 64, 48, 20);
 
 		jComboBoxUpperSymbol = new JComboBox<String>(intervalUpperSymbols);
-		if (max.belongsToLeft()) {// "]" intervalLowerSymbols [0]
+		if (max.belongsToLeft()) {// "]" intervalUpperSymbols [0]
 			jComboBoxUpperSymbol.setSelectedItem(intervalUpperSymbols[0]);
-		} else if (!max.belongsToLeft()) {// ")" intervalLowerSymbols [1]
+		} else if (!max.belongsToLeft()) {// ")" intervalUpperSymbols [1]
 			jComboBoxUpperSymbol.setSelectedItem(intervalUpperSymbols[1]);
 		}
 		jComboBoxUpperSymbol.setBounds(285, 64, 48, 20);
@@ -90,10 +94,18 @@ import javax.swing.*;
 		return maxText;
 	}
 
+	/**
+	 * Returns the combo box with the symbol of the lower bound: {@code (} when the bound value is left out of the
+	 * interval, {@code [} when it is included.
+	 */
 	public JComboBox<String> minBelongsToLeft() {
 		return jComboBoxLowerSymbol;
 	}
 
+	/**
+	 * Returns the combo box with the symbol of the upper bound: {@code ]} when the bound value is included in the
+	 * interval, {@code )} when it is left out.
+	 */
 	public JComboBox<String> maxBelongsToLeft() {
 		return jComboBoxUpperSymbol;
 	}

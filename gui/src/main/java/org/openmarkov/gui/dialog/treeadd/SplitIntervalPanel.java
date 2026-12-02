@@ -28,6 +28,10 @@ import java.awt.*;
 
 	}
 
+	/**
+	 * Builds the field of the threshold and the two radio buttons that say whether the threshold belongs to the first or
+	 * to the second interval; the constructor calls it.
+	 */
 	public void initialize() {
 		limitField = new JTextField(4);
 		limitField.setBounds(133, 24, 38, 20);

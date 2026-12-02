@@ -18,16 +18,16 @@ import java.awt.geom.Rectangle2D;
 import java.awt.image.BufferedImage;
 
 /**
- * Factory for creating small node-type icons (chance, decision, utility) used
- * in the TreeADD cell renderer to visually distinguish variable types.
+ * Factory of small icons with a text inside, shaped as a chance node, a decision node, a utility node or an event of
+ * a tree.
  */
 abstract public class IconFactory {
 
 	/**
-     * Creates a chance-node icon (rounded rectangle) with the given foreground.
+     * Creates a chance-node icon (rounded rectangle) with the given text.
 	 *
 	 * @param text the label to render inside the icon
-     * @param f    the font used for the label foreground
+     * @param f    the font of the text
 	 * @return the chance icon
 	 */
 	public static Icon createChanceIcon(String text, Font f) {
@@ -61,12 +61,10 @@ abstract public class IconFactory {
 		return ImageLoader.of(image);
 	}
 	
-	/* *
-	 * Returns the icon for Events in trees. It is the same as createChanceIcon but with another color.
-	 * TODO extract the common part to a private method
-	 * @param text
-	 * @param f
-	 * @return
+	// TODO extract the common part to a private method
+	/**
+	 * Creates an event icon for trees: the shape of {@link #createChanceIcon(String, Font)}, filled in orange with a
+	 * black border.
 	 */
 	public static Icon createEventIcon(String text, Font f){
 		FontRenderContext fr = new FontRenderContext(null, false, false);
@@ -100,10 +98,10 @@ abstract public class IconFactory {
 	}
 	
 	/**
-     * Creates a decision-node icon (rectangle) with the given foreground.
+     * Creates a decision-node icon (rectangle) with the given text.
 	 *
 	 * @param text the label to render inside the icon
-     * @param f    the font used for the label foreground
+     * @param f    the font of the text
 	 * @return the decision icon
 	 */
 	public static Icon createDecisionIcon(String text, Font f) {
@@ -130,10 +128,10 @@ abstract public class IconFactory {
 	}
 
 	/**
-     * Creates a utility-node icon (hexagon) with the given foreground.
+     * Creates a utility-node icon (hexagon) with the given text.
 	 *
 	 * @param text the label to render inside the icon
-     * @param f    the font used for the label foreground
+     * @param f    the font of the text
 	 * @return the utility icon
 	 */
 	public static Icon createUtilityIcon(String text, Font f) {

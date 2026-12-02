@@ -26,13 +26,15 @@ import java.awt.*;
 import java.util.List;
 
 /**
- * Custom {@link TreeCellRenderer} that renders TreeADD nodes with appropriate
- * variable icons (chance, decision, utility) and branch labels.
+ * Renderer of the rows of the tree of a {@link TreeADDPotential}: a subtree shows the node of its root variable, a
+ * branch shows its states or its interval and its label, a leaf potential shows its description in a box, and a
+ * reference shows {@code @} followed by the label it references.
  */
 public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
     private static final long serialVersionUID = 1L;
     /**
-     * Container of SummaryBox' foreground or the variable icon
+     * Shows the states or interval of a branch, the node of the root variable of a subtree, or the label of a
+     * reference.
      */
     private final JLabel leftLabel = new JLabel();
     /**
@@ -40,21 +42,21 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
      */
     private final JLabel rightLabel = new JLabel();
     /**
-     * Font used in icon foreground
+     * Font used in icon text
      */
     private final Font textIconFont;
     
     private final ProbNet probNet;
-    /**
+    /*
      * Precision Proxy: every node of the tree could have its own precision
      * (number of decimals)
      */
     // protected PrecisionProxy precisionProxy;
     
+    // TODO: Add a new constructor with font and default precision values
     /**
-     * TODO: Add a new constructor with font and default precision values
-     *
-     * @param probNet the prob net
+     * Creates a renderer for trees over variables of {@code probNet}, which gives the type of node of the root
+     * variable of each subtree.
      */
     public TreeADDCellRenderer(ProbNet probNet) {
         super(new BorderLayout());
@@ -100,23 +102,20 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
     }
     
     /**
-     * Draws a TreeADDBranch node
+     * Sets up this renderer for a branch: its states or interval on the left and, on the right, its label and, while it
+     * is collapsed, a summary of its child.
      *
-     * @param tree the tree
      * @param branch   TreeADDBranch being painted
      * @param selected Selection Flag: true when this treenode is selected
      * @param expanded true when this treenode is expanded
      * @param leaf     true when this treenode is a leaf
-     * @param row the row
-     * @param hasFocus the has focus
-     * @return the tree cell renderer branch
+     * @return this renderer
      */
     public Component getTreeCellRendererBranch(JTree tree, TreeADDBranch branch, boolean selected, boolean expanded,
                                                boolean leaf, int row, boolean hasFocus) {
         // This kind of nodes won't display an icon
         leftLabel.setIcon(null);
-        // TreeADDBranch always have only one child: a potential that it would
-        // be a TreeADD or a Potential
+        // A TreeADDBranch has at most one child: its potential, or the label of the branch it references
         Object child = tree.getModel().getChild(branch, 0);
         boolean isLeaf = tree.getModel().isLeaf(child);
         if (!leaf && child instanceof TreeADDPotential && !expanded) {
@@ -141,9 +140,11 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
     }
     
     /**
-     * Draws a TreeADDPotential or a TablePotential node
+     * Sets up this renderer for a potential: a subtree shows the node of its root variable; any other potential shows
+     * its description in a box, with the uncertainty icon when it is uncertain.
      *
      * @param potential Potential Node of the ADD/Tree
+     * @return this renderer
      */
     public Component getTreeCellRendererPotential(Potential potential) {
         if (potential instanceof TreeADDPotential treeADDPotential) {
@@ -190,8 +191,8 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
     }
     
     /**
-     * Creates what is displayed in a branch for discretized or finite states
-     * variables
+     * Returns the HTML shown for a branch: for a numeric variable, its name and the interval of the branch, such as
+     * {@code X=[0.0, 1.0)}; for any other variable, the states of the branch, in braces when there are several.
      */
     public static String getBranchDescriptiontHTML(TreeADDBranch treeBranch) {
         String txtLeft = "<html>";

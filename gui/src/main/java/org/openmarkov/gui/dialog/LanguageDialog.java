@@ -29,15 +29,13 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 /**
- * Change Language Dialog to set the language of the application
+ * Modal dialog where the user chooses the language of the application. Accept and Apply set the chosen language and
+ * store it in the preferences; Accept and Cancel close the dialog.
  *
  * @author jlgozalo
  * @version 1.0 26 Jun 2009
  */
 public class LanguageDialog extends JDialog implements LocaleChangeListener {
-	/**
-	 *
-	 */
 	private static final long serialVersionUID = 1L;
 	/**
 	 * singleton
@@ -52,9 +50,6 @@ public class LanguageDialog extends JDialog implements LocaleChangeListener {
 	private JButton jButtonAccept;
 	private JButton jButtonCancel;
 	private JButton jButtonApply;
-	/**
-	 * String database
-	 */
 	private final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
 	/**
 	 * to store temporally the old language to set
@@ -62,9 +57,9 @@ public class LanguageDialog extends JDialog implements LocaleChangeListener {
 	private String oldLanguage;
     
     /**
-	 * constructor on a parent JFrame
+	 * Builds the modal dialog and registers it as a listener of language changes.
 	 *
-	 * @param parent the parent frame for centering the dialog, or {@code null}
+	 * @param parent the frame that owns the dialog, or {@code null}
 	 */
 	private LanguageDialog(JFrame parent) {
 		super(parent, "", true);
@@ -76,19 +71,18 @@ public class LanguageDialog extends JDialog implements LocaleChangeListener {
 	}
 
 	/**
-	 * singleton for LanguageDialog
-	 *
-	 * @return a LanguageDialog dialog
+	 * Returns the only instance of the dialog, building it with no owner if it does not exist yet.
 	 */
 	public static LanguageDialog getUniqueInstance() {
 		return getUniqueInstance(null);
 	}
 
 	/**
-	 * singleton for LanguageDialog
+	 * Returns the only instance of the dialog, building it with {@code parent} as owner if it does not exist yet; once it
+	 * exists, {@code parent} is ignored.
 	 *
-	 * @param parent the parent for the LanguageDialog frame
-	 * @return a LanguageDialog dialog
+	 * @param parent the owner of the dialog if it is built now
+	 * @return the dialog
 	 */
 	public static LanguageDialog getUniqueInstance(JFrame parent) {
 		if (languageDialog == null) { // singleton
@@ -259,7 +253,7 @@ public class LanguageDialog extends JDialog implements LocaleChangeListener {
 	}
 
 	/**
-     * @return a foreground area with instructions
+     * @return a text area with instructions
 	 */
 	protected JTextArea getJTextAreaInstructions() {
 		if (jTextAreaInstructions == null) {
@@ -275,8 +269,8 @@ public class LanguageDialog extends JDialog implements LocaleChangeListener {
 	}
 
 	/**
-	 * process a change in the String Resource Locale, settings all the labels
-	 * menus, and strings in the application to the new selected language
+	 * Takes the new language as the current one and updates the texts of the components of this dialog and of its
+	 * owner to it.
 	 */
 	@Override public void processLocaleChange(LocaleChangeEvent event) {
 		this.oldLanguage = stringDatabase.getLanguage();
@@ -289,7 +283,7 @@ public class LanguageDialog extends JDialog implements LocaleChangeListener {
 	 * Find a language index in the combo box list of the dialog
 	 *
 	 * @param language - the language to find the position in the combo box
-	 * @return the index of the language in the combo box
+	 * @return the index of the language in the combo box, or the number of items if it is not there
 	 */
 	protected int findLanguageIndex(String language) {
 		int index = 0;

@@ -37,7 +37,8 @@ public class ExceptionDialog {
     /**
      * Gets the title and message of an exception and then shows them with a dialog.
      *
-     * @param throwable the exception to show.
+     * @param messagePrexif text put before the message, followed by a space; {@code null} for none.
+     * @param throwable     the exception to show.
      */
     public static void show(@Nullable String messagePrexif, Throwable throwable) {
         ExceptionDialog.show(messagePrexif, throwable, null);
@@ -46,8 +47,9 @@ public class ExceptionDialog {
     /**
      * Gets the title and message of an exception and then shows them with a dialog.
      *
-     * @param throwable the exception to show.
-     * @param frame     the parent component from which the dialog should pop.
+     * @param messagePrexif text put before the message, followed by a space; {@code null} for none.
+     * @param throwable     the exception to show.
+     * @param frame         the parent component from which the dialog should pop.
      */
     public static void show(@Nullable String messagePrexif, Throwable throwable, @Nullable Component frame) {
         TitleAndMessage titleAndMessage = getTitleAndMessage(throwable);
@@ -71,13 +73,14 @@ public class ExceptionDialog {
     /**
      * Gets a title and a message for an {@link Exception}. This is different for different exception classes:
      * <ul>
-     *   <li>If the class extends {@link IOpenMarkovException}, the title and message will come from
+     *   <li>If the class implements {@link IOpenMarkovException}, the title and message will come from
      *   {@code IOpenMarkovException#getExceptionTitle()} and {@code IOpenMarkovException#getExceptionMessage()}.</li>
-     *   <li>If the exception is in a bundle file, it will take the title and message from the
-     *   {@link StringDatabase#getUniqueInstance()}</li>
+     *   <li>Otherwise, they are the strings of {@link StringDatabase#getUniqueInstance()} under the keys
+     *   {@code Name.title} and {@code Name.message}, where {@code Name} is the name without package of the class of the
+     *   exception or, if it has neither key, of its nearest superclass that has one, up to {@link Exception}.</li>
      *   <li>In any other case, the title is the localization of the key {@code "UnlocalizedJavaException.title"} and the
-     *   message is the localization of the key {@code "UnlocalizedJavaException.value"} followed by the
-     *   {@link Exception}'s stacktrace.
+     *   message is the localization of the key {@code "UnlocalizedJavaException.message"} followed by the exception
+     *   and its stack trace.
      *   </li>
      * </ul>
      *
@@ -134,7 +137,7 @@ public class ExceptionDialog {
     }
     
     /**
-     * Represents a title and a message of an {@link IOpenMarkovException}.
+     * A title and a message that describe a throwable; either may be {@code null}.
      */
     private record TitleAndMessage(@Nullable String title, @Nullable String message) {
     }

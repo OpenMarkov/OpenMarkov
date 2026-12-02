@@ -23,13 +23,17 @@ import java.net.URI;
 
 
 /**
- * Dialog displayed when an unexpected or unreachable exception occurs, showing the full
- * stack trace and offering a button to copy it to the clipboard for developer reporting.
+ * Dialog shown for an unexpected or unreachable error. It shows the throwable and its stack trace, and lets the user
+ * copy that text, save the log, or open the page to report a bug to the developers of OpenMarkov.
  */
 public final class UnexpectedThrowableDialog extends BottomPanelButtonDialog {
     
     private static final float TITLE_FONT_SIZE = 14.0f;
     
+    /**
+     * Builds the dialog for {@code e}, titled according to {@code exceptionType}, and places it over the active window
+     * or, if there is none, over the main window. The caller shows it.
+     */
     public UnexpectedThrowableDialog(Throwable e, OMExceptionHandler.ExceptionType exceptionType) {
         super(null);
         this.setTitle(switch (exceptionType) {

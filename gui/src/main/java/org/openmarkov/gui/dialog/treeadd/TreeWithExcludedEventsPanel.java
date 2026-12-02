@@ -18,7 +18,8 @@ import java.awt.Color;
 import java.util.List;
 
 /**
- * Panel with shows a TreeWithEvents formed by a TreeADDEditorsPanel for each Event Variable of the Potential
+ * Panel that shows, in a {@link TreeADDEditorPanel}, the tree of a {@link TreeWithExcludedEventsPotential}, which
+ * leaves out the parents that are events.
  */
 @SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = TreeWithExcludedEventsPotential.class) public class TreeWithExcludedEventsPanel
 		extends PotentialPanel {
@@ -28,9 +29,6 @@ import java.util.List;
 	 */
 	public static final int EVENT_TREE_HEIGHT = 200;
 
-	/**
-	 * The builder object of Tree - ADDs
-	 */
 	private TreeADDEditorPanel treeADDEditorPanel;
 
 
@@ -45,10 +43,6 @@ import java.util.List;
 	 */
 	private List<Variable> events;
 
-	/**
-	 * Constructor
-	 * @param node node edited
-	 */
 	public TreeWithExcludedEventsPanel(Node node) {
 		super();
 		try {
@@ -75,10 +69,6 @@ import java.util.List;
 //		return true;
 //	}
 
-	/**
-	 *
-	 * @param node Node to be edited
-	 */
 	@Override public void setData(Node node) {
 
 		treeWithExcludedEvents = (TreeWithExcludedEventsPotential) node.getPotentials().get(0);
@@ -98,6 +88,5 @@ import java.util.List;
 	}
 
 	@Override public void close() {
-		// TODO Auto-generated method stub
 	}
 }

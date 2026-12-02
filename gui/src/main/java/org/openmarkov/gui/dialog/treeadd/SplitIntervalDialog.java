@@ -64,6 +64,9 @@ import java.awt.*;
 
 	}
     
+    /**
+     * Shows the dialog and returns the button the user closed it with.
+     */
     public ChosenOption requestValues() {
 
 		setVisible(true);
