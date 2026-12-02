@@ -58,9 +58,10 @@ jobs:
         if-no-files-found: error
 
   Build_installers:
-    # Runs in parallel with Build_and_test (tests are skipped here, they already run there).
+    needs: Build_and_test
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         os: [ ubuntu-latest, windows-latest, macos-26-intel ]
     runs-on: ${{ matrix.os }}
