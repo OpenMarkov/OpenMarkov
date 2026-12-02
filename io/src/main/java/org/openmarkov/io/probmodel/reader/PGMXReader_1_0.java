@@ -432,10 +432,10 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
     //                            variable = probNet.getVariable(variableName);
     //                             state = variable.getState(stateName);
     
-    /// /                    } catch (NodeNotFoundException e) {
-    /// /                        e.printStackTrace();
-    /// /                    } catch (InvalidStateException e) {
-    /// /                        e.printStackTrace();
+    // //                    } catch (NodeNotFoundException e) {
+    // //                        e.printStackTrace();
+    // //                    } catch (InvalidStateException e) {
+    // //                        e.printStackTrace();
     //                    } catch (Exception e){
     //                        e.printStackTrace();
     //                    }
