@@ -35,7 +35,7 @@ public class DecisionTreeExpansionGenerateDecisionTree implements GenerateDecisi
 
 	/**
 	 * @param probNet the decision model; the tree is built on a copy of it.
-	 * @param depth   how many levels to expand.
+	 * @param depth   how many levels to expand; must not be negative.
 	 */
 	public DecisionTreeExpansionGenerateDecisionTree(ProbNet probNet, int depth) {
 		this.probNet = probNet.copy();
@@ -48,6 +48,7 @@ public class DecisionTreeExpansionGenerateDecisionTree implements GenerateDecisi
 		this.evidence = preresolutionEvidence != null ? preresolutionEvidence : new EvidenceCase();
 	}
 
+	/** Always throws {@link UnsupportedOperationException}. */
 	@Override
 	public void setConditioningVariables(List<Variable> conditioningVariables) {
 		throw new UnsupportedOperationException(

@@ -18,7 +18,10 @@ import org.openmarkov.core.model.network.potential.Potential;
 
 
 /**
- * Likelihood Weighting algorithm for bayesian networks.
+ * Likelihood weighting for Bayesian networks: the variables without a finding are sampled in topological order, and
+ * each sample is weighted by the probabilities of the findings given the states sampled. The finding of a variable
+ * whose potential has no other variable is left out of the weight, unless its probability is zero, because it
+ * multiplies every sample by the same factor.
  *
  * @author ibermejo
  * @author fjdiez

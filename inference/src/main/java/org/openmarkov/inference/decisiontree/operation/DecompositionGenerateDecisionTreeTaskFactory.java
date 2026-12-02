@@ -5,7 +5,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.DecompositionGenerateDecisionTree;
 
 /**
- * Concrete factory that produces DecompositionGenerateDecisionTree tasks.
+ * Produces {@link DecompositionGenerateDecisionTree} tasks.
  */
 public class DecompositionGenerateDecisionTreeTaskFactory implements GenerateDecisionTreeTaskFactory {
 

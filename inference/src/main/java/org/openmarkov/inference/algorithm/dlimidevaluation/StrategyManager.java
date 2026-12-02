@@ -21,7 +21,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * This class acts as a manager to generate the possible startegies given a net and a horizon
+ * Searches, by brute force or at random, the strategy that maximizes the expected utility of an expanded temporal
+ * network with one decision per time slice. A strategy is coded as the option chosen for each parent configuration of
+ * each decision.
  *
  * @author IagoParis - 28/11/2018
  **/
@@ -139,9 +141,8 @@ public class StrategyManager {
      *******************/
     
     /**
-     * Returns a strategy in a format that OpenMarkov can show and understand
-     *
-     * @return a strategy as a list of decisionPotentials
+     * Returns the current strategy as one policy per decision, in the order of the time slices: a table that gives
+     * probability 1 to the option chosen for each configuration of the parents of the decision.
      */
     public List<Potential> getPotentialForm() {
         List<Potential> strategy = new ArrayList<>();
@@ -171,10 +172,8 @@ public class StrategyManager {
     
     
     /**
-     * Returns a strategy is a easy to use format. It the equivalent of a evolutionary computation genotype
-     *
-     * @return a strategy as a vector of options chosen for each parent configuration of decisions in a slice.
-     * See {@link #options}.
+     * Returns the current strategy: the index of the option chosen for each parent configuration of each decision,
+     * the decisions one after another. The array itself, not a copy.
      */
     public int[] getCompressedForm() {
         return options;
@@ -189,7 +188,7 @@ public class StrategyManager {
      * Evaluates all the strategies of a expanded temporal net. The best strategy is saved in compressed form
      * and returned in potential form.
      *
-     * @param limit A computational limit. No more strategies than the limit will be evaluated.
+     * @param limit A computational limit. Besides the first strategy, at most {@code limit + 1} more are evaluated.
      *
      * @return The strategy in its potential form
      */

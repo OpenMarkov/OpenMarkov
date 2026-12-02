@@ -33,8 +33,8 @@ import java.util.Set;
 import java.util.Stack;
 
 /**
- * This class implements an algorithm to create a Hugin tree from a Markov
- * network.
+ * A forest of {@link HuginClique}s built from a Markov network by eliminating its variables in the order an
+ * elimination heuristic gives: eliminating a variable creates a clique with its node and its neighbours.
  *
  * @author Manuel Arias
  * @author fjdiez
@@ -47,10 +47,8 @@ import java.util.Stack;
 public class HuginForest extends ClusterForest {
 	// Attributes
 	/**
-	 * It is a variable that exists during the construction of the
-     * {@code HuginForest}. It is the collection of the cliques waiting to
-     * be assigned a parent in the {@code HuginForest}. Each clique comes
-	 * with its separator to the variables remaining in the MarkovNet. It is
+	 * The cliques waiting to be assigned a parent in the {@code HuginForest}. Each clique comes
+	 * with its separator to the variables remaining in the Markov network. It is
      * implemented as a {@code HashMap} using the first separator variable
 	 * as a key.
 	 */
@@ -64,15 +62,14 @@ public class HuginForest extends ClusterForest {
 	// Constructors
 
 	/**
-     * Create a {@code HuginForest} from a Markov network and an heuristic.
+     * Create a {@code HuginForest} from a Markov network and an heuristic,
+	 * after linking the query nodes with one another.
 	 * The Markov network received will be destroyed.
 	 *
-     * @param markovNet  {@code MarkovNet}.
-     * @param heuristic  {@code EliminationHeuristic}.
-     * @param queryNodes {@code ArrayList} of {@code Node}. {@code queryNodes}
+     * @param queryNodes nodes of the Markov network; {@code queryNodes}
 	 *                      must contain at least one element.
      */
-	/// TODO: Why this constructor have not PNEsupport?
+	// TODO: Why this constructor have not PNEsupport?
     public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic, List<Node> queryNodes) {
 		super();
 		this.markovNet = markovNet;
@@ -92,11 +89,8 @@ public class HuginForest extends ClusterForest {
 		}
 	}
 	/**
-	 * Creates a HuginForest for a Markov network
-     * The {@code MarkovNet} received will be destroyed.
-	 *
-     * @param markovNet {@code MarkovNet}.
-     * @param heuristic {@code EliminationHeuristic}.
+	 * Creates a HuginForest for a Markov network, eliminating its variables in the order {@code heuristic} gives.
+     * The Markov network received will be destroyed.
      */
     public HuginForest(ProbNet markovNet, EliminationHeuristic heuristic) {
 		super();
@@ -117,8 +111,7 @@ public class HuginForest extends ClusterForest {
 	// Methods
 
 	/**
-	 * @return The set of cliques = rootCliques + its children (recursively) +
-     * orphan cliques ({@code ArrayList} of {@code Node}s).
+	 * Returns the root cliques, their descendants and the orphan cliques.
 	 */
 	@Override public List<ClusterOfVariables> getNodes() {
 		// rootCliques + its children (recursively)
@@ -133,12 +126,6 @@ public class HuginForest extends ClusterForest {
 		return nodes;
 	}
 
-	/**
-     * Change the {@code ClusterForest} structure to convert the given
-     * {@code HuginClique} in rootCluster
-	 *
-     * @param newRoot {@code HuginClique}.
-	 */
 	public void convertToRoot(ClusterOfVariables newRoot) {
 		Stack<ClusterOfVariables> cliquesStack = new Stack<>();
 		ClusterOfVariables actualClique = rootClusters.get(0);
@@ -166,7 +153,7 @@ public class HuginForest extends ClusterForest {
 	}
 
 	/**
-     * @param huginClique {@code HuginClique}.
+	 * Adds {@code huginClique} to the orphan cliques, under its first separator variable.
 	 */
 	private void addOrphanClique(HuginClique huginClique) {
 		// use the first separator variable as a key
@@ -181,8 +168,6 @@ public class HuginForest extends ClusterForest {
 
 	/**
      * @param markovNet  This {@code markovNet} will be destroyed.
-     * @param heuristic  {@code EliminationHeuristic}.
-     * @param queryNodes {@code ArrayList} of {@code Node}s.
      */
     @SuppressWarnings("unused")
     private static ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
@@ -191,11 +176,11 @@ public class HuginForest extends ClusterForest {
 	}
 
 	/**
-     * When adding a clique to the {@code HuginForest} looks for the orphan
-	 * cliques than can be connected as children of that clique
+     * When adding a clique to the {@code HuginForest}, makes children of it the orphan
+	 * cliques whose separator variables are all in it, and removes them from the orphan cliques.
 	 *
      * @param clique          A Hugin clique to be added to the {@code HuginForest}
-	 * @param cliqueVariables cliqueVariables.
+	 * @param cliqueVariables the variables under which the orphan cliques are looked for
 	 */
 	private void relocateOrphanCliques(HuginClique clique, List<Variable> cliqueVariables) {
 		List<HuginClique> auxOrphanCliques;
@@ -219,10 +204,9 @@ public class HuginForest extends ClusterForest {
 	}
 
 	/**
-     * {@code variables2Cluster} associates a variable with a clique that is
-	 * the root clique or that contains that variable in its separator.
-	 *
-	 * @param clique clique
+	 * Associates each variable of {@code clique} with it in {@code variables2Clusters} when the variable has no
+	 * cluster yet, or when the variable is not among the separator variables of its current cluster and is among
+	 * those of {@code clique}.
 	 */
 	private void updateVariables2Clusters(ClusterOfVariables clique) {
 		List<Variable> cliqueVariables = clique.getVariables();
@@ -241,7 +225,10 @@ public class HuginForest extends ClusterForest {
 	}
 
 	/**
-     * @param variable {@code Variable}
+	 * Eliminates {@code variable} from the Markov network: creates a clique with its node and its neighbours,
+	 * moves to it the potentials whose variables are all in the clique, removes from the network the nodes of the
+	 * clique that have no neighbours outside it, makes children of the clique the orphan cliques it can hold, and
+	 * keeps the clique as a root if it has no separator variables or as an orphan otherwise.
 	 */
     protected void removeMarkovNetNode(Variable variable) {
 		Node markovNetNode = markovNet.getNode(variable);
@@ -314,11 +301,6 @@ public class HuginForest extends ClusterForest {
 		}
 	}
 
-	/**
-	 * Returns the orphanCliques.
-	 *
-	 * @return the orphanCliques.
-	 */
 	public Map<Variable, List<HuginClique>> getOrphanCliques() {
 		return orphanCliques;
 	}

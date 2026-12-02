@@ -26,12 +26,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Implementation of DecisionTreeManager using Inference algorithms.
+ * {@link DecisionTreeManager} that builds the trees with the tasks of a {@link GenerateDecisionTreeTaskFactory}.
  */
 public class DecisionTreeManagerImpl implements DecisionTreeManager {
 
     private final GenerateDecisionTreeTaskFactory taskFactory;
 
+    /** Creates a manager that builds the trees with {@link DecisionTreeExpansionTaskFactory}. */
     public DecisionTreeManagerImpl() {
         this(new DecisionTreeExpansionTaskFactory());
     }
@@ -48,6 +49,12 @@ public class DecisionTreeManagerImpl implements DecisionTreeManager {
         return buildDecisionTree(probNet, depth, new EvidenceCase());
     }
 
+    /**
+     * {@inheritDoc}
+     *
+     * @throws NotEvaluableNetworkException.NotApplicableNetwork if the network is neither an influence diagram
+     *                                                           nor a DAN
+     */
     @Override
     public DecisionTreeVisualNode buildDecisionTree(ProbNet probNet, int depth, EvidenceCase branchEvidence)
             throws NotEvaluableNetworkException, IncompatibleEvidenceException,
@@ -55,8 +62,7 @@ public class DecisionTreeManagerImpl implements DecisionTreeManager {
             NotSupportedOperationException {
         NetworkType networkType = probNet.getNetworkType();
         if (!(networkType instanceof InfluenceDiagramType || networkType instanceof DecisionAnalysisNetworkType)) {
-            // A decision tree only makes sense for a decision model. This used to
-            // return null, which travelled to the caller and failed far from here.
+            // A decision tree only makes sense for a decision model.
             throw new NotEvaluableNetworkException.NotApplicableNetwork(probNet,
                     List.of(InfluenceDiagramType.getUniqueInstance(),
                             DecisionAnalysisNetworkType.getUniqueInstance()));

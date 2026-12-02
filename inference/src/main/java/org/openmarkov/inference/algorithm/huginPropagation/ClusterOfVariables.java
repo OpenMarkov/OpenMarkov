@@ -20,10 +20,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * A {@code ClusterOfVariables} is a node in a {@code ClusterForest}.
- * <p>
- * This is in general a hypernode, in the sense that it contains a set of
- * variables, and each of these variables is represented by a {@code Node}.
+ * A node of a {@link ClusterForest}: a set of variables with the prior potentials assigned to it, the evidence
+ * potentials introduced in it, and the messages it exchanges with its parent and its children during propagation.
  *
  * @author Manuel Arias
  * @author fjdiez
@@ -79,8 +77,8 @@ public abstract class ClusterOfVariables {
     // Constructor
     
     /**
-     * @param clusterForest {@code ClusterForest}.
-     * @param variables     {@code ArrayList} of {@code Variable}s.
+     * Creates a cluster of {@code variables}, the list itself, not a copy, and counts it in {@code clusterForest}
+     * without adding it to the forest.
      */
     public ClusterOfVariables(ClusterForest clusterForest, List<Variable> variables) {
         this.clusterForest = clusterForest;
@@ -95,53 +93,36 @@ public abstract class ClusterOfVariables {
     
     // Methods
     
-    /**
-     * @return {@code ArrayList} of {@code ClusterOfVariables}
-     */
     public List<ClusterOfVariables> getChildren() {
         return clusterForest.getChildren(this);
     }
     
-    /**
-     * @return {@code ArrayList} of {@code ClusterOfVariables}
-     */
     public List<ClusterOfVariables> getParents() {
         return clusterForest.getParents(this);
     }
     
-    /**
-     * @return The {@code Object} associated to this node that contains an
-     * {@code ArrayList} of {@code Variable}s.
-     */
+    /** Returns a copy of the variables of the cluster. */
     public List<Variable> getVariables() {
         return new ArrayList<Variable>(variables);
     }
     
-    /**
-     * @param potential {@code Potential}
-     */
     public void addPriorPotential(TablePotential potential) {
         priorPotentials.add(potential);
     }
     
-    /**
-     * @return priorPotentials {@code ArrayList} of {@code Potential}
-     * s.
-     */
+    /** Returns the prior potentials of the cluster: the list itself, not a copy. */
     public List<TablePotential> getAssignedPotentials() {
         return priorPotentials;
     }
     
     /**
-     * Calculates the marginalized multiplication of: {@code priorPotentials,
-     * evidencePotentials} and the recursively collected evidence from
-     * the children of this {@code ClusterOfVariables}.
+     * Returns the message this cluster sends to its parent: the product of its prior potentials, its evidence
+     * potentials and the messages collected recursively from its children, marginalized onto its separator
+     * variables (not marginalized in a root cluster). A stored message is returned without computing it again.
      *
-     * @param storageLevel If its value is 2 the collected evidence is stored in
-     *                     the {@code posteriorPotential} without being marginalized
-     *                     {@code int}
-     *
-     * @return The marginalized multiplication ({@code Potential}).
+     * @param storageLevel what is kept afterwards: {@code NO_STORAGE} keeps the product as the posterior potential
+     *                     and not the message, {@code MEDIUM} keeps the message and not the posterior potential,
+     *                     and {@code FULL} keeps both
      */
     public TablePotential collectEvidence(StorageLevel storageLevel) {
         if (upgoingMessage != null) { // It has been calculated before
@@ -182,9 +163,10 @@ public abstract class ClusterOfVariables {
     }
     
     /**
-     * Sends a message to each child. The message is the multiplication of:
-     * {@code priorPotentials, evidencePotentials} and the upgoing messages
-     * from its other children
+     * Sends a message to each child: the product of the prior potentials, the evidence potentials, the message
+     * received from the parent and the upgoing messages of the other children, marginalized onto the separator
+     * variables of the child. Then sets the posterior potential of each child to the one
+     * {@link #getPosteriorPotential(StorageLevel)} gives, without going further down.
      *
      * @param storageLevel the amount of intermediate operation that are stored.
      */
@@ -233,10 +215,9 @@ public abstract class ClusterOfVariables {
     }
     
     /**
-     * @param child        {@code ClusterOfVariables}.
-     * @param storageLevel {@code int}.
-     *
-     * @return The {@code Potential} sended to {@code child}.
+     * Returns the message for {@code child}: the product of the prior potentials, the evidence potentials, the
+     * message received from the parent and the upgoing messages of the other children, marginalized onto the
+     * separator variables of {@code child}.
      */
     protected Potential getDowngoingPotential(ClusterOfVariables child, StorageLevel storageLevel) {
         TablePotential intermediateProduct = getIntermediateProduct();
@@ -257,9 +238,10 @@ public abstract class ClusterOfVariables {
     }
     
     /**
-     * @param storageLevel {@code int}.
+     * Returns the stored posterior potential or, if there is none, the product of the prior potentials, the
+     * evidence potentials and the messages collected from the children, which is not stored.
      *
-     * @return posteriorPotential {@code Potential}.
+     * @param storageLevel passed to the {@link #collectEvidence(StorageLevel)} of the children
      */
     public TablePotential getPosteriorPotential(StorageLevel storageLevel) {
         if (posteriorPotential != null) {
@@ -277,40 +259,28 @@ public abstract class ClusterOfVariables {
         return DiscretePotentialOperations.multiply(potentials);
     }
     
-    /**
-     * @param posteriorPotential {@code Potential}.
-     */
     public void setPosteriorPotential(TablePotential posteriorPotential) {
         this.posteriorPotential = posteriorPotential;
     }
     
-    /**
-     * @param potential {@code Potential}.
-     */
     public void addEvidencePotential(TablePotential potential) {
         evidencePotentials.add(potential);
     }
     
-    /**
-     * @return separatorVariables {@code ArrayList} of {@code Variable}
-     * s.
-     */
     public List<Variable> getSeparatorVariables() {
         return separatorVariables;
     }
     
     /**
-     * @param separatorVariables {@code ArrayList} of {@code Variable}
-     *                           s. Must be included in {@code cliqueVariables}.
+     * @param separatorVariables variables of this cluster that are also in its parent; empty in a root cluster.
      */
     public void setSeparatorVariables(List<Variable> separatorVariables) {
         this.separatorVariables = separatorVariables;
     }
     
     /**
-     * @param storageLevel {@code int}.
-     *
-     * @return upgoingMessage {@code Potential}.
+     * Returns the stored message to the parent or, if there is none, computes it with
+     * {@link #collectEvidence(StorageLevel)}.
      */
     public TablePotential getUpgoingMessage(StorageLevel storageLevel) {
         if (upgoingMessage != null) {
@@ -319,9 +289,6 @@ public abstract class ClusterOfVariables {
         return collectEvidence(storageLevel);
     }
     
-    /**
-     * @return name {@code String}.
-     */
     public String getName() {
         return name;
     }
@@ -351,9 +318,6 @@ public abstract class ClusterOfVariables {
         }
     }
     
-    /**
-     * Overrides {@code toString} method. Mainly for test purposes.
-     */
     public String toString() {
         String out = name + ": {" + variables.stream()
                                              .map(Variable::getName)
@@ -390,16 +354,13 @@ public abstract class ClusterOfVariables {
         return out.toString();
     }
     
-    /**
-     * @param potential {@code Potential}.
-     */
     protected void setDowngoingPotential(TablePotential potential) {
         downgoingMessage = potential;
     }
     
     /**
-     * @return Clique size = product of number of states of variable (all of
-     * them discrete) {@code int}
+     * Returns the product of the numbers of states of the finite-states variables of the cluster, computed on the
+     * first call and kept.
      */
     public int size() {
         if (clusterSize == 0) {

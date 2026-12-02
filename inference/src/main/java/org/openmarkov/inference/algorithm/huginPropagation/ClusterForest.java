@@ -19,7 +19,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Represent a tree of {@code ClustersOfVariable}.
+ * A graph of {@link ClusterOfVariables} made of one or more trees, whose roots it keeps, together with the cluster
+ * assigned to each variable.
  *
  * @author Manuel Arias
  * @author Francisco Javier Diez
@@ -31,24 +32,18 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 	protected int numClusters;
 	protected final List<ClusterOfVariables> rootClusters;
 	/**
-     * this {@code Map} stores the smallest cluster containing each
-	 * variable.
+     * A cluster containing each variable: the one where the evidence about the variable is introduced and its
+	 * posterior probability is read.
 	 */
 	protected final Map<Variable, ClusterOfVariables> variables2Clusters;
 
 	// Constructors
 
-	/**
-	 * Empty constructor
-	 */
 	public ClusterForest() {
 		rootClusters = new ArrayList<ClusterOfVariables>();
 		variables2Clusters = new HashMap<Variable, ClusterOfVariables>();
 	}
 
-	/**
-     * @param rootCluster {@code ClusterOfVariables}
-	 */
 	public ClusterForest(ClusterOfVariables rootCluster) {
 		this();
 		rootClusters.add(rootCluster);
@@ -57,7 +52,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 	// Methods
 
 	/**
-     * @return {@code ArrayList} of {@code ClusterOfVariables}
+	 * Returns the root clusters and all their descendants.
 	 */
 	@Override public List<ClusterOfVariables> getNodes() {
 		List<ClusterOfVariables> rootCliques = new ArrayList<>(getRootClusters());
@@ -74,33 +69,30 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 	}
 
 	/**
-     * @param cluster {@code ClusterOfVariables}.
+	 * Adds {@code cluster} to the root clusters.
 	 */
 	public void addCluster(ClusterOfVariables cluster) {
 		rootClusters.add(cluster);
 	}
 
 	/**
-     * @param variable {@code Variable}.
 	 * @return One of the clusters containing the variable; more precisely, the
      * cluster associated to that variable in the {@code hashMap}
-	 * variables2Clusters.
+	 * variables2Clusters, or {@code null} if there is none.
 	 */
 	public ClusterOfVariables getCluster(Variable variable) {
 		return variables2Clusters.get(variable);
 	}
 
 	/**
-     * @return The collection stored in this class: {@code ArrayList} of
-     * {@code ClusterOfVariables}
+	 * Returns the root clusters: the list itself, not a copy.
 	 */
 	public List<ClusterOfVariables> getRootClusters() {
 		return rootClusters;
 	}
 
 	/**
-     * @param variable  {@code Variable}.
-     * @param potential {@code Potential}.
+	 * Does nothing.
 	 */
 	public void introduceFindingPotential(Variable variable, Potential potential) {
 	}
@@ -109,25 +101,19 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 		numClusters++;
 	}
 
-	/**
-     * @param cluster {@code ClusterOfVariables}.
-	 */
 	public void setClusterAsRoot(ClusterOfVariables cluster) {
 		rootClusters.add(cluster);
 	}
 
 	/**
-     * @return numClusters {@code int}
+	 * Returns the number of clusters created for this forest, as counted by {@link #increaseNumNodes()}.
 	 */
 	@Override public int getNumNodes() {
 		return numClusters;
 	}
 
 	/**
-	 * Generates a string with root clusters (more than one in construction
-	 * time) and non root clusters.
-	 *
-     * @return {@code String}
+	 * Generates a string with the root clusters, all the clusters and the links.
 	 */
 	public String toString() {
 		String out = "Root cluster";

@@ -53,9 +53,11 @@ public class TemporalEvaluation extends VariableElimination {
     private boolean isTemporal;
     
     /**
-     * @param network Probabilistic network to be resolved
+     * Prepares the evaluation of a copy of {@code network}, with all its decision variables added to the
+     * conditioning variables.
      *
-     * @throws NotEvaluableNetworkException Constructor
+     * @throws NotEvaluableNetworkException.NotApplicableNetwork if the algorithm cannot evaluate networks of this type
+     * @throws ConstraintViolatedException if the network breaks its own constraints or those the algorithm adds
      */
     public TemporalEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         super(network);
@@ -83,6 +85,12 @@ public class TemporalEvaluation extends VariableElimination {
         
     }
     
+    /**
+     * Expands the network over its time slices, extends the pre-resolution evidence, applies the discounts, scales
+     * the utilities, discretizes and absorbs the numeric variables, and then evaluates the network slice by slice.
+     * If a potential cannot be projected, the error is logged and the potentials not yet classified are left out of
+     * the evaluation.
+     */
     public void resolve() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         LogManager.getLogger().debug("Expanding");
         // Expand network
@@ -121,11 +129,13 @@ public class TemporalEvaluation extends VariableElimination {
     
     /**
      * This method project the potentials of the network and classifies the projected potentials by two criteria:
-     * Temporal or atemporal potentials and if they are utility or probability potentials.
+     * Temporal or atemporal potentials and if they are utility or probability potentials. A potential is classified
+     * by its first variable. Constant utility potentials equal to zero and constant probability potentials equal to
+     * one are left out.
      *
      * @param evidenceCase Evidence in that the potentials will be projected
      *
-     * @throws NonProjectablePotentialException NonProjectablePotentialException
+     * @throws NonProjectablePotentialException if a potential cannot be projected on the evidence
      */
     public void tableProjectAndClassifyPotentials(ProbNet probNet, EvidenceCase evidenceCase)
             throws NonProjectablePotentialException {
@@ -167,9 +177,9 @@ public class TemporalEvaluation extends VariableElimination {
     }
     
     /**
-     * This method evaluates the network
-     *
-     * @param probNet Network
+     * Evaluates {@code probNet} from the potentials classified by
+     * {@link #tableProjectAndClassifyPotentials(ProbNet, EvidenceCase)}: computes the atemporal utility and the
+     * utility of each time slice, from slice 0 to the horizon.
      */
     public void evaluateNetwork(ProbNet probNet) {
         utilityPotentialsPerSlice = new ArrayList<>();
@@ -253,6 +263,7 @@ public class TemporalEvaluation extends VariableElimination {
     }
     
     // ------- GETTERS (TO OBTAIN THE RESULTS OF THE ANALYSIS) -----
+    /** Returns the utility of each time slice, from slice 0 to the horizon, resolving the network first if needed. */
     public List<Potential> getUtilityPotentialsPerSlice() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         if (utilityPotentialsPerSlice == null || utilityPotentialsPerSlice.isEmpty()) {
             resolve();
@@ -260,6 +271,7 @@ public class TemporalEvaluation extends VariableElimination {
         return utilityPotentialsPerSlice;
     }
     
+    /** Returns the utility of the atemporal utility potentials, resolving the network first if needed. */
     public Potential getAtemporalUtility() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         if (atemporalUtility == null) {
             resolve();

@@ -23,9 +23,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Create objects for Hugin algorithm inference. This class is nearly empty
- * because the algorithm is implemented in {@code HuginForest} construction
- * and in {@code openmarkov.inference.ClusterPropagation}.
+ * Hugin propagation for Bayesian networks whose variables are all discrete. It is a {@link ClusterPropagation} whose
+ * clusters are the {@link HuginClique}s of a {@link HuginForest}; those classes hold the algorithm.
  *
  * @author Manuel Arias
  * @author fjdiez
@@ -36,14 +35,14 @@ import java.util.List;
 	// Constructor
 
 	/**
-     * @param probNet {@code ProbNet}
-	 * @throws NotEvaluableNetworkException NotEvaluableNetworkException
+	 * @throws NotEvaluableNetworkException.NotApplicableNetwork if the network is not a Bayesian network
+	 * @throws ConstraintViolatedException if a variable is not discrete or the network breaks its own constraints
 	 */
     public HuginPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
 		super(probNet);
 	}
 
-	/// Is it deprecated?
+	// Is it deprecated?
 	/*
 	public static void checkEvaluability(ProbNet probNet) throws NotEvaluableNetworkException {
 		if (!probNet.getNetworkType().equals(BayesianNetworkType.getUniqueInstance()))
@@ -51,9 +50,9 @@ import java.util.List;
 	}
 	*/
 
-	/// Why doesn't HuginPropagation needs to implement setPostResolutionEvidence from Propagation
+	// Why doesn't HuginPropagation needs to implement setPostResolutionEvidence from Propagation
 
-	/// Proposal of implementation
+	// Proposal of implementation
 	@Override protected List<NetworkType> getPossibleNetworkTypes() {
 		ArrayList<NetworkType> possibleNetworkTypes = new ArrayList<>();
 		possibleNetworkTypes.add(BayesianNetworkType.getUniqueInstance());
@@ -61,7 +60,7 @@ import java.util.List;
 	}
 
 
-	/** A numeric chance variable has no states to make a table with, and propagating it failed in several ways. */
+	/** Requires every variable to be discrete: a numeric chance variable has no states to make a table with. */
 	@Override protected List<PNConstraint> getAdditionalConstraints() {
 		return List.of(new OnlyDiscreteVariables());
 	}
@@ -81,22 +80,23 @@ import java.util.List;
 	}
 
 	/**
-	 * Creates a HuginForest for a MarkovNet.
+	 * Creates a {@link HuginForest} for {@code markovNet} with the elimination heuristic of this propagation, which
+	 * is {@code null} until the network has been compiled.
 	 *
-     * @param markovNet {@code ProbNet} This Markov network will be
-	 *                  destroyed.
-     * @return A {@code HuginForest}
+     * @param markovNet Markov network; the forest removes its nodes as it eliminates their variables.
      */
     protected ClusterForest createForest(ProbNet markovNet) {
 		return new HuginForest(markovNet, heuristic);
 	}
 
-	/// Hugin propagation only applies to Bayesian networks, so there is no decision strategy.
+	/// Always throws an `UnsupportedOperationException`: Hugin propagation only applies to Bayesian networks,
+	/// which have no decision strategy.
     public static StrategyTree getOptimalStrategy() {
 		throw new UnsupportedOperationException(
 				"getOptimalStrategy not applicable to Hugin propagation (Bayesian networks only)");
 	}
 
+	/** Does nothing: {@link #getPosteriorValues()} returns the posterior probability of every variable. */
 	@Override
 	public void setVariablesOfInterest(List<Variable> variablesOfInterest) {
 

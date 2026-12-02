@@ -16,11 +16,9 @@ import org.openmarkov.core.model.network.type.NetworkType;
 import java.util.List;
 
 /**
- * Adaptive importance sampling inference algorithm. Reduces variance compared to
- * standard likelihood weighting by iteratively updating the sampling distribution
- * to better approximate the posterior.
- * <p>
- * Currently a stub; the full implementation is pending.
+ * Placeholder for an adaptive importance sampling inference algorithm. It implements no inference, and its
+ * constructor throws a {@code NullPointerException} because {@link #getPossibleNetworkTypes()} returns
+ * {@code null}.
  */
 public class AdaptiveImportanceSampling extends InferenceAlgorithm {
     public AdaptiveImportanceSampling(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {

@@ -12,7 +12,8 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.inference.algorithm.DecisionTreeExpansionGenerateDecisionTree;
 
 /**
- * Produces the tasks that build the decision tree with the algorithm agreed with F. J. Díez.
+ * Produces {@link DecisionTreeExpansionGenerateDecisionTree} tasks, which build the decision tree with
+ * {@link org.openmarkov.inference.algorithm.DecisionTreeExpansion}.
  *
  * @author Manuel Arias
  */

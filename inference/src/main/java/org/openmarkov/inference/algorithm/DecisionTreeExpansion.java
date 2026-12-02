@@ -48,10 +48,8 @@ import java.util.List;
  * Expansion and evaluation of the decision tree of a decision model — an
  * influence diagram or a DAN.
  * <p>
- * This class implements the algorithm agreed with F. J. Díez, in the revised
- * form he wrote in {@code DANs-expansion-and-evaluation.txt} (2026-07-27),
- * which supersedes the pseudocode of {@code DecisionTreeNode.pptx}
- * (2026-05-27). Its shape is deliberately literal:
+ * The code follows the pseudocode written by F. J. Díez in
+ * {@code DANs-expansion-and-evaluation.txt}:
  *
  * <pre>
  * evaluate(probNet, evidence) -&gt; decisionModelEvaluation
@@ -73,37 +71,29 @@ import java.util.List;
  *         merge branches [optimize]
  * </pre>
  *
- * Two purposes are kept apart, which is the point of the design:
  * {@link #expandTree(ProbNet, EvidenceCase, int)} builds a tree down to a
  * requested depth (a full tree may not fit in memory), whereas
  * {@link #evaluate(ProbNet, EvidenceCase)} evaluates. Symmetry is irrelevant
- * while expanding and decisive while evaluating, so the test for it lives in
- * {@code evaluate} alone.
+ * while expanding and decisive while evaluating, so it is tested only where a
+ * model is evaluated: in {@code evaluate} and at the leaves of an expansion.
  * <p>
- * The two conditions that stop the recursion are the ones the revised
+ * The two conditions that stop the recursion are the ones the
  * pseudocode states, and both live where the branches are built: a branch whose
  * remaining depth is zero gets a leaf — evaluated in one go, its inner tree
  * discarded — and a model with nothing left to expand gets a leaf as well. The
  * first kind of leaf is the node of the variable the tree would branch on next,
  * so that it can be expanded later; the second is the utility node of the model.
  * <p>
- * Where the code departs from the letter of the pseudocode is in how an
- * asymmetric model is evaluated in one go. The pseudocode expands one level and
- * evaluates each of its leaves in turn, which in a large model repeats much of
- * the work at every leaf (five times slower than {@link DANDecisionTreeInference}
- * on the mediastinet network at depth 2). The code decomposes the model into
- * symmetric ones instead ({@link DANDecompositionIntoSymmetricDANsInference}), as
- * {@link DANDecisionTreeInference} does with its leaves: the same evaluation, at
- * the cost of the old algorithm.
+ * The code departs from the pseudocode in how an asymmetric model is evaluated
+ * in one go: instead of expanding one level and evaluating each of its leaves,
+ * it decomposes the model into symmetric ones
+ * ({@link DANDecompositionIntoSymmetricDANsInference}), as
+ * {@link DANDecisionTreeInference} does with its leaves.
  * <p>
- * The numerical work is delegated to the primitives already used by
+ * The numerical work is delegated to the primitives also used by
  * {@link DANDecisionTreeInference}: {@link DANOperations#instantiate},
  * {@link ChanceVariableElimination}, {@link DecisionVariableElimination} and the
  * decomposition into symmetric models.
- * Results are therefore expected to agree with that class; the difference is
- * structural — expansion is separated from evaluation, the tree is always
- * returned instead of being produced as a side effect behind a flag, and the
- * recursion lives in methods rather than in a constructor.
  */
 public class DecisionTreeExpansion {
 
@@ -224,10 +214,9 @@ public class DecisionTreeExpansion {
 
 	/**
 	 * A subtree of the requested depth: a leaf when there is no depth left to
-	 * spend, an expansion otherwise. This is where the pseudocode puts the
-	 * stopping condition — on the branch about to be built, rather than inside
-	 * one case of the {@code switch} — so that it governs the several-decisions
-	 * case as well and {@code expand} is never entered with an exhausted depth.
+	 * spend, an expansion otherwise. The stopping condition is checked here, on
+	 * the branch about to be built, so that it governs the several-decisions case
+	 * as well and {@code expand} is never entered with an exhausted depth.
 	 */
 	private Expansion subtree(ProbNet probNet, EvidenceCase evidence, int depth)
 			throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException,

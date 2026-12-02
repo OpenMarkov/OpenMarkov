@@ -24,7 +24,9 @@ import org.openmarkov.core.model.network.type.NetworkType;
 import java.util.*;
 
 /**
- * Father of likelihood wieghting and logic sampling for bayesian networks. It reunites its many similarities.
+ * Base class of the stochastic propagation algorithms for Bayesian networks, {@link LikelihoodWeighting} and
+ * {@link LogicSampling}: it draws weighted samples of the network and estimates the posterior probability of each
+ * variable of interest from them.
  *
  * @author ibermejo
  * @author fjdiez
@@ -81,7 +83,7 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
         return possibleNetworkTypes;
     }
 
-    /** A numeric chance variable cannot be sampled: most of its relations do not know how, and the rest gave nonsense. */
+    /** Requires every variable to be discrete, because a numeric chance variable cannot be sampled. */
     @Override
     protected List<PNConstraint> getAdditionalConstraints() {
         return List.of(new OnlyDiscreteVariables());
@@ -101,11 +103,13 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
     protected abstract double[] getValuesSampledAndWeight() throws NonProjectablePotentialException, ThereIsNoPotentialInNodeException;
 
     /**
-     * Propagates the evidence through the net using a stochastic propagation algorithm.
-     * It returns the posterior values and, if {@code storingSamples} is true,
-     * stores the samples in the variable {@code samples} .
+     * Draws {@link #getSampleSize()} samples and estimates the posterior probability of each variable of interest
+     * as the weighted proportion of samples in each of its states. The variables with a finding are removed from the
+     * list of variables of interest and left out of the result. If storing samples is enabled, the samples are kept
+     * for {@link #getSamples()}.
      *
-     * @return the approximate posterior value(s) for each variable of interest.
+     * @return the approximate posterior probability of each variable of interest without a finding.
+     * @throws IncompatibleEvidenceException.SamplesWeightIsZero if every sample has weight zero
      */
     @Override
     public HashMap<Variable, TablePotential> getPosteriorValues() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, IncompatibleEvidenceException.SamplesWeightIsZero, NonProjectablePotentialException, ThereIsNoPotentialInNodeException {
@@ -223,14 +227,21 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
         return sampleSize;
     }
 
+    /** Sets the seed of the random generator; {@code null} gives a different sequence of samples each time. */
     public void setSeed(Long seed) {
         this.seed = seed;
     }
 
+    /** Returns how long, in milliseconds, the last call to {@link #getPosteriorValues()} took. */
     public double getAlgorithmExecutionTime() {
         return algorithmExecutionTime;
     }
 
+    /**
+     * Keeps the list itself, not a copy, which must be modifiable: {@link #getPosteriorValues()} removes from it the
+     * variables with a finding.
+     * The estimates go to the right variables only if the list follows the order of {@link #getVariablesToSample()}.
+     */
     @Override
     public void setVariablesOfInterest(List<Variable> variablesOfInterest) {
         this.variablesOfInterest = variablesOfInterest;
@@ -241,6 +252,11 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
         this.storingSamples = storingSamples;
     }
 
+    /**
+     * Returns the samples of the last call to {@link #getPosteriorValues()}, one row per sample: the index of the
+     * state of each variable to sample, in the order of {@link #getVariablesToSample()}, followed by the weight. The
+     * rows are filled only if storing samples was enabled.
+     */
     public double[][] getSamples() {
         return samples;
     }
@@ -270,6 +286,7 @@ public abstract class StochasticPropagation extends InferenceAlgorithm implement
         return fusedEvidence;
     }
 
+    /** Returns the result of the last call to {@link #getPosteriorValues()}, or {@code null} if there has been none. */
     public HashMap<Variable, TablePotential> getLastPosteriorValues() {
         return lastPosteriorValues;
     }

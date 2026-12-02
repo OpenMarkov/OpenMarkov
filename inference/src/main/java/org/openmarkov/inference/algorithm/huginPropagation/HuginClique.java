@@ -17,9 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Contains a set of variables. The main difference with
- * openmarkov.inference.ClusterOfVariables is in method
- * openmarkov.inference.ClusterOfVariables#distributeEvidence
+ * A clique of a {@link HuginForest}. It differs from {@link ClusterOfVariables} in the way it distributes the
+ * evidence to its children.
  *
  * @author Manuel Arias
  * @author fjdiez
@@ -30,9 +29,10 @@ public class HuginClique extends ClusterOfVariables {
 	// Constructor
 
 	/**
-     * @param huginForest        {@code HuginForest}
-     * @param cliqueVariables    {@code ArrayList} of {@code Variable}
-     * @param separatorVariables {@code ArrayList} of {@code Variable}
+	 * Creates a clique of {@code cliqueVariables}, counted in {@code huginForest} but not added to it.
+	 *
+     * @param separatorVariables variables of the clique through which it connects to its parent; empty in a root
+	 *                           clique
 	 */
 	public HuginClique(HuginForest huginForest, List<Variable> cliqueVariables, List<Variable> separatorVariables) {
 		super(huginForest, cliqueVariables);
@@ -43,7 +43,9 @@ public class HuginClique extends ClusterOfVariables {
 	// Methods
 
 	/**
-     * @param storageLevel {@code int}
+	 * Multiplies the posterior potential of each child by this clique's posterior potential, marginalized onto the
+	 * separator variables of the child and divided by the upgoing message of the child, and then distributes the
+	 * evidence from each child.
 	 */
 	@Override public void distributeEvidence(StorageLevel storageLevel) {
 		for (ClusterOfVariables childClique : getChildren()) {
@@ -60,9 +62,7 @@ public class HuginClique extends ClusterOfVariables {
 	}
 
 	/**
-     * @param variablesList {@code ArrayList} of {@code Variable}
-     * @return {@code true} if all the variables in
-     * {@code variablesList} are included in the clique variables
+	 * Returns whether all the variables of {@code variablesList} are in the clique.
 	 */
 	public boolean containsAll(List<Variable> variablesList) {
         return variables.containsAll(variablesList);

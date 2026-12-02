@@ -28,9 +28,12 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * This abstract class defines the basic operations to create a
- * {@code ClusterForest} given a {@code ProbNet} and to obtain the
- * individual and join probabilities of a set of variables.
+ * Propagation by clustering in a Bayesian network: it builds a {@link ClusterForest} from the network, introduces the
+ * evidence in its clusters and propagates it to obtain the posterior probability of each variable, or the joint
+ * probability of variables that share a cluster. Subclasses choose the kind of forest.
+ * <p>
+ * The evidence must be set before the first result is asked for: later evidence is added to the findings already in
+ * the clusters, and the messages stored by the earlier propagation are reused.
  *
  * @author Manuel Arias
  * @author fjdiez
@@ -55,9 +58,11 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     private EvidenceCase postResolutionEvidence = new EvidenceCase();
     
     /**
-     * @param probNet {@code ProbNet}.
+     * Prepares the propagation on a copy of {@code probNet}; the cluster forest is built when the evidence is set or
+     * the first result is asked for.
      *
-     * @throws NotEvaluableNetworkException notEvaluableNetworkException
+     * @throws NotEvaluableNetworkException.NotApplicableNetwork if the algorithm cannot evaluate networks of this type
+     * @throws ConstraintViolatedException if the network breaks its own constraints or those the algorithm adds
      */
     public ClusterPropagation(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         super(probNet);
@@ -68,10 +73,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     /**
-     * @param network  network
-     * @param evidence evidence
-     *
-     * @return markovNetworkInference
+     * Projects the potentials of {@code network} on {@code evidence} and builds the Markov decision network of the
+     * projections, leaving out the constant ones that change nothing: utilities equal to 0 and probabilities equal
+     * to 1.
      */
     public static ProbNet projectTablesAndBuildMarkovDecisionNetwork(ProbNet network, EvidenceCase evidence)
             throws NonProjectablePotentialException {
@@ -99,8 +103,6 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         return network.buildMarkovDecisionNetwork(projectedPotentials);
     }
     
-    // Constructor
-    
     public EvidenceCase getPostResolutionEvidence() {
         return postResolutionEvidence;
     }
@@ -115,22 +117,16 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     
     
     /**
-     * Creates a ClusterForest given a MarkovNetwork and a query (a set of
-     * variables of interest).
-     *
-     * @param markovNet {@code ProbNet}.
-     * @param heuristic {@code EliminationHeuristic}.
-     *
+     * Creates a ClusterForest given a Markov network and a query (a set of
+     * nodes of interest), eliminating the variables in the order {@code heuristic} gives.
      */
     protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic,
                                                   List<Node> queryNodes)
     ;
     
     /**
-     * Creates a {@code ClusterForest} given a {@code MarkovNet}.
-     *
-     * @param markovNet {@code ProbNet}.
-     * @param heuristic {@code EliminationHeuristic}.
+     * Creates a {@code ClusterForest} given a Markov network, eliminating its variables in the order
+     * {@code heuristic} gives.
      */
     protected abstract ClusterForest createForest(ProbNet markovNet, EliminationHeuristic heuristic);
     
@@ -138,6 +134,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         return probNet.getNetworkType().equals(BayesianNetworkType.getUniqueInstance());
     }
     
+    /** Always throws {@link UnsupportedOperationException}. */
     public static TablePotential getGlobalUtility() {
         throw new UnsupportedOperationException(
                 "getGlobalUtility not implemented for ClusterPropagation");
@@ -149,13 +146,11 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     /**
-     * Creates a {@code ClusterForest}, introduce the evidence and for each
-     * root cluster collects the evidence and distribute the evidence.
+     * Returns the posterior probability of each of the {@code variablesOfInterest}, compiling the network and
+     * propagating the evidence first if needed. A variable with a finding gets a potential that gives probability 1
+     * to the state of the finding.
      *
-     * @param variablesOfInterest variablesOfInterest
-     *
-     * @return A {@code HashMap} with a potential for each variable
-     * identified by the variable name
+     * @return a potential for each variable of interest, keyed by the variable
      */
     public HashMap<Variable, TablePotential> getPosteriorValues(List<Variable> variablesOfInterest) throws NonProjectablePotentialException, CannotNormalizePotentialException {
         // to be returned
@@ -193,14 +188,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     /**
-     * Creates the {@code clusterForest}, introduces evidence and calls
-     * {@code collectEvidence} in all the root clusters
-     *
-     * @param variables {@code ArrayList} of {@code Variable}
-     *
-     * @return One marginalized potential with the
-     * {@code variablesOfInterest} join probability table.
-     * {@code Potential}
+     * Returns the normalized joint probability of {@code variables}, compiling the network and propagating the
+     * evidence first if needed. The variables must all be in one cluster.
      */
     public TablePotential getJointProbability(List<Variable> variables) throws NonProjectablePotentialException, CannotNormalizePotentialException {
         if (!netCompiled) {
@@ -219,12 +208,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     /**
-     * Looks for the cluster that contains all the {@code queryVariables}
-     *
-     * @param clusterForest  {@code ClusterForest}
-     * @param queryVariables {@code ArrayList} of {@code Variable}
-     *
-     * @return A {@code ClusterOfVariables}
+     * Returns the first cluster of {@code clusterForest} that contains all the {@code queryVariables}, or
+     * {@code null} if none does.
      */
     protected static ClusterOfVariables getQueryCluster(ClusterForest clusterForest, List<Variable> queryVariables) {
         // Brute force algorithm
@@ -266,11 +251,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     /**
-     * For each {@code Finding} in the {@code EvidenceCase} gets the
-     * {@code Potential} associated to the probability and insert this in
-     * the {@code ClusterOfVariables} associated to the finding variable
-     *
-     * @param evidenceCase {@code EvidenceCase}.
+     * Adds to the cluster of the variable of each finding a potential that gives probability 1 to the state of the
+     * finding, keeping the evidence potentials already in the clusters. A finding whose variable has no cluster is
+     * ignored.
      */
     private void introduceEvidence(EvidenceCase evidenceCase) {
         // gets the evidence in an ArrayList<Potential>
@@ -301,23 +284,17 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         }
     }
     
-    /**
-     * @return storageLevel {@code StorageLevel}.
-     */
     public StorageLevel getStorageLevel() {
         return storageLevel;
     }
     
-    /**
-     * @param storageLevel {@code StorageLevel}.
-     */
     public void setStorageLevel(StorageLevel storageLevel) {
         this.storageLevel = storageLevel;
     }
     
     /**
-     * Creates a {@code ClusterForest} given the potentials stored in the
-     * {@code probNet}
+     * Creates a {@code ClusterForest}, with no evidence, from the potentials of the network projected without
+     * evidence, and multiplies the prior potentials of each cluster.
      */
     public void compilePriorPotentials() throws NonProjectablePotentialException {
         //            ProbNet markovNet = probNet.getMarkovDecisionNetwork();
@@ -333,11 +310,8 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     }
     
     /**
-     * Creates an heuristic associated to {@code network}
-     *
-     * @param markovNetwork {@code MarkovDecisionNetwork}
-     *
-     * @return {@code EliminationHeuristic}
+     * Creates a {@link RolloutElimination} heuristic that eliminates the chance and decision variables of
+     * {@code markovNetwork}.
      */
     private static EliminationHeuristic heuristicFactory(ProbNet markovNetwork) {
         List<List<Variable>> variables = new ArrayList<>();

@@ -15,7 +15,8 @@ import org.openmarkov.core.model.network.potential.Potential;
 import java.util.*;
 
 /**
- * Logic Sampling algorithm for bayesian networks.
+ * Logic sampling for Bayesian networks: every variable is sampled, and a sample weighs 1 if it agrees with all the
+ * findings and 0 otherwise.
  *
  * @author ibermejo
  * @author fjdiez
@@ -32,10 +33,8 @@ public class LogicSampling extends StochasticPropagation {
 	}
 
     /**
-     * Creates a random state of the net sampling every node. Then weights this state against the evidence case
-     * stored in {@code evidence} (In Logic Sampling, matching sampled evidence variable with the findings.)
-     * Last, stores in an array the net state (ordered by variable ancestrally) and the weight and returns it.
-     *
+     * Samples every variable, in topological order, from the first potential of its node, and weighs the sample 1 if
+     * the states sampled for the variables with a finding are those of the findings and 0 otherwise.
      *
      * @return a double array that includes first the samples of every sampled variable, ordered ancestrally
      * and last the weight of the state of the net resulting from that sample configuration.
