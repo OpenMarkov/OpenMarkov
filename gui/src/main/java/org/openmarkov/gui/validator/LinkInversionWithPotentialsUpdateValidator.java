@@ -33,11 +33,15 @@ import java.util.List;
 public class LinkInversionWithPotentialsUpdateValidator {
     
     /**
-     * A link can be inverted when two conditions are met:<ol>
-     * <li>Each potential attached to its two nodes is a TablePotential or can be projected to it.</li>
-     * <li>The new links created do not create a cycle.</li>
-     * </ol>
+     * Checks that a directed link joins two chance nodes whose first potentials are of a type the inversion accepts,
+     * and that inverting it would not break any constraint of the network.
      *
+     * @throws CannotInvertUndirectedLinks if the link is undirected
+     * @throws LinkInversionRequiresChanceVariablesWithPotential if a node is not a chance node, has no potential, or
+     *         its first potential is an augmented table, a binomial, a function, a same-as-previous or a univariate
+     *         distribution
+     * @throws ConstraintViolatedException if the inverted link would break a constraint of the network, such as
+     *         creating a cycle
      */
     public static void validate(Link<Node> link) throws LinkInversionRequiresChanceVariablesWithPotential, ConstraintViolatedException, CannotInvertUndirectedLinks {
         if (!link.isDirected()) {
@@ -72,7 +76,7 @@ public class LinkInversionWithPotentialsUpdateValidator {
     }
     
     /**
-     * A node is valid when is a chance node and it contains a valid potential type.
+     * A node is valid when it is a chance node and its first potential is of a valid type.
      *
      */
     private static void validNode(Node node) throws LinkInversionRequiresChanceVariablesWithPotential {
@@ -86,9 +90,8 @@ public class LinkInversionWithPotentialsUpdateValidator {
     }
     
     /**
-     * A potential is valid when can be projected to a TablePotential.
-     *
-     * @return boolean
+     * A potential is valid when it is not an augmented table, a binomial, a function, a same-as-previous or a
+     * univariate distribution.
      */
     private static boolean validPotentialType(Potential potential) {
         
@@ -100,13 +103,6 @@ public class LinkInversionWithPotentialsUpdateValidator {
                 potential instanceof UnivariateDistrPotential));
     }
     
-    /**
-     *
-     * @param node1 the node1
-     * @param node2 the node2
-     *
-     * @return boolean
-     */
     private static boolean validPotentials(Node node1, Node node2) {
         
         boolean validPotentials = false;

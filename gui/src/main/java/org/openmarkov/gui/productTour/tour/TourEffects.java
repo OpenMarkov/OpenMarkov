@@ -13,14 +13,29 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+/**
+ * The effects that a {@link Tour} applies to the windows it covers while it asks the user for an action.
+ */
 public final class TourEffects {
     
+    /**
+     * An effect that cancels another effect while both are applied.
+     */
     public record Deny(TourEffect tourEffect) implements TourEffect {
     }
     
+    /**
+     * An effect that shades the covered windows with the color, except the areas that the
+     * {@link SkipBackgroundOnComponent} effects leave clear. When several are applied, the last one is used.
+     */
     public record UseBackground(Color color) implements TourEffect {
     }
     
+    /**
+     * An effect that draws, with the color and the stroke, the outline of a shape on the component; {@code at} gives
+     * the shape in the coordinates of the component. The constructors that omit them use a rounded rectangle that
+     * surrounds the component with a margin of five pixels, and a stroke three pixels wide.
+     */
     public record DrawBorderOn(Color color, Component component,
                                Function<Component, ? extends Shape> at, @Nullable Stroke stroke) implements TourEffect {
         
@@ -52,6 +67,11 @@ public final class TourEffects {
         
     }
     
+    /**
+     * An effect that keeps a shape on the component clear of the background shading; {@code at} gives the shape in the
+     * coordinates of the component. The constructor that omits it uses a rounded rectangle that surrounds the
+     * component with a margin of five pixels.
+     */
     public record SkipBackgroundOnComponent(Component component,
                                             Function<Component, ? extends Shape> at) implements TourEffect {
         
@@ -66,6 +86,13 @@ public final class TourEffects {
         
     }
     
+    /**
+     * An effect that shows a text box with the message, placed as {@code placement} says with respect to the shape
+     * that {@code componentBounds} gives for the component. With {@code hasContinueButton} the box has a Continue
+     * button that runs the action in {@code onClicksContinueButton}. The glass pane stores in {@code drawnRect} and
+     * {@code continueButtonRect} where it drew the box and the button. The constructors that omit them use
+     * {@link MessagePlacement#BOTTOM}, the bounds of the component and no Continue button.
+     */
     public record ShowMessage(Component component, String message, MessagePlacement placement,
                               Function<Component, ? extends Shape> componentBounds,
                               AtomicReference<Rectangle> drawnRect,
@@ -100,6 +127,9 @@ public final class TourEffects {
         
     }
     
+    /**
+     * An effect that a tour can apply to the windows it covers.
+     */
     public static interface TourEffect {
     
     }

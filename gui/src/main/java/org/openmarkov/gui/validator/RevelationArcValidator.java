@@ -26,8 +26,8 @@ public class RevelationArcValidator {
 	 * revelation arc
 	 *
 	 * @param link the link
-     * @return {@code true} if a link restriction can be applied to the
-	 *         link.
+     * @return {@code true} if the network does not have the {@link NoRevelationArc} constraint and the link goes
+	 *         from a chance or decision node to a chance node.
 	 */
 	public static boolean validate(Link<Node> link) {
         

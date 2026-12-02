@@ -10,10 +10,19 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * Finds the product tours available in the application.
+ */
 public class TourManager {
     
     public static @Nullable Class<? extends Tour> CURRENT_TOUR_CLASS = null;
     
+    /**
+     * Returns, for each class that implements {@link ToursProvider} found by the plugin search, a new instance of it
+     * mapped to its tours.
+     *
+     * @throws UnreachableException if a provider cannot be created with its constructor without parameters
+     */
     public static @NotNull Map<? extends ToursProvider, List<Tour>> availableProductTours() {
         return PluginSearch.init()
                            .childrenOf(ToursProvider.class)

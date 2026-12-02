@@ -44,6 +44,13 @@ import java.util.Map;
 import java.util.function.Supplier;
 import java.util.stream.Stream;
 
+/**
+ * A transparent layer that a {@link Tour} lays over a window. It paints the tour's effects (shaded background, borders,
+ * messages), runs the action of a message's Continue button when the user clicks it, and blocks the mouse and keyboard
+ * input, letting through to the components below only the events that an {@link OverrideInput} of the tour allows.
+ *
+ * @param <Target> the type of the covered window
+ */
 public final class TourGlassPane<Target extends Window> extends JComponent {
     
     private final @NotNull Tour tour;
@@ -273,6 +280,10 @@ public final class TourGlassPane<Target extends Window> extends JComponent {
         }
     }
     
+    /**
+     * Returns the result of the supplier, calling it again, and printing the exception to the error output, each time
+     * it throws a {@link ConcurrentModificationException}; after a thousand retries it throws that exception.
+     */
     static <T> T forceInConcurrentException(Supplier<T> supplier) {
         int attemptToForce = 0;
         while (true) {
@@ -289,6 +300,9 @@ public final class TourGlassPane<Target extends Window> extends JComponent {
         }
     }
     
+    /**
+     * Runs the action, retrying it as {@link #forceInConcurrentException(Supplier)} does.
+     */
     static void forceInConcurrentException(Runnable action) {
         forceInConcurrentException(()->{
             action.run();
@@ -323,6 +337,9 @@ public final class TourGlassPane<Target extends Window> extends JComponent {
         }
     }
     
+    /**
+     * Makes each of the next ten paints first fit this layer to the size of the window's root pane.
+     */
     public void resetRepaintCount() {
         this.forceResetInRepaintInPaint = TourGlassPane.FORCE_RESET_N_TIMES_IN_REPAINT;
     }

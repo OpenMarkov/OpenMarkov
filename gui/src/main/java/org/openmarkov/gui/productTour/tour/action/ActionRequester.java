@@ -22,10 +22,19 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 
+/**
+ * Asks the user, during a {@link Tour}, to click on a component, to type a text or to read a message, and waits until it
+ * is done. Each request blocks the calling thread until then, so it must not be made from the event dispatch thread,
+ * which has to deliver the user's input. Subclasses are told of each request through {@link #text}, {@link #click} and
+ * {@link #doMessage}, called once the request is set up and before the wait.
+ */
 public abstract class ActionRequester {
     
     protected final Tour tour;
     
+    /**
+     * Released when the requested action is done, which ends the wait; each request creates a new one.
+     */
     protected Semaphore semaphore;
     
     protected ActionRequester(Tour tour) {
@@ -52,6 +61,12 @@ public abstract class ActionRequester {
         
     }
     
+    /**
+     * Asks the user to type in the component of the request, and returns when, after a key event, its text meets the
+     * request's condition. Meanwhile the component has a green border and is kept clear of the background shading, the
+     * request's message is shown and the {@code configUI} effects are applied; at the end they are removed, together
+     * with the override inputs added for the request.
+     */
     public final void requestText(@NotNull TextRequest textRequest, TourEffects.TourEffect... configUI) {
         var effects = new ArrayList<TourEffects.TourEffect>(configUI.length + 2);
         if (textRequest.getMessage() != null) {
@@ -79,8 +94,17 @@ public abstract class ActionRequester {
         );
     }
     
+    /**
+     * Called once a text request is set up, just before waiting for the user.
+     */
     protected abstract void text(@NotNull TextRequest textRequest);
     
+    /**
+     * Asks the user for the click of the request, and returns when it is done. Only clicks of the requested kind inside
+     * the request's area reach the component. Meanwhile the component, unless it is a menu item, has a green border and
+     * is kept clear of the background shading, the request's message is shown and the {@code configUI} effects are
+     * applied; at the end they are removed, together with the override inputs added for the request.
+     */
     public final void requestClick(@NotNull ClickRequest clickRequest, TourEffects.TourEffect... configUI) {
         AtomicBoolean isSelected = new AtomicBoolean(false);
         var effects = new ArrayList<TourEffects.TourEffect>(configUI.length + 3);
@@ -148,8 +172,16 @@ public abstract class ActionRequester {
         );
     }
     
+    /**
+     * Called once a click request is set up, just before waiting for the user.
+     */
     protected abstract void click(@NotNull ClickRequest clickRequest);
     
+    /**
+     * Shows the contents in a message with a Continue button, placed with respect to the component, or to the active
+     * window when {@code component} is {@code null}, and returns when the user presses Continue. The {@code configUI}
+     * effects are applied meanwhile.
+     */
     public void requestPopInfo(Component component, String contents, MessagePlacement placement, TourEffects.TourEffect... configUI) {
         var message = new TourEffects.ShowMessage(component == null ? this.tour.getActiveWindow() : component, contents, placement, component1 -> component1.getBounds(),
                                                   new AtomicReference<>(null), true,
@@ -162,6 +194,9 @@ public abstract class ActionRequester {
         this.tour.removeEffects(message);
     }
     
+    /**
+     * Called once a message with a Continue button is shown, just before waiting for the user to press the button.
+     */
     protected abstract void doMessage(TourEffects.ShowMessage message);
     
 }

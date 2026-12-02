@@ -17,7 +17,7 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /******
- * This class validates if a chance or decision node can be absorbed into an utility node.
+ * This class validates if a chance or decision node can be absorbed into its utility children.
  *
  * @author iagoparís - summer 2018
  *
@@ -29,8 +29,8 @@ public class AbsorbNodeValidator {
     }
 
     /**
-     * @return whether the node is of chance or decision and all its children are utility nodes without children; for
-     * a decision, those utilities can only depend on what is known when deciding
+     * @return whether the node is of chance or decision, has children, and all its children are utility nodes without
+     * children; for a decision, those utilities can only depend on what is known when deciding
      */
     public static boolean hasTheShape(Node node) {
 

@@ -16,7 +16,9 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Renderer for the Multi criteria table
+ * Renderer for the Multi criteria table. Except in the first row, which holds the headers, it shows each cell as a
+ * combo box: with the uses of a criterion (cost or effectiveness) or with the discount units, as the renderer type
+ * says.
  *
  * @author Jorge
  */

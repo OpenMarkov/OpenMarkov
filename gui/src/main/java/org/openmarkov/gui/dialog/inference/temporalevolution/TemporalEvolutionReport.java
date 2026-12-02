@@ -23,7 +23,9 @@ public class TemporalEvolutionReport {
 	// Methods
 
 	/**
-	 * creates a new xlsx book with temporal evolution of a variable
+	 * creates a new xlsx book with temporal evolution of a variable. The table is written transposed: a row for each
+	 * column of the table after the first, headed by its header, and a column for each row of the table. The extension
+	 * {@code .xlsx} is added to {@code filename} when it lacks it.
 	 *
 	 * @throws IOException if an I/O error occurs
 	 */
@@ -63,11 +65,11 @@ public class TemporalEvolutionReport {
 
 	}
 
-	/**
-	 * creates a new xls book with temporal evolution of a variable
-	 *
-	 * @throws IOException if an I/O error occurs
-	 */
+//	/**
+//	 * creates a new xls book with temporal evolution of a variable
+//	 *
+//	 * @throws IOException if an I/O error occurs
+//	 */
 //	public void write(String filename, JTable jtable) throws IOException {
 //		HSSFWorkbook hwb = new HSSFWorkbook();
 //		String sheetName = filename;

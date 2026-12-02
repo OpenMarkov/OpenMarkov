@@ -8,20 +8,18 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Utility that recursively updates the foreground of all Swing components in a container
+ * Utility that recursively updates the texts of all Swing components in a container
  * when the application language changes at runtime. Uses the component's {@code name}
  * property as the resource key for lookup in {@link StringDatabase}.
  */
 public class UpdateLocalizationInComponents {
     
     /**
-     * Method to change behaviours in a container using Java Reflection API. All
-     * the different objects must comply with a strictly naming convention to
-     * prevent string not to be updated properly. When the objects will be
-     * created by programmers, the "name" property of the object must be set as
-     * "ContainerOwner.ComponentVariableName" where the ContainerOwner is the
-     * name of the container where the component belongs to. All other objects
-     * must implement there own listeners.
+     * Sets the texts of the components in the container, and of those nested in it, to the strings of the
+     * {@link StringDatabase} whose keys are built from each component's name: {@code name.Text} for buttons that
+     * have a text, labels, text areas and text fields; {@code name.Title.Text} for the titles of dialogs and frames;
+     * {@code name} and {@code name.Mnemonic} for the text and mnemonic of menus and menu items. When the container is
+     * a menu, its own text and its items are updated too, except the recent-file items.
      *
      * @param c the container to be updated
      */

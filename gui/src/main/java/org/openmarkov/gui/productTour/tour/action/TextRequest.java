@@ -12,6 +12,10 @@ import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
 
+/**
+ * A request, made during a tour, that the user type in a text component until its text meets a condition. It is
+ * built with chained calls.
+ */
 public class TextRequest {
     
     private final @NotNull JTextComponent component;
@@ -29,21 +33,34 @@ public class TextRequest {
         this.validWhen = validWhen;
     }
     
+    /**
+     * Sets the area, as a function of the component, with respect to which a message set afterwards is placed.
+     */
     public TextRequest at(@NotNull Function<Component, Shape> at) {
         this.at = at;
         return this;
     }
     
+    /**
+     * Sets the area with respect to which a message set afterwards is placed.
+     */
     public TextRequest at(@NotNull Supplier<Shape> at) {
         this.at = (ignored)->at.get();
         return this;
     }
     
+    /**
+     * Sets the message shown to the right of the area while the request lasts; it is placed with respect to the area
+     * set before this call.
+     */
     public @NotNull TextRequest withMessage(@NotNull String message) {
         this.message=new TourEffects.ShowMessage(component, message, MessagePlacement.RIGHT, this.at);
         return this;
     }
     
+    /**
+     * Sets the message shown while the request lasts; it is placed with respect to the area set before this call.
+     */
     public @NotNull TextRequest withMessage(@NotNull String message, @NotNull MessagePlacement messagePlacement) {
         this.message=new TourEffects.ShowMessage(component, message, messagePlacement, this.at);
         return this;

@@ -20,8 +20,9 @@ import java.awt.*;
 
 /**
  * Dialog that configures a temporal evolution analysis, letting the user choose
- * the number of time slices, scope, and pre-resolution evidence before running
- * the computation.
+ * the number of cycles and, for a decision, a scenario whose states are added to
+ * the pre-resolution findings. Pressing OK stores the number of cycles in the
+ * network's temporal options and opens a {@link TraceTemporalEvolutionDialog}.
  */
 public class TemporalEvolutionDialog extends OkCancelDialog {
     
@@ -32,9 +33,6 @@ public class TemporalEvolutionDialog extends OkCancelDialog {
     private ScopeSelectorPanel scopeSelectorPanel;
     private Node selectedNode;
     private EvidenceCase preResolutionEvidence;
-//  Constructor split because now we have two cases: temporal evolution of a selected node and temporal evolution by criterion
-
-//Former constructor.
 
 //	/**
 //	 * Constructor. initialises the instance.
@@ -139,13 +137,17 @@ public class TemporalEvolutionDialog extends OkCancelDialog {
     
     public ScopeSelectorPanel getScopeSelectorPanel() {
         if (scopeSelectorPanel == null) {
-            //20/10/2022 calling scopeSelectorPanel with temporalEvolution flag for not using "type panel" with (global/one decision)
+            //calling scopeSelectorPanel with temporalEvolution flag for not using "type panel" with (global/one decision)
             //scopeSelectorPanel = new ScopeSelectorPanel(probNet, preResolutionEvidence);
             scopeSelectorPanel = new ScopeSelectorPanel(probNet, preResolutionEvidence, true);
         }
         return scopeSelectorPanel;
     }
     
+    /**
+     * Adds the scenario to the pre-resolution findings, stores the number of cycles in the network's temporal options
+     * and opens the temporal evolution of the node, or of the criteria of the network when there is no node.
+     */
     @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
     @Override protected boolean doOkClickBeforeHide() throws Exception {
         preResolutionEvidence.addFindings(scopeSelectorPanel.getSelectedFindings());

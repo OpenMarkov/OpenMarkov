@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.*;
 
 /**
- * Table to show temporal evolution of temporal variables
+ * Table to show temporal evolution of temporal variables, or of decision criteria for each option of a decision
  *
  * @author myebra
  * @version 2 cyago - 09/11/2022 - temporal evolution by criterion and discount added
@@ -35,7 +35,10 @@ import java.util.*;
 @SuppressWarnings("serial")
 public class TemporalEvolutionTablePane extends JScrollPane {
 
-    //09/11/2022 - Took out of the constructor for avoiding code repetition
+    /**
+     * Renders numbers up to 100 with at most three decimals and larger ones rounded, and the first column with the
+     * colors of frozen cells.
+     */
     final TableCellRenderer cellRenderer = new DefaultTableCellRenderer() {
         private final DecimalFormat formatter = new DecimalFormat("0.###", new DecimalFormatSymbols(Locale.US));
 
@@ -68,6 +71,14 @@ public class TemporalEvolutionTablePane extends JScrollPane {
 
 
 
+    /**
+     * Builds the table of the temporal evolution of a variable: a column for each conditioning variable, one for the
+     * states of the variable unless it is a utility, and one for each cycle. A cell shows "-" for a cycle in which the
+     * variable does not exist, and, for a chance variable, for an option of the conditioning variables under which all
+     * its probabilities are zero. With {@code isCumulative}, a utility shows in each cycle the sum up to that cycle.
+     *
+     * @param temporalEvolution the values of the copies of the variable of interest, one per cycle
+     */
     public TemporalEvolutionTablePane(Map<Variable, TablePotential> temporalEvolution, ProbNet expandedNetwork,
                                       Variable variableOfInterest, List<Variable> conditioningVariables, int numSlices, boolean isUtility,
                                       boolean isCumulative) {
@@ -133,7 +144,6 @@ public class TemporalEvolutionTablePane extends JScrollPane {
             lastColumnIndex++;
         }
 
-//cmyago 09/11/2022 - Took out of the constructor for avoiding code repetition
 //		TableCellRenderer cellRenderer = new DefaultTableCellRenderer() {
 //			private DecimalFormat formatter = new DecimalFormat("0.###", new DecimalFormatSymbols(Locale.US));
 //
@@ -155,7 +165,6 @@ public class TemporalEvolutionTablePane extends JScrollPane {
 //				return super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
 //			}
 //		};
-//cmyago end
 
         // Fill data
         Double[] values = new Double[numRows];
@@ -194,7 +203,6 @@ public class TemporalEvolutionTablePane extends JScrollPane {
         setAutoscrolls(true);
     }
 
-    //09/11/2022 constructor for utility nodes and criteria addressing discount, upfront costs, and state filters
     /**
      * Constructor for getting temporal evolution by criterion table.
      * Displays a table with the temporal evolution of the criteria list given by criterionNames
@@ -202,8 +210,9 @@ public class TemporalEvolutionTablePane extends JScrollPane {
      * @param decisionVariable conditioning decision
      * @param markedCheckBoxes criteria to be shown
      * @param criterionNames   names of the criteria whose temporal evolution is shown
-     * @param arrayXYSeries    list of XYSeries each of one contain one row of the table
-     * @param timeSlice        number of time slices to be written (columns)
+     * @param arrayXYSeries    the series of values, one for each option of the decision and each criterion, in that
+     *                         order; only those of the criteria to be shown become rows of the table
+     * @param timeSlice        last cycle written: there is a column for each cycle from 0 to it
      */
     public TemporalEvolutionTablePane(Variable decisionVariable, boolean[] markedCheckBoxes, boolean isCumulative, List<String> criterionNames, List<XYSeries> arrayXYSeries, int timeSlice) {
         super();
@@ -297,6 +306,9 @@ public class TemporalEvolutionTablePane extends JScrollPane {
         return table;
     }
     
+    /**
+     * Table model whose cells cannot be edited.
+     */
     public static class NonEditableModel extends DefaultTableModel {
         @Override public boolean isCellEditable(int row, int column) {
             return false;
