@@ -29,8 +29,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Potential which consists on a TreeADDPotential where conditioned variable has type event and
- * computed TTE only depends on its chance parents.
+ * Potential which consists on a TreeADDPotential over the conditioned variable and its parents that are not events:
+ * the sampled value only depends on those parents, and the parents that are events are ignored.
  *
  * @author cmyago
  * @version 1 14/03/2023; Created for Cochlear implant
@@ -56,10 +56,9 @@ public class TreeWithExcludedEventsPotential extends Potential implements DESSim
     
     
     /**
-     * Creates a new TreeWithEventsPotential with variables as its list of Variable and role as PotentialRole
+     * Creates a new TreeWithExcludedEventsPotential whose tree has the first parent that is not an event at its root.
      *
-     * @param variables potential variables
-     * @param role      potential PotentialRole
+     * @param variables the conditioned variable followed by its parents
      */
     public TreeWithExcludedEventsPotential(List<Variable> variables, PotentialRole role) {
         super(variables, role);
@@ -78,15 +77,12 @@ public class TreeWithExcludedEventsPotential extends Potential implements DESSim
     }
     
     /**
-     * Creates a new TreeWithEventsPotential copying treeWithExcludedEvents
+     * Creates a new TreeWithExcludedEventsPotential copying treeWithExcludedEvents, with a copy of its tree
      *
-     * @param treeWithExcludedEvents TreeWithEventsPotential to be created
+     * @param treeWithExcludedEvents TreeWithExcludedEventsPotential to be copied
      */
     public TreeWithExcludedEventsPotential(TreeWithExcludedEventsPotential treeWithExcludedEvents) {
         this(treeWithExcludedEvents.getVariables(), treeWithExcludedEvents.role);
-        // The copied tree used to be built and dropped - the local variable was never
-        // assigned - so the copy kept the fresh empty tree of the delegated constructor
-        // instead of the tree of the original.
         noEventTree = (TreeADDPotential) treeWithExcludedEvents.getNoEventTree().copy();
         copyAttributesFrom(treeWithExcludedEvents);
     }
@@ -94,9 +90,6 @@ public class TreeWithExcludedEventsPotential extends Potential implements DESSim
     /**
      * Returns if an instance of a certain Potential type makes sense given the
      * variables and the potential role: in a network of events, with a parent that is an event and one that is not
-     *
-     * @param variables
-     * @param role
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         if (!(node.getProbNet().getNetworkType() instanceof DESNetworkType)) return false;
@@ -109,23 +102,20 @@ public class TreeWithExcludedEventsPotential extends Potential implements DESSim
     
     
     /**
-     * Returns a List<Variable> with the parent variables with VariableType.EVENT
-     *
-     * @return List<Variable> with the parent variables with VariableType.EVENT
+     * Returns the parent variables with VariableType.EVENT
      */
     public List<Variable> getEvents() {
         return events;
     }
     
-    //14/08/2022 refactored for avoiding nuisance variance
+    /** Samples the conditioned variable with the tree, after removing from {@code parents} the findings of the events. */
     @Override
     public double sampleConditionedVariable(double[] randomNumbers, EvidenceCase parents) throws OpenMarkovException {
         List<Variable> eventVariables = parents.getVariables()
                                                .stream()
                                                .filter(variable -> variable.getVariableType() == VariableType.EVENT)
                                                .toList();
-        //19/03/2023 - only one event in parents - FIXME throw exception without changing method signature; consider to add exception
-        //31/05/2024 - treewithoutevents can be used with chance nodes and, therefore some of the configurations may not have events (see inEurHeart=
+        //treewithoutevents can be used with chance nodes and, therefore some of the configurations may not have events (see inEurHeart=
 //		if ( eventVariables.size()!=1) throw new RuntimeException("TreeWithEventsPotential#sampleConditionedVariable: There must be exactly one event in parents configuration");
         for (Variable event : eventVariables) {
             parents.removeFinding(event);
@@ -163,15 +153,16 @@ public class TreeWithExcludedEventsPotential extends Potential implements DESSim
     }
     
     /**
-     * @param evidenceCase               <code>EvidenceCase</code>
-     * @param inferenceOptions
-     * @param alreadyProjectedPotentials <code>List</code> of already projected potentials
+     * Always throws {@link NonProjectablePotentialException}: this potential cannot be converted to a table.
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> alreadyProjectedPotentials) throws NonProjectablePotentialException {
         throw new NonProjectablePotentialException.PotentialCannotBeConvertedToATable(this);
     }
     
+    /**
+     * Always throws {@link NonProjectablePotentialException}: this potential cannot be converted to a table.
+     */
     @Override public Potential project(EvidenceCase evidenceCase) throws NonProjectablePotentialException {
         throw new NonProjectablePotentialException.PotentialCannotBeConvertedToATable(this);
     }
@@ -205,13 +196,13 @@ public class TreeWithExcludedEventsPotential extends Potential implements DESSim
         return copied;
     }
     
-    //03/01/2023; added after merge because it was added to Potential as an abstract method
+    /** Returns {@code null}: reordering is not implemented for this potential. */
     @Override
     public Potential reorder(List<Variable> newOrderOfVariables) {
         return null;
     }
     
-    //03/01/2023; added after merge because it was added to Potential as an abstract method
+    /** Returns {@code null}: reordering is not implemented for this potential. */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
         return null;

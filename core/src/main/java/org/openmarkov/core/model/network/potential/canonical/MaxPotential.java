@@ -26,8 +26,9 @@ import java.util.List;
 @PotentialType(names = "OR / MAX") public class MaxPotential extends MinMaxPotential {
     
     /**
-     * @param model     {@code ICIModel}.
-     * @param variables {@code ArrayList} of {@code Variable}.
+     * Creates a model of type {@code model} with the default parameters.
+     *
+     * @param variables the conditioned variable followed by its parents
      */
     public MaxPotential(ICIModelType model, List<Variable> variables) {
         super(model, variables);
@@ -35,8 +36,6 @@ import java.util.List;
     
     /**
      * Constructor for MaxPotential that assumes the ICIModelType is GENERAL_MAX
-     *
-     * @param variables List of variables
      */
     public MaxPotential(List<Variable> variables) {
         this(ICIModelType.GENERAL_MAX, variables);
@@ -48,25 +47,20 @@ import java.util.List;
     
     /**
      * Returns if an instance of a certain Potential type makes sense given
-     * the variables and the potential role.
-     *
-     * @param node      {@code Node}
-     * @param variables {@code ArrayList} of {@code Variable}.
-     * @param role      {@code PotentialRole}.
-     *
-     * @return True if it is valid
+     * the variables and the potential role, as {@link ICIPotential#validate} decides.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         return ICIPotential.validate(node, variables, role);
     }
     
+    /** Always throws {@link NotSupportedOperationException}. */
     @Override
     public Potential project(EvidenceCase evidenceCase) {
         throw new NotSupportedOperationException();
     }
     
     /**
-     * @return A {@code TablePotential} with two variables: {@code conditionedVariable} and {@code pseudoVariable}.
+     * @return A {@code TablePotential} with two variables: {@code pseudoVariable} and {@code conditionedVariable}.
      */
     @Override
     public TablePotential getDeltaPotential() {
@@ -100,11 +94,12 @@ import java.util.List;
      *                     node given the parent node) or the leak probability.
      *
      * @return The accrued potential. {@code TablePotential}. I.e., if
-     * subPotential is P(y) then the accrued potential is P(Y&#62;=y), and if
-     * the subPotential is P(y|x) then the accrued potential is P(Y&#62;=y|x).
+     * subPotential is P(y) then the accrued potential is P(Y&#60;=y), and if
+     * the subPotential is P(y|x) then the accrued potential is P(Y&#60;=y|x).
      * <p>
-     * Efficient computation for the Noisy MAX
-     * ConditionC subPotential is a probability table of one variable
+     * Reference: Efficient computation for the Noisy MAX
+     * <p>
+     * Condition: subPotential is a probability table of one variable
      * or a probability table of one variable given another variable.
      */
     @Override
@@ -199,7 +194,6 @@ import java.util.List;
     }
     
     @Override public boolean isUncertain() {
-        // TODO Auto-generated method stub
         return false;
     }
     

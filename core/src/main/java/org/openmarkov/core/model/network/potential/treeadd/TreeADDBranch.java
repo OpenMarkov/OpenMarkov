@@ -22,10 +22,11 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * {@code TreeADDBranch} represents branch of a treeADD. If the top variable of the
+ * A branch of a {@link TreeADDPotential}. If the top variable of the
  * treeADD is numeric a branch is defined by two thresholds: a minimum and a
- * maximum. If top variable is finite states, then each branch is defined
- * by its states. In both cases each branch has a potential assigned. If the
+ * maximum. If the top variable has states (finite-states, discretized or event),
+ * each branch is defined by its states. A branch holds its own potential or, when
+ * it is a reference, uses the potential of the labeled branch it references. If the
  * branch is a leaf, its potential is any kind of potential except a
  * {@code TreeADDPotential}
  *
@@ -33,15 +34,15 @@ import java.util.stream.Collectors;
  */
 public class TreeADDBranch implements ClassLocalizable {
     /**
-     * Each TreeADDBranch has an associated potential
+     * The potential of this branch; {@code null} when the branch is a reference to another branch
      */
     private Potential potential = null;
     
     private Variable rootVariable;
     
     /**
-     * If the topVariable of the tree is a finite states or a discretized
-     * variable each branch has an associated state.
+     * If the topVariable of the tree is a finite states, a discretized or an event
+     * variable, each branch has one or more associated states.
      */
     private List<State> states;
     
@@ -63,10 +64,9 @@ public class TreeADDBranch implements ClassLocalizable {
     private boolean statesBranch;
     
     /**
-     * If this treeADD is embedded in a larger treeADD and role is not INTERVENTION, then parentVariables
-     * is the set of variables of that treeADD.
+     * The variables of the tree this branch belongs to.
      * This attribute is used when building a TreeADD at the GUI.
-     * This attribute is not necessary for interventions.
+     * This attribute is not necessary for interventions, whose branches may have {@code null} here.
      */
     private List<Variable> parentVariables;
     
@@ -85,11 +85,10 @@ public class TreeADDBranch implements ClassLocalizable {
     private String indent = "    ";
     
     /**
-     * Constructor for discretized and finite states variables
+     * Constructor for discretized and finite states variables; the branch has no potential yet.
      *
-     * @param branchStates    List of the branch states
-     * @param topVariable     Top variable
-     * @param parentVariables List of the parent variables
+     * @param branchStates    states of the top variable that lead to this branch
+     * @param parentVariables the variables of the tree the branch belongs to
      */
     public TreeADDBranch(List<State> branchStates, Variable topVariable, List<Variable> parentVariables) {
         this.states = branchStates;
@@ -103,10 +102,8 @@ public class TreeADDBranch implements ClassLocalizable {
     /**
      * Constructor for discretized and finite states variables
      *
-     * @param branchStates    List of the branch states
-     * @param topVariable     Top variable
-     * @param potential       Potential
-     * @param parentVariables List of the parent variables
+     * @param branchStates    states of the top variable that lead to this branch
+     * @param parentVariables the variables of the tree the branch belongs to
      */
     public TreeADDBranch(List<State> branchStates, Variable topVariable, Potential potential,
                          List<Variable> parentVariables) {
@@ -119,11 +116,7 @@ public class TreeADDBranch implements ClassLocalizable {
     /**
      * Constructor for numeric variables
      *
-     * @param lowerBound      Lower bound threshold
-     * @param upperBound      Upper bound threshold
-     * @param topVariable     Top variable
-     * @param potential       Potential
-     * @param parentVariables List of parent variables
+     * @param parentVariables the variables of the tree the branch belongs to
      */
     public TreeADDBranch(Threshold lowerBound, Threshold upperBound, Variable topVariable, Potential potential,
                          List<Variable> parentVariables) {
@@ -139,10 +132,9 @@ public class TreeADDBranch implements ClassLocalizable {
     /**
      * Constructor for discretized and finite states variables with reference
      *
-     * @param branchStates    List of the branch states
-     * @param topVariable     Top variable
-     * @param reference       Reference
-     * @param parentVariables List of the parent variables
+     * @param branchStates    states of the top variable that lead to this branch
+     * @param reference       label of the branch whose potential this branch uses
+     * @param parentVariables the variables of the tree the branch belongs to
      */
     public TreeADDBranch(List<State> branchStates, Variable topVariable, String reference,
                          List<Variable> parentVariables) {
@@ -157,11 +149,8 @@ public class TreeADDBranch implements ClassLocalizable {
     /**
      * Constructor for numeric variables with reference
      *
-     * @param lowerBound      Lower bound threshold
-     * @param upperBound      Upper bound threshold
-     * @param topVariable     Top variable
-     * @param reference       Reference
-     * @param parentVariables List of parent variables
+     * @param reference       label of the branch whose potential this branch uses
+     * @param parentVariables the variables of the tree the branch belongs to
      */
     public TreeADDBranch(Threshold lowerBound, Threshold upperBound, Variable topVariable, String reference,
                          List<Variable> parentVariables) {
@@ -178,6 +167,10 @@ public class TreeADDBranch implements ClassLocalizable {
         this.indent = indent;
     }
     
+    /**
+     * Returns a copy of this branch with its own list of states, thresholds and copy of the potential; the variables
+     * and the referenced branch are shared with this branch.
+     */
     public TreeADDBranch copy() {
         TreeADDBranch branch = null;
         if (potential != null) {
@@ -235,6 +228,10 @@ public class TreeADDBranch implements ClassLocalizable {
         this.states = states;
     }
     
+    /**
+     * Returns the variables of the tree that can still be added to the potential of this leaf: those that the tree
+     * can ask for, except the root variable of this branch and those the potential already has.
+     */
     public List<Variable> getAddableVariables() {
         Variable conditionedVariable = potential.getConditionedVariable();
         List<Variable> addableVariables = TreeADDPotential.variablesToAskFor(parentVariables, conditionedVariable);
@@ -271,6 +268,7 @@ public class TreeADDBranch implements ClassLocalizable {
         }
     }
     
+    /** Returns the potential of this branch or, when it is a reference, the one of the branch it references. */
     public Potential getPotential() {
         return (potential != null || referencedBranch == null) ? potential : referencedBranch.getPotential();
     }
@@ -295,6 +293,7 @@ public class TreeADDBranch implements ClassLocalizable {
         this.upperBound = upperBound;
     }
     
+    /** Checks whether {@code numericValue} lies in the interval of this branch; a {@code null} bound sets no limit. */
     public boolean isInsideInterval(double numericValue) {
         return (lowerBound == null || lowerBound.isBelow(numericValue)) && (
                 upperBound == null || upperBound.isAbove(numericValue)
@@ -374,6 +373,7 @@ public class TreeADDBranch implements ClassLocalizable {
         return out;
     }
     
+    /** Makes this branch a reference to {@code treeADDBranch}, whose label it takes; its own potential is dropped. */
     public void setReferencedBranch(TreeADDBranch treeADDBranch) {
         this.reference = treeADDBranch.getLabel();
         this.referencedBranch = treeADDBranch;
@@ -395,6 +395,10 @@ public class TreeADDBranch implements ClassLocalizable {
         }
     }
     
+    /**
+     * Returns a copy of this branch over the variables of {@code copyNet} that have the names of its variables; a
+     * referenced branch is copied too.
+     */
     public TreeADDBranch deepCopy(ProbNet copyNet) {
         Variable newRootVariable = Potential.findVariableToCopy(copyNet, this.rootVariable, "a branch of a tree");
         List<State> newStates = null;

@@ -12,6 +12,9 @@ import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.OnlyTemporalVariables;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 
+/**
+ * Network type of partially observable Markov decision processes (POMDPs), whose variables are all temporal.
+ */
 @NetworkTypeInfo(name = "POMDP", visualName = "POMDP")
 public sealed class POMDPType extends NetworkType permits DECPOMDPType {
     private static final POMDPType INSTANCE = new POMDPType();

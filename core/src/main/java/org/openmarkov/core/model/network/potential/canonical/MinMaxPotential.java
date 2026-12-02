@@ -84,7 +84,7 @@ public abstract class MinMaxPotential extends ICIPotential {
     protected abstract TablePotential getDeltaPotential();
     
     /**
-     * @param potential Potential
+     * @param potential the table of a link or of the leak, whose first variable is the conditioned variable
      *
      * @return C<sub>y</sub><sup>x<sub>i</sub></sup> potential.
      * {@code TablePotential}
@@ -103,13 +103,6 @@ public abstract class MinMaxPotential extends ICIPotential {
      * The factorization of this model: one accrued potential per parent, one for the leak, and the
      * delta. Given a model in which A-&#62;D and B-&#62;D, this returns C<sub>D'</sub><sup>A</sup>,
      * C<sub>D'</sub><sup>B</sup>, C<sub>D'</sub><sup>*</sup> and delta<sub>D,D'</sub>.
-     *
-     * <p>It used to accrue what {@link #buildFactorization} handed it, and that list was already
-     * accrued: every parent's contribution came out summed twice, the delta came out summed as though
-     * it were a distribution, and a second delta was put in front of the lot. Five factors instead of
-     * four, two of them mentioning the child. Nothing called this method, so nothing noticed. The
-     * method it called was named buildSubpotentialList, which is what invited the mistake: it does
-     * not return subpotentials, and it is called buildFactorization now.
      *
      * @return the factors this model breaks into
      */
@@ -148,7 +141,7 @@ public abstract class MinMaxPotential extends ICIPotential {
     }
 
     /**
-     * Builds the pseudo variable of {@code conditionedVariable}: same states, name marked with
+     * Builds the pseudo variable of {@code conditionedVariable}: same number of states, name marked with
      * "pseudo-".
      */
     private static Variable createPseudoVariable(Variable conditionedVariable) {
@@ -203,8 +196,7 @@ public abstract class MinMaxPotential extends ICIPotential {
     /**
      * Builds the factors this model breaks into: the accrued potential of each link, the accrued
      * potential of the leak, and the delta. Note what it returns - the FINISHED factorization, not the
-     * raw per-link tables it starts from. It was called buildSubpotentialList, and that name cost a
-     * defect: {@link #getTablePotentials} accrued its result a second time.
+     * raw per-link tables it starts from.
      *
      * @return {@code List} of {@code TablePotential}, one per link plus the leak plus the delta
      */
@@ -239,9 +231,7 @@ public abstract class MinMaxPotential extends ICIPotential {
         MinMaxPotential potential = (MinMaxPotential) super.deepCopy(copyNet);
         // The pseudo variable is not a node of the network - it exists only inside the
         // factorization - so it is built, never looked up. Built here from the copy's own
-        // conditioned variable, as both constructors build it. Taking the original's instead, as
-        // this line used to, handed the two potentials the same object and undid the fresh one the
-        // copy constructor had already made.
+        // conditioned variable, as both constructors build it.
         potential.pseudoVariable = createPseudoVariable(potential.getConditionedVariable());
         return potential;
     }

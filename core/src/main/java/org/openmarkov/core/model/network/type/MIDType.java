@@ -13,6 +13,10 @@ import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.OnlyTemporalVariables;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 
+/**
+ * Network type of Markov influence diagrams (MIDs), whose variables may be temporal or atemporal, and in which the
+ * parents of a utility node are either all utility nodes or none of them.
+ */
 @NetworkTypeInfo(name = "MID", visualName = "Markov Influence Diagram", alternativeNames = "MPAD")
 public final class MIDType extends NetworkType {
 	// Attributes

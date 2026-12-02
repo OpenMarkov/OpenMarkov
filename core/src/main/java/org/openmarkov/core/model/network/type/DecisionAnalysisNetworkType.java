@@ -13,6 +13,10 @@ import org.openmarkov.core.model.network.constraint.NoMixedParents;
 import org.openmarkov.core.model.network.constraint.NoRevelationArc;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 
+/**
+ * Network type of decision analysis networks (DANs), which may have revelation links and link restrictions, and in
+ * which the parents of a utility node are either all utility nodes or none of them.
+ */
 @NetworkTypeInfo(name = "DAN", visualName = "Decision Analysis Network")
 public final class DecisionAnalysisNetworkType extends NetworkType {
     private static final DecisionAnalysisNetworkType INSTANCE = new DecisionAnalysisNetworkType();

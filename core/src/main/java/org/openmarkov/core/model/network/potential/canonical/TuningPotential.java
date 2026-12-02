@@ -23,7 +23,9 @@ import java.util.List;
 
 /**
  * Implements the tuning canonical model, first designed for its use in the
- * Optifox project It is limited to variables with only 3 possible values
+ * Optifox project. It is limited to variables with only 3 possible values. Each
+ * auxiliary variable, the leak included, counts -1, 0 or +1 for its state 0, 1 or 2,
+ * and the child takes state 0, 1 or 2 when the sum is negative, zero or positive.
  *
  * @author Iñigo
  * @author Manuel Arias
@@ -31,14 +33,15 @@ import java.util.List;
 @PotentialType(names = "Tuning")
 public class TuningPotential extends ICIPotential {
     /**
-     * The canonical model is limited to a child with only tree states
+     * The canonical model is limited to a child and parents with only three states
      */
     private static final int NUM_STATES = 3;
     
     /**
-     * Constructor for TuningModelPotential.
+     * Constructor for TuningPotential; throws {@link UnrecoverableException} when a variable does not have three
+     * states.
      *
-     * @param variables List of variables
+     * @param variables the conditioned variable followed by its parents
      */
     public TuningPotential(List<Variable> variables) {
         super(ICIModelType.TUNING, checkedVariables(variables));
@@ -59,11 +62,6 @@ public class TuningPotential extends ICIPotential {
         return variables;
     }
     
-    /**
-     * Copy constructor
-     *
-     * @param tuningPotential Tuning potential
-     */
     public TuningPotential(TuningPotential tuningPotential) {
         super(tuningPotential);
     }
@@ -73,24 +71,24 @@ public class TuningPotential extends ICIPotential {
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the variables and the potential role
-     *
-     * @param node      Node
-     * @param variables List of variables
-     * @param role      Potential role
-     * @return True if it is valid
+     * Returns if an instance of a certain Potential type makes sense given the variables and the potential role:
+     * as {@link ICIPotential#validate} decides, and with three states in every variable.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         return ICIPotential.validate(node, variables, role)
                 && variables.stream().allMatch(variable -> variable.getNumStates() == NUM_STATES);
     }
     
+    /** Always throws {@link NotSupportedOperationException}. */
     @Override
     public Potential project(EvidenceCase evidenceCase) {
         throw new NotSupportedOperationException();
     }
     
-    /** @return the four numbers the table of a parent is built from, or the size of the whole table */
+    /**
+     * @return the two lengths the parameters of a parent can have: 4, the numbers its table is built from, or the
+     * size of the whole table
+     */
     @Override public int[] noisyParametersSizes(Variable parent) {
         return new int[]{4, super.noisyParametersSizes(parent)[0]};
     }
@@ -101,7 +99,6 @@ public class TuningPotential extends ICIPotential {
      * c<sub><i>i</i></sub><sup>++</sup>, c<sub><i>i</i></sub><sup>+-</sup>,
      * c<sub><i>i</i></sub><sup>-+</sup>, c<sub><i>i</i></sub><sup>--</sup>
      *
-     * @param parent     Parent variable
      * @param parameters the whole table, or those four numbers
      */
     // The 3x3 noisy table holds P(Z | X) column by column, one column per state
@@ -118,10 +115,6 @@ public class TuningPotential extends ICIPotential {
             values[4] = 1.0;
             values[5] = 0.0;
             values[6] = parameters[1]; // c+-
-            // The complement of ITS OWN column: this cell used to repeat the expression of
-            // values[1] (the x=- column), so with asymmetric parameters the x=+ column did
-            // not add up to 1 and the table was not a probability distribution. The symmetric
-            // parameters of the existing test could not tell the two expressions apart.
             values[7] = 1 - parameters[0] - parameters[1]; // 1 - c++ - c+-
             values[8] = parameters[0]; // c++
         } else if (parameters.length == 9) {
@@ -233,7 +226,6 @@ public class TuningPotential extends ICIPotential {
     }
     
     @Override public boolean isUncertain() {
-        // TODO Auto-generated method stub
         return false;
     }
     

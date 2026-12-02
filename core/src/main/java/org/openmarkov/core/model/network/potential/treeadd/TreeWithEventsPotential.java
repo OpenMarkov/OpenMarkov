@@ -32,8 +32,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Potential which consists on a set of TreeADDPotentials. There is one TreeADDPotential for each parent Variable of VariableType EVENT
- * The variables of each TreADDPotential are the Event Variable (which is the root Variable) and the other variables whose type is not Event
+ * Potential which consists on a set of TreeADDPotentials. There is one TreeADDPotential for each parent Variable of VariableType EVENT.
+ * The variables of each TreeADDPotential are the conditioned variable, the Event Variable (which is the root Variable) and the
+ * parents whose type is not Event.
  */
 @PotentialType(names = "Tree with Events")
 public class TreeWithEventsPotential extends Potential implements DESSimulablePotential {
@@ -56,10 +57,9 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
     
     
     /**
-     * Creates a new TreeWithEventsPotential with variables as its list of Variable and role as PotentialRole
+     * Creates a new TreeWithEventsPotential with one tree for each parent of type event.
      *
-     * @param variables potential variables
-     * @param role      potential PotentialRole
+     * @param variables the conditioned variable followed by its parents
      */
     public TreeWithEventsPotential(List<Variable> variables, PotentialRole role) {
         super(variables, role);
@@ -82,9 +82,9 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
     }
     
     /**
-     * Creates a new TreeWithEventsPotential copying treeWithEvents
+     * Creates a new TreeWithEventsPotential copying treeWithEvents, with a copy of the tree of each event
      *
-     * @param treeWithEvents TreeWithEventsPotential to be created
+     * @param treeWithEvents TreeWithEventsPotential to be copied
      */
     public TreeWithEventsPotential(TreeWithEventsPotential treeWithEvents) {
         this(treeWithEvents.getVariables(), treeWithEvents.role);
@@ -97,14 +97,11 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role
-     *
-     * @param variables
-     * @param role
+     * Checks whether this kind of potential can be used for {@code node}: the network must be a network of events
+     * ({@link DESNetworkType}) and at least one parent must be an event.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
-        // 10/01/2023 FIXME Provisional
+        // FIXME Provisional
         if (!(node.getProbNet().getNetworkType() instanceof DESNetworkType)) return false;
         boolean validate = variables.subList(1, variables.size())
                                     .stream()
@@ -140,7 +137,7 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
      *
      * @return the TreeADDPotential associated to eventVariable
      *
-     * @throws IncompatibleEvidenceException exception thrown when eventVariable has not VariableType.EVENT. TODO Exception type may not be correct
+     * @throws IncompatibleEvidenceException.VariableMustBeEvent exception thrown when eventVariable has not VariableType.EVENT. TODO Exception type may not be correct
      */
     public TreeADDPotential getTree(Variable eventVariable) throws IncompatibleEvidenceException.VariableMustBeEvent {
         if (eventVariable.getVariableType() != VariableType.EVENT) {
@@ -156,7 +153,7 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
      *
      * @param eventVariable Variable with VariableType.EVENT
      *
-     * @throws IncompatibleEvidenceException exception thrown when eventVariable has not VariableType.EVENT. TODO Exception type may not be correct
+     * @throws IncompatibleEvidenceException.VariableMustBeEvent exception thrown when eventVariable has not VariableType.EVENT. TODO Exception type may not be correct
      */
     public void setTree(Variable eventVariable, TreeADDPotential tree) throws IncompatibleEvidenceException.VariableMustBeEvent {
         if (eventVariable.getVariableType() != VariableType.EVENT) {
@@ -168,15 +165,16 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
     
     
     /**
-     * Returns a List<Variable> with the parent variables with VariableType.EVENT
-     *
-     * @return List<Variable> with the parent variables with VariableType.EVENT
+     * Returns the parent variables with VariableType.EVENT
      */
     public List<Variable> getEvents() {
         return events;
     }
     
-    //14/08/2022 refactored for avoiding nuisance variance
+    /**
+     * Samples the conditioned variable with the tree of the only event that has a finding in {@code parents}; throws
+     * {@link ThereMustBeJustOneEventInConfiguration} when there is no such event or more than one.
+     */
     @Override
     public double sampleConditionedVariable(double[] randomNumbers, EvidenceCase parents) throws OpenMarkovException {
         List<Variable> eventVariables = parents.getVariables()
@@ -188,7 +186,7 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
         }
         //
         //It is supposed the tree has a different potential for each event, so this method return a sampled value when an event has happened
-        //19/03/2023 the event is not part of the branch potential
+        //the event is not part of the branch potential
         return getTree(eventVariables.getFirst()).sampleConditionedVariable(randomNumbers, parents);
     }
     
@@ -225,15 +223,16 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
     }
     
     /**
-     * @param evidenceCase               <code>EvidenceCase</code>
-     * @param inferenceOptions
-     * @param alreadyProjectedPotentials <code>List</code> of already projected potentials
+     * Always throws {@link NonProjectablePotentialException}: this potential cannot be converted to a table.
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> alreadyProjectedPotentials) throws NonProjectablePotentialException {
         throw new NonProjectablePotentialException.PotentialCannotBeConvertedToATable(this);
     }
     
+    /**
+     * Always throws {@link NonProjectablePotentialException}: this potential cannot be converted to a table.
+     */
     @Override public Potential project(EvidenceCase evidenceCase) throws NonProjectablePotentialException {
         throw new NonProjectablePotentialException.PotentialCannotBeConvertedToATable(this);
     }
@@ -269,13 +268,13 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
         return copied;
     }
     
-    //03/01/2023; added after merge because it was added to Potential as an abstract method
+    /** Returns {@code null}: reordering is not implemented for this potential. */
     @Override
     public Potential reorder(List<Variable> newOrderOfVariables) {
         return null;
     }
     
-    //03/01/2023; added after merge because it was added to Potential as an abstract method
+    /** Returns {@code null}: reordering is not implemented for this potential. */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
         return null;

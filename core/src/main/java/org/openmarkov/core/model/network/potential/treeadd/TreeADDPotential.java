@@ -67,29 +67,25 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
      */
     protected Variable topVariable;
     /**
-     * This List stores the branches created in the TreeADDPotential constructor
+     * The branches that hang from the top variable, in order
      */
     protected List<TreeADDBranch> branches = new ArrayList<>();
     
     /**
-     * For role conditional. Call to the complex constructor
-     *
-     * @param variables   List of variables
-     * @param topVariable Top variable
-     * @param role        Potential role
+     * Creates a tree whose branches cover all the states, or the whole interval, of {@code topVariable}; see
+     * {@link #TreeADDPotential(List, Variable, State[], PartitionedInterval, PotentialRole)}.
      */
     public TreeADDPotential(List<Variable> variables, Variable topVariable, PotentialRole role) {
         this(variables, topVariable, topVariable.getStates(), topVariable.getPartitionedInterval(), role);
     }
     
     /**
-     * For role conditional
+     * Creates a tree with {@code topVariable} at the root. If the top variable has states and the role is conditional
+     * probability, the tree gets one branch for each of {@code branchingStates}, in reverse order; with any other role
+     * it gets no branches. If the top variable is numeric, the tree gets a single branch that covers {@code interval}.
+     * Each branch holds a table over the first of {@code variables}.
      *
-     * @param variables       List of variables
-     * @param topVariable     Top variable
-     * @param branchingStates Array of branching states
-     * @param interval        Interval
-     * @param role            {@link PotentialRole}
+     * @param variables the conditioned variable followed by its parents
      */
     public TreeADDPotential(List<Variable> variables, Variable topVariable, State[] branchingStates,
                             PartitionedInterval interval, PotentialRole role) {
@@ -187,6 +183,7 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     //		}
     //	}
     
+    /** Creates a tree whose top variable is the second of {@code variables}, that is, the first parent. */
     public TreeADDPotential(List<Variable> variables, PotentialRole role) {
         this(variables, variables.get(1), role);
     }
@@ -196,13 +193,8 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     //	}
     
     /**
-     * Constructor for the parser
-     *
-     * @param variables   List of variables
-     * @param topVariable Top variable
-     * @param role        Potential role
-     * @param branches    Branches
-     *
+     * Constructor for the parser. Each branch that references a label is linked to the branch of the tree that has
+     * that label.
      */
     public TreeADDPotential(List<Variable> variables, Variable topVariable, PotentialRole role,
                             List<TreeADDBranch> branches) {
@@ -216,9 +208,8 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     }
     
     /**
-     * Copy constructor
-     *
-     * @param treeADD Tree ADD potential
+     * Creates a copy of {@code treeADD} with copies of its branches and of their potentials; each reference is linked
+     * to the branch of the copy that has its label. The variables are shared.
      */
     public TreeADDPotential(TreeADDPotential treeADD) {
         super(treeADD);
@@ -232,21 +223,13 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the
-     * variables and the potential role
-     *
-     * @param node      Node
-     * @param variables List of variables
-     * @param role      Potential role
-     *
-     * @return True if it is valid
+     * Checks whether a tree can be the potential of {@code node}: there must be at least two variables, and the role
+     * must be conditional probability, or the node must have a policy, or the role must be unspecified and the node
+     * not a super-value node.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         // node must have at least one parent node
-        // @12/11/2014
-        // Fixing issue #216
-        // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/216/treeadd-as-possible-type-of-potential-for
-        // [...] and the node cannot be a super value node
+        // [...] and the node cannot be a super value node (issue #216)
         if (role == PotentialRole.UNSPECIFIED && !node.isSuperValueNode() && variables.size() >= 2) {
             return true;
         }
@@ -256,20 +239,14 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
         return false;
     }
     
-    /**
-     * If the intervention is a decision the number of branches is 1, otherwise,
-     * it is the number of states of the chance variable with probability greater than 0.
-     *
-     * @return {@code int}
-     */
     protected int getNumBranches() {
         return branches.size();
     }
     
     /**
-     * Recursively goes through the interventions tree adding the number of leaves.
-     *
-     * @return {@code int}
+     * Returns the number of leaves of this tree: a branch whose potential is exactly a {@code TreeADDPotential}, not a
+     * subclass, adds the leaves of that subtree, any other branch adds one, and a tree without branches counts as one
+     * leaf.
      */
     protected int getNumLeaves() {
         int numLeaves = 0;
@@ -285,17 +262,12 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     }
     
     /**
-     * @return {@code False} when this intervention is a leaf.
+     * @return whether this tree has at least one branch
      */
     public boolean hasAnySubIntervention() {
         return !branches.isEmpty();
     }
     
-    /**
-     * Add a new branch
-     *
-     * @param branch Branch
-     */
     public void addBranch(TreeADDBranch branch) {
         branches.add(branch);
     }
@@ -321,7 +293,8 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     }
     
     /**
-     * Adds variable to a treeADD potential
+     * Adds {@code variable} to this tree and to its subtrees and returns this tree, whose branches keep their
+     * potentials; every branch takes the variables of this tree as its parent variables.
      */
     @Override public Potential addVariable(Variable variable) {
         variables.add(variable);
@@ -335,7 +308,8 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     }
     
     /**
-     * Removes variable from a treeADD potential
+     * Returns a uniform potential over the variables of this tree except {@code variable}, with the comment, the
+     * criterion and the properties of this tree, even when {@code variable} is not in it. This tree is not changed.
      */
     @Override public Potential removeVariable(Variable variable) {
         List<Variable> newVariables = getVariables();
@@ -389,17 +363,17 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
         throw new NonProjectablePotentialException.TopVariableNotInDomain(this, numericalBranches);
     }
     
+    /** Always throws {@link NotSupportedOperationException}. */
     @Override
     public Potential project(EvidenceCase evidenceCase) {
         throw new NotSupportedOperationException();
     }
     
     /**
-     * Eliminates the nodes whose variable name is equal to the parameter 'variableName'
-     * and grafts the daughter branches of that node in the parent node.
-     * The variable must have only one child.
-     *
-     * @param variableName Name of the variable
+     * Removes from the tree the nodes whose variable is named {@code variableName}, ignoring case: a subtree with that
+     * root is replaced by the potential of its first branch, and when the root of this tree has that name, the subtree
+     * held by the first branch that holds one takes the place of the root. The potentials of the other branches of a
+     * removed node are lost, so the variable should have a single branch.
      */
     public void pruneAndGraftNode(String variableName) {
         // The parameter is a plain variable name, not a pattern: brackets and the like, which the
@@ -419,8 +393,7 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
                 indentLevel = graftCandidate.indentLevel;
             }
             // When all branches are leaves, the root variable cannot be removed
-            // in-place (a TreeADDPotential must have a root). The caller should
-            // extract the first branch's potential via getFirstBranchPotential().
+            // in-place (a TreeADDPotential must have a root), so the tree is left as it is.
         }
         
         for (TreeADDBranch branch : branches) {
@@ -501,19 +474,17 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     
     /**
      * When this potential represents a conditional probability, this method returns a value for the first variable,
-     * sampled with the probability distribution. If this variable is finite-states, it returns the index of
-     * the sampled state. If the variable is numeric, it returns the value sampled.
-     *
-     * @param randomNumbers
-     * @param parents
-     * @return
+     * sampled with the potential of the branch that matches the finding of the top variable in {@code parents}, which
+     * loses that finding. If this variable is finite-states, it returns the index of the sampled state. If the
+     * variable is numeric, it returns the value sampled. When the top variable is an event, the branch used is the one
+     * that holds its first state; when no branch matches, it returns 0.
      */
     @Override
     public double sampleConditionedVariable(double[] randomNumbers, EvidenceCase parents) throws OpenMarkovException {
         //It may be several states in a branch
         double branchValue=0;
-        //26/10/2023; TTE is the variableValue of events
-        //16/11/2023; A numeric variable can be split into intervals each of one is a branch of the tree
+        // TTE is the variableValue of events
+        // A numeric variable can be split into intervals each of one is a branch of the tree
         if (topVariable.getVariableType()!=VariableType.EVENT)
             branchValue = parents.getFinding(topVariable).getNumericalValue();
         double result=0;
@@ -531,7 +502,6 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
 
                     parents.removeFinding(topVariable);
 
-                //03/2023
                 result = ((DESSimulablePotential)branch.getPotential()).sampleConditionedVariable(randomNumbers, parents);
                 return result;
             }
@@ -581,6 +551,7 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
         return variablesToAskFor;
     }
     
+    /** Returns the branches of this tree, at any depth, that have a label, keyed by that label. */
     public Map<String, TreeADDBranch> getLabeledBranches() {
         Map<String, TreeADDBranch> labeledBranches = new HashMap<>();
         Deque<TreeADDPotential> subtrees = new ArrayDeque<>();
@@ -600,9 +571,8 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     }
     
     /**
-     * Update references
-     *
-     * @param labeledBranches Labeled branches
+     * Links each branch of this tree, at any depth, that references a label of {@code labeledBranches} to the branch
+     * with that label.
      */
     public void updateReferences(Map<String, TreeADDBranch> labeledBranches) {
         Deque<TreeADDPotential> subtrees = new ArrayDeque<>();
@@ -733,11 +703,7 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
      * @param branchPotentials the projection of each branch, in the order of the branches of the
      *                         tree. The order matters and is therefore part of the type: it decides
      *                         the order of the variables of the result, the role the result is
-     *                         given, and which criterion it carries. It used to arrive in a
-     *                         {@code HashMap} keyed by the branches, and {@code TreeADDBranch}
-     *                         defines no {@code hashCode}, so the walk went in the order of the
-     *                         addresses in memory and those three answers changed from one run of
-     *                         the program to the next.
+     *                         given, and which criterion it carries.
      */
     private TablePotential blendPotentials(Variable topVariable,
                                            SequencedMap<TreeADDBranch, TablePotential> branchPotentials,
@@ -823,8 +789,8 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
             strategicResult = new StrategicTablePotential(resultVariables, potentialRole);
             strategicResult.strategyTrees = new StrategyTree[strategicResult.getTableSize()];
             resultPotential = strategicResult;
-            // Note: if containsUncertainty is also true (rare mix of ID-solving + sensitivity),
-            // uncertain values are not propagated for now.
+            // Note: the result has no room for uncertain values, so branches that mix
+            // interventions and uncertainty are not supported.
         } else if (containsUncertainty) {
             uncertainResult = new UncertainTablePotential(resultVariables, potentialRole);
             uncertainResult.uncertainValues = new UncertainValue[uncertainResult.getTableSize()];
@@ -1038,6 +1004,7 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     /**
      * Expands the tree to a {@link TablePotential} and reorders its variables.
      * The tree structure is not preserved, but the probability semantics are correct.
+     * When the tree cannot be expanded, returns a copy of the tree with its variables in their original order.
      */
     @Override
     public Potential reorder(List<Variable> newOrderOfVariables) {

@@ -19,10 +19,16 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
+ * Finds the network types at run time and reads their {@link NetworkTypeInfo}.
+ *
  * @author Iñigo
  */
 public class NetworkTypeUtils {
     
+    /**
+     * The classes of all the network types: the subclasses of {@link NetworkType} annotated with
+     * {@link NetworkTypeInfo}.
+     */
     public static final List<Class<? extends NetworkType>> NETWORK_TYPE_CLASSES
             = NetworkTypeUtils.findAllNetworkTypes().toList();
     
@@ -30,6 +36,7 @@ public class NetworkTypeUtils {
         return networkClass.getAnnotation(NetworkTypeInfo.class);
     }
     
+    /** Returns the only instance of {@code networkClass}, which its static {@code getUniqueInstance} method gives. */
     public static NetworkType safeInstanciate(Class<? extends NetworkType> networkClass) {
         try {
             return (NetworkType) networkClass.getMethod("getUniqueInstance").invoke(null);
@@ -39,6 +46,10 @@ public class NetworkTypeUtils {
         }
     }
     
+    /**
+     * Returns the network type class whose name is {@code name} or, when there is none, the first one whose alternative
+     * names include it; {@code null} if there is none either.
+     */
     public static @Nullable Class<? extends NetworkType> getNetworkClassByName(String name) {
         Class<? extends NetworkType> networkClass = NetworkTypeUtils.NETWORK_TYPE_CLASSES
                 .stream()
@@ -58,9 +69,7 @@ public class NetworkTypeUtils {
     }
     
     /**
-     * This method gets all the plugins with NetworkTypeInfo annotations
-     *
-     * @return a list with the plugins detected with NetworkTypeInfo annotations.
+     * Returns the subclasses of {@link NetworkType} annotated with {@link NetworkTypeInfo}.
      */
     private static @NotNull Stream<Class<? extends NetworkType>> findAllNetworkTypes() {
         return PluginSearch.init()

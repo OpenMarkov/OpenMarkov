@@ -51,17 +51,17 @@ public abstract class ICIPotential extends Potential implements Projectable {
     /* Model type may be OR, causal MAX, AND, etc. */
     protected ICIModelType modelType;
     
-    /* ICI family will be MAX (which includes OR, causal MAX...), MIN, etc. */
+    /* ICI family will be OR (which includes OR, causal MAX...), AND, etc. */
     protected ICIFamily family;
     
     /**
-     * List of Z variables we are going to use in the canonical model
+     * The auxiliary z variable of each parent, keyed by the parent, in the order of the parents
      */
     private Map<Variable, Variable> zVariables;
     
     /**
-     * Noisy parameters for the canonical model
-     * The leak parameter is in the last position
+     * Noisy parameters for the canonical model, one row per parent in the order of the variables;
+     * the leak parameters are kept apart, in {@code leakyParameters}
      */
     private double[][] noisyParameters;
     
@@ -77,8 +77,9 @@ public abstract class ICIPotential extends Potential implements Projectable {
     // Constructor
     
     /**
-     * @param variables {@code ArrayList} of {@code Variable}
-     * @param modelType {@code ICIModel}
+     * Creates a model of type {@code modelType} with the default noisy and leak parameters.
+     *
+     * @param variables the conditioned variable followed by its parents
      */
     public ICIPotential(ICIModelType modelType, List<Variable> variables) {
         // In principle, role will be "conditional probability"
@@ -122,13 +123,9 @@ public abstract class ICIPotential extends Potential implements Projectable {
     }
     
     /**
-     * Returns if an instance of a certain Potential type makes sense given the variables and the potential role
-     *
-     * @param node      Node
-     * @param variables List of variables
-     * @param role      Potential role
-     *
-     * @return True if it is valid
+     * Checks whether an ICI model can be the potential of {@code node}: the network must not be a network of events
+     * ({@link DESNetworkType}), the role must be conditional probability or policy, there must be at least one parent,
+     * and every variable must be finite-states or discretized.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         // Common to every canonical model, so that they are offered in the same cases
@@ -155,14 +152,11 @@ public abstract class ICIPotential extends Potential implements Projectable {
     }
     
     /**
-     * Initializes noisy parameters values. Each state of the parent gives all the probability to the
-     * state of the same index of the conditioned variable, and the states of the parent beyond its
-     * last one give it to that last state.
+     * Returns the default noisy parameters of {@code parent}. Each state of the parent gives all the probability to the
+     * state of the same index of the conditioned variable, and the states of the parent whose index is beyond the
+     * last state of the conditioned variable give it to that last state.
      *
-     * @param conditionedVariable Conditioned variable
-     * @param parent              Parent variable
-     *
-     * @return Array of noisy parameters values
+     * @return the noisy parameters, with the states of the conditioned variable varying fastest
      */
     public static double[] initializeNoisyParameters(Variable conditionedVariable, Variable parent) {
         int numStatesConditioned = conditionedVariable.getNumStates();
@@ -192,10 +186,8 @@ public abstract class ICIPotential extends Potential implements Projectable {
     public abstract TablePotential getFFunctionPotential();
     
     /**
-     * @param inferenceOptions Inference options
-     * @param evidenceCase     {@code EvidenceCase}
-     *
-     * @return {@code ArrayList} of {@code Potential}
+     * Returns the projection on {@code evidenceCase} of each potential of {@link #getSubpotentials}, in the same
+     * order; {@code inferenceOptions} is not used.
      */
     public List<TablePotential> internalTableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions) throws NonProjectablePotentialException {
         List<TablePotential> projectedPotentials = new ArrayList<>();
@@ -242,16 +234,8 @@ public abstract class ICIPotential extends Potential implements Projectable {
      * first position, which is where every consumer of a conditional table looks
      * for it ({@code getConditionedVariable()} is defined as the first variable).
      * <p>
-     * A plain table keeps its variable order when projected, so its conditioned
-     * variable stays first on its own. This model projects by multiplying its
-     * factorization and marginalizing, and that operation orders the result by
-     * how the product came out — with evidence on some parents, the conditioned
-     * variable landed wherever. A consumer that then asked the projected table
-     * for its conditioned variable got a parent, and — measured on the DAN
-     * evaluation that uncovered this — attributed the table to that parent's
-     * node, overwriting the parent's own distribution.
-     * <p>
-     * The parents follow in their declared order, so the result does not depend on how the product came out.
+     * When the table has only variables of this model, they follow in their declared order, so the result does not
+     * depend on how the product came out; otherwise the other variables keep the order they have in the table.
      */
     protected TablePotential withDeclaredOrder(TablePotential projected) {
         List<Variable> projectedVariables = projected.getVariables();
@@ -290,7 +274,8 @@ public abstract class ICIPotential extends Potential implements Projectable {
     }
     
     /**
-     * Returns the noisy parameters for the given parent variable.
+     * Returns the noisy parameters for the given parent variable: the array of this potential, not a copy.
+     * Throws {@link UnrecoverableException} when {@code variable} is not a parent.
      *
      * @param variable the parent variable
      * @return the noisy parameter array for that parent
@@ -351,8 +336,8 @@ public abstract class ICIPotential extends Potential implements Projectable {
     }
     
     /**
-     * There will be a potential for each link, plus the leak potential. Each one carries its own
-     * copy of the parameters, so writing on it does not reach this potential.
+     * There will be a potential for each link, over the z variable of the parent and the parent. Each one carries its
+     * own copy of the parameters, so writing on it does not reach this potential.
      *
      * @return {@code ArrayList} of {@code TablePotential}.
      */
@@ -370,20 +355,9 @@ public abstract class ICIPotential extends Potential implements Projectable {
     }
     
     /**
-     * Updates the noisy parameters from a list of table potentials, one per parent variable.
-     *
-     * @param noisyPotentials list of table potentials whose values replace the noisy parameters
-     */
-    /**
      * Takes the noisy parameters back from potentials shaped as {@link #getNoisyPotentials} hands them
      * out, which is over (the z variable of a parent, that parent). The parent is therefore the
      * SECOND variable of each one.
-     *
-     * <p>This used to read the first, which is the z variable - and z variables are not among this
-     * potential's variables, so {@code indexOf} returned -1, one was subtracted from it, and the
-     * assignment failed with index -2. It is the exact inverse of the method it has to undo and it did
-     * not match it. Nothing noticed because nothing learned the parameters of a canonical model: the
-     * one caller is the expectation-maximization algorithm, and none of its tests used one.
      *
      * @param noisyPotentials one potential per parent, over (z variable of the parent, parent)
      */
@@ -400,17 +374,13 @@ public abstract class ICIPotential extends Potential implements Projectable {
         }
     }
     
-    /**
-     * @return Leak potential. {@code TablePotential}
-     */
     public double[] getLeakyParameters() {
         return leakyParameters;
     }
     
     /**
-     * Sets Leak parameters
-     *
-     * @param leakyParameters Array of leaky parameters
+     * Sets the leak parameters, one per state of the conditioned variable; throws {@link UnrecoverableException} when
+     * the length of the array is not that number of states.
      */
     public void setLeakyParameters(double[] leakyParameters) {
         if (leakyParameters.length != variables.getFirst().getNumStates()) {
@@ -434,18 +404,13 @@ public abstract class ICIPotential extends Potential implements Projectable {
         TablePotential leakyPotential = null;
         if (this.leakyParameters != null) {
             ArrayList<Variable> leakVariables = new ArrayList<>();
-            leakVariables.add(leakyVariable); // conditioned variable
+            leakVariables.add(leakyVariable); // leak variable
             leakyPotential = new TablePotential(leakVariables, PotentialRole.CONDITIONAL_PROBABILITY,
                                                 leakyParameters.clone());
         }
         return leakyPotential;
     }
     
-    /**
-     * Returns leaky variable
-     *
-     * @return leaky variable
-     */
     protected Variable getLeakyVariable() {
         return this.leakyVariable;
     }
@@ -457,16 +422,10 @@ public abstract class ICIPotential extends Potential implements Projectable {
         return zVariables.values();
     }
     
-    /**
-     * @return model. {@code ICIModel}
-     */
     public ICIModelType getModelType() {
         return modelType;
     }
     
-    /**
-     * @return model. {@code ICIModel}
-     */
     public ICIFamily getFamily() {
         return modelType.getFamily();
     }
@@ -546,8 +505,7 @@ public abstract class ICIPotential extends Potential implements Projectable {
     
     /**
      * Puts the discretized version of a parent in its place. It goes through
-     * {@link #replaceVariable}, which rebuilds the auxiliary variable of that parent: the map that
-     * holds them is keyed by the parent, so leaving the numeric one as the key loses its parameters.
+     * {@link #replaceVariable}, which rebuilds the auxiliary variable of that parent.
      */
     @Override public void replaceNumericVariable(Variable convertedParentVariable) {
         int position = -1;
@@ -562,26 +520,16 @@ public abstract class ICIPotential extends Potential implements Projectable {
     }
     
     /**
-     * Creates analogous Z variable for the parent variable
-     *
-     * @param parent Parent variable
-     * @param child  Child variable
-     *
-     * @return Analogous Z variable for the parent variable
+     * Creates the auxiliary z variable of {@code parent}, which has the states of {@code child} and is named after
+     * both.
      */
     private static Variable createZVariable(Variable parent, Variable child) {
         return new Variable("z_" + parent.getName() + "_" + child.getName(), child.getStates());
     }
 
     /**
-     * Builds the leak variable of {@code child}: same states, name marked with "-leaky".
-     *
-     * <p>The mark has to be appended to the BASE name, putting the time slice back afterwards.
-     * Variable reads a trailing " [n]" as a time slice and then rebuilds its name out of the two
-     * parts, so asking it for "X [0]-leaky" gave back a variable called plainly "X [0]": the mark
-     * was parsed as part of the brackets and dropped. The leak of every temporal node was therefore
-     * named exactly like the node it is the leak of. Non-temporal children are unaffected - with no
-     * time slice to put back, the name is "X-leaky" as before.
+     * Builds the leak variable of {@code child}: same states and time slice, and the base name of the child marked
+     * with "-leaky".
      */
     private static Variable createLeakyVariable(Variable child) {
         Variable leakyVariable = new Variable(child.getBaseName() + "-leaky", child.getStates());
@@ -639,9 +587,8 @@ public abstract class ICIPotential extends Potential implements Projectable {
     }
     
     /**
-     * Reorders the variable list and the corresponding noisy-parameter arrays.
-     * The noisyParameters entry for each parent is moved to the new parent index.
-     * The expandedPotential cache is invalidated.
+     * Returns a copy whose variables, noisy parameters and z variables follow {@code newOrderOfVariables}; this
+     * potential is not changed. The conditioned variable must stay in the first position.
      */
     @Override
     public Potential reorder(List<Variable> newOrderOfVariables) {
@@ -666,18 +613,9 @@ public abstract class ICIPotential extends Potential implements Projectable {
     }
 
     /**
-     * Reorders state entries within the noisy-parameter arrays and leaky parameters
-     * when a variable's states are permuted.
-     *
-     * <p>If the reordered variable is the conditioned variable, the {@code k} (conditioned-state)
-     * dimension of every noisy-parameter row and of leakyParameters is permuted.
-     * If it is a parent variable, the {@code j} (parent-state) dimension of that parent's
-     * noisy-parameter entry is permuted.
-     */
-    /**
-     * The conditioned variable has a reason: the function that combines the influences is a
-     * maximum or a minimum over the indices of its states, so putting them in another order
-     * would change the distribution instead of renaming it.
+     * The conditioned variable has a reason: the function that combines the influences works on the
+     * indices of its states (a maximum or a minimum, or for the tuning model a sum of increments), so
+     * putting them in another order would change the distribution instead of renaming it.
      */
     @Override public @Nullable String whyStatesCannotBeReordered(Variable variable) {
         if (variable != variables.getFirst()) {
@@ -689,6 +627,11 @@ public abstract class ICIPotential extends Potential implements Projectable {
                 + " those states, so its meaning depends on the order of its states";
     }
 
+    /**
+     * Returns a copy in which the noisy parameters of the parent {@code variable} follow the order {@code newOrder} of
+     * its states; a variable that is not in this potential gives an unchanged copy. For the conditioned variable,
+     * throws {@link NotSupportedOperationException} with the reason given by {@link #whyStatesCannotBeReordered}.
+     */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
         String why = whyStatesCannotBeReordered(variable);
@@ -763,10 +706,7 @@ public abstract class ICIPotential extends Potential implements Projectable {
         potential.family = this.family;
         potential.modelType = this.modelType;
         potential.leakyParameters = this.leakyParameters.clone();
-        // Deep-clone the 2D noisy parameters: double[][].clone() is shallow and would share the
-        // inner rows with the original, breaking the independence deepCopy promises (and being
-        // inconsistent with the copy constructor, which clones each row). Latent today -- no code
-        // mutates the rows in place -- but the shared state is a trap.
+        // Each row of the noisy parameters is copied, as the copy constructor does.
         potential.noisyParameters = new double[this.noisyParameters.length][];
         for (int i = 0; i < this.noisyParameters.length; i++) {
             potential.noisyParameters[i] = this.noisyParameters[i] == null ? null : this.noisyParameters[i].clone();
@@ -774,18 +714,7 @@ public abstract class ICIPotential extends Potential implements Projectable {
         // The auxiliary variables - one z per parent, plus the leak - are rebuilt from the copy's own
         // variables, exactly as the two constructors build them. They cannot be looked up in copyNet,
         // because they are not nodes of the network: it holds the child and the parents, not the z
-        // variables nor the leak. Copying the old map over instead left two faults, both of which did
-        // happen:
-        //
-        //   - Its keys stayed the parents of the ORIGINAL network, while super.deepCopy had already
-        //     re-pointed "variables" at the copy's. Variable compares by identity, so in
-        //     getNoisyPotentials() the expression "noisyParameters[variables.indexOf(parent) - 1]"
-        //     looked for a parent that was not there, got -1 and read index -2. The first inference
-        //     over a copied canonical model died with ArrayIndexOutOfBoundsException.
-        //   - The leak was fetched with copyNet.getVariable(name), which returns null for a variable
-        //     the network does not contain, so the copy silently lost it.
-        //
-        // A HashMap also dropped the insertion order that the constructors keep with a LinkedHashMap.
+        // variables nor the leak.
         Variable copiedChild = potential.getConditionedVariable();
         potential.zVariables = new LinkedHashMap<>();
         for (int i = 1; i < potential.variables.size(); ++i) {

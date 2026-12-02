@@ -21,10 +21,7 @@ import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
  */
 @NetworkTypeInfo(name = "DESNet", visualName = "DESNet")
 public final class DESNetworkType extends NetworkType {
-	// Eager, like the other thirteen types: class initialization makes the one
-	// instance unique and safe. The lazy unsynchronized version could hand two
-	// different instances to two threads, and network types are compared by
-	// reference identity.
+	// The only instance: network types are compared by reference identity.
 	private static final DESNetworkType INSTANCE = new DESNetworkType();
 
 	// Constructor
@@ -51,7 +48,7 @@ public final class DESNetworkType extends NetworkType {
 
 	// TODO
 	/**
-	 * @return String "DecisionAnalysisNetwork".
+	 * @return {@code "DESNet"}, not a localized name
 	 */
 	public String toString() {
 		return "DESNet";
