@@ -11,7 +11,7 @@ import javax.swing.undo.CannotUndoException;
 import java.util.List;
 
 /**
- * Edit that removes link restriction potentials from selected links,
+ * Edit that removes the restriction potential of the first selected link,
  * supporting undo and redo.
  */
 public class RemoveLinkRestrictionEdit extends PNEdit {
@@ -24,7 +24,7 @@ public class RemoveLinkRestrictionEdit extends PNEdit {
     /**
      * Creates a new edit that will remove the restriction potential from the first selected link.
      *
-     * @param visualNetwork the visual network containing the selected links
+     * @param visualNetwork the visual network containing the selected links; at least one link must be selected
      */
     public RemoveLinkRestrictionEdit(VisualNetwork visualNetwork) {
         super(visualNetwork.getNetwork());

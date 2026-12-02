@@ -19,6 +19,12 @@ import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import java.util.Arrays;
 import java.util.List;
 
+/**
+ * Edit that changes the type of a node (chance, decision, utility...) and, as further steps, gives its variable the
+ * first variable type the new node type admits when the current one is not admitted, and gives the node a default
+ * potential when it has none, when its potential does not suit the new type, or when it becomes a decision. Changing
+ * the type fails if it breaks a constraint that the network met before.
+ */
 public class ChangeNodeTypeEdit extends MultiStepEdit {
     
     private final @NotNull Node node;

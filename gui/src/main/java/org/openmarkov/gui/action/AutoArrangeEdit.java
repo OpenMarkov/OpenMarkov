@@ -13,11 +13,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Compound undoable edit that relocates every node in a {@link ProbNet}
- * to the positions computed by an auto-arrange algorithm. Modelled after
- * {@link MoveNodeEdit}, but takes a name → position map directly so it
- * can run without a visual layer (e.g. right after a learning algorithm
- * produces a network, before any {@code VisualNode} exists).
+ * Edit that moves the nodes of a {@link ProbNet} to the positions given in a map from node name to position,
+ * supporting undo. It does not need any {@code VisualNode}, so it can be used on a network that is not drawn yet, such
+ * as one just produced by a learning algorithm.
  */
 public class AutoArrangeEdit extends PNEdit {
 
@@ -27,6 +25,9 @@ public class AutoArrangeEdit extends PNEdit {
     private final List<Point2D.Double> lastPositions = new ArrayList<>();
     private final List<Point2D.Double> newPositions  = new ArrayList<>();
 
+    /**
+     * Creates the edit. The nodes whose name is not in {@code targetPositions} keep their position.
+     */
     public AutoArrangeEdit(ProbNet probNet,
                            Map<String, Point2D.Double> targetPositions) {
         super(probNet);

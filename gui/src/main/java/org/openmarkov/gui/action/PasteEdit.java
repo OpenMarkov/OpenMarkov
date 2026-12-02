@@ -42,7 +42,8 @@ import java.util.stream.IntStream;
 /**
  * Compound edit that pastes previously copied nodes and links into a network.
  * Duplicate variable names are resolved by appending apostrophes. Potentials
- * are copied and variable references are updated to point to the new nodes.
+ * are copied and variable references are updated to point to the new nodes;
+ * the variables of nodes that were not copied are removed from them.
  */
 @SuppressWarnings("serial")
 public class PasteEdit extends MultiStepEdit {
@@ -55,8 +56,9 @@ public class PasteEdit extends MultiStepEdit {
      * Creates a new paste edit.
      *
      * @param probNet          the target network to paste into
-     * @param clipboardContent the nodes and links to paste
-     * @param centerNodesTo
+     * @param clipboardContent the nodes and links to paste; it must hold at least one node
+     * @param centerNodesTo    the point where the center of the pasted nodes is placed, or {@code null} to place each
+     *                         pasted node 7 units to the right of the copied one
      */
     public PasteEdit(ProbNet probNet, SelectedContent clipboardContent, Point2D.Double centerNodesTo) {
         super(probNet);
@@ -132,9 +134,8 @@ public class PasteEdit extends MultiStepEdit {
         
         PNEdit finalizer = new PNEdit(this.probNet) {
             @Override protected void doEdit() {
-                // Apply node generation edits
+                // The nodes and links added by the previous steps
                 ArrayList<Node> pastedNodes = new ArrayList<>();
-                // Apply link creation edits
                 List<Link<Node>> pastedLinks = new ArrayList<>();
                 for (PNEdit edit : stepExecuter.currentlyExecutedEdits().toList()) {
                     switch (edit) {
@@ -153,8 +154,7 @@ public class PasteEdit extends MultiStepEdit {
                         Potential potential = originalPotential.copy();
                         List<Variable> externalVars = new ArrayList<>();
                         // Longest names first. A pasted name is the old one with apostrophes, so a variable whose
-                        // new name is the old name of another one is replaced after it: replaced in the order of
-                        // the list, X -> X' and X' -> X'' made the formulas of the relation confuse them
+                        // new name is the old name of another one is replaced after it
                         Potential copied = potential;
                         List<Integer> positions = IntStream.range(0, potential.getNumVariables()).boxed()
                                 .sorted(Comparator.comparingInt((Integer position) -> copied.getVariable(position)
@@ -248,9 +248,7 @@ public class PasteEdit extends MultiStepEdit {
     }
 
     /**
-     * Returns the pasted content.
-     *
-     * @return the pastedContent.
+     * Returns the nodes and links that the paste added, or {@code null} before the edit is done.
      */
     public SelectedContent getPastedContent() {
         return this.pastedContent;

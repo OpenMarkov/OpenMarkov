@@ -13,17 +13,15 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.PartitionedInterval;
 
 /**
- * {@code NodePartitionedIntervalEdit} is a simple edit that allows to modify
- * the node partitioned interval.
+ * Edit that changes, in place, one limit of the partitioned interval of a node's variable. With
+ * {@code MODIFY_DELIMITER_INTERVAL} it switches whether the limit belongs to the interval on its left or on its right;
+ * with {@code MODIFY_VALUE_INTERVAL} it sets the limit to {@link #getNewValue()}, which nothing assigns, so it is 0.
  *
  * @author Miguel Palacios
  * @version 1.0 21/12/10
  */
 public class NodePartitionedIntervalEdit extends PNEdit {
 
-	/**
-	 *
-	 */
 	private static final long serialVersionUID = 1L;
 	/**
 	 * The predefined increment for new intervals
@@ -62,13 +60,14 @@ public class NodePartitionedIntervalEdit extends PNEdit {
 	private double lastValue;
 
 	/**
-     * Creates a new {@code PartiTionedIntervalEdit} to edit the limit
-	 * symbol of the interval
+     * Creates the edit for the lower or upper limit of one subinterval.
 	 *
-	 * @param node        The node that contain the partionInterval object to be edited.
-	 * @param stateAction The action to do in this edit.
-	 * @param indexState  The state index that partitionedInterval object belongs to.
-	 * @param lower       A boolean that specify if the edition is in the lower symbol
+	 * @param node        The node whose variable has the partitioned interval to be edited.
+	 * @param stateAction The action to do in this edit: {@code MODIFY_DELIMITER_INTERVAL} or
+	 *                    {@code MODIFY_VALUE_INTERVAL}; any other does nothing.
+	 * @param indexState  The index of the subinterval: its lower limit has index {@code indexState} and its upper
+	 *                    limit {@code indexState + 1}.
+	 * @param lower       true to edit the lower limit of the subinterval, false to edit the upper one
 	 */
 	public NodePartitionedIntervalEdit(Node node, StateAction stateAction, int indexState, boolean lower) {
 		super(node.getProbNet());
@@ -135,28 +134,19 @@ public class NodePartitionedIntervalEdit extends PNEdit {
 
 	}
 
-	/**
-	 * Gets the node edited
-	 *
-	 * @return the node edited
-	 */
 	public Node getNode() {
 		return node;
 	}
 
 	/**
-	 * Gets the boolean lower identifier
-	 *
-	 * @return a boolean lower identifier
+	 * Returns true if the edit changes the lower limit of the subinterval, false if it changes the upper one.
 	 */
 	public boolean getLower() {
 		return lower;
 	}
 
 	/**
-	 * Gets the new value of the limit modified
-	 *
-	 * @return the new value of the limit modified
+	 * Returns the value that {@code MODIFY_VALUE_INTERVAL} gives the limit.
 	 */
 	public Double getNewValue() {
 		return newValue;

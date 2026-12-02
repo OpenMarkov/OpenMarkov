@@ -30,40 +30,44 @@ import java.util.stream.IntStream;
 import static org.openmarkov.core.expression.VariableExpression.Common.COMPLEMENT;
 
 /**
+ * Edit that replaces the potential of a node, an {@link AugmentedProbTablePotential} or a
+ * {@link UnivariateDistrPotential}, with a changed copy: one expression of its table changed, or, for a
+ * {@code UnivariateDistrPotential}, another distribution.
+ *
  * @author carmenyago
  * @version 1.1 22/05/2017 Changed into AugmentedPotentialValueEdit: now is the edit for all the AugmentedPotentials
  */
 @SuppressWarnings("serial") public class AugmentedPotentialValueEdit extends PotentialChangeEdit {
     /**
-     * The column of the table where is the potential
+     * The column of the edited cell in the table
      */
     private int col;
     /**
-     * The row of the table where is the potential
+     * The row of the edited cell in the table
      */
     private int row;
     
     /**
-     * Index of the value selected
+     * The position of the edited expression in the table, or -1 when the edit changes the distribution
      */
     private int indexSelected;
     
     
     /**
-     * The AugmentedProbTable potential
+     * The changed copy, when the potential is an AugmentedProbTablePotential
      */
     private AugmentedProbTablePotential newAugmentedProbTablePotential;
     /**
-     * Old table potential
+     * The potential before the edit, when it is an AugmentedProbTablePotential
      */
     private AugmentedProbTablePotential oldAugmentedProbTablePotential;
     
     /**
-     * The UnivariateDistr Potential
+     * The changed copy, when the potential is a UnivariateDistrPotential
      */
     private UnivariateDistrPotential newUnivariateDistrPotential;
     /**
-     * Old table potential
+     * The potential before the edit, when it is a UnivariateDistrPotential
      */
     private UnivariateDistrPotential oldUnivariateDistrPotential;
     
@@ -73,27 +77,30 @@ import static org.openmarkov.core.expression.VariableExpression.Common.COMPLEMEN
     private PotentialsTablePanelOperations tablePotentialsPanelOperations;
     
     /**
-     * the table potential
+     * The table of expressions of the changed copy
      */
     private AugmentedProbTable newAugmentedProbTable;
     private VariableExpression[] newAugmentedValues;
     
-    /**
-     * Node
-     */
     private final Node node;
     
     // Constructor
     
     /**
-     * Creates a new {@code NodePotentialEdit} specifying the node to be
-     * edited, the new value of the potential, the row and column where is the
-     * value to be modified and a priority list for potentials updating.
+     * Creates an edit that writes {@code newValue} in the cell at {@code row} and {@code col} of the table of the
+     * potential of the node, which must be an {@link AugmentedProbTablePotential} or a
+     * {@link UnivariateDistrPotential}. In an {@code AugmentedProbTablePotential} a constant outside [0, 1] is moved
+     * to the nearest end, and the other cells of the column change: when the new expression is not a constant, they
+     * all become {@code Complement}; when it is, those that are not constants become {@code Complement} and the
+     * constants are changed, one after another, to make the constants of the column sum to 1.
      *
      * @param node     the node to be edited
      * @param newValue the new value
      * @param col      the column in the edited table
      * @param row      the row in the edited table
+     * @param priorityList the positions of the column in the order they were edited; among the constants, plain
+     *                     numbers change before constant functions and, between two of the same kind, the one that
+     *                     is not in this list, or is earlier in it, changes first
      */
     public AugmentedPotentialValueEdit(Node node, VariableExpression newValue, int row, int col, List<Integer> priorityList) {
         super(node, null, null);
@@ -121,7 +128,7 @@ import static org.openmarkov.core.expression.VariableExpression.Common.COMPLEMEN
         this.setIndexSelected(PotentialsTablePanelOperations.calculateLastEditableRow(newAugmentedProbTable) - row);
         
         this.indexSelected = PotentialsTablePanelOperations.getPotentialIndex(row, col, newAugmentedProbTable);
-        //Set the entire column to "Complement"
+        //Adapts the other cells of the column to the new value
         if (isAugmentedProbTablePotential) {
             int firstEditableRow = PotentialsTablePanelOperations.calculateFirstEditableRow(newAugmentedProbTable);
             int lastEditableRow = PotentialsTablePanelOperations.calculateLastEditableRow(newAugmentedProbTable);
@@ -245,10 +252,11 @@ import static org.openmarkov.core.expression.VariableExpression.Common.COMPLEMEN
     }
     
     /**
-     * Creates a new {@code UnivariateDistrPotentialEdit} specifying the node to be and the new probability distribution.
-     * This is used when the distribution of {@code UnivariateDistrPotential} is changed.
+     * Creates an edit that gives the {@link UnivariateDistrPotential} of the node the distribution
+     * {@code distributionName}: a copy of the potential when it already has that distribution, a new potential with
+     * that distribution otherwise.
      *
-     * @param node             - the node to be edited
+     * @param node             - the node to be edited; its first potential must be a {@code UnivariateDistrPotential}
      * @param distributionName - the name of the distribution to be created. Represents the attribute name in ProbDensFunctionType which represents the distribution class
      *
      * @see UnivariateDistrPotential
@@ -273,11 +281,11 @@ import static org.openmarkov.core.expression.VariableExpression.Common.COMPLEMEN
     }
     
     /**
-     * Gets the row position associated to value edited if priorityList exists
+     * Returns the row of the table that shows the expression at {@code position} in the table of the changed copy.
      *
      * @param position position of the value in the array of values
      *
-     * @return the position in the table
+     * @return the row in the table
      */
     public int getRowPosition(int position) {
         int lastRow = PotentialsTablePanelOperations.calculateLastEditableRow(newAugmentedProbTable);
@@ -285,10 +293,7 @@ import static org.openmarkov.core.expression.VariableExpression.Common.COMPLEMEN
     }
     
     /**
-     * Gets the row position associated to value edited if priorityList no
-     * exists
-     *
-     * @return the position in the table
+     * Returns the row of the edited cell.
      */
     public int getRowPosition() {
         return row;
@@ -304,15 +309,12 @@ import static org.openmarkov.core.expression.VariableExpression.Common.COMPLEMEN
     }
     
     /**
-     * @return the indexSelected
+     * Returns the position of the edited expression in the table, or -1 when the edit changes the distribution.
      */
     public int getIndexSelected() {
         return indexSelected;
     }
     
-    /**
-     * @param indexSelected the indexSelected to set
-     */
     public void setIndexSelected(int indexSelected) {
         this.indexSelected = indexSelected;
     }

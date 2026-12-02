@@ -17,8 +17,8 @@ public class ImposePolicyEdit extends PNEdit {
     /**
      * Creates a new edit that imposes a policy on a decision node.
      *
-     * @param decisionNode the visual decision node to modify
-     * @param lastPolicy         the previous policy (used for undo)
+     * @param decisionNode the decision node to modify
+     * @param lastPolicy         the policy that undo gives back, or {@code null} to leave the node without potentials
      * @param newPolicy          the new policy to impose
      */
     public ImposePolicyEdit(Node decisionNode,Potential lastPolicy, Potential newPolicy) {
@@ -28,9 +28,10 @@ public class ImposePolicyEdit extends PNEdit {
         this.newPolicy = newPolicy;
     }
     /**
-     * Creates a new edit that imposes a policy, using the node's current potential as the previous policy.
+     * Creates a new edit that imposes a policy, using the node's current potential as the previous policy; if the node
+     * has none, undo leaves it without potentials.
      *
-     * @param decisionNode the visual decision node to modify
+     * @param decisionNode the decision node to modify
      * @param newPolicy          the new policy to impose
      */
     public ImposePolicyEdit(Node decisionNode, Potential newPolicy) throws ThereIsNoPotentialInNodeException {

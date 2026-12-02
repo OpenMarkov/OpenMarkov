@@ -19,8 +19,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * {@code NetworkAgentEdit} is a simple edit that allow modify
- * the agents of a network
+ * Edit that adds, removes, renames or reorders the agents of a network, supporting undo; undo also gives each node
+ * back the agent it had.
  *
  * @author myebra
  */
@@ -37,9 +37,10 @@ import java.util.stream.Collectors;
 	 * Creates a new edit that modifies the agents of a network.
 	 *
 	 * @param probnet     the network whose agents will be modified
-	 * @param stateAction the action to perform (ADD, REMOVE, etc.)
-	 * @param agentName   the name of the agent being modified
-	 * @param dataTable   the data table with agent properties
+	 * @param stateAction the action to perform: ADD, REMOVE, RENAME, UP or DOWN
+	 * @param agentName   the name of the agent to add or remove
+	 * @param dataTable   for RENAME, UP and DOWN, the new list of agents, one row per agent with its name in the first
+	 *                    column; ADD and REMOVE do not use it
 	 */
 	public NetworkAgentEdit(ProbNet probnet, StateAction stateAction, String agentName,
 							Object[][] dataTable) {

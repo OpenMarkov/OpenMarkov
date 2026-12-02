@@ -18,9 +18,10 @@ import java.util.List;
 
 
 /**
- * <code>NodePotentialEdit</code> is a simple edit that allows to modify the
- * node's <code>Potential</code> values. It is implemented for TablePotential
- * Only
+ * Edit that changes, in place, the value of one cell of a {@link TableWithEvents}. For an event or numeric variable it
+ * writes the number in the {@link TablePotential} of the table or, when the table holds functions, the function in its
+ * {@link TableWithFunctions}. For any other variable it writes the number and adjusts the other values of the column,
+ * in the order of the priority list, so that the column sums to 1. Undoing it changes nothing.
  *
  * @author cmyago - copied/adapted from TablePotentialValueEdit;
  * 04/10/2023 FIXME check if it complies with OM wiki
@@ -28,21 +29,21 @@ import java.util.List;
  */
 @SuppressWarnings("serial") public class EventTablePotentialValueEdit extends PNEdit {
 	/**
-	 * The column of the table where is the eventTablePotential
+	 * The column of the edited cell in the table
 	 */
 	private int col;
 	/**
-	 * The row of the table where is the eventTablePotential
+	 * The row of the edited cell in the table
 	 */
 	private int row;
 
 	/**
-	 * The new value of the eventTablePotential
+	 * The new value, when the table holds numbers
 	 */
 	private double newDoubleValue;
 
 	/**
-	 * The new value of the eventTablePotential
+	 * The new value, when the table holds functions
 	 */
 	private String newFunctionValue;
 
@@ -50,20 +51,15 @@ import java.util.List;
 
 
 	/**
-	 * A list that store the edition order
+	 * The positions of the values of the edited column in the order they were edited, the last edited one last
 	 */
 	private List<Integer> priorityList;
 
 	/**
-	 * The index of the value selected in the graphic table
+	 * The index of the state of the node whose value is edited
 	 */
 	private int indexSelected;
 	private int potentialSelected;
-
-	/**
-	 * For doEdit
-	 *
-	 */
 
 	private TablePotential tablePotential;
 	private TableWithFunctions tableWithFunctions;
@@ -71,7 +67,7 @@ import java.util.List;
 	private TableWithEvents tableWithEvents;
 
 	/**
-	 * the increment to get the real position of the value modified
+	 * The position, in the values of the table, of the value of the first state in the edited column
 	 */
 	private int increment;
 
@@ -81,12 +77,12 @@ import java.util.List;
 	private PotentialsTablePanelOperations tablePotentialsPanelOperations;
 
 	/**
-	 * the table eventTablePotential
+	 * The values of the table potential, which the edit changes in place; null when the table holds functions
 	 */
 	private double[] newDoubleTable;
 
 	/**
-	 * The table eventTablePotential
+	 * The functions of the table, which the edit changes in place; null when the table holds numbers
 	 */
 	private String[] newFunctionTable;
 
@@ -95,15 +91,17 @@ import java.util.List;
 	// Constructor
 
 	/**
-	 * Creates a new <code>EventTablePotentialEdit</code> specifying the node to be
-	 * edited, the new value of the eventTablePotential, the row and column where is the
-	 * value to be modified and a priority list for potentials updating.
+	 * Creates an edit that writes {@code newValue} in the cell at {@code row} and {@code col} of the table.
 	 *
 	 * @param node                 the node to be edited
-	 * @param newValue             the new value
+	 * @param tableWithEvents      the table to change
+	 * @param newValue             the new value: a {@code Double}, or a string with an expression that gives the
+	 *                             number (0 if it cannot be evaluated) or, when the table holds functions, the function
 	 * @param col                  the column in the edited table
 	 * @param row                  the row in the edited table
-	 * @param priorityList         the priority lists for potentials update.
+	 * @param priorityList         the positions edited before in the same column, or an empty list for a new
+	 *                             column; for a variable that is neither an event nor numeric the edit updates it in
+	 *                             place
 	 */
 	public EventTablePotentialValueEdit(Node node, TableWithEvents tableWithEvents, Object newValue, int row, int col, List<Integer> priorityList) {
 		super(node.getProbNet());
@@ -144,13 +142,10 @@ import java.util.List;
 	}
 
 	/**
-	 * This method fills the new table of tablePotential with the new values calculated after the edition of a cell
-	 * and updates the probNet
-	 *
-	 * @throws <code>DoEditException</code> cyago only eliminated the different treatment for UTILITY role and introduced eventTablePotential
+	 * Writes the new value in the table; for a variable that is neither an event nor numeric, it also adjusts the other
+	 * values of the column so that they sum to 1.
 	 */
 	@Override public void doEdit() throws DoEditException {
-		//18/05/2022 - Changed to be used with numeric variables
 		VariableType variableType = node.getVariable().getVariableType();
 		if ((variableType == VariableType.EVENT) || (variableType == VariableType.NUMERIC)){
 			try {
@@ -214,20 +209,13 @@ import java.util.List;
 	}
 
 	/**
-	 * Gets the TablePotential of the node
-	 *
-	 * @return variable1 <code>Variable</code>
+	 * Returns the {@link TablePotential} of the edited table.
 	 */
 	public TablePotential getTablePotential() {
 		return tablePotential;
 	}
 
 
-	/**
-	 * Gets the TablePotential of the node
-	 *
-	 * @return variable1 <code>Variable</code>
-	 */
 	public TableWithEvents getTableWithEvents() {
 		return tableWithEvents;
 	}
@@ -237,15 +225,13 @@ import java.util.List;
 
 
 	/**
-	 * Gets the priority list initialisation.
-	 * Creates a list with the positions in the table of tablePotential of the column containing the edited value.
+	 * Fills the priority list, which must be empty, with the positions in the table of tablePotential of the column
+	 * containing the edited value.
 	 * The list first contains the positions corresponding to the not edited cells
 	 * and the last position corresponds to the edited cell
 	 *
-	 * @return the priority list initialised with the the value edited in the
+	 * @return the priority list initialised with the value edited in the
 	 * last place of the list
-	 * <p>
-	 * revised-->not changed
 	 */
 	private List<Integer> getPriorityListInitialization() {
 		for (int i = 0; i < node.getVariable().getNumStates(); i++) {
@@ -256,21 +242,16 @@ import java.util.List;
 		return priorityList;
 	}
 
-	/**
-	 * Gets the priority list
-	 *
-	 * @return the priority list
-	 */
 	public List<Integer> getPriorityList() {
 		return priorityList;
 	}
 
 
 	/**
-	 * Gets the row position associated to value edited if priorityList exists
+	 * Returns the row of the table that shows the value at {@code position} in the values of the table potential.
 	 *
 	 * @param position position of the value in the array of values
-	 * @return the position in the table
+	 * @return the row in the table
 	 */
 	public int getRowPosition(int position) {
 		int lastRow = PotentialsTablePanelOperations.calculateLastEditableRow(tablePotential);
@@ -278,10 +259,7 @@ import java.util.List;
 	}
 
 	/**
-	 * Gets the row position associated to value edited if priorityList no
-	 * exists
-	 *
-	 * @return the position in the table
+	 * Returns the row of the edited cell.
 	 */
 	public int getRowPosition() {
 		return row;
@@ -297,7 +275,7 @@ import java.util.List;
 	}
 
     /**
-     * Index of the value selected
+     * Returns the position of the edited value in the values (or the functions) of the table.
      */
     public int getPotentialSelected() {
         return potentialSelected;
