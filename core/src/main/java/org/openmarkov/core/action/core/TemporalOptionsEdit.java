@@ -13,8 +13,8 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.action.base.PNEdit;
 
 /**
- * Edit that changes the temporal options (horizon, discount rate, cycle length, etc.)
- * of a dynamic network's inference configuration. Supports undo/redo.
+ * Edit that replaces the temporal options (horizon and transition time) of the network's inference
+ * options.
  */
 public class TemporalOptionsEdit extends PNEdit {
 

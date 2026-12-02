@@ -18,8 +18,7 @@ import java.util.List;
 import static org.openmarkov.core.model.network.constraint.NoAlwaysObservedDescendantOfDecision.ancestorInList;
 
 /**
- * {@code NodeAlwaysObservedEdit} is a simple edit that allow modify the always observed property of a variable
- * name.
+ * Edit that changes the {@code alwaysObserved} property of a node.
  */
 
 @SuppressWarnings("serial") public class NodeAlwaysObservedEdit extends PNEdit {
@@ -28,13 +27,6 @@ import static org.openmarkov.core.model.network.constraint.NoAlwaysObservedDesce
     private final boolean newAlwaysObserved;
     private final Node node;
     
-    /**
-     * Creates a new {@code AlwaysObservedEdit} with the node and new 'alwaysObserved'
-     * specified.
-     *
-     * @param node              the node that will be edited
-     * @param newAlwaysObserved the new alwaysObserved
-     */
     public NodeAlwaysObservedEdit(Node node, boolean newAlwaysObserved) {
         super(node.getProbNet());
         this.lastAlwaysObserved = node.isAlwaysObserved();
@@ -63,20 +55,10 @@ import static org.openmarkov.core.model.network.constraint.NoAlwaysObservedDesce
         node.setAlwaysObserved(lastAlwaysObserved);
     }
     
-    /**
-     * Gets the new alwaysObserved after the edition
-     *
-     * @return the new alwaysObserved
-     */
     public boolean getNewAlwaysObserved() {
         return newAlwaysObserved;
     }
     
-    /**
-     * Gets the new alwaysObserved before the edition
-     *
-     * @return the last alwaysObserved
-     */
     public boolean getLastAlwaysObserved() {
         return lastAlwaysObserved;
     }

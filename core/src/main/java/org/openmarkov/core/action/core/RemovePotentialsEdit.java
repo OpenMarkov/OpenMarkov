@@ -15,17 +15,13 @@ import java.util.ArrayList;
 
 /**
  * Edit that removes one or more potentials from a network. Potentials
- * can be added incrementally via {@link #addPotentials}.
+ * can be added incrementally via {@link #addPotentials}. It cannot be undone.
  */
 @SuppressWarnings("serial")
 public class RemovePotentialsEdit extends PNEdit {
 
 	private final ArrayList<Potential> potentialsToDelete;
 
-	/**
-	 * @param probNet    {@code ProbNet}
-	 * @param potentials {@code ArrayList} of {@code Potential}s
-	 */
     public RemovePotentialsEdit(ProbNet probNet, ArrayList<Potential> potentials) {
 		super(probNet);
 		potentialsToDelete = new ArrayList<>(potentials);
@@ -33,16 +29,11 @@ public class RemovePotentialsEdit extends PNEdit {
 
 	/**
 	 * Adds more potentials to delete
-	 *
-	 * @param morePotentials {@code ArrayList} of {@code Potential}s
 	 */
 	public void addPotentials(ArrayList<Potential> morePotentials) {
 		potentialsToDelete.addAll(morePotentials);
 	}
 
-	/**
-	 * @return {@code String}
-	 */
 	public String toString() {
         String auxString = this.getClass().getSimpleName() + ":\n";
 		for (Potential potential : potentialsToDelete) {

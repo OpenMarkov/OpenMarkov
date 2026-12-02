@@ -21,9 +21,6 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
  * {@code NO} — and mean nothing to the algorithms of the other types: an
  * evaluation that does not read restrictions explores branches the restriction
  * says are impossible.
- * <p>
- * The body was a {@code TODO} stub for years, so the application announced the
- * guarantee without imposing it.
  */
 @Constraint(name = "NoLinkRestriction", defaultBehavior = ConstraintBehavior.YES) public class NoLinkRestriction
 		extends PNConstraint {

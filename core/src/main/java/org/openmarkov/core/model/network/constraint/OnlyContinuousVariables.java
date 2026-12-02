@@ -17,7 +17,7 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 import java.util.List;
 
 /**
- * Only continuous variables constraint.
+ * Constraint that allows only numeric (continuous) variables.
  *
  * @author mpalacios based in OnlyDiscreteVariables class.
  * @version 1.0

@@ -12,7 +12,8 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * This constrain  checks that there is only one initial node with no parents
+ * Constraint that allows at most one event node whose purpose is the initial event, and requires that node to have
+ * no parents.
  * @author cmyago - cmyago adapted it from NoSelfLoop - 26/01/2020 - this constraint is only used in DESNets
  */
 @Constraint(name = "InitialNodeConstrain", defaultBehavior = ConstraintBehavior.NO)

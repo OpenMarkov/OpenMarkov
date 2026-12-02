@@ -26,7 +26,9 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * This edit makes the net absorb a node, merging all the utility children into one and updating its potential.
+ * Edit that absorbs a node into its utility child, updating the potential of the child, and removes the node. If
+ * the node has more than one child, the children are first merged into one utility node whose potential is the
+ * sum of theirs.
  * @author iagoparis - summer 2018
  * @version 1.0
  * @since OpenMarkov 0.3
@@ -64,10 +66,6 @@ import java.util.stream.Collectors;
 
     // Constructor
 
-    /**
-     * @param probNet    {@code ProbNet}
-     * @param absorbedVariable  {@code Variable}
-     */
     public AbsorbNodeEdit(ProbNet probNet, Variable absorbedVariable) {
         super(probNet);
         this.absorbedVariable = absorbedVariable;

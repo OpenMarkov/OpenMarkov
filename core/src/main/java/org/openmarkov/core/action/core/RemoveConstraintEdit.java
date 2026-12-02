@@ -5,6 +5,9 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 
 
+/**
+ * Edit that removes a constraint from the network. With a {@code null} constraint it does nothing.
+ */
 public class RemoveConstraintEdit extends PNEdit {
 
     private PNConstraint constraint;

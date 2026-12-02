@@ -12,10 +12,8 @@ import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
 
-/*******
- * <p>
- * A simple edit which allows to add or remove a revealing state of a link.
- *
+/**
+ * Edit that adds a state to the revealing states of a link, or removes it from them.
  */
 @SuppressWarnings("serial") public class RevelationStateEdit extends PNEdit {
 
@@ -24,8 +22,8 @@ import org.openmarkov.core.model.network.State;
 	private final boolean directed;
 
 	/**
-	 * The link of the network, looked for each time: undoing and redoing the drawing of the link replaces it by
-	 * another object, and the edit used to write in the old one (error 27 of the pending list).
+	 * Returns the link of the network, looked up each time because undoing and redoing the drawing of the link
+	 * replaces it by another object (error 27 of the pending list).
 	 */
 	private Link<Node> link() {
 		return probNet.getLink(from, to, directed);
@@ -35,6 +33,10 @@ import org.openmarkov.core.model.network.State;
 
 	private final boolean selected;
 
+	/**
+	 * @param selected {@code true} to add {@code state} to the revealing states of the link, {@code false} to
+	 *                 remove it
+	 */
 	public RevelationStateEdit(Link<Node> link, State state, boolean selected) {
         super(link.getFrom().getProbNet());
 		this.from = link.getFrom();

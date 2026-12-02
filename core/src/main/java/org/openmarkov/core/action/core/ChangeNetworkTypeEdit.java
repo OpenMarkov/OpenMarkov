@@ -20,8 +20,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * {@code ChangeNetworkTypeEdit} is a edit that allow to change the
- * {@code NetworkTypeConstraint} object to one network.
+ * Edit that changes the type of a network, and with it the constraints of the network. Doing it fails if the
+ * network breaks a constraint of the new type. If the network then allows more than one agent, its agents are
+ * replaced by two, {@code Agent 1} and {@code Agent 2}.
  *
  * @author mpalacios
  * @version 1.0 21/12/10
@@ -30,12 +31,12 @@ import java.util.List;
 @SuppressWarnings("serial") public class ChangeNetworkTypeEdit extends PNEdit {
     
     /**
-     * The current NetworkTypeConstraint associated with the network
+     * The network type before the edit
      */
     private final NetworkType currentNetworkType;
     
     /**
-     * The new NetworkTypeConstraint associated with the network
+     * The network type after the edit
      */
     private final NetworkType newNetworkType;
 
@@ -44,13 +45,6 @@ import java.util.List;
      */
     private List<StringWithProperties> oldAgents;
     
-    /**
-     * Creates a new {@code ChangeNetworkTypeEdit} that allow to change the
-     * {@code NetworkTypeConstraint} object in the network.
-     *
-     * @param probNet        the network that will be edited.
-     * @param newNetworkType the new {@code NetworkType} object.
-     */
     public ChangeNetworkTypeEdit(ProbNet probNet, @NotNull NetworkType newNetworkType) {
         super(probNet);
         this.currentNetworkType = probNet.getNetworkType();

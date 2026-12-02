@@ -19,10 +19,8 @@ import java.util.*;
 import static java.util.stream.Collectors.groupingBy;
 
 /**
- * This class implements the NoMixedParents constraint, which establishes that all the parents
- * of a utility node belong to only one of these two sets of parents:
- * - chance and decision nodes
- * - utility nodes
+ * Constraint that requires the parents of each utility node to be either all utility nodes or all chance, decision
+ * or event nodes. A super-value node ({@code SV_SUM}, {@code SV_PRODUCT}) cannot be a parent of a utility node.
  *
  * @author ckonig
  */
@@ -50,6 +48,10 @@ public class NoMixedParents extends PNConstraint {
         }
     }
     
+    /**
+     * Adds to {@code constraintChecker} a violation for each way in which {@code parents} break this constraint as
+     * the parents of {@code child}; nothing if {@code child} is not a utility node.
+     */
     public void checkParents(Node child, List<Node> parents, ConstraintChecker constraintChecker) {
         if (child.getNodeType() != NodeType.UTILITY) {
             return;

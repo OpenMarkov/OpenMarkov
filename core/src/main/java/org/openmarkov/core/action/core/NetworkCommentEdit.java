@@ -11,8 +11,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.action.base.PNEdit;
 
 /**
- * {@code NetworkCommentEdit} is a simple edit that allow modify a network
- * comment.
+ * Edit that changes the comment of the network and whether that comment is shown when the network is opened.
  *
  * @author Miguel Palacios
  * @version 1.0 21/12/10
@@ -25,14 +24,6 @@ import org.openmarkov.core.action.base.PNEdit;
 	/** Whether the comment was shown when opening, before the edit, which undoing it gives back (error 33) */
 	private final boolean currentShowCommentWhenOpening;
 
-	/**
-	 * Creates a new {@code NetworkCommentEdit} with the network and new
-	 * comment specified.
-	 *
-	 * @param probNet    the network that will be edited.
-	 * @param newComment the new comment
-	 * @param showCommentWhenOpening {@code boolean}
-	 */
 	public NetworkCommentEdit(ProbNet probNet, String newComment, boolean showCommentWhenOpening) {
 		super(probNet);
 		this.newComment = newComment;

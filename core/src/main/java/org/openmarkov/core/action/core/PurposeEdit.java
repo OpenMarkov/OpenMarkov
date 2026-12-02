@@ -19,15 +19,14 @@ import javax.swing.JOptionPane;
 import java.util.ArrayList;
 import java.util.List;
 
-@SuppressWarnings("serial")
-
-/*
-  {@code PurposeEdit} is a simple edit that allows modify
-  the node purpose property.
-
-  @version 1.0 21/12/10
+/**
+ * Edit that changes the purpose of a node.
+ *
+ * @version 1.0 21/12/10
  * @author Miguel Palacios
  */
+@SuppressWarnings("serial")
+
 public class PurposeEdit extends PNEdit {
 	/**
 	 * The last purpose before the edition
@@ -42,12 +41,6 @@ public class PurposeEdit extends PNEdit {
 	 */
     private final Node node;
 
-	/**
-	 * Creates a new {@code PurposeEdit} with the node and its new purpose.
-	 *
-	 * @param node       the edited node
-	 * @param newPurpose the new purpose
-	 */
 	public PurposeEdit(Node node, String newPurpose) {
 		super(node.getProbNet());
 		this.lastPurpose = node.getPurpose();

@@ -15,17 +15,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Edit that removes the imposed policy from a decision node, restoring it to the
- * optimal policy state. Supports undo by storing the previous potentials.
+ * Edit that removes the imposed policy of a decision node by removing all the potentials of the node.
  */
 public class RemovePolicyEdit extends PNEdit {
     
     private final List<Potential> oldPotentials;
     private final Node node;
 
-	/**
-	 * @param node Node
-	 */
 	public RemovePolicyEdit(Node node) {
 		super(node.getProbNet());
         this.node = node;

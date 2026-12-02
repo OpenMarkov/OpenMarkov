@@ -16,6 +16,9 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 
+/**
+ * Constraint that forbids a utility node to be a parent of a node that is not a utility node.
+ */
 @Constraint(name = "NoUtilityParent", defaultBehavior = ConstraintBehavior.YES) public class NoUtilityParent
         extends PNConstraint {
     

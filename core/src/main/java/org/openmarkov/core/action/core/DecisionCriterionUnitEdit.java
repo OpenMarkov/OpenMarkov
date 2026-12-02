@@ -12,8 +12,7 @@ import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.ProbNet;
 
 /**
- * {@code DecisionCriterionUnitEdit} is a simple edit that allow modify the unit
- * of a criterion
+ * Edit that changes the unit of a decision criterion of the network.
  *
  * @author Jorge
  */
@@ -26,6 +25,9 @@ public class DecisionCriterionUnitEdit extends PNEdit {
     private final String newUnit;
     private Criterion criterion;
 
+	/**
+	 * The network must have a decision criterion named {@code criterionName}.
+	 */
 	public DecisionCriterionUnitEdit(ProbNet probnet, String criterionName, String newUnit) {
 		super(probnet);
         this.newUnit = newUnit;

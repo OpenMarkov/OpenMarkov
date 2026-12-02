@@ -15,6 +15,9 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 
+/**
+ * Constraint that forbids directed links.
+ */
 @Constraint(name = "OnlyUndirectedLinks", defaultBehavior = ConstraintBehavior.NO) public class OnlyUndirectedLinks
 		extends PNConstraint {
     
@@ -23,8 +26,6 @@ import java.util.List;
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {
 		List<Node> nodes = probNet.getNodes();
 		for (Node node : nodes) {
-			// Only check children because with this is enough
-			// to look for directed links
             List<Node> children = probNet.getChildren(node);
             if (!children.isEmpty()) {
                 constraintChecker.addException(new ConstraintViolatedException.OnlyUndirectedLinksCannotHaveChildren(this, node, children));

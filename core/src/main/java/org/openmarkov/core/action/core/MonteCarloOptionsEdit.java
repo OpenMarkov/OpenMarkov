@@ -8,7 +8,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import javax.swing.undo.CannotUndoException;
 
 /**
- * This class contains the information for doEdit() of MonteCarloOptions.
+ * Edit that replaces the Monte Carlo options of the network's inference options.
  * 04/10/2023 FIXME check if it complies with OM wiki
  * @author cmyago
  * @version 1.0 25/08/2019

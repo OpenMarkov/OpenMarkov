@@ -21,7 +21,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Edit that adds, removes, or renames a decision criterion in a multicriteria network.
+ * Edit that adds, removes, renames, or moves up or down a decision criterion of the network. The other
+ * {@link StateAction}s leave the criteria unchanged.
  */
 @SuppressWarnings("serial") public class DecisionCriteriaEdit extends PNEdit {
     private final StateAction stateAction;
@@ -30,6 +31,9 @@ import java.util.List;
     private final @Nullable String newName;
     private final String lastName;
     
+    /**
+     * @param newName the new name of the criterion; used only with {@link StateAction#RENAME}
+     */
     public DecisionCriteriaEdit(ProbNet probnet, StateAction stateAction, Criterion modifiedCriterion, String newName) {
         super(probnet);
         this.modifiedCriterion = modifiedCriterion;

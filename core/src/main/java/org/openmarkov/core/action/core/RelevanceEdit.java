@@ -11,8 +11,7 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.action.base.PNEdit;
 
 /**
- * {@code RelevanceEdit} is a simple edit that allows modify
- * the node relevance property.
+ * Edit that changes the relevance of a node.
  *
  * @author Miguel Palacios
  * @version 1.0 21/12/10
@@ -31,13 +30,6 @@ import org.openmarkov.core.action.base.PNEdit;
 	 */
     private final Node node;
 
-	/**
-	 * Creates a new {@code RelevanceEdit} with the node and new relevance
-	 * specified.
-	 *
-	 * @param node         the node that will be edited
-	 * @param newRelevance the new relevance
-	 */
 	public RelevanceEdit(Node node, double newRelevance) {
 		super(node.getProbNet());
 		this.lastRelevance = node.getRelevance();
@@ -54,20 +46,10 @@ import org.openmarkov.core.action.base.PNEdit;
 		node.setRelevance(lastRelevance);
 	}
 
-	/**
-	 * Gets the new relevance after the edition
-	 *
-	 * @return the new relevance
-	 */
 	public double getNewRelevance() {
 		return newRelevance;
 	}
 
-	/**
-	 * Gets the new relevance before the edition
-	 *
-	 * @return the last relevance
-	 */
 	public double getLastRelevance() {
 		return lastRelevance;
 	}

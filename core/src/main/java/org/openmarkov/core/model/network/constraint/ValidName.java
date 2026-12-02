@@ -16,8 +16,8 @@ import org.openmarkov.core.model.network.Variable;
 import java.util.List;
 
 /**
- * checks that the name field is filled and there isn't any node with the same
- * name.
+ * Constraint that requires every variable to have a name that is not empty. Renaming a node also checks, with
+ * {@link #nameIsAlreadyPresent}, that no other variable has the new name.
  */
 public class ValidName extends PNConstraint {
     // Attributes.

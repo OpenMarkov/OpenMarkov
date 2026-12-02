@@ -20,8 +20,8 @@ import org.openmarkov.core.action.base.PNEdit;
 import java.util.List;
 
 /**
- * Changes the constraints that determinate the types of variables (discrete, continuous, etc.) that the ProbNet
- * accepts.
+ * Edit that replaces the constraint of the network on the types of its variables ({@link OnlyDiscreteVariables}
+ * or {@link OnlyContinuousVariables}) with another one.
  *
  * @author mpalacios based
  * @version 1.0
@@ -36,13 +36,8 @@ import java.util.List;
     // Constructor
     
     /**
-     * This method creates a new VariableTypeConstraintEdit
-     *
-     * @param probNet                   the network that will be edited
-     *                                  {@code ProbNet}
-     * @param newVariableTypeConstraint the new constraint. If null, the network
-     *                                  will do not have constraint about variables, i.e, works with continuous
-     *                                  and discrete variables.
+     * @param newVariableTypeConstraint the new constraint; with {@code null}, the network is left with no constraint
+     *                                  on the types of its variables
      */
     public VariableTypeConstraintEdit(ProbNet probNet, PNConstraint newVariableTypeConstraint) {
         super(probNet);

@@ -17,8 +17,7 @@ import org.openmarkov.core.model.network.constraint.ValidName;
 import org.openmarkov.core.action.base.PNEdit;
 
 /**
- * {@code NodeBaseNameEdit} is a simple edit that allow modify the node
- * name.
+ * Edit that changes the base name of a node's variable, the name without its time slice.
  *
  * @author Miguel Palacios
  * @version 1.0 21/12/10
@@ -32,13 +31,6 @@ import org.openmarkov.core.action.base.PNEdit;
     
     private final Node node;
     
-    /**
-     * Creates a new {@code NodeBaseNameEdit} with the node and new name
-     * specified.
-     *
-     * @param node    the node that will be modified
-     * @param newName the new name of the node
-     */
     public NodeBaseNameEdit(Node node, String newName) {
         super(node.getProbNet());
         this.node = node;

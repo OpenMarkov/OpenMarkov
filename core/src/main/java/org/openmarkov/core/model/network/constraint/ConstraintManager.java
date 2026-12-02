@@ -18,13 +18,14 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.stream.Stream;
 
+/**
+ * Single registry of the constraint classes found on the classpath and of the default behavior each one declares;
+ * it builds the list of constraints of a network type.
+ */
 public class ConstraintManager {
     private static final ConstraintManager INSTANCE = new ConstraintManager();
     private final HashMap<Class<? extends PNConstraint>, ConstraintBehavior> defaultConstraintBehaviors;
 
-    /**
-     * Constructor for ConstraintManager.
-     */
     @SuppressWarnings("unchecked") private ConstraintManager() {
         this.defaultConstraintBehaviors = new HashMap<>();
         ConstraintManager.findAllConstraints().forEach(plugin -> {
@@ -46,7 +47,8 @@ public class ConstraintManager {
 
     /**
      * The constraints every network of the given type has: those that are YES by default, plus those
-     * the type declares YES, minus those it declares NO.
+     * the type declares YES, minus those it declares NO. A constraint class without a no-argument constructor is
+     * left out.
      */
     public ArrayList<PNConstraint> buildConstraintList(NetworkType type) {
         // Init the list with those constraints that have the default value set to YES
@@ -93,10 +95,17 @@ public class ConstraintManager {
         }
     }
 
+    /**
+     * Returns the default behavior declared by {@code constraintClass}, or {@code null} if it is not a constraint
+     * class found on the classpath.
+     */
     public ConstraintBehavior getDefaultBehavior(Class<?> constraintClass) {
         return defaultConstraintBehaviors.get(constraintClass);
     }
 
+    /**
+     * Returns the subclasses of {@link PNConstraint} on the classpath annotated with {@link Constraint}.
+     */
     public static @NotNull Stream<Class<? extends PNConstraint>> findAllConstraints() {
         return PluginSearch.init().annotatedWith(Constraint.class).childrenOf(PNConstraint.class).stream();
     }

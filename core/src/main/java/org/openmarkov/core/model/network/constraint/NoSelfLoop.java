@@ -13,6 +13,9 @@ import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
+/**
+ * Constraint that forbids a link, directed or undirected, from a node to itself.
+ */
 @Constraint(name = "NoSelfLoops", defaultBehavior = ConstraintBehavior.YES) public class NoSelfLoop
 		extends PNConstraint {
     

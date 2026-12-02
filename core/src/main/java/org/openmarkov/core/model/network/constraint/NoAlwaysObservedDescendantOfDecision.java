@@ -17,6 +17,9 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Constraint that forbids a node marked as always observed to be a descendant of a decision node.
+ */
 @Constraint(name = "NoAlwaysObservedDescendantOfDecision", defaultBehavior = ConstraintBehavior.YES)
 public class NoAlwaysObservedDescendantOfDecision
         extends PNConstraint {
@@ -32,16 +35,15 @@ public class NoAlwaysObservedDescendantOfDecision
     }
     
     /**
-     * @param node  Node
-     * @param nodes Nodes
-     *
-     * @return true if 'node' has some ancestor in 'nodes' (considering
-     * direction of the links)
+     * Returns the nodes of {@code nodes} from which there is a directed path to {@code node}.
      */
     public static List<Node> ancestorInList(GraphNetwork network, Node node, List<Node> nodes) {
         return nodes.stream().filter(networkNode -> isReachable(network, networkNode, node)).toList();
     }
     
+    /**
+     * Returns the nodes of {@code nodes} to which there is a directed path from {@code node}.
+     */
     public static List<Node> descendantInList(GraphNetwork network, Node node, List<Node> nodes) {
         return nodes.stream().filter(networkNode -> isReachable(network, node, networkNode)).toList();
     }

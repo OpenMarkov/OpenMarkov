@@ -15,7 +15,11 @@ import org.openmarkov.core.action.base.PNEdit;
 import java.util.stream.Collectors;
 
 /**
- * Edit that adds a potential to the network's global potential list.
+ * Edit that adds a potential to the node of its first variable (a potential with no variables becomes a
+ * constant potential of the network). It also adds a chance node for each variable of the potential that is
+ * not in the network, and the missing links between its variables: from each other variable to the first one,
+ * or undirected between every pair if the network allows only undirected links. Undoing removes only the
+ * potential.
  */
 @SuppressWarnings("serial") public class AddPotentialEdit extends PNEdit {
 
@@ -23,10 +27,6 @@ import java.util.stream.Collectors;
 
 	// Constructor
 
-	/**
-	 * @param probNet   {@code ProbNet}
-	 * @param potential {@code Potential}
-	 */
 	public AddPotentialEdit(ProbNet probNet, Potential potential) {
 		super(probNet);
 		this.potential = potential;
@@ -42,9 +42,6 @@ import java.util.stream.Collectors;
 		probNet.removePotential(potential);
 	}
 
-	/**
-	 * @return potential {@code Potential}
-	 */
 	public Potential getPotential() {
 		return potential;
 	}

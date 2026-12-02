@@ -23,11 +23,6 @@ import java.util.Set;
  * one, whatever their capitals and surrounding spaces: criteria are matched
  * by name wherever a utility potential declares which criterion it
  * contributes to.
- * <p>
- * The two exceptions this constraint reports existed for years while its body
- * was a comment, so the application announced the guarantee without imposing
- * it. The annotation also declared the name "NoValidCriterionName" — a double
- * negation contradicting the purpose of the class.
  */
 @Constraint(name = "ValidCriterionName", defaultBehavior = ConstraintBehavior.YES) public class ValidCriterionName
 		extends PNConstraint {

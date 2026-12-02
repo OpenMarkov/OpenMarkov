@@ -16,18 +16,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Edit that reorders the parent variables of a node's first potential.
- *
- * <p>Previously this edit called {@link Potential#setVariables}
- * directly, which changed the variable list without reordering the underlying
- * {@code values[]} array. Because table indexing (offsets) depends on variable
- * order, the old approach produced a corrupted CPT (issue #562).
- *
- * <p>The fix uses {@link Potential#reorder(List)}
- * to obtain a properly reordered copy and replaces the node's potential with it.
- * For potential types whose {@code reorder()} still returns {@code null} (stubs),
- * the edit falls back to the old {@code setVariables} path so that at least the
- * dialog does not crash (values may be incorrect, but that is a secondary bug).
+ * Edit that puts the variables of the first potential of a node in a given order (issue #562).
  */
 public class SetPotentialVariablesEdit extends PNEdit {
 
@@ -46,10 +35,10 @@ public class SetPotentialVariablesEdit extends PNEdit {
 	}
 
 	/**
-	 * Reorders the potential using {@link Potential#reorder(List)}.
-	 * If {@code reorder()} returns {@code null} (stub implementation), falls back
-	 * to {@code setVariables()} to avoid crashing — note that values will be
-	 * in the wrong order in that case.
+	 * Replaces the potentials of the node with the copy of the first one returned by
+	 * {@link Potential#reorder(List)}. If {@code reorder()}
+	 * returns {@code null}, changes the order of the variables of the potential itself, without reordering its
+	 * values, which are then in the wrong order.
 	 */
 	@Override protected void doEdit() {
 		Potential reordered = oldPotential.reorder(newVariables);

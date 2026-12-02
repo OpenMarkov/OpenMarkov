@@ -11,7 +11,7 @@ import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.network.Node;
 
 /**
- * Edit that modifies the precision property of a node.
+ * Edit that changes the precision of a node's variable.
  *
  * @author Miguel Palacios
  * @version 1.0 21/12/10
@@ -19,11 +19,11 @@ import org.openmarkov.core.model.network.Node;
 @SuppressWarnings("serial")
 public class PrecisionEdit extends PNEdit {
 	/**
-	 * The last purpose before the edition
+	 * The precision before the edit
 	 */
 	private final Double lastPrecision;
 	/**
-	 * The new purpose after the edition
+	 * The precision after the edit
 	 */
 	private final double newPrecision;
 	/**
@@ -31,12 +31,6 @@ public class PrecisionEdit extends PNEdit {
 	 */
     private final Node node;
 
-	/**
-	 * Creates a new {@code PurposeEdit} with the node and its new purpose.
-	 *
-	 * @param node         the edited node
-	 * @param newPrecision the new precision
-	 */
 	public PrecisionEdit(Node node, double newPrecision) {
 		super(node.getProbNet());
 		this.lastPrecision = node.getVariable().getPrecision();

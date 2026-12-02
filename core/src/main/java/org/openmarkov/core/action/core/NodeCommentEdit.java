@@ -11,8 +11,7 @@ import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.network.Node;
 
 /**
- * {@code NetworkCommentEdit} is a simple edit that allow modify a network
- * comment.
+ * Edit that changes the comment of a node.
  *
  * @author Miguel Palacios
  * @version 1.0 21/12/10
@@ -24,13 +23,6 @@ import org.openmarkov.core.model.network.Node;
     
     private final Node node;
     
-    /**
-     * Creates a {@code NodeCommentEdit} with the node, new comment and
-     * type of comment specified.
-     *
-     * @param node       Node
-     * @param newComment New comment
-     */
     public NodeCommentEdit(Node node, String newComment) {
         super(node.getProbNet());
         this.newComment = newComment;

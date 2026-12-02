@@ -16,6 +16,10 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 
+/**
+ * Constraint that requires every variable to have a name that is not empty and has no character a network file
+ * cannot keep.
+ */
 @Constraint(name = "NoEmptyName", defaultBehavior = ConstraintBehavior.YES) public class NoEmptyName
 		extends PNConstraint {
     

@@ -18,6 +18,9 @@ import org.openmarkov.core.model.network.potential.Potential;
 
 import java.util.List;
 
+/**
+ * Constraint that requires every chance node to have a potential whose first variable is the variable of the node.
+ */
 @Constraint(name = "AllChanceVariablesHaveChancePotentials", defaultBehavior = ConstraintBehavior.NO)
 public class AllChanceVariablesHaveChancePotentials extends PNConstraint {
     

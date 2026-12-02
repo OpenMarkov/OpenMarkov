@@ -16,6 +16,9 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 
+/**
+ * Constraint that allows only chance nodes.
+ */
 @Constraint(name = "OnlyChanceNodes", defaultBehavior = ConstraintBehavior.NO) public class OnlyChanceNodes
 		extends PNConstraint {
     

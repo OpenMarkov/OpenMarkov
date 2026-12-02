@@ -20,18 +20,16 @@ import org.openmarkov.core.developmentStaticAnalysis.mutability.Immutable;
 
 
 /**
- * A constraint is a condition that a model must fulfill.<p>
- * This class implements {@code PNEditListener} because like
- * that all the classes that implement this interface will be able to receive
- * the same messages than {@code UndoableEditListener} and they will be
- * able to be referenced with same identifier.
+ * A condition that a network must fulfill. {@link #checkProbNet} checks a whole network, and each edit checks the
+ * change it would make in {@link org.openmarkov.core.action.base.PNEdit#checkConstraintsWillBeMet}. A constraint
+ * added to a network is registered as a listener of its edits. Two constraints are equal when {@link #compareTo}
+ * returns 0, which by default happens when they are of the same class.
  */
 @ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({}))
 public abstract class PNConstraint implements PNEditListener, ClassLocalizable, Comparable<PNConstraint>, Immutable {
     
     /**
-     * @param probNet {@code ProbNet}
-     * @param constraintChecker {@code ConstraintChecker}
+     * Adds to {@code constraintChecker} a violation for each part of {@code probNet} that breaks this constraint.
      */
     public abstract void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker);
     

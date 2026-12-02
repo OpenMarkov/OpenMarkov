@@ -21,9 +21,6 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
  * analysis networks and their relatives, which override this constraint to
  * {@code NO} — and mean nothing to the algorithms of the other types, which
  * would silently ignore them.
- * <p>
- * The body was a {@code TODO} stub for years, so the application announced the
- * guarantee without imposing it.
  */
 @Constraint(name = "NoRevelationArc", defaultBehavior = ConstraintBehavior.YES) public class NoRevelationArc
 		extends PNConstraint {

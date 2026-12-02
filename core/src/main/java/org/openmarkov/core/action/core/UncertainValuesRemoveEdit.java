@@ -22,9 +22,9 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * {@code UncertainValuesRemoveEdit} is an edit that allow us to removes the uncertain values
- * column for a certain configuration.
- * If all the values in the uncertain values are null after the removal then the uncertain value is set to null.
+ * Edit that removes, from the first potential of a node, the uncertain values of the column of one
+ * configuration of the parents. If no uncertain value is left in the table, its array of uncertain values is set
+ * to {@code null}.
  *
  * @author mluque
  * @version 1 23/06/11
@@ -41,11 +41,8 @@ import java.util.List;
 	private final boolean wasNullOldUncertainColumn;
 
 	/**
-	 * Creates a new {@code AddNodeEdit} with the network where the new
-	 * new node will be added and basic information about it.
-	 *
-	 * @param node          the new node
-	 * @param configuration Configuration
+	 * @param configuration a finding for each parent of the node, and no other, which selects the column
+	 * @throws NonProjectablePotentialException if the first potential of the node cannot be projected to a table
 	 */
     public UncertainValuesRemoveEdit(Node node, EvidenceCase configuration) throws NonProjectablePotentialException {
 		super(node.getProbNet());
@@ -71,11 +68,13 @@ import java.util.List;
 	
 	
 	/**
-	 * It returns the first position in the table of the consecutive cells where all the values corresponding to a certain configuration are stored. It
-	 * assumes that configuration is a complete instantiation of the parents of the variable associated to the table.
+	 * Returns the first position in the table of the consecutive cells where all the values corresponding to a certain
+	 * configuration are stored. {@code configuration} must have a finding for each parent of the variable associated
+	 * to the table, and no other.
 	 *
-	 * @param configuration Evidence case
-	 * @return first position in the table of the consecutive cells where all the values corresponding to a certain configuration are stored
+	 * @param isInAnExactDistrPotential with {@code true}, every variable of {@code potential} takes its coordinate
+	 *                                  from {@code configuration}; with {@code false}, the first variable takes its
+	 *                                  first state and the others take their coordinates from {@code configuration}
 	 */
     public static int getBasePosition(TablePotential potential, EvidenceCase configuration, boolean isInAnExactDistrPotential) {
         int sizeEvi = configuration.getFindings().size();
@@ -133,7 +132,6 @@ import java.util.List;
 		TablePotential potential = getTablePotential();
 
 		UncertainValue[] table = potential.getUncertainValues();
-		//Create uncertain values table if it is null
 		if (table == null) {
         }
 		//Restore the elements of the uncertain column

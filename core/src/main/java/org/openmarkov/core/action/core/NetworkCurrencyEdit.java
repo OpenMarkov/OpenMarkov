@@ -18,7 +18,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Sets the currency of a network: its code in the network property {@link NetworkCurrency#PROPERTY_NAME} and its
+ * Edit that sets the currency of a network: its code in the network property {@link NetworkCurrency#PROPERTY_NAME} and its
  * symbol as the unit of every criterion whose role is the cost.
  *
  * @author Manuel Arias

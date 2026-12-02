@@ -24,16 +24,13 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * {@code NodeStateEdit} is a simple edit that allow modify the states of one
- * node.
+ * Edit that adds, removes, renames, or moves up or down a state of a node's variable. The other
+ * {@link StateAction}s do nothing.
  *
  * @author Miguel Palacios
  * @version 1.0 21/12/10
  */
 public class NodeStateEdit extends PNEdit {
-    /**
-     *
-     */
     private static final long serialVersionUID = 4325259909756103849L;
     
     /**
@@ -94,13 +91,9 @@ public class NodeStateEdit extends PNEdit {
     private String oldName;
     
     /**
-     * Creates a new {@code NodeStateEdit} to carry out the specified action on the
-     * specified state.
-     *
-     * @param node        the node that will be edited.
-     * @param stateAction the action to carry out
-     * @param stateIndex  the index (in the table) associated to the state to edit
-     * @param newName     a new string for the state edited if the action is ADD.
+     * @param stateIndex  for ADD, the position of the new state; for the other actions, the position of the state to
+     *                    edit counted from the last state, which is 0
+     * @param newName     the name of the new state for ADD, or the new name of the state for RENAME
      */
     public NodeStateEdit(Node node, StateAction stateAction, int stateIndex, String newName) {
         super(node.getProbNet());
@@ -212,18 +205,15 @@ public class NodeStateEdit extends PNEdit {
     // TODO redo() implementation
     
     /**
-     * Gets the new state created if the action was ADD
-     *
-     * @return the new state
+     * Returns the renamed state for RENAME; for the other actions, a state with the name given to the constructor,
+     * which is not the object the edit puts in the variable.
      */
     public State getNewState() {
         return newState;
     }
     
     /**
-     * Gets the new state created if the action was ADD
-     *
-     * @return the new state
+     * Returns the state the action is applied to; for ADD, an empty state that is not in the variable.
      */
     public State getLastState() {
         return oldState;
@@ -243,8 +233,6 @@ public class NodeStateEdit extends PNEdit {
     /**
      * Saves the link restrictions and revelation conditions of the links of the node, which
      * modifying its states clears, so that {@link #undo()} can put them back.
-     *
-     * @param node Node
      */
     private void saveLinkRestrictionsAndRevelations(Node node) {
 

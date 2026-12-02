@@ -12,8 +12,7 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.action.base.PNEdit;
 
 /**
- * {@code NetworkDefaultStatesEdit} is a simple edit that allows modify
- * the default states of the network
+ * Edit that changes the default states of the network.
  *
  * @author Miguel Palacios
  * @version 1.0 21/12/2010
@@ -24,11 +23,7 @@ import org.openmarkov.core.action.base.PNEdit;
 	private final State[] newDefaultStates;
 
 	/**
-	 * Creates a {@code NetworkDefaultStatesEdit} with the network and new
-	 * default states specified.
-	 *
-	 * @param probNet       the network that will be modified.
-	 * @param defaultStates the new default states.
+	 * With {@code null} default states, the edit leaves the network unchanged.
 	 */
 	public NetworkDefaultStatesEdit(ProbNet probNet, State[] defaultStates) {
 		super(probNet);

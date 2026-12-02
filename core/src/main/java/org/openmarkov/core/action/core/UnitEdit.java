@@ -12,7 +12,7 @@ import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.action.base.PNEdit;
 
 /**
- * Edit for variable´s unit
+ * Edit that changes the unit of a node's variable.
  *
  * @author myebra
  */

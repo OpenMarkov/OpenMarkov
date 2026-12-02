@@ -18,20 +18,7 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 /**
  * Only discrete variables constraint: the one the user switches on with «Only discrete» in the
- * properties of a network.
- * <p>
- * It used to reject the very variables it is meant to allow. The check asked for
- * {@code != DISCRETIZED}, but {@code DISCRETIZED} is the type of a <em>continuous</em> variable
- * already cut into intervals; a plain discrete variable, the one {@code new Variable(name, states)}
- * builds, is {@code FINITE_STATES}. So switching the constraint on was impossible on a network of
- * ordinary discrete variables, and with it on such a variable could not be added.
- * <p>
- * Worse, the same question was asked in four places with three different answers: this class demanded
- * {@code DISCRETIZED}, so did {@code AddNodeEdit} and {@code VariableTypeEdit}, while
- * {@code VariableTypeConstraintEdit} — the edit that switches the constraint on — demanded
- * {@code FINITE_STATES}. The feature contradicted itself: it could only be switched on over a network
- * whose variables were all finite-states, and the moment it was on it reported every one of them as a
- * violation. All four now ask {@link #isDiscrete}.
+ * properties of a network. It accepts the variables for which {@link #isDiscrete} holds.
  */
 @Constraint(name = "OnlyDiscreteVariables", defaultBehavior = ConstraintBehavior.ADDED_BY_CALLER) public class OnlyDiscreteVariables
 		extends PNConstraint {

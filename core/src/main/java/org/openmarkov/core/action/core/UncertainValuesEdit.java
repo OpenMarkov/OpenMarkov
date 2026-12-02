@@ -24,7 +24,9 @@ import java.util.List;
 
 /**
  * Edit that modifies the uncertain values and numeric values of a single column in a
- * node's potential table. Used for sensitivity analysis parameters.
+ * node's potential table. Used for sensitivity analysis parameters. If the potential of the node is a plain
+ * {@link TablePotential}, it is replaced with an {@link UncertainTablePotential} with the same values; undoing
+ * puts the original back.
  *
  * @author mluque
  * @version 1 23/06/11
@@ -53,15 +55,10 @@ import java.util.List;
     private Potential originalRawPotential;
     
     /**
-     * Creates a new {@code AddNodeEdit} with the network where the new
-     * new node will be added and basic information about it.
-     *
-     * @param node             the new node
-     * @param uncertainColumn  Uncertain column
-     * @param valuesColumn     Values column
-     * @param basePosition     Base position
-     * @param selectedColumn   Selected column
-     * @param isChanceVariable Is chance variable?
+     * @param basePosition     the position in the table of the first cell of the column
+     * @param selectedColumn   the selected column in the values table
+     * @param isChanceVariable whether the column has a cell for each state of the node's variable; otherwise it has
+     *                         a single cell
      */
     public UncertainValuesEdit(Node node, List<UncertainValue> uncertainColumn, List<Double> valuesColumn,
                                int basePosition, int selectedColumn, boolean isChanceVariable) {
@@ -141,12 +138,13 @@ import java.util.List;
      * Returns the {@link TablePotential} that will store the uncertain values, upgrading the node's
      * plain {@link TablePotential} to an {@link UncertainTablePotential} when needed.
      *
-     * <p>Since uncertain values were extracted out of {@code TablePotential} into the
-     * {@code UncertainTablePotential} subclass, a plain {@code TablePotential} rejects them. A node
+     * <p>A plain {@code TablePotential} rejects uncertain values. A node
      * normally starts without uncertainty, so the first edit must replace its potential with an
      * {@code UncertainTablePotential} that keeps the same values, role and metadata.
      *
      * @return a potential able to carry uncertain values
+     * @throws UnsupportedOperationException if the potential of the node has no table, or if its table is a plain
+     *                                       {@code TablePotential} inside another potential
      */
     private TablePotential prepareUncertainPotential() {
         TablePotential working = getPotential();

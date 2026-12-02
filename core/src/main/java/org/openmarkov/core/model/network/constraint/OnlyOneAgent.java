@@ -17,9 +17,8 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 import java.util.List;
 
 /**
- * When a network is first time created if it is multiagent then would be initialize
- * with two agents Agent 1 and Agent 2 that could be modified by the user, if the network
- * is not multiagent then no agents would have been created.
+ * Constraint that forbids agents: neither the network nor any of its variables may have one. A network without
+ * this constraint is multiagent.
  *
  * @author myebra
  */

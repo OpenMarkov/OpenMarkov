@@ -17,9 +17,8 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 import java.util.List;
 
 /**
- * This class implements the NoMultipleLinks constraint, which establishes the following rules:
- * - The undirected link between A and B is both incompatible with any directed link between A and B.
- * - The directed link between A and B is compatible with the directed link between B and A
+ * Constraint that forbids an undirected link between two nodes that also have a directed link between them, in
+ * either direction. Two directed links in opposite directions between the same nodes are allowed.
  *
  * @author ckonig
  */
@@ -35,14 +34,9 @@ public class NoMultipleLinks extends PNConstraint {
         }
     }
     
-    /*****
-     * Checks if a link between node1 and node2
-     * satisfies the restriction of noMultipleLinks
-     * @param probNet Network
-     * @param constraintChecker the constraint checker
-     * @param node1 First node
-     * @param node2 Second node
-     * @param directed - true if the link is directed
+    /**
+     * Adds to {@code constraintChecker} a violation for each link of the other kind (directed or undirected) that
+     * {@code probNet} has between {@code node1} and {@code node2}.
      */
     public void checkLink(GraphNetwork probNet, ConstraintChecker constraintChecker, Node node1, Node node2, boolean directed) {
         if (directed) {
@@ -52,13 +46,8 @@ public class NoMultipleLinks extends PNConstraint {
         }
     }
     
-    /*********
+    /**
      * Checks if a directed link between {@code node1} and {@code node2} satisfies the restriction of noMultipleLinks
-     * @param probNet Network
-     * @param constraintChecker the constraint checker
-     * @param node1 First node
-     * @param node2 Second node
-     * @return {@code true} if the link between {@code node1} and {@code node2}has no multipleLinks
      */
     private void checkDirectedLink(GraphNetwork probNet, ConstraintChecker constraintChecker, Node node1, Node node2) {
         if (probNet.getLink(node1, node2, false) != null) {
@@ -66,15 +55,9 @@ public class NoMultipleLinks extends PNConstraint {
         }
     }
     
-    /*****
+    /**
      * Checks if a undirected link between {@code node1} and
      * {@code node2} satisfies the restriction of noMultipleLinks
-     * @param probNet Network
-     * @param constraintChecker the constraint checker
-     * @param node1 First node
-     * @param node2 Second node
-     * @return {@code true} if the link between {@code node1} and
-     *         {@code node2}has no multipleLinks
      */
     private void checkUndirectedLink(GraphNetwork probNet, ConstraintChecker constraintChecker, Node node1, Node node2) {
         // neither a directed link from node1 -> node2 nor node2 -> node1 may exist

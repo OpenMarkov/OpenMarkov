@@ -17,8 +17,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Edit that removes a node from a Markov network, marrying (connecting) all its
- * former siblings to maintain the correct graph structure.
+ * Edit that removes a node from a Markov network and joins every pair of its former neighbours with an
+ * undirected link. It cannot be undone.
  */
 @SuppressWarnings("serial") public class RemoveMarkovNetNodeEdit extends PNEdit implements UsesVariable {
     

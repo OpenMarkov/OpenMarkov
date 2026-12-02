@@ -16,6 +16,9 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 
+/**
+ * Constraint that forbids a link from a temporal variable to a temporal variable of an earlier time slice.
+ */
 @Constraint(name = "NoBackwardLinks", defaultBehavior = ConstraintBehavior.YES) public class NoBackwardLink
         extends PNConstraint {
     
@@ -40,9 +43,12 @@ import java.util.List;
         }
     }
     
+    /**
+     * Returns whether a link from {@code variable1} to {@code variable2} is allowed: always, unless both are
+     * temporal and {@code variable2} belongs to an earlier time slice.
+     */
     public static boolean allowedLink(Variable variable1, Variable variable2) {
         // If both variables are temporal, the second must not belong to a previous time slices
-        // And the first is temporal and the second is not, the former must belong to the zeroth slice
         boolean v1IsAtemporal = !variable1.isTemporal();
         boolean v2IsAtemporal = !variable2.isTemporal();
         return v1IsAtemporal || v2IsAtemporal || variable2.getTimeSlice() >= variable1.getTimeSlice();

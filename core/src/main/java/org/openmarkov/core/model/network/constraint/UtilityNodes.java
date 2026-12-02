@@ -19,6 +19,10 @@ import org.openmarkov.core.model.network.potential.Potential;
 
 import java.util.List;
 
+/**
+ * Constraint that requires at least one utility node, and as many potentials whose first variable has a decision
+ * criterion as utility nodes.
+ */
 @Constraint(name = "UtilityNodes", defaultBehavior = ConstraintBehavior.NO) public class UtilityNodes
 		extends PNConstraint {
 

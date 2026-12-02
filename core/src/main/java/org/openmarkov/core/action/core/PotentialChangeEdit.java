@@ -13,7 +13,8 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.action.base.PNEdit;
 
 /**
- * Changes an old potential for a new potential
+ * Edit that replaces a potential of a node with a new one; with a {@code null} old potential it only adds the new
+ * one. Doing it fails if the old potential is not a potential of the node.
  */
 public class PotentialChangeEdit extends PNEdit {
     
@@ -26,11 +27,6 @@ public class PotentialChangeEdit extends PNEdit {
     
     // Constructor
     
-    /**
-     * @param node         {@code Node}
-     * @param oldPotential {@code Potential}
-     * @param newPotential {@code Potential}
-     */
     public PotentialChangeEdit(Node node, Potential oldPotential, Potential newPotential) {
         super(node.getProbNet());
         this.newPotential = newPotential;

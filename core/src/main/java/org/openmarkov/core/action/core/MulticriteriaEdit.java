@@ -16,7 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Edit that changes the multicriteria options and decision criteria of a network.
+ * Edit that changes the multicriteria options of a network and copies each given decision criterion into the
+ * network's criterion with the same name; it does not add or remove criteria.
  */
 public class MulticriteriaEdit extends PNEdit {
 

@@ -35,6 +35,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * Edit that changes the type of the variable of a node. A variable with a single state gets the default states of
+ * the network. Depending on the old and new types, it also resets the potentials of the node and of its children,
+ * and removes the revealing conditions of the links to the children and the restrictions of the links of the node.
+ *
  * @author Manuel Arias
  */
 @SuppressWarnings("serial")
@@ -44,6 +48,10 @@ public class VariableTypeEdit extends MultiStepEdit {
     private final @NotNull VariableType newType;
     private final boolean updatePotential;
     
+    /**
+     * @param updatePotential whether the node gets a uniform potential when the potentials of its children are reset;
+     *                        a node that is not a decision and whose variable was numeric gets one anyway
+     */
     public VariableTypeEdit(@NotNull Node node, @NotNull VariableType newType, boolean updatePotential) {
         super(node.getProbNet());
         this.node = node;
@@ -70,7 +78,6 @@ public class VariableTypeEdit extends MultiStepEdit {
         // Save the current states and interval
         var originalStates = node.getVariable().getStates();
         var originalVariableType = node.getVariable().getVariableType();
-        // If there is only one interval, set default partitioned interval
         var originalPartitionedInterval = node.getVariable().getPartitionedInterval();
         
         stepExecuter.execute(new RawSetType(originalStates, originalVariableType, originalPartitionedInterval));
@@ -158,6 +165,11 @@ public class VariableTypeEdit extends MultiStepEdit {
                || originalStates.length == 1;
     }
     
+    /**
+     * Resets, as steps executed with {@code stepExecuter}, the potentials of the children of {@code node} (those of a
+     * child that is not a utility node only if it has any), and the potential of {@code node} itself if this edit was
+     * created with {@code updatePotential}.
+     */
     public void setPotentialsNodeAndChildren(Node node, StepExecuter stepExecuter) throws DoEditException {
         ProbNet probNet = node.getProbNet();
         if (this.updatePotential) {
@@ -284,8 +296,8 @@ public class VariableTypeEdit extends MultiStepEdit {
         private final boolean directed;
 
         /**
-         * The link of the network, looked for each time: undoing and redoing the drawing of the link replaces it by
-         * another object, and the edit used to write in the old one (error 27 of the pending list).
+         * Returns the link of the network, looked up each time because undoing and redoing the drawing of the link
+         * replaces it by another object (error 27 of the pending list).
          */
         private Link<Node> link() {
             return probNet.getLink(from, to, directed);
@@ -326,8 +338,8 @@ public class VariableTypeEdit extends MultiStepEdit {
         private final boolean directed;
 
         /**
-         * The link of the network, looked for each time: undoing and redoing the drawing of the link replaces it by
-         * another object, and the edit used to write in the old one (error 27 of the pending list).
+         * Returns the link of the network, looked up each time because undoing and redoing the drawing of the link
+         * replaces it by another object (error 27 of the pending list).
          */
         private Link<Node> link() {
             return probNet.getLink(from, to, directed);

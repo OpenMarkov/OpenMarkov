@@ -17,6 +17,9 @@ import org.openmarkov.core.model.network.constraint.DistinctVariableNames;
 import java.util.List;
 
 /**
+ * Edit that changes the time slice of a node's variable, and with it the time slice in brackets at the end of the
+ * variable's name. The time slice {@link Variable#noTemporalTimeSlice} makes the variable atemporal.
+ *
  * @author myebra
  */
 @SuppressWarnings("serial") public class TimeSliceEdit extends PNEdit {
@@ -32,10 +35,6 @@ import java.util.List;
     private final String lastName;
     private final Variable variable;
     
-    /**
-     * @param node      Node
-     * @param timeSlice Time slice
-     */
     public TimeSliceEdit(Node node, int timeSlice) {
         super(node.getProbNet());
         this.variable = node.getVariable();

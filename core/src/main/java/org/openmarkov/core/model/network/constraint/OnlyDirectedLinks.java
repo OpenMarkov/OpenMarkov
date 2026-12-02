@@ -15,6 +15,9 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 
+/**
+ * Constraint that forbids undirected links.
+ */
 @Constraint(name = "OnlyDirectedLinks", defaultBehavior = ConstraintBehavior.YES) public class OnlyDirectedLinks
         extends PNConstraint {
     

@@ -16,6 +16,9 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 import java.util.Collections;
 import java.util.List;
 
+/**
+ * Constraint that forbids directed cycles.
+ */
 @Constraint(name = "NoCycle", defaultBehavior = ConstraintBehavior.YES) public class NoCycle extends PNConstraint {
     
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

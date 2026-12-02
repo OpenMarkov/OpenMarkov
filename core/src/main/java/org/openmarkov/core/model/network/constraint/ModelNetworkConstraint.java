@@ -22,7 +22,9 @@ import java.util.Set;
 /**
  * This constraint ensures that the editions done during the learning of a
  * network respect the structure of the model net and the constraints
- * selected by the user.
+ * selected by the user: a link that is a directed link of the model network can be added, removed, inverted or
+ * oriented only if the user allowed that kind of change. The link edits check it; {@link #checkProbNet} checks
+ * nothing.
  *
  * <p>It needs the model network and the three permissions, so {@code LearningManager} creates it
  * explicitly and not {@link ConstraintManager}.
@@ -54,6 +56,9 @@ public class ModelNetworkConstraint extends PNConstraint {
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {
     }
     
+    /**
+     * Returns {@code true} if the link that {@code simpleEdit} changes is not a directed link of the model network.
+     */
     public boolean canEditBeDone(BaseLinkEdit simpleEdit) {
         return !this.forbiddenLinksToModify.contains(Tuples.record(simpleEdit.getVariableFrom()
                                                                              .getName(), simpleEdit.getVariableTo()

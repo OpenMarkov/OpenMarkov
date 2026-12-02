@@ -14,7 +14,7 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 /**
- * No node has more than one potential: its table, its tree or its canonical model.
+ * Constraint that allows each node at most one potential: its table, its tree or its canonical model.
  *
  * @author Manuel Arias
  */

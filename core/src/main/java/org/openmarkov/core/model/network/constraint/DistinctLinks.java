@@ -39,6 +39,10 @@ public class DistinctLinks extends PNConstraint {
     }
     
     
+    /**
+     * Returns whether {@code graph} has no link from {@code node1} to {@code node2} with the given direction; for an
+     * undirected link, in either order.
+     */
     public static boolean checkLink(GraphNetwork graph, Node node1, Node node2, boolean directed) {
         return !(
                 (graph.getLink(node1, node2, directed) != null) || (

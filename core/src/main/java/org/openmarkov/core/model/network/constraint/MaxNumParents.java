@@ -41,6 +41,10 @@ public class MaxNumParents extends PNConstraint {
         }
     }
     
+    /**
+     * Orders by class and then by the maximum number of parents, so two of these constraints with different bounds
+     * are not equal.
+     */
     @Override public int compareTo(@NotNull PNConstraint o) {
         var difference = super.compareTo(o);
         if (difference != 0) {

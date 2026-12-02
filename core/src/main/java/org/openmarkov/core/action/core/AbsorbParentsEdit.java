@@ -20,7 +20,8 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 
 /**
  * Compound edit that absorbs (marginalizes out) the parents of a node,
- * reconnecting grandparents and updating potentials accordingly. Each step is checked when it is done,
+ * reconnecting grandparents and updating potentials accordingly. A parent with no other child is removed;
+ * for the others only the link to the node is removed. Each step is checked when it is done,
  * after the parents are removed.
  */
 @SuppressWarnings("serial") public class AbsorbParentsEdit extends MultiStepEdit {

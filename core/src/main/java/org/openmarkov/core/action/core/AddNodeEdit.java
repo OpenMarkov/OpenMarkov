@@ -18,8 +18,8 @@ import org.openmarkov.core.model.network.constraint.*;
 import java.util.Optional;
 
 /**
- * {@code AddNodeEdit} is a edit that allow add a node to
- * {@code ProbNet} object.
+ * Edit that adds to the network a node for a variable, at a given position. The policy type of a new decision
+ * node is set to optimal.
  *
  * @author mpalacios
  * @version 1 21/12/10
@@ -48,13 +48,7 @@ public class AddNodeEdit extends PNEdit {
     protected Node newNode;
     
     /**
-     * Creates a new {@code AddNodeEdit} with the network where the new
-     * new node will be added and basic information about it.
-     *
-     * @param probNet        the {@code ProbNet} where the new node will be added.
-     * @param variable       the variable contained in the new node
-     * @param nodeType       The new node type.
-     * @param cursorPosition the position (coordinates X,Y) of the node.
+     * @param cursorPosition the position (coordinates X,Y) of the node; {@code null} puts it at (0, 0)
      */
     public AddNodeEdit(ProbNet probNet, Variable variable, NodeType nodeType, @Nullable Point2D.Double cursorPosition) {
         super(probNet);
@@ -130,7 +124,7 @@ public class AddNodeEdit extends PNEdit {
     }
     
     /**
-     * @return newNode the new {@code Node} added
+     * Returns the node added, or {@code null} before the edit has been done.
      */
     public Node getNode() {
         return newNode;

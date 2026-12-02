@@ -16,6 +16,9 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Constraint that forbids two variables with the same name.
+ */
 @Constraint(name = "DistinctVariableNames", defaultBehavior = ConstraintBehavior.YES)
 public class DistinctVariableNames extends PNConstraint {
     

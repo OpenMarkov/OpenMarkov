@@ -13,6 +13,9 @@ import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
+/**
+ * Constraint that forbids temporal variables, those that belong to a time slice.
+ */
 @Constraint(name = "OnlyAtemporalVariables", defaultBehavior = ConstraintBehavior.YES) public class OnlyAtemporalVariables
 		extends PNConstraint {
     

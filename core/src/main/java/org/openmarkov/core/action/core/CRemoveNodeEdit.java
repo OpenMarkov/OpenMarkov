@@ -20,12 +20,11 @@ import java.util.List;
 import java.util.ArrayList;
 
 /**
- * {@code CRemoveNodeEdit} is an compound edit that removes a node
- * performing this steps:
+ * Compound edit that removes a node in these steps:
  * <ol>
- * <li>Remove links between the node and its children
- * <li> Remove links between the node and its children
- * <li> Removes the node
+ * <li>Removes the links from its parents to it
+ * <li>Removes the links from it to its children, updating the potentials of the children
+ * <li>Removes the node
  * </ol>
  */
 @SuppressWarnings("serial") public class CRemoveNodeEdit extends CompoundPNEdit { //implements UsesVariable{
@@ -48,10 +47,6 @@ import java.util.ArrayList;
 
 	// Constructor
 
-	/**
-	 * @param probNet {@code ProbNet}
-	 * @param node    {@code Node}
-	 */
 	public CRemoveNodeEdit(ProbNet probNet, Node node) {
 		super(probNet);
 		this.probNet = probNet;
@@ -81,16 +76,10 @@ import java.util.ArrayList;
         return edits;
     }
 
-	/**
-	 * @return variable {@code Variable}
-	 */
 	public Variable getVariable() {
 		return node.getVariable();
 	}
 
-	/**
-	 * @return {@code String}
-	 */
 	public String toString() {
         return "CompoundRemoveNodeEdit: " + node.getName();
 	}

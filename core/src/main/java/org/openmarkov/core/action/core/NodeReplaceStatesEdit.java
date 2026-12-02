@@ -22,8 +22,9 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * {@code NodeReplaceStatesEdit} is a simple edit that allows modify the
- * states of node
+ * Edit that replaces the states of a node's variable. When the number of states changes, it also resets the
+ * potentials of the node and of its children, the restrictions of the links of the node and the revealing
+ * conditions of the links to its children; undoing gives all of them back.
  *
  * @author Miguel Palacios
  * @version 1.0 10/05/2011
@@ -43,8 +44,8 @@ import java.util.List;
     private final List<Link<Node>> oldLinks;
     private final HashMap<Node, List<Potential>> potentialsByNode;
     /**
-     * The intervals of the variable before the edit. Replacing the states of a variable divided into intervals gives
-     * it default ones, which undoing the edit used to leave (error 24 of the pending list)
+     * The intervals of the variable before the edit, which undoing gives back: replacing the states of a variable
+     * divided into intervals gives it default ones (error 24 of the pending list)
      */
     private final PartitionedInterval lastPartitionedInterval;
     

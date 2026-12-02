@@ -8,7 +8,7 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 /**
- * This constrain only allows self loops in event nodes. Self loop is a directed edge which the same origin and destination
+ * Constraint that allows a directed link from a node to itself only in event and chance nodes.
  *
  * @author cmyago - cmyago adapted it from NoSelfLoop - 31/12/2019 - this constraint is only used in DESNets.
  * 04/10/2023 FI
