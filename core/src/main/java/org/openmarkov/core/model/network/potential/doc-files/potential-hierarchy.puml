@@ -1,0 +1,113 @@
+@startuml potential-hierarchy
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+hide empty members
+left to right direction
+
+abstract class Potential
+
+package "Tables" <<Rectangle>> {
+  abstract class AbstractIndexedPotential
+  class TablePotential
+  class "GTablePotential<E>" as GTablePotential
+  class StrategicTablePotential
+  class TableWithFunctions
+  class UncertainTablePotential
+  class AugmentedProbTable
+}
+Potential <|-- AbstractIndexedPotential
+AbstractIndexedPotential <|-- TablePotential
+AbstractIndexedPotential <|-- GTablePotential
+TablePotential <|-- StrategicTablePotential
+TablePotential <|-- TableWithFunctions
+TablePotential <|-- UncertainTablePotential
+UncertainTablePotential <|-- AugmentedProbTable
+
+package "Canonical models (ICI)" <<Rectangle>> {
+  abstract class ICIPotential
+  abstract class MinMaxPotential
+  class "MaxPotential\n(OR / MAX)" as MaxPotential
+  class "MinPotential\n(AND / MIN)" as MinPotential
+  class TuningPotential
+}
+Potential <|-- ICIPotential
+ICIPotential <|-- MinMaxPotential
+MinMaxPotential <|-- MaxPotential
+MinMaxPotential <|-- MinPotential
+ICIPotential <|-- TuningPotential
+
+package "Generalized linear models" <<Rectangle>> {
+  abstract class GLMPotential
+  class FunctionPotential
+  class FunctionPotentialOld
+  class LinearCombinationPotential
+  class ExponentialPotential
+  class WeibullHazardPotential
+  class ExponentialHazardPotential
+}
+Potential <|-- GLMPotential
+GLMPotential <|-- FunctionPotential
+GLMPotential <|-- FunctionPotentialOld
+GLMPotential <|-- LinearCombinationPotential
+GLMPotential <|-- ExponentialPotential
+GLMPotential <|-- WeibullHazardPotential
+WeibullHazardPotential <|-- ExponentialHazardPotential
+
+package "Trees" <<Rectangle>> {
+  class TreeADDPotential
+  class StrategyTree
+  class SDAGStrategyTree
+  class TreeWithEventsPotential
+  class TreeWithExcludedEventsPotential
+}
+Potential <|-- TreeADDPotential
+TreeADDPotential <|-- StrategyTree
+StrategyTree <|-- SDAGStrategyTree
+Potential <|-- TreeWithEventsPotential
+Potential <|-- TreeWithExcludedEventsPotential
+
+package "Tables with events" <<Rectangle>> {
+  class TableWithEvents
+  class TransitionTablePotential
+  class UnivariateDistrPotential
+}
+Potential <|-- TableWithEvents
+TableWithEvents <|-- TransitionTablePotential
+TableWithEvents <|-- UnivariateDistrPotential
+
+package "Other direct subclasses of Potential" <<Rectangle>> {
+  class AugmentedProbTablePotential
+  class BinomialPotential
+  class ConditionalGaussianPotential
+  class CycleLengthShift
+  class DeltaPotential
+  class DiscretizedCauchyPotential
+  class DistributionTablePotential
+  class ExactDistrPotential
+  class ExternalPotential
+  class IncrementPotential
+  class IndicatorPotential
+  class PiecewiseExponentialPotential
+  class ProductPotential
+  class SameAsPrevious
+  class SumPotential
+  class UniformPotential
+}
+AugmentedProbTablePotential -[hidden]- BinomialPotential
+BinomialPotential -[hidden]- ConditionalGaussianPotential
+ConditionalGaussianPotential -[hidden]- CycleLengthShift
+DeltaPotential -[hidden]- DiscretizedCauchyPotential
+DiscretizedCauchyPotential -[hidden]- DistributionTablePotential
+DistributionTablePotential -[hidden]- ExactDistrPotential
+ExternalPotential -[hidden]- IncrementPotential
+IncrementPotential -[hidden]- IndicatorPotential
+IndicatorPotential -[hidden]- PiecewiseExponentialPotential
+ProductPotential -[hidden]- SameAsPrevious
+SameAsPrevious -[hidden]- SumPotential
+SumPotential -[hidden]- UniformPotential
+Potential -[hidden]- AugmentedProbTablePotential
+Potential -[hidden]- DeltaPotential
+Potential -[hidden]- ExternalPotential
+Potential -[hidden]- ProductPotential
+@enduml
