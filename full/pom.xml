@@ -257,6 +257,9 @@
                                         <argument>--type</argument>
                                         <argument>msi</argument>
                                         <argument>--dest</argument>
+                                        <!--                                        <argument>-->
+                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                                        <!--                                        </argument>-->
                                         <argument>
                                             ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
                                         </argument>
@@ -316,6 +319,9 @@
                                         <argument>--type</argument>
                                         <argument>exe</argument>
                                         <argument>--dest</argument>
+                                        <!--                                        <argument>-->
+                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                                        <!--                                        </argument>-->
                                         <argument>
                                             ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
                                         </argument>
@@ -372,6 +378,9 @@
                                         <argument>--type</argument>
                                         <argument>app-image</argument>
                                         <argument>--dest</argument>
+                                        <!--                                        <argument>-->
+                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                                        <!--                                        </argument>-->
                                         <argument>
                                             ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
                                         </argument>
@@ -419,6 +428,9 @@
                                         <argument>--type</argument>
                                         <argument>deb</argument>
                                         <argument>--dest</argument>
+                                        <!--                                        <argument>-->
+                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                                        <!--                                        </argument>-->
                                         <argument>
                                             ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
                                         </argument>
@@ -480,6 +492,9 @@
                                         <argument>--type</argument>
                                         <argument>rpm</argument>
                                         <argument>--dest</argument>
+                                        <!--                                        <argument>-->
+                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                                        <!--                                        </argument>-->
                                         <argument>
                                             ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
                                         </argument>
@@ -551,6 +566,9 @@
                                         <argument>--type</argument>
                                         <argument>dmg</argument>
                                         <argument>--dest</argument>
+                                        <!--                                        <argument>-->
+                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                                        <!--                                        </argument>-->
                                         <argument>
                                             ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
                                         </argument>
@@ -605,6 +623,9 @@
                                         <argument>--type</argument>
                                         <argument>pkg</argument>
                                         <argument>--dest</argument>
+                                        <!--                                        <argument>-->
+                                        <!--                                            ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}-->
+                                        <!--                                        </argument>-->
                                         <argument>
                                             ${maven.multiModuleProjectDirectory}/0_miscellaneous/installer/${maven.build.timestamp}
                                         </argument>
