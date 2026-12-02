@@ -23,10 +23,6 @@ import org.openmarkov.core.exception.InvalidArgumentException;
         this(0.0, 1.0);
     }
     
-    /**
-     * @param lowerBound Lower bound
-     * @param upperBound Upper bound
-     */
     public RangeFunction(double lowerBound, double upperBound) {
         this.lowerBound = lowerBound;
         this.upperBound = upperBound;

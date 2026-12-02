@@ -49,11 +49,6 @@ public class ExactFunction extends ProbDensFunction {
         }
 	}
 
-	/**
-	 * Some subclasses can override this method.
-	 *
-	 * @return the mean
-	 */
 	@Override public double getMean() {
 		return nu;
 	}

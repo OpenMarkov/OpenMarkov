@@ -3,7 +3,7 @@ package org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction;
 import org.openmarkov.core.model.network.modelUncertainty.IndicatorFunction;
 
 /**
- * Parametrization of Indicator
+ * Parametrization of {@link IndicatorFunction} by the probability of the event and its time to event
  * FIXME provisional??
  * @author cmyago
  * @version 1 19/03/2023 - only implemented the methods currently needed

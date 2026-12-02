@@ -27,9 +27,6 @@ public class UniformFunction extends ProbDensFunctionWithKnownInverseCDF {
 
     /**
      * Creates a UniformFunction object with domain [min,max]
-     *
-     * @param min  
-     * @param max 
      */
     public UniformFunction(double min, double max) {
         this.min = min;
@@ -39,8 +36,6 @@ public class UniformFunction extends ProbDensFunctionWithKnownInverseCDF {
 
     /**
      * Creates a UniformFunction object equal to uniformFunction
-     *
-     * @param uniformFunction 
      */
     public UniformFunction(UniformFunction uniformFunction) {
         super();
@@ -99,7 +94,7 @@ public class UniformFunction extends ProbDensFunctionWithKnownInverseCDF {
     /**
      * Sets params[1] as max and  params[0] as min
      *
-     * @param params array of double where params[1]= lambda params[0]=k
+     * @param params array of double where params[1] = max and params[0] = min
      */
     @Override
     public void setParameters(double[] params) {
@@ -109,8 +104,9 @@ public class UniformFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
     /**
-     * @param isChanceVariable - not used, kept form compatibility
-     * @return true
+     * Checks nothing: any parameters are accepted.
+     *
+     * @param isChanceVariable not used
      */
     @Override
     public void verifyParametersDomain(boolean isChanceVariable) {
@@ -119,7 +115,7 @@ public class UniformFunction extends ProbDensFunctionWithKnownInverseCDF {
 
     /**
      * @param parameters - parameters[1]= max and parameters[0] = min
-     * @throws IllegalArgumentException - thrown if min>max
+     * @throws IllegalArgumentException - thrown if {@code min > max}
      */
     @Override
     public void verifyParameters(double[] parameters) {
@@ -130,7 +126,7 @@ public class UniformFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
     /**
-     * Returns the mean of this UniformFunction distribution. The mean of a Uniform distribution is lambda*Gamma_Funcion(1+1/k)
+     * Returns the mean of this UniformFunction distribution, (min + max) / 2.
      *
      * @return the mean of this UniformFunction distribution.
      */
@@ -142,9 +138,7 @@ public class UniformFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
     /**
-     * @return the
-     * Returns the mean of this UniformFunction distribution. The mean of a Uniform distribution is lambda*Gamma_Funcion(1+1/k)
-     * * @return the mean of this UniformFunction distribution.
+     * Returns the variance of this UniformFunction distribution, (max - min)^2 / 12.
      */
     @Override
     public double getVariance() {
@@ -152,9 +146,7 @@ public class UniformFunction extends ProbDensFunctionWithKnownInverseCDF {
     }
 
     /**
-     * Returns the minimum of the support of the Uniform distribudion. The Uniform distribucion support is [0, +inf)
-     *
-     * @return 0
+     * Returns min, the lower end of the support [min, max].
      */
     @Override
     public double getMinimum() {
@@ -163,9 +155,7 @@ public class UniformFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
     /**
-     * Returns the maximum of the support of the Uniform distribudion. The Uniform distribucion support is [0, +inf)
-     *
-     * @return Double.POSITIVE_INFINITY;
+     * Returns max, the upper end of the support [min, max].
      */
     @Override
     public double getMaximum() {
@@ -174,10 +164,10 @@ public class UniformFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
     /**
-     * Returns Q(y,min,max) where Q is the Inverse Cumulative Distribution for a Uniform distribution
-     * Q(y,min,max) = min + y* (max -min)
-     * @param y 0<=y<=1
-     * @return Q(y, lambda, k) where Q is the Inverse Cumulative Distribution for a Uniform distribution
+     * Returns Q(y, min, max) where Q is the Inverse Cumulative Distribution for a Uniform distribution
+     * Q(y, min, max) = min + y * (max - min)
+     * @param y a probability, between 0 and 1
+     * @return Q(y, min, max)
      */
     @Override
     public double getInverseCumulativeDistributionFunction(double y) {

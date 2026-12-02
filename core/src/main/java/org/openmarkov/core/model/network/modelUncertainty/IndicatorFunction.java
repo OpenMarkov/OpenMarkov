@@ -7,28 +7,28 @@ import java.util.List;
 import org.apache.commons.math3.exception.OutOfRangeException;
 
 /**
- * This class represents an indicator distribution multiplied by a constant
- * X~ c*I[E]; When E happens with probability p X=c
+ * Distribution of a time to event that equals {@code tte} with probability {@code probability} and is infinite
+ * (the event never happens) otherwise.
  * 18/03/2023 FIXME; this distribution is only for events; should be kept?
  * @author cmyago
  * @version 1.0 - 19/03/2020 Adapted from WeibullFunction
  */
 public class IndicatorFunction extends ProbDensFunctionWithKnownInverseCDF {
     /**
-     * Scale
+     * Probability that the event happens.
      */
     private double probability;
 
 
     /**
-     * Shape
+     * Time to event, when the event happens.
      */
     private double tte;
 
 
 
     /**
-     * Creates a WeibullFuncion object with scale lambda=0 and shape k=0
+     * Creates an indicator function with probability 1 and time to event 0.
      */
     public IndicatorFunction() {
         this(1, 0);
@@ -46,51 +46,31 @@ public class IndicatorFunction extends ProbDensFunctionWithKnownInverseCDF {
 
     }
 
-    /**
-     * Creates a WeibullFuncion object equal to weibullFuncion
-     *
-     * @param indicatorFunction Weibull Funcion use to create an equal WeibullFunction object
-     */
     public IndicatorFunction(IndicatorFunction indicatorFunction) {
         super();
         this.probability = indicatorFunction.probability;
         this.tte = indicatorFunction.tte;
     }
 
-    /**
-     *
-     * @return
-     */
     public double getProbability() {
         return probability;
     }
 
-    /**
-     */
     public void setProbability(double probability) {
         this.probability = probability;
     }
 
 
-    /**
-
-     */
     public double getTte() {
         return tte;
     }
 
 
-    /**
-     *
-     */
     public void setTte(double tte) {
         this.tte = tte;
     }
 
 
-    /**
-     *
-     */
     @Override
     public double[] getParameters() {
         double[] params = new double[2];
@@ -99,9 +79,6 @@ public class IndicatorFunction extends ProbDensFunctionWithKnownInverseCDF {
         return params;
     }
 
-    /**
-     *
-     */
     @Override
     public void setParameters(double[] params) {
         probability = params[0];
@@ -110,7 +87,10 @@ public class IndicatorFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
     /**
+     * Checks that the probability is between 0 and 1 and the time to event is not negative.
      *
+     * @param isChanceVariable not used
+     * @throws IllegalArgumentException if they are not
      */
     @Override
     public void verifyParametersDomain(boolean isChanceVariable) {
@@ -120,13 +100,13 @@ public class IndicatorFunction extends ProbDensFunctionWithKnownInverseCDF {
     }
 
     /**
-     * @throws IllegalArgumentException - thrown if
+     * Checks that the probability ({@code parameters[0]}) is between 0 and 1 and the time to event
+     * ({@code parameters[1]}) is not negative.
+     *
+     * @throws InvalidArgumentException if they are not
      */
     @Override
     public void verifyParameters(double[] parameters) {
-        // This used to look at the FIELDS instead of the given parameters, with
-        // a parenthesization that only fired for a probability above one: a
-        // negative probability and a negative time both slipped through.
         if (!((parameters[0] >= 0) && (parameters[0] <= 1) && (parameters[1] >= 0))) {
             throw new InvalidArgumentException(List.of(parameters[0], parameters[1]), "probability, tte",
                     "the probability must be in [0, 1] and the time to event must not be negative");
@@ -135,7 +115,7 @@ public class IndicatorFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
     /**
-     * FIXME
+     * Returns -1: this function does not compute its mean. FIXME
      */
     @Override
     public double getMean() {
@@ -144,7 +124,7 @@ public class IndicatorFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
     /**
-     * FIXME
+     * Returns -1: this function does not compute its variance. FIXME
      */
     @Override
     public double getVariance() {
@@ -161,11 +141,6 @@ public class IndicatorFunction extends ProbDensFunctionWithKnownInverseCDF {
     }
 
 
-    /**
-     * Returns the maximun of the support of the Weibull distribudion. The Weibull distribucion support is [0, +inf)
-     *
-     * @return Double.POSITIVE_INFINITY;
-     */
     @Override
     public double getMaximum() {
         return Double.POSITIVE_INFINITY;
@@ -173,10 +148,11 @@ public class IndicatorFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
     /**
-     * Returns Q(y, lambda, k) where Q is the Inverse Cumulative Distribution for a Weibull distribution
+     * Returns {@code tte} when {@code y} is not greater than the probability of the event, and
+     * {@code Double.POSITIVE_INFINITY} otherwise.
      *
-     * @param y 0<=y<=1
-     * @return Q(y, lambda, k) where Q is the Inverse Cumulative Distribution for a Weibull distribution
+     * @param y a probability, between 0 and 1
+     * @throws OutOfRangeException if {@code y} is outside [0, 1]
      */
     @Override
     public double getInverseCumulativeDistributionFunction(double y) {

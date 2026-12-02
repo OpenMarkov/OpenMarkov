@@ -13,8 +13,9 @@ import java.util.Random;
 
 /**
  * Probability density function representing a complement: the value receives
- * a fraction {@code nu} of the probability mass left over by the rest of the
- * uncertain values in its row. Used to ensure that the row of a CPT keeps
+ * a share of the probability left over by the other values of its column (one
+ * configuration of the parents), in proportion to its {@code nu} among the
+ * complements of that column. Used to keep the column of a probability table
  * adding up to one when several entries are uncertain.
  */
 @ProbDensFunctionType(name = "Complement", isValidForNumeric = false, parameters = "nu")

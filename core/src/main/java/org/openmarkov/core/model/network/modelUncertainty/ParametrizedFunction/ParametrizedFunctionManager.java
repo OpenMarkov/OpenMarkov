@@ -14,8 +14,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Factory of ParametrizedFunctions.
- * Returns parametrized probability functions subclasses of ProbDensFunction annotated with ParametrizedFunctionType
+ * Registry and factory of the probability density functions annotated with {@link ParametrizedFunctionType},
+ * indexed by distribution name and parametrization name.
  *
  * @author cmyago
  * @version 1 20/10/2020
@@ -44,9 +44,6 @@ public class ParametrizedFunctionManager {
     private final Map<String, List<String>> distributionsMap;
 
 
-    /**
-     * Constructor for ProbDensFunctionManager.
-     */
     private ParametrizedFunctionManager() {
         super();
         //Classes
@@ -90,23 +87,23 @@ public class ParametrizedFunctionManager {
 
 
     /**
-     * 14/08/2022 --> Changed from ProbDensFunction to ProbDensFunctionWithKnownInverseCDF for using getInverseCumulativeDistributionFunction
      * Returns the class correspondent which these distributionName and parametrizationName
      *
      * @param distributionName    -name of the distribution
      * @param parametrizationName - name of the parametrized function
-     * @return the class correspondent which these distributionName and parametrizationName
+     * @return the class correspondent which these distributionName and parametrizationName, or {@code null} if there
+     * is none
      */
     public Class<ProbDensFunctionWithKnownInverseCDF> getParametrizedClass(String distributionName, String parametrizationName) {
         return (Class<ProbDensFunctionWithKnownInverseCDF>) parametrizedClasses.get(distributionName, parametrizationName);
     }
 
     /**
-     * Returns the parameters of parametrizedDistributionName
+     * Returns the names of the parameters of a parametrization
      *
-     * @param distributionName    distribution parametrization whose parameters are needed
+     * @param distributionName    name of the distribution
      * @param parametrizationName - name of the parametrized function
-     * @return an array with the names of the parameters
+     * @return a list with the names of the parameters, or {@code null} if there is no such parametrization
      */
     public List<String> getParameters(String distributionName, String parametrizationName) {
 
@@ -116,11 +113,12 @@ public class ParametrizedFunctionManager {
 
 
     /**
-     * Returns an instance of the ProbDensFunction given by its distributionName an parametrizationName
+     * Returns a new instance, built with its no-argument constructor, of the ProbDensFunction given by its
+     * distributionName and parametrizationName, or {@code null} if it cannot be built.
      *
-     * @param distributionName
-     * @param parametrizationName
-     * @return an instance of the ProbDensFunction given by its distributionName an parametrizationName
+     * @param distributionName    name of the distribution
+     * @param parametrizationName name of the parametrization
+     * @throws NullPointerException if no function has that distribution and parametrization
      */
 
     public ProbDensFunction newInstance(String distributionName, String parametrizationName) {

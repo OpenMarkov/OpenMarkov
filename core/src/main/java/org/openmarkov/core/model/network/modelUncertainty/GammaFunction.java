@@ -21,8 +21,8 @@ import java.util.List;
 	private double theta;
 
 	/**
-	 * @param k k
-	 * @param theta theta
+	 * @param k     shape
+	 * @param theta scale
 	 */
 	public GammaFunction(double k, double theta) {
 		this.k = k;
@@ -44,7 +44,9 @@ import java.util.List;
 	}
 
 	/**
+	 * Checks that the shape k ({@code parameters[0]}) and the scale theta ({@code parameters[1]}) are positive.
 	 *
+	 * @throws InvalidArgumentException if they are not
 	 */
 	@Override public void verifyParameters(double[] parameters) {
 		if (!((parameters[0] > 0) && (parameters[1] > 0))) {

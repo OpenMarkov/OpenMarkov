@@ -12,7 +12,7 @@ package org.openmarkov.core.model.network.modelUncertainty;
  */
 public enum DeterministicAxisVariationType {
     
-    /** Percentage of the parameter probability */
+    /** Central interval that holds a percentage of the probability of the parameter's distribution */
     POPP,
     /** Same variation as the X axis */
     PREV,
@@ -20,13 +20,15 @@ public enum DeterministicAxisVariationType {
     PORV,
     /** Ratio over reference value */
     RORV,
-    /** User defined interval between 0 and 1 */
+    /** User defined interval */
     UDIN;
     
+    /** Returns the key, in the string database, of the name of this type. */
     @Override public String toString() {
         return "SensitivityAnalysis.Axis.Variation." + this.name();
     }
     
+    /** Returns the key, in the string database, of the name of this type in the legend of a spider diagram. */
     public String toStringSpiderLegend() {
         return "SensitivityAnalysis.Axis.VariationSpiderLegend." + this.name();
     }

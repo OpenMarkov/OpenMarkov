@@ -3,7 +3,8 @@ package org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction;
 import org.openmarkov.core.model.network.modelUncertainty.NormalFunctionDES;
 
 /**
- * Parametrization of the Normal distribution which represents a truncated normal distribution where < 0 values are set to 0.
+ * Parametrization of the Normal distribution by its mean ({@code mu}) and standard deviation ({@code sigma}), with
+ * no truncation.
  *
  * @author cmyago
  * @version 1 20/10/2020 - only implemented the methods currently needed

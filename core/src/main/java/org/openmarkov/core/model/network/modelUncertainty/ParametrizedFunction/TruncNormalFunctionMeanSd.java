@@ -3,7 +3,8 @@ package org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction;
 import org.openmarkov.core.model.network.modelUncertainty.TruncatedNormalFunction;
 
 /**
- * Parametrization of the Normal distribution with mean and standard deviation. It is truncated: values under 0 are set to 0.
+ * Parametrization of the Normal distribution with mean and standard deviation. It is truncated to [0, +infinity):
+ * the part of the density below 0 is removed and the rest is rescaled.
  *
  * @author cmyago
  * @version 1 20/10/2020 - only implemented the methods currently needed

@@ -10,8 +10,7 @@ package org.openmarkov.core.model.network.modelUncertainty;
 /**
  * Standard normal probability density function, {@code N(0, 1)}. The inverse
  * cumulative distribution function is approximated with the rational
- * polynomial of Odeh and Evans, which avoids depending on the Apache Commons
- * Math implementation for this very common case.
+ * polynomial of Odeh and Evans (1974).
  *
  * @author Manuel Arias
  */
@@ -63,12 +62,11 @@ public class StandardNormalFunction extends ProbDensFunctionWithKnownInverseCDF 
 	}
 
 	/**
-	 * We use the method proposed by Odeh and Evan (1974). It is an
-	 * approximation for the inverse of the cumulative distribution function of
-	 * the standard normal.
+	 * Returns an approximation, by the method of Odeh and Evans (1974), of the
+	 * inverse of the cumulative distribution function of the standard normal.
 	 *
-	 * @param beta beta
-	 * @return Inverse cumulative distribution function of the standard normal
+	 * @param beta a probability, between 0 and 1
+	 * @return the value whose cumulative probability is {@code beta}
 	 */
 	@Override public double getInverseCumulativeDistributionFunction(double beta) {
 		double inverse;
@@ -82,8 +80,7 @@ public class StandardNormalFunction extends ProbDensFunctionWithKnownInverseCDF 
 
 	/**
 	 * Odeh and Evans' rational approximation, valid for beta &lt;= 0.5. The argument of the
-	 * logarithm is the tail probability beta itself; using 1 - beta evaluates the approximation
-	 * outside the range it was fitted for and yields a mirrored, inaccurate curve.
+	 * logarithm is the tail probability beta itself.
 	 */
 	private double odehAndEvansApproximation(double beta) {
 		double y = Math.sqrt(-2.0 * Math.log(beta));
@@ -108,12 +105,17 @@ public class StandardNormalFunction extends ProbDensFunctionWithKnownInverseCDF 
 		return new StandardNormalFunction(this);
 	}
     
+    /** Polynomial whose coefficient of x^i is {@code coeff[i]}. */
     public static class Polynomial {
 		// Coefficients
         final double[] coeff;
 		// Degree
         final int deg;
 
+		/**
+		 * @param p the coefficients, from the constant term up
+		 * @param i the degree
+		 */
 		public Polynomial(double[] p, int i) {
 			coeff = p;
 			deg = i;

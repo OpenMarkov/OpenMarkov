@@ -32,9 +32,6 @@ public class ProbDensFunctionManager {
     //For Univariate
     private final Map<String, List<String[]>> probDensParametrizations;
     
-    /**
-     * Constructor for ProbDensFunctionManager.
-     */
     private ProbDensFunctionManager() {
         this.probDensFunctions = new HashMap<>();
         this.probDensParametrizations = new HashMap<>();
@@ -75,21 +72,36 @@ public class ProbDensFunctionManager {
     }
     
     //For Univariate
+    /** Returns the names of all the registered functions. */
     public List<String> getValidProbDensFunctionsAsString() {
         List<String> validFunctions = new ArrayList<>(probDensFunctions.keySet());
         return validFunctions;
     }
     
+    /**
+     * Returns the univariate names of the registered functions; a function with no univariate name counts under its
+     * own name.
+     */
     public List<String> getDistributions() {
         List<String> distributions = new ArrayList<>(probDensParametrizations.keySet());
         return distributions;
         
     }
     
+    /**
+     * Returns, for each function registered under {@code univariateName}, a pair made of the names of its parameters
+     * joined by ", " and the name of the function; {@code null} if no function has that univariate name.
+     */
     public List<String[]> getParametrizations(String univariateName) {
         return probDensParametrizations.get(univariateName);
     }
     
+    /**
+     * Returns the name of the function registered under {@code univariateName} whose parameter names, joined by ", ",
+     * are {@code parametrization}, or an empty string if there is none.
+     *
+     * @throws NullPointerException if no function has that univariate name
+     */
     public String getDistributionName(String univariateName, String parametrization) {
         String name = "";
         List<String[]> parametrizationList = probDensParametrizations.get(univariateName);
@@ -104,19 +116,29 @@ public class ProbDensFunctionManager {
     
     /**
      * @param functionName Name of the function
-     * @return The class for that function name
+     * @return the class registered under that name, or {@code null} if there is none
      */
     @SuppressWarnings("unchecked") public Class<? extends ProbDensFunction> getProbDensFunctionClass(
             String functionName) {
         return probDensFunctions.get(functionName);
     }
     
+    /**
+     * Returns the class of the function registered under {@code univariateName} with that parametrization (see
+     * {@link #getDistributionName}), or {@code null} if there is none.
+     *
+     * @throws NullPointerException if no function has that univariate name
+     */
     public Class<? extends ProbDensFunction> getProbDensFunctionClass(String univariateName, String parametrization) {
         
         return getProbDensFunctionClass(getDistributionName(univariateName, parametrization));
     }
     
     
+    /**
+     * Returns the names of the functions valid for probabilities, when {@code isChance}, or for numeric values
+     * otherwise.
+     */
     public List<String> getValidProbDensFunctionsAsString(boolean isChance) {
         List<String> validFunctions = new ArrayList<>();
         for (String functionName : probDensFunctions.keySet()) {
@@ -129,6 +151,10 @@ public class ProbDensFunctionManager {
         return validFunctions;
     }
     
+    /**
+     * Returns the classes of the functions valid for probabilities, when {@code isChance}, or for numeric values
+     * otherwise.
+     */
     public List<Class<? extends ProbDensFunction>> getValidProbDensFunctions(boolean isChance) {
         List<Class<? extends ProbDensFunction>> validFunctions = new ArrayList<>();
         for (var functionClass : probDensFunctions.values()) {
@@ -146,6 +172,7 @@ public class ProbDensFunctionManager {
     
     
     
+    /** Returns the names of the functions valid for probabilities or for numeric values. */
     public List<String> getDESValidProbDensFunctions() {
         List<String> validFunctions = new ArrayList<>();
         for (String functionName : probDensFunctions.keySet()) {
@@ -158,12 +185,23 @@ public class ProbDensFunctionManager {
         return validFunctions;
     }
     
+    /**
+     * Returns the names of the parameters of the function registered under {@code functionName}.
+     *
+     * @throws NullPointerException if no function has that name
+     */
     public String[] getParameters(String functionName) {
         Class<? extends ProbDensFunction> functionClass = probDensFunctions.get(functionName);
         ProbDensFunctionType annotation = functionClass.getAnnotation(ProbDensFunctionType.class);
         return annotation.parameters();
     }
     
+    /**
+     * Returns a new instance of the function registered under {@code functionName}, with the given parameters.
+     *
+     * @throws NullPointerException  if no function has that name
+     * @throws UnrecoverableException if the class of the function cannot be instantiated
+     */
     public ProbDensFunction newInstance(String functionName, double[] parameters) {
         Class<? extends ProbDensFunction> probDensFunctionClass = probDensFunctions.get(functionName);
         try {

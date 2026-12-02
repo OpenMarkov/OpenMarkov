@@ -43,8 +43,6 @@ import java.util.Random;
         this.alpha = betaFunction.alpha;
         this.beta = betaFunction.beta;
         // Built afresh from alpha and beta, like every other constructor does.
-        // The copy used to share the original's mutable sampling family, so the
-        // "copy" was not independent.
         initializePdfForSampling();
     }
     
@@ -52,9 +50,9 @@ import java.util.Random;
     //For Univariate
     
     /**
-     * @param parameters - parameters[1]= alpha and parameters[0] = beta
+     * Checks that alpha ({@code parameters[0]}) and beta ({@code parameters[1]}) are both greater than 0.
      *
-     * @throws IllegalArgumentException - thrown if the alpha or beta &#60;0
+     * @throws InvalidArgumentException if they are not
      */
     @Override public void verifyParameters(double[] parameters) {
         if (!((parameters[0] > 0) && (parameters[1] > 0))) {

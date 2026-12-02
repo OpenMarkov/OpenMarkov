@@ -35,13 +35,11 @@ public class NormalFunctionDES extends ProbDensFunctionWithKnownInverseCDF {
     }
 
     /**
-     * @param parameters - parameters[1]= mu and parameters[0] = sigma^2
-     * @throws IllegalArgumentException - thrown if sigma<0
+     * @param parameters - parameters[0] = mu and parameters[1] = sigma, the standard deviation
+     * @throws InvalidArgumentException - thrown if sigma is not positive
      */
     @Override
     public void verifyParameters(double[] parameters) {
-        // Same copied check as its sibling Normals had: it validated the mean,
-        // which may be any real number, and let a negative sigma pass.
         if (!(parameters[1] > 0)) {
             throw new InvalidArgumentException(parameters[1], "sigma", "sigma must be greater than 0");
         }
@@ -79,7 +77,6 @@ public class NormalFunctionDES extends ProbDensFunctionWithKnownInverseCDF {
 
     @Override
     public double getMean() {
-        // TODO Auto-generated method stub
         return mu;
     }
 

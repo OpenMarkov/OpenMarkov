@@ -30,16 +30,10 @@ public class ExponentialFunction extends ProbDensFunctionWithKnownInverseCDF {
 		this.lambda = exponentialFunction.lambda;
 	}
 
-	/**
-	 * @return the lambda
-	 */
 	public double getLambda() {
 		return lambda;
 	}
 
-	/**
-	 * @param lambda the lambda to set
-	 */
 	public void setLambda(double lambda) {
 		this.lambda = lambda;
 	}

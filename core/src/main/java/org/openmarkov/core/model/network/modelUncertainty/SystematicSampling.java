@@ -27,11 +27,12 @@ import java.util.Random;
 import java.util.Set;
 
 /**
- * Sampler that walks the {@link ProbNet}, collects all uncertain parameters
- * (including those nested in {@link TreeADDPotential} branches) and produces
- * deterministic, reproducible samples by sweeping each parameter through its
- * domain interval. Used by sensitivity-analysis tasks rather than by random
- * propagation.
+ * Sampler for deterministic sensitivity analysis. It builds copies of a
+ * {@link ProbNet} in which one or two uncertain parameters take equally spaced
+ * values between a minimum and a maximum given by the caller, while the other
+ * values of their columns take their means. It also collects the uncertain
+ * parameters of a network, including those nested in
+ * {@link TreeADDPotential} branches.
  *
  * @author Manuel Arias
  */
@@ -40,8 +41,8 @@ public class SystematicSampling extends Sampler {
 	ProbNet network;
 
 	/**
-	 * @param net Network
-	 * @return The UncertainParameters built from "net"
+	 * Returns one {@link UncertainParameter} for each uncertain value of the potentials of {@code net}, including those
+	 * in the branches of a {@link TreeADDPotential}.
 	 */
 	public static List<UncertainParameter> getUncertainParameters(ProbNet net) {
 		List<Potential> potentials = net.getPotentials();
@@ -56,7 +57,6 @@ public class SystematicSampling extends Sampler {
 	}
 
 	/**
-	 * @param potential Potential
 	 * @return A set of UncertainParameters built from the uncertain values appearing in "potential"
 	 */
 	private static Set<UncertainParameter> getUncertainParameters(Potential potential) {
@@ -75,8 +75,8 @@ public class SystematicSampling extends Sampler {
 	}
 
 	/**
-	 * @param potential Potential
-	 * @return A hash table with the uncertain values appearing in potential, and for each one the hash value is the subpotential where appearing
+	 * @return A hash table with the uncertain values appearing in potential, and for each one the subpotential where it
+	 * appears and its position there
 	 */
 	private static Map<UncertainValue, SubPotentialAndPositionInTablePotential> getUncertainValues(Potential potential) {
 		Map<UncertainValue, SubPotentialAndPositionInTablePotential> uncertainValuesHash = new LinkedHashMap<>();
@@ -117,10 +117,8 @@ public class SystematicSampling extends Sampler {
 	}
 
 	/**
-	 * @param uncertainValuesHash     Hastable of uncertainvalues and subpotential and position elements
-	 * @param auxUncertain            Auxiliary uncertain value
-	 * @param subPotentialAndPosition Subpotential and position of the auxiliary uncertain value
-	 *                                Adds the key, value pair (auxUncertain, tablePotential) to "uncertainValuesHash" if "auxUncertain" does not belong to the key set
+	 * Adds the pair ({@code auxUncertain}, {@code subPotentialAndPosition}) to {@code uncertainValuesHash} if
+	 * {@code auxUncertain} is not already one of its keys.
 	 */
 	private static void addIfNonExisting(Map<UncertainValue, SubPotentialAndPositionInTablePotential> uncertainValuesHash,
 			UncertainValue auxUncertain, SubPotentialAndPositionInTablePotential subPotentialAndPosition) {
@@ -130,9 +128,8 @@ public class SystematicSampling extends Sampler {
 	}
 
 	/**
-	 * @param potential   Potential
-	 * @param newVariable New variable
-	 * @return Adds a variable to the end of the list variables of "potential", and replicates the original values and uncertainValues
+	 * Returns a new potential with the variables of {@code potential} followed by {@code newVariable}, which repeats
+	 * the values and the uncertain values of {@code potential} for each state of {@code newVariable}.
 	 */
 	private static TablePotential addVariableReplicatingValuesAndUncertainValues(TablePotential potential,
 			Variable newVariable) {
@@ -248,7 +245,8 @@ public class SystematicSampling extends Sampler {
 	}
 	
 	/**
-	 *  Method used in by the CESpiderDialog class in "sensitivityanalysis" repo
+	 * Returns a copy of {@code originalNet} in which the cell of each parameter takes the point number
+	 * {@code interval} of the {@code numIntervals + 1} equally spaced points from its minimum to its maximum.
 	 */
 	private static ProbNet networkSample(ProbNet originalNet, List<ParameterAnalysisInformation> parameters, int numIntervals, int interval) {
 		
@@ -353,15 +351,14 @@ public class SystematicSampling extends Sampler {
 	}
 
 	/**
-	 * @param originalNet           Original network
-	 * @param uncertainParameter    Uncertain parameter
-	 * @param min                   Min
-	 * @param max                   Max
-	 * @param numIntervals          Number of intervals
-	 * @param iterationVariableName Conditioned variable
-	 * @return The original network "net" where the sub potential table where "parameterName" appears has been conditioned in the variable
-	 * "interationVariable" name, and for state of this variable the cell of the parameter has been assigned one of the equally distant
-	 * points between min and max.
+	 * Returns a copy of {@code originalNet} in which the potential of {@code uncertainParameter} has a new variable,
+	 * named {@code iterationVariableName}, with {@code numIntervals + 1} states. For each state, the cell of the
+	 * parameter takes one of {@code numIntervals + 1} equally spaced points from {@code min} to {@code max}, and the
+	 * other values of its column take their means, with the other values of a Dirichlet, or else the complements,
+	 * readjusted to keep the sum of the column. In the copy, the table that holds the parameter has no uncertain
+	 * values.
+	 *
+	 * @param numIntervals number of intervals between {@code min} and {@code max}
 	 */
 	public static ProbNet sampleNetwork(ProbNet originalNet, UncertainParameter uncertainParameter, double min,
 			double max, int numIntervals, String iterationVariableName) {
@@ -370,6 +367,11 @@ public class SystematicSampling extends Sampler {
 		return SystematicSampling.sampleNetwork(originalNet, parameters, numIntervals);
 	}
 
+	/**
+	 * Returns, for two parameters at once, what
+	 * {@link #sampleNetwork(ProbNet, UncertainParameter, double, double, int, String)} returns for one; each parameter
+	 * has its own range and its own new variable.
+	 */
 	public static ProbNet sampleNetwork(ProbNet originalNet, UncertainParameter uncertainParameter1, double min1,
 			double max1, UncertainParameter uncertainParameter2, double min2, double max2, int numIntervals,
 			String iterationVariableName1, String iterationVariableName2) {
@@ -380,11 +382,10 @@ public class SystematicSampling extends Sampler {
 	}	
 	
 	/**
-	 * Returns the original network with the sub-potential table where "parameterName" appears has been 
-	 * conditioned in the variable "iterationVariable" name, replaced by the potential in the interval
-	 * of uncertainty corresponding to the point indicated by pointOfInterval.
-	 * The uncertainty interval is divided into as many equally distant intervals between 'min' and 'max'
-	 * as the number of iterations 
+	 * Returns a copy of {@code originalNet} in which the cell of {@code uncertainParameter} takes the value
+	 * {@code min + interval * (max - min) / numIntervals} and the other values of its column take their means, with
+	 * the other values of a Dirichlet, or else the complements, readjusted to keep the sum of the column. In the copy,
+	 * the table that holds the parameter has no uncertain values. {@code iterationVariableName} is not used.
 	 */
 	
 	public static ProbNet networkSample(ProbNet originalNet, UncertainParameter uncertainParameter, double min,
@@ -417,15 +418,18 @@ public class SystematicSampling extends Sampler {
 		}
 	}
 
+	/**
+	 * Returns the first uncertain parameter of {@code net} whose value is named {@code parameterName}, or {@code null}
+	 * if there is none.
+	 */
 	public static UncertainParameter getUncertainParameter(ProbNet net, String parameterName) {
 		List<UncertainParameter> uncertainParameters = SystematicSampling.getUncertainParameters(net);
 		return getUncertainParameter(uncertainParameters, parameterName);
 	}
 
 	/**
-	 * @param potential      Potential
-	 * @param uncertainValue Uncertain value
-	 * @return The position in the uncertain values table of "potential" where "uncertainValue" is placed
+	 * @return The position in the uncertain values table of "potential" where "uncertainValue" is placed, or -1 if it
+	 * is not there
 	 */
 	private static int getPosition(TablePotential potential, UncertainValue uncertainValue) {
 		int pos = -1;
@@ -469,9 +473,8 @@ public class SystematicSampling extends Sampler {
 	}*/
 
 	/**
-	 * @param uncertainParameters List of uncertain parameters
-	 * @param parameterName       Parameter name
-	 * @return The UncertainParameter that corresponds to "parameterName"
+	 * @return the first of {@code uncertainParameters} whose value is named {@code parameterName}, or {@code null} if
+	 * there is none
 	 */
 	private static UncertainParameter getUncertainParameter(List<UncertainParameter> uncertainParameters,
 			String parameterName) {
@@ -488,10 +491,12 @@ public class SystematicSampling extends Sampler {
 		return paramFound;
 	}
 
+	/** Returns the mean of each member of {@code family} instead of a random sample. */
 	@Override protected double[] getSample(FamilyDistribution family, Random randomGenerator) {
 		return family.getMean();
 	}
 
+	/** Returns {@code null}: this sampler draws nothing at random. */
 	@Override protected Random getRandomGenerator() {
 		return null;
 	}

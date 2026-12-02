@@ -21,6 +21,7 @@ public class ExponentialFunctionProbability extends ExponentialFunction {
     /**
      * Sets the parameters of the probability function. There is only one parameter, the transition probability
      * Transition probability p=1-e^(-lambda) ; lambda =-LN(1 -p)
+     * The rate lambda replaces the probability in {@code params[0]}, and {@link #getParameters()} returns the rate.
      *
      * @param params - parameters of the probability function [probability].
      */

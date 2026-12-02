@@ -12,7 +12,7 @@ import org.openmarkov.core.exception.InvalidArgumentException;
 import java.util.Random;
 
 /**
- * Erlang probability density function with shape {@code k} (a positive integer)
+ * Erlang probability density function with shape {@code k} (a whole number)
  * and rate {@code lambda}. Samples are obtained as the sum of {@code k}
  * independent {@link ExponentialFunction} samples with rate {@code lambda}.
  */
@@ -22,8 +22,8 @@ public class ErlangFunction extends ProbDensFunction {
 	private ExponentialFunction exponentialFunction;
 
 	/**
-	 * @param k k
-	 * @param lambda Lambda
+	 * @param k      shape: the number of exponential samples added up
+	 * @param lambda rate
 	 */
 	public ErlangFunction(int k, double lambda) {
 		this.k = k;
@@ -45,8 +45,6 @@ public class ErlangFunction extends ProbDensFunction {
 	}
 
 	@Override public double[] getParameters() {
-		// It used to return null - a filler that turned into a
-		// NullPointerException in any generic consumer, toString included.
 		return new double[]{k, lambda};
 	}
 
@@ -61,7 +59,6 @@ public class ErlangFunction extends ProbDensFunction {
             throw new InvalidArgumentException(lambda, "lambda", "should be a number bigger than 0");
         }
         if (k < 0) {
-            // The message used to cite lambda - name and value - for a complaint about k.
             throw new InvalidArgumentException(k, "k", "should be a number bigger or equals to 0");
         }
 	}

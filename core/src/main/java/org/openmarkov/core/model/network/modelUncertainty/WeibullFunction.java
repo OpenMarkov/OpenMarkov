@@ -97,7 +97,7 @@ public class WeibullFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
     /**
-     * Returns an array of double where array[1] is lambda (scale) and array[0] is k (shape)
+     * Returns an array of double where array[0] is lambda (scale) and array[1] is k (shape)
      *
      * @return an array of double where array[0] is lambda and array[1] is k
      */
@@ -110,9 +110,9 @@ public class WeibullFunction extends ProbDensFunctionWithKnownInverseCDF {
     }
 
     /**
-     * Sets params[1] as lamdba (scale) and params[0] as k (shape) in this WeibullFuncion
+     * Sets params[0] as lambda (scale) and params[1] as k (shape) in this WeibullFuncion
      *
-     * @param params array of double where params[1]= lambda params[0]=k
+     * @param params array of double where params[0] = lambda and params[1] = k
      */
     @Override
     public void setParameters(double[] params) {
@@ -122,11 +122,10 @@ public class WeibullFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
     /**
-     * Checks is the domain of the parameters is correct. In Weibull functions lambda and k should be greater than zero,
-     * therefore eeturns true if lambda>0 and k >0
+     * Checks that the scale lambda and the shape k are both greater than zero.
      *
-     * @param isChanceVariable - not used, kept form compatibility
-     * @return true
+     * @param isChanceVariable not used
+     * @throws InvalidArgumentException if they are not
      */
     @Override
     public void verifyParametersDomain(boolean isChanceVariable) {
@@ -137,13 +136,14 @@ public class WeibullFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
     /**
-     * @param parameters - parameters[1]= mu and parameters[0] = sigma^2
-     * @throws IllegalArgumentException - thrown if sigma<0
+     * Checks that the scale lambda ({@code parameters[0]}) and the shape k ({@code parameters[1]}) are both greater
+     * than zero.
+     *
+     * @throws InvalidArgumentException if they are not
      */
     @Override
     public void verifyParameters(double[] parameters) {
-        // Both parameters of a Weibull must be positive; this used to check only
-        // the first, so a non-positive shape k slipped through.
+        // Both parameters of a Weibull must be positive.
         if (!((parameters[0] > 0) && (parameters[1] > 0))) {
             throw new InvalidArgumentException(List.of(parameters[0], parameters[1]), "lambda, k",
                     "both the scale lambda and the shape k must be greater than 0");
@@ -203,8 +203,9 @@ public class WeibullFunction extends ProbDensFunctionWithKnownInverseCDF {
     /**
      * Returns Q(y, lambda, k) where Q is the Inverse Cumulative Distribution for a Weibull distribution
      *
-     * @param y 0<=y<=1
+     * @param y a probability, between 0 and 1
      * @return Q(y, lambda, k) where Q is the Inverse Cumulative Distribution for a Weibull distribution
+     * @throws OutOfRangeException if {@code y} is outside [0, 1]
      */
     @Override
     public double getInverseCumulativeDistributionFunction(double y) {

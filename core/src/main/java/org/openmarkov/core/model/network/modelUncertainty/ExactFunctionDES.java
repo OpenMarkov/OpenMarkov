@@ -3,6 +3,9 @@ package org.openmarkov.core.model.network.modelUncertainty;
 import org.openmarkov.core.exception.InvalidArgumentException;
 
 /**
+ * Degenerate distribution concentrated on the single value {@code nu}. Unlike {@link ExactFunction}, it is sampled
+ * through its inverse cumulative distribution function, which always returns {@code nu}.
+ *
  * @author cmyago
  * @version 1.0 - 15/08/2022 copied from ExactFunction for testing nuisance variance in DESnets
  * FIXME merge with ExactFunction. Problem: I need to control random number sequence in order to avoid nuisance variance
@@ -41,11 +44,6 @@ public class ExactFunctionDES extends ProbDensFunctionWithKnownInverseCDF {
         }
     }
 
-    /**
-     * Some subclasses can override this method.
-     *
-     * @return
-     */
     public double getMean() {
         return nu;
     }

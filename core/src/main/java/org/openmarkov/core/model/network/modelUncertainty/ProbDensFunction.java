@@ -14,11 +14,10 @@ import org.openmarkov.core.exception.InvalidArgumentException;
 import java.util.Random;
 
 /**
- * Abstract base for every probability density function used to express model
- * uncertainty over a CPT entry or a numeric parameter. Concrete subclasses must
- * declare a {@link ProbDensFunctionType} annotation, expose a no-argument
- * constructor (enforced by {@link ImplementationRequirements}) and implement
- * parameter handling, validation, mean, sample and interval computation.
+ * Base class of the probability density functions that describe the uncertainty of a value of a potential or the
+ * distribution of a numeric variable. Every subclass must have a no-argument constructor (enforced by
+ * {@link ImplementationRequirements}); those annotated with {@link ProbDensFunctionType} are registered in
+ * {@link ProbDensFunctionManager}.
  */
 @ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({}))
 public abstract class ProbDensFunction {
@@ -27,10 +26,22 @@ public abstract class ProbDensFunction {
 	public abstract void setParameters(double[] args);
 
 	//For Univariate
+	/**
+	 * Checks that {@code parameters} are valid values for the parameters of this function, without changing it.
+	 *
+	 * @throws IllegalArgumentException if they are not valid; this default implementation always throws it
+	 */
 	public void verifyParameters(double[] parameters) {
 		throw new InvalidArgumentException(parameters, "parameters", "verifyParameters is not implemented in " + this.getClass().getName());
 	}
     
+    /**
+     * Checks that the current parameters of this function are valid.
+     *
+     * @param isChanceVariable whether the value is a probability, which some functions then require to lie between 0
+     *                         and 1
+     * @throws IllegalArgumentException if the parameters are not valid
+     */
     public abstract void verifyParametersDomain(boolean isChanceVariable);
 
 	public abstract double getMean();
@@ -69,6 +80,10 @@ public abstract class ProbDensFunction {
 		return Double.NaN;
 	}
 
+	/**
+	 * Returns the central interval that holds probability {@code p} of the distribution: from its quantile
+	 * {@code (1 - p) / 2} to its quantile {@code (1 + p) / 2}.
+	 */
 	public abstract DomainInterval getInterval(double p);
 
 	public abstract ProbDensFunction copy();

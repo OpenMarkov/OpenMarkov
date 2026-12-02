@@ -8,8 +8,9 @@
 package org.openmarkov.core.model.network.modelUncertainty;
 
 /**
+ * The continuous interval [a, b].
+ *
  * @author manolo
- * Represents the continuous interval [a,b]
  */
 public class DomainInterval {
 

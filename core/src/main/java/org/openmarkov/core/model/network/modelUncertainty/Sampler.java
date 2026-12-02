@@ -17,22 +17,28 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Abstract base for samplers that draw concrete potentials from a model with
- * {@link UncertainValue}s. Subclasses know how to combine independent values
- * with the contributions of {@link DirichletFamily} and
- * {@link ComplementFamily} groups so that the resulting potential remains a
- * valid probability distribution.
+ * Base for samplers that give values to the cells of a potential from its
+ * {@link UncertainValue}s, one column (one configuration of the parents) at a
+ * time. In each column, the values of independent distributions are taken one
+ * by one, those of a {@link DirichletFamily} together, and those of a
+ * {@link ComplementFamily} share the probability that the independent values
+ * leave. Subclasses give the random generator and the way a family is sampled.
  */
 public abstract class Sampler {
 
 	protected SamplerUncertainValues samplerUncertainValues;
 
+	/** Writes each {@code x[i]} into position {@code indexes[i]} of {@code refValue}. */
 	protected static void placeInArray(double[] refValue, int[] indexes, double[] x) {
 		for (int i = 0; i < indexes.length; i++) {
 			refValue[indexes[i]] = x[i];
 		}
 	}
 
+	/**
+	 * Returns the positions in {@code uncertainValues} of the values whose function is an instance of
+	 * {@code functionClass}; {@code null} entries are skipped.
+	 */
 	public static int[] getIndexesUncertainValuesOfClass(List<UncertainValue> uncertainValues,
 			Class<? extends ProbDensFunction> functionClass) {
 		List<Class<? extends ProbDensFunction>> classes = new ArrayList<>();
@@ -40,6 +46,7 @@ public abstract class Sampler {
 		return getIndexesUncertainValuesOfClasses(uncertainValues, classes);
 	}
 
+	/** Returns the function classes sampled as families rather than one by one: complements and Dirichlets. */
 	protected static List<Class<? extends ProbDensFunction>> initializeTypeFunctions() {
         List<Class<? extends ProbDensFunction>> functionTypes = new ArrayList<>();
 		functionTypes.add(ComplementFunction.class);
@@ -50,7 +57,7 @@ public abstract class Sampler {
 	/**
 	 * @param uncertainValues List of uncertain values
 	 * @param types           Probability density function types
-	 * @return indexes of uncertain values NOT of classes
+	 * @return indexes of the non-null uncertain values NOT of classes
 	 */
 	protected static int[] getIndexesUncertainValuesNotOfClasses(List<UncertainValue> uncertainValues,
 			List<Class<? extends ProbDensFunction>> types) {
@@ -88,6 +95,11 @@ public abstract class Sampler {
 
 	}
 
+	/**
+	 * Returns the number of cells of a column of {@code originalSubpotential}: the number of states of its first
+	 * variable, or 1 when it has no variables, is or is inside an {@link ExactDistrPotential}, or its first variable is
+	 * numeric.
+	 */
 	public static int numElementsInColumn(Potential originalSubpotential, boolean isInsideOfExactDistrPotential) {
 		int numStates;
 
@@ -143,6 +155,10 @@ public abstract class Sampler {
 		return intIndexes;
 	}
 
+	/**
+	 * Returns a sample of a column of {@code numStates} cells with the given uncertain values; those whose function is
+	 * not of one of {@code functionTypes} are treated as independent. It replaces {@link #samplerUncertainValues}.
+	 */
 	protected double[] generateSample(List<UncertainValue> uncertainValues, int numStates,
 			List<Class<? extends ProbDensFunction>> functionTypes) {
 		createSamplerUncertainValues(uncertainValues, functionTypes);
@@ -152,6 +168,12 @@ public abstract class Sampler {
 
 	}
 
+	/**
+	 * Returns a sample of a column of {@code numStates} cells. The values of {@code otherFamily} and {@code dirFamily}
+	 * come from {@link #getSample}; those of {@code complementFamily} share the probability that the values of
+	 * {@code otherFamily} leave (1 minus their sum). Each value goes to the cell given by the matching array of
+	 * indexes; the other cells are 0.
+	 */
 	protected double[] generateSample(FamilyDistribution otherFamily, DirichletFamily dirFamily,
 			ComplementFamily complementFamily, int[] indexesOther, int[] indexesDirichlet, int[] indexesComplement,
 			int numStates) {
@@ -171,6 +193,7 @@ public abstract class Sampler {
 		return sampledConfigurationValues;
 	}
 
+	/** Returns one value for each member of {@code family}. */
 	protected abstract double[] getSample(FamilyDistribution family, Random randomGenerator);
 
 	protected abstract Random getRandomGenerator();

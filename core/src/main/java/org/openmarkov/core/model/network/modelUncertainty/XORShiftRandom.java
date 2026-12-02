@@ -11,9 +11,7 @@ import java.util.Random;
 
 /**
  * Pseudo-random number generator based on Marsaglia's XORShift algorithm.
- * It is markedly faster than {@link Random} and good enough for the
- * Monte-Carlo simulations performed in sensitivity analysis. Note that the
- * implementation is not thread-safe.
+ * Note that the implementation is not thread-safe.
  */
 @SuppressWarnings("serial") public class XORShiftRandom extends Random {
 
@@ -23,6 +21,10 @@ import java.util.Random;
 	public XORShiftRandom() {
 	}
 
+    /**
+     * Sets the state of the generator to {@code seed}; a seed of 0, which would make every draw 0, is replaced by a
+     * fixed non-zero constant.
+     */
     @Override
     public void setSeed(long seed) {
         // Zero is the classic fixed point of the XORShift algorithm: the shifts

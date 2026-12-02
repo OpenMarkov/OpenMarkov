@@ -22,8 +22,7 @@ public class UncertainParameter {
 	final UncertainValue uncertainValue;
 	final Potential potential;
 	//TablePotential subPotential;
-	//Manolo> This changes may affect a lot the stability of the sensitivity analysis.
-	//I've decided not only store in subPotential TablePotentials but also ExactDistrPotentials.
+	/** The potential that holds the value: a {@code TablePotential} or an {@code ExactDistrPotential}. */
     final Potential subPotential;
 	final int configuration;
 	public UncertainParameter(Potential potential, UncertainValue uncertainValue, Potential subPotential,
@@ -34,6 +33,10 @@ public class UncertainParameter {
 		this.configuration = configuration;
 	}
 
+	/**
+	 * Returns the value of the parameter in the network: the mean of its distribution or, for a Dirichlet component,
+	 * its alpha divided by the sum of the alphas of its column.
+	 */
 	public double getBaseLineValue() {
 		if (getProbDensFunction() instanceof DirichletFunction dirichlet) {
 			return dirichlet.getAlpha() / sumOfTheDirichletsOfTheColumn();
@@ -45,10 +48,18 @@ public class UncertainParameter {
 		return uncertainValue.getProbDensFunction();
 	}
 
+	/**
+	 * Returns the lower end of the central interval that holds probability {@code p} of the distribution of the
+	 * parameter; for a Dirichlet component, of the beta distribution of its share of the column.
+	 */
 	public double min(double p) {
 		return getInterval(p).min();
 	}
 
+	/**
+	 * Returns the upper end of the central interval that holds probability {@code p} of the distribution of the
+	 * parameter; for a Dirichlet component, of the beta distribution of its share of the column.
+	 */
 	public double max(double p) {
 		return getInterval(p).max();
 	}

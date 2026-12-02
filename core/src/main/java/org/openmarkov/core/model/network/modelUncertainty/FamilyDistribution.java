@@ -12,10 +12,9 @@ import java.util.List;
 import java.util.Random;
 
 /**
- * Group of {@link UncertainValue}s that must be sampled jointly, typically
- * because they share a common normalisation constraint or stem from the same
- * multivariate distribution. Subclasses ({@link DirichletFamily},
- * {@link ComplementFamily}) refine the joint sampling logic.
+ * Group of {@link UncertainValue}s sampled together. This class draws each
+ * member on its own; {@link DirichletFamily} and {@link ComplementFamily}
+ * make the members of their families depend on each other.
  */
 public class FamilyDistribution {
 
@@ -66,6 +65,7 @@ public class FamilyDistribution {
 		return max;
 	}
 
+	/** Returns 0 for every member; {@link DirichletFamily} gives the variances of its members. */
 	public double[] getVariance() {
 		return new double[family.size()];
 	}

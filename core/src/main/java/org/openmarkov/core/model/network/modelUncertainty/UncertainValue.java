@@ -30,6 +30,7 @@ public final class UncertainValue {
 	 */
     private String name;
 
+	/** Creates an unnamed value with no uncertainty: an {@link ExactFunction} at {@code value}. */
 	public UncertainValue(double value) {
 		name = null;
 		probDensFunction = new ExactFunction(value);

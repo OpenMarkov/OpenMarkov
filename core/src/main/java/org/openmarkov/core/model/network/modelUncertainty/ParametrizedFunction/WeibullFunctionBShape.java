@@ -24,10 +24,11 @@ public class WeibullFunctionBShape extends WeibullFunction {
 
 
     /**
-     * Sets the parameters of the probability function. There are two parameters b and lambda.
-     * b = lambda^-k ; lambda = b^k
+     * Sets the parameters of the probability function. There are two parameters, b and the shape k.
+     * b = lambda^-k ; lambda = (1/b)^(1/k)
+     * The scale lambda replaces b in {@code params[0]}, and {@link #getParameters()} returns lambda and k.
      *
-     * @param params - parameters of the probability function [b, lambda].
+     * @param params - parameters of the probability function [b, k].
      */
     @Override
     public void setParameters(double[] params) {

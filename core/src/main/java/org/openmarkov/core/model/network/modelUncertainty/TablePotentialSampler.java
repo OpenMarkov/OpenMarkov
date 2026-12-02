@@ -29,15 +29,20 @@ public class TablePotentialSampler extends Sampler {
 		this.randomGenerator = randomGenerator;
 	}
 
+	/** Returns whether the cell at {@code basePosition} of {@code uTable} has an uncertain value. */
 	public static boolean hasUncertainValuesUtility(UncertainValue[] uTable, int basePosition) {
 		return uTable[basePosition] != null;
 	}
 
 	/**
-	 * @param inputTablePotential Variable indexing the number of simulation. The
-	 *                            number of simulations performed is the number of
-	 *                            states of this variable
-	 * @return A sampled potential table
+	 * Returns a potential with the variables and the role of {@code inputTablePotential} in which each column whose
+	 * first cell has an uncertain value has been sampled and every other column copied; returns
+	 * {@code inputTablePotential} itself when it has no uncertain values.
+	 *
+	 * @param inputTablePotential           potential to sample
+	 * @param isInsideOfExactDistrPotential whether the potential is the table of an {@code ExactDistrPotential}, in
+	 *                                      which case each cell is a column of its own
+	 * @return the sampled potential, which shares the array of uncertain values of {@code inputTablePotential}
 	 */
 	public TablePotential sample(TablePotential inputTablePotential, boolean isInsideOfExactDistrPotential) {
         UncertainTablePotential sampledTablePotential;
@@ -67,12 +72,11 @@ public class TablePotentialSampler extends Sampler {
 				hasUncertainty = uncertainValues.get(0) != null;
 				if (hasUncertainty) {
 					sampledConfigurationValues = generateSample(uncertainValues, numStates, functionTypes);
-					// copies the auxiliary them in the auxiliary vector
-					// 'sampledConfigurationValues'
+					// copies the sampled column into 'sampledValues'
 					copyInArray(sampledValues, configurationBasePosition, sampledConfigurationValues);
 				} else {
 					// takes the values from the original potential and places
-					// them in the auxiliary vector 'sampledConfigurationValues'
+					// them in 'sampledValues'
 					for (int stateIndex = 0; stateIndex < numStates; stateIndex++) {
 						sampledValues[configurationBasePosition + stateIndex] = originalValues[configurationBasePosition
 								+ stateIndex];

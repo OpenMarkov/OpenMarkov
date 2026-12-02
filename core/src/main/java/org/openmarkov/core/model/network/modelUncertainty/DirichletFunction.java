@@ -63,32 +63,34 @@ public class DirichletFunction extends ProbDensFunction {
         return 1;
     }
     
+    /**
+     * Returns alpha, not a mean: the mean of a component depends on the alphas of the whole family (see
+     * {@link DirichletFamily#getMean()}).
+     */
     @Override public double getMean() {
         return alpha;
     }
     
+    /**
+     * Returns a sample of a gamma distribution with shape alpha and scale 1; {@link DirichletFamily} normalises the
+     * samples of its members.
+     */
     @Override public double getSample(Random randomGenerator) {
         return gammaForSampling.getSample(randomGenerator);
     }
     
+    /**
+     * Returns 0: the variance of a component depends on the alphas of the whole family (see
+     * {@link DirichletFamily#getVariance()}).
+     */
     @Override public double getVariance() {
         return 0;
     }
     
-    /**
-     * Returns the alpha.
-     *
-     * @return the alpha.
-     */
     public double getAlpha() {
         return alpha;
     }
     
-    /**
-     * Sets the alpha.
-     *
-     * @param alpha the alpha to set.
-     */
     public void setAlpha(double alpha) {
         this.alpha = alpha;
         initializePdfForSampling();

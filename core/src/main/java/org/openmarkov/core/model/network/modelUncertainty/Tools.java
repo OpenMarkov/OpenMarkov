@@ -8,9 +8,8 @@
 package org.openmarkov.core.model.network.modelUncertainty;
 
 /**
- * Static helpers used by the model-uncertainty package: array sums,
- * normalisation and a few small numerical utilities. Kept package-flavoured
- * to avoid pulling in a heavier math library for these one-line operations.
+ * Static numerical helpers: sums and products of arrays, extremes,
+ * normalisation, and the mean and variance of a sample.
  */
 public class Tools {
 	/**
@@ -26,8 +25,8 @@ public class Tools {
 	}
 	
 	/**
-	 * @param aa Array of real numbers
-	 * @return The sum of an array of real numbers
+	 * @param aa Array of integers
+	 * @return The sum of an array of integers
 	 */
 	public static int sum(int[] aa) {
 		int sum = 0;
@@ -73,6 +72,7 @@ public class Tools {
 		return minimum;
 	}
 
+	/** Returns a copy of {@code x} scaled so that its elements add up to {@code mass}. */
 	public static double[] normalize(double[] x, double mass) {
         int length = x.length;
         double[] y = new double[length];
@@ -84,6 +84,7 @@ public class Tools {
 		return y;
 	}
 
+	/** Returns a copy of {@code x} scaled so that its elements add up to 1. */
 	public static double[] normalize(double[] x) {
 		return normalize(x, 1.0);
 	}

@@ -11,9 +11,9 @@ import java.util.List;
 
 /**
  * Family of {@link UncertainValue}s whose probability density function is a
- * {@link ComplementFunction}. All members of the family share the same
- * remaining probability mass: each sampled value equals that mass weighted by
- * its {@code nu} parameter.
+ * {@link ComplementFunction}. The members share a probability mass: each one
+ * receives that mass multiplied by its {@code nu} and divided by the sum of the
+ * {@code nu} of the family.
  */
 public class ComplementFamily extends FamilyDistribution {
 
@@ -49,6 +49,7 @@ public class ComplementFamily extends FamilyDistribution {
 		return Tools.normalize(nu, probMass);
 	}
 
+	/** Returns the same as {@link #getMean()}: the share of the probability mass of each member. */
 	public double[] getSample() {
 
 		int sizeFamily = family.size();

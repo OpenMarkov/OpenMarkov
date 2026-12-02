@@ -12,9 +12,9 @@ import org.apache.commons.math3.exception.OutOfRangeException;
 /**
  * Represents the basic Gompertz distribution with shape parameter a, and rate parameter b.
  * The parametrization (ignoring that they use different letters) is the same as
- * - flexurv R package (https://cran.r-project.org/web/packages/flexsurv/index.html)
+ * - flexsurv R package (https://cran.r-project.org/web/packages/flexsurv/index.html)
  * - Andreas Wienke (2007). Frailty models in survival analysis.
- * - Sanku Dey, Fernando A. Moala & Devendra Kumar (2018) Statistical properties and different methods of estimation of Gompertz distribution with application,
+ * - Sanku Dey, Fernando A. Moala &amp; Devendra Kumar (2018) Statistical properties and different methods of estimation of Gompertz distribution with application,
  * Journal of Statistics and Management Systems, 21:5, 839-876, DOI: 10.1080/09720510.2018.1450197
  *
  * The Gompertz distribution with shape parameter a and rate parameter b has probability density function:
@@ -32,16 +32,16 @@ import org.apache.commons.math3.exception.OutOfRangeException;
  *
  * 		Q( p |a, b) = (1/a)*ln(1 - (a/b)* ln(1-p ))
  *
- * The hazard is increasing for shape a>0 and decreasing for a<0. For a=0 the Gompertz is equivalent to the exponential distribution with constant hazard and rate b.
+ * The hazard is increasing for shape {@code a > 0} and decreasing for {@code a < 0}. For {@code a = 0} the Gompertz is equivalent to the exponential distribution with constant hazard and rate b.
  *
  * There are several parametrizations which may be implemented in the future. Different parametrizations are shown in:
  * 	- Wikipedia (https://en.wikipedia.org/wiki/Gompertz_distribution, accessed 22/10/2021).
  *  - John H. Pollard, Emil J. Valkovics (1992) The Gompertz Distribution and its applications, Genus , Vol. 48, No. 3/4 Universit  degli Studi di Roma La Sapienza p. 15-28
  *
- * It is important to note that manu authors do not use the terms shape and rate but only letters and that there is some conflict with this terminology. For example
- * The functions eha::dgompertz and similar available in the package eha label the parameters the other way round that flexurv,
- * so that what is called the shape by eha::dgompertz is called the rate in flexurv, and what is called 1 / scale in eha::dgompertz is
- * called the shape in flexurv (https://rdrr.io/cran/flexsurv/man/Gompertz.html accesed 22/10/2021)
+ * It is important to note that many authors do not use the terms shape and rate but only letters and that there is some conflict with this terminology. For example
+ * The functions eha::dgompertz and similar available in the package eha label the parameters the other way round that flexsurv,
+ * so that what is called the shape by eha::dgompertz is called the rate in flexsurv, and what is called 1 / scale in eha::dgompertz is
+ * called the shape in flexsurv (https://rdrr.io/cran/flexsurv/man/Gompertz.html accesed 22/10/2021)
  *
  * @version 1.0 - 25/10/2021 Adapted from WeibullFunction
  * @author  cmyago
@@ -59,14 +59,14 @@ public class GompertzFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
 	/**
-	 * Creates a GompertzFunction object with shape a=0 and rate a=0
+	 * Creates a GompertzFunction object with shape a = 1 and rate b = 1
 	 */
 	public GompertzFunction() {
 		this(1, 1);
 	}
 
 	/**
-	 * Creates a WeibullFunction object with shape a and rate b
+	 * Creates a GompertzFunction object with shape a and rate b
 	 * @param a - shape parameter
 	 * @param b - rate parameter
 	 */
@@ -88,7 +88,7 @@ public class GompertzFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 	/**
 	 * Returns an array of double where array[1] is b (rate) and array[0] is a (shape), parameters of the Gompertz function
-	 * @return n array of double where array[1] is b (rate) and array[0] is a (shape), parameters of the Gompertz function
+	 * @return an array of double where array[1] is b (rate) and array[0] is a (shape), parameters of the Gompertz function
 	 */
 	@Override public double[] getParameters() {
 		double[] parameters = new double[2];
@@ -107,10 +107,11 @@ public class GompertzFunction extends ProbDensFunctionWithKnownInverseCDF {
 	}
 
 
-	/*
-	 * Verify the GompertzFunction params.
-	 * @param isChanceVariable - not used, kept form compatibility
-	 * @return true if shape a and rate b are both greater than 0
+	/**
+	 * Checks that the shape a and the rate b are both greater than zero.
+	 *
+	 * @param isChanceVariable not used
+	 * @throws IllegalArgumentException if they are not
 	 */
 	@Override public void verifyParametersDomain(boolean isChanceVariable) {
 		if(!((a > 0) && (b>0))){
@@ -120,10 +121,9 @@ public class GompertzFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
 	/**
-	 * Checks is the domain of the parameters is correct.
-	 * Shape "a" and rate "b" should be greater than zero.
-	 * @param parameters - parameters[1]= a and parameters[0] = b
-	 * @throws IllegalArgumentException - thrown if shape a or rate b is <= 0
+	 * Checks that neither the shape a ({@code parameters[0]}) nor the rate b ({@code parameters[1]}) is negative.
+	 *
+	 * @throws IllegalArgumentException if one of them is negative
 	 */
 	@Override public void verifyParameters(double[] parameters) {
 		if ((parameters[0] < 0) || (parameters[1]<0)) {
@@ -133,12 +133,8 @@ public class GompertzFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
 	/**
-	 * The mean of this Gompertz distribution, computed numerically as the
-	 * integral of the quantile function over the unit interval — the Gompertz
-	 * mean has no comfortable closed form. Both methods used to throw a plain
-	 * RuntimeException, and the mean is what sensitivity analysis takes as the
-	 * base-line value of an uncertain parameter, so any path that touched a
-	 * Gompertz fell over.
+	 * Returns the mean, computed numerically as the integral of the quantile
+	 * function over the unit interval.
 	 * <p>
 	 * For shape {@code a = 0} the distribution is the Exponential with rate
 	 * {@code b}; for {@code a < 0} it is defective — it puts probability
@@ -206,10 +202,11 @@ public class GompertzFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 
 	/**
-	 * Returns Q(y, a, b) where Q is the inverse cumulative distribution (quantile function) for a Gompertz distribution
-	 * Inverse cumulative distribution Q( y |a, b) = (1/a)*ln(1 - (a/b)* ln(1-y ))
-	 * @param y 0<=y<=1; probability
-	 * @return Q(y, lambda, k) where Q is the Inverse Cumulative Distribution for this Gompertz distribution
+	 * Returns Q(y | a, b) where Q is the inverse cumulative distribution (quantile function) for a Gompertz distribution
+	 * Inverse cumulative distribution Q( y |a, b) = (1/a)*ln(1 - (a/b)* ln(1-y )). For {@code a = 0} it returns NaN.
+	 * @param y a probability, between 0 and 1
+	 * @return Q(y | a, b) where Q is the Inverse Cumulative Distribution for this Gompertz distribution
+	 * @throws OutOfRangeException if {@code y} is outside [0, 1]
 	 */
 	@Override public double getInverseCumulativeDistributionFunction(double y) {
 		

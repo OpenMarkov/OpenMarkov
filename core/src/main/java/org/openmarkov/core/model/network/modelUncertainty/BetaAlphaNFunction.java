@@ -41,14 +41,10 @@ import java.util.List;
 	}
 
 	/**
+	 * Checks that alpha ({@code parameters[0]}) and N ({@code parameters[1]}) are both greater than zero and that N is
+	 * greater than alpha: alpha counts the successes and N the observations.
 	 *
-	 */
-	/**
-	 * Alpha counts the successes and N the observations, so both are positive and N is the larger.
-	 *
-	 * <p>The test used to be the other way round: it threw when N WAS greater than alpha and let the
-	 * impossible case through, while saying "N should be greater than alpha". It rejected exactly the
-	 * parameters it exists to accept.
+	 * @throws InvalidArgumentException if they are not
 	 */
 	@Override public void verifyParameters(double[] parameters) {
 		boolean acceptable = (parameters[0] > 0) && (parameters[1] > 0) && (parameters[1] > parameters[0]);
@@ -73,16 +69,10 @@ import java.util.List;
 		super.setParameters(new double[] { alpha, n - alpha });
 	}
 
-	/**
-	 * @return the n
-	 */
 	public double getN() {
 		return n;
 	}
 
-	/**
-	 * @param n the n to set
-	 */
 	public void setN(double n) {
 		this.n = n;
 	}

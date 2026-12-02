@@ -32,13 +32,14 @@ import org.openmarkov.core.exception.InvalidArgumentException;
 public class TruncatedNormalFunction extends NormalFunctionDES {
 
     /**
-     * Standard normal density, needed for the truncated moments.
+     * Constant factor 1 / sqrt(2 pi) of the standard normal density, needed for the truncated moments.
      */
     private static final double INV_SQRT_2PI = 1.0 / Math.sqrt(2.0 * Math.PI);
 
     /**
      * Guards the argument of the inverse CDF away from 0 and 1, where it diverges. Only
-     * reachable when a bound is infinite.
+     * reachable when a bound is infinite, or so far from mu that its probability is within this
+     * margin of 0 or 1.
      */
     private static final double PROBABILITY_MARGIN = 1.0e-15;
 
@@ -119,12 +120,13 @@ public class TruncatedNormalFunction extends NormalFunctionDES {
         double probabilityAtLowerBound = standardCdf(alpha());
         double retainedMass = standardCdf(beta()) - probabilityAtLowerBound;
         double probability = probabilityAtLowerBound + y * retainedMass;
-        // Only bites when a bound is infinite, where the inverse CDF would diverge
+        // Only bites when the probability at a bound is within the margin of 0 or 1, as at an
+        // infinite bound, where the inverse CDF would diverge
         probability = Math.min(Math.max(probability, PROBABILITY_MARGIN), 1.0 - PROBABILITY_MARGIN);
         double value = getMu() + sigma * standard.getInverseCumulativeDistributionFunction(probability);
         // The boundary probability (erfc-based CDF) and the inverse CDF (Odeh-Evans rational
         // approximation) are not exact numerical inverses, so a sample drawn at the very edge can
-        // land a few ulps outside the interval. Clamp to keep the documented invariant that a
+        // land slightly outside the interval. Clamp to keep the documented invariant that a
         // sample always lands inside [lowerBound, upperBound].
         return Math.min(Math.max(value, lowerBound), upperBound);
     }

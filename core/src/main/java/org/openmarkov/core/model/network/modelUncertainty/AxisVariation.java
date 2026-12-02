@@ -9,8 +9,9 @@ package org.openmarkov.core.model.network.modelUncertainty;
 
 /**
  * Describes a deterministic variation along one axis used in sensitivity
- * analysis. Encapsulates the {@link DeterministicAxisVariationType variation
- * type}, a reference value and the lower/upper variation bounds.
+ * analysis: the {@link DeterministicAxisVariationType variation type}, the
+ * amount of variation (a percentage or a ratio, depending on the type) and the
+ * bounds of a user-defined interval.
  *
  * Created by Jorge on 02/07/2015.
  */
@@ -50,7 +51,8 @@ public class AxisVariation {
 	}
 
 	/**
-	 * Returns the upper value in the variation interval for a UncertainParameter according to the analysis type
+	 * Returns the upper value in the variation interval for an UncertainParameter according to the variation type;
+	 * 0 for {@code PREV}
 	 *
 	 * @param uncertainParameter Parameter to calculate the interval for
 	 * @return Upper value in the variation interval
@@ -86,7 +88,8 @@ public class AxisVariation {
 	}
 
 	/**
-	 * Returns the lower value in the variation interval for a UncertainParameter according to the analysis type
+	 * Returns the lower value in the variation interval for an UncertainParameter according to the variation type;
+	 * 0 for {@code PREV}
 	 *
 	 * @param uncertainParameter Parameter to calculate the interval for
 	 * @return Lower value in the variation interval
