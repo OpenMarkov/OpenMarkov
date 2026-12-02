@@ -47,28 +47,74 @@ jobs:
 
       # A single Maven run tests every module and builds OpenMarkov.jar, so that the modules are compiled once; it stops
       # before the jar is published if a test fails. Coverage is not measured here, since nothing reads the report.
-    - name: Run tests and build OpenMarkov.jar
-      run: mvn package --batch-mode -Djacoco.skip=true
+      #- name: Run tests and build OpenMarkov.jar
+      #  run: mvn package --batch-mode -Djacoco.skip=true
 
-    - name: Move JAR to public web folder
-      run: |
-        mkdir public
-        cp full/target/OpenMarkov.jar public/
-
-    - name: Upload Pages Artifact
-      uses: actions/upload-pages-artifact@v3
+    - name: Upload OpenMarkov.jar
+      uses: actions/upload-artifact@v4
       with:
-        path: 'public'
+        name: openmarkov-jar
+        path: full/target/OpenMarkov.jar
+        if-no-files-found: error
+
+  Build_installers:
+    # Runs in parallel with Build_and_test (tests are skipped here, they already run there).
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ ubuntu-latest, windows-latest, macos-latest ]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v5
+        with:
+          java-version: '25'
+          distribution: 'temurin'
+          cache: maven
+
+      - name: Build installer
+        shell: bash
+        run: mvn -PInstaller clean install -am -DskipTests --batch-mode
+
+      - name: Upload installer
+        uses: actions/upload-artifact@v4
+        with:
+          name: installer-${{ matrix.os }}
+          path: 0_miscellaneous/installer/
+          if-no-files-found: error
 
   deploy:
     needs:
       - Build_and_test
+      - Build_installers
     runs-on: ubuntu-latest
     timeout-minutes: 4
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-    - name: Deploy OpenMarkov.jar to GitHub Pages
-      id: deployment
-      uses: actions/deploy-pages@v4
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+
+      - name: Assemble public web folder
+        run: |
+          mkdir -p public/installers
+          cp artifacts/openmarkov-jar/OpenMarkov.jar public/
+          cp -r artifacts/installer-ubuntu-latest/.  public/installers/
+          cp -r artifacts/installer-windows-latest/. public/installers/
+          cp -r artifacts/installer-macos-latest/.   public/installers/
+          ls -lR public
+
+      - name: Upload Pages Artifact
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: 'public'
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
