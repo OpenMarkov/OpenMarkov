@@ -17,18 +17,19 @@ import org.openmarkov.java.swing.ComponentUtilities;
 import javax.swing.JFrame;
 
 /**
- * Main {@code JFrame} class for the project
- * This class calls the dialog with Uncertainty Options
+ * Factory of the sensitivity analysis dialog, which first asks for the inference options.
  *
  * @author jperez-martin
  */
 public class SensitivityAnalysisFrameGenerator {
     
     /**
-     * Constructor. initialises the instance.
+     * Shows the inference options dialog for the network of the current editor, when that network has options to
+     * choose, and builds the sensitivity analysis dialog for it. The analysis is unicriterion when the multicriteria
+     * type of those options is unicriterion or when the network has exactly one decision criterion.
      *
      * @param owner window that owns the dialog.
-     * @return a new dialog, or {@code null} if the user cancelled the inference options
+     * @return a new dialog, not yet visible, or {@code null} if the user cancelled the inference options
      */
     public static @Nullable SensitivityAnalysisDialog create(JFrame owner) {
         SensitivityAnalysisController controller = new SensitivityAnalysisController(owner);

@@ -76,7 +76,10 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Dialog that shows Map sensitivity analysis
+ * Dialog that runs a tornado/spider sensitivity analysis of the selected uncertain parameters and shows it in two tabs:
+ * a tornado chart with the range of the expected utility for each parameter, the largest first, and a spider chart with
+ * the expected utility along the variation of each parameter. With a decision scope, both charts show the difference
+ * between the expected utilities of two options of the decision that the user chooses.
  *
  * @author jperez
  */
@@ -92,7 +95,7 @@ public class TornadoSpiderDialog extends JDialog {
      */
     private List<UncertainParameter> uncertainParameters;
     /**
-     * Specific scenario based in previous evidence (decision nodes)
+     * Findings before the resolution, including those of the scenario with a decision scope
      */
     private EvidenceCase preResolutionEvidence;
     /**
@@ -133,7 +136,7 @@ public class TornadoSpiderDialog extends JDialog {
     private StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     
     /**
-     * GUI controls to switch between absolute and relative criteria values
+     * GUI controls to choose the two options of the decision whose difference the charts show
      */
     private JComboBox<State> interventionSpiderDecisionSelector;
     private JComboBox<State> relativeSpiderDecisionSelector;
@@ -148,11 +151,12 @@ public class TornadoSpiderDialog extends JDialog {
     
     
     /**
-     * Dialog for tornado/spider analysis
+     * Evaluates the network, runs the analysis and shows the dialog.
      *
      * @param owner                    Owner window
      * @param probNet                  ProbNet
-     * @param preResolutionEvidence    PreResolutionEvidence (included the scenario if applies)
+     * @param preResolutionEvidence    findings before the resolution, including those of the scenario with a decision
+     *                                 scope
      * @param sensitivityAnalysisModel Sensitivity model parameters
      */
     public TornadoSpiderDialog(Window owner, ProbNet probNet, EvidenceCase preResolutionEvidence,
@@ -174,7 +178,8 @@ public class TornadoSpiderDialog extends JDialog {
     }
     
     /**
-     * Run the sensitivity analysis task for the uncertainty parameters
+     * Evaluates the network to get the reference utility and runs the sensitivity analysis task for the uncertainty
+     * parameters
      */
     private void runSensitivityAnalysisTask() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         // Run the task without uncertainty and set the utility reference
@@ -189,7 +194,7 @@ public class TornadoSpiderDialog extends JDialog {
     }
     
     /**
-     * Sets the main panel.
+     * Places the dialog relative to {@code owner}, sets its minimum size from the size of the screen and shows it.
      */
     private void initializeDialog(Window owner) {
         Toolkit toolkit = Toolkit.getDefaultToolkit();
@@ -197,7 +202,6 @@ public class TornadoSpiderDialog extends JDialog {
         Rectangle bounds = owner.getBounds();
         int width = screenSize.width / 2;
         int height = screenSize.height / 2;
-        // center point of the owner window
         int x = bounds.x / 2 - width / 2;
         int y = bounds.y / 2 - height / 2;
         this.setBounds(x, y, width, height);
@@ -265,7 +269,7 @@ public class TornadoSpiderDialog extends JDialog {
     }
     
     /**
-     * Gets the tornado chart
+     * Builds the tornado chart with the options chosen now
      *
      * @return tornado chart
      */
@@ -283,9 +287,10 @@ public class TornadoSpiderDialog extends JDialog {
     }
     
     /**
-     * Builds the options panel for the compared interventions of the selected decision
+     * Builds the options panel for the compared interventions of the selected decision: the intervention, the
+     * reference and whether a line marks 0
      *
-     * @return
+     * @param panelName {@code "tornado"} or {@code "spider"}: the chart these options are for
      */
     public JPanel getOptionsChartPanel(String panelName) {
         JPanel optionsChartPanel = new JPanel();
@@ -383,7 +388,7 @@ public class TornadoSpiderDialog extends JDialog {
     /**
      * Build the tornado chart
      *
-     * @return tornado bars
+     * @return tornado chart
      */
     private JFreeChart getTornadoChart(List<TornadoBar> tornadoBars) {
         // JFreeChart attributes definition. Number of bars in the chart, one per parameter
@@ -557,8 +562,7 @@ public class TornadoSpiderDialog extends JDialog {
         double maxOfTheShown = Double.NEGATIVE_INFINITY;
         // With a ratio or a percentage of the probability, the variation of each parameter is measured in proportion
         // to its reference value, which cannot be done when it is 0: those parameters are left out and named below
-        // the title (error 317). Dividing by 0 left their line out and, with the percentage, made the axis infinite,
-        // so that no line was drawn
+        // the title (error 317)
         List<String> notShown = new ArrayList<>();
         
         HashMap<UncertainParameter, DomainInterval> sampledIntervals = veSensAnTornadoSpider.getSampledInterval();
@@ -691,7 +695,7 @@ public class TornadoSpiderDialog extends JDialog {
     }
     
     /**
-     * Repaint and refresh the chart panel and its components
+     * Rebuilds the chart of {@code panelName}, {@code "tornado"} or {@code "spider"}, with the options chosen now
      */
     private void refreshChartPanels(String panelName) {
         if (panelName.equals("tornado")) {
@@ -713,13 +717,9 @@ public class TornadoSpiderDialog extends JDialog {
     }
     
     /**
-     * Returns the intervention selector panel with all the states of the selected decision.
-     * Avoid the same intervention (state) in both selectors
-     *
-     * @param selectedState
-     * @param panelName
-     *
-     * @return
+     * Returns a selector of the states of the decision, starting at {@code selectedState}. When the user chooses in it
+     * the state chosen in the other selector of the same chart, the other one moves to the next state; then the chart
+     * {@code panelName} is rebuilt
      */
     private JComboBox<State> createComboBox(int selectedState, String panelName) {
         JComboBox<State> comboBox = new JComboBox<>();

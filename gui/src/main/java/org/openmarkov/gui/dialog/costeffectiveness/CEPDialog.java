@@ -28,8 +28,9 @@ import java.awt.event.MouseEvent;
 import java.util.EventObject;
 
 /**
- * Dialog that presents cost-effectiveness analysis results in a table, including
- * cost, effectiveness, ICER, and the net monetary benefit for each intervention.
+ * Dialog that shows a cost-effectiveness partition in a table: for each interval of the willingness to pay (lambda),
+ * its lower and upper ends, the cost, the effectiveness and the first line of the intervention. Clicking the
+ * intervention of a row opens it in an {@link InterventionDialog}.
  */
 @SuppressWarnings("serial") public class CEPDialog extends DialogBase {
     
@@ -51,9 +52,7 @@ import java.util.EventObject;
     // Constructor
     
     /**
-     * @param owner the owner
-     * @param cep     {@code CEP}
-     * @param probNet the prob net
+     * Builds the dialog for {@code cep}; a copy of {@code probNet} is given to the dialogs that show the interventions.
      */
     public CEPDialog(Window owner, CEP cep, ProbNet probNet) {
         super(owner);
@@ -79,7 +78,7 @@ import java.util.EventObject;
     }
     
     /**
-     * This method initialises jContentPane.
+     * Builds the content panel, with the table in a scroll pane.
      *
      * @return a new content panel.
      */
@@ -114,9 +113,8 @@ import java.util.EventObject;
     // Public method
     
     /**
-     * @param cep {@code CEP}
-     *
-     * @return {@code JTable}
+     * Returns the table of {@code cep}, building it on the first call; later calls return the same table and ignore
+     * {@code cep}. No cell can be edited.
      */
     public JTable getJTableFromCEP(final CEP cep) {
         // Set data in jTable
@@ -152,6 +150,11 @@ import java.util.EventObject;
         return jtableCEP;
     }
     
+    /**
+     * Turns off the automatic resizing of the columns of {@code table} and gives each column, as its minimum, preferred
+     * and current width, the width of its header or of its widest cell, whichever is larger; the minimum width of the
+     * table becomes at least the sum of those widths.
+     */
     public static void packColumns(JTable table) {
         table.setAutoResizeMode(JTable.AUTO_RESIZE_OFF); // Critical: stops columns from squishing
         int widthSum = 0;
@@ -174,7 +177,6 @@ import java.util.EventObject;
             widthSum += targetWidth;
             
             // 3. Force the column to this width
-            // By setting min and max to the same value, we "lock" it.
             tableColumn.setMinWidth(targetWidth);
             tableColumn.setPreferredWidth(targetWidth);
             tableColumn.setWidth(targetWidth);
@@ -197,9 +199,7 @@ import java.util.EventObject;
     }
     
     /**
-     * @param cep {@code CEP}
-     *
-     * @return Rectangular matrix for a {@code JTable}.
+     * @return the cells of the table, one row per interval of {@code cep}.
      */
     private static Object[][] getDataFromCEP(CEP cep) {
         double[] costs = cep.getCosts();
@@ -260,10 +260,7 @@ import java.util.EventObject;
     }
     
     /**
-     * @param cep the cep
-     * @param intervalIndex the interval index
-     *
-     * @return Left end point. {@code String}
+     * @return the lower end of interval {@code intervalIndex} of {@code cep}, rounded to six significant figures.
      */
     private static String getLambdaLeftEndPoint(CEP cep, int intervalIndex) {
         double threshold;
@@ -276,10 +273,8 @@ import java.util.EventObject;
     }
     
     /**
-     * @param cep the cep
-     * @param intervalIndex the interval index
-     *
-     * @return Right end point. {@code String}
+     * @return the upper end of interval {@code intervalIndex} of {@code cep}, rounded to six significant figures, or
+     * "+" followed by the infinity sign if it is infinite.
      */
     private static String getLambdaRightEndPoint(CEP cep, int intervalIndex, int numIntervals) {
         double threshold;
@@ -336,6 +331,7 @@ import java.util.EventObject;
         }
     }
     
+    /** Cell editor that never lets a cell be edited. */
     public static class CellEditorNotEditable extends DefaultCellEditor {
         public CellEditorNotEditable(JTextField textField) {
             super(textField);

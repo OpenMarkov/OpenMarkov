@@ -17,6 +17,10 @@ import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
 import java.util.List;
 
+/**
+ * Tool plugin that adds the item {@code Save log file} to the {@code Tools} menu, which saves the log messages kept in
+ * memory during this run to a file the user chooses.
+ */
 public class SaveLogToolPlugin implements ToolPlugin {
     
     
@@ -34,6 +38,7 @@ public class SaveLogToolPlugin implements ToolPlugin {
         return 0;
     }
     
+    /** The file chooser for the log, which starts in the last folder where the user saved a log. */
     public static final OMFileChooser LOG_SAVE_FILE_CHOOSER = new OMFileChooser();
     
     static {
@@ -43,6 +48,13 @@ public class SaveLogToolPlugin implements ToolPlugin {
         }
     }
     
+    /**
+     * Asks the user where to save the log, proposing {@code defaultLogFileName}, and writes there the log messages
+     * kept in memory. The folder the chooser shows when it closes is remembered for the next time.
+     *
+     * @return {@code true} if the log was written, {@code false} if the user cancelled
+     * @throws IOException if the file cannot be written
+     */
     public static boolean requestSaveLog(Component parent, String defaultLogFileName) throws IOException {
         File defaultFile = switch (SaveLogToolPlugin.LOG_SAVE_FILE_CHOOSER.getSelectedFile()) {
             case File file -> file.toPath().resolve(defaultLogFileName).toFile();
@@ -63,6 +75,7 @@ public class SaveLogToolPlugin implements ToolPlugin {
     
     private static final DateTimeFormatter TIME_FORMATTER = DateTimeFormatter.ofPattern("yyyy-MM-dd_HH-mm-ss");
     
+    /** Returns a file name made of the current date and time, such as {@code 2026-12-02_10-30-00.log}. */
     public static String generateDefaultLogFileName() {
         return LocalDateTime.now().format(SaveLogToolPlugin.TIME_FORMATTER) + ".log";
     }

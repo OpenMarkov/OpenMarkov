@@ -17,6 +17,9 @@ import java.util.Map;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+/**
+ * A library, identified by its Maven group, artifact and version, with its licenses.
+ */
 public record LicenseHolder(@NotNull String group, @NotNull String artifactID, @NotNull String version,
                             @NotNull List<License> licenses) {
     
@@ -29,10 +32,15 @@ public record LicenseHolder(@NotNull String group, @NotNull String artifactID, @
         return LicenseHolder.descriptor(this.group, this.artifactID, this.version);
     }
     
+    /** Returns the text that identifies a library: {@code group.artifactID:version}. */
     public static String descriptor(@NotNull String group, @NotNull String artifactID, @NotNull String version) {
         return group + "." + artifactID + ":" + version;
     }
     
+    /**
+     * The class whose {@code getResourceAsStream} reads the license files: {@code org.openmarkov.full.OpenMarkov} when
+     * it is on the classpath, otherwise this class.
+     */
     public static final Class<?> RESOURCE_RESOLVER;
     
     static {
@@ -45,6 +53,7 @@ public record LicenseHolder(@NotNull String group, @NotNull String artifactID, @
         RESOURCE_RESOLVER = resourceResolver;
     }
     
+    /** Licenses given by hand, by library descriptor, which replace those the list of licenses has for it. */
     private static final Map<String, List<License>> MANUALLY_MAPPED_HOLDERS = Map.of(
             "colt.colt:1.2.0",
             List.of(new License("CERN - European Organization for Nuclear Research", "https://dst.lbl.gov/ACSSoftware/colt/license.html", null, "/third-party-manually-added-licenses/CERN - European Organization for Nuclear Research.txt", null)),
@@ -54,6 +63,7 @@ public record LicenseHolder(@NotNull String group, @NotNull String artifactID, @
             List.of(new License("Apache 2.0", "https://github.com/alexruiz/fest-util/blob/f45859f64b14932ac37699c6068dc9b01b1244d9/LICENSE.txt", null, "/third-party-manually-added-licenses/apache-2.0 - license-2.0.txt", null))
     );
     
+    /** Licenses given by hand, by URL, each of which replaces any license with that URL. */
     private static final Map<String, License> MANUALLY_MAPPED_LICENSE_FROM_URL = Map.of(
             "http://jgrapht.sourceforge.net/LGPL.html",
             new License("LGPL", "https://opensource.org/license/lgpl-2-1", null, "/third-party-manually-added-licenses/LGPL.txt", null),
@@ -70,6 +80,10 @@ public record LicenseHolder(@NotNull String group, @NotNull String artifactID, @
     );
     
     
+    /**
+     * The libraries listed in the resource {@code /third-party-licenses/licenses.xml}, except those of group
+     * {@code org.openmarkov}, sorted by group and artifact; empty if that resource cannot be read.
+     */
     public static final List<LicenseHolder> LICENSE_HOLDERS = LicenseHolder.getLicenseHolders();
     
     @SuppressWarnings("ProhibitedExceptionCaught")
@@ -143,6 +157,7 @@ public record LicenseHolder(@NotNull String group, @NotNull String artifactID, @
                             .toList();
     }
     
+    /** Returns the first element below {@code element} with that tag, or {@code null} if there is none. */
     private static Element getElementByTagName(Element element, String tagName) {
         return (Element) element.getElementsByTagName(tagName).item(0);
     }

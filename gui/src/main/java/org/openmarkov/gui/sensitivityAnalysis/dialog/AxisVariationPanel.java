@@ -76,7 +76,8 @@ public class AxisVariationPanel extends JPanel {
     private AxisVariation variationYAxis;
     
     /**
-     * Panel with all controls needed to select axis variation of one or two uncertain parameters
+     * Builds the controls of both axes and passes their initial variations to the model. All of them are disabled when
+     * the analysis is not deterministic, and those of the vertical axis when the analysis has only one axis.
      *
      * @param controller Controller with the model
      */
@@ -127,9 +128,7 @@ public class AxisVariationPanel extends JPanel {
     }
     
     /**
-     * Panel for horizontal variation (X axis)
-     *
-     * @return
+     * Builds the panel for horizontal variation (X axis)
      */
     public JPanel getHorizontalVariationPanel() {
         boolean isXAxis = true;
@@ -146,9 +145,7 @@ public class AxisVariationPanel extends JPanel {
     }
     
     /**
-     * Panel for vertical variation (Y axis)
-     *
-     * @return
+     * Builds the panel for vertical variation (Y axis)
      */
     public JPanel getVerticalVariationPanel() {
         boolean isXAxis = false;
@@ -166,11 +163,10 @@ public class AxisVariationPanel extends JPanel {
     }
     
     /**
-     * Allowed axis types for X or Y axis
+     * Builds the selector of the variation type of the X or Y axis, with the first type selected; only the Y axis
+     * offers the type {@code PREV}, the same variation as the X axis
      *
      * @param isXAxis true if X axis, false if Y axis
-     *
-     * @return
      */
     public JComboBox<String> getAxisTypes(boolean isXAxis) {
         JComboBox<String> jComboBox = new JComboBox<>();
@@ -205,7 +201,8 @@ public class AxisVariationPanel extends JPanel {
     }
     
     /**
-     * Update selected variation type
+     * Updates the selected variation type of an axis, passes the variation to the model and rebuilds the controls of
+     * its value
      *
      * @param isXAxis true if X axis, false if Y axis
      */
@@ -258,11 +255,10 @@ public class AxisVariationPanel extends JPanel {
     }
     
     /**
-     * Get the Panel with the predefined variations for the selected variation type
+     * Builds the controls for the value of the selected variation type of an axis, with predefined values, and sets
+     * the initial value in the variation of that axis. The panel is empty for {@code PREV}
      *
      * @param isXAxis true if X axis, false if Y axis
-     *
-     * @return
      */
     public JPanel getVariationTypeParametersPanel(boolean isXAxis) {
         JPanel panel = new JPanel();
@@ -407,7 +403,7 @@ public class AxisVariationPanel extends JPanel {
     }
     
     /**
-     * Re-build main panel for each axis (update gui)
+     * Rebuilds the controls of the value of one axis, once the panels of both axes exist
      *
      * @param isXAxis true if X axis, false if Y axis
      */
@@ -472,7 +468,8 @@ public class AxisVariationPanel extends JPanel {
     }
     
     /**
-     * Updates the controller and model with the selected variation for axis
+     * Passes the variation of an axis to the model; with {@code PREV}, the vertical axis gets the variation of the
+     * horizontal one
      *
      * @param isXAxis true if X axis, false if Y axis
      */

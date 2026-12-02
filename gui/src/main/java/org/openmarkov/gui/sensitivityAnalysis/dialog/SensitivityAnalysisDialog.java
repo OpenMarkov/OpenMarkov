@@ -55,7 +55,9 @@ import java.util.Observable;
 import java.util.Observer;
 
 /**
- * Main Dialog for Sensitivity Analysis
+ * Dialog where the user chooses the type of sensitivity analysis, its uncertain parameters, the variation of each axis,
+ * the scope and the number of iterations or simulations. Pressing OK runs the analysis and opens a dialog with its
+ * results, while this dialog stays open; Cancel also closes the dialogs with results.
  *
  * @author gobispo
  * @author jperez-martin
@@ -68,17 +70,17 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
     private SensitivityAnalysisController controller;
     
     /**
-     * GUI Label for the number of iterations
+     * GUI Label with the number of iterations or simulations required
      */
     private JLabel numberOfIterationsLabel;
     
     /**
-     * GUI Label for the number of simulations
+     * GUI Label that says whether that number counts iterations or simulations
      */
     private JLabel iterationsOrSimulationsLabel;
     
     /**
-     * Main panel of JFrame
+     * Main panel of the dialog, inside a scroll pane
      */
     private JPanel mainPanel;
 
@@ -122,7 +124,8 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
     private StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     
     /**
-     * Constructor. initialises the instance.
+     * Builds the dialog, not modal; its contents are built only when {@code controller} has a network. It also sets
+     * US English as the default locale of the Java virtual machine, so that numbers are written with a dot.
      *
      * @param owner window that owns the dialog.
      */
@@ -157,7 +160,7 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
         mainPanel = new JPanel();
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.PAGE_AXIS));
         
-        /** Scrolling panel containing main panel */
+        // Scrolling panel containing main panel
         JScrollPane jScrollPane = new JScrollPane(mainPanel);
         jScrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
         jScrollPane.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
@@ -180,7 +183,9 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
     }
     
     /**
-     * This will format the GUI at execution time
+     * Rebuilds the contents of the dialog for the selected analysis type. If the network has fewer uncertain
+     * parameters than that type needs, or the type needs a decision and the network has none, it shows the error and
+     * disables OK.
      */
     public void getContentFrame() {
         mainPanel.setVisible(false);
@@ -444,8 +449,8 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
     }
     
     /**
-     * Gets the filtered analysis types for the unicriteria/bicriteria analysis
-     * z
+     * Gets the names of the analysis types offered: tornado/spider, plot and map for a unicriterion analysis;
+     * cost-effectiveness plane and cost-effectiveness spider otherwise.
      *
      * @return Strings of filtered types
      */
@@ -477,7 +482,7 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
     }
     
     /**
-     * Builds the scope panel
+     * Returns the scope panel, building it on the first call
      *
      * @return scope panel
      */
@@ -489,7 +494,8 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
     }
     
     /**
-     * Builds the panel with the "ProbabilityAboveOne" control
+     * Builds the panel where the user chooses whether a probability above one is ignored or raises an error; the
+     * choice is stored in the model
      *
      * @return ProbabilityAbove panel
      */
@@ -588,12 +594,18 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
         chkUseMultiThreading.setEnabled(!hasSeed);
     }
     
-    /** @return the seed written in the field, or null if it has no number */
+    /** @return the seed written in {@code text}, or null if {@code text} is not a number of up to 18 digits */
     public static Long seedOf(String text) {
         String digits = text.trim();
         return digits.matches("\\d{1," + MAX_DIGITS_OF_THE_SEED + "}") ? Long.valueOf(digits) : null;
     }
     
+    /**
+     * Checks the variations of the axes, reads again the findings before the resolution and the scenario, stores in the
+     * model the number of simulations, the multithreading choice and the seed of a probabilistic analysis, and runs
+     * the analysis with those findings plus, with a decision scope, those of the scenario. If a variation is wrong, it
+     * shows why and runs nothing.
+     */
     protected void doOkClick() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotSupportedOperationException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
         String invalidVariation = axisVariationPanel == null ? null : axisVariationPanel.problemWithTheVariations();
         if (invalidVariation != null) {
@@ -630,9 +642,7 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
     }
     
     @Override
-    /**
-     * Update the GUI when the model has been modified
-     */ public void update(Observable o, Object arg) {
+    public void update(Observable o, Object arg) {
         if (iterationSimulationsPanel != null) {
             updateIterationsSimulations();
         }

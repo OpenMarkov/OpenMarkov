@@ -84,6 +84,10 @@ import java.util.Locale;
 public class CEProbabilisticDialog extends JDialog {
     
     private static final int DEFAULT_LAMBDA = 30000;
+    /**
+     * Whether some result has more than one interval; then the cost-effectiveness plane offers a selector of the
+     * willingness to pay (WTP).
+     */
     boolean moreThanOneInterval;
     /**
      * Tabbed pane
@@ -135,11 +139,14 @@ public class CEProbabilisticDialog extends JDialog {
     private SensitivityAnalysisModel sensitivityAnalysisModel;
     
     /**
-     * Dialog with map analysis
+     * Runs the analysis without multithreading, with the number of simulations and the seed of
+     * {@code sensitivityAnalysisModel}, and shows the dialog, with the values relative to the first option of the
+     * decision and a WTP of 30000.
      *
      * @param owner                    Owner window
      * @param probNet                  ProbNet
-     * @param preResolutionEvidence    PreResolutionEvidence (included the scenario if applies)
+     * @param preResolutionEvidence    findings before the resolution, including those of the scenario with a decision
+     *                                 scope
      * @param sensitivityAnalysisModel Sensitivity model parameters
      */
     public CEProbabilisticDialog(Window owner, ProbNet probNet, EvidenceCase preResolutionEvidence,
@@ -165,7 +172,7 @@ public class CEProbabilisticDialog extends JDialog {
         this.referenceWTP = DEFAULT_LAMBDA;
         this.psaResults = new ArrayList<>();
         
-        // Get thresholds of each analysis
+        // Keep the results, and see whether some of them has more than one interval
         List<Double> thresholds = new ArrayList<>();
         List<GTablePotential> cepPotentials = (List<GTablePotential>) vecepsa.getCEPPotentials();
         for (GTablePotential potential : cepPotentials) {
@@ -191,7 +198,6 @@ public class CEProbabilisticDialog extends JDialog {
         Rectangle bounds = owner.getBounds();
         int width = screenSize.width / 2;
         int height = screenSize.height / 2;
-        // center point of the owner window
         int x = bounds.x / 2 - width / 2;
         int y = bounds.y / 2 - height / 2;
         this.setBounds(x, y, width, height);
@@ -229,7 +235,7 @@ public class CEProbabilisticDialog extends JDialog {
     }
     
     /**
-     * Gets the tabbed pane with tornado and spider panels
+     * Gets the tabbed pane with the cost-effectiveness plane and the acceptability curve
      *
      * @return tabbed pane
      */
@@ -244,6 +250,10 @@ public class CEProbabilisticDialog extends JDialog {
         return tabbedPane;
     }
     
+    /**
+     * Builds the tab of the cost-effectiveness plane: the chart, the display and show/hide options on the right and,
+     * when some result has more than one interval, the WTP selector on the left.
+     */
     public JPanel getCEPlanePanel() {
         cePlanePanel = new JPanel();
         cePlanePanel.setLayout(new BorderLayout());
@@ -257,6 +267,10 @@ public class CEProbabilisticDialog extends JDialog {
         
     }
     
+    /**
+     * Builds the tab of the acceptability curve: the chart, the show/hide options on the right and the selector of
+     * the reference WTP on the left.
+     */
     public JPanel getAcceptabilityCurvePanel() {
         ceacPanel = new JPanel();
         ceacPanel.setLayout(new BorderLayout());
@@ -270,9 +284,9 @@ public class CEProbabilisticDialog extends JDialog {
     }
     
     /**
-     * Get the intervals panel with all the compact intervals
-     *
-     * @return
+     * Builds the panel where the user chooses a WTP, with a number field and a slider from 0 to 100000: for the
+     * cost-effectiveness plane, the WTP at which costs and effectivenesses are taken; for the acceptability curve, the
+     * reference WTP, which the chart marks and whose double is the end of the curve.
      */
     public JPanel getIntervalsPanel(final AnalysisTab analysisTab) {
         
@@ -360,9 +374,7 @@ public class CEProbabilisticDialog extends JDialog {
     }
     
     /**
-     * Build the right column with both panels
-     *
-     * @return
+     * Build the right column with both panels: the display options and the show/hide check boxes
      */
     public JPanel getAbsRelShowHidePanel() {
         JPanel absRelShowHidePanel = new JPanel();
@@ -375,9 +387,8 @@ public class CEProbabilisticDialog extends JDialog {
     }
     
     /**
-     * Returns the scroll pane with the absolute/relative functionality
-     *
-     * @return
+     * Returns the panel where the user chooses whether the plane shows absolute values or values minus those of an
+     * option of the decision
      */
     public JPanel getAbsoluteRelativePanel() {
         JPanel absoluteRelativePanel = new JPanel();
@@ -435,9 +446,8 @@ public class CEProbabilisticDialog extends JDialog {
     }
     
     /**
-     * Returns the scroll pane with the show/hide functionality
-     *
-     * @return
+     * Returns the scroll pane with the show/hide functionality: a check box for each option of the decision, all of
+     * them selected. Hiding an option hides it in both tabs
      */
     public JScrollPane getShowHidePanel() {
         JPanel showHidePanel = new JPanel();
@@ -478,7 +488,7 @@ public class CEProbabilisticDialog extends JDialog {
     }
     
     /**
-     * Repaint and refresh the chart panel and its components
+     * Rebuilds the charts of both tabs with the options chosen now
      */
     private void refreshChartPanels() {
         
@@ -492,9 +502,8 @@ public class CEProbabilisticDialog extends JDialog {
     }
     
     /**
-     * Get cost-effectiveness plane chart
-     *
-     * @return
+     * Get cost-effectiveness plane chart: for each option shown, a point for each simulation with its effectiveness
+     * and cost at the evaluation WTP, absolute or minus those of the reference option
      */
     public ChartPanel getCEPlaneChartPanel() {
         // JFreeChart attributes definition
@@ -565,7 +574,6 @@ public class CEProbabilisticDialog extends JDialog {
         XYItemRenderer renderer = plot.getRenderer();
         NumberFormat format = new DecimalFormat("0.00", new DecimalFormatSymbols(Locale.US));
         XYToolTipGenerator generator = new StandardXYToolTipGenerator("{0}: ({1}, {2})", format, format);
-        // TODO Manolo> When migrating to JFreeChart 1.5, I have replaced the call to the method setBaseToolTipGenerator by the new method setDefaultToolTipGenerator  
         //renderer.setBaseToolTipGenerator(generator);
         renderer.setDefaultToolTipGenerator(generator);
         
@@ -573,6 +581,11 @@ public class CEProbabilisticDialog extends JDialog {
         return ceChartPanel;
     }
     
+    /**
+     * Builds the acceptability curve: for each option shown, the fraction of the simulations in which it has the
+     * greatest net monetary benefit among the options shown, at 1000 values of the WTP from 0 to twice the reference
+     * WTP, which a line marks.
+     */
     public ChartPanel getCEACChartPanel() {
         // JFreeChart attributes definition
         XYDataset dataset = createCEACDataset();
