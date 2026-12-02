@@ -22,6 +22,12 @@ import java.util.stream.IntStream;
 
 import static org.openmarkov.learning.metric.cmi.util.MetricUtils.*;
 
+/**
+ * Metric that scores a classifier network by its accuracy: the fraction of the cases of the database whose class it
+ * predicts right. The cases are split into {@value #KFOLD} folds, and the feature counts used to predict a case come
+ * from the training set of its fold. It scores naive Bayes networks or, after {@link #setAugmentedNet(boolean)},
+ * naive Bayes networks with links between features.
+ */
 @MetricType(name = "Accuracy", classConditionedMetric = true)
 public class Accuracy extends Metric {
 
@@ -53,6 +59,13 @@ public class Accuracy extends Metric {
     private int[][] test;
 
 
+    /**
+     * Returns the accuracy of the classifier that the network would be with the change that {@code nodePotential}
+     * stands for; its values are not used. For a naive Bayes network, the features are the heads of the links of the
+     * network plus the second variable of the table. For an augmented network, a link is added from the first
+     * variable of the table to the second or, when one of them is the class, the second becomes a parent of every
+     * other feature that has fewer than two parents.
+     */
     @Override
     public double score(TablePotential nodePotential) {
         double score;
@@ -64,6 +77,10 @@ public class Accuracy extends Metric {
         return score;
     }
 
+    /**
+     * For an augmented network, rebuilds the cache and returns the accuracy of the network with the link of
+     * {@code edit}; otherwise returns the cached score of {@code edit}: the accuracy of the network after it.
+     */
     @Override
     public double getScore(PNEdit edit) {
         if(augmentedNet){
@@ -76,9 +93,10 @@ public class Accuracy extends Metric {
 
 
     /**
-     * Return the score for an augmented NB model
+     * Return the accuracy of the augmented NB model made of the links between features of the network plus a link
+     * from {@code v[0]} to {@code v[1]}. When one of them is the class, {@code v[1]} becomes instead a parent of every
+     * other feature that has fewer than two parents.
      * @param v origin and destination of the link to score. Each pair of the model is {child, parent}
-     * @return the result
      */
     private double scoreAugmentedNet(Variable[] v){
         LinkedList<Variable[]> augmentedNet = getLinksBetweenFeatures();
@@ -133,7 +151,7 @@ public class Accuracy extends Metric {
 
 
     /**
-     * Computes the bayesian net accuracy
+     * Computes the accuracy of the naive Bayes classifier whose features are {@code variables}.
      * @param variables list of variables that conforms the model
      * @return accuracy value
      */
@@ -154,8 +172,7 @@ public class Accuracy extends Metric {
 
     /**
      * Computes the accuracy of an augmented NB net
-     * @param variables the variables
-     * @return the result
+     * @param variables the links between features, each as the pair {child, parent}
      */
     public double computeAugmentedNetAccuracy(List<Variable[]> variables){
 
@@ -174,7 +191,8 @@ public class Accuracy extends Metric {
 
 
     /**
-     * Checks the most probable class for an instance given an specific model
+     * Returns the index of the most probable class state for a case under the naive Bayes classifier with the
+     * features {@code variables}; ties go to the lowest index
      * @param row case used to predict the class
      * @param variables list of variables that conform the model
      * @param it fold of the case: only its training set is used
@@ -226,10 +244,10 @@ public class Accuracy extends Metric {
     }
 
     /**
-     * Returns the most probable class value given a case and an augmented NB model
-     * @param row the row
+     * Returns the index of the most probable class state for a case under an augmented NB model
+     * @param row the case
      * @param van pairs {child, parent} of the links between features
-     * @return the result
+     * @param it fold of the case: the feature counts come from its training set
      */
     public int predictClassValueAugmentedNB(int[] row, List<Variable[]> van, int it){
         double[] probs = getProbRootNode();
@@ -259,7 +277,7 @@ public class Accuracy extends Metric {
     }
 
 
-    /** Probability of the value of the child in the case, given the value of its parent and the class. */
+    /** Returns the probability of the value of the child in the case, given the value of its parent and the class. */
     protected double getProb(Variable child, Variable parent, int[] row, int it, int classValue){
         double[][][][] ct = _2ndLevelCrosstab.get(child.getName()+"-"+parent.getName());
         double count = 0;
@@ -274,6 +292,7 @@ public class Accuracy extends Metric {
 
 
 
+    /** Returns, for each fold, the number of cases of its training set with each pair (state of n, class state). */
     private double[][][] buildProbDistributionForNode(Node n){
         double[][][] crossTab = new double[10][n.getVariable().getNumStates()][getRootNode().getVariable().getNumStates()];
 
@@ -293,7 +312,7 @@ public class Accuracy extends Metric {
 
 
     /**
-     * Computes the probabilities for each class value
+     * Computes the probabilities for each class value: their relative frequencies in the whole database
      * @return array with probability values
      */
     private double[] getProbRootNode(){
@@ -305,6 +324,11 @@ public class Accuracy extends Metric {
     }
 
 
+    /**
+     * Builds the folds (the first time) and the count tables. For a naive Bayes network, caches the accuracy after
+     * adding and after removing the link from the class to each feature; for an augmented network, takes the accuracy
+     * of the network as it is as its score.
+     */
     @Override
     protected void initCache() {
         this.cache = new Cache();
@@ -342,6 +366,10 @@ public class Accuracy extends Metric {
 
 
 
+    /**
+     * Counts, in the training set of each fold, the cases with each combination of states of {@code n1}, {@code n2}
+     * and the class; stores the result under the key {@code "n1-n2"} (the node names) and returns it.
+     */
     protected double[][][][] build2ndLevelProbDistribution(Node n1, Node n2){
         int rootStates = getRootNode().getVariable().getNumStates();
         int fstStates = n1.getVariable().getNumStates();
@@ -364,6 +392,7 @@ public class Accuracy extends Metric {
     }
 
 
+    /** Discards the cache, so that it is built again the next time a score is needed. */
     public void resetCache(){
         this.cache=null;
     }
@@ -372,12 +401,8 @@ public class Accuracy extends Metric {
 
 
     /**
-     * Scores the associated network with the link given in the received edition added. We only have to recalculate the score
-     * of the destination node.
-     *
-     * @param edition {@code BaseLinkEdit}
-     * @param change  {@code boolean} indicates whether the edition is definitive (UndoableEditHappened called this method) or not.
-     * @return {@code double} score of the net with the given edition
+     * Returns {@link #score(TablePotential)} for the frequencies of the class and the head of {@code edition} in the
+     * training set of the first fold. {@code change} is ignored.
      */
     protected double scoreEdit(BaseLinkEdit edition, boolean change) {
         return score(getAbsoluteFrequencies(edition.getProbNet(), caseDatabase, getRootNode(), new ArrayList<>(Arrays.asList(getRootNode().getVariable(), edition.getVariableTo())), dataset.getTraining()[0]));

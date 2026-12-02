@@ -19,7 +19,8 @@ import org.openmarkov.learning.metric.entropy.EntropyMetric;
 import java.util.HashMap;
 
 /**
- * This class implements the AIC metric.
+ * This class implements the AIC metric: the entropy metric minus, for each node, its dimension (the number of free
+ * parameters of its table).
  *
  * @author joliva
  * @author manuel
@@ -48,9 +49,7 @@ import java.util.HashMap;
     }
     
     /**
-     * Scores the associated network.
-     *
-     * @return {@code double} score of the net
+     * Returns the score of the entropy metric minus the dimension of the network.
      */
     @Override public double getScore() {
         return super.getScore() - calculateDimension();
@@ -59,15 +58,13 @@ import java.util.HashMap;
     /**
      * Scores the associated network with the link given in the received
      * edition added. We only have to recalculate the entropy and dimension
-     * of the destination node. If an undoable edit happened (that is, if
-     * parameter change is true) we update the entropy and dimension of the
-     * destination node and the net.
+     * of the destination node. If parameter change is true, the new score and
+     * dimension of the destination node are stored.
      *
-     * @param edition {@code AddLinkEdit}
-     * @param change  {@code boolean} indicates whether the edition is
-     *                definitive (UndoableEditHappend called this method) or not.
+     * @param change  {@code boolean} indicates whether the edition has been executed, so that the new values must be
+     *                stored
      *
-     * @return {@code double} score of the net with the given edition
+     * @return {@code double} change in the score of the net brought by the given edition
      */
     @Override protected double score(AddLinkEdit edition, boolean change) {
         
@@ -85,8 +82,7 @@ import java.util.HashMap;
                 ) * lastNodeDimension
         );
         
-        /*If change is true it's because we have to update the probNet values
-         * and store the node dimension and entropy to avoid repeating the
+        /*If change is true, store the new dimension of the node to avoid repeating the
          * calculations */
         if (change) {
             nodesDimensions.put(destinationNode.getName(), newNodeDimension);
@@ -98,20 +94,18 @@ import java.util.HashMap;
     /**
      * Scores the associated network with the link given in the received
      * edition removed. We only have to recalculate the entropy and dimension
-     * of the destination node. If an undoable edit happened (that is, if
-     * parameter change is true) we update the entropy and dimension of the
-     * destination node and the net.
+     * of the destination node. If parameter change is true, the new score and
+     * dimension of the destination node are stored.
      *
-     * @param edition {@code AddLinkEdit}
-     * @param change  {@code boolean} indicates whether the edition is
-     *                definitive (UndoableEditHappend called this method) or not.
+     * @param change  {@code boolean} indicates whether the edition has been executed, so that the new values must be
+     *                stored
      *
-     * @return {@code double} score of the net with the given edition
+     * @return {@code double} change in the score of the net brought by the given edition
      */
     @Override protected double score(RemoveLinkEdit edition, boolean change) {
         
         Node destinationNode = probNet.getNode(edition.getVariableTo());
-        /* dimension of the node without adding the link */
+        /* dimension of the node before removing the link */
         
         /* To calculate the dimension, we subtract the last dimension
          * of the destination node and sum the new dimension of this node*/
@@ -123,7 +117,7 @@ import java.util.HashMap;
                 ).getNumStates()
         );
         
-        /*If change is true it's because we have to update the probNet values*/
+        /*If change is true, store the new dimension of the node*/
         if (change) {
             nodesDimensions.put(destinationNode.getName(), newNodeDimension);
         }
@@ -134,26 +128,24 @@ import java.util.HashMap;
     /**
      * Scores the associated network with the link given in the received
      * edition inverted. We have to recalculate the entropies and dimensions
-     * of the destinations nodes before and after the inversion. If an undoable
-     * edit happened (that is, if parameter change is true) we update the
-     * entropies and dimensions of the destinations node and the net.
+     * of the destinations nodes before and after the inversion. If parameter
+     * change is true, the new scores and dimensions of both nodes are stored.
      *
-     * @param edition {@code InvertLinkEdit}
-     * @param change  {@code boolean} indicates whether the edition is
-     *                definitive (UndoableEditHappend called this method) or not.
+     * @param change  {@code boolean} indicates whether the edition has been executed, so that the new values must be
+     *                stored
      *
-     * @return {@code double} score of the net with the given edition
+     * @return {@code double} change in the score of the net brought by the given edition
      */
     @Override protected double score(InvertLinkEdit edition, boolean change) {
         
         Node initialDestinationNode = probNet.getNode(edition.getVariableTo());
         Node initialOriginNode = probNet.getNode(edition.getVariableFrom());
-        /* dimension of the node without adding the link */
+        /* dimension of the node before the inversion */
         
         double lastNodeDimension = nodesDimensions.get(initialDestinationNode.getName());
         double newNodeDimension = lastNodeDimension / ((edition.getVariableFrom()).getNumStates());
         
-        /*If change is true it's because we have to update the probNet values*/
+        /*If change is true, store the new dimension of the node*/
         if (change) {
             nodesDimensions.put(initialDestinationNode.getName(), newNodeDimension);
         }
@@ -163,8 +155,7 @@ import java.util.HashMap;
         lastNodeDimension = nodesDimensions.get(initialOriginNode.getName());
         newNodeDimension = ((edition.getVariableTo().getNumStates()) * lastNodeDimension);
         
-        /*If change is true it's because we have to update the probNet values
-         * and store the node dimension and entropy to avoid repeating the
+        /*If change is true, store the new dimension of the node to avoid repeating the
          * calculations */
         if (change) {
             nodesDimensions.put(initialOriginNode.getName(), newNodeDimension);
@@ -176,8 +167,7 @@ import java.util.HashMap;
     
     /**
      * Calculates the dimension of the net as the sum of the dimensions
-     * of each node. It is only used the first time we score the net, so we make
-     * all the calculations.
+     * of each node, and stores the dimension of each node.
      *
      * @return double dimension of the net
      */
@@ -192,12 +182,11 @@ import java.util.HashMap;
     
     /**
      * Calculates the dimension of the given node as the product of
-     * its number of states and the number of possible configurations
+     * its number of states minus one and the number of possible configurations
      * of its parents.
      *
      * @param node   {@code Node} whose dimension we want to calculate.
-     * @param change {@code boolean} indicates whether the edition is
-     *               definitive (UndoableEditHappend called this method) or not.
+     * @param change {@code boolean} indicates whether to store the dimension of the node.
      *
      * @return double dimension of this node
      */

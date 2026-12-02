@@ -28,8 +28,8 @@ import org.openmarkov.learning.core.util.ModelNetUse;
 import java.util.*;
 
 /**
- * This class launches the learning algorithm and receives the results of
- * the learning.
+ * Entry point of learning: builds the network to be learned from a case database (and, if asked, a model
+ * network) and runs a learning algorithm on it.
  *
  * @author joliva
  * @author manuel
@@ -62,16 +62,20 @@ public class LearningManager {
     // Constructor
     
     /**
-     * @param caseDatabase  the case database to learn from
-     * @param algorithmName {@code LearningAlgorithm} indicating the algorithm
-     *                      selected by the user.
-     * @param modelNet      {@code ProbNet} Net from which take the
-     *                      information of the nodes and links
-     * @param modelNetUse   {@code boolean[]} use the positions of the nodes,
-     *                      use also the initial links or use them fixed
+     * Builds the network to be learned. If {@code modelNetUse} asks to use the model network, the network is built
+     * from {@code modelNet}; otherwise (also when {@code modelNetUse} is {@code null}) it has one chance node per
+     * variable of the database and no links.
      *
-     * @throws EmptyModelNetException if empty model net occurs
-     * @throws UnobservedVariablesException if unobserved variables occurs
+     * @param caseDatabase  the case database to learn from
+     * @param algorithmName the class of the algorithm selected by the user
+     * @param modelNet      network from which to take the nodes and links
+     * @param modelNetUse   how to use the model network: node positions, initial links, and which link changes are
+     *                      allowed
+     *
+     * @throws EmptyModelNetException if {@code modelNetUse} asks to use the model network and {@code modelNet} is
+     *                                {@code null}
+     * @throws UnobservedVariablesException if the algorithm does not support unobserved variables and the model
+     *                                      network has variables that are not in the database
      * @throws NodesWithoutProbabilityException if the algorithm does not learn links and a node has no table
      */
     public LearningManager(CaseDatabase caseDatabase, Class<? extends LearningAlgorithm> algorithmName, ProbNet modelNet, ModelNetUse modelNetUse)
@@ -109,7 +113,7 @@ public class LearningManager {
     }
     
     /**
-     * Initialize the learning algorithm.
+     * Sets the learning algorithm and initializes it with the model network use given to the constructor.
      */
     public void init(LearningAlgorithm learningAlgorithm) {
         
@@ -173,17 +177,21 @@ public class LearningManager {
     }
     
     /**
-     * Adds links and constraints depending on the structure of the model net
-     * and the option selected by the user.
+     * Builds the network to be learned from the model network. If node positions are to be used, it has one chance
+     * node per variable of the database, placed where the model network places it. If learning starts from the model
+     * network, it is a copy of it plus a chance node for each database variable it lacks, with a
+     * {@link ModelNetworkConstraint} that limits the link changes; the database is then adapted to the variables of
+     * the model network.
      *
      * @param algorithmClass the learning algorithm class
      * @param database       the case database
      * @param modelNetUse    use of the model net selected by the user.
-     * @param modelNet       structure of the net to add the constraints
+     * @param modelNet       the model network
      *
-     * @throws UnobservedVariablesException if unobserved variables occurs
+     * @throws UnobservedVariablesException if the algorithm does not support unobserved variables and the model
+     *                                      network has variables that are not in the database
      *
-     * @return the configured {@code ProbNet} with model net constraints applied
+     * @return the network to be learned
      */
     private ProbNet applyModelNet(Class<? extends LearningAlgorithm> algorithmClass, CaseDatabase database,
                                   ProbNet modelNet, ModelNetUse modelNetUse) throws UnobservedVariablesException {
@@ -265,8 +273,7 @@ public class LearningManager {
     
     
     /**
-     * Given a modelNet, applies the node positions and the order of the
-     * states of the nodes of the modelNet to the nodes of the current probNet
+     * Copies the position of each node of {@code modelNet} to the node of {@code learntNet} that has the same name.
      *
      * @param modelNet - the modelNet to copy the node positions from
      */
@@ -289,8 +296,8 @@ public class LearningManager {
     }
     
     /**
-     * Adapts the case database to match the model network's variable definitions,
-     * including state ordering and variable types.
+     * Replaces each variable of the case database with the model network variable of the same name and, unless one
+     * of the two is discretized, renumbers the states of the cases to follow the order of the model network variable.
      *
      * @param database the case database to adapt
      * @param modelNet the model network providing variable definitions
@@ -316,7 +323,8 @@ public class LearningManager {
     
     /**
      * Updates the cases in the case database for a specific variable by mapping the states
-     * from the original variable to the corresponding states in the model network variable.
+     * from the original variable to the states of the same name in the model network variable. A case whose state
+     * has no namesake in the model network variable keeps its old index.
      *
      * @param variableIndex    index of the variable in the case database
      * @param originalVariable the original variable whose states are to be mapped

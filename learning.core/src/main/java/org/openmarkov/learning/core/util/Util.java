@@ -18,7 +18,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Calculates frequencies
+ * Counts, in a case database, how many times each configuration of a node and its parents occurs.
  *
  * @author Iñigo
  */
@@ -31,11 +31,12 @@ public class Util {
 	 * @param caseDatabase     the case database
      * @param childNode       {@code Node} whose frequencies we want to
 	 *                        calculate.
-     * @param parentVariables {@code ArrayList} formed by the variable associated
-	 *                        to the given node and the variables associated to its parents.
+     * @param parentVariables the variable associated to the given node followed by the variables associated to
+	 *                        its parents; all of them must be in the database.
      * @return {@code TablePotential} with the absolute frequencies in
 	 * the database of each of the configurations of the given node and its
-	 * parents.
+	 * parents, with the variables in the order of {@code parentVariables}.
+	 * @throws IllegalArgumentException if the variable of {@code childNode} is not in the database
 	 */
 	public static TablePotential getAbsoluteFrequencies(
 			ProbNet probNet,
@@ -89,15 +90,14 @@ public class Util {
 
 	/**
 	 * Calculate the absolute frequencies in the database of each of the
-	 * configurations of the given node and its parents and a given extra
-	 * parent.
+	 * configurations of the given node and its parents.
 	 *
 	 * @param probNet      the probabilistic network
      * @param node         {@code Node} whose frequencies we want to calculate.
 	 * @param caseDatabase the case database
      * @return {@code TablePotential} with the absolute frequencies in the
 	 * database of each of the configurations of the given node and its
-	 * parents and a given extra parent.
+	 * parents.
 	 */
 	public static TablePotential getAbsoluteFreq(ProbNet probNet, CaseDatabase caseDatabase, Node node) {
 		List<Variable> variables = new ArrayList<>();
@@ -114,7 +114,7 @@ public class Util {
 	 * parent.
 	 *
      * @param node        {@code Node} whose frequencies we want to calculate.
-     * @param extraParent {@code Node}
+     * @param extraParent the node counted as one more parent; ignored if {@code null} or already a parent
      * @return {@code TablePotential} with the absolute frequencies in the
 	 * database of each of the configurations of the given node and its
 	 * parents and a given extra parent.

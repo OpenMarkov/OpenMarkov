@@ -20,13 +20,18 @@ import java.util.HashMap;
 import java.util.List;
 
 
+/**
+ * Metric that scores the link between two variables by their mutual information given the class variable, estimated
+ * from the database.
+ */
 @MetricType(name = "ConditionalMutualInformation", classConditionedMetric = true)
 public class ConditionalMutualInformationMetric extends MutualInformationMetric {
 
     /**
-     * Computes the Conditional Mutual Information metric
-     * @param tablePotential the table potential
-     * @return the result
+     * Returns the mutual information, in natural logarithms, between the first and the third variables of
+     * {@code tablePotential} given the second one (the class). Its values must be the absolute frequencies of those
+     * three variables stored with the first one changing fastest, then the third, then the second, as
+     * {@link #scoreEdit} builds them.
      */
     @Override public double score(TablePotential tablePotential) {
 
@@ -83,12 +88,8 @@ public class ConditionalMutualInformationMetric extends MutualInformationMetric 
 
     }
     /**
-     * Scores the associated network with the link given in the received edition added. We only have to recalculate the score
-     * of the destination node.
-     *
-     * @param edition {@code BaseLinkEdit}
-     * @param change  {@code boolean} indicates whether the edition is definitive (UndoableEditHappened called this method) or not.
-     * @return {@code double} score of the net with the given edition
+     * Returns the mutual information between the tail and the head of the link of {@code edition} given the class
+     * variable. {@code change} is ignored.
      */
     @Override protected double scoreEdit(BaseLinkEdit edition, boolean change) {
         return this.score(buildAbsoluteFreqCrossTab(probNet, caseDatabase,

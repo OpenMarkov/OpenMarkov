@@ -14,7 +14,7 @@ import java.math.RoundingMode;
 import java.util.Objects;
 
 /**
- * This class represents the motivation of an edit based on a score.
+ * The motivation of an edit given by a number: the score the edit brings.
  */
 public class ScoreEditMotivation extends LearningEditMotivation {
 
@@ -44,7 +44,7 @@ public class ScoreEditMotivation extends LearningEditMotivation {
 	}
 
 	/**
-	 * Compares this ScoreEditMotivation with another LearningEditMotivation.
+	 * Compares the scores of the two motivations; a motivation that is not a score counts as equal to this one.
 	 *
 	 * @param edit the LearningEditMotivation to compare with.
 	 * @return a negative integer, zero, or a positive integer as this object
@@ -58,17 +58,12 @@ public class ScoreEditMotivation extends LearningEditMotivation {
     }
 
 	/**
-	 * Returns a string representation of this score, rounded to numDecimals (default = 2) decimal places.
-	 *
-	 * @return a string representation of the score.
+	 * Returns the score with {@code numDecimals} decimal places (6 by default), rounded down.
 	 */
 	@Override public String toString() {
 		return new BigDecimal(score).setScale(numDecimals, RoundingMode.FLOOR).toString();
 	}
 
-	/**
-	 * @return the score.
-	 */
 	public double getScore() {
 		return score;
 	}

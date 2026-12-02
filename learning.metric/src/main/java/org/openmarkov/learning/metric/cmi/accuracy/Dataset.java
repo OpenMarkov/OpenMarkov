@@ -21,7 +21,7 @@ public class Dataset {
 
 
     /**
-     * Constructs a Dataset by splitting the case database into k folds.
+     * Constructs a Dataset by splitting the case database into k folds, shuffling the cases with the fixed seed 42.
      *
      * @param cdb            the case database to split
      * @param sampleFraction the number of folds (k)
@@ -76,10 +76,12 @@ public class Dataset {
     }
 
 
+    /** Returns the training set of each fold, indexed by fold, then case, then variable. */
     public int[][][] getTraining() {
         return training;
     }
 
+    /** Returns the test set of each fold, indexed by fold, then case, then variable. */
     public int[][][] getTest() {
         return test;
     }

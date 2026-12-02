@@ -20,7 +20,8 @@ public class FilterDatabase {
 	 * Filters the given database to include only the specified variables.
 	 *
 	 * @param database          the original case database
-	 * @param selectedVariables the variables to retain in the filtered database
+	 * @param selectedVariables the variables to retain in the filtered database, in this order; all of them must be
+	 *                          in {@code database}
 	 * @return a new {@code CaseDatabase} containing only the selected variables and their cases
 	 */
 	public static CaseDatabase filter(CaseDatabase database, List<Variable> selectedVariables) {

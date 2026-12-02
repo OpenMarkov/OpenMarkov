@@ -24,9 +24,6 @@ import org.openmarkov.learning.metric.bayesian.BayesianMetric;
 
 	//Constructor
 
-	/**
-	 * After constructing the metric, we evaluate the given net.
-	 */
 	public K2Metric() {
 		super(1);
 	}

@@ -22,7 +22,8 @@ import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
- * This class manages the learning algorithms.
+ * Registry of the learning algorithms found on the classpath: the subclasses of {@link LearningAlgorithm} annotated
+ * with {@link LearningAlgorithmType}.
  */
 public class LearningAlgorithmManager {
 
@@ -41,7 +42,7 @@ public class LearningAlgorithmManager {
     
     /**
      * Finds all learning algorithms using the plugin architecture, which means all those with the annotation
-     * corresponding to {@code LearningAlgorithmType} and stores them in a map.
+     * corresponding to {@code LearningAlgorithmType} and stores them in a list.
      */
     private LearningAlgorithmManager() {
         this.learningAlgorithms = LearningAlgorithmManager.findAllLearningAlgorithms().toList();
@@ -58,7 +59,7 @@ public class LearningAlgorithmManager {
     }
 
     /**
-     * Returns all registered generative (non-discriminative) learning algorithms.
+     * Returns all registered generative (non-discriminative) learning algorithms, leaving out test classes.
      */
     public Stream<Class<? extends LearningAlgorithm>> getGenerativeAlgorithms() {
         return learningAlgorithms.stream()
@@ -74,7 +75,7 @@ public class LearningAlgorithmManager {
     }
 
     /**
-     * Returns all registered discriminative learning algorithms.
+     * Returns all registered discriminative learning algorithms, leaving out test classes.
      */
     public Stream<Class<? extends LearningAlgorithm>> getDiscriminativeAlgorithms() {
         return learningAlgorithms.stream()
@@ -83,13 +84,13 @@ public class LearningAlgorithmManager {
     }
     
     /**
-     * Instantiates a learning algorithm by its class, using reflection to find a constructor
-     * that matches the given parameters by count.
+     * Instantiates a learning algorithm by its class, using reflection to find a public constructor
+     * whose parameters match the given ones in number and type; a {@code null} parameter matches any type.
      *
      * @param algorithmClass the class of the learning algorithm to instantiate
      * @param parameters     the constructor arguments
      * @return the instantiated learning algorithm
-     * @throws InvalidArgumentException if no matching constructor is found
+     * @throws InvalidArgumentException if no matching constructor is found, or every matching constructor fails
      */
     public final LearningAlgorithm instantiateByClass(Class<? extends LearningAlgorithm> algorithmClass, List<Object> parameters) {
         LearningAlgorithm instance = Arrays
@@ -146,7 +147,7 @@ public class LearningAlgorithmManager {
     /**
      * Finds all learning algorithms.
      *
-     * @return a list of learning algorithms.
+     * @return the subclasses of {@code LearningAlgorithm} annotated with {@code LearningAlgorithmType}
      */
     private static @NotNull Stream<Class<? extends LearningAlgorithm>> findAllLearningAlgorithms() {
         return PluginSearch.init()

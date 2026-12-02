@@ -12,9 +12,8 @@ import org.openmarkov.core.action.base.PNEdit;
 import java.util.Objects;
 
 /**
- * An {@code LearningEditProposal} stores a {@code PNEdit} and the
- * increment of score associated to this edition. Also it stores a pointer
- * to the constraint violated by this edition.
+ * A proposed edit of the network being learned, together with its motivation: the score the edit brings or a text
+ * that explains it. Proposals are ordered by their motivations.
  *
  * @author joliva
  * @author manuel
@@ -59,9 +58,7 @@ public class LearningEditProposal implements Comparable<LearningEditProposal> {
 	}
     
     /**
-     * Returns whether this edit proposal is allowed. Always returns true.
-     *
-     * @return true
+     * Returns {@code true}; it does not look at any edit.
      */
     public static boolean isAllowed() {
 		return true;

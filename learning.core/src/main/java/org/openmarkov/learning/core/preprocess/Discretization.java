@@ -28,8 +28,8 @@ import java.util.Set;
 import java.util.TreeMap;
 
 /**
- * This class implements the routines to manage the discretization of the
- * variables.
+ * Discretization of the numeric variables of a case database: each variable chosen is replaced by one whose states
+ * are intervals, built by the method selected for it, and the cases are moved to those states.
  *
  * @author joliva
  * @author manuel
@@ -50,10 +50,8 @@ public class Discretization {
     }
     
     /**
-     * This function determines whether a variable is numeric or not
-     *
-     * @param variable {@code Variable}
-     * @return true if the variable is numeric
+     * Returns whether every state name of the variable other than "?" is a number, and there is at least one such
+     * state.
      */
     public static boolean isNumeric(Variable variable) {
         // A variable read from a case database is FINITE_STATES with the values as state
@@ -89,14 +87,15 @@ public class Discretization {
     }
 
     /**
-     * Discretizes the database. Supervised discretization options (MDLP) require
-     * a class variable.
+     * Discretizes the database. Supervised discretization options (MDLP and ChiMerge) require
+     * a class variable. Both maps must have an entry for every variable of the database.
      *
      * @param database                 the case database to discretize
      * @param discretizeOptions        discretization option per variable name
-     * @param numIntervalsPerVariable  number of intervals per variable name (ignored for MDLP/MODEL_NET)
+     * @param numIntervalsPerVariable  number of intervals per variable name (ignored for MDLP, ChiMerge and MODEL_NET)
      * @param modelNet                 optional model network for MODEL_NET discretization
-     * @param classVariable            class variable used by supervised discretization (MDLP); may be null otherwise
+     * @param classVariable            class variable used by supervised discretization (MDLP and ChiMerge); may be
+     *                                 null otherwise
      * @return {@code CaseDatabase} updated database
      */
     public static CaseDatabase process(CaseDatabase database, Map<String, Option> discretizeOptions,
@@ -181,7 +180,9 @@ public class Discretization {
     
     /**
      * This function makes the discretization of a variable taking the
-     * information from a model net
+     * information from a model net: the states and intervals of the model network variable of the same name, plus a
+     * "?" state if the variable has missing values. Returns {@code oldVariable} itself if {@code modelNet} is
+     * {@code null}.
      *
      * @param oldVariable {@code Variable} variable to discretize
      * @param modelNet    {@code ProbNet} net from which to tak the
@@ -263,8 +264,8 @@ public class Discretization {
      * of frequency 200 and an interval of frequency 7.
      *
      * @param variable     {@code Variable} variable to discretize
-     * @param database     {@code int[][]} database cases
-     * @param numIntervals the num intervals
+     * @param database     the case database
+     * @param numIntervals the number of intervals wanted; the number produced may differ
      */
     private static Variable discretizeEqualFreq(Variable variable, CaseDatabase database, int numIntervals) {
         State[] states = variable.getStates();
@@ -636,8 +637,9 @@ public class Discretization {
     /**
      * Unsupervised 1-D K-means discretization (Lloyd's algorithm). Centroids
      * are initialized at evenly-spaced quantiles, the assign/update loop runs
-     * to convergence, and cut points are taken at the midpoints between
-     * consecutive sorted centroids.
+     * until no value changes cluster (at most 100 times), and cut points are taken at the midpoints between
+     * consecutive sorted centroids. Returns the variable unchanged if {@code k} is less than 2 or fewer than
+     * {@code k} values are observed.
      */
     private static Variable discretizeKMeans(Variable variable, CaseDatabase database, int k) {
         if (k < 2) return variable;
@@ -754,10 +756,9 @@ public class Discretization {
      * This function updates the database cases to adapt them to the new
      * states of the discretized variables.
      *
-     * @param database          {@code int[][]} original database cases
+     * @param database          the original database
      * @param newVariables the new variables
-     * @param discretizeOptions {@code ArrayList} discretization option
-     *                          selected for each variable.
+     * @param discretizeOptions the discretization option selected for each variable, keyed by variable name
      */
     private static int[][] discretizeCases(CaseDatabase database, List<Variable> newVariables,
                                            Map<String, Option> discretizeOptions) {
@@ -854,6 +855,7 @@ public class Discretization {
         return min;
     }
     
+    /** A discretization method. */
     public enum Option implements Localizable {
         NONE, EQUAL_FREQ, EQUAL_WIDTH, MODEL_NET, MDLP, CHIMERGE, KMEANS;
 

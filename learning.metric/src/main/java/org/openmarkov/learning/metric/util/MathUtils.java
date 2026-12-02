@@ -8,7 +8,8 @@
 package org.openmarkov.learning.metric.util;
 
 /**
- * This class implements some approximations of the logarithm of the factorial.
+ * This class implements an approximation of the logarithm of the gamma function, which for a positive integer
+ * {@code n} is the logarithm of the factorial of {@code n - 1}.
  *
  * @author joliva
  * @author manuel
@@ -18,13 +19,14 @@ package org.openmarkov.learning.metric.util;
  */
 public class MathUtils {
 
+	/** Natural logarithm of pi. */
 	protected static final double LOGPI = 1.14472988584940017414;
 
 	/**
-	 * Returns natural logarithm of gamma function.
+	 * Returns the natural logarithm of the absolute value of the gamma function at {@code x}.
 	 *
 	 * @param x the value
-	 * @return natural logarithm of gamma function
+	 * @throws ArithmeticException if {@code x} is 0 or a negative integer, or is greater than 2.556348e305
 	 */
 	public static double lnGamma(double x) {
 
@@ -97,7 +99,7 @@ public class MathUtils {
 	}
 
 	/**
-	 * Evaluates the given polynomial of degree <tt>N</tt> at <tt>x</tt>.
+	 * Evaluates the given polynomial of degree {@code N} at {@code x}.
 	 * <pre>
 	 *                     2          N
 	 * y  =  C  + C x + C x  +...+ C x
@@ -126,9 +128,9 @@ public class MathUtils {
 	}
 
 	/**
-	 * Evaluates the given polynomial of degree <tt>N</tt> at <tt>x</tt>.
-	 * Evaluates polynomial when coefficient of N is 1.0.
-	 * Otherwise same as <tt>polevl()</tt>.
+	 * Evaluates the given polynomial of degree {@code N} at {@code x}.
+	 * Evaluates polynomial when the coefficient of x to the N is 1.0.
+	 * Otherwise same as {@code polevl()}.
 	 * <pre>
 	 *                     2          N
 	 * y  =  C  + C x + C x  +...+ C x
@@ -136,12 +138,12 @@ public class MathUtils {
 	 *
 	 * Coefficients are stored in reverse order:
 	 *
-	 * coef[0] = C  , ..., coef[N] = C  .
-	 *            N                   0
+	 * coef[0] = C   , ..., coef[N-1] = C  .
+	 *            N-1                    0
 	 * </pre>
-	 * The function <tt>p1evl()</tt> assumes that <tt>coef[N] = 1.0</tt> and is
-	 * omitted from the array.  Its calling arguments are
-	 * otherwise the same as <tt>polevl()</tt>.
+	 * The function {@code p1evl()} assumes that the coefficient of x to the N is 1.0,
+	 * so it is omitted from the array.  Its calling arguments are
+	 * otherwise the same as {@code polevl()}.
 	 * <p>
 	 * In the interest of speed, there are no checks for out of bounds
 	 * arithmetic.

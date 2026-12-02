@@ -13,7 +13,9 @@ import org.openmarkov.learning.metric.annotation.MetricType;
 import org.openmarkov.learning.metric.util.MathUtils;
 
 /**
- * This class implements the Bayesian metric.
+ * This class implements the Bayesian metric: the logarithm of the probability of the database given the structure,
+ * with a Dirichlet prior that gives {@code alpha} to every cell of the table of each node. With {@code alpha} equal
+ * to 1 it is the K2 metric.
  *
  * @author joliva
  * @author manuel
@@ -33,19 +35,12 @@ import org.openmarkov.learning.metric.util.MathUtils;
 	// Constructor
 
 	/**
-	 * After constructing the metric, we evaluate the given net.
-	 *
-     * @param alpha {@code double} alpha parameter.
+     * @param alpha the prior weight given to every cell of the table of each node.
 	 */
 	public BayesianMetric(double alpha) {
 		this.alpha = alpha;
 	}
     
-    /**
-     * Scores potential table
-     *
-     * @return {@code double} score
-     */
     @Override
     public double score(TablePotential tablePotential) {
 		double nodeScore = 0;

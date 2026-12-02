@@ -12,7 +12,9 @@ import org.openmarkov.learning.metric.Metric;
 import org.openmarkov.learning.metric.annotation.MetricType;
 
 /**
- * This class implements the Entropy metric.
+ * This class implements the Entropy metric: the score of a node is its share of the log-likelihood of the database,
+ * with the probabilities of the node given its parents estimated from the database itself; that is, minus the number
+ * of cases times the entropy of the node given its parents.
  *
  * @author joliva
  * @author manuel

@@ -41,6 +41,14 @@ public class FeatureSelection {
 	private static final double IAMB_THRESHOLD = 0.01;
 	private static final double LOG2 = Math.log(2);
 
+	/**
+	 * Returns a database with the class variable and the features that {@code method} selects, or {@code database}
+	 * itself if {@code method} is {@code null} or {@link Method#NONE}.
+	 *
+	 * @param classVariable the class variable, looked for in {@code database} by name
+	 * @param k             the number of features kept by the methods that rank them; ignored by the Markov blanket
+	 * @throws IllegalArgumentException if {@code classVariable} is {@code null} or not in {@code database}
+	 */
 	public static CaseDatabase select(CaseDatabase database, Variable classVariable, Method method, int k) {
 		if (method == null || method == Method.NONE) return database;
 		if (classVariable == null) {
@@ -183,8 +191,8 @@ public class FeatureSelection {
 	 * Forward phase: greedily add the feature with the highest conditional
 	 * mutual information against the class given the current blanket, while it
 	 * exceeds {@code IAMB_THRESHOLD}. Backward phase: remove any feature in the
-	 * blanket whose CMI against the class given the rest of the blanket falls
-	 * below the threshold.
+	 * blanket whose CMI against the class given the rest of the blanket does not
+	 * exceed the threshold.
 	 */
 	private static Set<Integer> iamb(int[][] cases, List<Variable> vars, int classIdx) {
 		int n = vars.size();
@@ -302,6 +310,7 @@ public class FeatureSelection {
 		return Method.values();
 	}
 
+	/** A feature selection method. */
 	public enum Method implements Localizable {
 		NONE, MUTUAL_INFORMATION, CHI_SQUARED, MARKOV_BLANKET_IAMB;
 

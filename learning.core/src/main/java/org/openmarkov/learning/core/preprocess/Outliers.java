@@ -24,15 +24,21 @@ import java.util.Map;
  * Detection and handling of outliers on numeric variables of a {@link CaseDatabase},
  * driven by a per-variable {@link Option}. Two detection criteria are supported:
  * Tukey's IQR rule (Q1-1.5·IQR, Q3+1.5·IQR) and the classical z-score rule
- * (mean ± 3·sd). For each detected outlier, the value can either be replaced by
+ * (mean ± 3·sd). For each detected outlier, the value can be replaced by
  * the missing-value state {@code "?"} (adding it to the variable if it did not
- * exist) or the entire case can be dropped from the database.
+ * exist), replaced by the state with the closest value inside the bounds,
+ * or the entire case can be dropped from the database.
  */
 public class Outliers {
 
 	private static final double IQR_K = 1.5;
 	private static final double Z_K = 3.0;
 
+	/**
+	 * Returns a new database in which the outliers of each variable are handled as {@code options} says for that
+	 * variable name. Variables with no option or {@link Option#NONE}, and those that are not numeric, are left as
+	 * they are.
+	 */
 	public static CaseDatabase process(CaseDatabase database, Map<String, Option> options) {
 		List<Variable> oldVariables = database.getVariables();
 		int n = oldVariables.size();
@@ -104,7 +110,7 @@ public class Outliers {
 		return new CaseDatabase(newVariables, kept.toArray(new int[0][]));
 	}
 
-	/** Returns {lowIdx, highIdx}: the smallest and largest in-range state indices, or -1 if none. */
+	/** Returns {lowIdx, highIdx}: the states with the smallest and largest in-range values, or -1 if none. */
 	private static int[] nearestInRangeStates(Variable v, double[] bounds) {
 		State[] states = v.getStates();
 		int lowIdx = -1;
@@ -132,6 +138,10 @@ public class Outliers {
 		return new int[] { lowIdx, highIdx };
 	}
 
+	/**
+	 * Returns the lower and upper bounds outside which a value of {@code v} is an outlier, or {@code null} if
+	 * {@code v} is not numeric, has no numeric value in the cases or, for the z-score rule, has no spread.
+	 */
 	private static double[] computeBounds(Variable v, int[][] cases, int j, Option opt) {
 		if (!Discretization.isNumeric(v)) return null;
 		State[] states = v.getStates();
@@ -190,6 +200,7 @@ public class Outliers {
 		return Option.values();
 	}
 
+	/** How to handle the outliers of a variable: the rule that detects them and what is done with each. */
 	public enum Option implements Localizable {
 		NONE,
 		IQR_REMOVE, IQR_MARK_MISSING, IQR_WINSORIZE,

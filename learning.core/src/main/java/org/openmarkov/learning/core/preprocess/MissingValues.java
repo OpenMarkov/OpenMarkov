@@ -22,7 +22,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * This class implements the routines to manage absent values in a database.
+ * Handling of the missing values (the {@code "?"} state) of a case database, chosen for each variable: keep them,
+ * remove the cases that have them, or replace them with an imputed state.
  *
  * @author joliva
  * @author manuel
@@ -34,12 +35,12 @@ import java.util.Map;
 public class MissingValues {
 
 	/**
-	 * This function removes the missing state of variables with missing values
-	 * and removes the cases with missing values according to the preprocessOptions
+	 * Removes the cases that have a missing value in a variable whose option is {@link Option#ELIMINATE}, replaces
+	 * the missing values of the variables with an {@code IMPUTE_*} option, and removes the {@code "?"} state from
+	 * the variables with either kind of option. Variables with {@link Option#KEEP} or no option are left as they are.
 	 *
      * @param database         {@code CaseDatabase} database to preprocess
-     * @param preprocessOption {@code Map<Variable, MissingValues.Option>} containing the preprocess
-	 *                         option selected for each variable
+     * @param preprocessOption the preprocess option selected for each variable, keyed by variable name
 	 * @return a new {@code CaseDatabase} with missing values handled according to the selected options
 	 */
 	public static CaseDatabase process(CaseDatabase database, Map<String, Option> preprocessOption) {
@@ -123,13 +124,11 @@ public class MissingValues {
 	}
 
 	/**
-	 * This function removes the "?" of each variable whose preprocessOption
+	 * Returns the variables with the "?" state removed from each variable whose preprocessOption
 	 * is ELIMINATE or one of the IMPUTE_* options (after imputation, the
-	 * variable no longer contains missing values).
+	 * variable no longer contains missing values); those variables are replaced by new ones.
 	 *
-     * @param preprocessOptions {@code Map<Variable, MissingValues.Option>} preprocess option for each
-	 *                          variable
-     * @param variables         {@code List} of variables
+     * @param preprocessOptions the preprocess option for each variable, keyed by variable name
 	 */
 	private static List<Variable> removeMissingState(Map<String, Option> preprocessOptions,
 			List<Variable> variables) {
@@ -148,10 +147,7 @@ public class MissingValues {
 	}
 
 	/**
-	 * This function removes the "?" state
-	 *
-     * @param states {@code String[]} original states
-     * @return {@code String[]} original states without "?"
+	 * Returns {@code states} without the "?" state.
 	 */
 	private static State[] removeMissingState(State[] states) {
 		ArrayList<State> newStates = new ArrayList<State>();
@@ -181,7 +177,7 @@ public class MissingValues {
 	 * Computes, for each variable marked with an IMPUTE_* option, the index of
 	 * the state in the OLD variable that should replace "?" occurrences in the
 	 * cases array. Returns -1 for variables that should not be imputed or have
-	 * no valid replacement (e.g. all observations are "?").
+	 * no state other than "?"; when every observation is "?", the first state other than "?" is used.
 	 */
 	private static int[] computeImputationIndices(List<Variable> variables, int[][] cases,
 			int[] missingStatesIndices, Map<String, Option> options) {
@@ -345,6 +341,7 @@ public class MissingValues {
 		return best;
 	}
 
+	/** Returns the mean of the numeric states weighted by their counts, or {@code null} if no case has one. */
 	private static Double weightedMean(Variable v, int[] hist, int missingIndex) {
 		double sum = 0;
 		long count = 0;
@@ -360,6 +357,7 @@ public class MissingValues {
 		return count == 0 ? null : sum / count;
 	}
 
+	/** Returns the median of the numeric states weighted by their counts, or {@code null} if no case has one. */
 	private static Double weightedMedian(Variable v, int[] hist, int missingIndex) {
 		List<double[]> pairs = new ArrayList<>();
 		long total = 0;
@@ -412,7 +410,7 @@ public class MissingValues {
 		return Option.values();
 	}
 
-	/* Options to manage absent values*/
+	/** How to handle the missing values of a variable. */
 	public enum Option implements Serializable, Localizable {
 		KEEP, ELIMINATE, IMPUTE_MODE, IMPUTE_MEAN, IMPUTE_MEDIAN, IMPUTE_KNN;
 

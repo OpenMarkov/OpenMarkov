@@ -29,7 +29,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Abstract learning algorithm.
+ * A learning algorithm: it may change the structure of a network one edit at a time, choosing each edit from the case
+ * database, and then learns the probability tables of the network.
  */
 @ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({ProbNet.class, CaseDatabase.class}))
 public abstract class LearningAlgorithm {
@@ -37,7 +38,7 @@ public abstract class LearningAlgorithm {
     private static final Logger logger = LogManager.getLogger(LearningAlgorithm.class);
 
     /**
-     * Parameter for the parametric learning.
+     * Number added to each absolute frequency before normalizing it, in parametric learning.
      */
     protected final double alpha;
     
@@ -56,6 +57,7 @@ public abstract class LearningAlgorithm {
      */
     protected final List<LearningEditProposal> blockedEdits = new ArrayList<>();
     
+    /** Name of the class variable, used only by the discriminative algorithms. */
     protected String classVariableName;
     
     public String getClassVariableName() {
@@ -81,9 +83,8 @@ public abstract class LearningAlgorithm {
     }
     
     /**
-     * Method invoked to run the algorithm.
-     *
-     * @param modelNetUse ModelNetUse
+     * Initializes the algorithm, repeatedly executes the best edit until there is none, and then learns the
+     * parameters.
      */
     public void run(ModelNetUse modelNetUse) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         init(modelNetUse);
@@ -111,7 +112,8 @@ public abstract class LearningAlgorithm {
     }
     
     /**
-     * Tells the learning algorithm to advance until the next phase
+     * Repeatedly executes the best edit until there is none or the algorithm enters another phase. It does not learn
+     * the parameters.
      */
     public void runTillNextPhase() {
         int currentPhase = getPhase();
@@ -129,9 +131,7 @@ public abstract class LearningAlgorithm {
     }
     
     /**
-     * Initializes the algorithm
-     *
-     * @param modelNetUse nodelNetUse
+     * Prepares the algorithm before learning starts. Does nothing here; subclasses override it.
      */
     public void init(ModelNetUse modelNetUse) {
         // Do nothing
@@ -139,43 +139,43 @@ public abstract class LearningAlgorithm {
     
     /**
      * This method returns the best edition (and its associated score)
-     * that can be done to the network that is being learnt.
+     * that can be done to the network that is being learnt, and starts again the sequence that
+     * {@link #getNextEdit(boolean, boolean)} goes through.
      *
      * @param onlyAllowedEdits  If this parameter is true, only those editions
      *                          that do not provoke a ConstraintViolatedException are returned
      * @param onlyPositiveEdits If this parameter is true, only those
      *                          editions with a positive associated score are returned.
      *
-     * @return {@code LearningEditProposal} with the best edition and its score.
+     * @return {@code LearningEditProposal} with the best edition and its score, or {@code null} if there is none.
      */
     public abstract LearningEditProposal getBestEdit(boolean onlyAllowedEdits, boolean onlyPositiveEdits);
     
     /**
      * This method returns the next best edition (and its associated score)
-     * that can be done to the network that is being learnt.
+     * that can be done to the network that is being learnt: the best one not yet returned since the last call to
+     * {@link #getBestEdit(boolean, boolean)}.
      *
      * @param onlyAllowedEdits  If this parameter is true, only those editions
      *                          that do not provoke a ConstraintViolatedException are returned
      * @param onlyPositiveEdits If this parameter is true, only those
      *                          editions with a positive associated score are returned.
      *
-     * @return {@code LearningEditProposal} with the best edition and its score.
+     * @return {@code LearningEditProposal} with the edition and its score, or {@code null} if there is none.
      */
     public abstract LearningEditProposal getNextEdit(boolean onlyAllowedEdits, boolean onlyPositiveEdits);
     
     /**
      * Calculates the score associated to the given edit.
      *
-     * @param edit {@code PNEdit}
-     *
      * @return {@code LearningEditMotivation} motivation for the given edit
      */
     public abstract LearningEditMotivation getMotivation(PNEdit edit);
     
     /**
-     * This function creates the Potentials associated to each node,
-     * normalizing the absolute frequencies of the configurations of
-     * the parents.
+     * Replaces the potentials of every node with a conditional probability table learned from the database: the
+     * absolute frequency of each configuration of the node and its parents, plus {@link #alpha}, normalized.
+     * Returns the network.
      */
     public ProbNet parametricLearning() throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException, CannotNormalizePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         for (Node node : probNet.getNodes()) {
@@ -191,9 +191,9 @@ public abstract class LearningAlgorithm {
     }
     
     /**
-     * Blocks edit
+     * Blocks an edit, so that the algorithms do not propose it.
      *
-     * @param edit to block
+     * @param edit the edit to block
      */
     public void blockEdit(LearningEditProposal edit) {
         blockedEdits.add(edit);
@@ -208,9 +208,6 @@ public abstract class LearningAlgorithm {
         blockedEdits.remove(edit);
     }
     
-    /**
-     * @return the blockedEdits
-     */
     public List<LearningEditProposal> getBlockedEdits() {
         return blockedEdits;
     }
@@ -226,7 +223,7 @@ public abstract class LearningAlgorithm {
     }
     
     /**
-     * Checks whether the given edit is blocked.
+     * Checks whether the given edit is blocked, comparing it with {@code equals} to the edit of each blocked proposal.
      *
      * @param edit the edit to check
      * @return true if the edit is blocked
@@ -258,13 +255,14 @@ public abstract class LearningAlgorithm {
         }
     }
     
+    /** Returns the current phase of the algorithm: always 0 here; algorithms with several phases override it. */
     public int getPhase() {
         return 0;
     }
     
     /**
      * Retrieves whether the LearningAlgorithm is in the last phase.
-     * True by default; the method must be overrided in derived classes.
+     * Always true here; algorithms with several phases override it.
      */
     public boolean isLastPhase() {
         return true;

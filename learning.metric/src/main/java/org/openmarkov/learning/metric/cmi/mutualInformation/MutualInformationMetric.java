@@ -23,7 +23,8 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * This class implements the Mutual Information metric
+ * This class implements the Mutual Information metric: it scores the link between two variables by the mutual
+ * information between them, estimated from the database. It is meant for classifiers built around a class variable.
  *
  * @author jmsevillano
  * @author fjdiez
@@ -41,12 +42,17 @@ public class MutualInformationMetric extends Metric {
 	}
 
 
+	/** Name of the class variable. */
 	protected String classVariable;
 	protected MetricUtils utils;
 	protected double alpha;
 
 
 
+	/**
+	 * Returns the mutual information, in natural logarithms, between the first two variables of
+	 * {@code tablePotential}, whose values must be the absolute frequencies of those two variables only.
+	 */
 	@Override public double score(TablePotential tablePotential) {
 
 		int xNumStates = tablePotential.getVariable(0).getNumStates();
@@ -72,6 +78,10 @@ public class MutualInformationMetric extends Metric {
 	}
 
 
+	/**
+	 * Builds the cache with the score of the link from the class to each other node, and of adding or removing the
+	 * link between each pair of the other variables.
+	 */
 	@Override protected void initCache() {
 		this.cache = new Cache();
 		utils = new MetricUtils(probNet, classVariable);
@@ -100,12 +110,8 @@ public class MutualInformationMetric extends Metric {
 
 
 	/**
-	 * Scores the associated network with the link given in the received edition added. We only have to recalculate the score
-	 * of the destination node.
-	 *
-     * @param edition {@code BaseLinkEdit}
-     * @param change  {@code boolean} indicates whether the edition is definitive (UndoableEditHappened called this method) or not.
-     * @return {@code double} score of the net with the given edition
+	 * Returns the mutual information between the tail and the head of the link of {@code edition}, computed from the
+	 * frequencies of the tail, its parents and the head. {@code change} is ignored.
 	 */
 	protected double scoreEdit(BaseLinkEdit edition, boolean change) {
         return score(Util.getAbsoluteFreqExtraParent(probNet, caseDatabase, probNet.getNode(edition.getVariableFrom()), probNet.getNode(edition.getVariableTo())));

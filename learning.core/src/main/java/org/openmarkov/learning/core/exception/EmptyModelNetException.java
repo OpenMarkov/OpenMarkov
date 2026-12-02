@@ -11,7 +11,7 @@ import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.exception.IBundledOpenMarkovException;
 
 /**
- * Thrown when model net is null
+ * Thrown when learning is asked to use a model network but none is given.
  *
  * @author Iñigo
  */

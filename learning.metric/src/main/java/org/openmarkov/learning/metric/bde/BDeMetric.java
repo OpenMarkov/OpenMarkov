@@ -13,7 +13,9 @@ import org.openmarkov.learning.metric.util.MathUtils;
 import org.openmarkov.learning.metric.bayesian.BayesianMetric;
 
 /**
- * This class implements the BD metric.
+ * This class implements the BDe metric: the Bayesian metric with the prior weight {@code alpha} spread evenly over
+ * the cells of the table of each node, that is, {@code alpha} divided by the number of states of the node and by the
+ * number of configurations of its parents.
  *
  * @author joliva
  * @author manuel
@@ -28,7 +30,7 @@ import org.openmarkov.learning.metric.bayesian.BayesianMetric;
 	/**
 	 * Construct an instance of BDeMetric
 	 *
-     * @param alpha {@code double} alpha parameter
+     * @param alpha the prior weight spread over the cells of the table of each node
 	 */
 	public BDeMetric(double alpha) {
 		super(alpha);

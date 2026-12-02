@@ -13,11 +13,13 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Annotation definition for Metric class
+ * Marks a subclass of {@link org.openmarkov.learning.metric.Metric} as a metric that {@link MetricManager} finds,
+ * under the given name.
  *
  * @author Inigo
  */
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface MetricType {
 	String name();
+	/** Whether the score is conditioned on a class variable; such metrics are listed apart. */
 	boolean classConditionedMetric() default false;
 }

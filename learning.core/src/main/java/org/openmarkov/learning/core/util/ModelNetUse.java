@@ -24,7 +24,8 @@ public final class ModelNetUse {
 	/**
 	 * Constructs a ModelNetUse configuration with the specified options.
 	 *
-	 * @param useModelNet        whether to use the model network at all
+	 * @param useModelNet        whether to use the model network at all; taken as {@code false} when
+	 *                           {@code useNodePositions} and {@code startFromModelNet} are both {@code false}
 	 * @param useNodePositions   whether to copy node positions from the model network
 	 * @param startFromModelNet  whether to start learning from the model network structure
 	 * @param allowLinkAddition  whether to allow adding links during learning
@@ -52,16 +53,10 @@ public final class ModelNetUse {
 		this(false, false, false, false, false, false);
 	}
 
-	/**
-	 * @return the useModelNet
-	 */
 	public boolean isUseModelNet() {
 		return useModelNet;
 	}
     
-    /**
-	 * @return the useNodesModelNet
-	 */
 	public boolean isUseNodePositions() {
 		return useNodePositions;
 	}
@@ -70,23 +65,14 @@ public final class ModelNetUse {
 		return startFromModelNet;
 	}
     
-    /**
-	 * @return the addLinkModelNet
-	 */
 	public boolean isLinkAdditionAllowed() {
 		return allowLinkAddition;
 	}
     
-    /**
-	 * @return the deleteLinksModelNet
-	 */
 	public boolean isLinkRemovalAllowed() {
 		return allowLinkRemoval;
 	}
     
-    /**
-	 * @return the allowLinkInversion
-	 */
 	public boolean isLinkInversionAllowed() {
 		return allowLinkInversion;
 	}

@@ -36,7 +36,7 @@ public class MetricUtils {
     }
 
     /**
-     * Returns all variables except the class variable.
+     * Returns all variables except the class variable, which is recognized by its name regardless of case.
      *
      * @return list of non-root (non-class) variables
      */
@@ -45,7 +45,7 @@ public class MetricUtils {
     }
 
     /**
-     * Returns all nodes except the class variable node.
+     * Returns all nodes except the class variable node, which is recognized by its name regardless of case.
      *
      * @return list of non-root (non-class) nodes
      */
@@ -59,6 +59,7 @@ public class MetricUtils {
      * Returns the node corresponding to the class variable.
      *
      * @return the root (class) node
+     * @throws IllegalStateException if the network has no node with the name of the class variable
      */
     public Node getRootNode(){
         return probNet.getNodes().stream()
@@ -88,7 +89,8 @@ public class MetricUtils {
 
 
     /**
-     * Returns the index of the maximum value in the given array.
+     * Returns the index of the maximum value in the given array: the first one if several are equal, and 0 if no
+     * value is positive.
      *
      * @param probs the array of values
      * @return the index of the maximum value
@@ -114,7 +116,7 @@ public class MetricUtils {
      * @param probNet      the probabilistic network
      * @param caseDatabase the full case database (used for variable index lookup)
      * @param node         the node whose frequencies to compute
-     * @param variables    the node variable followed by parent variables
+     * @param variables    the node variable followed by parent variables; its first element is removed
      * @param cases        the subset of cases to use for computing frequencies
      * @return a {@code TablePotential} with the absolute frequencies
      */
@@ -160,7 +162,8 @@ public class MetricUtils {
     }
 
     /**
-     * Builds a three-way cross-tabulation of absolute frequencies for nodes X, Y, and root (class).
+     * Builds a three-way cross-tabulation of absolute frequencies for nodes X, Y, and root (class). The potential
+     * has the variables in the order X, root, Y.
      *
      * @param probNet      the probabilistic network
      * @param caseDatabase the full case database (used for variable index lookup)

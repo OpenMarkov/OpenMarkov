@@ -17,8 +17,8 @@ import org.openmarkov.core.model.network.Variable;
 import java.util.HashMap;
 
 /**
- * This class implements a cache for the scores of the different possible
- * editions during the learning process following the approach of Weka.
+ * Cache of the scores of adding and of removing each link during the learning process, indexed by the tail and the
+ * head of the link, following the approach of Weka.
  *
  * @author joliva
  * @author manuel
@@ -44,6 +44,9 @@ public class Cache {
 
 	protected int numNodes;
 
+	/**
+	 * Empties the cache and sizes it for the variables of {@code newNet}; every score becomes 0.
+	 */
 	public void flush(ProbNet newNet) {
 		this.numNodes = newNet.getNumNodes();
 
@@ -59,7 +62,7 @@ public class Cache {
 	}
 
 	/**
-	 * Set the score of a given edition.
+	 * Set the score of a given link edition. Any edit that is not an {@code AddLinkEdit} is stored as a link removal.
 	 *
 	 * @param edit   edition whose value is going to be put in the cache
 	 * @param fValue value to put in cache
@@ -76,7 +79,8 @@ public class Cache {
 	} // put 
 
 	/**
-	 * Obtain the score of a given edition.
+	 * Obtain the score of a given link edition. For an edit that is neither an {@code AddLinkEdit} nor a
+	 * {@code RemoveLinkEdit}, returns the score of removing the link plus that of adding the reversed link.
 	 *
 	 * @param edit edition whose score we want to get.
 	 * @return cache value
