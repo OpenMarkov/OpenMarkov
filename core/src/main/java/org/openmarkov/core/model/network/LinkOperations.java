@@ -22,9 +22,7 @@ import java.util.List;
  * {@link Link} is generic in the type of its ends: a graph of anything can have links, and the
  * tests build graphs of plain strings. Restrictions and revealing conditions, on the other hand,
  * are written in terms of the states of the variables of two nodes, so they only make sense for a
- * {@code Link<Node>}. They used to live in {@code Link} itself, casting each end to {@code Node}
- * and throwing {@code ClassCastException} for any other kind of link; here the compiler checks it
- * instead.
+ * {@code Link<Node>}.
  *
  * @author Manuel Arias
  * @see Link

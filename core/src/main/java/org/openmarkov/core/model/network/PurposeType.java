@@ -11,7 +11,8 @@ import java.util.ArrayList;
 
 
 /**
- * Purpose types
+ * The purposes that a node can be given, such as treatment, symptom or test. Each one has the name that is stored
+ * as the purpose of the node.
  * @author cmyago
  * @version 1.0 - 11/03/2020 - previously thu where stored in org.openmarkov.gui.util.Purpose. Now the types or purpose are in the core and its representation in the gui. Adapted from NodeType. This version intends to make minor changes in the code
  * TODO set Purpose in the node as an instance or PurposeType
@@ -34,9 +35,6 @@ public enum PurposeType {
 
 	private String name;
 
-	/**
-	 *
-	 */
 	PurposeType( String name) {
 
 		this.name = name;
@@ -50,6 +48,9 @@ public enum PurposeType {
 		return name;
 	}
 
+	/**
+	 * Returns the names of all the purposes, as {@link #getName()} gives them, in declaration order.
+	 */
 	public static ArrayList<String> purposeList(){
 		ArrayList<String> purposes= new ArrayList<String>();
 		PurposeType[] purposeArray = PurposeType.values();

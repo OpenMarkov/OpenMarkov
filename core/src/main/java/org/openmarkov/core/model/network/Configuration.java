@@ -6,8 +6,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Configuration of States and Events representing an configuration of Findings in a potential used in a DESNet
- * TODO rename, How describe it?
+ * A set of findings, at most one per variable, that represents a configuration of the variables of a potential in
+ * discrete-event simulation; for instance, one of the impossible configurations of a {@code TableWithEvents}.
+ * TODO rename
  *
  * @author cmyago
  * @version 1.3 - 24/10/2023 - removed addEventFinding; this class is to be removed; check about equals and move addFinding() to superclass
@@ -128,11 +129,12 @@ public class Configuration extends EvidenceCase {
     
     /**
      * Adds the Finding given by (variable,value) to the configuration if VariableType is FINITE_STATES, NUMERIC or EVENT.
-     * Otherwise nothing is done. If it is type EVENT field value is ignored
-     * //26/10/2023 EVENT and NUMERIC have the same behaviour
+     * Otherwise nothing is done.
      *
-     * @param variable
-     * @param value
+     * @param value for a FINITE_STATES variable, the index of the state; for a NUMERIC or EVENT variable, the
+     *              numerical value of the finding
+     * @throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther if the configuration already has a
+     *              finding for {@code variable} that is not compatible with this one
      */
     public void addFinding(Variable variable, double value) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         Finding finding = null;

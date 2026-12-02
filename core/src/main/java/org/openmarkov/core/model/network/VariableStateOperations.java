@@ -63,10 +63,13 @@ public final class VariableStateOperations {
     }
 
     /**
-     * Replaces all states of a variable and resets potentials for the node
-     * and its children when the number of states changes.
+     * Replaces all states of the variable of {@code node}. When the number of states changes, the potentials of
+     * the node and of its children are reset (a decision loses its imposed policy and a utility child gets a
+     * default potential), the restrictions of its links are removed, and so are the revelation conditions of the
+     * links to its children. A discretized variable also gets a default partition for its new states. Nothing
+     * happens if {@code newStates} is {@code null}.
      *
-     * @param variable  the variable to modify
+     * @param variable  not used: the variable modified is that of {@code node}
      * @param node      the node that owns the variable
      * @param newStates the new states array
      */
@@ -108,7 +111,7 @@ public final class VariableStateOperations {
     }
 
     // -------------------------------------------------------------------------
-    // Private helpers — extracted verbatim from Variable
+    // Private helpers
     // -------------------------------------------------------------------------
 
     private static void addStateAt(Variable variable, Node node, int stateIndex, String newName) {

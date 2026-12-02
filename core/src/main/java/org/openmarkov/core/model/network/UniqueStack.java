@@ -14,7 +14,8 @@ import java.util.HashSet;
 import java.util.List;
 
 /**
- * This class stack ensures that each element is stored only once.
+ * A collection that holds each element only once at a time. Despite its name, {@link #pop()} returns the elements
+ * in the order they were pushed: first in, first out.
  *
  * @author Manuel Arias
  */
@@ -23,8 +24,9 @@ public class UniqueStack<T> {
 	private final HashSet<T> set = new HashSet<>();
 
 	/**
-	 * @param t template parameter. {@code T}
-	 * @return true (as specified by Collection.add) {@code boolean}
+	 * Adds {@code t} unless it is already in the collection.
+	 *
+	 * @return always {@code true}, even when {@code t} was already there
 	 */
 	public boolean push(T t) {
 		// Only add element to stack if the set does not contain the specified element.
@@ -35,7 +37,9 @@ public class UniqueStack<T> {
 	}
 
 	/**
-	 * @return t template parameter. {@code T}
+	 * Removes and returns the element that was pushed first.
+	 *
+	 * @throws java.util.NoSuchElementException if the collection is empty
 	 */
 	public T pop() {
 		T ret = stack.pop();
@@ -43,15 +47,12 @@ public class UniqueStack<T> {
 		return ret;
 	}
 
-	/**
-	 * @return {@code boolean}
-	 */
 	public boolean empty() {
 		return set.isEmpty();
 	}
 
 	/**
-	 * @return {@code List} of the template class T
+	 * @return the elements, from the first pushed to the last
 	 */
 	public List<T> list() {
 		return new ArrayList<>(stack);

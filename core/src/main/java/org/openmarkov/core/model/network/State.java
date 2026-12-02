@@ -83,11 +83,8 @@ public class State implements Cloneable, ClassLocalizable {
      * The name, and only the name, because that is all {@link #equals} compares. The additional
      * properties are metadata and are deliberately left out of both.
      *
-     * <p>Two states of the same variable cannot share a name, so within one variable this hash tells
-     * every state apart. Note that it can move: {@link #setName} exists, and renaming a state that is
-     * sitting inside a hash-based collection would leave it in the bucket its old name chose. Every
-     * collection of states in the code is a local variable built and consumed inside one method, so
-     * no rename can happen underneath one; a state must not be renamed while it is a key somewhere.
+     * <p>The hash changes when {@link #setName} renames the state, so a state must not be renamed
+     * while it is a key in a hash-based collection.
      */
     @Override public int hashCode() {
         return Objects.hashCode(name);

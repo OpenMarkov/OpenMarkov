@@ -64,7 +64,6 @@ public final class ProbNetPotentialQueries {
 
     /**
      * Gets all utility potentials that contain the given variable.
-     * Constant utility potentials are also returned.
      * Searches the node associated with the variable and its neighbours.
      *
      * @param probNet  the network to query
@@ -92,7 +91,7 @@ public final class ProbNetPotentialQueries {
     /**
      * Projects all potentials in the network onto the given evidence,
      * returning them in topological order as {@link TablePotential}s.
-     * Every table projected from a utility node carries the criterion of that node.
+     * Every table projected from a utility node carries the criterion of that node, unless it already has one.
      *
      * @param probNet      the network whose potentials to project
      * @param evidenceCase the evidence to project onto
@@ -111,10 +110,8 @@ public final class ProbNetPotentialQueries {
                 : new InferenceOptions(probNet.getInferenceOptions());
         inferenceOptions.probNet = probNet;
         for (Potential potential : originalPotentials) {
-            // addAll, not add: a potential may contribute more than one factor. All of them do
-            // contribute exactly one today - that is the default in Potential - so this changes
-            // nothing yet. It is what lets a canonical model hand over its factorization instead of
-            // the single table it currently multiplies them back into.
+            // addAll, not add: a potential may contribute more than one factor; a canonical model
+            // with iciAwareVE on hands over its factorization instead of a single table.
             List<TablePotential> factors =
                     potential.tableProjectToFactors(evidenceCase, inferenceOptions, projectedPotentials);
             Criterion criterion = criterionOfUtilityNode(probNet, potential);

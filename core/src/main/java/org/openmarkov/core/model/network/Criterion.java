@@ -16,7 +16,8 @@ import java.util.Locale;
 import java.util.Objects;
 
 /**
- * A criterion has a name and the units of measure
+ * A criterion in which utilities are measured, such as cost or effectiveness: its name, its unit of measure, and the
+ * scales, role and discount that the analyses apply to it.
  *
  * @author jperez
  */
@@ -65,7 +66,9 @@ public class Criterion implements Cloneable, ClassLocalizable {
      */
     public static final String C_GLOBALCRITERION = "***Global utility***";
 	/**
-	 * Constructor with parameters
+	 * Creates a criterion with both scales equal to 1 and a yearly discount of 0. It acts as
+	 * {@code Effectiveness} in cost-effectiveness analysis if that is its name, as {@link #sameName} compares
+	 * names, and as {@code Cost} otherwise.
 	 *
 	 * @param criterionName Name of the criterion
 	 * @param criterionUnit Units of measure
@@ -86,7 +89,7 @@ public class Criterion implements Cloneable, ClassLocalizable {
 	}
 
 	/**
-	 * Constructor with only one parameter
+	 * Creates a criterion whose unit is the default one, {@code "---"}.
 	 *
 	 * @param criterionName Name of the criterion
 	 */
@@ -221,7 +224,7 @@ public class Criterion implements Cloneable, ClassLocalizable {
 	}
 
 	/**
-	 * Emum with the values of Cost and Effectiveness for the CE Analysis
+	 * Role of a criterion in cost-effectiveness analysis: cost or effectiveness.
 	 */
     public enum CECriterion implements Localizable {
         Cost, Effectiveness;

@@ -59,7 +59,8 @@ public class DefaultStates {
     /**
      * Returns the default states that correspond to a type of node. A default
      * set of states is given for the chance nodes. A prefixed set of states
-     * (yes, no) corresponds to the decision nodes. Utility nodes hasn't states.
+     * (no, yes) corresponds to the decision nodes. Utility and event nodes get
+     * a single state, {@code Default}; any other type of node gets {@code null}.
      *
      * @param type                 type of the node.
      * @param networkDefaultStates default set of states.

@@ -78,14 +78,22 @@ public interface GraphNetwork {
 
     List<Link<Node>> getLinks();
     List<Link<Node>> getLinks(Node node);
+    /**
+     * Returns the link that {@link org.openmarkov.core.model.graph.Graph#getLink(Object, Object, boolean)} finds
+     * between the two nodes, or {@code null} if there is none.
+     */
     @Nullable Link<Node> getLink(Node node1, Node node2, boolean directed);
     int getNumLinks(Node node);
 
     /**
-     * @deprecated always {@code true}: there is no longer a network without explicit links.
+     * @deprecated always {@code true}: every link of a network is explicit.
      */
     @Deprecated boolean hasExplicitLinks();
 
+    /**
+     * Checks whether there is a path from {@code node1} to {@code node2} that uses none of the links in
+     * {@code linksToIgnore}, as {@link org.openmarkov.core.model.graph.Graph#existsPath} does.
+     */
     boolean existsPath(Node node1, Node node2, boolean directed, List<Link<Node>> linksToIgnore);
 
     // ---------------------------------------------------------------

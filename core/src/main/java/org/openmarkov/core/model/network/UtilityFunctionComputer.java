@@ -23,9 +23,6 @@ import java.util.List;
  * Computes utility functions for utility nodes, including recursive
  * computation for super-value nodes (nodes with multiple utility parents
  * combined via Sum or Product potentials).
- * <p>
- * Extracted from {@link Node} to separate complex computational logic
- * from the node's core identity and CRUD responsibilities.
  *
  * @author Manuel Arias
  */
@@ -42,8 +39,8 @@ public final class UtilityFunctionComputer {
      * @param node the utility node
      * @return the computed utility function as a {@link TablePotential},
      *         or {@code null} if the node has no potentials
-     * @throws NonProjectablePotentialException if the potential is not a
-     *         Sum or Product potential
+     * @throws NonProjectablePotentialException if the first potential of the node is not a
+     *         Sum or Product potential, or cannot be projected
      */
     public static @Nullable TablePotential computeUtilityFunction(Node node)
             throws NonProjectablePotentialException {
@@ -76,7 +73,7 @@ public final class UtilityFunctionComputer {
      * Computed recursively using parent nodes' utility functions.
      *
      * @param node the utility node
-     * @return approximate maximum utility value
+     * @return approximate maximum utility value; 0 if the node has no potentials
      * @throws NonProjectablePotentialException if the potential type is unsupported
      */
     public static double approximateMaxUtility(Node node) throws NonProjectablePotentialException {
@@ -88,7 +85,7 @@ public final class UtilityFunctionComputer {
      * Computed recursively using parent nodes' utility functions.
      *
      * @param node the utility node
-     * @return approximate minimum utility value
+     * @return approximate minimum utility value; 0 if the node has no potentials
      * @throws NonProjectablePotentialException if the potential type is unsupported
      */
     public static double approximateMinUtility(Node node) throws NonProjectablePotentialException {

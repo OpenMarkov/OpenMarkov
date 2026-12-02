@@ -21,8 +21,7 @@ import java.util.Objects;
  *
  * <ul>
  *   <li>{@link #shallowCopy} — structural copy that shares {@code Variable} and
- *       {@code Potential} object references with the original (previously known as
- *       {@code auxCopy}).</li>
+ *       {@code Potential} object references with the original.</li>
  *   <li>{@link #deepCopy} — full deep copy where all mutable objects are cloned.</li>
  * </ul>
  */
@@ -34,7 +33,8 @@ final class ProbNetCopier {
     /**
      * Creates a shallow structural copy of {@code source}: the graph topology,
      * node metadata, and link properties are copied, but {@code Variable} and
-     * {@code Potential} objects are shared with the original.
+     * {@code Potential} objects are shared with the original, and so are the
+     * constraints, the list of decision criteria and the cycle length.
      */
     static ProbNet shallowCopy(ProbNet source) {
         ProbNet dest = new ProbNet(source.getNetworkType());
@@ -46,9 +46,8 @@ final class ProbNetCopier {
             Variable variable = node.getVariable();
             Node newNode = dest.addNode(variable, node.getNodeType());
             newNode.setPotentials(node.getPotentials());
-            // The properties come from Node itself, which is what the note that used to sit here
-            // asked for: "Hacer clon para node y quitar estas lineas". Node.clone is not usable
-            // as it stands because it clones the variable, and a shallow copy shares it.
+            // The properties come from Node itself. Node.clone is not usable here because it
+            // clones the variable, and a shallow copy shares it.
             node.copyPropertiesTo(newNode);
         }
         copyLinks(source, dest, false);
@@ -98,7 +97,7 @@ final class ProbNetCopier {
             dest.addNode(newNode);
         }
 
-        // Deep-copy potentials and update neighbour lists
+        // Deep-copy potentials
         for (Node node : nodes) {
             // TODO - Problem?
             for (Node neighbour : source.getNeighbors(node)) {

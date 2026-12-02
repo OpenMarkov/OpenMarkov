@@ -12,7 +12,7 @@ import org.openmarkov.core.localize.ClassLocalizable;
 /**
  * A finding is a variable and the value associated to it. The variable can be
  * discrete, continuous or hybrid
- * ({@code DiscretizedVariable}).
+ * ({@link VariableType#DISCRETIZED}), or an event.
  *
  * @author Manuel
  * @author fjdiez
@@ -45,19 +45,16 @@ public class Finding implements ClassLocalizable {
     
     /**
      * Creates a {@code Finding} associated to a discrete variable
-     *
-     * @param fsVariable {@code Variable}
-     * @param state      {@code int}
      */
     public Finding(Variable fsVariable, State state) {
         this(fsVariable, fsVariable.getStateIndex(state));
     }
     
     /**
-     * Creates a {@code Finding} associated to a discrete variable
+     * Creates a {@code Finding} associated to a discrete variable. For a discretized variable, the numerical value is
+     * the midpoint of the interval of the state.
      *
-     * @param fsVariable {@code Variable}
-     * @param state      {@code int}
+     * @param state      index of the state
      */
     public Finding(Variable fsVariable, int state) {
         variable = fsVariable;
@@ -74,10 +71,7 @@ public class Finding implements ClassLocalizable {
     
     /**
      * Creates a {@code Finding} associated to a numerical or discretized
-     * variable.
-     *
-     * @param variable       {@code Variable}
-     * @param numericalValue {@code double}
+     * variable. For a discretized variable, the state is the one whose interval contains {@code numericalValue}.
      */
     public Finding(Variable variable, double numericalValue) {
         // TODO Throw exception if numerical values is outside the domain of variable
@@ -93,38 +87,30 @@ public class Finding implements ClassLocalizable {
     // Methods
     
     /**
-     * @param name {@code String}
-     *
-     * @return {@code true} if the parameter name is equal to the internal
-     * variable name. {@code boolean}
+     * @return {@code true} if the name of the variable matches {@code name}, which is read as a regular
+     * expression
      */
     public boolean match(String name) {
         return variable.getName().matches(name);
     }
     
-    /**
-     * @return variable. {@code Variable}
-     */
     public Variable getVariable() {
         return variable;
     }
     
-    /**
-     * @return stateIndex. {@code int}
-     */
     public int getStateIndex() {
         return stateIndex;
     }
     
     /**
-     * @param stateIndex {@code int}
+     * Sets the index of the state; the numerical value is not changed.
      */
     public void setStateIndex(int stateIndex) {
         this.stateIndex = stateIndex;
     }
     
     /**
-     * @return state name. {@code String}
+     * @return the name of the state.
      */
     public String getState() {
         return variable.getStateName(stateIndex);
@@ -132,7 +118,7 @@ public class Finding implements ClassLocalizable {
     
     /**
      * @return the value of the finding as the user names it: the state of a variable with states, or the number of a
-     * numeric one. The message of incompatible findings named them by their inner form (error 186 of the pending list)
+     * numeric one (error 186 of the pending list)
      */
     public String getValueName() {
         if (variable.getVariableType() == VariableType.NUMERIC) {
@@ -142,15 +128,15 @@ public class Finding implements ClassLocalizable {
     }
     
     /**
-     * @return numericalValue. {@code double}
-     * Condition: This finding stores a hybrid or continuous variable
+     * @return the numerical value of the finding or, if it has none, the index of its state
      */
     public double getNumericalValue() {
         return Double.isNaN(numericalValue) ? stateIndex : numericalValue;
     }
     
     /**
-     * @param numericalValue {@code double}
+     * Sets the numerical value and recomputes from it the index of the state, as
+     * {@link Variable#getStateIndex(double)} does.
      */
     public void setNumericalValue(double numericalValue) {
         this.numericalValue = numericalValue;

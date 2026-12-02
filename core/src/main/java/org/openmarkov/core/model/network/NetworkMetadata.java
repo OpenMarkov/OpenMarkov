@@ -21,8 +21,7 @@ import java.util.Map;
  * inference options, and additional format-specific properties.
  *
  * <p>This is a mutable value object owned by {@link ProbNet}.
- * {@link ProbNet} exposes its contents through delegating getters and setters
- * so the public API of the network does not change.
+ * {@link ProbNet} exposes its contents through delegating getters and setters.
  */
 public class NetworkMetadata {
     

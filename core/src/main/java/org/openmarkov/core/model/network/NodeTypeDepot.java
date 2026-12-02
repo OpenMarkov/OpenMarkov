@@ -15,9 +15,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 
 /**
- * @author mluque It is the type of 'nodesHashMaps'. It contains a
- * {@code LinkedHashMap} from {@code NodeType} to
- * {@code NodesHashMapType}.
+ * The nodes of a network grouped by node type: for each {@code NodeType}, the nodes of that type indexed by their
+ * variables, in the order they were added.
+ *
+ * @author mluque
  */
 public class NodeTypeDepot {
     private final LinkedHashMap<NodeType, NodesHashMap> nodesHashMaps;
@@ -122,11 +123,8 @@ public class NodeTypeDepot {
     }
     
     /**
-     * @param nameOfVariable {@code String}
-     * @param nodeType       {@code NodeType}
-     *
      * @return The node with {@code nameOfVariable} and
-     * {@code kindOfNode} if exists otherwhise null
+     * {@code nodeType} if exists otherwhise null
      */
     public Node getNode(String nameOfVariable, NodeType nodeType) {
         for (Node node : nodesHashMaps.get(nodeType).values()) {

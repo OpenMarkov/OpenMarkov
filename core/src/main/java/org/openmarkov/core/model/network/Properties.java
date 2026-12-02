@@ -30,7 +30,6 @@ public class Properties implements Cloneable, ClassLocalizable {
 	// Methods
 
 	/**
-	 * @param key Key
 	 * @return The object stored with {@code key} or {@code null} if
 	 * it does not exists.
 	 */
@@ -38,10 +37,6 @@ public class Properties implements Cloneable, ClassLocalizable {
 		return information.get(key);
 	}
 
-	/**
-	 * @param key   {@code String}
-	 * @param value {@code Object}
-	 */
 	public void put(String key, String value) {
 		information.put(key, value);
 	}

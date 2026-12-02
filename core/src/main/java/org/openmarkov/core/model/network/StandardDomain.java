@@ -15,8 +15,8 @@ import java.util.Optional;
  * The catalogue of ready-made sets of states ---domains--- that the program offers when a variable
  * is created or its states are replaced.
  *
- * <p>This enumeration is the only place where those domains are declared. Every menu, dialog and
- * default that used to keep its own copy reads them from here, so no two of them can disagree.
+ * <p>The menus and dialogs that offer these domains read them from here, so no two of them can
+ * disagree.
  *
  * <p>The strings are the internal names of the states, which are the ones written to the network
  * file; the interface shows them through its own texts. Each domain is written from the least to

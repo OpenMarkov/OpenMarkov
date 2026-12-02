@@ -24,9 +24,6 @@ public class StringWithProperties implements Cloneable, ClassLocalizable {
     
     // Constructor
     
-    /**
-     * @param string {@code String}
-     */
     public StringWithProperties(String string) {
         this.string = string;
         properties = new Properties();
@@ -35,26 +32,20 @@ public class StringWithProperties implements Cloneable, ClassLocalizable {
     // Methods
 
     
-    /**
-     * @param key   {@code String}
-     * @param value {@code Object}
-     */
     public void put(String key, String value) {
         properties.put(key, value);
     }
     
     /**
-     * @param properties {@code Properties}
+     * Replaces all the properties with {@code properties}, which is kept itself, not copied.
      */
     public void put(Properties properties) {
         this.properties = properties;
     }
     
     /**
-     * @param key {@code String}
-     *
      * @return The object stored with {@code key} or {@code null} if
-     * it does not exists. {@code Object}
+     * it does not exists.
      */
     public Object remove(String key) {
         return properties.remove(key);

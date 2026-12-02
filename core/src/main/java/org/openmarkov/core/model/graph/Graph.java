@@ -20,17 +20,12 @@ import java.util.stream.Collectors;
  * all times:
  * <ul>
  * <li>the <em>implicit</em> one — the lists of parents, children and siblings of each node — which
- * answers the neighbourhood questions ({@code getParents}, {@code isChild}, {@code existsPath}…)
- * without visiting any link object; and</li>
- * <li>the <em>explicit</em> one — an object of class {@link Link} per link — which is what carries
- * whatever hangs from a link: its restrictions potential, its revealing conditions, its label.</li>
+ * answers the neighbourhood questions ({@code getParents}, {@code isChild}…) without visiting any
+ * link object; and</li>
+ * <li>the <em>explicit</em> one — an object of class {@link Link} per link, created when the link
+ * is added — which is what carries whatever hangs from a link: its restrictions potential and its
+ * revealing conditions.</li>
  * </ul>
- * The explicit representation used to be built lazily, the first time a link was asked for, so
- * that a graph that only ever needed its topology paid nothing for it. That made the plain getters
- * mutate the graph and, worse, made the behaviour of the graph depend on whether anyone had
- * happened to read a link before: whether adding a link twice was detectable, whether undoing the
- * removal of a link kept its restrictions, and so on. Links are now explicit from the start, so
- * there is a single, mode-independent behaviour.
  *
  * @author Manuel Arias
  * @author fjdiez
@@ -94,8 +89,8 @@ public class Graph<T> {
      * @param node the node whose neighbours are wanted
      *
      * @return the children, the parents and the siblings of {@code node}, in that order. A node
-     * joined to {@code node} by more than one link — for instance a 2-cycle, {@code node --> other}
-     * plus {@code other --> node} — appears once per link, so that the size of this list always
+     * that has more than one of these roles — for instance in a 2-cycle, {@code node --> other}
+     * plus {@code other --> node} — appears once per role, so that the size of this list always
      * matches {@link #getNumNeighbors}.
      */
     public List<T> getNeighbors(T node) {
@@ -159,10 +154,9 @@ public class Graph<T> {
     }
     
     /**
-     * @return always {@code true}. Links used to become explicit only on demand; they are explicit
-     * from the start now, so there is nothing left to ask about.
+     * @return always {@code true}: every link is explicit from the moment it is added.
      *
-     * @deprecated there is no longer a graph without explicit links.
+     * @deprecated every graph has explicit links.
      */
     @Deprecated public boolean hasExplicitLinks() {
         return true;
@@ -184,16 +178,12 @@ public class Graph<T> {
     }
 
     /**
-     * Inserts a link between {@code node1} and {@code node2}. {@code node1} and {@code node2} belongs to this
+     * Inserts a link from {@code node1} to {@code node2}. Both nodes must already belong to this
+     * graph.
      * <p>
      * A link that already exists is <strong>not</strong> reused: adding it twice leaves two link
-     * objects joining the same pair of nodes. That is deliberate — forbidding it is the job of the
-     * {@code DistinctLinks} constraint, which each kind of network switches on or off.
-     *
-     * @param node1    {@code Node}
-     * @param node2    {@code Node}
-     * @param directed {@code boolean}
-     *                 {@code graph}
+     * objects joining the same pair of nodes. Forbidding it is the job of the {@code DistinctLinks}
+     * constraint, which each kind of network switches on or off.
      *
      * @return the {@link Link} just created
      */
@@ -206,11 +196,8 @@ public class Graph<T> {
     }
 
     /**
-     * Removes a link between two nodes. Removing one that does not exist does nothing.
-     *
-     * @param node1    {@code Node}
-     * @param node2    {@code Node}
-     * @param directed {@code boolean}
+     * Removes the link that {@link #getLink(Object, Object, boolean)} finds for these arguments.
+     * Removing one that does not exist does nothing.
      */
     public void removeLink(T node1, T node2, boolean directed) {
         Link<T> link = getLink(node1, node2, directed);
@@ -221,8 +208,6 @@ public class Graph<T> {
 
     /**
      * Removes a link, in both of its representations.
-     *
-     * @param link Link&#60;T&#62;
      */
     public void removeLink(Link<T> link) {
         T node1 = link.getFrom();
@@ -241,22 +226,18 @@ public class Graph<T> {
     }
     
     /**
-     * Returns the link between {@code node1} and {@code node2}.
+     * Returns the first directed link from {@code node1} to {@code node2} when {@code directed} is
+     * {@code true}, or the first undirected link joining them otherwise.
      *
-     * @param node1    {@code Node}
-     * @param node2    {@code Node}
-     * @param directed {@code boolean}
-     *
-     * @return The link between node1 and node2, if it exists, otherwise
-     * returns {@code null}
+     * @return the link, or {@code null} if there is none
      */
     public Link<T> getLink(T node1, T node2, boolean directed) {
         List<Link<T>> linksNode = nodeLinks.get(node1);
         if (linksNode != null) {
             for (Link<T> link : linksNode) {
                 // Two disjuncts, parenthesised for clarity: a matching directed link, or a matching
-                // undirected one. For directed links getFrom()==node1 is also checked (added
-                // 06/01/2020) so a self-loop does not match any link merely ending in node2.
+                // undirected one. For directed links getFrom()==node1 is also checked so a
+                // self-loop does not match any link merely ending in node2.
                 if ((directed && link.isDirected()
                         && link.getFrom().equals(node1) && link.getTo().equals(node2))
                         || (!directed && !link.isDirected() && link.contains(node2))) {
@@ -272,10 +253,10 @@ public class Graph<T> {
     /**
      * Does nothing: the links of a graph are explicit from the moment they are added.
      *
-     * @param createLabelledLinks {@code boolean}. Ignored. Labelled links, when needed, are built
-     *                            by whoever needs them — see {@link LabelledLink}.
+     * @param createLabelledLinks ignored. Labelled links, when needed, are built by whoever needs
+     *                            them — see {@link LabelledLink}.
      *
-     * @deprecated there is nothing left to materialise.
+     * @deprecated it does nothing.
      */
     @Deprecated @SuppressWarnings("unused")
     public void makeLinksExplicit(boolean createLabelledLinks) {
@@ -284,8 +265,6 @@ public class Graph<T> {
 
     /**
      * Removes every link between {@code node} and its neighbors, in both representations.
-     *
-     * @param node {@code Node}
      */
     public void removeLinks(T node) {
 
@@ -354,17 +333,14 @@ public class Graph<T> {
     }
     
     /**
-     * {@code node1} and {@code node2} belongs to this graph. Otherwise this method always returns {@code false}.
+     * Checks whether there is a path from {@code node1} to {@code node2} that uses none of the links
+     * in {@code linksToIgnore}. Returns {@code false} if either node is {@code null} or does not
+     * belong to this graph, and {@code true} if both are the same object.
      *
-     * @param node1         {@code Node}.
-     * @param node2         {@code Node}.
-     * @param directed      {@code boolean}. If this parameter is true, this
+     * @param directed      if this parameter is true, this
      *                      method returns {@code true} only if there is a directed path;
      *                      otherwise, this method returns {@code true} if there is any path.
-     * @param linksToIgnore the links to ignore
-     *
-     * @return {@code true} if it exists a path between node1 and node2
-     * with a criterion to go from a node to another.
+     * @param linksToIgnore the links the path may not use; not {@code null}
      */
     public boolean existsPath(T node1, T node2, boolean directed, List<Link<T>> linksToIgnore) {
         if ((node1 == null) || (node2 == null)) {
@@ -386,11 +362,8 @@ public class Graph<T> {
         nodesToExpand.push(node1);
         markedNodes[nodes.indexOf(node1)] = true;
 
-        // The search walks links, not neighbours. It used to translate the links to ignore into
-        // the neighbours they lead to and then walk the adjacency lists, which are lists of nodes:
-        // ignoring one link therefore ignored the pair of nodes, and any second link joining that
-        // same pair went with it. Two nodes joined both ways were a loop that a search for loops could not
-        // see, because ignoring one of the two links hid the other one as well.
+        // The search walks links, not neighbours, so that ignoring one link does not also ignore
+        // another link joining the same pair of nodes.
         while (!nodesToExpand.isEmpty()) {
             T expandingNode = nodesToExpand.pop(); // the top of the stack
             for (Link<T> link : getLinks(expandingNode)) {
@@ -431,9 +404,7 @@ public class Graph<T> {
      * yet. All nodes in {@code nodeList} belong to {@code this} graph.
      * <p>
      * Only <em>undirected</em> links are taken into account: a pair already joined by a directed
-     * link gets an undirected one as well, so the two end up joined twice. Every caller either
-     * works on an undirected (Markov) network or removes all the links beforehand, so this cannot
-     * happen today; it is documented because a mixed graph would make it possible.
+     * link gets an undirected one as well, so the two end up joined twice.
      *
      * @param nodeList {@code Collection} of nodes of this graph.
      */
@@ -452,7 +423,7 @@ public class Graph<T> {
     }
     
     /**
-     * @param node {@code Node}
+     * Removes {@code node} from the graph, together with every link that touches it.
      */
     public void removeNode(T node) {
         removeLinks(node);
@@ -466,11 +437,6 @@ public class Graph<T> {
     
     /**
      * Adds an implicit link by setting cross references between the two nodes. Both nodes must belong to the same graph.
-     *
-     * @param node1    {@code Node}
-     * @param node2    {@code Node}
-     * @param directed {@code boolean}
-     *
      */
     private void addImplicitLink(T node1, T node2, boolean directed) {
         if (directed) {
@@ -500,10 +466,6 @@ public class Graph<T> {
     /**
      * Removes an implicit link by deleting cross references between the two
      * nodes. The two nodes must belong to the same graph
-     *
-     * @param node1    {@code Node}
-     * @param node2    {@code Node}
-     * @param directed {@code boolean}
      */
     private void removeImplicitLink(T node1, T node2, boolean directed) {
         if (directed) {
@@ -524,7 +486,7 @@ public class Graph<T> {
     }
     
     /**
-     * @param node {@code T}
+     * Adds {@code node} to the graph, without links. The node must not be in the graph already.
      */
     public void addNode(T node) {
         nodes.add(node);
@@ -536,6 +498,7 @@ public class Graph<T> {
      * <ol>
      * <li>Number of nodes.
      * <li>List of nodes. For each node calls {@code node.toString()}.
+     * <li>List of links, each one once.
      * </ol>
      */
     public String toString() {

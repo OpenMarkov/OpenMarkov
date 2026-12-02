@@ -12,6 +12,8 @@ import java.util.LinkedHashMap;
 import java.util.Set;
 
 /**
+ * An ordered collection of strings, each with its own {@link Properties}, which can be {@code null}.
+ *
  * @author Manuel Arias
  */
 public class StringsWithProperties {
@@ -37,7 +39,8 @@ public class StringsWithProperties {
 	}
 
 	/**
-	 * Constructor based in a previous LinkedHashMap
+	 * Constructor based in a previous LinkedHashMap. The map is copied, but its {@code Properties} objects are
+	 * shared.
 	 *
 	 * @param stringsWithProperties LinkedHashMap with key type = String and
 	 *                              value type = Properties
@@ -55,7 +58,7 @@ public class StringsWithProperties {
 
 	/**
 	 * @param propertyName Property name
-	 * @param string String property
+	 * @param string the string whose property is wanted
 	 * @return A string property if it exists or {@code null} otherwise.
 	 */
 	public Object get(String string, String propertyName) {
@@ -75,16 +78,15 @@ public class StringsWithProperties {
 	}
 
 	/**
-	 * @param string {@code String}
 	 * @return All the properties of a given {@code String}, or {@code null}
-	 * if the string does not exists. {@code Properties}.
+	 * if the string does not exist or has no properties.
 	 */
 	public Properties getProperties(String string) {
 		return stringsWithProperties.get(string);
 	}
 
 	/**
-	 * @param key {@code String}
+	 * Adds {@code key} with no properties; a key that is already there keeps its properties.
 	 */
 	public void put(String key) {
 		Properties properties = stringsWithProperties.get(key);
@@ -92,9 +94,7 @@ public class StringsWithProperties {
     }
 
 	/**
-	 * @param key           {@code String}
-	 * @param propertyName  {@code String}
-	 * @param propertyValue {@code String}
+	 * Sets the property {@code propertyName} of {@code key}, adding the key if it is not there yet.
 	 */
 	public void put(String key, String propertyName, String propertyValue) {
 		Properties properties = stringsWithProperties.get(key);
@@ -106,8 +106,8 @@ public class StringsWithProperties {
 	}
 
 	/**
-	 * @param key        {@code String}
-	 * @param properties {@code Properties}
+	 * Gives {@code key} the properties {@code properties}, or empty properties if it is {@code null}, replacing the
+	 * ones it had.
 	 */
 	public void put(String key, Properties properties) {
 		if (properties == null) {
@@ -119,9 +119,7 @@ public class StringsWithProperties {
 	}
 
 	/**
-	 * Removes they key and all its properties.
-	 *
-	 * @param key {@code String}
+	 * Removes the key and all its properties.
 	 */
 	public void remove(String key) {
 		stringsWithProperties.remove(key);
@@ -132,10 +130,9 @@ public class StringsWithProperties {
 	}
 
 	/**
-	 * @param key          {@code String}
-	 * @param propertyName {@code String}
-	 * @return The object stored with {@code key} or {@code null} if
-	 * it does not exists.
+	 * Removes the property {@code propertyName} of {@code key}.
+	 *
+	 * @return the value of the property removed, or {@code null} if there was none.
 	 */
 	public Object remove(String key, String propertyName) {
 		Object removedObject = null;
@@ -147,10 +144,7 @@ public class StringsWithProperties {
 	}
 
 	/**
-	 * Renames the key entry
-	 *
-	 * @param key    {@code String}
-	 * @param newKey {@code String}
+	 * Renames the key entry, which moves to the end of the order.
 	 */
 	public void rename(String key, String newKey) {
 		Properties properties = stringsWithProperties.get(key);
@@ -158,23 +152,17 @@ public class StringsWithProperties {
         stringsWithProperties.put(newKey, properties);
 	}
 
-	/**
-	 * @return {@code boolean}
-	 */
 	public boolean isEmpty() {
 		return stringsWithProperties.isEmpty();
 	}
 
 	/**
-	 * @return {@code StringsWithProperties}
+	 * @return a copy that has its own map but shares the {@code Properties} objects with this one.
 	 */
 	public StringsWithProperties copy() {
 		return new StringsWithProperties(stringsWithProperties);
 	}
 
-	/**
-	 * @return {@code String}
-	 */
 	public String toString() {
         String out = "";
 		Set<String> strings = stringsWithProperties.keySet();

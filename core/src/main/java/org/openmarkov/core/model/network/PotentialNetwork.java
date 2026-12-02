@@ -36,7 +36,9 @@ public interface PotentialNetwork extends GraphNetwork {
     List<Potential> getPotentialsByRole(PotentialRole role);
     List<Potential> getPotentialsByType(NodeType nodeType);
     List<Potential> getAdditivePotentials();
+    /** Returns the potentials of the nodes, taking the nodes in topological order. */
     List<Potential> getSortedPotentials();
+    /** Returns the potentials that depend on no variable. */
     List<Potential> getConstantPotentials();
     int             getNumPotentials();
 

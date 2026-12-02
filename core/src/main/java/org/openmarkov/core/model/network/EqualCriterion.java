@@ -6,7 +6,8 @@ import java.util.Objects;
 
 
 /**
- * A criterion has a name and the units of measure, subclass equal due to I don't know how equality should be treated in other netorks
+ * A criterion that is equal to any other {@code EqualCriterion} with the same name, as {@link #sameName} compares
+ * names.
  * TODO Implement equal method in Criterion or change the name of this class
  *
  * @author cmyago
@@ -24,7 +25,7 @@ public class EqualCriterion extends Criterion {
 
 
 	/**
-	 * Constructor with only one parameter
+	 * Creates a criterion whose unit is the default one, {@code "---"}.
 	 *
 	 * @param criterionName Name of the criterion
 	 */

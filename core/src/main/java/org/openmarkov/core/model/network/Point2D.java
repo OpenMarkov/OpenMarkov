@@ -5,6 +5,9 @@ import org.openmarkov.core.localize.ClassLocalizable;
 import java.io.Serial;
 import java.io.Serializable;
 
+/**
+ * Holder of {@link Point2D.Double}, a point in the plane.
+ */
 public class Point2D {
     /**
      * The {@code Double} class defines a point specified in
@@ -55,7 +58,7 @@ public class Point2D {
         }
         
         /**
-         * {@inheritDoc}
+         * Returns the X coordinate of this point.
          *
          * @since 1.2
          */
@@ -64,7 +67,7 @@ public class Point2D {
         }
         
         /**
-         * {@inheritDoc}
+         * Returns the Y coordinate of this point.
          *
          * @since 1.2
          */
@@ -81,7 +84,7 @@ public class Point2D {
         }
         
         /**
-         * {@inheritDoc}
+         * Moves this point to the given coordinates.
          *
          * @since 1.2
          */
@@ -103,7 +106,7 @@ public class Point2D {
         }
         
         /**
-         * Use serialVersionUID from JDK 1.6 for interoperability.
+         * The same value as the serialVersionUID of {@code java.awt.geom.Point2D.Double}.
          */
         @Serial
         private static final long serialVersionUID = 6150783262733311327L;

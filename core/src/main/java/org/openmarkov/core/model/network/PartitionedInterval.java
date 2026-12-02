@@ -13,7 +13,8 @@ import java.io.Serializable;
 import java.util.Arrays;
 
 /**
- * Defines a set of intervals
+ * An interval of real numbers divided into consecutive subintervals, given by their limits and by whether each limit
+ * belongs to the subinterval on its left or to the one on its right.
  *
  * @author fjdiez
  * @author manuel
@@ -29,6 +30,11 @@ public class PartitionedInterval implements Cloneable, Serializable, ClassLocali
      */
     protected double[] limits;
     
+    /**
+     * For each limit, {@code true} if it belongs to the subinterval on its left and {@code false} if it belongs to the
+     * one on its right. The first limit belongs to the interval only when it is {@code false}, and the last one only
+     * when it is {@code true}.
+     */
     protected boolean[] belongsToLeftSide;
     
     /**
@@ -71,7 +77,9 @@ public class PartitionedInterval implements Cloneable, Serializable, ClassLocali
     /**
      * Creates a {@code PartitionedInterval} from an Object[][] table
      *
-     * @param values Values
+     * @param values one row per subinterval: column 2 holds the left bracket, column 3 the lower limit, column 5 the
+     *               upper limit and column 6 the right bracket. This is not the layout that
+     *               {@link #convertToTableFormat()} produces.
      */
     public PartitionedInterval(Object[][] values) {
         int i;
@@ -122,8 +130,6 @@ public class PartitionedInterval implements Cloneable, Serializable, ClassLocali
     }
     
     /**
-     * @param number {@code double}
-     *
      * @return The number of subinterval where is located the number (0, 1, ...)
      * or -1 if it is outside
      */
@@ -144,9 +150,8 @@ public class PartitionedInterval implements Cloneable, Serializable, ClassLocali
     }
     
     /**
-     * This method remove the index-th subinterval.
-     *
-     * @param index {@code int}
+     * Removes the upper limit of the index-th subinterval, which merges it with the next one. If it is the last
+     * subinterval, it is removed and the interval ends at its lower limit.
      */
     public void removeSubinterval(int index) {
         double[] newLimits = new double[limits.length - 1];
@@ -166,78 +171,52 @@ public class PartitionedInterval implements Cloneable, Serializable, ClassLocali
         
     }
     
-    /**
-     * @return numSubintervals. {@code int}
-     */
     public int getNumSubintervals() {
         return numSubintervals = limits.length - 1;
     }
     
     /**
-     * @return limits. {@code double[]}
+     * @return the array of limits itself, not a copy.
      */
     public double[] getLimits() {
         return limits;
     }
     
-    /**
-     * @param index Index
-     *
-     * @return limit. {@code double}
-     */
     public double getLimit(int index) {
         return limits[index];
     }
     
     /**
-     * @return belongsToLeftSide. {@code boolean[]}
+     * @return the array {@link #belongsToLeftSide} itself, not a copy.
      */
     public boolean[] getBelongsToLeftSide() {
         return belongsToLeftSide;
     }
     
-    /**
-     * @param index {@code int}
-     *
-     * @return belongsToLeftSide. {@code boolean}
-     */
     public boolean getBelongsToLeftSide(int index) {
         return belongsToLeftSide[index];
     }
     
     /**
-     * @param index {@code int}
-     *
-     * @return belongsTo. {@code String}
+     * @return {@code "left"} if the limit of that index belongs to the subinterval on its left, {@code "right"}
+     * otherwise.
      */
     public String getBelongsTo(int index) {
         return belongsToLeftSide[index] ? "left" : "right";
     }
     
-    /**
-     * @return min
-     */
     public double getMin() {
         return limits[0];
     }
     
-    /**
-     * @return max
-     */
     public double getMax() {
         return limits[getNumSubintervals()];
     }
     
-    /**
-     * @return leftClosed
-     */
     public boolean isLeftClosed() {
         return !belongsToLeftSide[0];
     }
     
-    /**
-     * @return rightClosed
-     */
     public boolean isRightClosed() {
         return belongsToLeftSide[getNumSubintervals()];
     }
@@ -264,7 +243,8 @@ public class PartitionedInterval implements Cloneable, Serializable, ClassLocali
      * Convert a PartitionedInterval in an array of arrays of objects with the
      * same elements.
      *
-     * @return an array of arrays of objects that has the same elements.
+     * @return one row per subinterval, with six columns: an empty name, the left bracket, the lower limit, a comma,
+     * the upper limit and the right bracket.
      */
     public Object[][] convertToTableFormat() {
         
@@ -292,7 +272,7 @@ public class PartitionedInterval implements Cloneable, Serializable, ClassLocali
     }
     
     /**
-     * print a readable format of the Partitioned Interval
+     * Returns a readable description of the subintervals.
      */
     public String toString() {
         String out = "Partitioned Interval \n  > numSubIntervals = " + getNumSubintervals() + "\n";
@@ -309,11 +289,8 @@ public class PartitionedInterval implements Cloneable, Serializable, ClassLocali
     }
     
     /**
-     * Indicates whether some other object is "equal to" this one. The graph
-     * which the node belongs to is not compared.
-     *
-     * @param obj object to compare with this one. It must be a NodeProperties
-     *            instance.
+     * Indicates whether some other object is "equal to" this one: another partitioned interval with the same limits,
+     * each belonging to the same side.
      */
     @Override public boolean equals(Object obj) {
         
@@ -343,15 +320,11 @@ public class PartitionedInterval implements Cloneable, Serializable, ClassLocali
     /**
      * Consistent with {@link #equals}, which compares the two arrays element by element.
      *
-     * <p>The limits are folded in one by one rather than with {@code Arrays.hashCode}, because equals
-     * compares them with {@code ==} and {@code ==} says that -0.0 equals 0.0 while
-     * {@code Double.hashCode} gives them different numbers. Adding 0.0 turns -0.0 into 0.0 and leaves
-     * every other value alone, so the two agree. (Two intervals holding NaN are never equal under
-     * {@code ==}, so that case needs nothing.)
+     * <p>Each limit is hashed after adding 0.0, which turns -0.0 into 0.0, because {@code equals} compares
+     * limits with {@code ==}, for which -0.0 equals 0.0.
      *
-     * <p>Both arrays are written in place by {@code changeLimit} and its neighbours, so this hash can
-     * move. No hash-based collection of partitioned intervals exists in the code today; if one is ever
-     * added, it must not hold an interval that is still being edited.
+     * <p>The hash changes when the interval is edited ({@code changeLimit}, {@code removeSubinterval}, or the
+     * arrays returned by the getters), so an interval must not be edited while a hash-based collection holds it.
      */
     @Override public int hashCode() {
         int result = Arrays.hashCode(belongsToLeftSide);

@@ -16,7 +16,7 @@ import java.io.Serializable;
 
 /**
  * Enumerates the domain types a variable can have: discrete finite states,
- * continuous numeric, or discretized (continuous domain mapped to intervals).
+ * continuous numeric, discretized (continuous domain mapped to intervals), or event.
  *
  * @author manuel
  */
@@ -55,6 +55,9 @@ public enum VariableType implements Serializable, Localizable {
         return this.toString();
     }
     
+    /**
+     * Returns the variable types allowed for a node of type {@code nodeType}; none for SV_SUM and SV_PRODUCT.
+     */
     public static VariableType[] of(NodeType nodeType){
        return switch (nodeType){
            case CHANCE, DECISION -> new VariableType[]{VariableType.FINITE_STATES, VariableType.DISCRETIZED, VariableType.NUMERIC};

@@ -37,7 +37,7 @@ public final class ProbNetAgentManager {
     /**
      * Adds, removes, or rearranges an agent in the network's agent list.
      * <p>
-     * For {@code REMOVE}, the agent is also cleared from any decision node
+     * For {@code REMOVE}, the agent is also cleared from any node
      * it was assigned to. For {@code DOWN}, {@code RENAME}, and {@code UP},
      * the entire agent list is replaced from {@code dataTable}.
      *

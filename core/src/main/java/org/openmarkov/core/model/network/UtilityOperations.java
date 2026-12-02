@@ -17,12 +17,17 @@ import org.openmarkov.core.model.network.potential.SumPotential;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Static operations on utilities: scaling the potentials of the utility nodes of a network by the scales of their
+ * criteria, and the sums over cycles (Riemann sums and half-cycle corrections) defined in Elbasha 2016.
+ */
 public class UtilityOperations {
 
 	/**
 	 * A sum of utilities leaves a scale or a discount to its parents, but a product, a formula or
 	 * any other combination receives it once, itself. A utility node below one of those, even
-	 * through sums, must not be scaled: its factor is applied there.
+	 * through sums, must not be scaled: its factor is applied there. Returns whether {@code utilityNode} is such a
+	 * node.
 	 */
 	public static boolean getsItsFactorBelow(Node utilityNode) {
 		for (Node child : utilityNode.getChildren()) {
@@ -41,11 +46,11 @@ public class UtilityOperations {
 	}
 
 	/**
-	 * Transform a multicriteria net into an unicriterion net. All the utility
-	 * potentials are adjusted according to the scales defined in their
-	 * criteria.
+	 * Transform a multicriteria net into an unicriterion net. The potentials of each utility node that has a
+	 * criterion, and whose factor is not applied below it ({@link #getsItsFactorBelow}), are replaced by copies
+	 * multiplied by the unicriterion scale of the criterion; such a node without potentials is removed.
 	 *
-	 * @param probNet Network
+	 * @param probNet Network, which is modified
 	 */
 	public static void transformToUnicriterion(ProbNet probNet) {
 //		Criterion globalCriterion = new Criterion(Criterion.C_GLOBALCRITERION);
@@ -82,7 +87,9 @@ public class UtilityOperations {
 	}
 
 	/**
-	 * Transform the probNet scaling the utility potentials with the cost-effectiveness scale
+	 * Transform the probNet scaling the utility potentials with the cost-effectiveness scale. Each utility node that
+	 * has a criterion, and whose factor is not applied below it ({@link #getsItsFactorBelow}), gets a copy of its
+	 * first potential multiplied by that scale as its only potential; if the scale is 0, the node is removed.
 	 *
 	 * @param probNet transformed probNet
 	 */

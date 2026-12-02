@@ -55,12 +55,12 @@ public class CycleLength implements ClassLocalizable {
     }
     
     /**
-     * Get the adjusted discount in cycles
+     * Converts a discount rate to the equivalent rate per cycle. A rate given per cycle is returned unchanged.
      *
      * @param cycleUnit         ProbNet cycle selected unit
      * @param cycleLength       ProbNet cycle length
      * @param unitToBeConverted Actual discount unit
-     * @param discount          Value of the discount
+     * @param discount          Value of the discount, as a fraction (0.03 for 3%)
      *
      * @return Discount per cycle length
      */

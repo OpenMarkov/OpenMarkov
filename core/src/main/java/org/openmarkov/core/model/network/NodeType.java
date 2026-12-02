@@ -20,11 +20,9 @@ import java.io.Serializable;
  * <li>CHANCE
  * <li>DECISION
  * <li>UTILITY
+ * <li>EVENT
  * <li>SV_SUM
  * <li>SV_PRODUCT
- * <li>COST
- * <li>EFFECTIVENESS
- * <li>CE (Cost-Effectiveness)
  * </ol>
  *
  * @author manuel

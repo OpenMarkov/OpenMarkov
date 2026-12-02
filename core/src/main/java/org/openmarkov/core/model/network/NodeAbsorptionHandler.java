@@ -21,9 +21,6 @@ import java.util.List;
 /**
  * Handles the absorption of a node into its utility child, updating
  * potentials and graph links accordingly.
- * <p>
- * Extracted from {@link Node} to separate complex domain logic from
- * the node's core identity and CRUD responsibilities.
  *
  * @author Manuel Arias
  */
@@ -44,13 +41,15 @@ public final class NodeAbsorptionHandler {
     }
 
     /**
-     * Absorbs {@code absorbedVariable}'s node into its single utility child,
-     * multiplying (for chance parents) or maximizing (for decision parents)
-     * the potentials and updating the graph links.
+     * Absorbs {@code absorbedVariable}'s node into its first child, which is expected to be its only child and a
+     * utility node. For a chance node, each potential of the child is multiplied by the node's probability table and
+     * the variable is summed out, and the parents of the node become parents of the child. For a decision node, the
+     * variable is maximized out of each potential of the child. The absorbed node itself is not removed.
      *
-     * @param node             the node performing the absorption (the utility child's context)
+     * @param node             a node of the network that contains {@code absorbedVariable}; only its network is used
      * @param absorbedVariable the variable whose node is being absorbed
      * @return what changed, for the edit that has to undo it
+     * @throws NonProjectablePotentialException if a potential involved cannot be converted to a table
      */
     public static Absorption absorbNodeConsistently(Node node, Variable absorbedVariable) throws NonProjectablePotentialException {
         ProbNet probNet = node.getProbNet();
