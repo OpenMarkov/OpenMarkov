@@ -16,7 +16,9 @@ import java.awt.*;
 import java.util.Map;
 
 /**
- * Dialog for selecting a labeled branch to use as a reference in a TreeADD potential.
+ * Dialog for selecting a labeled branch to use as a reference in a TreeADD potential. It offers the labels whose
+ * potential uses only variables among the parent variables of the branch; on OK, the branch references the chosen
+ * one.
  */
 @SuppressWarnings("serial") public class SetReferenceDialog extends OkCancelDialog {
 
@@ -26,7 +28,7 @@ import java.util.Map;
 
 	public SetReferenceDialog(Window owner, TreeADDBranch branch, TreeADDPotential rootTreeADDPotential) {
 		super(owner);
-		// Named as the entry of the menu that opens it: it opened without a title (error 181)
+		// Named as the entry of the menu that opens it (error 181)
 		setTitle(stringDatabase.getString("TreeADD.SetReference"));
 		this.branch = branch;
 		labels = new JComboBox<>();

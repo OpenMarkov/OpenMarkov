@@ -18,7 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Panel with checkboxes for selecting which states to add to a TreeADD branch.
+ * Panel with a check box for each state of the root variable of a branch of a tree that the branch does not have,
+ * for choosing the states to add to it.
  */
 @SuppressWarnings("serial") public class AddStatesCheckBoxPanel extends JPanel {
 	private final List<JCheckBox> checkBoxes = new ArrayList<JCheckBox>();
@@ -32,6 +33,10 @@ import java.util.List;
 		repaint();
 	}
 
+	/**
+	 * Adds a check box for each state of the root variable of the branch that the branch does not have; the constructor
+	 * calls it.
+	 */
 	public void initialize() {
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 		// setLayout(new BorderLayout());

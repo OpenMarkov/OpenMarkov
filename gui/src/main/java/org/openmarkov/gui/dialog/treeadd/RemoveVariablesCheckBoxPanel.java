@@ -16,7 +16,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Panel with checkboxes for selecting which variables to remove from a TreeADD branch.
+ * Panel with a check box for each variable of the potential of a branch of a tree except the first one, for choosing
+ * the variables to remove from it.
  */
 @SuppressWarnings("serial") public class RemoveVariablesCheckBoxPanel extends JPanel {
 
@@ -31,6 +32,9 @@ import java.util.List;
 		repaint();
 	}
 
+	/**
+	 * Adds a check box for each variable of the potential of the branch except the first one; the constructor calls it.
+	 */
 	public void initialize() {
 		//setLayout(new BorderLayout());
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));

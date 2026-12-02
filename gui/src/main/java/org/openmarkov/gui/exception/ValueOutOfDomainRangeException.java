@@ -4,6 +4,9 @@ import org.openmarkov.core.exception.IBundledOpenMarkovException;
 import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.model.network.PartitionedInterval;
 
+/**
+ * Exception thrown when the user gives a numeric variable a value outside its domain.
+ */
 public class ValueOutOfDomainRangeException extends OpenMarkovException {
     
     public ValueOutOfDomainRangeException(double numericValue, PartitionedInterval domain) {

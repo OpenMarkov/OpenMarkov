@@ -15,7 +15,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 
 /**
- * Class that shows a window with OpenMarkov shortcuts
+ * Modal dialog that lists the keyboard shortcuts of OpenMarkov in two tables: those specific to OpenMarkov and the
+ * common ones.
  *
  * @author IagoParis - 29/10/2018
  * @version 1.0
@@ -25,7 +26,6 @@ public class ShortcutsBox extends JDialog implements ActionListener {
 	/** ID for serialization checks **/
 	private static final long serialVersionUID = -2926600957370532010L;
 
-	/** String database **/
 	private final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
 
 	/* List of known shortcuts */
@@ -61,7 +61,7 @@ public class ShortcutsBox extends JDialog implements ActionListener {
 
 
 	/**
-	 * Constructor on a parent JFrame
+	 * Builds the dialog and shows it; since the dialog is modal, the constructor returns when the user closes it.
 	 */
 	public ShortcutsBox(JFrame parent) {
 		super(parent, "", true);
@@ -181,7 +181,7 @@ public class ShortcutsBox extends JDialog implements ActionListener {
 	 * @param actionEvent A possible OK click
 	 */
 	@Override public void actionPerformed(ActionEvent actionEvent) {
-        // Reusing about box foreground
+        // Reusing about box text
 		if (actionEvent.getActionCommand().equals(stringDatabase.getString("AboutBox.OK.Text"))) {
 			this.dispose();
 		}

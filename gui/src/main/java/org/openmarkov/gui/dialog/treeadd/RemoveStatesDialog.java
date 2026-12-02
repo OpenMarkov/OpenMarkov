@@ -15,7 +15,8 @@ import javax.swing.*;
 import java.awt.*;
 
 /**
- * Dialog for selecting states to dissociate (remove) from a TreeADD branch.
+ * Dialog for selecting states to dissociate (remove) from a TreeADD branch. It does not change the branch: the caller
+ * reads the check boxes after {@link #requestValues()}.
  */
 @SuppressWarnings("serial") public class RemoveStatesDialog extends OkCancelDialog {
 
@@ -25,7 +26,7 @@ import java.awt.*;
 
 	public RemoveStatesDialog(Window owner, TreeADDBranch treeADDBranch, TreeADDPotential parentTreeADD) {
 		super(owner);
-		// Named as the entry of the menu that opens it: it opened without a title (error 181)
+		// Named as the entry of the menu that opens it (error 181)
 		setTitle(stringDatabase.getString("TreeADD.DissociateStates"));
 		this.treeADDBranch = treeADDBranch;
 		this.parentTreeADD = parentTreeADD;
@@ -71,6 +72,9 @@ import java.awt.*;
 
 	}
     
+    /**
+     * Shows the dialog and returns the button the user closed it with.
+     */
     public ChosenOption requestValues() {
 
 		setVisible(true);

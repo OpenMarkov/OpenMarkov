@@ -14,7 +14,8 @@ import org.openmarkov.gui.dialog.common.OkCancelDialog;
 import java.awt.*;
 
 /**
- * Dialog for selecting variables to add as conditioning variables in a TreeADD subtree.
+ * Dialog for selecting variables to add to the potential of a leaf of a tree. It does not change the potential: the
+ * caller reads the choice from {@link #getJPanelVariables()} after {@link #requestValues()}.
  */
 @SuppressWarnings("serial") public class AddVariablesDialog extends OkCancelDialog {
 
@@ -24,7 +25,7 @@ import java.awt.*;
 
 	public AddVariablesDialog(Window owner, TreeADDBranch treeADDBranch, TreeADDPotential parentTreeADD) {
 		super(owner);
-		// Named as the entry of the menu that opens it: it opened without a title (error 181)
+		// Named as the entry of the menu that opens it (error 181)
 		setTitle(stringDatabase.getString("TreeADD.AddVariables"));
 		this.treeADDBranch = treeADDBranch;
 		this.parentTreeADD = parentTreeADD;
@@ -70,6 +71,9 @@ import java.awt.*;
 
 	}
     
+    /**
+     * Shows the dialog and returns the button the user closed it with.
+     */
     public ChosenOption requestValues() {
 
 		setVisible(true);

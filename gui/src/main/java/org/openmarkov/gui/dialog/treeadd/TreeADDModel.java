@@ -20,7 +20,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Model of a {@code TreeADDPotential}. It is used by a {@code JTree} and by {@code TreeADDController}.
+ * Tree model that shows a {@code TreeADDPotential} in a {@code JTree}: the children of a tree are its branches, and
+ * the only child of a branch is its potential or, when the branch is a reference, the label it references.
  *
  * @author jfernandez
  * @author myebra
@@ -46,9 +47,6 @@ public class TreeADDModel implements TreeModel {
         this.treeADDPotentialRoot = treeADDPotential;
     }
     
-    /**
-     *
-     */
     @Override public Object getRoot() {
         return treeADDPotentialRoot;
     }
@@ -79,15 +77,10 @@ public class TreeADDModel implements TreeModel {
     }
     
     /**
-     * It is assumed that Object parent is a TreeADDPotential
-     * It could returns two different kind of Potentials: a TreeADDPotential or a Table potential
-     * It is assumed that object parent will be always a TreeADDPotential, it could be the root
-     * or a subtree.
-     * It children could be a TablePotential, another TreADDPotential (subtree) or a reference to another TreADDPotential (subtree) or a TablePotential
-     * linked by a TreeADDBranch
+     * Returns, for a tree, its branch at {@code index}; for a branch, whatever {@code index} is, its potential or, when
+     * the branch is a reference, the label it references; and {@code null} for a leaf or for a branch without
+     * potential.
      */
-    //if parent is a TreeADD the child must be a potential a tablePotential or a treeADDPotential (subtree)
-    //if parent is branch it returns a potential that could be a treeADDPotential or a TablePotential
     @Override public Object getChild(Object parent, int index) {
         if (isLeaf(parent)) {
             return null;
@@ -105,10 +98,12 @@ public class TreeADDModel implements TreeModel {
     }
     
     /**
+     * Returns the position of {@code objChild} among the children of {@code parent}: -1 when either is {@code null} or
+     * {@code objChild} is not a child of {@code parent}, and 0 when {@code parent} is a leaf.
+     *
      * @param parent   It is usually a TreeADDPotential
      * @param objChild It is usually a TreeADDBranch
      */
-    //parent must be a treeADD and child a treeADD or a potential
     @Override public int getIndexOfChild(Object parent, Object objChild) {
         if (parent == null || objChild == null) {
             return -1;//If either parent or child is null, returns -1
@@ -129,7 +124,7 @@ public class TreeADDModel implements TreeModel {
      * node´s attributes have changed and may affect presentation
      * The node(s) have not changed locations in the tree or altered their children
      *
-     * @param path the path
+     * @param path the path of the node that changed
      */
     public void notifyNodesChanged(TreePath path) {
         TreeModelEvent e = new TreeModelEvent(this, path);
@@ -142,7 +137,7 @@ public class TreeADDModel implements TreeModel {
     /**
      * Alerts tree model listeners that the tree has drastically changed structure from a given node down
      *
-     * @param path the path
+     * @param path the path of the node below which the structure changed
      */
     public void notifyTreeStructureChanged(TreePath path) {
         TreeModelEvent e = new TreeModelEvent(this, path);
@@ -156,8 +151,8 @@ public class TreeADDModel implements TreeModel {
      * Alerts tree model listeners that a node has been inserted in the tree
      * Tree nodes could be treeADDs or potentials
      *
-     * @param path the path
-     * @param child the child
+     * @param path the path of the parent of the inserted node
+     * @param child the inserted node, which must already be in the tree
      */
     public void notifyTreeInsert(TreePath path, Object child) {
         int index = this.getIndexOfChild(path.getLastPathComponent(), child);
@@ -171,8 +166,8 @@ public class TreeADDModel implements TreeModel {
     /**
      * Alerts tree model listeners that a node has been removed in the tree
      *
-     * @param path the path
-     * @param child the child
+     * @param path the path of the parent of the removed node
+     * @param child the removed node, which must still be in the tree, since its position is looked up in it
      */
     public void notifyTreeRemove(TreePath path, Object child) {
         int index = this.getIndexOfChild(path.getLastPathComponent(), child);
@@ -183,11 +178,6 @@ public class TreeADDModel implements TreeModel {
         }
     }
     
-    /**
-     * @param obj the obj
-     * @param goal the goal
-     * @param path the path
-     */
     @SuppressWarnings("unused") private void notifyRecursiveNodeChanged(Object obj, Object goal, TreePath path) {
         TreePath newPath = path.pathByAddingChild(obj);
         
@@ -224,8 +214,8 @@ public class TreeADDModel implements TreeModel {
 		}
 	}*/
     
-    /* (non-Javadoc)
-     * @see javax.swing.tree.TreeModel#valueForPathChanged(javax.swing.tree.TreePath, java.lang.Object)
+    /**
+     * Not supported: always throws an {@link UnrecoverableException}.
      */
     @Override public void valueForPathChanged(TreePath path, Object newValue) {
         throw new UnrecoverableException(new NotSupportedOperationException());

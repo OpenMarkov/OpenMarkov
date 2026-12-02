@@ -31,6 +31,9 @@ import java.util.List;
 		repaint();
 	}
 
+	/**
+	 * Adds a check box for each state of the branch; the constructor calls it.
+	 */
 	public void initialize() {
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 		List<State> states = branch.getBranchStates();

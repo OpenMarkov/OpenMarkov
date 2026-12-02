@@ -64,7 +64,10 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * {@code JScrollPane} for creating and modifying {@code TreeADDPotential}s
+ * Scroll pane that shows a {@code TreeADDPotential} as a tree and lets the user change it through context menus: add
+ * or remove subtrees, change the root variable of a tree, join or separate the states of branches, split or change
+ * the intervals of a numeric variable, add variables to a leaf potential or remove them, edit a leaf potential, and
+ * set or remove labels and references.
  *
  * @author jfernandez
  * @author myebra
@@ -106,11 +109,9 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     private final Node node;
     
     /**
-     * Shows the tree in read only mode
+     * Creates the editor on a copy of the first potential of {@code node}, which must be a {@code TreeADDPotential}.
      *
-     * @param node the node
-     * @param cellRenderer the cell renderer
-     * @param readOnly the read only
+     * @param readOnly whether the editor starts in read-only mode; see {@link #setReadOnly(boolean)}
      */
     public TreeADDEditorPanel(TreeADDCellRenderer cellRenderer, Node node, boolean readOnly) {
         // A copy of the potential
@@ -121,11 +122,20 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         setReadOnly(readOnly);
     }
     
+    /**
+     * Creates an editor that starts editable, on a copy of the first potential of {@code node}, which must be a
+     * {@code TreeADDPotential}.
+     */
     public TreeADDEditorPanel(TreeADDCellRenderer cellRenderer, Node node) {
         this(cellRenderer, node, false);
     }
     
-    // 08/04/2020
+    /**
+     * Creates the editor on {@code treeADDPotential} itself, not on a copy, so the changes are made on it; {@code node}
+     * gives the network of its variables.
+     *
+     * @param readOnly whether the editor starts in read-only mode; see {@link #setReadOnly(boolean)}
+     */
     public TreeADDEditorPanel(TreeADDCellRenderer cellRenderer, Node node, TreeADDPotential treeADDPotential, boolean readOnly) {
         this.rootTreeADDPotential = treeADDPotential;
         this.node = node;
@@ -134,6 +144,9 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         setReadOnly(readOnly);
     }
     
+    /**
+     * Creates an editor that starts editable, on {@code treeADDPotential} itself, not on a copy.
+     */
     public TreeADDEditorPanel(TreeADDCellRenderer cellRenderer, Node node, TreeADDPotential treeADDPotential) {
         this(cellRenderer, node, treeADDPotential, false);
     }
@@ -159,25 +172,33 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         submenuAddStartTree.setText(stringDatabase.getString("TreeADD.StartNode"));
     }
     
+    /**
+     * Returns the tree being edited, with the changes made so far.
+     */
     public TreeADDPotential getTreePotential() {
         return rootTreeADDPotential;
     }
     
+    /**
+     * Expands the children of the node that the user has just expanded.
+     */
     public void treeExpanded(TreeExpansionEvent event) {
         TreePath treepath = event.getPath();
         Object tn1 = treepath.getLastPathComponent();
         TreeADDModel model = (TreeADDModel) jTree.getModel();
-        if (!model.isLeaf(tn1)) {// the object is a treeADDPotential
+        if (!model.isLeaf(tn1)) {// the object is a tree or a branch
             // Expand path adding branches to the treeADD path
             for (int i = 0; i < model.getChildCount(tn1); i++) {
-                Object child = model.getChild(tn1, i);// this must be a branch
+                Object child = model.getChild(tn1, i);// a branch, or the potential of a branch
                 jTree.expandPath(treepath.pathByAddingChild(child));
             }
         }
     }
     
-    // When clicking on a tree only can change top variable. If the tree does
-    // not have subtrees trees are only permitted to change buttom up order
+    /**
+     * Fills the context menu of a tree with the entry to change its root variable, which offers the other variables the
+     * tree can ask for; the menu stays empty when there is none.
+     */
     protected void setContextualMenuTreeADD(MouseEvent e, TreeADDPotential treeADD) {
         contextualMenu.removeAll();
         changeRootVariable.removeAll();
@@ -199,8 +220,10 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * @param e the e
-     * @param branch the branch
+     * Fills the context menu of a branch with the entries that apply to it: add a subtree, when the branch has none and
+     * some variable can still be asked for; remove its subtree; join states or, when it has several, separate them, for
+     * a variable with states; split the interval or, when it is not the whole domain, change it, for a numeric
+     * variable; set or remove its label; and set or remove a reference.
      */
     protected void setContextualMenuBranch(MouseEvent e, TreeADDBranch branch, TreePath branchPath) {
         contextualMenu.removeAll();
@@ -277,8 +300,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * @param e the e
-     * @param branch the branch
+     * Fills the context menu of the leaf potential of {@code branch}, unless it is a subtree, with the entries to edit
+     * it, to add variables to it when some can be added, and to remove variables from it when it has more than one.
      */
     protected void setContextualMenuPotential(MouseEvent e, TreeADDBranch branch, TreePath branchPath) {
         contextualMenu.removeAll();
@@ -306,12 +329,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Finds the list of variables that can be added to the potential
-     *
-     * @param branch the branch
-     * @param branchPath the branch path
-     *
-     * @return the list of variables that can be added to the potential
+     * Returns the variables that can be the root variable of a subtree added to {@code branch}: those the tree can ask
+     * for, except the root variable of the branch and those that a branch above has left with a single state.
      */
     private List<Variable> possibleRootVariables(TreeADDBranch branch, TreePath branchPath) {
         List<Variable> possibleRootVariables = TreeADDPotential.variablesToAskFor(
@@ -327,9 +346,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     
     /**
      * The variables with states, or discretized, that a branch above the one at {@code branchPath} has left with a
-     * single state: asking for them again below adds nothing. The two menus that offer variables used to write this
-     * rule twice, both times comparing with FINITE_STATES twice, so a discretized variable was offered again and
-     * adding its subtree died (error 160 of the pending list).
+     * single state: asking for them again below adds nothing (error 160 of the pending list).
      *
      * @param root the tree at the top of the path
      */
@@ -371,7 +388,9 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     *
+     * Runs the action of the context menu entry chosen, or of a double click, on the row where the mouse was. An action
+     * chosen on a potential acts on the branch above it, except changing the root variable of a tree. Afterwards, gives
+     * a copy of the potential to the branches whose reference has lost its label.
      */
     @Override public void actionPerformed(ActionEvent ae) {
         String actionComand = ae.getActionCommand();
@@ -453,6 +472,14 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         }
     }
     
+    /**
+     * Asks the user for new bounds of the interval of {@code branch} and applies them to it and to the neighbouring
+     * branches of the same tree. A bound outside the domain of the variable, or past the other current bound of the
+     * branch, throws an {@link InvalidArgumentException}.
+     *
+     * @throws ChangeDomainOfTreeADDIsNotAllowedException if the new interval would include an end of the domain of the
+     *                                                    variable that the domain leaves out
+     */
     private void changeInterval(ActionEvent ae, TreeADDBranch branch, TreePath path) throws ChangeDomainOfTreeADDIsNotAllowedException {
         
         TreePath parentPath = path.getParentPath();
@@ -646,11 +673,12 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Splits interval in a branch which top variable is continuous
+     * Asks the user for a threshold and splits the interval of {@code branch}, whose root variable is numeric, into two
+     * branches at it; one of them gets a copy of the potential.
      *
-     * @param ae the ae
-     * @param branch the branch
-     * @param path the path
+     * @throws InvalidLimitInTreeADDException             if the threshold equals a bound of the interval and falls on
+     *                                                    the same side as it
+     * @throws TriedToSplitIntervalOutsideBoundsException if the threshold is outside the interval
      */
     private void splitInterval(ActionEvent ae, TreeADDBranch branch, TreePath path) throws InvalidLimitInTreeADDException, TriedToSplitIntervalOutsideBoundsException {
         TreePath parentPath = path.getParentPath();
@@ -755,11 +783,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Removes a subtree from a branch
-     *
-     * @param ae the ae
-     * @param branch the branch
-     * @param path the path
+     * Replaces the subtree of {@code branch} with a uniform potential.
      */
     private void removeSubtree(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         TreePath parentPath = path.getParentPath();
@@ -811,6 +835,10 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         }
     }
     
+    /**
+     * Removes the variables the user chooses from the potential of {@code branch}, which is replaced by a uniform
+     * potential over the remaining ones.
+     */
     private void removeVariablesFromPotential(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         TreeADDPotential parentTreeADD = (TreeADDPotential) path.getParentPath().getLastPathComponent();
         RemoveVariablesDialog dialog = new RemoveVariablesDialog(ComponentUtilities.getOwner(this), branch, parentTreeADD);
@@ -833,7 +861,6 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 branchVariables.remove(variable);
             }
             UniformPotential newPotential = new UniformPotential(branchVariables, parentTreeADD.getPotentialRole());
-            //There is not utilityVariable any more
             /*
             if (parentTreeADD.isUtility()) {
                 newPotential.setUtilityVariable(parentTreeADD.getUtilityVariable());
@@ -848,9 +875,10 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * @param ae the ae
-     * @param branch the branch
-     * @param path the path
+     * Moves the states the user chooses out of {@code branch} into a new branch of the same tree, which gets a copy of
+     * the potential.
+     *
+     * @throws RemovingAllStatesIsNotAllowedException if the user chooses all the states of the branch
      */
     private void dissociateStates(ActionEvent ae, TreeADDBranch branch, TreePath path) throws RemovingAllStatesIsNotAllowedException {
         if (!(branch instanceof TreeADDBranch)) {
@@ -892,7 +920,6 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         }
         branch.setStates(branchStates);
         List<Variable> variables = new ArrayList<Variable>();
-        //parentTreeADD is TreeADDPotential.There is not utilityVariable any more
         //
                 /*
                 if (parentTreeADD.isUtility()) {
@@ -922,6 +949,10 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         }
     }
     
+    /**
+     * Adds to {@code branch} the states the user chooses, taking them out of the other branches of the same tree; the
+     * branches left without states are removed.
+     */
     private void associateStates(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         TreePath parentPath = path.getParentPath();
         TreeADDPotential parentTreeADD = (TreeADDPotential) parentPath.getLastPathComponent();
@@ -978,9 +1009,9 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * @param ae the ae
-     * @param treeADDPotential the tree add potential
-     * @param path the path
+     * Makes the variable of the chosen menu entry the root variable of {@code treeADDPotential}, whose branches are
+     * replaced by one branch for each state, or by one branch over the whole domain for a numeric variable, all with a
+     * uniform potential.
      */
     private void changeRootVariable(ActionEvent ae, TreeADDPotential treeADDPotential, TreePath path) {
         List<Variable> variables = treeADDPotential.getVariables();
@@ -1004,7 +1035,6 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         }
         //
         UniformPotential potential = new UniformPotential(potentialVariables, treeADDPotential.getPotentialRole());
-        // There is not utilityVariable any more
         /*
         if (treeADDPotential.getPotentialRole() == PotentialRole.UTILITY) {
             potential.setUtilityVariable(treeADDPotential.getUtilityVariable());
@@ -1046,6 +1076,10 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     // when clicking on a branch
+    /**
+     * Puts in {@code branch} a new subtree whose root variable is the one of the chosen menu entry; when a branch above
+     * already splits on that variable, the subtree only covers the states or the interval that branch leaves.
+     */
     private void addSubtree(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         List<Variable> parentVariables = branch.getParentVariables();
         JMenuItem menuRootVariable = (JMenuItem) ae.getSource();
@@ -1063,8 +1097,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             // restrict its number of states or the interval in which it is defined.
             if (newRootVariable.getVariableType() == VariableType.FINITE_STATES
                     || newRootVariable.getVariableType() == VariableType.DISCRETIZED) {
-                // The states of the nearest branch of it above. It used to take the first one with more than one
-                // state, which may not be the nearest, and died if all of them had one
+                // The states of the nearest branch of it above.
                 List<State> groupedStates = statesLeftAbove(path, newRootVariable, rootTreeADDPotential);
                 if (groupedStates != null) {
                     branchingStates = groupedStates.toArray(new State[0]);
@@ -1074,9 +1107,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 while (parentPath.getLastPathComponent() != rootTreeADDPotential) {
                     TreePath grandParentPath = parentPath.getParentPath();// branch
                     if (grandParentPath.getLastPathComponent() instanceof TreeADDBranch treeADDBranch) {
-                        // if a branch has more then one state is possible to
-                        // offer, as top variable, the top variable of this
-                        // branch
+                        // the interval of the nearest branch above that splits on this variable
                         // TreePath greatGrandFatherPath =
                         // grandParentPath.getParentPath();
                         if (treeADDBranch.getRootVariable() == newRootVariable) {
@@ -1093,7 +1124,6 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         }
         TreeADDPotential newTreeADD = null;
         List<Variable> newTreeVariables = new ArrayList<Variable>(parentVariables);
-        //  Now there is not utilityVariable
        /*
         if (rootTreeADDPotential.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY) {
             if((branchingStates != null && branchingStates.length != 0) || partitionedInterval !=  null){
@@ -1162,12 +1192,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Returns if root variable has appeared before
-     *
-     * @param path the path
-     * @param rootVariable the root variable
-     *
-     * @return true iff the root variable has been previously used
+     * Returns whether a branch above the one at {@code path} splits on {@code rootVariable}.
      */
     private boolean isRootVariableUsedBefore(TreePath path, Variable rootVariable) {
         
@@ -1184,11 +1209,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Action to edit a potential
-     *
-     * @param ae the ae
-     * @param branch the branch
-     * @param path the path
+     * Opens the potential editor on the leaf potential of {@code branch}, in a temporary network with its variables,
+     * and puts the edited potential in the branch when the user accepts.
      */
     private void editPotential(ActionEvent ae, TreeADDBranch branch, TreePath path) throws ThereIsNoPotentialInNodeException {
         TreePath parentPath = path.getParentPath();
@@ -1219,7 +1241,6 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         PotentialEditDialog dialog = new PotentialEditDialog(ComponentUtilities.getOwner(this), dummy, false);
         if (dialog.requestValues() == OkCancelDialog.ChosenOption.Ok) {
             Potential retPotential = dummy.getPotentials().get(0);
-            // There is not utilityVariable any more
             /*
             if (potential.isUtility()) {
                 retPotential.setUtilityVariable(parentTreeADD.getUtilityVariable());
@@ -1242,11 +1263,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Sets label for branch
-     *
-     * @param ae the ae
-     * @param branch the branch
-     * @param path the path
+     * Asks the user for a label and gives it to {@code branch}, unless another branch of the tree has it, in which case
+     * it warns the user.
      */
     private void setLabel(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         String label = JOptionPane.showInputDialog(null, "Enter label name: ", "Set label", 1);
@@ -1262,10 +1280,6 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     
     /**
      * Removes the label from a branch
-     *
-     * @param ae the ae
-     * @param branch the branch
-     * @param path the path
      */
     private void removeLabel(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         branch.setLabel(null);
@@ -1274,11 +1288,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Sets a reference to another branch
-     *
-     * @param ae the ae
-     * @param branch the branch
-     * @param path the path
+     * Lets the user choose a labeled branch for {@code branch} to reference.
      */
     private void setReference(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         SetReferenceDialog dialog = new SetReferenceDialog(ComponentUtilities.getOwner(this), branch, rootTreeADDPotential);
@@ -1290,11 +1300,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Remove reference from a branch
-     *
-     * @param ae the ae
-     * @param branch the branch
-     * @param path the path
+     * Turns {@code branch} from a reference into a branch with its own copy of the potential it referenced.
      */
     private void removeReference(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         Potential referencedPotential = branch.getPotential();
@@ -1304,6 +1310,11 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         model.notifyTreeStructureChanged(path);
     }
     
+    /**
+     * Turns read-only mode on or off by removing or adding this panel as listener of the fixed entries of the context
+     * menus. The entries that add a subtree or change the root variable, and the double click that edits a leaf
+     * potential, keep working in read-only mode.
+     */
     public void setReadOnly(boolean readOnly) {
         
         if (!readOnlyMode && readOnly) {
@@ -1338,9 +1349,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         readOnlyMode = readOnly;
     }
     
-    /**
-     * TODO: Convert to Inner Class of the Viewer?
-     */
+    // TODO: Convert to Inner Class of the Viewer?
     private static class TreeADDExpansionAdapter implements TreeExpansionListener {
         private final TreeADDEditorPanel treeADDEditorPanel;
         
@@ -1357,9 +1366,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         }
     }
     
-    /**
-     * TODO: Convert to Inner Class of the Viewer?
-     */
+    // TODO: Convert to Inner Class of the Viewer?
     private static class TreeADDWillExpandAdapter implements TreeWillExpandListener {
         private final TreeADDEditorPanel treeADDEditorPanel;
         
@@ -1381,6 +1388,9 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
+     * Mouse listener of the tree: a double click edits the potential of the row under the pointer, and the popup
+     * trigger opens the context menu of that row.
+     *
      * @author jfernandez
      * @author myebra
      */

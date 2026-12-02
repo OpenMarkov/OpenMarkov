@@ -16,31 +16,27 @@ import java.awt.*;
 import java.awt.image.BufferedImage;
 
 /**
- * Dialog box to set the inference options
+ * Modal dialog where the user chooses between automatic and manual propagation of the evidence in a network editor
+ * panel.
  *
  * @author asaez
  * @version 1.0
  */
 public class PropagationOptionsDialog extends JDialog {
-	/**
-	 *
-	 */
 	private static final long serialVersionUID = 1912979194800110113L;
-	/**
-	 * String database
-	 */
 	protected final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
 	/**
-	 * Button group that holds the radio buttons that will be shown. There is a
-	 * radio button for each state of the node.
+	 * Group of the two radio buttons, for automatic and for manual propagation.
 	 */
     final ButtonGroup buttonGroup = new ButtonGroup();
 
 	/**
-	 * This method initialises this instance.
+	 * Builds the dialog with the current propagation mode of {@code networkEditorPanel} selected; the caller shows it.
 	 *
-	 * @param owner       window that owns this dialog.
-	 * @param networkEditorPanel the editor panel that called this dialog.
+	 * @param owner              window relative to which the dialog is placed.
+	 * @param networkEditorPanel the editor panel whose propagation mode the dialog sets.
+	 * @param inferenceToolBar   the inference tool bar whose evidence case name is updated when the user accepts in
+	 *                           inference mode.
 	 */
 	public PropagationOptionsDialog(Window owner, NetworkEditorPanel networkEditorPanel, InferenceToolBar inferenceToolBar) {
 		JPanel principalPanel = new JPanel();

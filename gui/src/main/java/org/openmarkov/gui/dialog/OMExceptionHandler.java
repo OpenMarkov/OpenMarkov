@@ -12,8 +12,9 @@ import java.util.ArrayList;
 /**
  * Global uncaught-exception handler for OpenMarkov. Classifies throwables into
  * {@link ExceptionType#UNREACHABLE}, {@link ExceptionType#EXPECTED}, or
- * {@link ExceptionType#RUNTIME} and routes them to the appropriate dialog
- * ({@link UnexpectedThrowableDialog} or {@link ExceptionDialog}).
+ * {@link ExceptionType#RUNTIME}, logs them and routes them to the appropriate dialog
+ * ({@link UnexpectedThrowableDialog} or {@link ExceptionDialog}). A stopped inference
+ * ({@link InferenceStoppedException}) is neither logged nor shown.
  */
 public class OMExceptionHandler implements Thread.UncaughtExceptionHandler {
     
@@ -48,8 +49,9 @@ public class OMExceptionHandler implements Thread.UncaughtExceptionHandler {
             // they are shown in a special dialog telling the user something wrong happened and that an OpenMarkov's
             // developer didn't predict.
             case UNREACHABLE, RUNTIME -> new UnexpectedThrowableDialog(throwable, exceptionType).setVisible(true);
-            // When the exception is expected (This is when it is thrown directly, or it has been wrapped in an
-            // UnrecoverableException), then it just shows a dialog showing a message describing the exception.
+            // When the exception is expected (when it is neither a runtime exception nor held by an
+            // UnreachableException, or it is an OpenMarkov exception wrapped in an UnrecoverableException), then it
+            // just shows a dialog showing a message describing the exception.
             case EXPECTED -> ExceptionDialog.show(throwable);
         }
     }

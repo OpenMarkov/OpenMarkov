@@ -19,7 +19,7 @@ import java.awt.*;
  */
 @SuppressWarnings("serial") public class ChangeIntervalDialog extends OkCancelDialog {
 	private ChangeIntervalPanel changeIntervalPanel;
-	/**
+	/*
 	 * Dialog string resource.
 	 */
 	// private StringResource dialogStringResource;
@@ -28,7 +28,7 @@ import java.awt.*;
 
 	public ChangeIntervalDialog(Window owner, TreeADDBranch treeBranch) {
 		super(owner);
-		// Named as the entry of the menu that opens it: it opened without a title (error 181)
+		// Named as the entry of the menu that opens it (error 181)
 		setTitle(stringDatabase.getString("TreeADD.ChangeInterval"));
 		this.treeBranch = treeBranch;
 		// add(checkBoxPanel, BorderLayout.NORTH );
@@ -76,6 +76,9 @@ import java.awt.*;
 		return changeIntervalPanel;
 	}
     
+    /**
+     * Shows the dialog and returns the button the user closed it with.
+     */
     public ChosenOption requestValues() {
 		setVisible(true);
         return getSelectedOption();

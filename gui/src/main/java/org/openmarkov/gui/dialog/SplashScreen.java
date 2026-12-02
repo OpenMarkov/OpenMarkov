@@ -14,17 +14,13 @@ import java.awt.*;
 import java.io.Serial;
 
 /**
- * SplashScreen shows the OpenMarkov logo and the progress bar meantime OpenMarkov is
- * loaded.
+ * Undecorated window that shows an image above a progress bar with a message.
  *
  * @author jlgozalo
  * @version 1.0 22/11/2008
  */
 public class SplashScreen extends JFrame {
     
-    /**
-     *
-     */
     @Serial
     private static final long serialVersionUID = -6227174335233774982L;
     /**
@@ -41,9 +37,9 @@ public class SplashScreen extends JFrame {
     final ImageIcon imageIcon;
     
     /**
-     * Constructor
+     * Builds the window with {@code imageIcon} above the progress bar; {@link #setScreenVisible(boolean)} shows it.
      *
-     * @param imageIcon The image to be used as Splash Screen
+     * @param imageIcon the image shown above the progress bar
      */
     public SplashScreen(ImageIcon imageIcon) {
         this.imageIcon = imageIcon;
@@ -51,8 +47,7 @@ public class SplashScreen extends JFrame {
     }
     
     /**
-     * Main initialization method to display visual components
-     *
+     * Lays out the image above the progress bar and sets the wait cursor.
      */
     void jbInit() {
         
@@ -99,10 +94,10 @@ public class SplashScreen extends JFrame {
     }
     
     /**
-     * Display the progress of the loading in a Progress Bar
+     * Writes {@code message} on the progress bar and moves the bar to {@code progress}, on the Swing event thread.
      *
-     * @param message  The underlying message with the progress
-     * @param progress The graphical bar with the progress
+     * @param message  the text written on the bar
+     * @param progress the new value of the bar
      */
     public void setProgress(String message, int progress) {
         

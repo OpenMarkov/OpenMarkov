@@ -23,7 +23,7 @@ import java.awt.*;
 @SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = TreeADDPotential.class)
 public class TreeADDPanel extends PotentialPanel {
     /**
-     * The builder object of Tree - ADDs
+     * The editor of the tree, which works on a copy of the potential of the node.
      */
     private TreeADDEditorPanel treeADDController;
     /**
@@ -55,15 +55,11 @@ public class TreeADDPanel extends PotentialPanel {
         // nodeADDPotentialPanel.setNodeProperties(node);
     }
     
-    /**
-     * @param readOnly the readOnly to set
-     */
     @Override public void setReadOnly(boolean readOnly) {
         super.setReadOnly(readOnly);
         treeADDController.setReadOnly(readOnly);
     }
     
     @Override public void close() {
-        // TODO Auto-generated method stub
     }
 }
