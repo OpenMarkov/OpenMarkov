@@ -4,6 +4,12 @@ import javax.swing.*;
 import java.awt.*;
 import java.util.function.Function;
 
+/**
+ * A renderer for the entries of a list or a combo box that shows, for each value, the text a function
+ * gives for it. A null value is shown as an empty label.
+ *
+ * @param <T> type of the values shown
+ */
 public class JComboBoxFunctionRender<T> extends DefaultListCellRenderer {
     
     private final Function<T, String> mapper;

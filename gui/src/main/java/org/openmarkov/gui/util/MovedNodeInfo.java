@@ -11,8 +11,9 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.Point2D;
 
 /**
- * This class contains the information of a node that has been moved. This class
- * only serves to contain the information for undo and redo.
+ * A node of the network with a position: the coordinates it had before being moved, or how far it
+ * moved, as {@code VisualNetwork.fillActualNodesMovedInfo} and
+ * {@code VisualNetwork.fillDifferencesNodesMovedInfo} fill it.
  *
  * @author jmendoza
  */
@@ -24,7 +25,8 @@ public class MovedNodeInfo {
     private final Node nodeWrapper;
 
 	/**
-	 * Original position of the node before it has been moved.
+	 * Original position of the node before it has been moved, or the difference between its
+	 * position after the move and that one.
 	 */
     private Point2D.Double diffPosition;
 
@@ -32,7 +34,7 @@ public class MovedNodeInfo {
 	 * Constructor. Only saves the information.
 	 *
 	 * @param newNodeWrapper  node moved.
-	 * @param newDiffPosition difference with the original position.
+	 * @param newDiffPosition original position, or difference with the original position.
 	 */
 	public MovedNodeInfo(Node newNodeWrapper, Point2D.Double newDiffPosition) {
 

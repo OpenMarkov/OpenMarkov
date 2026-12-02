@@ -26,7 +26,7 @@ public enum NetworkType {
     MARKOV_NET,
     CHAIN_GRAPH,
     SIMPLE_MARKOV_MODEL,
-    /** Simple Markov Model. */
+    /** Markov decision process. */
     MARKOV_DECISION_PROCESS,
     POMDP,
     /** Decision Analysis Network */
@@ -63,8 +63,8 @@ public enum NetworkType {
     /**
      * Returns types of node that can be created into this type of network.
      *
-     * @return a list of types of node that can be created into this type of
-     * network.
+     * @return an unmodifiable set of types of node that can be created into this
+     * type of network.
      */
     public Set<NodeType> getNodeTypes() {
         return Collections.unmodifiableSet(this.nodeTypes);

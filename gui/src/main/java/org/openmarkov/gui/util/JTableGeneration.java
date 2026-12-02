@@ -53,7 +53,9 @@ public class JTableGeneration {
     }
     
     /**
-     * Exports the contents of a JTable (including headers) to an Apache POI {@link Sheet}.
+     * Exports the contents of a JTable (including headers) to an Apache POI {@link Sheet}. The row of
+     * headers is written only when some column has a header. Numbers, booleans, dates and text keep
+     * their type in the sheet; any other value is written as its text, and null cells are left empty.
      *
      * @param table the JTable to export
      * @param sheet the target Excel sheet

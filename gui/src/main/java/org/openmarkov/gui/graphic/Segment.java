@@ -49,22 +49,22 @@ public class Segment {
 	private final double length;
 
 	/**
-	 * Constant 'm' in the ecuation 'y = mx + b'. Ignored in vertical lines.
+	 * Constant 'm' in the equation 'y = mx + b'. 0 in vertical segments.
 	 */
 	private final double m;
 
 	/**
-	 * Constant 'b' in the ecuation 'y = mx + b'.
+	 * Constant 'b' in the equation 'y = mx + b'. In vertical segments, the X coordinate of the segment.
 	 */
 	private final double b;
 
 	/**
-	 * Allowed constructor. It calculates the ecuation of the line that contains
-	 * both points.
+	 * Creates the segment and calculates the equation of the line that contains
+	 * both points. When both points have the same X coordinate, including when they
+	 * are equal, the segment is vertical.
 	 *
 	 * @param newStartPoint first edge of the segment.
 	 * @param newEndPoint   second edge of the segment.
-	 * @throws IllegalArgumentException if both points are equals.
 	 */
 	public Segment(Point2D.Double newStartPoint, Point2D.Double newEndPoint) {
 		startPoint = newStartPoint;
@@ -118,7 +118,8 @@ public class Segment {
 	}
 
 	/**
-	 * Returns the value of the constant 'b' in the expression 'y = mx + b'.
+	 * Returns the value of the constant 'b' in the expression 'y = mx + b'; in a
+	 * vertical segment, its X coordinate.
 	 *
 	 * @return the value of 'b'.
 	 */
@@ -185,6 +186,7 @@ public class Segment {
 
 	/**
 	 * Returns the point where this segment and the parameter cut themselves.
+	 * Parallel segments give null, even when they overlap.
 	 *
 	 * @param segment segment that cuts this one.
 	 * @return a point that both segments have jointly or null if they have not.
@@ -204,10 +206,10 @@ public class Segment {
 	}
 
 	/**
-	 * Returns the point(s) where a segment and a circle cut themselves. The
-	 * segment is horizontal.
+	 * Returns the point(s) where a vertical segment and a circle centred at the
+	 * origin cut themselves.
 	 *
-	 * @param segment      horizontal segment that cuts the circle.
+	 * @param segment      vertical segment that cuts the circle.
 	 * @param circleRadius radius of the circle that cuts this segment.
 	 * @return an array which contains the points that the circle and the
 	 * segment have jointly or null if they haven't.
@@ -240,10 +242,10 @@ public class Segment {
 	}
 
 	/**
-	 * Returns the point(s) where this segment and the circle cut themselves.
-	 * The segment is horizontal.
+	 * Returns the point(s) where a segment that is not vertical and a circle
+	 * centred at the origin cut themselves.
 	 *
-	 * @param segment      vertical segment that cuts the circle.
+	 * @param segment      segment, not vertical, that cuts the circle.
 	 * @param circleRadius radius of the circle that cuts this segment.
 	 * @return an array which contains the points that the circle and the
 	 * segment have jointly or null if they haven't.

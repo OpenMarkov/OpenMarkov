@@ -40,13 +40,13 @@ public abstract sealed class VisualElement permits InnerBox, VisualArrow, Visual
 	protected static final BasicStroke WIDE_STROKE = new BasicStroke(2.0f);
 
 	/**
-	 * Used to paint normal lines.
+	 * Used to paint normal dashed lines.
 	 */
 	protected static final BasicStroke NORMAL_DASHED_STROKE = new BasicStroke(1.0f, BasicStroke.CAP_BUTT,
 			BasicStroke.JOIN_MITER, 10.0f, new float[] { 3.0f, 5.0f }, 0.0f);
 
 	/**
-	 * Used to paint wide lines.
+	 * Used to paint wide dashed lines.
 	 */
 	protected static final BasicStroke WIDE_DASHED_STROKE = new BasicStroke(2.0f, BasicStroke.CAP_BUTT,
 			BasicStroke.JOIN_MITER, 10.0f, new float[] { 3.0f, 5.0f }, 0.0f);
@@ -83,8 +83,6 @@ public abstract sealed class VisualElement permits InnerBox, VisualArrow, Visual
 
 	/**
 	 * Returns if the element is visible.
-	 *
-	 * @return the visible.
 	 */
 	public boolean isVisible() {
 		return visible;
@@ -92,18 +90,18 @@ public abstract sealed class VisualElement permits InnerBox, VisualArrow, Visual
 
 	/**
 	 * Sets the visibility of the element.
-	 *
-	 * @param visible the visible to set.
 	 */
 	public void setVisible(boolean visible) {
 		this.visible = visible;
 	}
 
 	/**
-	 * Determines if the point is inside the shape.
+	 * Determines if the point is inside the shape. Once the element has been painted, the bounds where it
+	 * was painted are used instead of its shape; for nodes and states, the point is first moved by the
+	 * scroll position of the panel.
 	 *
 	 * @param point              point to check.
-	 * @param networkEditorPanel graphic object where the shape can be painted.
+	 * @param networkEditorPanel panel where the element is painted.
 	 *
 	 * @return true if the point is inside the shape; otherwise, false.
 	 */
@@ -121,14 +119,16 @@ public abstract sealed class VisualElement permits InnerBox, VisualArrow, Visual
     }
 	
 	/**
-     * Adjusts the foreground that should be shown in a limited space.
-     * Used when foreground's length is greater than the assigned space
+     * Returns the text shortened to fit in {@code maxWidth}: when it does not fit, its beginning is
+     * followed by "..." and its last {@code endingLength} characters, and the beginning is cut until the
+     * whole fits. Also sets {@code font} as the font of {@code g}.
 	 *
-     * @param text         original foreground that should be adjusted.
-     * @param maxWidth     maximum space that should be occupied by the foreground.
-     * @param endingLength number of characters of the end of the foreground that should be shown.
-     * @param font         the Font in which the foreground must be written.
-     * @param g            graphics object where to paint the foreground.
+     * @param text         original text that should be adjusted.
+     * @param maxWidth     maximum space that should be occupied by the text.
+     * @param endingLength number of characters of the end of the text that should be shown.
+     * @param font         the Font in which the text must be written.
+     * @param g            graphics object where to paint the text.
+     * @return the text, shortened if it does not fit.
 	 */
     protected static String adjustText(String text, double maxWidth, int endingLength, Font font, Graphics2D g) {
 		g.setFont(font);
@@ -147,10 +147,10 @@ public abstract sealed class VisualElement permits InnerBox, VisualArrow, Visual
 	}
 	
 	/**
-	 * Returns the shape of the node.
+	 * Returns the shape of the element.
 	 *
 	 * @param g graphic object where the shape can be painted.
-	 * @return shape of the node.
+	 * @return shape of the element.
 	 */
 	public abstract Shape getShape(Graphics2D g);
 
@@ -162,9 +162,11 @@ public abstract sealed class VisualElement permits InnerBox, VisualArrow, Visual
 	public abstract void paint(Graphics2D g);
 	
 	/**
-	 * Returns the point where the segment cuts with the border of the visual element.
+	 * Returns the point where the segment cuts with the border of the visual element. This base
+	 * implementation returns the point (0, 0).
 	 *
 	 * @param segment segment that cuts the border of the element.
+	 * @param g       graphic object where the element can be painted.
 	 * @return the point where the segments cuts the border or null if it
 	 * doesn't.
 	 */
@@ -172,18 +174,29 @@ public abstract sealed class VisualElement permits InnerBox, VisualArrow, Visual
 		return new Point2D.Double();
 	}
 
+	/**
+	 * Returns null; {@link VisualNode} overrides it.
+	 */
 	public Point2D.Double getCenter() {
-		// TODO Auto-generated method stub
 		return null;
 	}
 
+	/**
+	 * Returns null; {@link VisualNode} overrides it.
+	 */
 	public Point2D.Double getPosition() {
-		// TODO Auto-generated method stub
 		return null;
 	}
 	
+	/**
+	 * Bounds of the element the last time it was painted, or null if it has not been painted yet.
+	 */
 	protected Rectangle2D drawnBounds;
 	
+	/**
+	 * Returns the bounds moved by the translation of {@code g}. For a {@link VisualState}, the translation
+	 * is first divided by the zoom of the panel.
+	 */
 	protected Rectangle2D boundsWithTranslate(Rectangle2D bounds2D, Graphics2D g) {
 		double x = g.getTransform().getTranslateX();
 		double y = g.getTransform().getTranslateY();

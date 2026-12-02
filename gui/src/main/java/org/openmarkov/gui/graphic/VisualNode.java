@@ -34,8 +34,9 @@ import java.util.List;
 
 
 /**
- * This abstract class specifies the methods that all visual nodes have to
- * implement.
+ * The drawing of a node of the network. Its shape depends on the type of the node: a rounded rectangle
+ * for chance and event nodes, a rectangle for decision nodes and a hexagon for utility nodes. When the
+ * node is expanded, its {@link InnerBox} is drawn below its name.
  *
  * @author jmendoza 1.0
  * @author jlgozalo 1.1
@@ -67,17 +68,17 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
     private static final double NODE_EXPANDED_HEIGHT_MARGIN = 5;
     
     /**
-     * Space from the left border of the node to the foreground.
+     * Space from the left border of the node to the text.
      */
     private static final double HORIZONTAL_SPACE_TO_TEXT = 15;
     
     /**
-     * Space from the top border of the node to the foreground.
+     * Space from the top border of the node to the text.
      */
     private static final double VERTICAL_SPACE_TO_TEXT = 4;
     
     /**
-     * Object used to measure foreground in a specific font.
+     * Object used to measure text in {@link #TEXT_FONT}.
      */
     private static final FontMetrics FONT_METRICS = new JPanel().getFontMetrics(VisualNode.TEXT_FONT);
     
@@ -118,20 +119,28 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
     //     (esto no pasa en el caso del preResol.)
     
     /**
-     * This variable influences the width of the node.
+     * Whether the node is to show its title instead of its name. Painting does not read it: the node
+     * always shows its name.
      */
     private boolean byTitle = false;
     
     /**
-     * Value of the X coordinate in temporal position of the node.
+     * X coordinate where the node is drawn, at the left border of its bounds. While the node is being
+     * moved, it differs from the coordinate stored in the node.
      */
     private double temporalCoordinateX;
     
     /**
-     * Value of the Y coordinate in temporal position of the node.
+     * Y coordinate where the node is drawn, at the top border of its bounds. While the node is being
+     * moved, it differs from the coordinate stored in the node.
      */
     private double temporalCoordinateY;
     
+    /**
+     * Creates the drawing of {@code node}, contracted, without findings and drawn at the coordinates
+     * stored in the node. Event nodes, and chance nodes whose variable is of the event type, have no
+     * inner box.
+     */
     public VisualNode(Node node, VisualNetwork visualNetwork) {
         this.node = node;
         this.visualNetwork = visualNetwork;
@@ -153,34 +162,32 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
     }
     
     /**
-     * Returns the height of the visual node. It's calculated depending on the
-     * font of the node and the foreground that appears in it.
+     * Returns the height of a text in {@link #TEXT_FONT}.
      *
-     * @param text foreground that appears in the visual node.
+     * @param text text that appears in the visual node.
      * @param g    graphics object where to paint the element.
      *
-     * @return the height of the visual node.
+     * @return the height of the text.
      */
     private static double getHeight(String text, Graphics2D g) {
         return VisualNode.FONT_METRICS.getStringBounds(text, g).getHeight();
     }
     
     /**
-     * Returns the width of the visual node. It's calculated depending on the
-     * font of the node and the foreground that appears in it.
+     * Returns the width of a text in {@link #TEXT_FONT}.
      *
-     * @param text foreground that appears in the visual node.
+     * @param text text that appears in the visual node.
      * @param g    graphics object where to paint the element.
      *
-     * @return the height of the visual node.
+     * @return the width of the text.
      */
     private static double getWidth(String text, Graphics2D g) {
         return VisualNode.FONT_METRICS.getStringBounds(text, g).getWidth();
     }
     
     /**
-     * Returns the point which will be the center for a circular arrow
-     * 05/04/2020 - At this time only Event and Chance Nodes may have circular arrows (self-loops)
+     * Returns the point which will be the center for the circular arrow of a link from this node to
+     * itself: the lower right corner of the bounds of the node, or null for a super-value node.
      *
      * @param g graphics object where to paint the element.
      *
@@ -200,16 +207,18 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
     }
     
     /**
-     * Returns the real position of the node.
+     * Returns the position stored in the node of the network. While the node is being moved, it is
+     * drawn at {@link #getTemporalPosition()} instead.
      *
-     * @return position of the node in the screen.
+     * @return position stored in the node.
      */
     @Override public Point2D.Double getPosition() {
         return new Point2D.Double(this.node.getCoordinateX(), this.node.getCoordinateY());
     }
     
     /**
-     * Sets the position of the node.
+     * Sets the coordinates stored in the node of the network, truncated to integers. It changes the
+     * network without an edit, and does not change where the node is drawn.
      *
      * @param value new position.
      */
@@ -219,9 +228,9 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
     }
     
     /**
-     * Returns the temporal position of the node in the screen.
+     * Returns the position where the node is drawn: the upper left corner of its bounds.
      *
-     * @return position of the node in the screen.
+     * @return position where the node is drawn.
      */
     public Point2D.Double getTemporalPosition() {
         
@@ -229,7 +238,7 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
     }
     
     /**
-     * Sets the temporal position of the node.
+     * Sets the position where the node is drawn, without changing the coordinates stored in the node.
      *
      * @param value new position.
      */
@@ -255,9 +264,7 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
     }
     
     /**
-     * Returns the string that must appear into the node. The variable 'byTitle'
-     * influences this string. If 'byTitle' is true and the node hasn't a title,
-     * then the name is used as title.
+     * Returns the name of the node, which is the text drawn in it.
      *
      * @return the string that must appear into the node.
      */
@@ -293,8 +300,8 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
     }
     
     /**
-     * Changes the type of the foreground (name or title) that appears inside the
-     * node.
+     * Sets whether the node is to show its title instead of its name. Painting does
+     * not read this value: the node always shows its name.
      *
      * @param newByTitle true if the title of the node will be shown; false if the name
      *                   will be shown.
@@ -570,7 +577,7 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
      *
      * @param g graphic object where the node can be painted.
      *
-     * @return an array that contains the six (or four) points of the hexagon.
+     * @return an array that contains the six points of the hexagon.
      */
     private Point2D.Double[] getUtilityNodePoints(Graphics2D g) {
         String text = this.getNodeName();
@@ -754,7 +761,8 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
     }
     
     /**
-     * Updates the visual node according to the changes in the node.
+     * Recreates the inner box of a chance node, to match the current type of its variable, and makes
+     * the inner box hold one value per evidence case.
      *
      * @param numCases the number of evidence cases in memory
      */
@@ -791,6 +799,10 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
         return s;
     }
     
+    /**
+     * Returns the upper left corner of the bounds of the node, as {@link #getTemporalPosition()} does,
+     * not its center.
+     */
     @Override public Point2D.Double getCenter() {
         return this.getTemporalPosition();
     }
@@ -802,11 +814,11 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
     private static final BasicStroke CHANCE_NODE_STROKE_OBSERVED_WIDE = new BasicStroke(6.0f);
     private static final BasicStroke CHANCE_NODE_STROKE_OBSERVED_NORMAL = new BasicStroke(3.0f);
     /**
-     * Width of a the arc of the rounded rectangle.
+     * Width of the arc of the rounded rectangle.
      */
     static final double CHANCE_NODE_ARC_WIDTH = 20;
     /**
-     * Height of a the arc of the rounded rectangle.
+     * Height of the arc of the rounded rectangle.
      */
     static final double CHANCE_NODE_ARC_HEIGHT = 20;
     static final double UTILITY_NODE_EXPANDED_WIDTH_MARGIN = 4;

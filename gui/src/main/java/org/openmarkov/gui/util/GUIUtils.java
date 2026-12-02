@@ -42,19 +42,23 @@ import java.util.function.Consumer;
  */
 public final class GUIUtils {
     
-    /**
-     * private constructor for a class with only static methods
-     */
     private GUIUtils() {
     }
     
     
     // ── Exception wrapper ─────────────────────────────────────────
     
+    /**
+     * An action of the user interface that may throw a checked exception.
+     */
     @FunctionalInterface public interface UIAction {
         void execute() throws Exception;
     }
     
+    /**
+     * Runs the action. A checked exception it throws is wrapped in an {@link UnrecoverableException};
+     * an unchecked one is thrown as it is.
+     */
     public static void executeUIAction(UIAction action) {
         try {
             action.execute();
@@ -67,10 +71,19 @@ public final class GUIUtils {
     
     // ── Exception wrapper ─────────────────────────────────────────
     
+    /**
+     * An action of the user interface that returns a value and may throw a checked exception.
+     *
+     * @param <T> type of the value returned
+     */
     @FunctionalInterface public interface UIRetAction<T> {
         T execute() throws Exception;
     }
     
+    /**
+     * Runs the action and returns its value. A checked exception it throws is wrapped in an
+     * {@link UnrecoverableException}; an unchecked one is thrown as it is.
+     */
     public static <T> T executeUIAction(UIRetAction<T> action) {
         try {
             return action.execute();
@@ -81,10 +94,17 @@ public final class GUIUtils {
         }
     }
     
+    /**
+     * Returns a label that shows an information sign and has {@code toolTipText} as its tooltip.
+     */
     public static @NotNull JLabel generateTooltipElement(String toolTipText) {
         return generateIconTooltip("ⓘ", toolTipText);
     }
     
+    /**
+     * Returns a label that shows the text {@code icon} in the label font, plain, size 20, and has
+     * {@code toolTipText} as its tooltip.
+     */
     public static JLabel generateIconTooltip(String icon, String toolTipText) {
         var restoreDimensionsVisualTooltip = new JLabel(icon);
         Font defaultFont = UIManager.getFont("Label.font");
@@ -93,6 +113,10 @@ public final class GUIUtils {
         return restoreDimensionsVisualTooltip;
     }
     
+    /**
+     * Makes F1, pressed while {@code component} has the keyboard focus, show the help dialog. When the
+     * dialog is not already visible, it is placed over the main window.
+     */
     public static void addHelp(Component component, Lazy<JDialog> helpDialog) {
         Consumer<KeyEvent> pressAction = e -> {
             if (e.getKeyCode() == KeyEvent.VK_F1) {
@@ -120,6 +144,11 @@ public final class GUIUtils {
         });
     }
     
+    /**
+     * Returns a help dialog that is built the first time it is asked for: a window that does not block
+     * the others, titled {@code helpTitle}, that shows the HTML text {@code help} with the style sheet of
+     * the help and closes with Escape. Pressing F1 in it asks the system to draw attention to the window.
+     */
     public static @NotNull Lazy<JDialog> generateHelpDialog(String helpTitle, final String help) {
         return Lazy.of(() -> {
             var helpDialog = new DialogBase();
@@ -186,6 +215,11 @@ public final class GUIUtils {
         });
     }
     
+    /**
+     * Sends the mouse event, converted to its coordinates, to the nearest ancestor of {@code component}
+     * that has mouse or mouse motion listeners. Does nothing if {@code component} is null or no ancestor
+     * has such listeners.
+     */
     public static void redispatchMouseEventToParent(MouseEvent e, Component component) {
         if (component == null) {
             return;

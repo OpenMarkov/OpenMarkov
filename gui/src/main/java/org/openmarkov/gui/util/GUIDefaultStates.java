@@ -73,7 +73,8 @@ public class GUIDefaultStates extends DefaultStates {
 	/**
 	 * Returns a string concatenating all the states language-dependent string
 	 * separated by dashes. If the array of states passed as parameter is empty,
-	 * then a string representing others states is returned.
+	 * or its only state is "nonamed", then a string representing others states
+	 * is returned.
 	 *
 	 * @param elements states whose language-dependent strings are concatenated.
 	 * @return a string formed by the language-dependent strings of the states.
@@ -116,8 +117,8 @@ public class GUIDefaultStates extends DefaultStates {
 	 *
 	 * @param languageDependentString language-dependent string corresponding to
 	 *                                the state.
-	 * @return the name of the state or the string passed as parameter if any
-	 * state corresponds to the language-dependent string.
+	 * @return the name of the state, or the string passed as parameter if no
+	 * state of a {@link StandardDomain} corresponds to the language-dependent string.
 	 */
 	public static String getStringLanguageDependent(String languageDependentString) {
 		for (StandardDomain domain : StandardDomain.values()) {
@@ -164,15 +165,14 @@ public class GUIDefaultStates extends DefaultStates {
 	}
 
 	/**
-	 * This method returns the index in the list of the states passed as
-	 * parameter. A states set matches an element of the list if has the same
-	 * size and the same elements in the same order. The elements of the list
+	 * This method returns the index, in {@code StandardDomain.values()}, of the domain
+	 * whose states are the ones passed as parameter. A states set matches a domain if
+	 * has the same size and the same elements in the same order. The elements compared
 	 * are the language-dependent strings, not the names of the states. If the
-	 * parameter doesn't match any element of the list, then the last index is
-	 * returned.
+	 * parameter doesn't match any domain, then -1 is returned.
 	 *
-	 * @param elements array that contains the names of the states.
-	 * @return the index in the list of the states set
+	 * @param elements array that contains the language-dependent strings of the states.
+	 * @return the index of the domain, or -1
 	 */
 	public static int getIndexLanguageDependent(String[] elements) {
 		List<String> statesAsList = Arrays.asList(elements);

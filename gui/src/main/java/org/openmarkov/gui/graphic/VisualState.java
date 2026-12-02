@@ -35,7 +35,7 @@ public final class VisualState extends VisualElement {
      */
     public static final int NUMBER_OF_DECIMALS = 4;
     /**
-     * Font type Helvetica, plain, size 11.
+     * Font of the states: the font of {@link GUIFonts}, plain, size 11.
      */
     protected static final Font STATES_FONT = GUIFonts.of(Font.PLAIN, 11);
     
@@ -229,8 +229,9 @@ public final class VisualState extends VisualElement {
     }
     
     /**
-     * Calculates the position that this state occupies inside the inner box.
-     * This position is reserve
+     * Calculates the row, counted from 1 at the top, that this state occupies inside the
+     * inner box. In a {@link FSVariableBox} the states are drawn in reverse order of their
+     * index; any other inner box has a single row.
      *
      * @return the position that this state occupies inside the inner box
      */
@@ -256,7 +257,7 @@ public final class VisualState extends VisualElement {
     }
     
     /**
-     * Paint the representation of the state when it is its not compiled form
+     * Paints the bar of a state that has no value to show: a dashed line along it.
      *
      * @param x x coordinate reference for painting
      * @param y y coordinate reference for painting
@@ -326,7 +327,7 @@ public final class VisualState extends VisualElement {
         
         g.setColor(GUIColors.Inference.BOX_TEXT.getColor());
         g.setFont(STATES_FONT);
-        // Shortened only to be drawn: keeping it shortened, it stayed so when zooming in again (error 168)
+        // Shortened only to be drawn (error 168)
         g.drawString(adjustText(this.stateName, innerBox.getLabelColumnWidth(), 2, STATES_FONT, g), (int) xName,
                      (int) yText);
         if (getVisualNode().getVisualNetwork().isPropagationActive()) {
@@ -385,10 +386,16 @@ public final class VisualState extends VisualElement {
         g.setPaint(GUIColors.Inference.BOX_TEXT.getColor());
     }
     
+    /**
+     * Marks this state as not being the finding of its node in the current evidence case.
+     */
     public void removeFinding() {
         this.evidence.set(this.currentStateValue, false);
     }
     
+    /**
+     * Marks this state as the finding of its node in the current evidence case.
+     */
     public void addFinding() {
         this.evidence.set(this.currentStateValue, true);
     }
