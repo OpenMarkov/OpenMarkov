@@ -1,0 +1,43 @@
+@startuml edit-lifecycle
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+hide footbox
+
+participant "caller" as C
+participant "edit : PNEdit" as E
+participant ConstraintChecker as CC
+participant "PNESupport\n(of the ProbNet)" as S
+participant "current\nEditsHistory" as H
+collections "PNEditListener" as L
+
+== Doing an edit ==
+C -> E : executeEdit()
+activate E
+E -> E : checkConstraintsWillBeMet(checker)
+E -> CC : buildAndThrow()
+alt a constraint would be violated
+  E -> L : onEditViolatesConstraints(edit, ex)
+  E --> C : throws CannotDoEditException
+end
+E -> L : beforeEditExecutes(edit)
+E -> E : doEdit()
+alt doEdit fails
+  E -> L : onEditFailed(edit, ex)
+  E --> C : throws DoEditException
+end
+opt not part of a compound edit
+  E -> H : addEdit(edit)\n[only if PNESupport.isWithUndo()]
+  E -> L : afterEditExecutes(e)\nfor the edit and each of its sub-edits
+end
+deactivate E
+
+== Undoing (redo is symmetric) ==
+C -> S : undo()
+activate S
+S -> H : undo()
+H -> E : undo()
+H --> S : the undone edit
+S -> L : afterUndoingEdit(e)\nfor the edit and each of its sub-edits
+deactivate S
+@enduml
