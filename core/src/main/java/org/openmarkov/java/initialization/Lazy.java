@@ -4,6 +4,10 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.UnrecoverableException;
 
+/**
+ * A value computed by its initializer the first time it is asked for, and kept until {@link #reset()}. Several
+ * threads asking for it at the same time get a single computation.
+ */
 public class Lazy<T> {
 
     /**
@@ -35,6 +39,13 @@ public class Lazy<T> {
         return new Lazy<>(initializer);
     }
 
+    /**
+     * Returns the value, running the initializer if it has not been computed yet. An exception of the initializer
+     * reaches the caller, wrapped in an {@link UnrecoverableException} if it is a checked one, and the value stays
+     * not computed.
+     *
+     * @throws IllegalStateException if the initializer asks this same Lazy for its value.
+     */
     public T get() {
         Computed<T> snapshot = this.computed;
         if (snapshot != null) {
@@ -68,13 +79,8 @@ public class Lazy<T> {
 
     /**
      * Whether the value has been computed. Reads the volatile reference without
-     * taking the monitor: {@code get()} holds that monitor for the whole run of
-     * the initializer, so an initializer that hands work to other threads which
-     * ask this question — a parallel stream whose tasks check whether the value
-     * is ready yet — deadlocked here: the initializing thread waited for the
-     * workers, and every worker waited for the monitor. The volatile read gives
-     * the same visibility the outer check of {@code get()} already relies on,
-     * and blocks nobody.
+     * taking the monitor, so it never waits for a computation in progress, during
+     * which it answers false.
      */
     public boolean isInitialized() {
         return this.computed != null;
@@ -91,6 +97,9 @@ public class Lazy<T> {
         }
     }
 
+    /**
+     * A supplier whose {@code get} may throw a checked exception of type {@code E}.
+     */
     @FunctionalInterface
     public interface ThrowingSupplier<T, E extends Exception> {
         T get() throws E;

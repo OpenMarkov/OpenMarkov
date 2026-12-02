@@ -39,15 +39,6 @@ public class XMLStringBundle implements StringBundle {
         this.resourceBundle = newResourceBundle;
     }
     
-    /**
-     * This method returns the requested string resource. If the key does not
-     * exist then a "virtual" string resource is returned to avoid the program
-     * to be stopped
-     *
-     * @param key the key of the desired string.
-     * @return the string associated with the key. if the resource doesn't
-     * exist, then a special string is returned.
-     */
     @Override public @Nullable String getString(String key) {
         return this.resourceBundle.containsKey(key)?this.resourceBundle.getString(key):null;
     }
@@ -56,11 +47,6 @@ public class XMLStringBundle implements StringBundle {
         return this.resourceBundle.getStringKeys();
     }
     
-    /**
-     * Print the information of this object
-     *
-     * @return the information of the object
-     */
     @Override public String toString() {
         
         return "["

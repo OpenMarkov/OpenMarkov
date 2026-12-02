@@ -14,8 +14,17 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * A {@link ReferencedExpression} whose references are variables: a name between braces refers to the given variable of
+ * that name, and the names of the given variables written without braces get them added.
+ */
 public class VariableExpression extends ReferencedExpression<Variable> {
     
+    /**
+     * Parses {@code expression} against {@code possibleVariables}.
+     *
+     * @throws IllegalStateException if two different variables of {@code possibleVariables} have the same name.
+     */
     public VariableExpression(List<Variable> possibleVariables, String expression) {
         super(
                 possibleVariables.stream().collect(Collectors.toMap(Variable::getName, v -> v,
@@ -155,6 +164,9 @@ public class VariableExpression extends ReferencedExpression<Variable> {
         }
     }
     
+    /**
+     * Fixed expressions that refer to no variable.
+     */
     public static final class Common {
         
         public static final VariableExpression COMPLEMENT = new VariableExpression(Collections.emptyList(), "#");

@@ -25,6 +25,13 @@ public class ReferencedExpression<T> {
     private final List<? extends ExpressionContent<T>> contents;
     private final Function<T, @Nullable String> resolveToJEval;
     
+    /**
+     * Parses {@code expression}: each name between braces, such as {@code {Age}}, that is a key of {@code references}
+     * becomes a reference to its value, and everything else is kept as text.
+     *
+     * @param stringifyReference gives the name with which a reference is written and looked up
+     * @param resolveToJEval     gives the value of a reference for which none is given, or {@code null} if it has none
+     */
     public ReferencedExpression(Map<String, T> references, String expression, Function<T, String> stringifyReference, Function<T, @Nullable String> resolveToJEval) {
         this.stringifyReference = stringifyReference;
         this.resolveToJEval = resolveToJEval;
@@ -43,6 +50,9 @@ public class ReferencedExpression<T> {
                 }).toList();
     }
     
+    /**
+     * Returns the expression as text, with each reference written as its current name between braces.
+     */
     public final String asStringExpression() {
         return contents.stream()
             .map(expressionContent -> switch ((ExpressionContent<T>) expressionContent) {
@@ -53,6 +63,12 @@ public class ReferencedExpression<T> {
             }).collect(Collectors.joining());
     }
     
+    /**
+     * Returns the expression with each reference replaced by its value: the one {@code variablesValues} gives for it
+     * or, failing that, for a reference of the same name; otherwise the one given by {@code resolveToJEval}.
+     *
+     * @throws NonProjectablePotentialException.CannotResolveVariable if a reference has no value.
+     */
     public final String processedExpression(Map<T, String> variablesValues) throws NonProjectablePotentialException.CannotResolveVariable {
         var variableResolver = new VariableResolver<T>(this, variablesValues);
         StringBuilder resolved = new StringBuilder();
@@ -113,6 +129,14 @@ public class ReferencedExpression<T> {
                 : String.valueOf(value);
     }
 
+    /**
+     * Returns the value that jeval computes for the expression, with the references replaced as in
+     * {@link #processedExpression(Map)}.
+     *
+     * @throws NonProjectablePotentialException.CannotEvaluate if jeval cannot evaluate it, or the result is a number
+     * that is not finite.
+     * @throws NonProjectablePotentialException.CannotResolveVariable if a reference has no value.
+     */
     public String evaluateWith(Map<T, String> variablesValues) throws NonProjectablePotentialException.CannotEvaluate, NonProjectablePotentialException.CannotResolveVariable {
         String processedExpression = this.processedExpression(variablesValues);
         String result;
@@ -134,6 +158,10 @@ public class ReferencedExpression<T> {
         return result;
     }
     
+    /**
+     * Checks whether every reference has a value and jeval can evaluate the result. Unlike
+     * {@link #evaluateWith(Map)}, it accepts a result that is not finite.
+     */
     public boolean isEvaluable(Map<T, String> variablesValues) {
         try {
             String processedExpression = this.processedExpression(variablesValues);

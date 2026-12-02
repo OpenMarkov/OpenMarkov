@@ -5,6 +5,10 @@ import org.jetbrains.annotations.Nullable;
 import java.lang.reflect.Array;
 import java.util.Collection;
 
+/**
+ * A range of an array, from {@code start} (included) to {@code end} (excluded), whose elements are copied into an
+ * array of its own the first time they are asked for.
+ */
 public class Slice<T> {
     
     private final Class<T> elementsClass;
@@ -14,6 +18,12 @@ public class Slice<T> {
     private final T[] solved;
     private boolean isSolved = false;
     
+    /**
+     * Creates the slice of {@code elements} from {@code start} (included) to {@code end} (excluded).
+     *
+     * @throws IllegalArgumentException  if {@code end} is less than {@code start}.
+     * @throws IndexOutOfBoundsException if {@code start} or {@code end} falls outside the array.
+     */
     public Slice(Class<T> elementsClass, T[] elements, int start, int end) {
         if (end < start) {
             throw new IllegalArgumentException("End must be greater than or equal to start");
@@ -55,11 +65,19 @@ public class Slice<T> {
         isSolved = true;
     }
     
+    /**
+     * Returns the elements of the slice in an array of its own, copied from the array of the caller on the first call
+     * and returned again, the same array, on the following ones.
+     */
     public T[] array() {
         this.solve();
         return solved;
     }
     
+    /**
+     * Returns the elements of all the slices, one slice after another, or {@code null} if there are no slices. With a
+     * single slice, the result is the array of that slice, not a new one.
+     */
     public static <T> T @Nullable [] slicesToArray(Collection<Slice<T>> slices) {
         if (slices.isEmpty()) {
             // An empty array of the right type cannot be built here: the class of the elements

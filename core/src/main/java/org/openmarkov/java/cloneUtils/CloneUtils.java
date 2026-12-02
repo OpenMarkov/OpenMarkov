@@ -12,8 +12,18 @@ import java.util.Map;
 import java.util.function.BiPredicate;
 import java.util.function.Function;
 
+/**
+ * Copying of objects through their {@code clone} method.
+ */
 public class CloneUtils {
     
+    /**
+     * Returns a copy of {@code toClone}, or {@code null} if it is {@code null}. A map or a collection whose class has
+     * a constructor without parameters is copied into a new object of the same class, with each {@link Cloneable}
+     * key, value or element copied in turn by this method; any other object is copied by its own {@code clone}.
+     *
+     * @throws UnreachableException if the object cannot be copied, or if its {@code clone} returns the object itself.
+     */
     public static <ToClone extends Cloneable> ToClone safeClone(ToClone toClone) {
         if (toClone == null) {
             return null;

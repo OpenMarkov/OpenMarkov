@@ -14,7 +14,8 @@ import java.util.List;
 import java.util.MissingResourceException;
 
 /**
- * This class is used to encapsulate the languages supported by OPENMARKOV
+ * The languages offered to the user, by internal names such as {@code Languages.English}, with their names in the
+ * current language. {@link StringDatabase#setLanguage(String)} refuses the ones it does not serve.
  *
  * @author jlgozalo
  * @version 1.0
@@ -27,14 +28,10 @@ public class Languages {
     private static final List<String> LIST = Arrays.asList("Languages.English", "Languages.Spanish");
     
     /**
-     * It retrieves the dependent-language string of the desired language. If
-     * the language hasn't a dependent-language string (because this language
-     * isn't a registered one), the returned string is the language itself.
+     * Returns the long name of a language in the current language. A language whose name is not in the bundles gives
+     * its key between {@code >>>} and {@code <<<}; an empty {@code element} gives the empty string.
      *
-     * @param element name of the language
-     *
-     * @return a string that represents the language name in the actual language
-     * bundle
+     * @param element internal name of the language, such as {@code Languages.English}
      */
     @ToCheck(reasonKind = ToCheck.ReasonKind.CODE_QUALITY,
             reasonDescription = "The return value of the try catch block seems suspicious")
@@ -50,11 +47,7 @@ public class Languages {
     }
     
     /**
-     * This method returns an array of strings, each one has the
-     * dependent-language string of each purpose.
-     *
-     * @return an array that contains a list of string that contains the
-     * different purposes.
+     * Returns the long names of all the languages, in the current language and in the order of the list.
      */
     public static String[] getStringList() {
         int i;
@@ -67,13 +60,9 @@ public class Languages {
     }
     
     /**
-     * This method returns the language sited in the specified index in the
-     * list. If the index is out of range (index &lt; 0 || index &gt; list size) the
-     * null is returned.
+     * Returns the internal name of the language at {@code index} in the list.
      *
-     * @param index element of the list of language.
-     *
-     * @return a string that contains the name of the specified language.
+     * @throws IndexOutOfBoundsException if {@code index} is out of range.
      */
     public static String getByIndex(int index) {
         return LIST.get(index);
@@ -97,14 +86,10 @@ public class Languages {
     }
     
     /**
-     * It retrieves the dependent-language short string of the desired language.
-     * If the language hasn't a dependent-language string (because this language
-     * isn't a registered one), the returned string is the language itself.
+     * Returns the short name of a language, such as {@code en}. A language whose short name is not in the bundles
+     * gives its key between {@code >>>} and {@code <<<}; an empty {@code element} gives the empty string.
      *
-     * @param element name of the language
-     *
-     * @return a short string that represents the language name in the actual
-     * language bundle
+     * @param element internal name of the language, such as {@code Languages.English}
      */
     public static String getShortString(String element) {
         if (element.isEmpty()) {
@@ -118,25 +103,14 @@ public class Languages {
     }
     
     /**
-     * This method returns the language sited in the specified index in the
-     * short name list. If the index is out of range (index &lt; 0 || index &gt; list
-     * size) the null is returned.
+     * Returns the short name of the language at {@code index} in the list, such as {@code en}.
      *
-     * @param index element of the short name list of language.
-     *
-     * @return a string that contains the short name of the specified language.
+     * @throws IndexOutOfBoundsException if {@code index} is out of range.
      */
     public static String getShortNameByIndex(int index) {
         return StringDatabase.getUniqueInstance().getString(LIST.get(index) + ".ShortName.Text");
     }
     
-    /**
-     * This method prints an array of strings, each one has the
-     * dependent-language string of each language
-     *
-     * @return an array that contains a list of string that contains the
-     * different purposes.
-     */
     public String toString() {
         int i;
         int l = LIST.size();

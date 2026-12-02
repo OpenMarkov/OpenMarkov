@@ -21,7 +21,8 @@ import java.util.stream.Stream;
 public class ClassUtils {
     
     /**
-     * Gets a sorted list of all superclasses and interfaces of a class.
+     * Gets a sorted list of all superclasses of a class and of the interfaces that the class and its superclasses
+     * declare directly (not the interfaces those extend). The class itself is not in the list.
      * <p>
      * In the resulting list, all interfaces appear before the classes, and both interfaces and classes are ordered by
      * inheritance. This means a class in the position {@code n} can be a child of all classes {@code n-1},
@@ -49,6 +50,9 @@ public class ClassUtils {
         return superClasses;
     }
     
+    /**
+     * Returns the superclasses of {@code aClass}, from its direct superclass up to {@code Object}.
+     */
     public static ArrayList<Class<?>> superClassesOf(Class<?> aClass) {
         var superClasses = new ArrayList<Class<?>>();
         var superClass = aClass.getSuperclass();
@@ -61,6 +65,12 @@ public class ClassUtils {
     }
     
     //Only usable on testing
+    /**
+     * Returns the source file of a resource of {@code sourceClass}: the file under {@code src/main/resources} or
+     * {@code src/test/resources} that the build copied to {@code target/classes} or {@code target/test-classes}.
+     *
+     * @throws org.openmarkov.core.exception.InvalidArgumentException if the class has no resource with that name.
+     */
     public static File getResourceAsFile(Class<?> sourceClass, String resource){
         URL resourceUrl = sourceClass.getResource(resource);
         if (resourceUrl == null) {
@@ -100,6 +110,9 @@ public class ClassUtils {
         return !aClass.isInterface() && !aClass.isAnnotation() && !Modifier.isAbstract(aClass.getModifiers());
     }
     
+    /**
+     * Returns {@code clazz} followed by its superclasses, up to {@code Object}.
+     */
     public static Stream<Class<?>> streamOfInstanciableClassOf(Class<?> clazz) {
         var classes = new ArrayList<Class<?>>();
         while (clazz != null) {
@@ -122,6 +135,9 @@ public class ClassUtils {
         return !isTestClass(theClass);
     }
     
+    /**
+     * Checks whether {@code theClass} was loaded from a {@code test-classes} directory.
+     */
     public static boolean isTestClass(Class<?> theClass) {
         // The classes of the language itself, and every class inside a jpackage image, carry no
         // code source. Nothing to look at means it is not a test class.
@@ -134,11 +150,12 @@ public class ClassUtils {
     
     
     /**
-     * Gets the file location of a class.
+     * Gets the {@code .java} source file of a class, found by replacing {@code target/classes} with
+     * {@code src/main/java} in the path of its class file.
      *
-     * @param theClass The class to extract its file location from
+     * @param theClass The class to extract its source file from
      *
-     * @return the file location of a class.
+     * @return the source file of the class, or {@code null} if it cannot be found.
      */
     public static @Nullable File fileOfClass(Class<?> theClass) {
         URL classUrl = theClass.getResource(theClass.getSimpleName() + ".class");
@@ -146,11 +163,7 @@ public class ClassUtils {
             return null;
         }
         String path = new File(classUrl.getFile()).getAbsolutePath();
-        // With this system's separator. It used to be written with backslashes, so on anything that
-        // does not use them the rewrite matched nothing, the path went on pointing inside the build
-        // directory, no .java was there and the answer was null - which left every one of the twelve
-        // tools under staticAnalysis unable to run, since each of them asks this first and hands the
-        // answer straight to the parser.
+        // With this system's separator.
         String buildOutput = File.separator + "target" + File.separator + "classes";
         String sources = File.separator + "src" + File.separator + "main" + File.separator + "java";
         path = path.replace(buildOutput, sources);

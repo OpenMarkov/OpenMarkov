@@ -34,23 +34,19 @@ public class LocaleChangeEvent extends EventObject {
 	/**
 	 * default LocaleChangeEvent constructor when the language is set. In this
 	 * case, the locale for the LocaleChangeEvent is internally set.
-	 *
-	 * @param language the language
 	 */
 	public LocaleChangeEvent(Object source, final String language) {
 
 		super(source);
 		this.language = language;
-		// One single mapping language -> locale, the same one StringDatabase uses. It used to be
-		// spelled out here again, with "es" written by hand and the deprecated Locale constructor.
+		// One single mapping language -> locale, the same one StringDatabase uses.
 		locale = Locale.of(language);
 	}
 
 	/**
 	 * default LocaleChangeEvent constructor when the locale is set. In this
-	 * case, the language for the LocaleChangeEvent is internally set.
-	 *
-	 * @param locale the locale
+	 * case, the language for the LocaleChangeEvent is internally set: {@code "es"}
+	 * for the locale {@code es}, and {@code "en"} for any other one.
 	 */
 	public LocaleChangeEvent(Object source, final Locale locale) {
 
@@ -74,9 +70,6 @@ public class LocaleChangeEvent extends EventObject {
 		return language;
 	}
 
-	/**
-	 * @return the locale
-	 */
 	public Locale getLocale() {
 
 		return locale;

@@ -8,8 +8,9 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Represents information about formatting options indicated by a user. Said information is read for the 'style' field
- * when processing a String in {@link StringFormat#apply(CharSequence, Map)}.
+ * Represents the formatting options written as the 'style' of a placeholder whose format is {@code om}, read when
+ * processing a String in {@link StringFormat#apply(CharSequence, Map)}: the desired length of localized texts and the
+ * shape of lists.
  */
 public final class LocalizationFormatter {
     
@@ -70,12 +71,6 @@ public final class LocalizationFormatter {
         }
     }
     
-    /**
-     * Constructs a new instance of {@code LocalizationFormatter} with the specified formatting length.
-     *
-     * @param desiredLength The desired length
-     * @param listSeparator the list separator
-     */
     private LocalizationFormatter(@NotNull LocalizationFormatterLength desiredLength, @NotNull ListFormat listSeparator) {
         this.desiredLength = desiredLength;
         this.listSeparator = listSeparator;
@@ -84,7 +79,10 @@ public final class LocalizationFormatter {
     /**
      * Parses the {@code format} String to create an instance of {@code LocalizationFormatter}.
      * <p>
-     * If the {@code format} parameter is null, then it returns {@link LocalizationFormatter#DEFAULT}.
+     * If the {@code format} parameter is null or blank, then it returns {@link LocalizationFormatter#DEFAULT}.
+     * Otherwise it looks, ignoring case, for the name of a {@link LocalizationFormatterLength} and of a
+     * {@link ListFormat} inside {@code format}; the one not found takes its value from
+     * {@link LocalizationFormatter#DEFAULT}.
      *
      * @param format The textual representation of the desired format.
      * @return The result of parsing the input as a {@link LocalizationFormatter}.
@@ -112,11 +110,13 @@ public final class LocalizationFormatter {
     /**
      * Represents multiples levels of formatting detail.
      * <p>
-     * Careful: the length does <strong>not</strong> shorten anything inside
-     * {@link StringFormat#apply(CharSequence, Map)} — {@code {nodes, om, short}} writes the same list
-     * as {@code {nodes, om}}. It is read further up, by {@code Localizable.findLocalizedString}, to
-     * choose <em>which</em> entry of the bundle is used; the shortening, if any, is the one the author
-     * of the bundle wrote in that entry.
+     * Careful: the length does <strong>not</strong> shorten any text by itself. It is read by
+     * {@code Localizable.findLocalizedString} to choose <em>which</em> entry of the bundle a
+     * {@link org.openmarkov.core.localize.Localizable} is written with, also for each element of a list:
+     * {@code {nodes, om, short}} writes each node with its {@code short} entry, and {@code {nodes, om}}
+     * with its plain one. With {@code UNSPECIFIED} only the plain entry is used; any other length tries its
+     * own entry first, then the other lengths, then the plain entry. The shortening, if any, is the one the
+     * author of the bundle wrote in that entry.
      */
     public enum LocalizationFormatterLength {
         UNSPECIFIED, SHORT, MEDIUM, LONG, VERBOSE

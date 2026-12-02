@@ -6,11 +6,23 @@ import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.Objects;
 
+/**
+ * Reflection helpers.
+ */
 public class ReflectionUtils {
+    /**
+     * Where a field is read from: a class, for a static field, or an object, for a field of that object.
+     */
     public sealed interface Source {
+        /**
+         * A class, whose static fields are read.
+         */
         record StaticClass(Class<?> aClass) implements Source {
         }
         
+        /**
+         * An object, whose fields are read.
+         */
         record Instance(Object object) implements Source {
         }
         
@@ -36,6 +48,13 @@ public class ReflectionUtils {
         }
     }
     
+    /**
+     * Returns the value of the field {@code fieldName}, whatever its visibility, declared by the class of
+     * {@code source} or by one of its ancestors. When {@code source} is a {@link Class}, the field is read as a
+     * static field of that class.
+     *
+     * @throws NoSuchFieldException if neither the class nor its ancestors declare a field with that name.
+     */
     public static <T> T forceGetField(Object source, String fieldName, Class<T> resType) throws ReflectiveOperationException {
         Source sourceElement = Source.of(source);
         ArrayList<Class<?>> classesOfSource = ClassUtils.extensionClassesOf(sourceElement.getTargetClass());
@@ -51,9 +70,7 @@ public class ReflectionUtils {
                 })
                 .filter(Objects::nonNull)
                 .findFirst()
-                // The declared family has the exact member for this case; the bare get() of the
-                // stream threw a NoSuchElementException instead, which names nothing and slips
-                // past a catch written against the declaration.
+                // The declared family has the exact member for this case.
                 .orElseThrow(() -> new NoSuchFieldException(
                         "the class " + sourceElement.getTargetClass().getName()
                                 + " does not declare a field named '" + fieldName

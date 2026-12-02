@@ -9,10 +9,14 @@ import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+/**
+ * Splitting of a string into the pieces that match a pattern and the pieces between them.
+ */
 public class SplitByRegex {
     
     /**
-     * Splits the input string into substrings where the pattern matches and where it does not.
+     * Splits the input string into substrings where the pattern matches and where it does not, in the order they
+     * appear in it.
      */
     public static @NotNull List<String> splitAll(Pattern pattern, String input) {
         var matchesRanges = pattern.matcher(input).results()
@@ -42,6 +46,9 @@ public class SplitByRegex {
                      .toList();
     }
     
+    /**
+     * A range of positions in a string, from {@code start} (included) to {@code end} (excluded).
+     */
     public record Range(int start, int end) {
     }
 }

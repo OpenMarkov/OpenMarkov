@@ -7,6 +7,9 @@ import java.util.function.IntFunction;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+/**
+ * Helpers that build streams.
+ */
 public class StreamUtils {
     
     @SafeVarargs

@@ -30,17 +30,11 @@ import java.util.stream.Stream;
 import java.util.stream.StreamSupport;
 import java.util.zip.ZipFile;
 
-/*
- * Development Environment        :  Eclipse
- * Name of the File               :  PluginLoader.java
- * Creation/Modification History  :
- * <p>
- * jvelez     15/09/2011 19:08:10      Created.
- * Gigaesfera CO.
- * (#)PluginLoader.java 1.0    15/09/2011 19:08:10
- */
-
 /**
+ * Lists and loads, once per run, the classes of each {@link PluginClassCategory}: those of OpenMarkov and of the
+ * other libraries are listed from the directories and jars of the classpath, and those of Java from the runtime
+ * image. A class that cannot be loaded is left out.
+ *
  * @author jvelez
  * @version 1.0 - jvelez: Initial implementation.
  * <br>1.1 - jrico:
@@ -53,9 +47,7 @@ import java.util.zip.ZipFile;
 @SuppressWarnings("unchecked") class PluginLoader {
 
     /**
-     * Discovery failures used to vanish into empty catches: an unreadable jar
-     * did not fail, it simply made its extensions disappear. They are reported
-     * here now — discovery still goes on without the unreadable piece, but it
+     * Reports discovery failures: discovery goes on without the unreadable piece, but it
      * leaves a trace saying what was skipped.
      */
     private static final Logger logger = LogManager.getLogger(PluginLoader.class);
@@ -68,7 +60,7 @@ import java.util.zip.ZipFile;
     private static final HashMap<PluginClassCategory, List<Class<Object>>> LOADED_CLASSES = new HashMap<>();
     
     /**
-     * Gets a stream of {@code Class<Object>} for a certain Plugin category.
+     * Gets a stream of {@code Class<Object>} for a certain Plugin category, loading them the first time.
      */
     static Stream<Class<Object>> pluginsStream(PluginClassCategory category) {
         PluginLoader.initializeCategory(category);
@@ -225,11 +217,8 @@ import java.util.zip.ZipFile;
     }
     
     /**
-     * Returns all resources matching with a pattern type from a directory.
-     *
-     * @param classpath the classpath.
-     *
-     * @return a list of resource names.
+     * Returns the qualified names of the classes whose {@code .class} files are inside the directory
+     * {@code classpath}, at any depth.
      */
     private static @NotNull List<String> getClassesNamesFromDirectory(@NotNull File classpath) {
         String pathName;

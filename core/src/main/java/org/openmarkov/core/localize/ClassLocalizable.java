@@ -4,8 +4,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Overrides most of the functionality of {@link Localizable}, and makes it so the {@link Localizable#path()} is the
- * name of the class' name.
+ * A {@link Localizable} whose localization key, {@link Localizable#path()}, is the name of its class.
  * <p>
  * This is intended for classes that should be localized in Class Localization bundle files.
  *

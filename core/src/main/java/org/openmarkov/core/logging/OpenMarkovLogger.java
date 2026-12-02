@@ -13,6 +13,10 @@ import org.apache.logging.log4j.core.config.LoggerConfig;
 
 import java.io.Writer;
 
+/**
+ * The shared logger of OpenMarkov, which also keeps in memory the last 500,000 characters logged, for
+ * {@link #getCapturedLogs()}.
+ */
 public class OpenMarkovLogger {
     
     public static final Logger LOGGER = LogManager.getLogger(OpenMarkovLogger.class.getName());
@@ -37,6 +41,10 @@ public class OpenMarkovLogger {
         }
     }
     
+    /**
+     * Returns the last 500,000 characters logged, or an empty string when the logging back end in use is not that
+     * of Log4j.
+     */
     public static synchronized String getCapturedLogs() {
         return OpenMarkovLogger.LOG_BUFFER.toString();
     }

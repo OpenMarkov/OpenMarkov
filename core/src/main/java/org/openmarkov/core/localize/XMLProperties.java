@@ -26,11 +26,12 @@ import java.util.Properties;
  * behavior similar to properties but that use XML as the
  * input format.
  * <p>
- * <strong>Reading only.</strong> The class used to carry a whole XML writer as well —
- * {@code store}, {@code save}, {@code createXMLRepresentation} — which nothing in the repository ever
- * called and which wrote with the default charset of the platform, so it would have corrupted an
- * accent or an ñ on any machine that is not UTF-8. It was removed rather than repaired. What is
- * inherited from {@link Properties} still writes, but in the {@code .properties} format, not in XML.
+ * Each element below the root gives the key made of its own name and those of its ancestors, joined by dots, with
+ * its {@code value} attribute as the value; an element without that attribute only adds its name to the keys of its
+ * children.
+ * <p>
+ * <strong>Reading only.</strong> What is inherited from {@link Properties} still writes, but in the
+ * {@code .properties} format, not in XML.
  */
 @SuppressWarnings("serial") class XMLProperties extends Properties {
 
@@ -38,7 +39,7 @@ import java.util.Properties;
      * <p> This overrides the default {@code load()}
 	 * behavior to read from an XML document. </p>
 	 * @param reader the reader to read XML from
-	 * @throws IOException	when errors occur reading.
+	 * @throws IOException	when errors occur reading, or when the text is not well-formed XML.
 	 */
 	@Override public void load(Reader reader) throws IOException {
 		try {
@@ -54,10 +55,9 @@ import java.util.Properties;
 
 	/**
      * <p> This overrides the default {@code load()}
-	 * behavior to read from an XML document. </p>
+	 * behavior to read from an XML document, in UTF-8. </p>
 	 *
-	 * @param inputStream the input stream
-	 * @throws IOException	when errors occur reading.
+	 * @throws IOException	when errors occur reading, or when the text is not well-formed XML.
 	 */
 	@Override public void load(InputStream inputStream) throws IOException {
 		load(new InputStreamReader(inputStream, StandardCharsets.UTF_8));

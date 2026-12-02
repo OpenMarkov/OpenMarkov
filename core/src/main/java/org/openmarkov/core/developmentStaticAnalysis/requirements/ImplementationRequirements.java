@@ -22,7 +22,7 @@ import java.lang.annotation.Target;
 public @interface ImplementationRequirements {
     
     /**
-     * The class should extend at least one of the annotated classes.
+     * The class should extend at least one of these classes.
      * <p>
      * The default value is empty, and it means it is not required to extend any specific class.
      * <p>

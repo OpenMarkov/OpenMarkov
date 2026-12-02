@@ -22,13 +22,7 @@ import java.util.*;
 public interface StringBundle {
 	
 	/**
-	 * This method returns the requested string resource. If the key does not
-	 * exist then a "virtual" string resource is returned to avoid the program
-	 * to be stopped
-	 *
-	 * @param key the key of the desired string.
-	 * @return the string associated with the key. if the resource doesn't
-	 * exist, then a special string is returned.
+	 * Returns the string associated with {@code key}, or {@code null} if the bundle does not hold that key.
 	 */
 	@Nullable String getString(String key);
 	

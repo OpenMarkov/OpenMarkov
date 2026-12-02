@@ -19,12 +19,28 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.Set;
 
+/**
+ * Comparison of two objects by their content, following their references.
+ */
 public final class ReflectionEquality {
     
+    /**
+     * Options of {@link ReflectionEquality#areEquals(Object, Object, ReflectionEqualityOptions...)}.
+     */
     public enum ReflectionEqualityOptions{
+        /**
+         * Takes two objects as equal, without looking further, when the {@code equals} of either says so.
+         */
         EQUALS_SHORT_CIRCUIT
     }
     
+    /**
+     * Checks whether {@code o1} and {@code o2} are equal by content. Maps, sets and other collections are compared
+     * by their elements, whatever their classes; arrays element by element; boxed primitives and strings with
+     * {@code equals}; and any other two objects must be of the same class and are compared field by field, ignoring
+     * static and transient fields, or with {@code equals} when some of their fields cannot be opened. A pair of
+     * objects met again while it is still being compared counts as equal, so cycles end.
+     */
     public static boolean areEquals(@Nullable Object o1, @Nullable Object o2, @NotNull ReflectionEqualityOptions... options) {
         var optionsSet = EnumSet.noneOf(ReflectionEqualityOptions.class);
         optionsSet.addAll(Arrays.asList(options));
@@ -144,11 +160,8 @@ public final class ReflectionEquality {
                     var fields2 = ReflectionEquality.extractAllAccesibleFields(o2);
                     if (fields1.size() < ReflectionEquality.countComparableFields(o1.getClass())) {
                         // Some of its fields could not be opened - the usual reason is that the class
-                        // belongs to another module, which is the case for every type of the JDK. What
-                        // this used to do was compare the fields it COULD read, and a class none of
-                        // whose fields it can read was compared over no fields at all, which comes out
-                        // true: two different objects declared equal, in silence. Ask the object
-                        // itself instead, which for those types is exactly who knows the answer.
+                        // belongs to another module, which is the case for every type of the JDK. Ask the
+                        // object itself, which for those types is exactly who knows the answer.
                         yield o1.equals(o2);
                     }
                     if (!this.checkAreEquals(fields1, fields2, indent+1)) {
@@ -178,12 +191,6 @@ public final class ReflectionEquality {
      * Whether every entry of one map has a matching entry in the other, key and value both decided by
      * THIS comparison.
      *
-     * <p>It used to look each key up with {@code get}, which resolves by the key's own hash and
-     * equality - so a map keyed by objects of a class that defines neither found nothing, compared a
-     * value against null, and reported two identical maps as different. Only maps that were literally
-     * a HashMap reached this at all; every other implementation fell through to the walk over fields,
-     * which for a map of the JDK can open none, and came out equal whatever it held.
-     *
      * <p>Quadratic in the size of the map. That is the price of matching by content when the content
      * cannot be hashed.
      */
@@ -207,11 +214,6 @@ public final class ReflectionEquality {
     /**
      * Whether every element of the collection has a match in the set, decided by THIS comparison and
      * not by the elements' own equality.
-     *
-     * <p>It used to ask {@code set.contains}, which is the elements' own {@code equals} - the very
-     * thing this class exists so as not to need. Two structurally identical objects of a class that
-     * defines no equality were reported as absent from each other's sets, so any structure holding
-     * them in a set or as the keys of a map came out different from its own copy.
      *
      * <p>Quadratic in the size of the set, which membership by hashing is not. That is the price of
      * matching by content when the content cannot be hashed.

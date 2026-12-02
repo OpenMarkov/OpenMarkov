@@ -14,6 +14,10 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * The two kinds of immutability that can be checked on a class, each with the interface that a class implements to
+ * claim it. See the documentation of the package.
+ */
 public enum MutabilityKind {
     EXTERIOR(ExteriorImmutable.class, MutabilityKind::getFieldsPreventingExteriorImmutability),
     INTERIOR(InteriorImmutable.class, MutabilityKind::getFieldsPreventingInteriorImmutability);
@@ -50,6 +54,10 @@ public enum MutabilityKind {
         }
     }
     
+    /**
+     * Returns the verdict on {@code clazz} for this kind of immutability, worked out on the first call for each class
+     * and remembered afterwards.
+     */
     public Mutability mutabilityOf(Class<?> clazz) {
         var mutabilityOfClasses = MUTABILITY_OF_CLASSES.get(this);
         if (mutabilityOfClasses.containsKey(clazz)) {
@@ -82,13 +90,6 @@ public enum MutabilityKind {
      * The fields that stop a class from being exterior immutable: the ones that can be reassigned
      * after the object is built, which in Java means the ones that are not {@code final}.
      * <p>
-     * That, and nothing else. This used to ask {@code fieldIsModifiable}, a question about the
-     * <em>type</em> of the field that belongs to the interior check, and got both answers wrong: a
-     * field of a primitive, enum, record or interface type was let through even when it was not
-     * {@code final} — {@code int age} is the very example the package documentation gives of exterior
-     * <em>mutable</em> — and a {@code final} array was reported as a problem although its reference
-     * cannot be reassigned.
-     * <p>
      * Static fields are left out: they are state of the class, not of the object, and exterior
      * immutability is about what can change in an object once it exists. Inherited fields are
      * included: a field reassignable in a superclass is reassignable in the subclass too.
@@ -102,14 +103,10 @@ public enum MutabilityKind {
     }
     
     /**
-     * The fields that stop a class from being interior immutable: the ones whose contents can change,
-     * looked for both in the class itself and, recursively, inside the types of its fields.
-     * <p>
-     * The walk starts at {@code clazz} on purpose. It used to start at the <em>types</em> of its
-     * fields, which meant the fields of the class itself were never examined, and a whole kind of
-     * mutable content escaped: an array. {@code final int[] data} was called interior immutable
-     * because an array type has no fields of its own to walk into — while {@code final ArrayList} was
-     * caught, but only indirectly, through the array that {@code ArrayList} keeps inside.
+     * The fields that stop a class from being interior immutable, looked for both in the class itself
+     * and, recursively, inside the types of its fields: the arrays, and the fields that are not
+     * {@code final} unless their type is primitive, an enum, an interface, a record or an annotation.
+     * Static fields and fields marked {@link ConsiderFieldAsInteriorImmutable} are left out.
      * <p>
      * <strong>Two holes remain, by nature of what reflection can see.</strong> A field declared with an
      * interface type ({@code final List<String>}) is taken as safe, because an interface has no fields

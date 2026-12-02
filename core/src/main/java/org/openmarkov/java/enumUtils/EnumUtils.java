@@ -1,7 +1,13 @@
 package org.openmarkov.java.enumUtils;
 
+/**
+ * Conversions of the name of an enum constant, such as {@code MY_CONSTANT}, into other ways of writing it.
+ */
 public class EnumUtils {
     
+    /**
+     * Returns the name of {@code enumConstant} in camel case: {@code MY_CONSTANT} gives {@code myConstant}.
+     */
     public static String toCamelCase(Enum<?> enumConstant) {
         var name = enumConstant.name();
         String camelCased = "";
@@ -21,6 +27,9 @@ public class EnumUtils {
         return camelCased;
     }
     
+    /**
+     * Returns the name of {@code enumConstant} in Pascal case: {@code MY_CONSTANT} gives {@code MyConstant}.
+     */
     public static String toPascalCase(Enum<?> enumConstant) {
         var name = enumConstant.name();
         String pascalCased = "";
@@ -40,6 +49,9 @@ public class EnumUtils {
         return pascalCased;
     }
     
+    /**
+     * Returns the name of {@code enumConstant} as a title: {@code MY_CONSTANT} gives {@code My Constant}.
+     */
     public static String toTitleCase(Enum<?> enumConstant) {
         var name = enumConstant.name();
         String titleCased = "";

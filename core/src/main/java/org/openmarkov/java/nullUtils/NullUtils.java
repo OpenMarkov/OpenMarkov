@@ -2,6 +2,9 @@ package org.openmarkov.java.nullUtils;
 
 import org.jetbrains.annotations.Nullable;
 
+/**
+ * Helpers that accept {@code null} values.
+ */
 public class NullUtils {
     
     public static boolean equals(Object obj1, Object obj2) {

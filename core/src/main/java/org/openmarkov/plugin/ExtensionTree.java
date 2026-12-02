@@ -11,6 +11,13 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * A tree of classes ordered by inheritance: each node holds a class, and its children are the nodes of the classes
+ * that extend it directly (for a tree built from an interface, see {@link #start(Class, Stream)}). In the trees built
+ * by {@link #start(Class, Stream)}, the children of a node are kept in the order of their class names.
+ *
+ * @param <T> the class of the root, which all the classes of the tree extend
+ */
 public final class ExtensionTree<T> {
 
     private static final Logger logger = LogManager.getLogger(ExtensionTree.class);
@@ -20,6 +27,9 @@ public final class ExtensionTree<T> {
     private final TreeMap<Class<? extends T>, ExtensionTree<? extends T>> subClasses;
     
     
+    /**
+     * Creates a node whose children are {@code subClasses}, which is used as it is, not copied.
+     */
     public ExtensionTree(ExtensionTree<?> parent, Class<T> currentClass, TreeMap<Class<? extends T>, ExtensionTree<? extends T>> subClasses) {
         this.parent = parent;
         this.currentClass = currentClass;
@@ -32,6 +42,11 @@ public final class ExtensionTree<T> {
         this.subClasses = new TreeMap<>(Comparator.comparing(Class::getName));
     }
     
+    /**
+     * Builds the tree, rooted at {@code rootClass}, of the classes in {@code subClasses} that extend it, together
+     * with the classes between them and the root. Interfaces are not placed in the tree. When {@code rootClass} is an
+     * interface, its children are the topmost classes that implement it.
+     */
     public static <Target> ExtensionTree<Target> start(Class<Target> rootClass, Stream<Class<? extends Target>> subClasses) {
         if (rootClass.isInterface()) {
             return ExtensionTree.startInterface(rootClass, subClasses);
@@ -67,6 +82,9 @@ public final class ExtensionTree<T> {
         return this.currentClass.hashCode();
     }
     
+    /**
+     * Two trees are equal when their roots hold the same class, whatever their children.
+     */
     @Override public boolean equals(Object obj) {
         if (!(obj instanceof ExtensionTree<?> other)) {
             return false;
@@ -74,6 +92,9 @@ public final class ExtensionTree<T> {
         return this.currentClass == other.currentClass;
     }
     
+    /**
+     * Prints the tree to standard output, one class per line, indented by depth.
+     */
     public void print() {
         print(0, new ArrayList<>());
     }
@@ -111,6 +132,11 @@ public final class ExtensionTree<T> {
         return this.subClasses.get(child);
     }
     
+    /**
+     * Adds {@code classToRegister} below this node, together with the classes between it and the class of this node.
+     * It does nothing when the class of this node is not a superclass of {@code classToRegister}; in particular, when
+     * either of them is an interface.
+     */
     public void registerClass(Class<?> classToRegister) {
         var classes = ExtensionTree.subclassesOf(classToRegister);
         ExtensionTree currentExtensionTree = this.findFirstAncestor(classes, true);
@@ -119,6 +145,11 @@ public final class ExtensionTree<T> {
         }
     }
     
+    /**
+     * Returns this node if its class is in {@code classes}, or {@code null} otherwise. It looks at this node only,
+     * not at its ancestors or descendants. When {@code consumeList} is true, the elements of {@code classes} up to
+     * and including that class are removed from it (all of them when it is not there).
+     */
     public @Nullable ExtensionTree<T> findFirstAncestor(ArrayList<Class<?>> classes, boolean consumeList) {
         if (!consumeList) {
             classes = new ArrayList<>(classes);
@@ -133,6 +164,9 @@ public final class ExtensionTree<T> {
     }
     
     
+    /**
+     * Returns the superclasses of {@code classToRegister}, from {@code Object} down, followed by the class itself.
+     */
     private static @NotNull ArrayList<Class<?>> subclassesOf(Class<?> classToRegister) {
         var classes = ClassUtils.extensionClassesOf(classToRegister)
                                 .stream()
@@ -164,8 +198,8 @@ public final class ExtensionTree<T> {
     /**
      * Returns a queue with this extension tree and all the sub-extension trees (recursively).
      * <p>
-     * The order matches Breath first - Level order. This means the queue is sorted such as trees from level n will be
-     * preceded by elements of level n+1.
+     * The order matches Breath first - Level order. This means the queue is sorted such as trees from level n will
+     * come before those of level n+1.
      */
     public ArrayDeque<ExtensionTree<? extends T>> breathFirstLevelOrderQueue() {
         ArrayDeque<ExtensionTree<? extends T>> queue = new ArrayDeque<>();

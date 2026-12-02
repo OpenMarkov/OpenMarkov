@@ -60,7 +60,7 @@ import java.util.spi.ResourceBundleProvider;
  * <p>
  * Following the instructions said here, there should be a package called {@code localize}, since the root of the java
  * files is {@code org.openmarkov.learning.gui}, then the package is {@code org.openmarkov.learning.gui.localize}, and
- * inside there you will find a class that implements LocalizeResourceProvider telling the source of the unique resource
+ * inside there you will find a class that implements LocalizeResourcesProvider telling the source of the unique resource
  * of this repository that has the {@code localize} directory, this is {@code src/main/resources/learning/gui}, but
  * its only needed to write the part after {@code resources}, so we write {@code /learning/gui}, meaning this is how it
  * is implemented:
@@ -136,9 +136,7 @@ public interface LocalizeResourcesProvider extends ResourceBundleProvider {
      */
     private static void addBundlesOfJar(@NotNull URL bundleFile, @NotNull Consumer<? super BundleSource> addBundleSource) {
         // The URL of the jar is percent-encoded: an installation path with an accent arrives as
-        // Espa%C3%B1ol. Undoing only %20, as this did, left every other character escaped and the jar
-        // could not be opened, so all the texts of that jar went missing. Going through the URI does
-        // the whole job — and, unlike URLDecoder, it does not turn a + in the path into a space.
+        // Espa%C3%B1ol. Going through the URI decodes all of it, and keeps a + in the path as it is.
         String decodedPath = URI.create(bundleFile.toString().substring("jar:".length())).getPath();
         int entrySeparatorIndex = decodedPath.indexOf('!');
         try (JarFile jarFile = new JarFile(new File(decodedPath.substring(0, entrySeparatorIndex)))) {
@@ -156,8 +154,9 @@ public interface LocalizeResourcesProvider extends ResourceBundleProvider {
     /**
      * Processes a class localization file into a {@link StringBundle}.
      *
-     * @param inputStream the input stream containing the XML fill.
-     * @return a {@link StringBundle} containing the extracted localizations.
+     * @param inputStream the input stream containing the XML file.
+     * @return a {@link StringBundle} containing the extracted localizations, or {@code null}, with a warning, if the
+     * file cannot be parsed.
      */
     private static @Nullable RawStringBundle classLocalizationsFileToBundle(@NotNull InputStream inputStream,
                                                                             @NotNull String fileName) {
@@ -246,8 +245,8 @@ public interface LocalizeResourcesProvider extends ResourceBundleProvider {
      */
     @NotNull String getRootOfResources();
     
-    // Override to avoid other implementors to just implementing returning null, as this method is never used nor was
-    // ever implemented.
+    // Implemented here so that implementors do not have to: OpenMarkov reads its bundles through getBundlesMap and
+    // never calls this method.
     @Override
     default @Nullable ResourceBundle getBundle(String baseName, Locale locale) {
         return null;
@@ -282,9 +281,7 @@ public interface LocalizeResourcesProvider extends ResourceBundleProvider {
         Consumer<BundleSource> addBundleSource = source -> {
             if (!source.fileName().endsWith(localizationSuffix))
                 return;
-            // The file is read once, into memory, and the stream is closed. It used to be opened two
-            // or three times per bundle — once to look at the first tag, once to parse it — and none
-            // of those streams was ever closed (B3).
+            // The file is read once, into memory, and the stream is closed (B3).
             byte[] content;
             try (InputStream inputStream = source.inputStream()) {
                 content = inputStream.readAllBytes();
@@ -326,9 +323,8 @@ public interface LocalizeResourcesProvider extends ResourceBundleProvider {
      * <p>
      * - Raw files, represented by {@link FileSource}, these are mostly used when developing, as classes and resource
      * files are taken from the {@code target} directory.
-     * - Jar files, represented by {@link JarSource}, only one of this is taken and only when generating the final .jar
-     * that is created for production use; This .jar contains everything in the project, and this includes the XML
-     * localization files we read here.
+     * - Entries of a jar file, represented by {@link JarSource}, used when the resources are inside a jar, such as the
+     * final {@code OpenMarkov.jar} that contains everything in the project, XML localization files included.
      */
     sealed abstract class BundleSource permits BundleSource.FileSource, BundleSource.JarSource {
         

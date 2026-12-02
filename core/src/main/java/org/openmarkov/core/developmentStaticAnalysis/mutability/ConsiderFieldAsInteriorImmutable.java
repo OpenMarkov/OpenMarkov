@@ -5,12 +5,12 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Takes the contents of this field as unable to change, so that the <strong>interior</strong> immutability check
- * lets it through even if its type looks mutable.
+ * Leaves this field out of the fields that the <strong>interior</strong> immutability check reports, even if it is an
+ * array or a field that can be reassigned. The check still walks into the type of the field, and reports the fields
+ * of that type that stop it from being interior immutable.
  * <p>
  * For a field whose <em>reference</em> is the point — the exterior check — use
- * {@link ConsiderFieldAsExteriorImmutable}. Each annotation waives the check its own name refers to; they used to be
- * wired to the opposite one, and both carried this same text, written as if both were about exterior immutability.
+ * {@link ConsiderFieldAsExteriorImmutable}. Each annotation waives the check its own name refers to.
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(java.lang.annotation.ElementType.FIELD)

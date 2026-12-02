@@ -26,7 +26,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Stream;
 
 /**
- * This class creates new string resources with the recorded language.
+ * The store of the user-facing texts: it reads the localization bundles of every
+ * {@link LocalizeResourcesProvider} among the classes of OpenMarkov, in the language in force, and returns the text
+ * of a key.
  *
  * @author jmendoza
  * @version 1.3. ibermejo challenge everything
@@ -83,22 +85,20 @@ public class StringDatabase {
     
     /**
      * Sets the locale of the language in force. The bundles are not read here: they are read the
-     * first time a text is asked for. (This comment used to claim that the constructor loaded every
-     * bundle to check the language was available in all of them, and it never did.)
+     * first time a text is asked for.
      */
     private StringDatabase() {
         setLocale(StringDatabase.getLocaleByLanguage(language));
     }
     
     
-    /**
-     * @return the unique instance, which is created when the class is loaded (there is nothing to
-     * initialise on demand, whatever the old wording of this comment said).
-     */
     public static StringDatabase getUniqueInstance() {
         return StringDatabase.INSTANCE;
     }
     
+    /**
+     * Returns {@code string} between {@code >>>} and {@code <<<}, the way a text that could not be found is shown.
+     */
     public static String surrondAsUnknown(String string) {
         if (string == null) {
             return ">>> null <<<";
@@ -110,9 +110,6 @@ public class StringDatabase {
         return Locale.of(language);
     }
     
-    /**
-     * @return the language
-     */
     public String getLanguage() {
         return language;
     }
@@ -121,12 +118,9 @@ public class StringDatabase {
      * Sets the language to a new one, if it is one of the languages this database serves.
      * <p>
      * A language that is not served is <strong>refused</strong>: a warning is logged, the language in
-     * force does not change and no {@link LocaleChangeEvent} is fired. That last part is the point —
-     * this method used to overwrite the language with {@code "en"} whatever it was asked for, and then
-     * announce the <em>requested</em> language to its listeners, leaving them believing in a change
-     * that had not happened.
-     *
-     * @param newLanguage new language.
+     * force does not change and no {@link LocaleChangeEvent} is fired. A {@code null} language, or the one
+     * in force, changes nothing either. Otherwise the texts read so far are dropped, to be read again in
+     * the new language, and a {@link LocaleChangeEvent} is fired to the listeners.
      *
      * @see #SUPPORTED_LANGUAGES
      */
@@ -146,15 +140,13 @@ public class StringDatabase {
         fireLocaleChangeEvent(new LocaleChangeEvent(this, newLanguage));
     }
     
-    /**
-     * @return the locale
-     */
     public Locale getLocale() {
         return locale;
     }
     
     /**
-     * @param newLocale the locale to set
+     * Sets the locale whose bundle files are read the next time the bundles are read. It does not change the
+     * language, drop the texts already read or notify the listeners: {@link #setLanguage(String)} does all that.
      */
     public void setLocale(Locale newLocale) {
         locale = newLocale;
@@ -170,6 +162,10 @@ public class StringDatabase {
         return bundlesMap;
     }
     
+    /**
+     * Returns a new instance of every {@link LocalizeResourcesProvider} found among the classes of OpenMarkov. A
+     * provider that cannot be instantiated is left out, with a warning.
+     */
     public static @NotNull Stream<? extends LocalizeResourcesProvider> getBundleProviders() {
         return PluginSearch.init()
                            .childrenOf(LocalizeResourcesProvider.class)
@@ -188,6 +184,10 @@ public class StringDatabase {
                            .filter(Objects::nonNull);
     }
     
+    /**
+     * Returns the bundles of all the providers, keyed by file name without the language suffix, reading them the
+     * first time.
+     */
     public synchronized Map<String, StringBundle> getAllBundles() {
         if (bundles == null) {
             bundles = calculateAllBundles();
@@ -207,7 +207,7 @@ public class StringDatabase {
     }
     
     /**
-     * This private class is used to fire LocaleChangeEvent
+     * Sends {@code evt} to every registered listener.
      *
      * @param evt - event to manage for locale change
      */
@@ -219,19 +219,18 @@ public class StringDatabase {
     
     /**
      * Drops everything that was computed for the language in force, so that it is computed again for
-     * the new one.
-     * <p>
-     * There are two caches in a row, and only the first one used to be dropped: {@code bundles} holds
-     * the bundles read from the XML files, and {@code keysToValues} the flat key → text map built out
-     * of them, which is what {@link #getNullableString} actually reads. Leaving the second one
-     * standing meant the served texts stayed in the first language for ever, even once the bundles
-     * had been reloaded in another one.
+     * the new one: {@code bundles}, the bundles read from the XML files, and {@code keysToValues}, the
+     * flat key → text map built out of them, which is what {@link #getNullableString} actually reads.
      */
     private synchronized void resetBundles() {
         this.bundles = null;
         this.keysToValues.reset();
     }
     
+    /**
+     * Returns the text of {@code key} in the language in force, or the key between {@code >>>} and {@code <<<}
+     * if no bundle holds it.
+     */
     public String getString(String key) {
         String value = this.getNullableString(key);
         return value != null ? value : StringDatabase.surrondAsUnknown(key);
@@ -266,9 +265,8 @@ public class StringDatabase {
             }
             String parameter = string == null ? "" : string;
             // Plain concatenation, not replaceFirst: that method reads its second argument as a
-            // regular-expression replacement, where $ and \ mean something. A parameter carrying one
-            // — the name of a network, a file path — either came out corrupted or threw
-            // IllegalArgumentException ("Illegal group reference"). See B4 of the report.
+            // regular-expression replacement, where $ and \ mean something, and a parameter — the name
+            // of a network, a file path — may carry one. See B4 of the report.
             result = result.substring(0, index) + parameter + result.substring(index + diacritic.length());
             index += parameter.length();
         }

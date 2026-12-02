@@ -16,8 +16,11 @@ import java.util.stream.Stream;
  * <pre>
  * {@code PluginSearch.init().extending(NetworkType.class).list()}
  * </pre>
+ * The classes of each {@link PluginClassCategory} are listed and loaded once per run, by the first search over that
+ * category. A search can be read only once, through {@link #stream()}, {@link #list()} or {@link #extensionTree()}.
  *
- * @param <T> the <t>
+ * @param <T> the type that all the classes of the search extend: {@code Object}, until {@link #extending(Class)} or
+ *            {@link #childrenOf(Class)} narrows it
  *
  * @author jrico
  */
@@ -32,7 +35,7 @@ public final class PluginSearch<T> {
     private final Class<T> currentClass;
     
     /**
-     * Initializes a new search over OpenMarkov's classes.
+     * Initializes a new search over OpenMarkov's classes, those whose names start with {@code org.openmarkov}.
      */
     public static PluginSearch<Object> init() {
         return new PluginSearch<>(PluginLoader.pluginsStream(PluginClassCategory.OPENMARKOV), Object.class);
@@ -47,7 +50,7 @@ public final class PluginSearch<T> {
     }
     
     /**
-     * Initializes a new search over classes of specific categories.
+     * Initializes a new search over classes of specific categories. {@code null} and repeated categories are ignored.
      */
     public static PluginSearch<Object> init(List<PluginClassCategory> categories) {
         categories = new ArrayList<>(categories);
@@ -79,7 +82,7 @@ public final class PluginSearch<T> {
     }
     
     /**
-     * Filters the search to classes extending {@code ExtendingClass}.
+     * Filters the search to classes extending {@code ExtendingClass}, interfaces and abstract classes included.
      * <p>
      * The class {@code ExtendingClass} might be present in the results of the search.
      */

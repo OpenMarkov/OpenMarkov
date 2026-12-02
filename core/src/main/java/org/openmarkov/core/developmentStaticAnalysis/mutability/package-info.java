@@ -8,7 +8,7 @@
  * <p>
  * In Java, this means the fields of an exterior immutable class must be {@code final}, and therefore they <b>CANNOT</b>
  * change.
- * <p>
+ *
  * <h2>Interior Immutability</h2>
  * An Interior Immutable object is an object whose fields cannot change internally.
  * <p>
@@ -27,7 +27,7 @@
  * }
  * </pre>
  * <p>
- * The previous class contains three parameters:
+ * The previous class contains three fields:
  *
  * <table>
  *     <caption>Comparison of exterior and interior mutability for each field</caption>
@@ -84,7 +84,7 @@
  * {@link org.openmarkov.core.developmentStaticAnalysis.mutability.ExteriorImmutable} to represent both kinds of immutability. If you
  * implement any of them in a class, then your class mutability will be checked in an Integration Test.
  * <p>
- * If a field makes so a class cannot be considered mutable, then the test will output which fields are causing said
+ * If a field makes so a class cannot be considered immutable, then the test will output which fields are causing said
  * problem.
  */
 package org.openmarkov.core.developmentStaticAnalysis.mutability;

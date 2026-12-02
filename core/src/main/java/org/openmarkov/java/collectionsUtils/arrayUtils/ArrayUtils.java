@@ -3,6 +3,9 @@ package org.openmarkov.java.collectionsUtils.arrayUtils;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+/**
+ * Helpers for arrays.
+ */
 public class ArrayUtils {
     public static <K,V> LinkedHashMap<K, V> arrayToLinkedMap(Map.Entry<K,V>[] array){
         var map = new LinkedHashMap<K,V>(array.length);

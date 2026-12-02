@@ -7,6 +7,9 @@ import java.util.IdentityHashMap;
 import java.util.List;
 import java.util.Set;
 
+/**
+ * Helpers that move the stack trace of one throwable into another, such as its cause.
+ */
 public class ThrowableUtils {
     
     /**
@@ -16,8 +19,7 @@ public class ThrowableUtils {
      * exceptions of the project push their trace down into their cause with this, so that a
      * printed error carries its information in one place instead of repeated in every layer.
      * <p>
-     * If the target {@link Throwable} is a cause of the source {@link Throwable}, then their
-     * stacktraces will be merged.
+     * The frames at the bottom that both traces share appear only once, at the end.
      * <p>
      * If either of the two is missing, nothing is done.
      */

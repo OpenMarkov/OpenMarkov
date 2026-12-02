@@ -17,13 +17,19 @@ import java.util.ResourceBundle;
 import java.util.Set;
 
 /**
+ * A {@link ResourceBundle} read from an XML file, in the format of {@code XMLProperties}.
+ *
  * @author mluque
- * ResourceBundle based in XML properties files.
  */
 public class XMLResourceBundle extends ResourceBundle {
 	
 	private final XMLProperties props;
 
+	/**
+	 * Reads the bundle from {@code stream}, as UTF-8.
+	 *
+	 * @throws IOException if the stream cannot be read or is not well-formed XML.
+	 */
 	public XMLResourceBundle(InputStream stream) throws IOException {
 		props = new XMLProperties();
 		props.load(stream);

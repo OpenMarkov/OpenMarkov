@@ -50,7 +50,8 @@ public class PreformattedString {
     private @Nullable String result;
     
     /**
-     * Creates a PreformattedString with its {@code pattern} and its {@code arguments}.
+     * Creates a PreformattedString with its {@code pattern} and its {@code arguments}. A {@code null} pattern gives an
+     * empty message, and {@code null} arguments are taken as none.
      */
     public PreformattedString(@Nullable final String pattern, @Nullable final Map<String, Object> namedArguments) {
         if (pattern == null) {

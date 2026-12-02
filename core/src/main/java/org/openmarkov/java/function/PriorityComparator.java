@@ -4,6 +4,10 @@ import java.util.Arrays;
 import java.util.Comparator;
 import java.util.List;
 
+/**
+ * A comparator that puts first the items given to its constructor, in that order, and all the other items after
+ * them, as equal among themselves.
+ */
 public class PriorityComparator<T> implements Comparator<T> {
     
     private final List<T> priorityItems;

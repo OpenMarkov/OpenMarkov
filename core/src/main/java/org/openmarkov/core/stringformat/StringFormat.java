@@ -146,9 +146,8 @@ public class StringFormat {
      */
     private static Formatting extractFormatting(MatchResult matchResult) {
         // Groups are read by name, never by number: the numbering depends on how the embedded
-        // FUNCTION_AND_ATTRIBUTES_REGEX is parenthesised, so any change to either pattern silently
-        // shifted it. Reading "name" also drops the spaces around it, which the group that wrapped
-        // it kept — see B1 of the report.
+        // FUNCTION_AND_ATTRIBUTES_REGEX is parenthesised. Reading "name" also drops the spaces around
+        // it — see B1 of the report.
         var argName = matchResult.group("name");
         var functionAndAttributesAsked = matchResult.group("functionAndAttributes");
         var format = matchResult.group("format");
@@ -168,6 +167,13 @@ public class StringFormat {
     
     /**
      * Applies the {@code arguments} to a {@code pattern} following the rules indicated at {@link StringFormat}
+     * <p>
+     * A placeholder whose argument is missing or {@code null}, or whose chain of {@code .method} and {@code #field}
+     * steps cannot be followed, is replaced by a message between {@code >>>} and {@code <<<}. Arrays, collections,
+     * maps and {@link Localizable} objects are written through their localization, with the length and list shape
+     * that the style asks for when the format is {@code om} (see {@link LocalizationFormatter}). Other arguments go
+     * through {@link MessageFormat} when the placeholder has a format other than {@code om}, and through
+     * {@code toString} otherwise or when {@link MessageFormat} cannot format them.
      *
      * @return Result of applying {@code arguments} to a {@code pattern}.
      */
@@ -240,8 +246,7 @@ public class StringFormat {
      * Turns an array into a list, flattening the arrays nested in it. Anything that is not an array is
      * returned unchanged.
      * <p>
-     * A {@code null} element is kept as such — it is not an array, and checking whether it was one is
-     * what used to throw {@link NullPointerException} here (B2); {@link #internalLocalize} renders it.
+     * A {@code null} element is kept as such (B2); {@link #internalLocalize} renders it.
      */
     private static Object resolveArrayAsList(Object object) {
         if (!object.getClass().isArray()) {
@@ -328,7 +333,9 @@ public class StringFormat {
     /**
      * Reflectively gets all the fields of an object over a HashMap.
      * <p>
-     * In said HashMap the keys are the values that were reflectively discovered, and the value is the value of the field.
+     * In said HashMap the keys are the names of the fields, those of its superclasses included, and the value is the
+     * value of the field. A field hides one of the same name in a superclass, and a field that cannot be read is
+     * left out. A {@code null} object gives an empty map.
      *
      * @param object The object to extract its fields from
      *
@@ -425,7 +432,8 @@ public class StringFormat {
     public record PseudoCode(Marker marker, String methodOrAttributeName) {
         
         /**
-         * Reflectively resolves the method or field (Depending on the {@link PseudoCode#marker}) on an object.
+         * Reflectively resolves the method or field of that name on an object, trying first the kind that
+         * {@link PseudoCode#marker} names and then the other one.
          *
          * @param argument The object instance from which the method or field should be resolved.
          *
@@ -445,6 +453,10 @@ public class StringFormat {
                                  .orElse(new FoundOrNot<>(null, false));
         }
         
+        /**
+         * Finds the method without parameters or the field of that name in {@code argumentClass} or its
+         * superclasses, made accessible, trying first the kind that {@link PseudoCode#marker} names.
+         */
         public FoundOrNot<AccessibleObject> resolveAccessible(Class<?> argumentClass) {
             var discoveryOrder = switch (marker) {
                 case METHOD -> Stream.of(Marker.METHOD, Marker.FIELD);
@@ -465,7 +477,7 @@ public class StringFormat {
          * @return A {@code FoundOrNot<List<Class<?>>} list of classes that should be open.
          * <p>
          * If {@link FoundOrNot#found} is false, then no field or method exists by indicated the name for the argument
-         * class.
+         * class, or none could be made accessible.
          */
         public FoundOrNot<List<Class<?>>> resolveClassesThatShouldBeOpen(Class<?> argument) {
             var discoveryOrder = switch (marker) {
@@ -510,6 +522,11 @@ public class StringFormat {
                 }
             }
             
+            /**
+             * Finds the method without parameters (for {@code METHOD}) or the field (for {@code FIELD}) of that name
+             * declared by {@code fromClass} or by the nearest of its superclasses that declares one that can be made
+             * accessible.
+             */
             public @NotNull FoundOrNot<AccessibleObject> resolveAccesibleObject(Class<?> fromClass, String methodOrAttributeName) {
                 while (fromClass != null) {
                     switch (this) {
@@ -545,7 +562,7 @@ public class StringFormat {
              * @return A {@code FoundOrNot<List<Class<?>>} list of classes that should be open.
              * <p>
              * If {@link FoundOrNot#found} is false, then no field or method exists by indicated the name for the argument
-             * class.
+             * class, or none could be made accessible.
              */
             public FoundOrNot<List<Class<?>>> resolveClassesThatShouldBeOpen(Class<?> argument, String methodOrAttributeName) {
                 var argumentClass = argument;
