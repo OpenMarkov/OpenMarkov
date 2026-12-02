@@ -23,6 +23,12 @@ import java.util.Map;
  * A potential for a node with event parents: a table whose variables are the conditioned variable,
  * the parents that are not events, and one variable whose states are the names of the event parents.
  *
+ * <p>The diagram shows what this class, its subclasses and {@link DistributionTablePotential} keep, and which
+ * of it is derived from the variables of the potential.
+ *
+ * <p><img src="doc-files/table-with-events.png" alt="Class diagram of the TableWithEvents family"
+ *         style="max-width:100%">
+ *
  * @author cmyago
  * @version 2.0 -14/08/2022 - changed for rework sampling  for avoiding nuisance variance
  * FIXME Check if this has to extend Potential

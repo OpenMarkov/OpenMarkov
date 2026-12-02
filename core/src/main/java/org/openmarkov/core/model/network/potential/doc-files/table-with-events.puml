@@ -1,0 +1,89 @@
+@startuml table-with-events
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam nodesep 40
+skinparam ranksep 50
+hide empty members
+
+abstract class Potential
+
+class TableWithEvents {
+  # tablePotential : TablePotential
+  # useTableWithFunctions : boolean
+  # tableWithFunctions : TableWithFunctions
+  # events : Variable
+  # tableVariables : List<Variable>
+  # impossibleConfigurations : List<Configuration>
+}
+
+class TransitionTablePotential
+
+class UnivariateDistrPotential {
+  # distributionTable : AugmentedProbTable
+  # pseudoVariableDistribution : Variable
+  # finiteStatesVariables : List<Variable>
+  # parameterVariables : List<Variable>
+}
+
+class DistributionTablePotential {
+  - tableWithEvents : TableWithEvents
+  - distributionVariable : Variable
+  - numericVariables : List<Variable>
+}
+
+class TablePotential
+class TableWithFunctions {
+  - functionValues : String[]
+}
+class UncertainTablePotential
+class AugmentedProbTable {
+  - functionValues : VariableExpression[]
+}
+
+Potential <|-- TableWithEvents
+Potential <|-- DistributionTablePotential
+TableWithEvents <|-- TransitionTablePotential
+TableWithEvents <|-- UnivariateDistrPotential
+TablePotential <|-- TableWithFunctions
+TablePotential <|-- UncertainTablePotential
+UncertainTablePotential <|-- AugmentedProbTable
+
+TableWithEvents *-- "1" TablePotential : tablePotential
+TableWithEvents *-- "0..1" TableWithFunctions : tableWithFunctions
+UnivariateDistrPotential *-- "1" AugmentedProbTable : distributionTable
+DistributionTablePotential *-- "1" TableWithEvents : tableWithEvents
+
+note left of TableWithEvents
+  <b>events</b>: one finite-states variable, "Events", whose states
+  are the names of the event parents; null if there are none.
+  <b>tableVariables</b>: the conditioned variable, the parents
+  that are not events, and last <b>events</b>.
+  Both tables are built on <b>tableVariables</b>. The table of
+  functions exists only when the constructor is asked for it,
+  as DistributionTablePotential does for numeric parents.
+  <b>events</b> and <b>tableVariables</b> are worked out again from the
+  variables by the copy constructor, setVariables,
+  replaceVariable and deepCopy.
+end note
+
+note bottom of UnivariateDistrPotential
+  <b>pseudoVariableDistribution</b>: a variable that is not in the
+  network; its states are the names of the parameters of the
+  density function. It is built again whenever the density
+  function is set, the copy constructor included.
+  <b>distributionTable</b>: the pseudo variable first, then
+  <b>finiteStatesVariables</b> (the finite-states and discretized
+  parents). <b>parameterVariables</b> (the other parents) do not
+  index the table; its cells are expressions that can use them.
+  The copy constructor, replaceVariable and deepCopy put
+  <b>distributionTable</b> on the variables of the potential.
+end note
+
+note bottom of DistributionTablePotential
+  <b>tableWithEvents</b>: its first variable is <b>distributionVariable</b>,
+  whose states are the parameters of the distribution; the
+  others are the parents that are not numeric. With numeric
+  parents it uses a table of functions.
+end note
+@enduml
