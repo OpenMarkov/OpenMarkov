@@ -8,6 +8,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Program that prints each method first declared in an OpenMarkov class or interface with a {@code throws} clause and
+ * declared again in other classes, with the classes that declare it.
+ */
 public class FindAllThrowingOverriddenMethods {
     
     public static void main(String... args) {
@@ -32,7 +36,7 @@ public class FindAllThrowingOverriddenMethods {
                     methodAppeareances.get(originalMethod).add(declaringClass);
                 }));
         
-        //Remove methods that aren't overloaded
+        //Remove methods that aren't overridden
         for (var method : methodAppeareances.keySet().stream().toList()) {
             if (methodAppeareances.get(method).size() <= 1) {
                 methodAppeareances.remove(method);

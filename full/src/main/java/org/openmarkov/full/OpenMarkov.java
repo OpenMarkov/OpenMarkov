@@ -43,11 +43,8 @@ import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * This class stores a set of additionalProperties and the {@code main}
- * method.
- * <p>
- * If there is some other main method in other class is only for test.
- * <p>
+ * Entry point of the OpenMarkov desktop application. When an instance is already running, a new launch with files to
+ * open or a language passes them to that instance and exits; a launch without them opens a window of its own.
  *
  * @author manuel
  * @author fjdiez
@@ -65,9 +62,8 @@ public class OpenMarkov {
     private static boolean STARTED_AS_MAIN_INSTANCE = true;
     
     /**
-     * OpenMarkov main class
-     *
-     * @param baseArgs Arguments
+     * Starts OpenMarkov. The arguments are network files to open and, optionally, {@code -l} or {@code -language}
+     * followed by a language; arguments that are not existing files are ignored.
      */
     public static void main(String[] baseArgs) {
         try {
@@ -78,6 +74,12 @@ public class OpenMarkov {
     }
     
     
+    /**
+     * Starts the application in this process.
+     *
+     * @throws AlreadyLockedException if another instance is running and {@code baseArgs} hold files or a language to
+     *                                pass to it
+     */
     private static void onSingleInstance(String[] baseArgs) throws AlreadyLockedException {
         OpenMarkovLogger.LOGGER.debug("Start");
         AtomicBoolean appLoaded = new AtomicBoolean(false);
@@ -182,6 +184,10 @@ public class OpenMarkov {
         */
     }
     
+    /**
+     * Runs the arguments that another launch of OpenMarkov sent in {@code message}, once this instance has finished
+     * loading. Returns {@code "-1"}, without running them, if a modal dialog is open, and {@code "0"} otherwise.
+     */
     private static @NotNull String readSingleInstanceMessage(String message, AtomicBoolean appLoaded) {
         while (!appLoaded.get()) {
             try {
@@ -210,6 +216,10 @@ public class OpenMarkov {
         return "0";
     }
     
+    /**
+     * Sends the arguments to the instance that is already running, tells the user when that instance is busy with a
+     * modal dialog, and ends this process.
+     */
     private static void onInstanceRejected(String[] baseArgs) {
         var res = JUnique.sendMessage(OpenMarkov.JUNIQUE_ID, JavaSerializationUtils.serialize(baseArgs));
         if ("-1".equals(res)) {
@@ -229,16 +239,23 @@ public class OpenMarkov {
         System.exit(0);
     }
     
+    /** An action asked for on the command line, which can be sent to an instance that is already running. */
     public sealed interface OMArgument extends Serializable {
         
+        /** Sets the language of the user interface. */
         record SetLanguage(String language) implements OMArgument {
         }
         
+        /** Opens a network file. */
         record OpenFile(File file) implements OMArgument {
         }
         
     }
     
+    /**
+     * Reads the command line: {@code -l} or {@code -language} followed by a language, and the names of existing files;
+     * anything else is ignored.
+     */
     private static @NotNull ArrayList<OMArgument> readArguments(String[] args) {
         String languageToSet = null;
         Collection<File> filesToOpen = new ArrayList<>();

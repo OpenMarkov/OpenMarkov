@@ -24,6 +24,10 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+/**
+ * A local copy of the networks of the GitHub repository OpenMarkov/probmodelxmlnetworks, kept in the folder
+ * {@code clone_of_probmodelxml_networks} of the resources of this module.
+ */
 class NetsCache {
     
     enum CacheMethod {
@@ -36,6 +40,11 @@ class NetsCache {
     private static final File LOCAL_REPOSITORIES_DIR = new File(NetsCache.RESOURCE_DIRECTORY, "clone_of_probmodelxml_networks").getAbsoluteFile();
     private static final Path LOCAL_REPOSITORIES_PATH = LOCAL_REPOSITORIES_DIR.toPath();
     
+    /**
+     * Brings the local copy of the networks up to date with the repository on GitHub, if it can be reached, and
+     * returns one entry for each network file, to be read from the local copy when possible and from GitHub otherwise.
+     * Files that can be read from neither are left out.
+     */
     static Stream<RepositoryFile> resolveCache() {
         try {
             NetsCache.LOCAL_REPOSITORIES_DIR.mkdirs();

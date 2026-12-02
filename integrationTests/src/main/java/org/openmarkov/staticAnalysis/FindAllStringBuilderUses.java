@@ -10,6 +10,10 @@ import org.openmarkov.staticAnalysis.utils.ParseUtils;
 import java.lang.reflect.Method;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * Program that prints, numbered, every call to a method declared in {@link StringBuilder} in the source code of
+ * OpenMarkov, with its place and its text.
+ */
 public class FindAllStringBuilderUses {
     
     public static void main(String[] args) {

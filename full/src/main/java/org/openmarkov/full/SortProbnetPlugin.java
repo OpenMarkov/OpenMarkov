@@ -24,7 +24,8 @@ import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
 /**
  * Tool plugin that rearranges the visual layout of a probabilistic network using
- * the Fruchterman-Reingold force-directed algorithm from JGraphT.
+ * the Fruchterman-Reingold force-directed algorithm from JGraphT. From the menu, it moves the nodes of the network in
+ * the active tab with one edit, which can be undone.
  */
 public class SortProbnetPlugin implements ToolPlugin {
     
@@ -36,6 +37,7 @@ public class SortProbnetPlugin implements ToolPlugin {
         return 0;
     }
     
+    /** {@return whether the active tab holds a network with at least one link} */
     public boolean enabled() {
         return MainPanel.getCurrentNetworkEditorPanel() != null && !MainPanel.getCurrentNetworkEditorPanel()
                                                                        .getProbNet()
@@ -93,6 +95,11 @@ public class SortProbnetPlugin implements ToolPlugin {
         new MoveNodeEdit(sortedCoordinates.graph().vertexSet().stream().toList()).executeEdit();
     }
     
+    /**
+     * Computes a force-directed layout of the nodes of {@code visualNetwork} in a box of the given size, at least 100
+     * by 100. Links from a node to itself are left out. The returned {@code minX} and {@code minY} are the smallest
+     * coordinates of the layout minus a margin of 30.
+     */
     static @NotNull SortProbnetPlugin.SortedCoordinates getSortedCoordinates(VisualNetwork visualNetwork, double desiredWidth, double desiredHeight) {
         Graph<VisualNode, DefaultEdge> graph = new SimpleDirectedGraph<>(DefaultEdge.class);
         LayoutModel2D<VisualNode> model = new MapLayoutModel2D<>(new Box2D(

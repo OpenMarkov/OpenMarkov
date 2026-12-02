@@ -14,10 +14,11 @@ import java.lang.reflect.Constructor;
 public class ExecutableUtils {
     
     /**
-     * Finds the class declaring for this {@link Executable} (Either Method or Constructor), and then returns the
-     * {@link Executable} from said class.
+     * Returns the declaration of {@code executable} (a method or a constructor) in the first superclass or interface
+     * of its declaring class that declares one with the same parameter types and, for a method, the same name, in the
+     * order of {@link ClassUtils#extensionClassesOf(Class)}: interfaces first, and ancestors before their descendants.
      * <p>
-     * This is meant to be used for {@link Executable} that are overridden. If the {@link Executable} isn't overridden,
+     * This is meant to be used for {@link Executable} that are overridden. If no superclass or interface declares it,
      * then this function will return the same {@link Executable} you sent as a parameter.
      */
     public static <Execution extends Executable> Execution getOriginalDeclarationOfExecutable(Execution executable) {

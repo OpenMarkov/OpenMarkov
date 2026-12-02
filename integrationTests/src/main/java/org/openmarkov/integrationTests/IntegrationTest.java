@@ -1,7 +1,8 @@
 package org.openmarkov.integrationTests;
 
 /**
- * Empty class given to simplify reflections of the IntegrationTests project.
+ * Empty class through which the tests reach the resources, the class loader and the location of the integrationTests
+ * module.
  *
  * @author jrico
  */

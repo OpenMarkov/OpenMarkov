@@ -4,6 +4,10 @@ import org.openmarkov.staticAnalysis.utils.ParseUtils;
 
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * Program that prints, numbered, every method and constructor declaration of the source code of OpenMarkov, with its
+ * place and its text.
+ */
 public class FindAllThrows {
     
     public static void main(String[] args) {

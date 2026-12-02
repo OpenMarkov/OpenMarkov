@@ -9,8 +9,16 @@ import java.io.ObjectInputStream;
 import java.io.ObjectOutputStream;
 import java.io.Serializable;
 
+/**
+ * A serializable object that can be copied in depth with {@link #safeClone(AutoCloneable)}.
+ */
 public interface AutoCloneable extends Serializable {
     
+    /**
+     * Returns a deep copy of {@code autoCloneable}, made by serializing it and reading it back.
+     *
+     * @throws UnreachableException if it cannot be serialized or read back
+     */
     static <T extends AutoCloneable> T safeClone(AutoCloneable autoCloneable) {
         try (ByteArrayOutputStream baos = new ByteArrayOutputStream()) {
             // Write the object to a byte array

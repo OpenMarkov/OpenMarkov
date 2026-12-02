@@ -22,7 +22,8 @@ import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 
 /**
- * See the method {@link ReformatClassLocalizationBundles#main(String[])}, which is the purpose of this class.
+ * Program that sorts by class name the entries of every class localization file of OpenMarkov and rewrites each file
+ * in a fixed layout.
  *
  * @author jrico
  */
@@ -61,7 +62,7 @@ class ReformatClassLocalizationBundles {
             
             var originalLocalizations = doc.getElementsByTagName("Localization");
             
-            // Collect items into a list
+            // Build the text of the Localization elements, sorted by class name
             String localizationElements = IntStream
                     .range(0, originalLocalizations.getLength())
                     .mapToObj(i -> (Element) originalLocalizations.item(i))

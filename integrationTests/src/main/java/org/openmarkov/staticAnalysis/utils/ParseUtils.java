@@ -29,8 +29,16 @@ import java.util.Optional;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Helpers to parse the source code of OpenMarkov with JavaParser and to tell where a piece of parsed code is. Names in
+ * the parsed code are resolved against the JDK and the classes on the class path.
+ */
 public class ParseUtils {
     
+    /**
+     * Makes sure that the JavaParser configuration of this class is set: Java 25, with names resolved against the JDK
+     * and the class path.
+     */
     public static void prepareJavaParserConfiguration() {
         //This method does nothing on purpose, it only forces the static initializer to run.
     }
@@ -74,12 +82,8 @@ public class ParseUtils {
     /**
      * Whether the class belongs to the integrationTests module, which holds the
      * analysis tools themselves and is not part of the analyzed application.
-     * <p>
-     * This used to compare {@code getModule()}, which only tells modules apart
-     * on the module path; the build runs on the classpath, where every class
-     * shares the unnamed module, so the comparison excluded everything and the
-     * tools analyzed zero classes. The code source — the jar or classes
-     * directory a class was loaded from — tells them apart in both launch modes.
+     * Two classes are taken to be in the same module when they were loaded from
+     * the same jar or classes directory.
      */
     private static boolean isInIntegrationTestsModule(Class<?> clazz) {
         var integrationTestsSource = IntegrationTest.class.getProtectionDomain().getCodeSource();
@@ -90,6 +94,7 @@ public class ParseUtils {
         return Objects.equals(integrationTestsSource.getLocation(), classSource.getLocation());
     }
 
+    /** A class of OpenMarkov and its parsed source file. */
     public record ParsedClass(Class<?> originalClass, CompilationUnit compilationUnit) {
     }
     
@@ -108,6 +113,10 @@ public class ParseUtils {
                             (oldValue, newValue) -> oldValue,
                             LinkedHashMap::new)));
     
+    /**
+     * Returns the parsed source file of {@code openmarkovClass}, or {@code null} if it is not found or cannot be
+     * parsed; a parse failure is reported on standard error.
+     */
     public static @Nullable ParsedClass parseClass(Class<?> openmarkovClass) {
         if (ParseUtils.OPENMARKOV_PARSED_CLASSES.isInitialized()) {
             ParsedClass preparsedClass = ParseUtils.OPENMARKOV_PARSED_CLASSES.get().get(openmarkovClass);
@@ -123,14 +132,16 @@ public class ParseUtils {
         } catch (FileNotFoundException | IllegalArgumentException e) {
             return null;
         } catch (ParseProblemException e) {
-            // One unparseable source must not kill every analysis tool: the parse
-            // used to escape the lazy initializer and break them all at once, and
-            // the exception did not even name the file.
+            // One unparseable source must not kill every analysis tool.
             System.err.println("ParseUtils: could not parse " + openmarkovClass.getName() + ": " + e.getMessage());
             return null;
         }
     }
     
+    /**
+     * Returns the parsed source files of the OpenMarkov classes outside the integrationTests module, one for each class
+     * whose source file is found and parses. They are parsed the first time this is called.
+     */
     public static @NotNull Stream<ParsedClass> baseOpenMarkovParsedClasses() {
         return ParseUtils.OPENMARKOV_PARSED_CLASSES.get().values().stream();
     }
@@ -141,6 +152,10 @@ public class ParseUtils {
             .filter(aClass -> aClass.getCanonicalName() != null)
             .collect(Collectors.toMap(Class::getCanonicalName, value -> value)));
     
+    /**
+     * Returns the class with that binary name or, if there is none, the class with that canonical name among all the
+     * classes on the class path; {@code null} if neither exists.
+     */
     public static Class<?> classForName(String className) {
         try {
             return Class.forName(className);
@@ -149,6 +164,11 @@ public class ParseUtils {
         }
     }
     
+    /**
+     * Returns the class of {@code type} as {@link #classForName(String)} finds it.
+     *
+     * @throws IllegalStateException if {@code type} is not a reference type
+     */
     public static Class<?> classOf(Type type) {
         return switch (type.resolve()) {
             case ResolvedReferenceType referenceType -> ParseUtils.classForName(referenceType.getQualifiedName());
@@ -160,6 +180,10 @@ public class ParseUtils {
         return ParseUtils.superSearch(node, CompilationUnit.class).get();
     }
     
+    /**
+     * Returns {@code node} itself or its closest ancestor that is a {@code searchingClass}, or an empty optional if
+     * there is none.
+     */
     public static <SearchingClass extends Node> Optional<SearchingClass> superSearch(Node node, Class<? extends SearchingClass> searchingClass) {
         while (node != null && !searchingClass.isAssignableFrom(node.getClass())) {
             node = node.getParentNode().orElse(null);
@@ -170,6 +194,10 @@ public class ParseUtils {
         return Optional.of(searchingClass.cast(node));
     }
     
+    /**
+     * Returns the place of the node in the form {@code package.Class.method(Class.java:line)}, where the method is
+     * {@code somewhere} when the node is outside every method and constructor.
+     */
     public static @NotNull String getSourceLine(Node objectCreationExpr) {
         CompilationUnit origin = ParseUtils.sourceOf(objectCreationExpr);
         Optional<Range> range = objectCreationExpr.getRange();

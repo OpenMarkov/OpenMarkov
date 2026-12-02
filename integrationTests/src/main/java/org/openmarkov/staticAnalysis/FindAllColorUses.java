@@ -12,6 +12,11 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * Program that prints, numbered, every access to a field of type {@link Color} and every creation of a {@code Color}
+ * in the source code of OpenMarkov, with its place, except in {@link GUIColor}, {@link GUIColors} and
+ * {@code XlsxWrite}.
+ */
 public class FindAllColorUses {
     
     public static void main(String[] args) {

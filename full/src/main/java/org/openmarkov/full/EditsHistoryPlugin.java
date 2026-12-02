@@ -83,8 +83,8 @@ public class EditsHistoryPlugin implements ToolPlugin {
     }
 
     /**
-     * Redoes {@code edit} and the edits undone before it, if the current history of {@code support} still has it
-     * undone; otherwise nothing.
+     * Redoes the edits undone after {@code edit} and then {@code edit} itself, if the current history of
+     * {@code support} still has it undone; otherwise nothing.
      *
      * @return the number of edits redone
      */
@@ -114,8 +114,7 @@ public class EditsHistoryPlugin implements ToolPlugin {
     /**
      * The buttons of the dialog, one for each edit of the history of the network in the active tab. They are built
      * again, in the thread of the interface, when that history changes or another tab is selected, and nothing is
-     * watched once the dialog is closed. A thread of its own used to read the history in a loop without pause, and
-     * kept a processor busy until the program ended (error 172 of the pending list).
+     * watched once the dialog is closed (error 172 of the pending list).
      */
     private static final class EditsView implements PNEditListener {
 

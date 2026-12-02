@@ -14,11 +14,19 @@ import org.openmarkov.java.initialization.Lazy;
 
 import java.util.List;
 
+/**
+ * The object creations ({@code new} expressions) of the source code of OpenMarkov, each with the class it creates.
+ */
 public class ObjectCreations {
     
+    /** A {@code new} expression and the class it creates. */
     public record ObjectCreationWithClass(ObjectCreationExpr expression, Class<?> constructedClass) {
     }
     
+    /**
+     * Every {@code new} expression of {@link ParseUtils#baseOpenMarkovParsedClasses()} whose created class is found,
+     * computed the first time it is read.
+     */
     public static final Lazy<List<ObjectCreationWithClass>> OBJECT_CREATIONS =
             Lazy.of(() ->
                             ParseUtils.baseOpenMarkovParsedClasses()
@@ -74,6 +82,10 @@ public class ObjectCreations {
         }
     }
     
+    /**
+     * Loads the class with that name, trying the name as given and then with its last dots replaced one by one with
+     * {@code $}, so that nested classes are found; {@code null} if none loads.
+     */
     private static @Nullable Class<?> findByQualifiedName(String qualifiedName) {
         do {
             try {

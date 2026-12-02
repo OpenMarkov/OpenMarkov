@@ -10,6 +10,10 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Program that prints, for every exception class of OpenMarkov, how many times the source code of OpenMarkov creates
+ * it or one of its subclasses, how many {@code catch} clauses name it, and the ratio of the two.
+ */
 public class ExceptionUsage {
     
     private static final Map<String, Class<?>> PLUGINS_BY_CANONICAL_NAMES = PluginSearch
@@ -20,6 +24,7 @@ public class ExceptionUsage {
                     Class::getCanonicalName,
                     value -> value));
     
+    /** The number of creations and of catches of one exception class. */
     static class ExceptionUse {
         Class<? extends Exception> exceptionClass;
         int instantiations = 0;
@@ -29,6 +34,7 @@ public class ExceptionUsage {
             this.exceptionClass = exceptionClass;
         }
         
+        /** Returns the catches divided by the creations, or the number of catches if there are no creations. */
         final float caughtRatio() {
             if (this.instantiations == 0) {
                 return this.catches;

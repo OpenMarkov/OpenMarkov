@@ -25,15 +25,17 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * See the method {@link RemoveLabel#main(String[])}, which is the purpose of this class.
+ * Program that replaces the {@code Label} elements of the localization files of OpenMarkov with a {@code value}
+ * attribute on their parent element.
  *
  * @author jrico
  */
 class RemoveLabel {
     
     /**
-     * Searches for every class localization file and reformats it, meaning it sorts the Localizations alphabetically by
-     * class name.
+     * Searches for every localization file that is not a class localization file and, in each, moves the {@code value}
+     * of every {@code Label} element to its parent element and removes the {@code Label}. When the parent already has
+     * a {@code value}, the {@code Label} is kept and its path is printed. Each file is written back indented.
      */
     public static void main(String[] args) throws ParserConfigurationException, SAXException, IOException {
         var normalLocalizationFile = StringDatabase

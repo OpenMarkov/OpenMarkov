@@ -6,6 +6,10 @@ import org.openmarkov.plugin.PluginSearch;
 import java.util.Comparator;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * Program that prints, numbered and sorted by name, every checked exception class among all the classes: those that
+ * extend {@link Exception} but not {@link RuntimeException}.
+ */
 public class ListClasses {
     
     public static void main(String[] args) {

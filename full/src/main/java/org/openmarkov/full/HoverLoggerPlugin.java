@@ -15,8 +15,8 @@ import java.awt.event.MouseEvent;
 import java.util.Collections;
 
 /**
- * Developer tool plugin that logs the class name and name of any Swing component
- * hovered by the mouse. Can be toggled on/off via the Tools menu.
+ * Developer tool plugin that, while it is on, prints to standard output the class name and name of the Swing component
+ * under the mouse and of each of its parent containers. It is turned on and off from the Tools menu.
  */
 public class HoverLoggerPlugin implements ToolPlugin {
     

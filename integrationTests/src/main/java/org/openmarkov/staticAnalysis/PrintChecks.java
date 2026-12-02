@@ -11,8 +11,13 @@ import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Program that prints every {@link ToCheck} annotation of the source code of OpenMarkov, grouped by reason kind, with
+ * its place, its description and the issues it relates to.
+ */
 public class PrintChecks {
     
+    /** The values of one {@link ToCheck} annotation, as read from the source code, and its place. */
     public static class ToCheckValue {
         public String source = "";
         public String reasonDescription = "";
@@ -102,6 +107,10 @@ public class PrintChecks {
         return toCheckValue;
     }
     
+    /**
+     * Returns the value of an annotation member as written in the source code: literals, arrays, enum constants and
+     * concatenations of strings; the name of the field for any other field access; {@code null} for anything else.
+     */
     private static @Nullable Object interpret(Expression expression) {
         return switch (expression) {
             case NullLiteralExpr ignored -> null;

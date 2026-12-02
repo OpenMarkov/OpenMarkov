@@ -6,6 +6,10 @@ import org.openmarkov.staticAnalysis.utils.ParseUtils;
 import java.io.IOException;
 import java.util.List;
 
+/**
+ * Program that prints every creation of an {@link IOpenMarkovException} in the source code of OpenMarkov, with its
+ * place, except those of {@link UnrecoverableException}, {@link UnreachableException} and their subclasses.
+ */
 public class ExceptionInstantations {
     
     

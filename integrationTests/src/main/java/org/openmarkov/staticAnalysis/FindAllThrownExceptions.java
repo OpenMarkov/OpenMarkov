@@ -10,6 +10,11 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+/**
+ * Program that prints the exception types in the {@code throws} clauses of the methods and constructors of the
+ * OpenMarkov classes, and two regular expressions that find in the code the creation of exceptions from outside
+ * OpenMarkov: those of that list, and any of the JDK or of the external libraries.
+ */
 public class FindAllThrownExceptions {
     
     public static void main(String[] args) {

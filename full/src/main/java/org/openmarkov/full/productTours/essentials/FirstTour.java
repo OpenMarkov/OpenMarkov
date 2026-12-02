@@ -19,6 +19,10 @@ import java.awt.Component;
 import java.awt.geom.Ellipse2D;
 
 
+/**
+ * Product tour that guides the user through creating a network, adding two chance nodes, linking them and renaming
+ * them. At the end, the network it created is closed.
+ */
 public class FirstTour extends Tour {
     
     public static FirstTour INSTANCE = new FirstTour();

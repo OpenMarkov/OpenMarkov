@@ -5,6 +5,10 @@ import org.openmarkov.staticAnalysis.utils.ParseUtils;
 import java.io.FileNotFoundException;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * Program that prints, numbered, every call to {@code JOptionPane.showMessageDialog} in the source code of OpenMarkov,
+ * with its place.
+ */
 public class FindAllShowDialog {
     
     public static void main(String[] args) {

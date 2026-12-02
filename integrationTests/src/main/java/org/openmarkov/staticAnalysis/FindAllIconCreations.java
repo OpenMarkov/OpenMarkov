@@ -8,6 +8,10 @@ import javax.swing.*;
 import java.lang.reflect.Constructor;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * Program that prints, numbered and without repeats, every creation of an {@link Icon} in the source code of
+ * OpenMarkov, with its place and its text.
+ */
 public class FindAllIconCreations {
     public static void main(String[] args) {
         AtomicInteger messageIndex = new AtomicInteger(0);

@@ -9,8 +9,8 @@ import org.openmarkov.gui.window.MainPanel;
 import javax.swing.JMenuItem;
 
 /**
- * Developer tool plugin that provides a menu item whose action is an empty breakpoint,
- * useful for attaching a debugger and inspecting the current network state.
+ * Developer tool plugin with a menu item whose action reads the current network into a local variable, where a
+ * debugger breakpoint can be set to inspect it, and then throws a {@link RuntimeException}.
  */
 public class BreakPointPlugin implements ToolPlugin {
     

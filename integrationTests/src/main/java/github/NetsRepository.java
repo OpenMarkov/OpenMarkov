@@ -24,7 +24,9 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 /**
- * This class gets the networks available on the GitHub repository OpenMarkov/probmodelxmlnetworks
+ * The networks of the GitHub repository OpenMarkov/probmodelxmlnetworks. The first use brings a local copy, kept with
+ * the resources of this module, up to date when GitHub can be reached; each network is then read from that copy when
+ * possible and from GitHub otherwise.
  *
  * @author Jorge Pérez Martín
  */
@@ -33,20 +35,15 @@ public class NetsRepository {
     private static final List<NetsCache.RepositoryFile> NETWORK_FILES = NetsCache.resolveCache().toList();
     
     /**
-     * Method to obtain the complete list of URL of all networks in the repository
-     *
-     * @return URL of the networks
+     * Returns the URLs of all the networks ({@code .pgmx} files) of the repository.
      */
     public static List<URL> getNetworks() {
         return NetsRepository.getNetworks((String) null);
     }
     
     /**
-     * Method to obtain filtered networks in the repository by it network type
-     *
-     * @param networkType NetWorkType of the net
-     *
-     * @return List of filtered url networks
+     * Returns the URLs of the networks in the folder of the repository for {@code networkType}, or {@code null} if the
+     * repository has no folder for that type.
      */
     public static List<URL> getNetworks(NetworkType networkType) {
         String networksDirName = switch (networkType) {
@@ -65,11 +62,8 @@ public class NetsRepository {
     }
     
     /**
-     * Method to obtain filtered networks in the repository by it network type
-     *
-     * @param networkFilterType constant to define the filter. Use the static constants defined in this class
-     *
-     * @return List of filtered url networks
+     * Returns the URLs of the networks in the top folder {@code networkFilterType} of the repository, or of all the
+     * networks if it is {@code null}.
      */
     private static List<URL> getNetworks(String networkFilterType) {
         var networks = NETWORK_FILES.stream().filter(jsonFileRead

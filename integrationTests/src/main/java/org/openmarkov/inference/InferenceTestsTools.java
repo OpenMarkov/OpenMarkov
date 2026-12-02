@@ -31,13 +31,23 @@ import java.util.List;
 import java.util.Objects;
 
 
+/**
+ * Checks for the integration tests that the inference tasks of variable elimination run on a network and give a
+ * result. A missing result throws {@link NullPointerException}.
+ */
 public class InferenceTestsTools {
     
+    /** Does {@link #testResolveNetwork(ProbNet, EvidenceCase, boolean)} with the optimal intervention checked. */
     public static void testResolveNetwork(ProbNet probNet, EvidenceCase evidenceCase)
             throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         testResolveNetwork(probNet, evidenceCase, true);
     }
     
+    /**
+     * Evaluates {@code probNet}, with {@code evidenceCase} as pre-resolution evidence if it is not {@code null}, and,
+     * when {@code checkStrategyTree} is {@code true} and the network has decision nodes, checks that its optimal
+     * intervention is computed.
+     */
     public static void testResolveNetwork(ProbNet probNet, EvidenceCase evidenceCase, boolean checkStrategyTree)
             throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         VEEvaluation veEvaluation;
@@ -59,6 +69,13 @@ public class InferenceTestsTools {
         Objects.requireNonNull(object);
     }
     
+    /**
+     * Runs a propagation in {@code probNet}, with {@code evidenceCase} as pre-resolution evidence and with the optimal
+     * policies when it is not a Bayesian network, and checks that every variable of the network that is not numeric
+     * has a posterior probability.
+     *
+     * @param variables the variables of interest of the propagation
+     */
     public static void testPropagateNetwork(ProbNet probNet, List<Variable> variables, EvidenceCase evidenceCase)
             throws IncompatibleEvidenceException, ConstraintViolatedException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, CannotNormalizePotentialException {
         VEPropagation vePropagation;
@@ -80,6 +97,18 @@ public class InferenceTestsTools {
         }
     }
     
+    /**
+     * Runs the checks that apply to the type of {@code probNet}: propagation for a Bayesian network; evaluation and
+     * propagation for an influence diagram or a Markov influence diagram, plus the cost-effectiveness analyses when
+     * the network has a cost criterion and an effectiveness criterion; and temporal evolution for a Markov influence
+     * diagram that allows temporal variables. Other network types are not checked.
+     * <p>
+     * The cost-effectiveness analyses add to {@code preResolutionEvidence} a finding in the first state of each
+     * informational predecessor of each decision.
+     *
+     * @param numSimulations    the number of simulations of the probabilistic sensitivity analysis
+     * @param useMultithreading whether the probabilistic sensitivity analysis runs its simulations in several threads
+     */
     public static void testBasicInference(ProbNet probNet, EvidenceCase preResolutionEvidence, int numSimulations,
                                           boolean useMultithreading) throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException, CannotNormalizePotentialException {
         if (probNet.getNetworkType().equals(BayesianNetworkType.getUniqueInstance())) {

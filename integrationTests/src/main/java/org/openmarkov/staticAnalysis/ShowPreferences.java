@@ -7,6 +7,10 @@ import org.openmarkov.gui.configuration.UserPreferences;
 import java.util.ArrayList;
 import java.util.Comparator;
 
+/**
+ * Program that prints every user preference of OpenMarkov with its current value, sorted by the path of the
+ * preference.
+ */
 public class ShowPreferences {
     
     public static void main(String[] args) {
