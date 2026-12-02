@@ -27,7 +27,8 @@ public class VariableEliminationOperations {
 
 	/**
 	 * Orders utility potentials according to the partial order induced by the remaining
-	 * decisions. Potentials with interventions for earlier decisions come first.
+	 * decisions. Potentials with interventions for earlier decisions come first, then those without
+	 * interventions, and last the others; within each group, the order is not fixed.
 	 *
 	 * @param utilityPotentialsVariable the utility potentials to order
 	 * @param decisionsUntilEnd         the remaining decision variables in elimination order
@@ -42,7 +43,7 @@ public class VariableEliminationOperations {
 		Set<TablePotential> setOfInputPotentials = identitySetOfPotentials();
 		setOfInputPotentials.addAll(utilityPotentialsVariable);
 		Set<TablePotential> potentialsWithoutIntervention = identitySetOfPotentials();
-		//Remove from inputPotentials the potentials without Interventions
+		//Collect the potentials without Interventions
 		for (TablePotential inputPotential : setOfInputPotentials) {
 			if (!VariableEliminationOperations.containsInterventions(inputPotential)) {
 				potentialsWithoutIntervention.add(inputPotential);
@@ -109,8 +110,7 @@ public class VariableEliminationOperations {
 	/**
 	 * A set of potentials that tells its members apart by identity. Every set of potentials in the
 	 * elimination means "these factors", not "these values": two factors carrying the same numbers are
-	 * still two factors, and merging them loses a term. Until potentials had a hashCode at all, a plain
-	 * HashSet behaved this way by accident, because Object hashes each instance differently.
+	 * still two factors, and merging them loses a term.
 	 */
 	private static Set<TablePotential> identitySetOfPotentials() {
 		return Collections.newSetFromMap(new IdentityHashMap<>());

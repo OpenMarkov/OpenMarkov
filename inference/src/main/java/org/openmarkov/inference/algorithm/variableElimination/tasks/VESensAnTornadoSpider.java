@@ -27,6 +27,10 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
+ * Sensitivity analysis of several uncertain parameters, one at a time, by variable elimination, for the tornado
+ * and spider diagrams: the global expected utility of the network for each of a set of values of each parameter,
+ * computed when the object is built.
+ *
  * @author jperez-martin
  */
 public class VESensAnTornadoSpider implements SensitivityAnalysis {
@@ -41,12 +45,21 @@ public class VESensAnTornadoSpider implements SensitivityAnalysis {
 
 	
 
+	/** Makes the analysis without keeping any decision out of the elimination. */
 	public VESensAnTornadoSpider(ProbNet network, EvidenceCase preResolutionEvidence,
 			List<UncertainParameter> uncertainParameters, AxisVariation axisVariation, int numberOfIntervals)
 			throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
 		this(network, preResolutionEvidence, uncertainParameters, axisVariation, numberOfIntervals, null);
 	}
 
+	/**
+	 * Makes the analysis: each parameter, one at a time, takes the {@code numberOfIntervals + 1} equally spaced
+	 * values between the ends its axis variation gives, and a {@link VEEvaluation} of the sampled network gives the
+	 * utility for each of them.
+	 *
+	 * @param decisionVariable a decision kept out of the elimination, so that the utility is also given for each of
+	 *                         its options; {@code null} for none
+	 */
 	public VESensAnTornadoSpider(ProbNet network, EvidenceCase preResolutionEvidence,
 			List<UncertainParameter> uncertainParameters, AxisVariation axisVariation, int numberOfIntervals,
 								 Variable decisionVariable) throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
@@ -94,11 +107,13 @@ public class VESensAnTornadoSpider implements SensitivityAnalysis {
 	}
 
 
+	/** Does nothing: the evidence is given to the constructor. */
 	@Override
 	public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) {
 
 	}
 
+	/** Does nothing: this task chooses its own conditioning variables. */
 	@Override
 	public void setConditioningVariables(List<Variable> conditioningVariables) {
 

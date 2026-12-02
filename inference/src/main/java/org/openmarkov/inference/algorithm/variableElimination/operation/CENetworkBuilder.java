@@ -38,10 +38,11 @@ public class CENetworkBuilder {
 
     /**
      * Transforms the utility structure of an influence diagram so that it
-     * contains only leaf cost and effectiveness nodes (removing super-value nodes).
+     * contains only leaf cost and effectiveness nodes (removing super-value nodes), as
+     * {@link #removeSuperValueNodes(List, ProbNet)} does for the leaf utility nodes of cost and of effectiveness.
      *
-     * @param markovDecisionNetwork {@code ProbNet}
-     * @return the modified network
+     * @param markovDecisionNetwork the network to transform; it is changed
+     * @return the modified network, the same object
      */
     public static ProbNet getCostEffectivenessNetwork(ProbNet markovDecisionNetwork) {
         List<Node> utilityNodes = markovDecisionNetwork.getNodes(NodeType.UTILITY);
@@ -74,8 +75,9 @@ public class CENetworkBuilder {
     }
 
     /**
-     * Removes super-value nodes from the network. When {@code isBiCriteria} is
-     * {@code true}, cost and effectiveness nodes are treated separately.
+     * Removes super-value nodes from the network, as {@link #removeSuperValueNodes(List, ProbNet)} does for its
+     * leaf utility nodes. When {@code isBiCriteria} is {@code true}, only the leaf nodes of cost and those of
+     * effectiveness are treated, separately.
      *
      * @param probNet      the network to modify
      * @param isBiCriteria whether to handle cost/effectiveness criteria separately
@@ -96,8 +98,9 @@ public class CENetworkBuilder {
     }
 
     /**
-     * Replaces each super-value node in {@code utilityNodes} with its computed
-     * utility function, removing intermediate utility parents.
+     * Replaces the potential of each super-value node in {@code utilityNodes} with its computed
+     * utility function, removing its utility parents, recursively, and linking to the node the variables of
+     * that function.
      *
      * @param utilityNodes     leaf utility nodes to process
      * @param influenceDiagram the network to modify
@@ -126,7 +129,9 @@ public class CENetworkBuilder {
     /**
      * Transforms an influence diagram into its cost-effectiveness form:
      * removes separate cost and effectiveness utility nodes and replaces
-     * them with a single {@link GTablePotential} combining both.
+     * them with a single {@link GTablePotential} combining both. Every utility node is removed, and a new one,
+     * named "CostEffectiveness", gets that potential, which has no criterion, and links from the parents of the
+     * removed ones that remain in the network.
      *
      * @param influenceDiagram the influence diagram to transform
      * @param lambdaMin        minimum willingness-to-pay threshold

@@ -21,14 +21,13 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Task: resolution
+ * Task: expected utility of a decision
  * <p>
- * Input: a symmetric network (usually containing decisions and utility nodes)
- * Optional input: pre-resolution evidence (E), imposed policies,
- * and observable variables (O) [for the evaluation of DANs]
+ * Input: a symmetric network (usually containing decisions and utility nodes) and one of its decisions
+ * Optional input: pre-resolution evidence (E) and imposed policies
  * <p>
- * Output: the global expected utility U(E,O), the probability P(E,O),
- * and the optimal policies (a table for each decision)
+ * Output: the expected utility of each option of the decision for each configuration of its informational
+ * predecessors, computed by a {@link VEEvaluation}: a table whose first variable is the decision
  *
  * @author mluque
  * @author fjdiez

@@ -26,12 +26,16 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
+ * Sensitivity analysis of two uncertain parameters at once by variable elimination: the global expected utility of
+ * the network for each pair of values of the parameters, computed when the object is built.
+ *
  * @author jperez-martin
  */
 public class VESensAnMap implements SensitivityAnalysis {
 	private final HashMap<UncertainParameter, TablePotential> uncertainParametersPotentials;
 	private final ProbNet probNet;
 
+	/** Makes the analysis without keeping any decision out of the elimination. */
 	public VESensAnMap(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter hUncertainParameter,
 			AxisVariation hAxisVariation, UncertainParameter vUncertainParameter, AxisVariation vAxisVariation,
 					   int numberOfIntervals) throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NonProjectablePotentialException, ConstraintViolatedException {
@@ -39,6 +43,16 @@ public class VESensAnMap implements SensitivityAnalysis {
 				numberOfIntervals, null);
 	}
 
+	/**
+	 * Makes the analysis: each parameter takes the {@code numberOfIntervals + 1} equally spaced values between the
+	 * ends its axis variation gives, and a {@link VEEvaluation} of the sampled network gives the utility for each
+	 * pair of values. The result is kept under {@code hUncertainParameter}.
+	 *
+	 * @param hUncertainParameter the parameter of the horizontal axis
+	 * @param vUncertainParameter the parameter of the vertical axis
+	 * @param decisionVariable    a decision kept out of the elimination, so that the utility is also given for each
+	 *                            of its options; {@code null} for none
+	 */
 	public VESensAnMap(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter hUncertainParameter,
 			AxisVariation hAxisVariation, UncertainParameter vUncertainParameter, AxisVariation vAxisVariation,
 			int numberOfIntervals, Variable decisionVariable)
@@ -84,10 +98,12 @@ public class VESensAnMap implements SensitivityAnalysis {
 		return uncertainParametersPotentials;
 	}
 
+	/** Does nothing: the evidence is given to the constructor. */
 	@Override public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) {
 
 	}
 
+	/** Does nothing: this task chooses its own conditioning variables. */
 	@Override public void setConditioningVariables(List<Variable> conditioningVariables) {
 
 	}

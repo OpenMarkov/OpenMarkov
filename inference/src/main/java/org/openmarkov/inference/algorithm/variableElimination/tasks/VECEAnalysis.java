@@ -25,6 +25,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
+ * Cost-effectiveness analysis of a network by variable elimination: its global utility, a potential of
+ * cost-effectiveness partitions, and its probability, computed the first time one of them is asked for.
+ *
  * @author jperez-martin
  */
 public class VECEAnalysis extends VariableElimination implements CEAnalysis {

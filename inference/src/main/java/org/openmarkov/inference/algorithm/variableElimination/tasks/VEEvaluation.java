@@ -36,7 +36,7 @@ import java.util.*;
  * <p>
  * Input: a symmetric network (usually containing decisions and utility nodes)
  * Optional input: pre-resolution evidence (E), imposed policies,
- * and observable variables (O) [for the evaluation of DANs]
+ * and conditioning variables (O)
  * </p>
  * Output: the global expected utility U(E,O), the probability P(E,O),
  * and the optimal policies (a table for each decision)
@@ -59,8 +59,6 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 
 	/**
 	 * Preprocess the network and run the algorithm
-	 *
-	 * @throws IncompatibleEvidenceException Incompatible evidence exception
      */
 	private void resolve()
             throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
@@ -83,8 +81,6 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 
 		// Create heuristic instance
 		// Over the network the elimination runs on, which is also where the list above comes from.
-		// It used to be built over the field instead, so the heuristic reasoned about one network
-		// while the elimination worked on another.
 		EliminationHeuristic heuristic = heuristicFactory(markovNetworkInference, new ArrayList<>(),
 				getPreResolutionEvidence().getVariables(), getConditioningVariables(), variablesToEliminate);
 
@@ -122,6 +118,10 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 		return ((StrategyCarrier) utility).getStrategyTrees()[0];
 	}
 
+	/**
+	 * Returns the optimal policy of each decision without an imposed policy; a decision that the elimination does not
+	 * give a policy, such as a conditioning variable, gets a uniform one.
+	 */
 	@Override public HashMap<Variable, Potential> getOptimalPolicies()
             throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		if (variableEliminationCore == null) {
@@ -148,6 +148,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 		return variableEliminationCore.getOptimalPolicy(decision);
 	}
 
+	/** Keeps {@code decisionVariable} out of the elimination, so that the results are given for each of its options. */
 	public void setDecisionVariable(Variable decisionVariable) {
 		this.decisionVariable = decisionVariable;
 	}

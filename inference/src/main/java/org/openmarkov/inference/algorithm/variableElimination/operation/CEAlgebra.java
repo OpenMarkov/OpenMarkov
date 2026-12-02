@@ -41,10 +41,11 @@ public class CEAlgebra {
     // -------------------------------------------------------------------------
 
     /**
-     * Multiplies a {@code GTablePotential} of {@code CEP}s and a {@code TablePotential}.
+     * Multiplies a {@code GTablePotential} of {@code CEP}s and a {@code TablePotential}. The partitions of
+     * {@code gPotential} are multiplied in place, and the result holds those same partitions.
      *
-     * @param potential  {@code TablePotential}.
-     * @param gPotential {@code GTablePotential}.
+     * @param potential  the factor of each configuration of its variables
+     * @param gPotential the partitions to multiply
      * @return A {@code GTablePotential} whose variables are the union of both inputs.
      */
     @SuppressWarnings("unchecked")
@@ -91,9 +92,10 @@ public class CEAlgebra {
     /**
      * Replaces by the zero partition the partitions of the configurations whose probability is zero.
      *
-     * @param gPotential  {@code GTablePotential} of {@code CEP}s
-     * @param probability {@code TablePotential}
-     * @return A {@code GTablePotential} whose variables are the union of both inputs.
+     * @param gPotential  the partitions; they are not changed, and the result holds those that are kept
+     * @param probability the probability of each configuration of its variables
+     * @return A {@code GTablePotential} whose variables are the union of both inputs, with the criterion of
+     * {@code gPotential}.
      */
     @SuppressWarnings("unchecked")
     public static GTablePotential discardImpossibleOptions(GTablePotential gPotential, TablePotential probability) {
@@ -136,10 +138,11 @@ public class CEAlgebra {
     }
 
     /**
-     * Divides a {@code GTablePotential} of {@code CEP}s by a {@code TablePotential}.
+     * Divides a {@code GTablePotential} of {@code CEP}s by a {@code TablePotential}. The partitions of
+     * {@code utilityPotential} are divided in place, and the result holds those same partitions.
      *
-     * @param utilityPotential     {@code GTablePotential}
-     * @param probabilityPotential {@code TablePotential}
+     * @param utilityPotential     the partitions to divide
+     * @param probabilityPotential the divisor of each configuration of its variables
      * @return {@code GTablePotential} with variables equal to the union of both inputs.
      */
     @SuppressWarnings("unchecked")
@@ -184,12 +187,14 @@ public class CEAlgebra {
 
     /**
      * Multiplies a {@code TablePotential} and a {@code GTablePotential} of {@code CEP}s,
-     * marginalizing out {@code variableToRemove} by weighted average.
+     * marginalizing out {@code variableToRemove} by weighted average. A configuration in which all the
+     * probabilities or all the partitions are zero gets the zero partition.
      *
-     * @param probabilityPotential {@code TablePotential}
-     * @param utilityPotential     {@code GTablePotential}
+     * @param probabilityPotential the weight of each state of {@code variableToRemove} in each configuration
+     * @param utilityPotential     the partitions to average; they are not changed
      * @param variableToRemove     variable to eliminate
-     * @return {@code GTablePotential} without {@code variableToRemove}
+     * @return {@code GTablePotential} without {@code variableToRemove}, with the criterion of
+     * {@code utilityPotential}
      */
     @SuppressWarnings("unchecked")
     public static GTablePotential multiplyAndMarginalize(TablePotential probabilityPotential,
@@ -258,10 +263,11 @@ public class CEAlgebra {
 
     /**
      * Creates a {@code GTablePotential} of {@code CEP}s from the cost and effectiveness
-     * {@code TablePotential}s.
+     * {@code TablePotential}s. Each cell has a partition of a single interval, without intervention, with the
+     * cost and the effectiveness of its configuration; the potential has no criterion.
      *
-     * @param costPotential          {@code TablePotential}
-     * @param effectivenessPotential {@code TablePotential}
+     * @param costPotential          the cost of each configuration of its variables
+     * @param effectivenessPotential the effectiveness of each configuration of its variables
      * @param lambdaMin              minimum willingness-to-pay threshold
      * @param lambdaMax              maximum willingness-to-pay threshold
      * @return combined {@code GTablePotential}
@@ -311,7 +317,7 @@ public class CEAlgebra {
     /**
      * Marginalizes a {@code GTablePotential} of {@code CEP}s over {@code variableToDelete}.
      *
-     * @param cepsPotential                 {@code GTablePotential}
+     * @param cepsPotential                 the partitions to marginalize
      * @param variableToDelete              variable to eliminate
      * @param chanceVariableDistribution    probability distribution of {@code variableToDelete}
      * @return marginalized {@code GTablePotential}
@@ -368,9 +374,10 @@ public class CEAlgebra {
 
     /**
      * Computes the optimal decision by eliminating {@code decision} from
-     * a {@code GTablePotential} of {@code CEP}s.
+     * a {@code GTablePotential} of {@code CEP}s: each cell of the result has the partition that
+     * {@link CEBaseOperations#optimalCEP} builds from the partitions of the options of {@code decision}.
      *
-     * @param potential {@code GTablePotential}
+     * @param potential the partitions to maximize
      * @param decision  decision variable to eliminate
      * @return {@code GTablePotential} without {@code decision}
      */

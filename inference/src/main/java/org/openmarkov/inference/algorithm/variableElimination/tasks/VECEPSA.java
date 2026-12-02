@@ -32,6 +32,9 @@ import java.util.concurrent.Executors;
 import java.util.concurrent.Future;
 
 /**
+ * Probabilistic sensitivity analysis of a cost-effectiveness analysis by variable elimination: it samples the
+ * uncertain parameters of the network as many times as asked and makes a {@link VECEAnalysis} of each sample.
+ *
  * @author jperez-martin
  */
 public class VECEPSA extends VariableElimination implements CE_PSA {

@@ -18,7 +18,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Class used to sum out a chance variable given a set of potentials
+ * The elimination of a chance variable from the potentials that depend on it: the marginal probability and the
+ * utility potentials that remain once the variable is summed out, computed when the object is built.
  */
 public class ChanceVariableElimination {
 
@@ -49,7 +50,7 @@ public class ChanceVariableElimination {
 		utilityPotentials = new ArrayList<>();
 
 		if (inputUtilityPotentials.isEmpty()) {
-			// add the marginal probability to the network
+			// compute the marginal probability
 			marginalProbability = DiscretePotentialOperations.multiplyAndMarginalize(probPotentials, variableToDelete);
 		} else {
 			TablePotential jointProbability = DiscretePotentialOperations.multiply(probPotentials);
@@ -99,15 +100,13 @@ public class ChanceVariableElimination {
 		return !isCorrect;
 	}
 
-	/**
-	 * @return the marginal probability
-	 */
 	public TablePotential getMarginalProbability() {
 		return marginalProbability;
 	}
 
 	/**
-	 * @return a utility potential for each criterion
+	 * Returns the utility potentials with the variable summed out: one for each criterion or, when the utility
+	 * potentials received include a {@link GTablePotential}, one for each of them.
 	 */
 	public List<Potential> getUtilityPotentials() {
 		return utilityPotentials;

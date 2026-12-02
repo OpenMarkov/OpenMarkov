@@ -23,7 +23,8 @@ import org.openmarkov.inference.algorithm.variableElimination.operation.CEAlgebr
 import java.util.List;
 
 /**
- * Class used to maximize a set of potentials for a decision variable
+ * The elimination of a decision variable from the potentials that depend on it: the utility maximized over its
+ * options, the optimal policy and the probability that remain, computed when the object is built.
  */
 public class DecisionVariableElimination {
 
@@ -37,12 +38,12 @@ public class DecisionVariableElimination {
     /**
      * Eliminates a decision variable by maximizing the total utility over the decision's states
      * and computing the optimal policy. The options that the evidence makes impossible are left out,
-     * and the probability that remains is that of the options chosen.
+     * and the probability that remains is that of the options chosen; in a cost-effectiveness analysis,
+     * which has no policy, it is the highest probability among the options.
      *
      * @param variableToDelete       the decision variable to eliminate
      * @param probPotentials         probability potentials that depend on the variable
      * @param inputUtilityPotentials utility potentials that depend on the variable
-     * @throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther if evidence is incompatible
      */
     public DecisionVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials, List<Potential> inputUtilityPotentials) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
 		// all the potentials have the same criterion

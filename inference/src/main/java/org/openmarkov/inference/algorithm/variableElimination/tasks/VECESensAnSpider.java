@@ -85,8 +85,9 @@ public class VECESensAnSpider extends VariableElimination  {
 	}		
 						
 	/**
-	 * Gets for a parameter as many potentials as iterations
-	 * 
+	 * Returns, for each uncertain parameter, the utility of the cost-effectiveness analysis at each of the equally
+	 * spaced points of its uncertainty interval: one more point than the number of iterations. The analysis is made
+	 * again at each call.
 	 **/
 	public HashMap<UncertainParameter, List<GTablePotential>> getCEPotentials()
 			throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
@@ -104,7 +105,8 @@ public class VECESensAnSpider extends VariableElimination  {
 	}		
 	
 	/**
-	 * Sets the number of sample points (iterations) along the uncertainty interval.
+	 * Sets the number of iterations: the number of equal parts into which the uncertainty interval is divided. The
+	 * analysis is made at both ends of each part.
 	 *
 	 * @param numSimulations number of iterations
 	 */

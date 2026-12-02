@@ -75,7 +75,10 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 	}
 
 	/**
-	 * This operations transform a PGM into another PGM of the same type that can be evaluated by the algorithm
+	 * Transforms the network into another of the same type that the algorithm can evaluate: expands it over its
+	 * time slices if it is temporal, imposes the policies of the decisions that have one, extends the pre-resolution
+	 * evidence and, if it is temporal, applies the discounts and, when the task adds up the utilities of the cycles,
+	 * the moment of the transitions.
 	 */
 	void generalPreprocessing() throws IncompatibleEvidenceException.FindingIsNotTheFixedValue {
         boolean isTemporal = !probNet.hasConstraintOfClass(OnlyAtemporalVariables.class);
@@ -89,7 +92,7 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 		TaskUtilities.imposePolicies(probNet);
 
 		// 4. Extend the pre-resolution evidence (the post-resolution evidence is not taken into account). Some potentials may generate pre-resolution findings; for example, a delta potential or a table in which the probability of one of the values (states) of the variables is 1.
-		// Keep what comes back: the extension is no longer applied to the evidence in place.
+		// Keep what comes back: the extension does not change the evidence it is given.
 		replacePreResolutionEvidence(TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence()));
 
 		// 5. If the network has temporal nodes, apply discounts.
@@ -110,11 +113,8 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 	}
 
 	/**
-	 * This procedure is used by all exact algorithms: variable elimination, clustering, arc reversal, etc. It consists of three steps:
-	 * <p>
-	 * 1. Absorb intermediate numeric nodes recursively, when possible.
-	 * 2. Discretize the non-observed numeric variables.
-	 * 3. Extend of the pre-resolution evidence for the new potentials.
+	 * Discretizes the numeric variables that are not observed and then absorbs the intermediate numeric nodes,
+	 * recursively, when possible.
 	 */
     void exactAlgorithmsPreprocessing() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
 		probNet = TaskUtilities.discretizeNonObservedNumericVariables(probNet, getPreResolutionEvidence());
@@ -161,7 +161,8 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 
 	/**
 	 * Creates an elimination heuristic instance by projecting the partial order of variables
-	 * and delegating to the configured heuristic factory.
+	 * and delegating to the configured heuristic factory. The variables to eliminate that the network of the task
+	 * does not have are added to the last set of the projected order, or make up its only set when it is empty.
 	 *
 	 * @param markovNetworkInference the Markov network used for inference
 	 * @param queryVariables         variables of interest (not to be eliminated)

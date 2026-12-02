@@ -33,6 +33,9 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
+ * Optimal intervention of a network: the strategy tree of the utility that a {@link VEEvaluation} of the network
+ * gives. When that utility has no strategy tree, the tree has every option of every decision.
+ *
  * @author jperez-martin
  */
 public class VEOptimalIntervention implements OptimalIntervention {
@@ -42,7 +45,8 @@ public class VEOptimalIntervention implements OptimalIntervention {
 
 	/**
 	 * @param probNet a network (usually containing decisions and utility nodes)
-	 * @throws NotEvaluableNetworkException if the network cannot be evaluated
+	 * @throws NotEvaluableNetworkException.NotApplicableNetwork if variable elimination cannot evaluate networks of
+	 *                                                          its type
 	 */
 	public VEOptimalIntervention(ProbNet probNet) throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NonProjectablePotentialException, ConstraintViolatedException {
 		this(probNet, new EvidenceCase());
@@ -51,7 +55,8 @@ public class VEOptimalIntervention implements OptimalIntervention {
 	/**
 	 * @param network               a network (usually containing decisions and utility nodes)
 	 * @param preResolutionEvidence pre-resolution evidence
-	 * @throws NotEvaluableNetworkException if the network cannot be evaluated
+	 * @throws NotEvaluableNetworkException.NotApplicableNetwork if variable elimination cannot evaluate networks of
+	 *                                                          its type
 	 */
 	public VEOptimalIntervention(ProbNet network, EvidenceCase preResolutionEvidence)
 			throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NonProjectablePotentialException, ConstraintViolatedException {
@@ -90,7 +95,7 @@ public class VEOptimalIntervention implements OptimalIntervention {
 	}
 
 	/**
-     * @return A new {@code ArrayList} of {@code PNConstraint}.
+     * @return A new {@code ArrayList} of {@code PNConstraint} with a {@link NoMixedParents} constraint.
 	 */
     public static List<PNConstraint> initializeAdditionalConstraints() {
 		List<PNConstraint> constraints = new ArrayList<>();
@@ -100,8 +105,9 @@ public class VEOptimalIntervention implements OptimalIntervention {
 
 	/**
      * @return An {@code ArrayList} of {@code NetworkType} where the
-	 * algorithm can be applied: Bayesian networks and influence
-	 * diagrams.
+	 * algorithm can be applied: Bayesian networks, influence
+	 * diagrams, Markov influence diagrams and, when the network is a decision analysis network without
+	 * order or structural asymmetry, decision analysis networks.
 	 */
 	public List<NetworkType> initializeNetworkTypesApplicable() {
 		List<NetworkType> networkTypes = new ArrayList<>();
@@ -116,10 +122,12 @@ public class VEOptimalIntervention implements OptimalIntervention {
 		return networkTypes;
 	}
 
+	/** Does nothing: the evidence is given to the constructor. */
 	@Override public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) {
 
 	}
 
+	/** Does nothing: this task takes no conditioning variables. */
 	@Override public void setConditioningVariables(List<Variable> conditioningVariables) {
 
 	}

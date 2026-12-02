@@ -46,14 +46,12 @@ import java.util.stream.Collectors;
  * This task returns the probability of each chance variable and the utility of each utility node.
  * <p>
  * Input: a symmetric network and a list of variables of interest.
- * Optional input: post-resolution evidence.
+ * Optional input: pre-resolution and post-resolution evidence.
  * <p>
  * Output: a table for each utility or chance node
  * <p>
  * It registers itself under the name "VariableElimination" so that the inference manager can
- * offer it, and hand it out as the default algorithm wherever it applies. Before that, the
- * manager asked for an algorithm of that name that nothing provided, while the application
- * propagated evidence by building this very class by hand.
+ * offer it, and hand it out as the default algorithm wherever it applies.
  *
  * @author mluque
  * @author fjdiez
@@ -83,7 +81,8 @@ public class VEPropagation extends VariableElimination implements Propagation {
     /**
      * @param network Probabilistic network to be resolved
      *
-     * @throws NotEvaluableNetworkException Constructor
+     * @throws NotEvaluableNetworkException.NotApplicableNetwork if variable elimination cannot evaluate networks of
+     *                                                          its type
      */
     public VEPropagation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         super(network);
@@ -128,7 +127,10 @@ public class VEPropagation extends VariableElimination implements Propagation {
         }
     }
     
-    /** @return the optimal policy of each decision without an imposed one; null before the propagation is made */
+    /**
+     * @return the optimal policy of each decision without an imposed one; null, unless they were given to the
+     * constructor, until the posterior values or the possibility of the evidence are asked for
+     */
     public HashMap<Variable, Potential> getOptimalPolicies() {
         return optimalPolicies;
     }
@@ -291,10 +293,9 @@ public class VEPropagation extends VariableElimination implements Propagation {
                                                NodeType typeOfTheNode)
             throws IncompatibleEvidenceException, NonProjectablePotentialException {
         // From the network the elimination will run on, which is the one passed in - not from the
-        // field, which is the network before its potentials were projected. The two hold the same
-        // chance and decision variables today, so this changes nothing; they stop holding the same
-        // ones the moment a potential contributes factors written on a variable of its own, and then
-        // taking the list from the wrong one leaves that variable to survive the elimination.
+        // field, which is the network before its potentials were projected. When a potential contributes
+        // factors written on a variable of its own, only the former has that variable, and taking the
+        // list from the field would leave that variable to survive the elimination.
         List<Variable> variablesToEliminate = network.getChanceAndDecisionVariables();
         variablesToEliminate.remove(variableOfInterest);
         //TODO: eliminate the observable variables (DANs)
@@ -342,14 +343,6 @@ public class VEPropagation extends VariableElimination implements Propagation {
         posteriorValues.put(variableOfInterest, posteriorValue);
     }
     
-    /**
-     * @param preprocessedNetwork the preprocessed network
-     * @param variableOfInterest the variable of interest
-     *
-     * @return the result
-     *
-     * @throws IncompatibleEvidenceException if the evidence is incompatible with the network
-     */
     /** A copy of the network without the descendants of a utility node, prepared as the whole network was. */
     private ProbNet whereItIsTheLast(ProbNet network, Variable utilityVariable)
             throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
@@ -432,6 +425,12 @@ public class VEPropagation extends VariableElimination implements Propagation {
         this.postResolutionEvidence = postResolutionEvidence;
     }
     
+    /**
+     * Returns a new evidence case with the findings before and after the resolution.
+     *
+     * @throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther if a finding after the resolution is
+     *                                                                        not compatible with one before it
+     */
     public EvidenceCase getAllEvidence() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         EvidenceCase evidence = new EvidenceCase(getPreResolutionEvidence());
         if (postResolutionEvidence != null) {

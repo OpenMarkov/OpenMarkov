@@ -20,8 +20,8 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Given an influence diagram with several cost and effectiveness nodes, creates a new influence diagram
- * with a single utility node, which has an associated cost-effectiveness potential.
+ * Builder of the cost-effectiveness potential that joins a cost potential and an effectiveness potential into a
+ * {@link GTablePotential} of {@link CEP}s.
  *
  * @author Manuel Arias
  */
@@ -30,17 +30,16 @@ public class CreatePotentialUtility {
     public final static String defaultCEVariableName = "CostEffectiveness";
     
     /**
-     * Creates a {@code GeneralizedTablePotential} of
-     * {@code CEPartition} using the cost and effectiveness potentials.
+     * Creates a {@link GTablePotential} of
+     * {@link CEP}s using the cost and effectiveness potentials. Its variables are those of the cost potential
+     * followed by the other ones of the effectiveness potential; each cell has a partition of a single
+     * interval, without intervention, with the cost and the effectiveness of its configuration. The potential
+     * has no criterion.
      *
-     * @param costPotential          {@code TablePotential}.
-     * @param effectivenessPotential {@code TablePotential}.
-     * @param lambdaMin              used in {@code PartitionLCE}.
-     * @param lambdaMax              used in {@code PartitionLCE}.
-     *
-     * @throws CostEffectivenessException CostEffectivenessException
-     *                                    {@code fsVariables} must be equal to {@code effectiveness.getVariables()} union
-     *                                    {@code cost.getVariables()}.
+     * @param costPotential          the cost of each configuration of its variables; not {@code null}
+     * @param effectivenessPotential the effectiveness of each configuration of its variables; not {@code null}
+     * @param lambdaMin              lower bound of the threshold of the partitions.
+     * @param lambdaMax              upper bound of the threshold of the partitions.
      */
     @SuppressWarnings({"unchecked", "rawtypes"}) public static GTablePotential createCEPotential(
             TablePotential costPotential, TablePotential effectivenessPotential, double lambdaMin, double lambdaMax) {

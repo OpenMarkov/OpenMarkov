@@ -20,6 +20,9 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
+ * Temporal evolution of a variable by variable elimination: the network is expanded over its time slices and a
+ * {@link VEPropagation} gives the posterior value of the variable in each slice, up to the horizon, where it exists.
+ *
  * @author jperez-martin
  */
 public class VETemporalEvolution extends VariableElimination implements TemporalEvolution {
@@ -31,7 +34,8 @@ public class VETemporalEvolution extends VariableElimination implements Temporal
 	private Variable decisionVariable;
 
 	/**
-	 * @param network The network used in the inference
+	 * @param network          The network used in the inference
+	 * @param temporalVariable the variable whose evolution is computed; its slices are found by its base name
 	 */
 	public VETemporalEvolution(ProbNet network, Variable temporalVariable) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
 		super(network);

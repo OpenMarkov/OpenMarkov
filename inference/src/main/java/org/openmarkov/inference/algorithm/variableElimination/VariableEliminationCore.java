@@ -30,7 +30,9 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Essential variable elimination algorithm for Bayesian networks and influence diagrams.
+ * Essential variable elimination algorithm for Bayesian networks and influence diagrams. Each constructor eliminates,
+ * from the network it is given and in the order its heuristic gives, the variables the heuristic offers; the methods
+ * then read the probability, the utility and the optimal policies that remain.
  *
  * @author Manuel Arias
  */
@@ -89,9 +91,12 @@ public class VariableEliminationCore {
     /**
      * Initialize data structures and executes the algorithm.
      *
-     * @param markovDecisionNetwork {@code ProbNet}
-     * @param heuristic             {@code EliminationHeuristic}
-     * @param isUnicriterion        {@code boolean}
+     * @param markovDecisionNetwork the network whose variables are eliminated; the elimination changes it
+     * @param heuristic             gives the variables to eliminate, in order; it is made a listener of the edits of
+     *                              the network
+     * @param isUnicriterion        {@code false} for a cost-effectiveness analysis, in which the utility potentials are
+     *                              joined into one of cost-effectiveness partitions before the first decision is
+     *                              eliminated
      */
     public VariableEliminationCore(ProbNet markovDecisionNetwork, EliminationHeuristic heuristic,
                                    boolean isUnicriterion) {
@@ -123,13 +128,10 @@ public class VariableEliminationCore {
     
     /**
      * Initialize data structures and executes the algorithm.
-     * This constructor must be used only in bi-criteria analysis.
+     * The bounds of the threshold only matter in a cost-effectiveness analysis.
      *
-     * @param markovDecisionNetwork {@code ProbNet}
-     * @param heuristic             {@code EliminationHeuristic}
-     * @param isUnicriterion        {@code boolean}
-     * @param lambdaMin             {@code double}
-     * @param lambdaMax             {@code double}
+     * @param lambdaMin             lower bound of the threshold of the cost-effectiveness partitions built
+     * @param lambdaMax             upper bound of the threshold of the cost-effectiveness partitions built
      */
     public VariableEliminationCore(ProbNet markovDecisionNetwork, EliminationHeuristic heuristic,
                                    boolean isUnicriterion, double lambdaMin, double lambdaMax) {
@@ -265,6 +267,8 @@ public class VariableEliminationCore {
     
     /**
      * Returns the optimal policies computed during variable elimination, one per decision variable.
+     * The map is the one this object keeps, not a copy; in a cost-effectiveness analysis the policies are
+     * {@code null}.
      *
      * @return map from decision variable to its optimal policy potential
      */
@@ -286,15 +290,13 @@ public class VariableEliminationCore {
     
     /**
      * Returns the global expected utility after variable elimination. In unicriterion mode,
-     * sums all remaining utility potentials; in bicriteria mode, returns a
-     * {@link GTablePotential} of cost-effectiveness partitions.
+     * sums all remaining utility potentials, and returns a constant {@link TablePotential} of value 0
+     * with the default criterion when none remains; in bicriteria mode, returns a
+     * {@link GTablePotential} of cost-effectiveness partitions, joining into it the remaining utility
+     * potentials if they have not been joined yet.
      *
-     * <p>The return type is bounded to {@code Potential & CEUtilityPotential} so that
-     * callers receive a value that is simultaneously usable as a potential and as a
-     * cost-effectiveness carrier. Concretely the runtime type is always a
-     * {@link TablePotential} (unicriterion) or a {@link GTablePotential} (bicriteria).</p>
-     *
-     * @param <P> inferred potential type — bound to {@link Potential} and {@link CEUtilityPotential}
+     * @param <P> the type the caller takes the result as; it must be {@link TablePotential} in unicriterion
+     *            mode and {@link GTablePotential} in bicriteria mode
      *
      * @return the global utility potential
      */
@@ -326,7 +328,9 @@ public class VariableEliminationCore {
     
     
     /**
-     * Legacy version of {@link #getUtility()}. Retained for backward compatibility.
+     * Returns the global expected utility after variable elimination: in unicriterion mode, the sum of the
+     * remaining utility potentials (a constant potential of value 0 when none remains); in bicriteria mode, a
+     * {@link GTablePotential} of cost-effectiveness partitions.
      *
      * @return the global utility potential
      *
@@ -356,7 +360,8 @@ public class VariableEliminationCore {
     
     /**
      * @return A {@code TablePotential} that is the result of the multiplication
-     * of all the probability potentials.
+     * of all the probability potentials that remain in the network; a constant potential of value 1 when
+     * none remains.
      */
     public TablePotential getProbability() {
         List<TablePotential> probPotentials = new ArrayList<>();
@@ -374,8 +379,9 @@ public class VariableEliminationCore {
     }
     
     /**
-     * Common code of the two constructors. Initializes the network, heuristic,
-     * optimal-policies map, and lambda bounds.
+     * Common code of the constructors. Keeps the network and the heuristic, makes the heuristic a listener
+     * of the edits of the network, and creates the optimal-policies map; the lambda bounds are set by the
+     * constructors.
      *
      * @param markovDecisionNetwork the Markov decision network to solve
      * @param heuristic             the elimination heuristic to determine variable order
@@ -392,10 +398,7 @@ public class VariableEliminationCore {
         
         this.isUnicriterion = isUnicriterion;
 
-        // The bounds are NOT set here. They used to be, overwritten with the defaults whenever the
-        // analysis was bi-criteria - which is the only case the five-argument constructor is for, so
-        // the bounds that constructor was given were put back to zero and infinity every time. They
-        // now arrive as arguments, and the constructor without them passes the defaults itself.
+        // The bounds are NOT set here: they arrive as arguments of the constructors.
         optimalPolicies = new LinkedHashMap<Variable, TablePotential>();
         // The iterators through LinkedHashMap follows the insertion order, which can be useful later
     }

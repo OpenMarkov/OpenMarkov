@@ -45,20 +45,22 @@ public class CEBaseOperations {
     private static final double defaultMinThreshold = 0;
     private static final double SMALLEST_INTERVAL_FRACTION = 1000; // 1/1.000
     // Global variables
+    /** Upper end of the threshold; {@link #getUnionThresholds} stops when the next threshold equals it. */
     public static double maxThreshold = defaultMaxThreshold;
     
-    // Static methods
+    /** Lower end of the threshold, where {@link #optimalCEP} and {@link #weightedAverage} begin the first interval. */
     public static double minThreshold = defaultMinThreshold;
     
     /**
-     * Algorithm 3: Maximize a set of CEPartitions performing a deterministic CEA (Algorithm 1)
+     * Algorithm 3: Maximize a set of CEPs performing a deterministic CEA (Algorithm 1)
      * in each sub-interval. In the process it creates more intervals and also joins contiguous
-     * intervals with the same intervention.
+     * intervals with the same intervention. The options whose partition is the zero partition are left out,
+     * and the result is the zero partition when all of them are; intervals shorter than 0.001 are removed.
      *
-     * @param decisionVariable {@code Variable}
-     * @param allPartitions    one partition per option of the decision. {@code List} of {@code CEPartitionPotential}
+     * @param decisionVariable the decision whose options the partitions belong to
+     * @param allPartitions    one partition per option of the decision, in the order of its states
      *
-     * @return {@code CEPartitionPotential}
+     * @return a partition whose interventions have {@code decisionVariable} at the root
      *
      */
     public static CEP optimalCEP(Variable decisionVariable, List<CEP> allPartitions) {
@@ -100,7 +102,7 @@ public class CEBaseOperations {
                     CEP thisPartition = partitions.get(subPartitionIndex);
                     // options.get(subPartitionIndex) is the decision value of each branch
                     StrategyTree strategyTree = thisPartition.getIntervention(middleLambda);
-                    if (strategyTree == null) { // First decision. Create a DeltaPotential
+                    if (strategyTree == null) { // First decision: a StrategyTree with one branch for the option
                         strategyTree = new StrategyTree(decisionVariable,
                                                         decisionVariable.getStates()[options.get(subPartitionIndex)]);
                     } else { // There is a next decision, referenced by a TreeADDPotential with a single TreeADDBranch
@@ -179,12 +181,11 @@ public class CEBaseOperations {
     }
     
     /**
-     * Given an intervention and two limits for the lambda thresholds (left and right),
-     * cuts the sub-intervals outside the limits.
+     * Given a partition and two limits for the lambda thresholds (left and right),
+     * cuts the sub-intervals outside the limits: those that end below {@code minThreshold} and those that
+     * begin at or above {@code maxThreshold}. When no interval is cut, it returns a copy of the partition.
      *
-     * @param unCuttedPartition {@code CEPartitionPotential}
-     * @param minThreshold      {@code double}
-     * @param maxThreshold      {@code double}
+     * @param unCuttedPartition the partition to cut; it is not changed
      *
      */
     private static CEP cutPartition(CEP unCuttedPartition, double minThreshold, double maxThreshold) {
@@ -226,12 +227,13 @@ public class CEBaseOperations {
     }
     
     /**
-     * Joins contiguous intervals with the same intervention.
+     * Joins contiguous partitions into one, as {@link #joinPartitions} does, and then joins its contiguous
+     * intervals with the same intervention and almost the same cost and effectiveness.
      *
-     * @param partitions    is a list of contiguous partitions. {@code CEPartitionPotential[]}
-     * @param allThresholds {@code double[]}
+     * @param partitions    is a list of contiguous partitions, in order
+     * @param allThresholds the threshold between each partition and the next
      *
-     * @return {@code CEPartitionPotential}
+     * @return the joined partition
      *
      */
     private static CEP joinContiguousIntervals(CEP[] partitions, double[] allThresholds) {
@@ -288,10 +290,10 @@ public class CEBaseOperations {
     /**
      * Creates a single partition from several contiguous partitions.
      *
-     * @param partitions    {@code CEPartitionPotential[]}
-     * @param allThresholds marks the end of partition i and the beginning of partition i+1. {@code double[]}
+     * @param partitions    the partitions, in order; there must be at least one
+     * @param allThresholds marks the end of partition i and the beginning of partition i+1.
      *
-     * @return {@code CEPartitionPotential}
+     * @return the partition with the intervals of all of them
      *
      */
     public static CEP joinPartitions(CEP[] partitions, double[] allThresholds) {
@@ -372,15 +374,9 @@ public class CEBaseOperations {
     }
     
     /**
-     * Algorithm 1: creates a CEP given a set of interventions with its costs and effectivities
-     *
-     * @param strategyTrees the strategy trees
-     * @param costs the costs
-     * @param effectivities the effectivities
-     * @param minThreshold the min threshold
-     * @param maxThreshold the max threshold
-     *
-     * @return A Cost-Effectiveness Partition.
+     * Algorithm 1: creates a CEP given a set of interventions with its costs and effectivities, as
+     * {@link #deterministicCEA(StrategyTree[], double[], double[])} does, and then cuts the intervals that end
+     * below {@code minThreshold} or begin at or above {@code maxThreshold}.
      * The size of arrays should be the same for all the arrays.
      */
     public static CEP deterministicCEA(StrategyTree[] strategyTrees, double[] costs, double[] effectivities, double minThreshold, double maxThreshold) {
@@ -389,14 +385,12 @@ public class CEBaseOperations {
     }
     
     /**
-     * Algorithm 1: creates a CEP given a set of interventions.
+     * Algorithm 1: creates a CEP given a set of interventions. It starts with the cheapest intervention and,
+     * in each step, moves to the one with the lowest incremental cost-effectiveness ratio among those more
+     * effective than the current one; the thresholds of the partition are those ratios.
+     * All the arrays should have the same size, one element per intervention.
      *
-     * @param strategyTrees {@code StrategyTree[]}
-     * @param costs         {@code double[]}
-     * @param effectivities {@code double[]}
-     *
-     * @return A Cost-Effectiveness Partition. {@code CEPartitionPotential}
-     * All the arrays should have the same size.
+     * @return A Cost-Effectiveness Partition, with an interval for each intervention chosen.
      */
     public static CEP deterministicCEA(StrategyTree[] strategyTrees, double[] costs, double[] effectivities) {
         int sigmaIminus1 = 0, sigmaI;
@@ -457,9 +451,7 @@ public class CEBaseOperations {
     }
     
     /**
-     * @param booleanVector {@code Array} of {@code boolean[]}
-     *
-     * @return {@code true} if at least one boolean in the array is true. {@code boolean}
+     * @return {@code true} if at least one boolean in the array is true.
      */
     private static boolean atLeastOneTrue(boolean[] booleanVector) {
         int i = 0;
@@ -471,13 +463,12 @@ public class CEBaseOperations {
     }
     
     /**
-     * @param costSigmaMinus1          {@code double}
-     * @param effectivenessSigmaMinus1 {@code double}
-     * @param costs                    {@code double[]}
-     * @param effectivities            {@code double[]}
-     * @param possibleInterventions    {@code boolean[]}
+     * @param costSigmaMinus1          cost of the current intervention
+     * @param effectivenessSigmaMinus1 effectiveness of the current intervention
+     * @param possibleInterventions    the interventions that can be chosen
      *
-     * @return intervention number with minimum ICER regarding the intervention parameter. {@code int}
+     * @return intervention number with minimum ICER regarding the intervention parameter; -1 if no possible
+     * intervention has a ratio lower than positive infinity.
      */
     private static int argMinICER(double costSigmaMinus1, double effectivenessSigmaMinus1, double[] costs,
                                   double[] effectivities, boolean[] possibleInterventions) {
@@ -496,13 +487,9 @@ public class CEBaseOperations {
     }
     
     /**
-     * Calculates de Incremental Cost-Effectiveness Ratio between two interventions (1 and 2) given their costs and
-     * effectivities.
-     *
-     * @param cost1          {@code double}
-     * @param effectiveness1 {@code double}
-     * @param cost2          {@code double}
-     * @param effectiveness2 {@code double}
+     * Calculates the Incremental Cost-Effectiveness Ratio between two interventions (1 and 2) given their costs and
+     * effectivities. When they are equally effective, it is positive infinity if the second costs more and negative
+     * infinity otherwise.
      */
     private static double ICER(double cost1, double effectiveness1, double cost2, double effectiveness2) {
         double ICER;
@@ -518,11 +505,8 @@ public class CEBaseOperations {
     }
     
     /**
-     * Remove interventions, modifying a boolean vector, whose effectiveness is smaller than other intervention
-     *
-     * @param possibleInterventions {@code boolean[]}
-     * @param effectivities         {@code double[]}
-     * @param sigmaI                {@code int}
+     * Marks as not possible, in {@code possibleInterventions}, the intervention {@code sigmaI} and every
+     * intervention whose effectiveness is not greater than that of {@code sigmaI}.
      */
     private static void removeDominatedInterventions(boolean[] possibleInterventions, double[] effectivities,
                                                      int sigmaI) {
@@ -537,13 +521,16 @@ public class CEBaseOperations {
     
     /**
      * Algorithm 2: Adds a collection of CEPs into a single one.
-     * Each partition has a weight in the probabilities parameter.
+     * Each partition has a weight in the probabilities parameter. In each interval of the union of their
+     * thresholds, the cost and the effectiveness are the weighted sums of those of the partitions, and the
+     * intervention is the one they share or, when they differ, a tree with {@code chanceVariable} at the root.
+     * Partitions with probability zero are left out.
      *
-     * @param partitions     {@code List} of {@code CEPartitionPotential}
-     * @param chanceVariable {@code Variable}
-     * @param probabilities  {@code double[]}
+     * @param partitions     one partition per state of {@code chanceVariable}
+     * @param chanceVariable the variable whose states the partitions belong to
+     * @param probabilities  the weight of each partition; not {@code null}
      *
-     * @return Weighted CEPartitionPotential. {@code CEPartitionPotential}
+     * @return the weighted partition
      *
      */
     public static CEP weightedAverage(List<CEP> partitions, Variable chanceVariable, double[] probabilities) {
@@ -607,10 +594,11 @@ public class CEBaseOperations {
     }
     
     /**
-     * @param partitions    {@code List} of {@code CEPartitionPotential}
-     * @param probabilities This array can be {@code null}. {@code double[]}.
+     * @param probabilities This array can be {@code null}; otherwise, the thresholds of the partitions with
+     *                      probability zero are left out.
      *
-     * @return The union of all the thresholds removing being equal. {@code double[]}
+     * @return The union of all the thresholds, in increasing order, without repeating a value that several
+     * partitions share.
      */
     public static double[] getUnionThresholds(List<CEP> partitions, double[] probabilities) {
         int[] indexes = new int[partitions.size()];
@@ -642,11 +630,13 @@ public class CEBaseOperations {
      * exists one or more elements equal to the selected one in other lists, it increases also the indexes of those
      * lists.
      *
-     * @param thresholds    List of lists of thresholds, each list corresponds to a {@code CEPartitionPotential}. {@code double[][]}
-     * @param indexes       List of indexes to the thresholds lists. In each list the elements on the left. {@code int[]}
-     * @param probabilities {@code double[]}
+     * @param thresholds    List of lists of thresholds, each list corresponds to a {@code CEP}.
+     * @param indexes       List of indexes to the thresholds lists: in each list, the elements on the left of
+     *                      its index have already been taken.
+     * @param probabilities {@code null}, or the probability of each list; the lists with probability zero are
+     *                      skipped
      *
-     * @return Minimal threshold {@code double}
+     * @return Minimal threshold, or positive infinity when no list has thresholds left
      */
     private static double getMinThreshold(double[][] thresholds, int[] indexes, double[] probabilities) {
         double minThreshold = Double.POSITIVE_INFINITY;
@@ -671,14 +661,13 @@ public class CEBaseOperations {
     }
     
     /**
-     * Compares the content of two potentials.
+     * Compares the content of two potentials: they are the same if they are the same object, two
+     * {@link DeltaPotential}s with the same state and variables, or two {@link TreeADDPotential}s with the same
+     * root variable, variables and branches. Two different objects of any other class are not the same.
      *
-     * @param firstPotential  {@code Potential}
-     * @param secondPotential {@code Potential}
+     * @return whether the two potentials are the same
      *
-     * @return boolean
-     *
-     * @throws CostEffectivenessException if cost effectiveness occurs
+     * @throws CostEffectivenessException.PotentialsMustBeOfSameType if the potentials are of different classes
      */
     public static boolean samePotentials(Potential firstPotential, Potential secondPotential)
             throws CostEffectivenessException.PotentialsMustBeOfSameType {
@@ -721,10 +710,7 @@ public class CEBaseOperations {
     /**
      * Compare two collection of branches
      *
-     * @param firstBranches  {@code List} of {@code TreeADDBranch}
-     * @param secondBranches {@code List} of {@code TreeADDBranch}
-     *
-     * @return {@code true} if both list are equal.
+     * @return {@code true} if every branch of the first list is equal to some branch of the second.
      */
     private static boolean sameBranchesCollections(List<TreeADDBranch> firstBranches,
                                                    List<TreeADDBranch> secondBranches) {
@@ -744,10 +730,8 @@ public class CEBaseOperations {
     }
     
     /**
-     * Compare two branches.
-     *
-     * @param firstBranch   {@code TreeADDBranch}
-     * @param secondBbranch {@code TreeADDBranch}
+     * Compare two branches: their root variable, reference, bounds (when the root variable is numeric), parent
+     * variables, states and potential. Two branches without a potential are not equal.
      *
      * @return {@code true} if both branches are equal.
      */
@@ -794,11 +778,6 @@ public class CEBaseOperations {
         return nodesWithGivenCriterion;
     }
     
-    /**
-     * @param nodes Collection of nodes
-     *
-     * @return List of nodes that are cost nodes
-     */
     public static List<Node> getCostNodes(Collection<Node> nodes) {
         List<Node> costNodes = new ArrayList<Node>();
         for (Node node : nodes) {

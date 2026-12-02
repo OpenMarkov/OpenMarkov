@@ -26,6 +26,9 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
+ * Sensitivity analysis of one uncertain parameter by variable elimination: the global expected utility of the
+ * network for each of a set of values of the parameter, computed when the object is built.
+ *
  * @author jperez-martin
  */
 public class VESensAnPlot implements SensitivityAnalysis {
@@ -34,8 +37,11 @@ public class VESensAnPlot implements SensitivityAnalysis {
 	private final ProbNet probNet;
 
 	/**
+	 * Makes the analysis without keeping any decision out of the elimination.
+	 *
 	 * @param probNet The network used in the inference
-	 * @throws NotEvaluableNetworkException if the network cannot be evaluated
+	 * @throws NotEvaluableNetworkException.NotApplicableNetwork if variable elimination cannot evaluate networks of
+	 *                                                          its type
 	 */
 	public VESensAnPlot(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter uncertainParameter,
 			AxisVariation axisVariation, int numberOfIntervals)
@@ -43,6 +49,14 @@ public class VESensAnPlot implements SensitivityAnalysis {
 		this(probNet, preResolutionEvidence, uncertainParameter, axisVariation, numberOfIntervals, null);
 	}
 
+	/**
+	 * Makes the analysis: the parameter takes the {@code numberOfIntervals + 1} equally spaced values between the
+	 * ends its axis variation gives, and a {@link VEEvaluation} of the sampled network gives the utility for each
+	 * of them.
+	 *
+	 * @param decisionVariable a decision kept out of the elimination, so that the utility is also given for each of
+	 *                         its options; {@code null} for none
+	 */
 	public VESensAnPlot(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter uncertainParameter,
 			AxisVariation axisVariation, int numberOfIntervals, Variable decisionVariable)
 			throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
@@ -85,10 +99,12 @@ public class VESensAnPlot implements SensitivityAnalysis {
 		return uncertainParametersPotentials;
 	}
 
+	/** Does nothing: the evidence is given to the constructor. */
 	@Override public void setPreResolutionEvidence(EvidenceCase preresolutionEvidence) {
 
 	}
 
+	/** Does nothing: this task chooses its own conditioning variables. */
 	@Override public void setConditioningVariables(List<Variable> conditioningVariables) {
 
 	}
