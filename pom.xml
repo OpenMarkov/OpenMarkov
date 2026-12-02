@@ -31,7 +31,7 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <!--<additionalparam>-Xdoclint:none</additionalparam>-->
-        <openmarkov.version>0.3.0-SNAPSHOT</openmarkov.version>
+        <openmarkov.common.version>0.3.0-SNAPSHOT</openmarkov.common.version>
         <maven.compiler.target>25</maven.compiler.target>
         <maven.compiler.source>25</maven.compiler.source>
         <!--

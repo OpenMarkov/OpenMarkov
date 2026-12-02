@@ -54,6 +54,8 @@ jobs:
       # before the jar is published if a test fails. Coverage is not measured here, since nothing reads the report.
     - name: Run tests and build OpenMarkov.jar
       run: mvn package --batch-mode -Djacoco.skip=true
+      env:
+        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
     - name: Upload OpenMarkov.jar
       uses: actions/upload-artifact@v4
@@ -90,6 +92,8 @@ jobs:
       - name: Build installer
         shell: bash
         run: mvn -PInstaller clean install -am -DskipTests --batch-mode
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
       - name: Upload installer
         uses: actions/upload-artifact@v4
@@ -117,9 +121,10 @@ jobs:
         run: |
           mkdir -p public/installers
           cp artifacts/openmarkov-jar/OpenMarkov.jar public/
-          cp -r artifacts/installer-ubuntu-latest/.  public/installers/
-          cp -r artifacts/installer-windows-latest/. public/installers/
-          #          cp -r artifacts/installer-macos-latest/.   public/installers/
+          cp -r artifacts/installer-ubuntu-latest/.  public/installers/linux/
+          cp -r artifacts/installer-windows-latest/. public/installers/windows
+          #          cp -r artifacts/installer-macos-latest/.   public/installers/mac/
+          printf '%s' "${{ github.sha }}" > public/commit_hash.bin
           ls -lR public
 
       - name: Upload Pages Artifact
