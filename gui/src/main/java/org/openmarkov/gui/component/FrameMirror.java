@@ -6,11 +6,15 @@ import java.awt.event.KeyAdapter;
 import java.awt.event.MouseAdapter;
 import java.awt.image.BufferedImage;
 
+/**
+ * Glass pane that covers a frame with a still image of its content and catches the mouse, so that while it is shown
+ * the frame looks frozen and does not respond to clicks.
+ */
 public class FrameMirror extends JComponent {
     
     private final JFrame frameToHide;
     private BufferedImage imageOfTheFrame;
-    private Point contentPaneLocation; // Relative location of the frame to the start of the window.
+    private Point contentPaneLocation; // Location of the frame's content pane in this component.
     private int freezingCount;
     
     public FrameMirror(JFrame targetFrame) {
@@ -21,6 +25,10 @@ public class FrameMirror extends JComponent {
         });
     }
     
+    /**
+     * Takes an image of the content of the frame and shows it over the frame. If the frame is already frozen, only
+     * counts the call.
+     */
     public void freeze() {
         //We don't re-freeze the frame if it is already frozen.
         if (this.freezingCount > 0) {
@@ -33,6 +41,9 @@ public class FrameMirror extends JComponent {
         this.setVisible(true);
     }
     
+    /**
+     * Hides the image so that the frame responds again; does nothing if the frame is not frozen.
+     */
     public void unfreeze() {
         if (this.freezingCount <= 0) {
             return;
@@ -54,6 +65,9 @@ public class FrameMirror extends JComponent {
     }
     
     
+    /**
+     * Takes a new image of the content pane of the frame; does nothing while the content pane has no size.
+     */
     public void captureFrameContent() {
         Component contentPane = frameToHide.getContentPane();
         int width = contentPane.getWidth();

@@ -21,7 +21,8 @@ import java.util.function.IntPredicate;
 
 
 /**
- * Auxiliary methods for PotentialsTablePanel class
+ * Operations shared by the tables of potentials: conversions between the cells of a table and the positions of the
+ * values in the potential, and the redistribution of a column of probabilities when one of them is edited.
  *
  * @author jlgozalo
  * @author Manuel Arias
@@ -30,19 +31,17 @@ import java.util.function.IntPredicate;
 public class PotentialsTablePanelOperations {
 
 	/**
-	 * calculate the first editable Row of the table, based upon the number of parents for the node.
-	 * The first editable row equals the number of parents of the node
-	 *
-	 * @param node - node with contains the potentials
+	 * Returns the first editable row of the table of the node: the number of variables of its first potential minus
+	 * one, which for a conditional probability is the number of parents; 0 if the node has no potential.
 	 */
     public int calculateFirstEditableRow(Node node) {
 		return node.getPotentials().stream().findFirst().map(p -> p.getNumVariables()-1).orElse(0);
 	}
 
 	/**
-	 * This method calculates the last editable row of the table.
-	 * The last editable row is (number_of_parents of the node + number_of_states of the variable node)
-	 * <p>
+	 * Returns the last editable row of the table of the node: the first editable row plus the number of states of the
+	 * node minus one or, when the potential is an {@link ExactDistrPotential}, the first editable row itself.
+	 *
 	 * @param node node who "owns" the table
 	 */
     public int calculateLastEditableRow(Node node) throws ThereIsNoPotentialInNodeException {
@@ -64,6 +63,10 @@ public class PotentialsTablePanelOperations {
 		// potential.getClass().getName().equals("org.openmarkov.core.model.network.potential.ExactDistrPotential");
 	}
     
+    /**
+     * Returns the position, in the values of the potential of the node, of the value shown in the cell at
+     * {@code row} and {@code column}.
+     */
     public int getPotentialIndex(int row, int column, Node node) throws ThereIsNoPotentialInNodeException {
 		// First of all we get the start index of the column
 		int potentialIndex = PotentialsTablePanelOperations.getPotentialStartIndexOfColumn(column, node);
@@ -76,7 +79,8 @@ public class PotentialsTablePanelOperations {
 
 
 	/**
-	 * Created for univariateDistributions
+	 * Returns the position, in the values of {@code tableDistribution}, of the value shown in the cell at {@code row}
+	 * and {@code column}.
 	 */
     
     public static int getPotentialIndex(int row, int column, TablePotential tableDistribution) {
@@ -91,6 +95,11 @@ public class PotentialsTablePanelOperations {
 		return potentialIndex;
 	}
     
+    /**
+     * Returns the position, in the values of the potential, of the value shown in the last editable row of the
+     * column: that of the first state of the first variable, in the configuration of the other variables that the
+     * column shows. Returns 0 when the potential has no dimensions.
+     */
     public static int getPotentialStartIndexOfColumn(int column, TablePotential tablePotential) {
 
 		// Index in tablePotential of the beginning of the column
@@ -105,7 +114,6 @@ public class PotentialsTablePanelOperations {
 
 		// Dimensions--&gt; list with the states of each variable of the potential
 		//
-		// Now there is no difference between CHANCE and UTILITY
 		int[] dimensions = tablePotential.getDimensions();
         if (dimensions == null) {
 			return 0;
@@ -122,20 +130,27 @@ public class PotentialsTablePanelOperations {
 		return position;
 	}
     
+    /**
+     * Returns the first editable row of the table of the potential: its number of variables minus one.
+     */
     public static int calculateFirstEditableRow(TablePotential potential) {
         return potential.getNumVariables() - 1;
 	}
     
+    /**
+     * Returns the last editable row of the table of the potential: the first editable row plus the number of states
+     * of its first variable minus one.
+     */
     public static int calculateLastEditableRow(TablePotential potential) {
         return potential.getNumVariables() - 1 + potential.getVariable(0).getStates().length - 1;
 	}
 
 
 	/**
-	 * Given the number of column of a JTable,
-	 * this method calculates the index in the table of a first potential of a node
-	 * corresponding to the first cell in the column.
-	 * If there is no potential or the potential has no states, the method returns 0 (keeping the previous behaviour)
+	 * Returns the position, in the values of the first potential of the node, of the value shown in the last editable
+	 * row of the column, as {@link #getPotentialStartIndexOfColumn(int, TablePotential)} does; for an
+	 * {@link ExactDistrPotential}, the columns run over the configurations of all its variables. Returns 0 when the
+	 * potential has no dimensions.
 	 *
 	 * @param column - the index of a column
 	 * @param node   - the node with the potential
@@ -168,7 +183,6 @@ public class PotentialsTablePanelOperations {
 
 		// Dimensions--&gt; list with the states of each variable of the potential
 		//
-		// Now there is no difference between CHANCE and UTILITY
 		int[] dimensions = tablePotential.getDimensions();
         if (dimensions == null) {
 			return 0;

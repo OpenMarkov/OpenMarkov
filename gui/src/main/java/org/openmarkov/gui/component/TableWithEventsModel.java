@@ -8,8 +8,8 @@
 package org.openmarkov.gui.component;
 
 /**
- * TableWithEventsModel defines the basic behavior of the Table Model for EventTablePotential
- * * Transition class to be merged with the new structure of tables
+ * Model of the table of a {@code TableWithEvents} potential, whose header rows and first column are not editable.
+ * Transition class to be merged with the new structure of tables.
  * @author cyago
  * @version 1.0 - 24/03/2019
  * @version 2.0 - 29/08/2023 - cmyago; refactored to TableWithEventsModel (from EventValuesTableModel)
@@ -28,9 +28,6 @@ public class TableWithEventsModel extends ValuesTableModel {
 	 */
 	int firstEditableRow = 0;
 	
-	/**
-	 * constructor
-	 */
 	public TableWithEventsModel(Object[][] data, String[] columns, int firstEditableRow) {
 		super(data, columns, firstEditableRow);
 		this.firstEditableRow = firstEditableRow;
@@ -46,9 +43,9 @@ public class TableWithEventsModel extends ValuesTableModel {
 	}
 
 	/**
-	 * This method determines if the cell is editable or not, considering :<ul>
-	 * <li>all rows in the header are not editable</li> <li>column with the name of
-	 * the parents and the values are not editable</li></ul>
+	 * Returns false for the header rows (those above the first editable row), for the first column, which holds the
+	 * names of the parents and of the states, and for the cells marked in {@link #setNotEditablePositions(Object[][])};
+	 * true for the others.
 	 */
 	@Override public boolean isCellEditable(int row, int col) {
 		if (row < firstEditableRow) {
@@ -66,16 +63,10 @@ public class TableWithEventsModel extends ValuesTableModel {
 		return true; // all other cells are editable
 	}
 
-	/**
-	 * @return the firstEditableRow
-	 */
 	public int getFirstEditableRow() {
 		return firstEditableRow;
 	}
 
-	/**
-	 * @param firstEditableRow the firstEditableRow to set
-	 */
 	public void setFirstEditableRow(int firstEditableRow) {
 		this.firstEditableRow = firstEditableRow;
 	}
@@ -84,6 +75,9 @@ public class TableWithEventsModel extends ValuesTableModel {
 		return notEditablePositions.clone();
 	}
 
+	/**
+	 * Sets the cells that cannot be edited: those whose entry in the array is not null.
+	 */
 	public void setNotEditablePositions(Object[][] notEditablePositions) {
 		this.notEditablePositions = notEditablePositions;
 	}

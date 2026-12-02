@@ -4,9 +4,6 @@
  * this code is distributed on an "AS IS" basis,
  * WITHOUT WARRANTIES OF ANY KIND.
  */
-/**
- *
- */
 
 package org.openmarkov.gui.component;
 
@@ -28,7 +25,8 @@ import java.util.stream.IntStream;
 import static org.openmarkov.gui.dialog.inference.common.InferenceOptionsDialog.CRITERION_COLUMN;
 
 /**
- * This class is used for painting and coloring the table and the headers
+ * Renderer of the cells of a table of potential values, which paints the header rows, the first column and the cells
+ * of values with different colors and can show an uncertainty icon in the cells of marked columns.
  *
  * @author jlgozalo
  * @version 1.0 15/08/2009
@@ -50,9 +48,12 @@ public class ValuesTableCellRenderer extends DefaultTableCellRenderer {
     /**
      * constructor for the renderer
      *
+     * @param table                the table painted: a {@link JTable}, a {@link ValuesTable} or a
+     *                             {@link StickyColumnsTablePane}; with any other object, painting a cell throws an
+     *                             {@link IllegalStateException}
      * @param firstEditableRow     value of the first editable row
      * @param uncertaintyInColumns boolean array with the columns with (1)/without (0) mark. The
-     *                             array only has to contain indexes for the editables columns
+     *                             array only has to contain indexes for the editables columns; null marks none
      */
     public ValuesTableCellRenderer(Object table, int firstEditableRow, boolean[] uncertaintyInColumns) {
         this.table = table;
@@ -60,6 +61,10 @@ public class ValuesTableCellRenderer extends DefaultTableCellRenderer {
         this.firstEditableRow = firstEditableRow;
     }
     
+    /**
+     * Colors chosen for a cell. A null color leaves the one the renderer has, and {@code forceOverride} applies the
+     * colors again after the default painting, so that they also hold for a selected cell.
+     */
     public static class SetColor {
         public Color foreground;
         public Color background;
@@ -73,10 +78,9 @@ public class ValuesTableCellRenderer extends DefaultTableCellRenderer {
     }
     
     /**
-     * headers rows are displayed in a gray background color with red and blue
-     * foreground alternatively non headers rows are displayed in an alternative
-     * cyan and light gray background color with black foreground color the
-     * first two column are in gray
+     * Paints the cell with the colors of {@link #getCellColors}, writes decimal numbers with at most six decimals, and
+     * aligns the text to the left in the first column and to the center in the others. A cell of values
+     * in a column marked with {@link #setMark(int)} is shown with the uncertainty icon.
      */
     @Override
     public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
@@ -153,9 +157,11 @@ public class ValuesTableCellRenderer extends DefaultTableCellRenderer {
     }
     
     /**
-     * set cell colors
+     * Returns the colors of the cell: gray backgrounds for the header rows (those above the first editable row) and
+     * for the first column, a text color for each different state in a header row, and, forced, alternating row
+     * colors for the cells of values.
      *
-     * @param model      - table where the cell is located
+     * @param model      - the model of the table
      * @param value      - the value of the cell in edition
      * @param isSelected - true if the cell is selected by the user
      * @param hasFocus   - true if the cell has the focus by the user
@@ -213,11 +219,18 @@ public class ValuesTableCellRenderer extends DefaultTableCellRenderer {
         STATE_VALUE,
     }
     
+    /**
+     * Function that gives the colors of a cell of values from whether it is selected and from its row and column
+     * counted among the cells of values.
+     */
     @FunctionalInterface
     public interface EditableCellColor{
         CellColor getEditableCellColor(boolean isSelected, int rowIndex, int columnIndex);
     }
     
+    /**
+     * Text and background colors of a cell; a null color is left unchanged.
+     */
     public static class CellColor{
         public @Nullable GUIColor foreground;
         public @Nullable GUIColor background;
@@ -244,22 +257,19 @@ public class ValuesTableCellRenderer extends DefaultTableCellRenderer {
         }
     }
     
-    /**
-     * @return the firstEditableRow
-     */
     public int getFirstEditableRow() {
         return firstEditableRow;
     }
     
-    /**
-     * @param firstEditableRow the firstEditableRow to set
-     */
     public void setFirstEditableRow(int firstEditableRow) {
         this.firstEditableRow = firstEditableRow;
     }
     
     /**
-     * @param column index of the column to mark
+     * Marks a column as having uncertain values, so that its cells show the uncertainty icon; an index beyond the
+     * array is ignored.
+     *
+     * @param column index of the column among the columns of values, 0 for the first one
      */
     public void setMark(int column) {
         if (column < uncertaintyInColumns.length) {
@@ -268,7 +278,9 @@ public class ValuesTableCellRenderer extends DefaultTableCellRenderer {
     }
     
     /**
-     * @param column index of the column to unmark
+     * Removes the mark set by {@link #setMark(int)}; an index beyond the array is ignored.
+     *
+     * @param column index of the column among the columns of values, 0 for the first one
      */
     public void unMark(int column) {
         if (column < uncertaintyInColumns.length) {
@@ -276,6 +288,9 @@ public class ValuesTableCellRenderer extends DefaultTableCellRenderer {
         }
     }
     
+    /**
+     * Returns the label, created the first time, that shows a value next to the uncertainty icon.
+     */
     protected JLabel getUncertaintyIcon() {
         if (jUncertaintyIcon == null) {
             jUncertaintyIcon = new JLabel();

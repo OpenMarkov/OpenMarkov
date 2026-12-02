@@ -4,9 +4,6 @@
  * this code is distributed on an "AS IS" basis,
  * WITHOUT WARRANTIES OF ANY KIND.
  */
-/**
- *
- */
 
 package org.openmarkov.gui.component;
 
@@ -52,7 +49,7 @@ import java.util.ListIterator;
 
 /**
  * This table implementation is responsible for the graphical and data model
- * manipulation of <code>EventTablePotential</code>.
+ * manipulation of a {@link TableWithEvents} potential.
  * <p>
  * Transition class to be merged with the new structure of tables
  *
@@ -154,11 +151,12 @@ public class ValuesTableWithEvents extends ValuesTable {
     private int firstEditableRow = 0;
     
     /**
-     * Default constructor
+     * Creates the table of the first potential of the node, which must be a {@link TableWithEvents}.
      *
-     * @param node                 - the node with the EvemtTablePotential
-     * @param tableWithEventsModel - the model of the EventTablePotential
-     * @param modifiable           - true if the table can be edited and modified
+     * @param node                 - the node with the TableWithEvents potential
+     * @param tableWithEventsModel - the model of the TableWithEvents potential
+     * @param modifiable           - true to create at once the record of modified cells; the table can be edited
+     *                               in any case
      */
     public ValuesTableWithEvents(Node node, TableWithEventsModel tableWithEventsModel, final boolean modifiable) {
         super(node, tableWithEventsModel, true);
@@ -189,10 +187,10 @@ public class ValuesTableWithEvents extends ValuesTable {
     
     
     /**
-     * Default constructor
+     * Creates the table of {@code tableWithEvents}, a potential of the node.
      *
-     * @param node                 - the node with the EventTablePotential
-     * @param tableWithEventsModel - the model of the EventTablePotential
+     * @param node                 - the node with the TableWithEvents potential
+     * @param tableWithEventsModel - the model of the TableWithEvents potential
      * @param modifiable           - true if the table can be edited and modified
      */
     public ValuesTableWithEvents(Node node, TableWithEvents tableWithEvents, TableWithEventsModel tableWithEventsModel, final boolean modifiable) {
@@ -223,7 +221,7 @@ public class ValuesTableWithEvents extends ValuesTable {
     
     
     /**
-     * Constructor for ValuesTable
+     * Creates a table that belongs to no node.
      */
     public ValuesTableWithEvents(TableWithEventsModel tableWithEventsModel, final boolean modifiable) {
         super(null, tableWithEventsModel, modifiable);
@@ -237,7 +235,8 @@ public class ValuesTableWithEvents extends ValuesTable {
     }
     
     /**
-     * Sets a default id for the columns (Excel format)
+     * Returns names for the columns in the style of a spreadsheet: A to Z, then AA to ZZ; the columns after ZZ get an
+     * empty name.
      *
      * @param howManyColumns - number of columns of the table
      */
@@ -260,16 +259,10 @@ public class ValuesTableWithEvents extends ValuesTable {
         return columnsId;
     }
     
-    /**
-     * @return the decimalPositions
-     */
     protected static int getDecimalPositions() {
         return decimalPositions;
     }
     
-    /**
-     * @param newDecimalPositions the decimalPositions to set
-     */
     protected static void setDecimalPositions(int newDecimalPositions) {
         decimalPositions = newDecimalPositions;
     }
@@ -280,7 +273,6 @@ public class ValuesTableWithEvents extends ValuesTable {
      * @return dataModified
      *
      * @see #dataModified
-     * revised--> not changed
      */
     public boolean[][] getDataModified() {
         if (dataModified == null) {
@@ -297,7 +289,6 @@ public class ValuesTableWithEvents extends ValuesTable {
      * @param isModified - initial value for the cells is dataModified
      *
      * @see #dataModified
-     * revised--> not changed
      */
     public void initializeDataModified(boolean isModified) {
         if (tableWithEventsModel != null) {
@@ -317,7 +308,7 @@ public class ValuesTableWithEvents extends ValuesTable {
      */
     @Override protected void defaultConfiguration() {
         super.defaultConfiguration();
-        setFirstColumnHidden(false); // key prefix column is hidden
+        setFirstColumnHidden(false); // key prefix column is shown
         setShowColumnHeader(false); // no column header here
         onTables(omjTable -> {
             omjTable.setAutoResizeMode(JTable.AUTO_RESIZE_OFF);
@@ -335,30 +326,20 @@ public class ValuesTableWithEvents extends ValuesTable {
     
     /**
      * Resets the model in use
-     * revised-> not changed
      */
     public void resetModel() {
         tableWithEventsModel = null;
         dataModified = null;
     }
     
-    /**
-     * Gets the tableWithEventsModel attribute
-     * revised-->not changed
-     */
     public TableWithEventsModel getEventValuesTableModel() {
         return this.tableWithEventsModel;
     }
     
     /**
-     * Sets the data model for this table to newModel and registers with it for
-     * listener notifications from the new data model.
+     * Sets the data model for this table and registers with it for listener notifications from the new data model.
      *
      * @param newDataModel the new data source for this table.
-     *
-     * @throws IllegalArgumentException if newModel is null.
-     *                                  <p>
-     *                                  revised-->not changed
      */
     public void setModel(TableWithEventsModel newDataModel) throws IllegalArgumentException {
         super.setModel(newDataModel);
@@ -368,13 +349,18 @@ public class ValuesTableWithEvents extends ValuesTable {
         // and it is only required when displaying states values
     }
     
+    /**
+     * Changes a value through an {@link EventTablePotentialValueEdit}. For a variable with finite states, a negative
+     * value is replaced by the old one after a warning, and the edit adjusts the other values of the column so that
+     * they sum to one.
+     */
     @Override public void setValueAt(Object newValue, int row, int column, Object source) {
         Object oldValue = getValueAt(row, column, source);
         // Not clear if I have to use equals
         if (oldValue.equals(newValue))
             return;
         
-        //18/05/2022 - Changed to be used with numeric variables; currently discretized variables not considered
+        // Discretized variables are not considered
 //			if (nodeType == NodeType.CHANCE || nodeType == NodeType.DECISION) {
         VariableType variableType = node.getVariable().getVariableType();
         if (variableType == VariableType.FINITE_STATES) {
@@ -404,91 +390,59 @@ public class ValuesTableWithEvents extends ValuesTable {
     /**
      * show a error window message to the user with a specific msg
      *
-     * @param msg - the error message to show to user
-     *            revised-->not changed
+     * @param msg - the prefix of the keys, in the string database, of the text and the title of the message
      */
     protected void showNodePotentialTableErrorMsg(String msg) {
         JOptionPane.showMessageDialog(this, stringDatabase.getString(msg + ".Text"),
                                       stringDatabase.getString(msg + ".Title"), JOptionPane.ERROR_MESSAGE);
     }
     
-    /**
-     * @return the variable
-     */
     public Variable getVariable() {
         return node.getVariable();
     }
     
-    /**
-     * @return the nodeType
-     */
     public NodeType getNodeType() {
         return nodeType;
     }
     
-    /**
-     * @param nodeType the nodeType to set
-     */
     public void setNodeType(NodeType nodeType) {
         this.nodeType = nodeType;
     }
     
-    /**
-     * @return the lastEditableRow
-     */
     public int getLastEditableRow() {
         return lastEditableRow;
     }
     
-    /**
-     * @param lastEditableRow the lastEditableRow to set
-     */
     public void setLastEditableRow(int lastEditableRow) {
         this.lastEditableRow = lastEditableRow;
     }
     
-    /**
-     * @return the firstEditableRow
-     */
     public int getFirstEditableRow() {
         return firstEditableRow;
     }
     
-    /**
-     * @param firstEditableRow the firstEditableRow to set
-     */
     public void setFirstEditableRow(int firstEditableRow) {
         this.firstEditableRow = firstEditableRow;
     }
     
-    /**
-     * @return the usingGeneralPotential
-     */
     public boolean isUsingGeneralPotential() {
         return (indexPotential == 0 ? true : false);
     }
     
-    /**
-     * @return the showingAllParameters
-     */
     public boolean isShowingAllParameters() {
         return showingAllParameters;
     }
     
     /**
-     * Method to show/hide rows based on the showingAllParameters attribute
-     * using a RowFilter mechanism.
+     * Shows or hides rows with a row filter.
      * <ul>
-     * <li>If true, the table is shown completely with probabilities values
-     * which means that there is no active row filter</li>
-     * <li>If not, the row filter is set to show all rows except the one that
-     * has the state name equals to the last state name.</li>
+     * <li>If true, the table is shown completely, with no row filter.</li>
+     * <li>If not, the rows whose first cell contains the text of the first cell of the next-to-last row, or the name
+     * of the variable, are hidden.</li>
      * </ul>
      *
      * @param showingAllParameters if true, show all; if false, show only
      *                             independent parameters
-     *                             <p>
-     *                             revised-->  minor changes
      */
     public void setShowingAllParameters(boolean showingAllParameters) {
         this.showingAllParameters = showingAllParameters;
@@ -513,9 +467,8 @@ public class ValuesTableWithEvents extends ValuesTable {
      *
      * @param name the name of the node
      *
-     * @return the regular expression of the name of node. It returns namenode\\[number\\]
-     * <p>
-     * revised--> not changed
+     * @return the regular expression of the name of node: {@code name[number]} with a backslash before each
+     * bracket. The name must contain both brackets.
      */
     protected String getRegExp(String name) {
         int cont1 = name.indexOf("[");
@@ -532,7 +485,7 @@ public class ValuesTableWithEvents extends ValuesTable {
      * @param name the name of the node
      *
      * @return the regular expression of the name of node. This method returns
-     * the same name but substituting '(' and ')' by '\\(' and '\\)'
+     * the same name with a backslash before each '(' and ')'
      */
     protected String getRegExpParenthesis(String name) {
         if (name.contains("(")) {
@@ -544,18 +497,13 @@ public class ValuesTableWithEvents extends ValuesTable {
         return name;
     }
     
-    /**
-     * @return the showingProbabilitiesValues
-     */
     protected boolean isShowingProbabilitiesValues() {
         return showingProbabilitiesValues;
     }
     
     
     /**
-     * print the NodePotentialTable
-     *
-     * @cyago minor changes
+     * Prints to the standard output the variable, the sizes of the model and the display settings of this table.
      */
     public void printTable() {
         System.out.println("NodePotentialTable: ");
@@ -587,6 +535,10 @@ public class ValuesTableWithEvents extends ValuesTable {
     }
     
     
+    /**
+     * Writes in the table the values changed by the edit: the edited cell for an event or a numeric variable, the
+     * cells of the priority list of the edit otherwise.
+     */
     public void eventTablePotentialValueEditHappened(EventTablePotentialValueEdit edit) {
         // postition in the table of TablePotential
         int position = 0;
@@ -594,7 +546,7 @@ public class ValuesTableWithEvents extends ValuesTable {
         int columnPosition = edit.getColumnPosition();
         TablePotential tablePotential = edit.getTablePotential();
         TableWithFunctions tableWithFunctions = edit.getTableWithEvents().getTableWithFunctions();
-        //12/06/2024 DistributionTablePotential can be associated with any Event or Numeric variable
+        // DistributionTablePotential can be associated with any Event or Numeric variable
 //		if (
 //				(getNodeType()==NodeType.EVENT) || (getNodeType()==NodeType.UTILITY)){
         if (getVariable().getVariableType() == VariableType.EVENT
@@ -627,6 +579,10 @@ public class ValuesTableWithEvents extends ValuesTable {
     }
     
     
+    /**
+     * Writes in the cells of the priority list of an {@link EventTablePotentialValueEdit} the values of its table
+     * potential.
+     */
     @Override public void afterUndoingEdit(PNEdit edit) {
         if (edit instanceof EventTablePotentialValueEdit eventTablePotentialValueEdit) {
             TablePotential editPotential = eventTablePotentialValueEdit.getTablePotential();
@@ -641,14 +597,14 @@ public class ValuesTableWithEvents extends ValuesTable {
 
     
     /**
-     * This method edits the cell at row, column.
-     * If isSelectAllForMouseEvent,isSelectAllForActionEvent, or isSelectAllForKeyEvent the entire cell is selected
+     * Starts editing the cell at row, column, taking the event as the source, and then selects the whole text of the
+     * editor as {@code selectAll} decides, if isSelectAllForMouseEvent, isSelectAllForActionEvent or
+     * isSelectAllForKeyEvent is true.
      * UNCLEAR isSelectAllForMouseEvent,isSelectAllForActionEvent, or isSelectAllForKeyEvent values never change
-     * Overrided to provide Select All editing functionality
      *
      * @param row    - the row of the edited cell
      * @param column - the column of the edited cell
-     * @param e      - event to pass into shouldSelectCell;
+     * @param e      - the event that starts the editing
      */
     public boolean editCellAt(int row, int column, EventObject e) {
         boolean result = super.editCellAt(row, column, e);
@@ -662,7 +618,8 @@ public class ValuesTableWithEvents extends ValuesTable {
     /**
      * If the editor that is handling the editing session is not a JTextComponent, the method does nothing
      * If the editor is a JTextComponent then:
-     * If e is and instance of KeyEvent, ActionEvent or MouseEvent, the method select all the text of the cell
+     * If e is a KeyEvent, an ActionEvent or a MouseEvent whose flag isSelectAllFor... is true, the method selects
+     * all the text of the cell
      *
      * @param e: event which provoked the edition and selection
      */
@@ -699,9 +656,9 @@ public class ValuesTableWithEvents extends ValuesTable {
     }
     
     /**
-     * This method sets the variable probNet to the node probNet
+     * Makes this table listen to the edits of the network of {@code node} instead of those of its current network.
      *
-     * @param node: the node whose eventTablePotential is being displayed
+     * @param node the node whose potential is being displayed
      */
     public void setData(Node node) {
         if (this.probNet.getPNESupport() != node.getProbNet().getPNESupport()) {
@@ -712,7 +669,7 @@ public class ValuesTableWithEvents extends ValuesTable {
     }
     
     /**
-     * Closes this object and prepare it for disposal
+     * Stops listening to the edits of the network.
      */
     public void close() {
         probNet.getPNESupport().removeListener(this);

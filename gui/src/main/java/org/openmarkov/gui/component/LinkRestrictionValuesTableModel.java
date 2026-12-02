@@ -7,11 +7,12 @@
 
 package org.openmarkov.gui.component;
 
+/**
+ * Model of the table of a link restriction: the first column holds text and the other columns integers, 1 for a
+ * compatible pair of states and 0 for an incompatible one.
+ */
 @SuppressWarnings("serial") public class LinkRestrictionValuesTableModel extends ValuesTableModel {
 
-	/**
-	 * constructor
-	 */
 	public LinkRestrictionValuesTableModel(Object[][] data, String[] columns, int firstEditableRow) {
 		super(data, columns, firstEditableRow);
 

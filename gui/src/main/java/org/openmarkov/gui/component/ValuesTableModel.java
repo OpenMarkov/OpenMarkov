@@ -8,7 +8,8 @@
 package org.openmarkov.gui.component;
 
 /**
- * ValuesTableModel defines the basic behavior of the Table Model
+ * Model of a table of potential values: the rows above the first editable row and the first column are headers, and
+ * the other cells hold the values.
  *
  * @author jlgozalo
  * @version 1.0 7 Jul 2009
@@ -27,9 +28,6 @@ public class ValuesTableModel extends OMTableModel {
 	 */
 	int firstEditableRow = 0;
 	
-	/**
-	 * constructor
-	 */
 	public ValuesTableModel(Object[][] data, String[] columns, int firstEditableRow) {
 		super(data, columns, true);
 		this.firstEditableRow = firstEditableRow;
@@ -45,11 +43,9 @@ public class ValuesTableModel extends OMTableModel {
 	}
 
 	/**
-	 * This method determines if the cell is editable or not, considering :
-	 * <ul>
-	 * <li>all rows in the header are not editable
-	 * <li>column with the name of the parents and the values are not editable
-	 * </ul>
+	 * Returns false for the header rows (those above the first editable row), for the first column, which holds the
+	 * names of the parents and of the states, and for the cells marked in {@link #setNotEditablePositions(Object[][])};
+	 * true for the others.
 	 */
 	@Override public boolean isCellEditable(int row, int col) {
 		if (row < firstEditableRow) {
@@ -67,16 +63,10 @@ public class ValuesTableModel extends OMTableModel {
 		return true; // all other cells are editable
 	}
 
-	/**
-	 * @return the firstEditableRow
-	 */
 	public int getFirstEditableRow() {
 		return firstEditableRow;
 	}
 
-	/**
-	 * @param firstEditableRow the firstEditableRow to set
-	 */
 	public void setFirstEditableRow(int firstEditableRow) {
 		this.firstEditableRow = firstEditableRow;
 	}
@@ -85,6 +75,9 @@ public class ValuesTableModel extends OMTableModel {
 		return notEditablePositions.clone();
 	}
 
+	/**
+	 * Sets the cells that cannot be edited: those whose entry in the array is not null.
+	 */
 	public void setNotEditablePositions(Object[][] notEditablePositions) {
 		this.notEditablePositions = notEditablePositions;
 	}

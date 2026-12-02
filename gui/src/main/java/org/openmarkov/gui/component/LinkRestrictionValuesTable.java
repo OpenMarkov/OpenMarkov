@@ -43,10 +43,10 @@ public class LinkRestrictionValuesTable extends ValuesTable {
     }
     
     /**
-     * Marks the pair of states of the cell as compatible or not. The edit changes the restriction and, when the pair
-     * becomes incompatible, the table of the child, so that «Cancel» and undo give it back (error 25 of the pending
-     * list); the cell takes the value when the edit tells this table. It used to write the value in the table of the
-     * parent as well, as if the cells were its probabilities (error 155).
+     * Marks the pair of states of the cell as compatible (1) or incompatible (0); any other number is taken as 0, and
+     * a null value changes nothing. The edit changes the restriction and, when the pair becomes incompatible, the table
+     * of the child, so that «Cancel» and undo give it back (error 25 of the pending list); the cell takes the value
+     * when the edit tells this table (error 155).
      */
     @Override public void setValueAt(Object newValue, int row, int column, Object source) {
         if (newValue == null) return;

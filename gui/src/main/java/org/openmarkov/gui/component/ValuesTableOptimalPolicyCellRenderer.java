@@ -12,6 +12,10 @@ import org.openmarkov.gui.configuration.GUIColors;
 import javax.swing.table.TableModel;
 import java.awt.*;
 
+/**
+ * Renderer of the table of a decision that gives the optimal-policy background to each cell of values that is
+ * strictly greater than every other value of its column.
+ */
 @SuppressWarnings("serial") public class ValuesTableOptimalPolicyCellRenderer extends ValuesTableCellRenderer {
     
     public ValuesTableOptimalPolicyCellRenderer(ValuesTable valuesTable, int firstEditableRow, boolean[] uncertaintyInColumns) {

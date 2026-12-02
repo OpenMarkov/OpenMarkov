@@ -19,8 +19,16 @@ import java.util.function.Predicate;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 
+/**
+ * Table model that can be split by columns into two new models, whose cells can be made editable or not one by one or
+ * through rules, and whose new values can be transformed before they are stored.
+ */
 public class OMTableModel extends DefaultTableModel {
     
+    /**
+     * Whether the model has column names: when true, {@link #split(int)} and {@link #copyFromModel(OMTableModel)}
+     * keep them, and {@link #construct(boolean, Stream)} takes them from the first row.
+     */
     public boolean firstColumnIsHeader;
     
     public OMTableModel(Object[][] body, Object[] head, boolean firstColumnIsHeader) {
@@ -31,6 +39,10 @@ public class OMTableModel extends DefaultTableModel {
         this.mapValues = new ArrayList<>();
     }
     
+    /**
+     * Splits the model into two new models, one with the columns before {@code columnSplit} and one with the rest. The
+     * new models copy the cells and the column names, but not the editability or the transformations of values.
+     */
     public @NotNull Tuple2Record<OMTableModel, OMTableModel> split(int columnSplit) {
         var rows = new Vector<>(this.getDataVector());
         if (this.firstColumnIsHeader) {
@@ -50,14 +62,25 @@ public class OMTableModel extends DefaultTableModel {
         );
     }
     
+    /**
+     * Builds a model from rows, as {@link #construct(boolean, Stream)} does.
+     */
     public static OMTableModel construct(boolean firstColumnIsHeader, Vector<Vector<Object>> vector) {
         return OMTableModel.construct(firstColumnIsHeader, vector.stream().map(Collection::stream));
     }
     
+    /**
+     * Builds a model from rows, as {@link #construct(boolean, Stream)} does.
+     */
     public static OMTableModel construct(boolean firstColumnIsHeader, Object[][] rows) {
         return OMTableModel.construct(firstColumnIsHeader, Arrays.stream(rows).map(Arrays::stream));
     }
     
+    /**
+     * Builds a model from rows; rows shorter than the longest are filled with null.
+     *
+     * @param firstColumnIsHeader if true, the first row gives the names of the columns
+     */
     public static OMTableModel construct(boolean firstColumnIsHeader, Stream<Stream<Object>> rows) {
         var rowsList = new ArrayList<>(rows.map(Stream::toList).map(ArrayList::new).toList());
         var maxRowCount = rowsList.stream().mapToInt(ArrayList::size).max().orElse(0);
@@ -81,6 +104,11 @@ public class OMTableModel extends DefaultTableModel {
     
     private static final List<Class<?>> SPECIALLY_HANDLED_CLASSES = java.util.List.of(Boolean.class, Integer.class, Double.class, String.class);
     
+    /**
+     * Returns the class of the first value of the column that is not null when it is {@code Boolean},
+     * {@code Integer}, {@code Double} or {@code String}, so that the table uses their renderers and editors;
+     * otherwise, the class that {@link DefaultTableModel} gives.
+     */
     @Override public Class<?> getColumnClass(int columnIndex) {
         Class<?> columnClass = super.getColumnClass(columnIndex);
         if (columnIndex >= this.getColumnCount()) {
@@ -102,10 +130,17 @@ public class OMTableModel extends DefaultTableModel {
         return columnClass;
     }
     
+    /**
+     * Returns the names of the columns; the vector is that of the model, not a copy.
+     */
     public Vector getColumnIdentifiers() {
         return this.columnIdentifiers;
     }
     
+    /**
+     * Puts in this model the rows, the column names (when {@code baseModel} has them), the editability and the
+     * transformations of values of {@code baseModel}. The rows are shared with {@code baseModel}, not copied.
+     */
     public void copyFromModel(OMTableModel baseModel) {
         Vector<String> columnHeaders = new Vector<>();
         if (baseModel.firstColumnIsHeader) {
@@ -130,6 +165,10 @@ public class OMTableModel extends DefaultTableModel {
     
     private HashMap<Integer, HashMap<Integer, Boolean>> cellEditability;
     
+    /**
+     * Sets whether one cell is editable; the rules added with
+     * {@link #addEditabilityChecker(BiFunction)} take precedence.
+     */
     public void setEditabilityOfCell(int row, int column, boolean editable) {
         if (!cellEditability.containsKey(row)) {
             cellEditability.put(row, new HashMap<>());
@@ -137,6 +176,10 @@ public class OMTableModel extends DefaultTableModel {
         cellEditability.get(row).put(column, editable);
     }
     
+    /**
+     * Removes the editability set for one cell with {@link #setEditabilityOfCell(int, int, boolean)}, only if it is
+     * {@code editable}.
+     */
     public void removeEditabilityOfCell(int row, int column, boolean editable) {
         if (!cellEditability.containsKey(row)) {
             return;
@@ -144,6 +187,10 @@ public class OMTableModel extends DefaultTableModel {
         cellEditability.get(row).remove(column, editable);
     }
     
+    /**
+     * Returns the answer of the first rule, in the order they were added, that is not
+     * {@link Editability#UNSPECIFIED}; if there is none, the editability set for the cell; if none was set, true.
+     */
     @Override public boolean isCellEditable(int row, int column) {
         for (var checker : this.editabilityChecker) {
             var editability = checker.apply(row, column);
@@ -162,6 +209,9 @@ public class OMTableModel extends DefaultTableModel {
     
     private final List<BiFunction<Integer, Integer, Editability>> editabilityChecker;
     
+    /**
+     * Adds a rule that tells, from the row and the column, whether a cell is editable.
+     */
     public void addEditabilityChecker(BiFunction<Integer, Integer, Editability> editabilityChecker) {
         this.editabilityChecker.add(editabilityChecker);
     }
@@ -170,17 +220,27 @@ public class OMTableModel extends DefaultTableModel {
         this.editabilityChecker.remove(editabilityChecker);
     }
     
+    /**
+     * Removes all the rules and the editability set for single cells, so that every cell is editable.
+     */
     public void clearEditability() {
         this.editabilityChecker.clear();
         this.cellEditability.clear();
     }
     
+    /**
+     * Answer of a rule of editability; {@link #UNSPECIFIED} leaves the decision to the next rule.
+     */
     public enum Editability {
         EDITABLE, NON_EDITABLE, UNSPECIFIED
     }
     
     private final List<MapValue> mapValues;
     
+    /**
+     * Stores the value as changed by the last transformation added with {@link #valuesAreMappedWith(MapValue)} whose
+     * condition it meets; each condition and transformation receives the value as it was given.
+     */
     @Override public void setValueAt(Object value, int row, int column) {
         var valInfo = new MapValue.NewValueInfo(value, row, column);
         for (var mapValue : this.mapValues) {
@@ -191,11 +251,20 @@ public class OMTableModel extends DefaultTableModel {
         super.setValueAt(value, row, column);
     }
     
+    /**
+     * Adds a transformation of the values set in the cells.
+     */
     public void valuesAreMappedWith(MapValue mapValue) {
         this.mapValues.add(mapValue);
     }
     
+    /**
+     * A transformation of the values set in the cells, applied only when its condition holds (always, by default).
+     */
     public static class MapValue {
+        /**
+         * A value being set and the cell it goes to.
+         */
         public record NewValueInfo(Object value, int row, int column) {
         }
         
@@ -207,6 +276,9 @@ public class OMTableModel extends DefaultTableModel {
             this.when = _ -> true;
         }
         
+        /**
+         * Sets the condition under which the transformation applies, and returns this transformation.
+         */
         public MapValue when(@NotNull Predicate<NewValueInfo> when) {
             this.when = when;
             return this;

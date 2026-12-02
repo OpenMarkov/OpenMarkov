@@ -10,8 +10,8 @@ package org.openmarkov.gui.component;
 import javax.swing.*;
 
 /**
- * This is a convenience class to distinguish between a normal MenuItem and the
- * LastRecentFile MenuItem lines (that will help for i18n working well).
+ * Menu item of the list of recently opened networks. Having a class of its own, its text, which names the network,
+ * is left untouched when the texts of the menus are updated for the language.
  *
  * @author jlgozalo
  * @version 1.0 25 Jul 2009

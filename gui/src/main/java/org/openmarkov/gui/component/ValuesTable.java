@@ -44,17 +44,11 @@ import java.util.List;
 import java.util.ListIterator;
 
 /**
- * This table implementation is responsible for the graphical and data model
- * manipulation of the Node Potentials (either in a general family or in a
- * canonical family potential). This table also shows the data in several ways,
- * depending upon the type of user selection:
- * <ul>
- * <Li>Probabilities or states values</li>
- * <li>Probabilistic or Deterministic values allowed</li>
- * <li>All parameters or Only independent parameters</li>
- * <li>TPC or canonical parameters(for the Canonical families)</li>
- * <li>Net or Compound values (for the Canonical families)</li>
- * </ul>
+ * Table that shows and edits the values of the potential of a node, a {@link TablePotential} or the table of an
+ * {@link ExactDistrPotential}: the rows above the first editable row show the states of the parents, the first column
+ * the names of the parents and the states of the node, and each other column the values for one configuration of the
+ * parents. Editing a value executes a {@link TablePotentialValueEdit}, and the cells take the new values when the edit
+ * tells this table. It can also hide rows to show only the independent parameters.
  *
  * @author jlgozalo
  * @author mpalacios
@@ -112,7 +106,8 @@ public class ValuesTable extends KeyTable implements PNEditListener {
      */
     private boolean isExactDistrPotential = false;
     /**
-     * if getExactDistrPotential tablePotential=potential.getTablePotential, if !getExactDistrPotential tablePotential= (tablePotential)potential
+     * The table of the potential: the potential itself if it is a {@link TablePotential}, or its table if it is an
+     * {@link ExactDistrPotential}.
      */
     protected TablePotential tablePotential = null;
     private ProbNet probNet;
@@ -133,7 +128,7 @@ public class ValuesTable extends KeyTable implements PNEditListener {
     
     
     /**
-     * Default constructor
+     * Creates the table and, when {@code node} is not null, makes it listen to the edits of the network of the node.
      *
      * @param node       - the node with the TablePotential or ExactDistrPotential
      * @param tableModel - the model of the TablePotential or ExactDistrPotential
@@ -167,6 +162,12 @@ public class ValuesTable extends KeyTable implements PNEditListener {
         
     }
     
+    /**
+     * Changes a value of the potential through a {@link TablePotentialValueEdit}, which, unless the potential is an
+     * {@link ExactDistrPotential}, adjusts the other values of the column so that they sum to one; the cells take the
+     * new values when the edit tells this table. Blank text changes nothing; text that is not a number, or a negative
+     * value when the potential is not an {@link ExactDistrPotential}, throws an {@link UnrecoverableException}.
+     */
     @Override public void setValueAt(Object newValue, int row, int column, Object source) {
         Object oldValue = this.getValueAt(row, column, source);
         // The new value has to be transformed to double
@@ -227,7 +228,8 @@ public class ValuesTable extends KeyTable implements PNEditListener {
     }
     
     /**
-     * Sets a default id for the columns (Excel format)
+     * Returns names for the columns in the style of a spreadsheet: A to Z, then AA to ZZ; the columns after ZZ get an
+     * empty name.
      *
      * @param howManyColumns - number of columns of the table
      */
@@ -256,7 +258,6 @@ public class ValuesTable extends KeyTable implements PNEditListener {
      * @return dataModified
      *
      * @see #dataModified
-     * revised--&gt; not changed
      */
     private boolean[][] getDataModified() {
         if (this.dataModified == null) {
@@ -273,7 +274,6 @@ public class ValuesTable extends KeyTable implements PNEditListener {
      * @param isModified - initial value for the cells is dataModified
      *
      * @see #dataModified
-     * revised--&gt; not changed
      */
     public void initializeDataModified(boolean isModified) {
         if (this.tableModel != null) {
@@ -293,7 +293,7 @@ public class ValuesTable extends KeyTable implements PNEditListener {
      */
     @Override protected void defaultConfiguration() {
         super.defaultConfiguration();
-        this.setFirstColumnHidden(false); // key prefix column is hidden
+        this.setFirstColumnHidden(false); // key prefix column is shown
         this.setShowColumnHeader(false); // no column header here
         
         this.onTables(omjTable -> {
@@ -313,30 +313,20 @@ public class ValuesTable extends KeyTable implements PNEditListener {
     
     /**
      * Resets the model in use
-     * revised-&gt; not changed
      */
     public void resetModel() {
         this.tableModel = null;
         this.dataModified = null;
     }
     
-    /**
-     * Gets the tableModel attribute
-     * revised--&gt;not changed
-     */
     public ValuesTableModel getTableModel() {
         return this.tableModel;
     }
     
     /**
-     * Sets the data model for this table to newModel and registers with it for
-     * listener notifications from the new data model.
+     * Sets the data model for this table and registers with it for listener notifications from the new data model.
      *
      * @param newDataModel the new data source for this table.
-     *
-     * @throws IllegalArgumentException if newModel is null.
-     *                                  <p>
-     *                                  revised--&gt;not changed
      */
     public void setModel(ValuesTableModel newDataModel) throws IllegalArgumentException {
         super.setModel(newDataModel);
@@ -346,69 +336,50 @@ public class ValuesTable extends KeyTable implements PNEditListener {
         // and it is only required when displaying states values
     }
     
-    /**
-     * @return the variable
-     */
     private Variable getVariable() {
         return this.node.getVariable();
     }
     
-    /**
-     * @return the nodeType
-     */
     public NodeType getNodeType() {
         return this.nodeType;
     }
     
-    /**
-     * @param nodeType the nodeType to set
-     */
     public void setNodeType(NodeType nodeType) {
         this.nodeType = nodeType;
     }
     
-    /**
-     * @return the lastEditableRow
-     */
     public int getLastEditableRow() {
         return this.lastEditableRow;
     }
     
     /**
-     * @param lastEditableRow the lastEditableRow to set
+     * Sets the last row whose cells get an editor; -1 means no limit.
      */
     public void setLastEditableRow(int lastEditableRow) {
         this.lastEditableRow = lastEditableRow;
     }
     
-    /**
-     * @return the firstEditableRow
-     */
     public int getFirstEditableRow() {
         return this.firstEditableRow;
     }
     
     /**
-     * @param firstEditableRow the firstEditableRow to set
+     * Sets the first row whose cells get an editor and are painted as values.
      */
     public void setFirstEditableRow(int firstEditableRow) {
         this.firstEditableRow = firstEditableRow;
     }
     
     /**
-     * Method to show/hide rows based on the showingAllParameters attribute
-     * using a RowFilter mechanism.
+     * Shows or hides rows with a row filter.
      * <ul>
-     * <li>If true, the table is shown completely with probabilities values
-     * which means that there is no active row filter</li>
-     * <li>If not, the row filter is set to show all rows except the one that
-     * has the state name equals to the last state name.</li>
+     * <li>If true, the table is shown completely, with no row filter.</li>
+     * <li>If not, the rows whose first cell contains the text of the first cell of the next-to-last row, or the name
+     * of the variable, are hidden.</li>
      * </ul>
      *
      * @param showingAllParameters if true, show all; if false, show only
      *                             independent parameters
-     *                             <p>
-     *                             revised--&gt;  minor changes
      */
     public void setShowingAllParameters(boolean showingAllParameters) {
         this.tableRowSorter = new TableRowSorter<>(((ValuesTableModel) this.getModel()));
@@ -426,7 +397,7 @@ public class ValuesTable extends KeyTable implements PNEditListener {
     }
     
     /**
-     * print the NodePotentialTable
+     * Shows in the table the values changed by a {@link TablePotentialValueEdit} or an {@link UncertainValuesEdit}.
      */
     @Override public void afterEditExecutes(@UnknownNullability PNEdit edit) {
         if (edit instanceof TablePotentialValueEdit tpEdit) {
@@ -438,8 +409,6 @@ public class ValuesTable extends KeyTable implements PNEditListener {
     
     /**
      * Updates the table if the edited column has uncertainty
-     *
-     * @param edit the edit
      */
     private void uncertainValuesEditHappened(UncertainValuesEdit edit) {
         int row;
@@ -470,8 +439,6 @@ public class ValuesTable extends KeyTable implements PNEditListener {
     
     /**
      * Sets the values in the edited column
-     *
-     * @param edit - context for changing the
      */
     private void tablePotentialValueEditHappened(TablePotentialValueEdit edit) {
         int position;
@@ -494,7 +461,8 @@ public class ValuesTable extends KeyTable implements PNEditListener {
     }
     
     /**
-     *
+     * Writes in the cells of the edited column the values of the potential returned by
+     * {@link TablePotentialValueEdit#getPotential()}.
      */
     @Override public void afterUndoingEdit(PNEdit edit) {
         if (edit instanceof TablePotentialValueEdit tpEdit) {
@@ -515,7 +483,7 @@ public class ValuesTable extends KeyTable implements PNEditListener {
     
     
     /**
-     * This method sets the variable probNet to the node probNet
+     * Makes this table listen to the edits of the network of {@code node} instead of those of its current network.
      *
      * @param node the node whose potential is being displayed
      */
@@ -528,7 +496,7 @@ public class ValuesTable extends KeyTable implements PNEditListener {
     }
     
     /**
-     * Closes this object and prepare it for disposal
+     * Stops listening to the edits of the network.
      */
     public void close() {
         this.probNet.getPNESupport().removeListener(this);

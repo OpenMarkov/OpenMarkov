@@ -11,6 +11,10 @@ import org.openmarkov.gui.configuration.GUIColors;
 
 import javax.swing.table.TableModel;
 
+/**
+ * Renderer of the table of a node that has link restrictions: the cells of values that the model of the table marks
+ * as not editable, those of configurations forbidden by a restriction, get the incompatibility background.
+ */
 @SuppressWarnings("serial") public class ValuesTableWithLinkRestrictionCellRenderer extends ValuesTableCellRenderer {
     
     public ValuesTableWithLinkRestrictionCellRenderer(ValuesTable valuesTable, int firstEditableRow, boolean[] uncertaintyInColumns) {

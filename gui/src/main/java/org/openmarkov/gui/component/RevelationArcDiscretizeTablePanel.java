@@ -22,20 +22,20 @@ import java.awt.event.MouseEvent;
 import java.util.List;
 
 /******
- * This class implements a Discretize table for the edition of intervals. The intervals can be continuous or discontinuous.
+ * Panel with the table of the intervals of values of the parent of a link that reveal the child. Adding, removing or
+ * changing an interval changes the link at once through a {@link RevelationIntervalEdit}.
  * @author caroline
  *
  */
 public class RevelationArcDiscretizeTablePanel extends DiscretizeTablePanel {
     /****
-     * Link for which the revelation conditions are stores.
+     * Link for which the revelation conditions are stored.
      */
     private Link<Node> link;
     
     /**
-     * default constructor
-     *
-     *
+     * Creates the panel for the revealing intervals of {@code link}; the buttons to move rows, to set infinite limits
+     * and to choose a standard domain are hidden.
      */
     public RevelationArcDiscretizeTablePanel(String[] newColumns, Link<Node> link) {
         this.link = link;
@@ -47,6 +47,10 @@ public class RevelationArcDiscretizeTablePanel extends DiscretizeTablePanel {
         super.getStandardDomainButton().setVisible(false);
     }
     
+    /**
+     * Fills the table with the intervals that the link reveals, and enables the button to add one only when there is
+     * no interval or the last one ends before infinity.
+     */
     @Override public void setPartitionedInterval() {
         
         int subIntervals = 0;
@@ -101,7 +105,9 @@ public class RevelationArcDiscretizeTablePanel extends DiscretizeTablePanel {
     }
     
     /****
-     * Invoked when the table cells are edited
+     * Applies to the link a new value of a bound typed in the table. Throws an {@link UnrecoverableException} if the
+     * value would put the lower limit of the interval above its upper limit or overlap the previous or the next
+     * interval.
      */
     @Override public void tableChanged(TableModelEvent tableEvent) {
         int column = tableEvent.getColumn();
@@ -132,7 +138,7 @@ public class RevelationArcDiscretizeTablePanel extends DiscretizeTablePanel {
             if (lowerLimit > newValue) {
                 throw new UnrecoverableException(new InvalidArgumentException(newValue, "New value", "it is lower than the lower limit (" + lowerLimit + ")"));
             }
-            // The last interval has no next one: reading it ended in an unexpected error (error 163)
+            // The last interval has no next one (error 163)
             if (row + 1 < numRows) {
                 double nextLimit = (Double) table.getValueAt(row + 1, DiscretizeTablePanel.LOWER_BOUND_VALUE_COLUMN_INDEX);
                 if (nextLimit < newValue) {
@@ -165,10 +171,11 @@ public class RevelationArcDiscretizeTablePanel extends DiscretizeTablePanel {
     }
     
     /****
-     * Invoked when the interval delimiters are edited
-     *  @param row the row
-     * @param column the column
-     * @param e
+     * Toggles between open and closed the bound whose symbol is at {@code row} and {@code column} and, when the
+     * neighbouring interval meets it at the same value, the facing bound of that interval; the link is changed for
+     * this interval and for its neighbour, if any.
+     *
+     * @param e the click, whose source tells in which table the row and the column are
      */
     private void changeIntervalDiscretize(int row, int column, MouseEvent e) throws DoEditException {
         switch (column) {
