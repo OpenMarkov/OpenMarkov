@@ -68,10 +68,12 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * Dialog box to edit all type of potentials ( TablePotential and TreeADDs ). If
- * the potential is a utility role or uniform type, then no Values panel is
- * displayed. If potential is TreeADDpotential, then graphic edition panel is
- * showed.
+ * Panel to edit the potential of a node: a selector of the type of relation, the
+ * selectors of distribution and parametrization for a univariate distribution, a
+ * button to reorder the variables, the editing panel registered for the class of
+ * the potential, and a comment. While it is open, the changes are made on the
+ * node; {@link #commitChanges()} turns them into a single edit and
+ * {@link #uncommitChanges()} puts the original potential back.
  *
  * @author mpalacios
  * @author jmendoza
@@ -80,9 +82,6 @@ import java.util.stream.Collectors;
  */
 public class PotentialEditPanel extends JPanel {
     
-    /**
-     *
-     */
     private static final long serialVersionUID = -7344555059488539825L;
     /**
      * The JComboBox object that shows all the potentials types
@@ -117,7 +116,7 @@ public class PotentialEditPanel extends JPanel {
     
     //For Univariate
     /**
-     * The JComboBox object that shows all the potentials types
+     * The JComboBox object that shows the univariate distributions
      */
     
     private JComboBox<String> univariateDistrComboBox;
@@ -144,7 +143,13 @@ public class PotentialEditPanel extends JPanel {
     
     
     /**
-     * Creates the dialog.
+     * Creates the panel for the first potential of the node. Unless {@code readOnly}, it keeps a copy of that
+     * potential and opens a sub-history of edits in the network, which {@link #commitChanges()} or
+     * {@link #uncommitChanges()} closes.
+     *
+     * @param readOnly                          if true, values inside the panel will not be editable
+     * @param potentialInitializesOnEditHistory whether {@link #initializePotential()} runs inside the new sub-history
+     *                                          ({@code true}) or before it is opened
      */
     public PotentialEditPanel(Node node, boolean readOnly, boolean potentialInitializesOnEditHistory) throws ThereIsNoPotentialInNodeException {
         this.readOnly = readOnly;
@@ -185,12 +190,16 @@ public class PotentialEditPanel extends JPanel {
         }
     }
     
+    /**
+     * Prepares the potential of the node while the panel is created, before its components are built; it does nothing
+     * here.
+     */
     protected void initializePotential() {
     }
     
     /**
-     * Sets up the panel where all components, except the buttons of the buttons
-     * panel, will be appear.
+     * Lays out the selectors and the reorder button at the top, the editing panel in the centre and the comment at
+     * the bottom.
      */
     private void configureComponentsPanel() throws ThereIsNoPotentialInNodeException {
         this.setLayout(new BorderLayout(5, 5));
@@ -239,6 +248,9 @@ public class PotentialEditPanel extends JPanel {
     }
     
     /**
+     * Returns the selector of the type of relation, creating it on the first call. If the node has no potential, a
+     * default one is set in the node first.
+     *
      * @return ComboBox with the types of families of relation to be used
      */
     private JComboBox<Class<? extends Potential>> getPotentialTypeJCombobox() throws ThereIsNoPotentialInNodeException {
@@ -314,8 +326,8 @@ public class PotentialEditPanel extends JPanel {
     }
     
     /**
-     * @return The panel that indicates the type of the table (and perhaps the
-     * type of policy (optimal or imposed))
+     * @return the panel at the top, with the selectors of the type of relation, distribution and parametrization,
+     * and the button to reorder the variables
      */
     private JPanel getPotentialTypePanel() throws ThereIsNoPotentialInNodeException {
         if (this.potentialTypePanel == null) {
@@ -341,7 +353,7 @@ public class PotentialEditPanel extends JPanel {
     //For Univariate
     
     /**
-     * @return label for the type of relations or policy
+     * @return label for the selector of the distribution
      */
     private JLabel getUnivariateDistrTypeJLabel() {
         if (this.lblUnivariateDistrComboBox == null) {
@@ -354,6 +366,10 @@ public class PotentialEditPanel extends JPanel {
         return this.lblUnivariateDistrComboBox;
     }
     
+    /**
+     * Returns whether the editing panel is for a univariate distribution; if it is, fills the selector of
+     * distributions and selects that of the potential.
+     */
     private boolean showUnivariateDistrComboBox() {
         if (!(this.getPotentialPanel() instanceof UnivariateDistrPotentialPanel)) {
             return false;
@@ -369,9 +385,6 @@ public class PotentialEditPanel extends JPanel {
         return true;
     }
     
-    /**
-     * @return The univariate distribution JComboBox
-     */
     private JComboBox<String> getUnivariateDistrJCombobox() {
         
         if (this.univariateDistrComboBox == null) {
@@ -390,7 +403,8 @@ public class PotentialEditPanel extends JPanel {
     }
     
     /**
-     * @return The univariate distribution parametrization JComboBox
+     * Returns the selector of the parametrization, creating it on the first call. Choosing a parametrization that
+     * gives another distribution sets that distribution in the potential of the node, through an edit.
      */
     private JComboBox<String> getUnivariateDistrParametrizationJCombobox() {
         
@@ -428,9 +442,6 @@ public class PotentialEditPanel extends JPanel {
         }
     }
     
-    /**
-     * @return The parametrization ComboBox JLabel
-     */
     private JLabel getParametrizationComboBoxJLabel() {
         if (this.lblParametrizationComboBox == null) {
             this.lblParametrizationComboBox = new JLabel();
@@ -443,7 +454,10 @@ public class PotentialEditPanel extends JPanel {
     }
     
     /**
-     * @return True iff it is enabled
+     * Fills the selector of the parametrization with those of {@code univariateName} and selects that of the
+     * potential, or the first one when the potential has another distribution.
+     *
+     * @return always {@code true}
      */
     @ToCheck(reasonKind = ToCheck.ReasonKind.PROBABLE_BUG, reasonDescription = "This always returns true")
     private boolean showUnivariateDistrParametrizationComboBox(String univariateName) {
@@ -471,8 +485,7 @@ public class PotentialEditPanel extends JPanel {
     
     
     /**
-     * @return The panel that indicates the type of the table (and perhaps the
-     * type of policy (optimal or imposed))
+     * @return the button that opens the dialog to reorder the variables of the potential
      */
     private JButton getReorderVariablesButton() {
         if (this.reorderVariablesButton == null) {
@@ -507,8 +520,7 @@ public class PotentialEditPanel extends JPanel {
     }
     
     /**
-     * @return PolicyTypePanel with three radio buttons with the types of
-     * policy: optimal, deterministic, or probabilistic
+     * @return always {@code null}: the panel of policy types is not created
      */
     private PolicyTypePanel getPoliticyTypePanel() {
         //TODO
@@ -567,11 +579,21 @@ public class PotentialEditPanel extends JPanel {
         this.repaint();
     }
     
+    /**
+     * Registers an action to run each time the user chooses another type of relation.
+     */
     void onPotentialTypeChanges(Runnable action) {
         this.onPotentialTypeChanges.add(action);
     }
     
     
+    /**
+     * Saves what the editing panel holds and closes the sub-history opened by the constructor, replacing its edits by
+     * a single edit from the original potential to the current one. That edit is executed only if the potential
+     * changed or the node had other relations, which it removes.
+     *
+     * @return {@code false} if the panel is read-only, in which case nothing is done; {@code true} otherwise
+     */
     public boolean commitChanges() throws BinomialPotentialWrongValueException.ThetaValueIsWrong, BinomialPotentialWrongValueException.NValuesIsWrong, DoEditException, ThereIsNoPotentialInNodeException {
         if (this.readOnly) {
             return false;
@@ -598,6 +620,10 @@ public class PotentialEditPanel extends JPanel {
         return true;
     }
     
+    /**
+     * Returns whether the potential of the node differs, by content, from the copy kept by the constructor; a
+     * read-only panel keeps none, so the comparison is with {@code null}.
+     */
     boolean potentialHasChanged() throws ThereIsNoPotentialInNodeException {
         Potential newPotential = this.node.getPotential();
         boolean potentialsAreDifferent = !ReflectionEquality.areEquals(this.originalPotential, newPotential);
@@ -605,6 +631,10 @@ public class PotentialEditPanel extends JPanel {
         return potentialsAreDifferent;
     }
     
+    /**
+     * Puts back the original potential and the other relations of the node, closes the editing panel and undoes the
+     * edits of the sub-history opened by the constructor. Does nothing if the panel is read-only.
+     */
     public void uncommitChanges() {
         if (this.readOnly) {
             return;
@@ -654,7 +684,8 @@ public class PotentialEditPanel extends JPanel {
     }
     
     /**
-     * Shows and activates the options related to decision policy
+     * Adapts the selector of the type of relation to the policy type of the decision: it is disabled for an optimal
+     * or deterministic policy; for a probabilistic one, the class of a table or uniform potential is selected.
      */
     void setEnabledDecisionOptions() throws ThereIsNoPotentialInNodeException {
         switch (this.node.getPolicyType()) {
@@ -722,7 +753,7 @@ public class PotentialEditPanel extends JPanel {
     }
     
     
-    //These methods are overrideable to allow ImposePolicyEditPanel
+    //These methods are overrideable to allow ImposePolicyPanel
     
     /**
      * Specifies how the potential is set on the {@link Node}.
@@ -741,9 +772,8 @@ public class PotentialEditPanel extends JPanel {
     }
     
     /**
-     * Specifies how to remove the potential currently used while the dialog is in use. A chance node has potentials, so
-     * it is removed by setting the original potential. But a decision node has policies, which might be none if no
-     * policy was set, so in the case it had one, it uses.
+     * Specifies how to remove the potential currently used while the dialog is in use: this method sets
+     * {@code originalPotential} in the node, or removes every potential of the node when it is {@code null}.
      */
     protected void removePotentialOnClose(@Nullable Potential originalPotential) {
         if (originalPotential != null) {

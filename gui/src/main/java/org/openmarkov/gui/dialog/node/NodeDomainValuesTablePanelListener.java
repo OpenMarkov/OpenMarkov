@@ -26,8 +26,10 @@ import java.beans.PropertyChangeListener;
 import java.text.NumberFormat;
 
 /**
- * Auxiliary class to handle events for the primary class
- * NodeDiscretizeValuesTablePanel
+ * Listener of a {@link NodeDomainValuesTablePanel}: the monotony buttons reverse
+ * the order of the intervals in the table, leaving the unit field sets the unit
+ * of the variable, and a new value in the precision field sets the precision and
+ * rounds the limits of the intervals to it.
  *
  * @author jlgozalo
  * @version 1.0 5 Feb 2010
@@ -51,9 +53,6 @@ public class NodeDomainValuesTablePanelListener
         this.panel = panel;
     }
     
-    /**
-     * @return the panel
-     */
     private NodeDomainValuesTablePanel getPanel() {
         return panel;
     }
@@ -144,7 +143,7 @@ public class NodeDomainValuesTablePanelListener
     }
     
     /**
-     * Invoked when an item of the type of states of the node has been selected.
+     * Does nothing.
      *
      * @param e event information.
      */

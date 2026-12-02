@@ -26,7 +26,8 @@ import java.util.List;
 /**
  * Panel presenting radio buttons for selecting one of the standard domains on offer (e.g.
  * absent/present, no/yes, negative/positive), which are the ones the user wrote in the preferences
- * followed by the ones the program brings.
+ * followed by the ones the program brings. For a numeric variable it offers intervals such as
+ * [0,1] or (0, +∞) instead.
  */
 @SuppressWarnings("serial") public class StandardDomainPanel extends JPanel {
     private final ButtonGroup buttonGroup = new ButtonGroup();
@@ -79,6 +80,10 @@ import java.util.List;
         return radioButtons;
     }
     
+    /**
+     * Returns the states of the chosen domain; for a numeric variable, a single string with the interval. Call it
+     * only when {@link #hasChosenStates()} is {@code true}: otherwise it throws {@link NullPointerException}.
+     */
     public List<String> getChosenStates() {
         return Collections.unmodifiableList(this.chosenStates);
     }

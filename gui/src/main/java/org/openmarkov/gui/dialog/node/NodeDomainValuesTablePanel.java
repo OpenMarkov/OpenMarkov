@@ -65,7 +65,10 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Panel to set the values of a node with discretized values
+ * Panel to set the domain of the variable of a node: its type, precision and
+ * unit, the monotony of its intervals, and the table of its states or
+ * intervals, with a button to choose a standard domain. Changes of type,
+ * precision, unit and domain are made on the node at once, through edits.
  *
  * @author jlgozalo
  * @author mkpalacio
@@ -149,14 +152,14 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
      */
     private JLabel jLabelUnit;
     /**
-     * TODO listener for actions -
+     * Listener of the monotony buttons, the unit field and the precision field.
      */
     private final NodeDomainValuesTablePanelListener listener;
     private JComboBox<VariableType> jComboBoxNodeVariableType;
     private boolean uploadingData = false;
     
     /**
-     * constructor without construction parameters
+     * Creates the panel for the node and lays out its fields.
      */
     public NodeDomainValuesTablePanel(Node node) {
         this(true);// , notifier);
@@ -165,7 +168,7 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
     }
     
     /**
-     * This method initialises this instance.
+     * Creates an empty panel, with no node and no fields laid out.
      *
      * @param newNode true if the node is a new node; otherwise false
      */
@@ -279,9 +282,6 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         setLayout(groupLayout);
     }
     
-    /**
-     * @param newNode the newNode to set
-     */
     public void setNewNode(boolean newNode) {
         this.newNode = newNode;
     }
@@ -291,9 +291,11 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
     }
     
     /**
-     * This method fills the content of the fields from a NodeProperties object.
+     * Fills the fields with the precision, unit, type and states of the variable of the node, and shows only the
+     * fields that apply to that type. The listeners do not edit the variable while the fields are filled.
      *
-     * @param properties object from where load the information.
+     * @param properties node to read; the intervals of a discretized or numeric variable are read from the node of
+     *                   this panel
      */
     public void setFieldsFromProperties(Node properties) throws ThereIsNoPotentialInNodeException {
         setUploadingData(true);
@@ -475,9 +477,9 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
     }
     
     /**
-     * This method initializes NodeValuesTable.
+     * This method initializes discretizedStatesPanel.
      *
-     * @return the DiscretizeTablePanel for the Node Values
+     * @return the table of the states or intervals of the variable
      */
     protected DiscretizeTablePanel getDiscretizedStatesPanel() {
         if (discretizedStatesPanel == null) {
@@ -494,9 +496,6 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         return discretizedStatesPanel;
     }
     
-    /**
-     * @return The JLabel domain values
-     */
     protected JLabel getJLabelDomainValues() {
         if (jLabelStatesValues == null) {
             jLabelStatesValues = new JLabel();
@@ -508,9 +507,6 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         return jLabelStatesValues;
     }
     
-    /**
-     * @return The JComboBox precision
-     */
     protected JComboBox<String> getJComboBoxPrecision() {
         if (jComboBoxPrecision == null) {
             String[] precisions = {"1",/* "0.25","0.5", */"0.1", "0.01", "0.001", "0.0001"};
@@ -550,9 +546,6 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         return a == b || Double.isNaN(a) && Double.isNaN(b);
     }
     
-    /**
-     * @return The JComboBox states values
-     */
     protected JComboBox<String> getJComboBoxStatesValues() {
         if (jComboBoxStatesValues == null) {
             jComboBoxStatesValues = new JComboBox<String>(GUIDefaultStates.getListStrings());
@@ -564,9 +557,6 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         return jComboBoxStatesValues;
     }
     
-    /**
-     * @return The JPanel monotony up down
-     */
     protected JPanel getJPanelMonotonyUpDown() {
         if (jPanelMonotonyUpDown == null) {
             jPanelMonotonyUpDown = new JPanel();
@@ -583,9 +573,6 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         return jPanelMonotonyUpDown;
     }
     
-    /**
-     * @return The JRadioButton increasing
-     */
     protected JRadioButton getJRadioButtonIncreasing() {
         if (jRadioButtonIncreasing == null) {
             jRadioButtonIncreasing = new JRadioButton();
@@ -597,9 +584,6 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         return jRadioButtonIncreasing;
     }
     
-    /**
-     * @return The JRadioButton decreasing
-     */
     protected JRadioButton getJRadioButtonDecreasing() {
         if (jRadioButtonDecreasing == null) {
             jRadioButtonDecreasing = new JRadioButton();
@@ -611,17 +595,11 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         return jRadioButtonDecreasing;
     }
     
-    /**
-     *
-     */
     protected void initButtonGroupMonotonyUpDown() {
         buttonGroup.add(jRadioButtonIncreasing);
         buttonGroup.add(jRadioButtonDecreasing);
     }
     
-    /**
-     * @return The JLabel unit
-     */
     protected JLabel getJLabelUnit() {
         if (jLabelUnit == null) {
             jLabelUnit = new JLabel();
@@ -635,7 +613,8 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
     }
     
     /**
-     *
+     * Returns the unit field, created on the first call with the unit of the variable. When the field loses the
+     * focus, its text becomes the unit of the variable.
      */
     protected JTextField getJTextFieldUnit() {
         if (jFieldUnit == null) {
@@ -696,9 +675,6 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         return jFormattedTextFieldPrecision;
     }
     
-    /**
-     * @return The JLabel values panel
-     */
     protected JLabel getJLabelValuesPanel() {
         if (jLabelValuesPanel == null) {
             jLabelValuesPanel = new JLabel();
@@ -745,11 +721,12 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
     }
     
     /**
-     * Initialize the data structure for finite states variables
+     * Returns one table row per state, with the name of the state in the first of its six columns and the others
+     * empty.
      *
-     * @param states the states
+     * @param states states of a finite-states variable
      *
-     * @return The data from states
+     * @return the rows of the table
      */
     protected static Object[][] getDataFromStates(State[] states) {
         int numColumns = 6; // key column is assigned in setData
@@ -763,14 +740,13 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
     }
     
     /**
-     * Convert an array of strings in an array of arrays of objects with the
-     * same elements. As the Elvira parser is still unable to process the
-     * discretize values this method will separate the elements of each interval
-     * in the proper values for the columns
+     * Splits the name of each state, written as {@code name[low,upper)}, into six
+     * columns: name, lower bracket, lower limit, separator, upper limit and upper
+     * bracket.
      *
-     * @param states array of strings.
+     * @param states states whose names hold an interval.
      *
-     * @return an array of arrays of objects that has the same elements.
+     * @return one row per state.
      */
     // TODO this method must be changed when the Elvira parser will retrieve
     // data in an proper separated format
@@ -815,12 +791,12 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
     }
     
     /**
-     * Convert an array of strings in an array of arrays of objects with the
-     * same elements.
+     * Returns a one-column table with the text shown for each state, the last
+     * state in the first row.
      *
-     * @param values array of strings.
+     * @param values states of the variable.
      *
-     * @return an array of arrays of objects that has the same elements.
+     * @return one row per state, in reverse order.
      */
     protected static Object[][] convertStringsToTableDiscreteFormat(State[] values) {
         int l = values.length;
@@ -833,12 +809,13 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
     }
     
     /**
-     * Convert an array of arrays of objects in an array of strings with the
-     * same elements.
+     * Joins columns 1 to 6 of each row (name, lower bracket, lower limit,
+     * separator, upper limit and upper bracket) into one string such as
+     * {@code name[0,1)}; column 0, the key of the row, is left out.
      *
-     * @param values array of arrays of objects.
+     * @param values rows of the table of intervals.
      *
-     * @return array of strings that has the same elements.
+     * @return one string per row.
      */
     protected static String[] convertTableFormatToStrings(Object[][] values) {
         int i;
@@ -860,19 +837,18 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
     }
     
     /**
-     * This method checks the states table, ensuring that there aren't
-     * duplicated states and empty states.
+     * Checks nothing.
      *
-     * @return true if all the states are defined and appears only once.
+     * @return always {@code true}.
      */
     public static boolean checkStates() {
         return true;
     }
     
     /**
-     * This method initialises jLabelNodeType
+     * This method initialises jLabelNodeVariableType
      *
-     * @return a new name label.
+     * @return the label of the type of the variable.
      */
     private JLabel getJLabelNodeVariableType() {
         if (jLabelNodeVariableType == null) {
@@ -917,7 +893,7 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         Object[] selected = itemSelectable.getSelectedObjects();
         String itemSelected = selected.length == 0 ? "null" : selected[0].toString();
         JComboBox<String> comboBox = (JComboBox<String>) itemEvent.getSource();
-        // @ 2014/11/18. Issue 145.
+        // Issue 145.
         // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
         // Propagation of the domain in related variables in temporal models
         List<Node> nodeRelatedNodes = TemporalNetOperations.getRelatedNodesOtherTimeSlices(node);
@@ -935,7 +911,7 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
                 } catch (DoEditException e) {
                     throw new UnrecoverableException(e);
                 }
-                // @ 2014/11/18. Issue 145.
+                // Issue 145.
                 // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
                 // Propagation of the domain in related variables in temporal models
                 if (nodeRelatedNodes != null) {
@@ -975,7 +951,7 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
                 try {
                     ProbNet probNet1 = node.getProbNet();
                     nodeReplaceStatesEdit.executeEdit();
-                    // @ 2014/11/18. Issue 145.
+                    // Issue 145.
                     // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
                     // Propagation of the domain in related variables in temporal models
                     if (nodeRelatedNodes != null) {
@@ -1005,7 +981,7 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
                     try {
                         ProbNet probNet1 = node.getProbNet();
                         precisionEdit.executeEdit();
-                        // @ 2014/11/18. Issue 145.
+                        // Issue 145.
                         // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
                         // Propagation of the domain in related variables in temporal models
                         if (nodeRelatedNodes != null) {
@@ -1081,7 +1057,7 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
                 } catch (DoEditException e) {
                     throw new UnrecoverableException(e);
                 }
-                // @ 2014/11/18. Issue 145.
+                // Issue 145.
                 // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
                 // Propagation of the domain in related variables in temporal models
                 if (nodeRelatedNodes != null) {
@@ -1111,6 +1087,9 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         return uploadingData;
     }
     
+    /**
+     * While {@code true}, a change in the type or precision boxes is not made on the variable.
+     */
     public void setUploadingData(boolean uploadingData) {
         this.uploadingData = uploadingData;
     }
@@ -1128,7 +1107,7 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
     
     private void actionPerformedStandardDomain(ActionEvent arg0) throws DoEditException, ThereIsNoPotentialInNodeException {
         StandardDomainsDialog standardDomainDialog = new StandardDomainsDialog(ComponentUtilities.getOwner(this), node);
-        // @ 2014/11/18. Issue 145.
+        // Issue 145.
         // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
         // Propagation of the domain in related variables in temporal models
         List<Node> nodeRelatedNodes = TemporalNetOperations.getRelatedNodesOtherTimeSlices(node);
@@ -1145,7 +1124,7 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
                 
                 ProbNet nodeProbNet = node.getProbNet();
                 nodeReplaceStatesEdit.executeEdit();
-                // @ 2014/11/18. Issue 145.
+                // Issue 145.
                 // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
                 // Propagation of the domain in related variables in temporal models
                 if (nodeRelatedNodes != null) {

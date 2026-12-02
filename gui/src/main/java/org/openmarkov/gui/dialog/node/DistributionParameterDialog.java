@@ -43,6 +43,11 @@ import java.util.List;
     private double[] parameters;
     private final List<TextField> parameterTextFields;
     
+    /**
+     * Creates the dialog with one field per parameter of {@code distributionType}, filled from {@code parameters}
+     * when it is not {@code null}. On OK the values are written into that same array, or into a new one when it is
+     * {@code null}; an empty field gives 0.
+     */
     public DistributionParameterDialog(Window owner, String distributionType, @Nullable double[] parameters) {
 		super(owner);
 		this.parameters = parameters;
@@ -120,6 +125,9 @@ import java.util.List;
 		}
 	}
 
+	/**
+	 * Returns the parameters accepted with OK, or else the initial ones (all zeros when there were none).
+	 */
 	public double[] getParameters() {
 		return parameters;
 	}

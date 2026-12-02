@@ -16,8 +16,9 @@ import java.awt.Window;
 import java.util.List;
 
 /**
- * Dialog for selecting a standard domain (predefined set of states) to apply
- * to a discrete variable.
+ * Dialog for selecting a standard domain to apply to the variable of a node: a
+ * predefined set of states, or an interval for a numeric variable. OK stays
+ * disabled until a domain is chosen; the caller applies it.
  */
 @SuppressWarnings("serial") public class StandardDomainsDialog extends OkCancelDialog {
     
@@ -34,10 +35,10 @@ import java.util.List;
 	}
 
 	private void initialize() {
-		// The title is that of the button that opens it, as nothing said what the window was for (error 180)
+		// The title is that of the button that opens it (error 180)
 		setTitle(stringDatabase.getString("StandardDomain.Text"));
 		configureComponentsPanel();
-		// «OK» waits for a choice: accepting without one ended in an unexpected error (error 173)
+		// «OK» waits for a choice (error 173)
 		getOKButton().setEnabled(false);
 		for (JRadioButton radioButton : standardDomainsPanel.getRadioButtons()) {
 			radioButton.addItemListener(event -> getOKButton().setEnabled(

@@ -12,17 +12,14 @@ import javax.swing.text.BadLocationException;
 import javax.swing.text.PlainDocument;
 
 /**
- * It is used to control the character format in Relevance ComboBox when the
- * user select the option "Other... "
+ * Text document that refuses any insertion that would make the text of its
+ * field longer than a maximum number of characters.
  *
  * @author Alberto Manuel Ruiz Lafuente UCLM 2008
  * @version 1.1 25/07/2009 jlgozalo set variables in english language
  */
 public class DocumentLimit extends PlainDocument {
 
-	/**
-	 *
-	 */
 	private static final long serialVersionUID = 1L;
 
 	/**
@@ -48,8 +45,8 @@ public class DocumentLimit extends PlainDocument {
 	}
 
 	/**
-	 * Method that is called by the editor each time that the user introduce a
-	 * character. The method check that is not over the limit.
+	 * Inserts the string unless the text of the field would then have more than
+	 * the maximum number of characters; in that case nothing is inserted.
 	 */
 	@Override public void insertString(int arg0, String arg1, javax.swing.text.AttributeSet arg2) throws BadLocationException {
 

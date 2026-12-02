@@ -17,8 +17,10 @@ import java.util.List;
 import java.util.Vector;
 
 /**
- * Panel that displays radio buttons for selecting which combination of parent
- * variables to condition on when viewing a potential.
+ * Panel with radio buttons that offer orderings of the variables of the first
+ * potential of a node, without its first variable. The orderings are obtained by
+ * swapping neighbouring variables again and again until the current order comes
+ * back; the button of the current order comes first and is selected.
  */
 @SuppressWarnings("serial") public class VariablesCombinationPanel extends JPanel {
 

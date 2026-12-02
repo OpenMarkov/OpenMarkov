@@ -12,7 +12,8 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 
 /**
- * Base Panel for node panels
+ * Empty panel, with a preferred size of 500 by 375 pixels, that records whether
+ * its node is new.
  *
  * @author jlgozalo
  * @version 1.0 jlgozalo
@@ -53,16 +54,10 @@ public class NodeBasePanel extends JPanel implements ItemListener {
 		initialize();
 	}
 
-	/**
-	 * @return the newNode
-	 */
 	public boolean isNewNode() {
 		return newNode;
 	}
 
-	/**
-	 * @param newNode the newNode to set
-	 */
 	public void setNewNode(boolean newNode) {
 		this.newNode = newNode;
 	}

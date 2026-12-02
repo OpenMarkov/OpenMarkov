@@ -53,7 +53,8 @@ public class NodeParentsPanel extends JPanel implements ItemListener {
 	}
 
 	/**
-	 * constructor
+	 * Creates the panel and lays out its table of parents, which stays empty
+	 * until {@link #setFieldsFromProperties(Node)} is called.
 	 */
 	public NodeParentsPanel(Node node) {// , ElementObservable notifier) {
 		this(false);// , notifier);
@@ -62,7 +63,7 @@ public class NodeParentsPanel extends JPanel implements ItemListener {
 	}
 
 	/**
-	 * This method initialises this instance.
+	 * Creates an empty panel, without table, that only records whether the node is new.
 	 *
 	 * @param newNode - true if the node is a new node; otherwise false
 	 */
@@ -146,16 +147,14 @@ public class NodeParentsPanel extends JPanel implements ItemListener {
 	}
 
 	/**
-	 * Get the node additionalProperties in this panel
-	 *
-	 * @return the nodeProperties
+	 * Returns the node whose parents this panel shows.
 	 */
 	public Node getNetworkProperties() {
 		return node;
 	}
 
 	/**
-	 * Set the node additionalProperties in this panel with the provided ones
+	 * Sets the node of this panel; the table is not refreshed.
 	 *
 	 * @param nodeProperties the nodeProperties to set
 	 */
@@ -163,16 +162,10 @@ public class NodeParentsPanel extends JPanel implements ItemListener {
 		this.node = nodeProperties;
 	}
 
-	/**
-	 * @return the newNode
-	 */
 	public boolean isNewNode() {
 		return newNode;
 	}
 
-	/**
-	 * @param newNode the newNode to set
-	 */
 	public void setNewNode(boolean newNode) {
 		this.newNode = newNode;
 	}
@@ -196,9 +189,9 @@ public class NodeParentsPanel extends JPanel implements ItemListener {
 	}
 
 	/**
-	 * This method fills the content of the fields from a NodeProperties object.
+	 * Fills the table with the names of the parents of the given node.
 	 *
-	 * @param node object from where load the information.
+	 * @param node node whose parents are shown.
 	 */
 	public void setFieldsFromProperties(Node node) {
 		getPrefixedDataTablePanelParentsTable().setData(fillArrayWithNodes(node.getParents()));

@@ -15,8 +15,10 @@ import javax.swing.*;
 import javax.swing.border.LineBorder;
 
 /**
- * Panel for the relation/probabilities tables (if chance node), utility values
- * (if utility node) or policy values (if decision node)
+ * Panel shown above the table of an ICI potential, with radio buttons to show
+ * either the canonical parameters or the whole conditional probability table.
+ * It also holds the groups net/compound, probabilities/values and
+ * all/independent parameters, whose buttons are disabled.
  *
  * @author jlgozalo
  * @author maryebra
@@ -31,10 +33,6 @@ public class ICIOptionsPanel extends JPanel {
 	 * String database
 	 */
 	protected final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
-	/**
-	 * to identify what is the panel container it could be CPTTablePanel or
-	 * ICIPotentialsTablePanel
-	 */
 	private int prevModelPolicySelected = -1;
 	/**
 	 * Specifies if the node whose additionalProperties are edited is new.
@@ -77,14 +75,14 @@ public class ICIOptionsPanel extends JPanel {
 	private ICIOptionListenerAssistant listener = null;
 
 	/**
-	 * constructor without construction parameters
+	 * Creates an empty panel, without buttons, for a new node.
 	 */
 	public ICIOptionsPanel() {
 		this(true); // new ElementObservable() );
 	}
 
 	/**
-	 * constructor without construction parameters
+	 * Creates the panel and lays out its groups of option buttons. The node is not used.
 	 */
 	public ICIOptionsPanel(Node node) {
 		this(true);// , notifier );
@@ -93,7 +91,7 @@ public class ICIOptionsPanel extends JPanel {
 	}
 
 	/**
-	 * This method initializes this instance.
+	 * Creates an empty panel, without buttons, that only records whether the node is new.
 	 *
 	 * @param newNode true if the node is a new node; otherwise false
 	 */
@@ -305,7 +303,7 @@ public class ICIOptionsPanel extends JPanel {
 	}
 
 	/**
-	 * @return the button for the Non-Numerical values to be displayed
+	 * @return the button to show the table as values
 	 */
 	protected JRadioButton getJRadioButtonValues() {
 		if (jRadioButtonValues == null) {
@@ -397,9 +395,9 @@ public class ICIOptionsPanel extends JPanel {
 	}
 
 	/**
-	 * This method initialises commentHTMLScrollPaneNodeDefinitionComment
+	 * Returns the comment pane, creating it on the first call. It is not added to this panel.
 	 *
-	 * @return a new comment HTML scroll pane.
+	 * @return the comment HTML scroll pane.
 	 */
 	protected CommentHTMLScrollPane getCommentHTMLScrollPaneNodeDefinitionComment() {
 		if (commentHTMLScrollPaneNodeProbsComment == null) {
@@ -409,23 +407,16 @@ public class ICIOptionsPanel extends JPanel {
 		return commentHTMLScrollPaneNodeProbsComment;
 	}
 
-	/**
-	 * @return the prevModelPolicySelected
-	 */
 	protected int getPrevModelPolicySelected() {
 		return prevModelPolicySelected;
 	}
 
-	/**
-	 * @param prevModelPolicySelected the prevModelPolicySelected to set
-	 */
 	protected void setPrevModelPolicySelected(int prevModelPolicySelected) {
 		this.prevModelPolicySelected = prevModelPolicySelected;
 	}
 
 	/**
-	 * this method hides all non required graphical components when a utility
-	 * node is selected
+	 * Disables and deselects every option button, for a utility node.
 	 */
 	protected void hideElementsWhenIsUtilityNode() {
 		// this.jLabelRelationType.setEnabled( false );
@@ -436,8 +427,7 @@ public class ICIOptionsPanel extends JPanel {
 	}
 
 	/**
-	 * this method hides all non required graphical components when Optimal is
-	 * selected
+	 * Disables and deselects every option button, for an optimal policy.
 	 */
 	protected void hideElementsWhenOptimalSelected() {
 		// this.jLabelRelationType.setEnabled( false );
@@ -469,16 +459,10 @@ public class ICIOptionsPanel extends JPanel {
 		this.jRadioButtonIndependent.setSelected(false);
 	}
 
-	/**
-	 * @return the newNode
-	 */
 	public boolean isNewNode() {
 		return newNode;
 	}
 
-	/**
-	 * @param newNode the newNode to set
-	 */
 	public void setNewNode(boolean newNode) {
 		this.newNode = newNode;
 	}

@@ -25,7 +25,8 @@ import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 
 /**
- * Panel to set the values of a node.
+ * Panel with a box of standard domains and a table of state names: choosing a
+ * domain fills the table with the names of its states. It does not change any node.
  *
  * @author jlgozalo
  * @version 1.0 jlgozalo
@@ -67,7 +68,7 @@ public class DiscreteValuesTablePanel extends JPanel implements ItemListener {
      * The Node Values Comment Label
      */
     private JTextArea jTextAreaLabelNodeValuesComment;
-    /**
+    /*
      * The Node Values Comment Scroll Panel box
      */
     // private CommentHTMLScrollPane commentHTMLScrollPaneNodeValuesComment =
@@ -114,7 +115,7 @@ public class DiscreteValuesTablePanel extends JPanel implements ItemListener {
     }
     
     /**
-     * Set the node additionalProperties in this panel with the provided ones
+     * Sets the node of this panel; nothing shown in the panel changes.
      *
      * @param nodeProperties the nodeProperties to set
      */
@@ -122,16 +123,10 @@ public class DiscreteValuesTablePanel extends JPanel implements ItemListener {
         this.nodeProperties = nodeProperties;
     }
     
-    /**
-     * @return the newNode
-     */
     public boolean isNewNode() {
         return newNode;
     }
     
-    /**
-     * @param newNode the newNode to set
-     */
     public void setNewNode(boolean newNode) {
         this.newNode = newNode;
     }
@@ -180,9 +175,6 @@ public class DiscreteValuesTablePanel extends JPanel implements ItemListener {
         setLayout(groupLayout);
     }
     
-    /**
-     * @return The JLabel states values
-     */
     protected JLabel getJLabelStatesValues() {
         if (jLabelStatesValues == null) {
             jLabelStatesValues = new JLabel();
@@ -210,7 +202,7 @@ public class DiscreteValuesTablePanel extends JPanel implements ItemListener {
     }
     
     /**
-     * @return JComboBox for the set of values a state can take
+     * @return the box of standard domains, each shown as its states separated by dashes
      */
     protected JComboBox<String> getJComboBoxStatesValues() {
         if (jComboBoxStatesValues == null) {

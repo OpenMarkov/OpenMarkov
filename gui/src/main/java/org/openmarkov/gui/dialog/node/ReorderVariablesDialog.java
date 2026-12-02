@@ -17,8 +17,9 @@ import javax.swing.border.EmptyBorder;
 import java.awt.*;
 
 /**
- * Dialog that allows the user to reorder the parent variables of a node,
- * changing the variable ordering in its potential.
+ * Dialog that allows the user to reorder the parent variables of a node. The
+ * dialog does not change the potential: after OK, the caller reads the new order
+ * from {@link ReorderVariablesPanel#getVariables()}.
  */
 @SuppressWarnings("serial") public class ReorderVariablesDialog extends OkCancelDialog {
 	private JPanel variablesCombinationPanel;

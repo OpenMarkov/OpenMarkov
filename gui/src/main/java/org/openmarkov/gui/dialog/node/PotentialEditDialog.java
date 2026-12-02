@@ -23,10 +23,9 @@ import java.awt.event.ComponentEvent;
 import java.awt.event.ComponentListener;
 
 /**
- * Dialog box to edit all type of potentials ( TablePotential and TreeADDs ). If
- * the potential is a utility role or uniform type, then no Values panel is
- * displayed. If potential is TreeADDpotential, then graphic edition panel is
- * showed.
+ * Dialog box with a {@link PotentialEditPanel} to edit the potential of a node.
+ * OK keeps the changes as a single edit and Cancel discards them. The title is
+ * the base title followed by the name of the node.
  *
  * @author mpalacios
  * @author jmendoza
@@ -39,6 +38,10 @@ public class PotentialEditDialog extends OkCancelDialog {
     protected final Node node;
     protected final boolean readOnly;
     
+    /**
+     * Creates the dialog for the node. Unless {@code readOnly}, its panel opens a sub-history of edits in the network
+     * of the node, which OK and Cancel close.
+     */
     public PotentialEditDialog(Window owner, Node node, boolean readOnly) throws ThereIsNoPotentialInNodeException {
         super(owner);
         this.node = node;
@@ -80,6 +83,9 @@ public class PotentialEditDialog extends OkCancelDialog {
         this.setLocationRelativeTo(this.getOwner());
     }
     
+    /**
+     * Returns the beginning of the title, which is followed by the name of the node.
+     */
     protected String getBaseTitle() {
         return StringDatabase.getUniqueInstance().getString("NodePropertiesDialog.EditPotentialTab.EditPotentialTitle");
     }
@@ -89,11 +95,13 @@ public class PotentialEditDialog extends OkCancelDialog {
     }
     
     /**
-     * @return An integer indicating the button clicked by the user when closing
+     * Shows the dialog and waits until the user closes it.
+     *
+     * @return {@link ChosenOption#Ok} or {@link ChosenOption#Cancel}, the button clicked by the user when closing
      * this dialog
      */
     public ChosenOption requestValues() throws ThereIsNoPotentialInNodeException {
-        // Shows the potentials' options table
+        // Adapts the selector of the type of relation to the optimal policy of a read-only decision
         if (this.node.getNodeType() == NodeType.DECISION && this.node.getPolicyType() == PolicyType.OPTIMAL && this.readOnly) {
             this.potentialEditPanel.setEnabledDecisionOptions();
         }
@@ -101,6 +109,9 @@ public class PotentialEditDialog extends OkCancelDialog {
         return this.getSelectedOption();
     }
     
+    /**
+     * Creates the editing panel that the dialog shows.
+     */
     PotentialEditPanel generatePotentialEditPanel(Node node, boolean readOnly) throws ThereIsNoPotentialInNodeException {
         return new PotentialEditPanel(node, readOnly, true);
     }

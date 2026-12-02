@@ -28,11 +28,12 @@ import java.awt.event.ItemListener;
 import java.util.ArrayList;
 
 /**
- * This class is an event manager to detect selected buttons in ICIOptionsPanel
- * to change from ICIPotentialsTablePanel ICIOptionsPanel starts with Canonical
- * JRadiobutton selected (it is shown in ICIPotentialsTablePanel), then when it
- * is selected CPT JRadiobutton generates a CPTablePanel to get the JScrollPane
- * that is responsible to display the complete parameters table values.
+ * Listener of the two radio buttons of an {@link ICIOptionsPanel}. When the
+ * user chooses the whole table, it hides the table of canonical parameters of
+ * the enclosing {@link ICIPotentialsTablePanel} and shows the conditional
+ * probability table computed from the ICI potential, built on a copy of the
+ * node; when the user chooses the canonical parameters again, it shows the
+ * canonical table back.
  *
  * @author myebra
  */
@@ -40,13 +41,13 @@ public class ICIOptionListenerAssistant implements ItemListener {
     private static final int CANONICAL = 0;
     private static final int TPC = 1;
     /**
-     * Identifies the radio button affected by the event.
+     * Option that was deselected last, {@code CANONICAL} or {@code TPC}, or -1 before any change.
      */
     private int previousModel = -1;
     private final ICIOptionsPanel iciOptionPanel;
     private Container parentPanel;
     /**
-     * original node of the ICIOptionPanel
+     * Panel built for a copy of the node whose potential is the conditional probability table of the ICI potential.
      */
     private CPTablePanel cpTablePanel;
     private JScrollPane iciValuesTablePanel = null;
@@ -55,6 +56,10 @@ public class ICIOptionListenerAssistant implements ItemListener {
         this.iciOptionPanel = iciOptionPanel;
     }
     
+    /**
+     * Returns the node of the enclosing {@link ICIPotentialsTablePanel}. That panel is known only after the first
+     * item event; before it, this method throws {@link NullPointerException}.
+     */
     public Node getNodeParentPanel() {
         return ((ICIPotentialsTablePanel) parentPanel).getNode();
     }
