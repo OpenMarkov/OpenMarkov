@@ -56,11 +56,14 @@ public class URLNetworkChooserDialog extends OkCancelDialog {
     }
     
     /**
+     * Returns the address that {@code url} leads to after following the redirections of type 301 and 302 that the
+     * servers answer.
+     *
      * @param url a URL
      *
      * @return the final URL in case of redirection
      *
-     * @throws IOException http://stackoverflow.com/questions/14951696/java-urlconnection-get-the-final-redirected-url
+     * @throws IOException if the connection fails or a server answers with an error
      */
     public static String getFinalURL(String url) throws IOException {
         HttpURLConnection con = (HttpURLConnection) new URL(url).openConnection();
@@ -98,9 +101,7 @@ public class URLNetworkChooserDialog extends OkCancelDialog {
     }
     
     /**
-     * This method initialises contentsPanel.
-     *
-     * @return a new contentsPanel.
+     * Returns the panel with the field of the URL, creating it the first time.
      */
     private JPanel getContentsPanel() {
         if (contentsPanel == null) {
@@ -117,9 +118,7 @@ public class URLNetworkChooserDialog extends OkCancelDialog {
     }
     
     /**
-     * This method initialises the URL foreground field.
-     *
-     * @return a new foreground field to indicate the network URL.
+     * Returns the text field where the user types the URL of the network, creating it the first time.
      */
     private JTextField getURLTextField() {
         if (urlTextField == null) {
@@ -129,10 +128,10 @@ public class URLNetworkChooserDialog extends OkCancelDialog {
     }
     
     /**
-     * This method carries out the actions when the user press the Ok button
-     * before hide the dialog.
+     * Keeps the URL typed by the user, which {@link #getNetworkURL()} returns afterwards; null if the field is empty.
      *
-     * @return true always and set the URL of the network that can be retrieved with the method getNetworkURL
+     * @return always true, so the dialog closes
+     * @throws IOException if the URL names a protocol that Java cannot open
      */
     @Override protected boolean doOkClickBeforeHide() throws IOException {
         networkURL = null;
@@ -143,22 +142,22 @@ public class URLNetworkChooserDialog extends OkCancelDialog {
     }
     
     /**
-     * This method carries out the actions when the user press the Cancel button
-     * before hiding the dialog.
+     * Clears the URL, so {@link #getNetworkURL()} returns null.
      */
     @Override protected void doCancelClickBeforeHide() {
         networkURL = null;
     }
     
     /**
-     * Returns a URL .
-     *
-     * @return the URL of the network.
+     * Returns the URL accepted by the user, or null if they cancelled or left the field empty.
      */
     public URL getNetworkURL() {
         return networkURL;
     }
     
+    /**
+     * Shows the dialog and returns the button the user pressed; {@link #getNetworkURL()} then gives the URL.
+     */
     public ChosenOption requestNetworkURL() {
         setVisible(true);
         return getSelectedOption();

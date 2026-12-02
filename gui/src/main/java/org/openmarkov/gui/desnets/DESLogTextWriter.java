@@ -21,7 +21,8 @@ import static org.openmarkov.core.inference.MonteCarloOptions.TEXTUAL_LOG_DIRECT
 
 /**
  * Write a log of the Monte Carlo simulations in a text file. That is a
- * text log to track individual simulations.
+ * text log to track individual simulations. When the Monte Carlo options do not ask for a textual log, its methods do
+ * nothing.
  *
  * @author cmyago
  * @version 2.1 - 11/04/2022 - do nothing if textualLog is not set
@@ -38,7 +39,7 @@ class DESLogTextWriter {
      */
     private static final DecimalFormatSymbols symbols = new DecimalFormatSymbols(Locale.US);
     /**
-     * Numbers are printed with 3 decimals
+     * Numbers are printed with at most 3 decimals
      */
     private static final DecimalFormat decimalFormat = new DecimalFormat("#.###", symbols);
     private MonteCarloOptions monteCarloOptions = null;
@@ -46,9 +47,8 @@ class DESLogTextWriter {
     private PrintWriter printWriter;
 
     /**
-     * Creates a new DESLogTextWriter
-     *
-     * @param probNet
+     * Opens the log file, named after the network and the current date and time, if the Monte Carlo options of
+     * {@code probNet} ask for a textual log.
      */
     DESLogTextWriter(ProbNet probNet) {
         monteCarloOptions = probNet.getInferenceOptions().getMonteCarloOptions();
@@ -170,7 +170,7 @@ class DESLogTextWriter {
     }
 
     /**
-     * Logs a change in the variable stored in utilityRecord
+     * Logs the value and the accrued utilities of each of {@code utilityRecords} after an immediate accrual.
      *
      * @param utilityRecords - contains the variable and the logging data
      */
@@ -185,6 +185,10 @@ class DESLogTextWriter {
             printWriter.println("\t\t\tDiscounted accrued value (total): "+decimalFormat.format(utilityRecord.getAccruedDiscountedUtility()) );
         });
     }
+    /**
+     * Logs the cumulative accrual of {@code utilityRecords} from {@code previousEvaluationTime} to {@code clock};
+     * nothing if both times are equal.
+     */
     public void logCumulativeUtilityAccrual(Collection<UtilityRecord> utilityRecords, double previousEvaluationTime, double clock){
         if (!monteCarloOptions.isTextualLog()) return;
         if (utilityRecords.isEmpty()) return;
@@ -222,10 +226,8 @@ class DESLogTextWriter {
     }
 
     /**
-     * Creates a filename for the textual log in path
-     *
-     * @param probNetName
-     * @return a textual log filename
+     * Returns the file of the textual log, named after the network and the current date and time, in the folder of
+     * textual logs, which it creates if needed.
      */
     private File createFilename(String probNetName) {
 
@@ -257,9 +259,7 @@ class DESLogTextWriter {
     }
 
     /**
-     * Logs a summary of the simulation
-     *
-     * @param criteriaResults simulation data
+     * Writes only the heading {@code Summary}; the values of {@code criteriaResults} are not written.
      */
     public void logOneSimulationResults(CriteriaValues criteriaResults) {
         if (!monteCarloOptions.isTextualLog()) return;

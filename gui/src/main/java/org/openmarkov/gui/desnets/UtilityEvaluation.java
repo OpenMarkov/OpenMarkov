@@ -29,16 +29,17 @@ public class UtilityEvaluation extends GenericEvaluation<UtilityRecord> {
      */
     Collection<UtilityRecord> cumulativeRecords;
     /**
-     * Last time the DESnet was evaluated
+     * Time up to which the cumulative utilities have been accrued.
      */
     private double previousEvaluationTime;
 
 //Text Log
 
     /**
-     * @param probNet
-     * @param desLogTextWriter
-     * @throws OpenMarkovException
+     * Creates the records of the utility nodes of {@code probNet}. {@code criteria} and {@code desLogTextWriter} are
+     * not used.
+     *
+     * @throws OpenMarkovException if a utility node cannot be simulated
      */
     UtilityEvaluation(ProbNet probNet, List<EqualCriterion> criteria, DESLogTextWriter desLogTextWriter, DESInference desInference) throws OpenMarkovException {
         super(probNet, NodeType.UTILITY, UtilityRecord.class, desInference);
@@ -46,6 +47,10 @@ public class UtilityEvaluation extends GenericEvaluation<UtilityRecord> {
         cumulativeRecords.addAll(getDesRecordHashMap().values().stream().filter(UtilityRecord::isCumulative).collect(Collectors.toList()));
     }
 
+    /**
+     * Clears the records, takes the decision of this simulation, gives every cumulative utility its value at the start
+     * and sets to 0 the time up to which the utilities have been accrued.
+     */
     @Override
     public void startSimulation(Finding decisionFinding) throws OpenMarkovException {
         desRecordHashMap.values().forEach(UtilityRecord::clear);
@@ -55,9 +60,7 @@ public class UtilityEvaluation extends GenericEvaluation<UtilityRecord> {
     }
 
     /**
-     * Gives every cumulative utility its value at the start, with the values its parents have then. Before, only the
-     * utilities without an event among their ancestors got one, and the others counted as 0 until the first event that
-     * reached them.
+     * Gives every cumulative utility its value at the start, with the values its parents have then.
      */
     void valueCumulativeUtilities() throws OpenMarkovException {
         for (var utilityRecord : cumulativeRecords) {
@@ -74,7 +77,7 @@ public class UtilityEvaluation extends GenericEvaluation<UtilityRecord> {
     }
 
     /**
-     * Updates the value of the variables when an event happens. Data from event happened is stored in eventRecord*
+     * Computes again the values of the utility descendants of {@code eventHappened} and logs them.
      *
      * @param eventHappened - Event happened data
      */
@@ -88,7 +91,7 @@ public class UtilityEvaluation extends GenericEvaluation<UtilityRecord> {
             if (utilityRecord.hasDecisionParent()) {
                 configuration.addFinding(decisionFinding);
             }
-            //18/03/2023 FIXME When to add an event parent?
+            //FIXME When to add an event parent?
             if ((eventHappened != null) && (utilityRecord.getRecordNode().isParent(eventHappened.getRecordNode()))) {
                 configuration.addFinding(eventHappened.getRecordVariable(), eventHappened.getVariableValue());
             }
@@ -106,7 +109,8 @@ public class UtilityEvaluation extends GenericEvaluation<UtilityRecord> {
 
 
     /**
-     * Updates the value of Chance variables when an event happens. Data from event happened is stored in eventHappened*
+     * Adds the current value of each utility child of {@code eventHappened} to its accrued utility, and that value
+     * discounted to the time of the event to its accrued discounted utility, and logs them.
      *
      * @param eventHappened - Event happened data
      */
@@ -136,12 +140,10 @@ public class UtilityEvaluation extends GenericEvaluation<UtilityRecord> {
 
 
     /**
-     * Compute utility from every cumulative utility node since it was last computed to the time the simulation ends.
-     * When clock has been reached or a terminal node has happened
-     * If any Chance variable has been updated by this event, an exception is raised.
+     * Adds to every cumulative utility its value multiplied by the time elapsed from the last accrual to {@code clock},
+     * and logs it.
      *
-     * @param clock time when simulation ends.
-     * @throws OpenMarkovException If any Chance variable has been updated in this algorithm iteration
+     * @param clock time up to which the utilities are accrued
      */
     void accrueCumulativeUtility(double clock) throws OpenMarkovException {
         cumulativeRecords.forEach(utilityRecord -> utilityRecord.accrueCumulativeUtility(previousEvaluationTime, clock));
@@ -152,7 +154,6 @@ public class UtilityEvaluation extends GenericEvaluation<UtilityRecord> {
     /**
      * Gets an aggregated value of each decision criteria by adding the individual values accrued in each utility node.
      * Each utility node only contributes to a single decision criteria.
-     * Changed to test discounted. It will return CriteriaValues
      *
      * @return CriteriaValues object with the simulation utility value of each criteria
      * @see CriteriaValues

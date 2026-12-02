@@ -11,7 +11,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 
 /**
- * Stores data from Variables from Chance nodes
+ * Simulation data of a chance node: the value of its variable, whether it has been computed in the current pass, and
+ * the records of its chance parents.
  *
  * @author cmyago
  * @version 3 - 10/06/2022 - adapted to Collection
@@ -70,8 +71,7 @@ public class ChanceRecord extends DESRecord {
      * Constructor
      *
      * @param chanceNode    node for which the record is created
-     * @param variableValue if the variable represented by chanceNODE has VariableType.NUMERIC,it is its value.
-     *                      If the variable is "Finite States" numericValue is the index of the recorded state.
+     * @param variableValue not kept: the record is cleared afterwards, so its value is 0
      * @throws OpenMarkovException when chanceNode hasn't NodeType.CHANCE or Variable.VariableType isn't VariableType.NUMERIC or VariableType.FINITE_STATES
      */
     public ChanceRecord(Node chanceNode, double variableValue) throws OpenMarkovException {
@@ -86,7 +86,7 @@ public class ChanceRecord extends DESRecord {
 
 
     /**
-     * Sets isInitialized and valueHasChanged to its previous values
+     * Sets the value and the clock back to 0 and marks the node as not evaluated.
      */
     public void clear() {
         super.clear();
@@ -126,6 +126,9 @@ public class ChanceRecord extends DESRecord {
 
 
 
+    /**
+     * Sets the value of the variable and marks the node as evaluated.
+     */
     @Override
     public void setVariableValue(double variableValue) {
         this.evaluated = true;
@@ -143,7 +146,7 @@ public class ChanceRecord extends DESRecord {
 
 
     /**
-     * @param chanceEvaluation
+     * Takes from {@code chanceEvaluation} the records of the chance parents of the node.
      */
     public void setChanceRecordParents(ChanceEvaluation chanceEvaluation) {
         chanceRecordParents = new ArrayList<>();

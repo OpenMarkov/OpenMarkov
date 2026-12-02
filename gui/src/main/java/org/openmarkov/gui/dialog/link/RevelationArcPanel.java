@@ -32,8 +32,9 @@ import java.text.MessageFormat;
 import java.util.List;
 
 /*****
- * Graphic panel to display and set the revealing conditions for a link. The
- * conditions can be either states or intervals.
+ * Panel that shows and edits the revealing conditions of a link: the states of the parent that reveal the child or,
+ * when the parent is numeric, the intervals of its values that reveal it. Each change is applied to the link with an
+ * edit of the network as soon as it is made.
  * @author ckonig
  */
 @SuppressWarnings("serial") public class RevelationArcPanel extends JPanel implements ItemListener {
@@ -63,9 +64,7 @@ import java.util.List;
     private RevelationArcDiscretizeTablePanel discretizedNodeStatesTablePanel;
     
     /****
-     * Constructor - constructs a JPanel for displaying the revelation
-     * conditions of a link
-     * @param link the link
+     * Creates the panel for the revealing conditions of {@code link}.
      */
     public RevelationArcPanel(Link<Node> link) {
         this.link = link;
@@ -73,6 +72,10 @@ import java.util.List;
         initialize();
     }
     
+    /**
+     * Adds to the panel the label and, below it, the table of states or of intervals of the parent. The constructor
+     * calls it.
+     */
     public void initialize() {
         setPreferredSize(new Dimension(600, 375));
         this.setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
@@ -108,9 +111,7 @@ import java.util.List;
     }
     
     /**
-     * This method initializes NodeValuesTable.
-     *
-     * @return the PrefixedKeyTablePanel for the Node Values
+     * Returns the table of the states of the parent or, if the parent is numeric, the table of its intervals.
      */
     protected KeyTablePanel getNodeStatesTablePanel() {
         if (this.variableType != VariableType.NUMERIC) {
@@ -120,9 +121,8 @@ import java.util.List;
     }
     
     /**
-     * This method initializes NodeValuesTable.
-     *
-     * @return the PrefixedKeyTablePanel for the Node Values
+     * Returns the table of the states of the parent, where the user marks those that reveal the link, creating it
+     * the first time.
      */
     protected PrefixedKeyTablePanel getNodeDiscreteStatesTablePanel() {
         if (discreteNodeStatesTablePanel == null) {
@@ -138,9 +138,8 @@ import java.util.List;
     }
     
     /**
-     * This method initializes NodeValuesTable.
-     *
-     * @return the DiscretizeTablePanel for the Node Values
+     * Returns the table of the intervals of the values of the parent that reveal the link, creating it the first
+     * time.
      */
     protected DiscretizeTablePanel getNodeDiscretizedStatesTablePanel() {
         if (discretizedNodeStatesTablePanel == null) {
@@ -157,6 +156,10 @@ import java.util.List;
         return discretizedNodeStatesTablePanel;
     }
     
+    /**
+     * Fills the table with the revealing conditions of the link. Does nothing if {@code link} is null; otherwise it
+     * must be the link of this panel.
+     */
     public void setFieldsFromProperties(Link<Node> link) {
         if (link != null) {
             if (this.variableType != VariableType.NUMERIC) {
@@ -168,6 +171,10 @@ import java.util.List;
         }
     }
     
+    /**
+     * Returns one row for each state of the parent of {@code link}, in reverse order: whether the state reveals the
+     * link, and its name.
+     */
     protected static Object[][] convertStringsToTableDiscreteFormat(Link<Node> link) {
         Node node = link.getFrom();
         State[] values = node.getVariable().getStates();
@@ -186,6 +193,9 @@ import java.util.List;
     @Override public void itemStateChanged(ItemEvent e) {
     }
     
+    /**
+     * Does nothing: each change is applied to the link as soon as it is made.
+     */
     public void saveChanges() {
     }
 }

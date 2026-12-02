@@ -28,8 +28,8 @@ public class SimulationSummaryResults {
 
 
     /**
-     * List with the results of every simulation series: List<HashMap<Intervention, Simulation results per decision criteria>>
-     * TODO --> Consider not to keep all the series until simulation ends but writing to disk the results when one series finishes and remove data to save RAM. We have tried to use arrays to save memory but it does not fulfill simulation memory requirements
+     * Results of every series: for each option of the decision, by name, the values of the criteria in each simulation.
+     * TODO: Consider not to keep all the series until simulation ends but writing to disk the results when one series finishes and remove data to save RAM.
      */
     private final List<HashMap<String, CriteriaValues>> seriesList;
     /**
@@ -78,9 +78,9 @@ public class SimulationSummaryResults {
      * Adds the results of a single simulation for all the criteriaToAdd given by [seriesNumber, decisionState, simulationNumber] )
      *
      * @param seriesNumber     - number of series for which data are stored
-     * @param decisionState    - decision interventio
-     * @param simulationNumber
-     * @param criteriaToAdd
+     * @param decisionState    - decision intervention
+     * @param simulationNumber - number of the simulation in the series
+     * @param criteriaToAdd    - values of the criteria in that simulation, in position 0
      */
     public void addCriteriaValues(int seriesNumber, State decisionState, int simulationNumber, CriteriaValues criteriaToAdd) {
         CriteriaValues criteriaValues = seriesList.get(seriesNumber).get(decisionState.getName());
@@ -88,9 +88,8 @@ public class SimulationSummaryResults {
     }
 
     /**
-     * Calculates the statistical properties for every decision in every series based on the inference options. It also computes the ICER.
-     * ICER = (cost_intervention2 - cost_intervention1)/(effectiveness_intervention2 - effectiveness_intervention1)
-     *
+     * Calculates the statistical properties of every criterion for every decision in every series. It does not compute
+     * the ICER.
      */
     public void calculateStatisticalProperties() {
         for (HashMap<String, CriteriaValues> series : seriesList) {
@@ -110,7 +109,7 @@ public class SimulationSummaryResults {
      * ICER = (cost_intervention2 - cost_intervention1)/(effectiveness_intervention2 - effectiveness_intervention1)
      *
      * @param cost          decision criteria for cost when computing icer
-     * @param effectiveness decision criteria for cost when computing icer
+     * @param effectiveness decision criteria for effectiveness when computing icer
      * @param intervention1 decision intervention for control
      * @param intervention2 decision intervention for treatment
      */
@@ -141,7 +140,7 @@ public class SimulationSummaryResults {
 
 
     /**
-     * List with one element per series. Each series is a treeMap storing the results for each decision Value.
+     * List with one element per series. Each series is a map storing the results for each decision value, by name.
      * Each of these results is CriteriaValues with the results of the criterion for each simulation of the series.
      */
     public List<HashMap<String, CriteriaValues>> getSeriesList() {
@@ -158,7 +157,7 @@ public class SimulationSummaryResults {
      * ICER = (cost_intervention2 - cost_intervention1)/(effectiveness_intervention2 - effectiveness_intervention1)
      *
      * @param cost          decision criteria for cost when computing icer
-     * @param effectiveness decision criteria for cost when computing icer
+     * @param effectiveness decision criteria for effectiveness when computing icer
      * @param intervention1 decision intervention for control
      * @param intervention2 decision intervention for treatment
      */

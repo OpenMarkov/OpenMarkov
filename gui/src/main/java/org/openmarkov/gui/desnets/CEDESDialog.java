@@ -67,7 +67,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Dialog that shows the scatter plot and the acceptability curve for a probabilistic cost-effectiveness analysis
+ * Dialog with the cost-effectiveness plane of a DES simulation with probabilistic sensitivity analysis: for each series
+ * and each option of the decision, a point with the mean of the second criterion on the horizontal axis and the mean of
+ * the first one on the vertical axis. Check boxes show or hide each option.
  *
  * @author jperez-martin
  */
@@ -84,7 +86,7 @@ public class CEDESDialog extends JDialog {
      */
     private int iterations;
     /**
-     * Conditioned decision variable for the decision scope
+     * Variable of the first decision node of the network.
      */
     private Variable decisionVariable;
     /**
@@ -92,7 +94,7 @@ public class CEDESDialog extends JDialog {
      */
     private List<Finding> selectedScenario;
     /**
-     * ProbNet
+     * Network simulated.
      */
     private ProbNet probNet;
 
@@ -118,10 +120,11 @@ public class CEDESDialog extends JDialog {
     private SimulationSummaryResults simulationSummaryResults;
 
     /**
-     * Dialog with map analysis
+     * Creates the dialog and shows it.
      *
-     * @param owner   Owner window
-     * @param probNet ProbNet
+     * @param owner                    Owner window
+     * @param probNet                  network simulated, whose first decision node gives the options
+     * @param simulationSummaryResults results of the simulation
      */
     public CEDESDialog(Window owner, ProbNet probNet, SimulationSummaryResults simulationSummaryResults) {
         super(owner);
@@ -159,6 +162,10 @@ public class CEDESDialog extends JDialog {
         this.setVisible(true);
     }
 
+    /**
+     * Creates the dialog, without owner, and does not show it; {@link #getJContentPane()} gives its content to be shown
+     * elsewhere.
+     */
     public CEDESDialog(ProbNet probNet, SimulationSummaryResults simulationSummaryResults) {
         super();
 
@@ -183,7 +190,7 @@ public class CEDESDialog extends JDialog {
     }
 
     /**
-     * Set title, icon and contentPane
+     * Sets the title and the content pane.
      */
     private void initialize() {
         this.setTitle(
@@ -195,7 +202,7 @@ public class CEDESDialog extends JDialog {
     }
 
     /**
-     * Gets the content pane with the tabbed pane
+     * Returns a new panel with the tabbed pane of the dialog.
      *
      * @return content pane
      */
@@ -207,7 +214,7 @@ public class CEDESDialog extends JDialog {
     }
 
     /**
-     * Gets the tabbed pane with tornado and spider panels
+     * Returns the tabbed pane, with the tab of the cost-effectiveness plane, creating it the first time.
      *
      * @return tabbed pane
      */
@@ -225,6 +232,10 @@ public class CEDESDialog extends JDialog {
         return tabbedPane;
     }
 
+    /**
+     * Returns a new panel with the chart of the cost-effectiveness plane and, on its right, the check boxes that show
+     * or hide each option of the decision.
+     */
     public JPanel getCEPlanePanel() {
         cePlanePanel = new JPanel();
         cePlanePanel.setLayout(new BorderLayout());
@@ -234,6 +245,11 @@ public class CEDESDialog extends JDialog {
 
     }
 
+    /**
+     * Returns a new panel with the chart of the cost-effectiveness acceptability curve, the check boxes of the options
+     * and the selector of the reference willingness to pay. The dialog does not show it, and the series of its chart
+     * have no points.
+     */
     public JPanel getAcceptabilityCurvePanel() {
         ceacPanel = new JPanel();
         ceacPanel.setLayout(new BorderLayout());
@@ -247,9 +263,8 @@ public class CEDESDialog extends JDialog {
     }
 
     /**
-     * Get the intervals panel with all the compact intervals
-     *
-     * @return
+     * Returns a panel with a text field and a vertical slider to choose the willingness to pay, for evaluation in the
+     * cost-effectiveness plane or of reference in the acceptability curve; a change redraws the chart.
      */
     public JPanel getIntervalsPanel(final AnalysisTab analysisTab) {
 
@@ -340,9 +355,8 @@ public class CEDESDialog extends JDialog {
     }
 
     /**
-     * Build the right column with both panels
-     *
-     * @return
+     * Returns the right column of the cost-effectiveness plane, with the check boxes that show or hide each option of
+     * the decision.
      */
     public JPanel getAbsRelShowHidePanel() {
         JPanel absRelShowHidePanel = new JPanel();
@@ -355,9 +369,8 @@ public class CEDESDialog extends JDialog {
     }
 
     /**
-     * Returns the scroll pane with the absolute/relative functionality
-     *
-     * @return
+     * Returns a panel to choose between absolute values and values relative to an option of the decision. The dialog
+     * does not show it, and the chart does not use the choice.
      */
     public JPanel getAbsoluteRelativePanel() {
         JPanel absoluteRelativePanel = new JPanel();
@@ -417,9 +430,8 @@ public class CEDESDialog extends JDialog {
     }
 
     /**
-     * Returns the scroll pane with the show/hide functionality
-     *
-     * @return
+     * Returns a scroll pane with a check box, selected, for each option of the decision, which shows or hides it in
+     * the chart.
      */
     public JScrollPane getShowHidePanel() {
         JPanel showHidePanel = new JPanel();
@@ -456,7 +468,7 @@ public class CEDESDialog extends JDialog {
     }
 
     /**
-     * Repaint and refresh the chart panel and its components
+     * Replaces the chart of the cost-effectiveness plane with a new one, then hides and shows the dialog.
      */
     private void refreshChartPanels() {
 
@@ -470,9 +482,7 @@ public class CEDESDialog extends JDialog {
     }
 
     /**
-     * Get cost-effectiveness plane chart
-     *
-     * @return
+     * Returns a new chart of the cost-effectiveness plane, with the options of the decision that are shown.
      */
     public ChartPanel getCEPlaneChartPanel() {
         // JFreeChart attributes definition
@@ -531,6 +541,10 @@ public class CEDESDialog extends JDialog {
         return ceChartPanel;
     }
 
+    /**
+     * Returns a new chart of the cost-effectiveness acceptability curve, with a mark at the reference willingness to
+     * pay. Its series have no points.
+     */
     public ChartPanel getCEACChartPanel() {
         // JFreeChart attributes definition
         XYDataset dataset = createCEACDataset();

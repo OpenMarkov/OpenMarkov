@@ -24,18 +24,21 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * This class implements a file chooser dialog file to select OpenMarkov files.
+ * File chooser for opening or saving networks, with one filter for each network format that OpenMarkov can read or
+ * write.
  *
  * @author ibermejo
  */
 @SuppressWarnings("serial")
 public class NetworkOMFileChooser extends OMFileChooser {
     /**
-     * Creates a new file chooser that starts in the current directory,
-     * filtering the files with the file filters.
+     * Creates a file chooser with the filters of the formats that can be read, when opening, or written, when saving,
+     * sorted by description. It selects the filter of the reader or writer stored in the user preferences when a
+     * network was last saved. When opening, it starts in the folder of {@link UserPreferences#LATEST_OPEN_DIRECTORY};
+     * when saving, in the default folder of Swing's file chooser.
      *
-     * @param isOpening Indicates if the file chooser is for opening a file
-     *                  (isOpening=true) or for saving (isOpening=false)
+     * @param acceptAllfile whether the filter that accepts every file is offered
+     * @param isOpening     true for opening a network, false for saving one
      */
     public NetworkOMFileChooser(boolean acceptAllfile, boolean isOpening) {
         super();
@@ -77,10 +80,17 @@ public class NetworkOMFileChooser extends OMFileChooser {
         setCurrentDirectory(currentDirectory);
     }
     
+    /**
+     * Creates a file chooser for opening a network, without the filter that accepts every file.
+     */
     public NetworkOMFileChooser() {
         this(false, true);
     }
     
+    /**
+     * Shows the dialog and, if the user accepts, stores the chosen file in
+     * {@link UserPreferences#LATEST_OPEN_DIRECTORY}.
+     */
     @Override
     public int showOpenDialog(Component parent) {
         int result = super.showOpenDialog(parent);
@@ -90,6 +100,11 @@ public class NetworkOMFileChooser extends OMFileChooser {
         return result;
     }
     
+    /**
+     * Shows the dialog and, if the user accepts, stores the chosen file in
+     * {@link UserPreferences#LATEST_OPEN_DIRECTORY}. If the format chosen is Elvira or ProbModelXML, it also stores
+     * its writer and the matching reader, whose filters later choosers select.
+     */
     @Override
     public int showSaveDialog(Component parent) {
         int result = super.showSaveDialog(parent);

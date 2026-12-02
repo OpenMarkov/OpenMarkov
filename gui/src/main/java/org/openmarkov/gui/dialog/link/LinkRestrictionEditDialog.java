@@ -18,8 +18,8 @@ import java.awt.*;
 import java.text.MessageFormat;
 
 /**
- * This class implements the link restriction dialog box for the edition of link
- * restrictions.
+ * Dialog that edits the restriction of a link: which pairs of states of the parent and the child are compatible. The
+ * changes are recorded in a sub-history of edits of the network, which OK keeps and Cancel undoes.
  */
 
 @SuppressWarnings("serial") public class LinkRestrictionEditDialog extends OkCancelDialog {
@@ -32,10 +32,13 @@ import java.text.MessageFormat;
     private final ProbNet probNet;
     
     /**
-     * Panel of the graphic editor
+     * Panel with the table of the restriction.
      */
     private LinkRestrictionPanel linkRestrictionPanel;
     
+    /**
+     * Creates the dialog for {@code link} and opens a sub-history of edits in its network.
+     */
     public LinkRestrictionEditDialog(Window owner, Link<Node> link) {
         super(owner);
         this.link = link;
@@ -82,8 +85,7 @@ import java.text.MessageFormat;
     }
     
     /**
-     * @return An integer indicating the button clicked by the user when closing
-     * this dialog
+     * Shows the dialog and returns the button the user pressed to close it.
      */
     public ChosenOption requestValues() {
         setVisible(true);
@@ -91,10 +93,9 @@ import java.text.MessageFormat;
     }
     
     /**
-     * This method carries out the actions when the user presses the OK button
-     * before hiding the dialog.
+     * Closes the sub-history of edits, keeping the changes made in the table.
      *
-     * @return true if all the fields are correct.
+     * @return always true, so the dialog closes
      */
     @Override protected boolean doOkClickBeforeHide() {
         ProbabilityTablePanel linkRestrictionPanel = getLinkRestrictionPanel();
@@ -103,6 +104,9 @@ import java.text.MessageFormat;
         return true;
     }
     
+    /**
+     * Undoes the changes made in the table.
+     */
     @Override protected void doCancelClickBeforeHide() {
         link.getFrom().getProbNet().getPNESupport().cancelLastSubEditHistory();
     }

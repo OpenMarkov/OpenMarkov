@@ -26,9 +26,9 @@ import java.awt.BorderLayout;
 import java.util.List;
 
 /*****
- * This class implements a TablePotential table for a link restriction. This
- * class is based upon ProbabilityTablePanel, reading the potential from the
- * link.
+ * Panel with the table of the restriction of a link: one column for each state of the parent and one row for each
+ * state of the child, with 1 where the pair of states is compatible and 0 where it is not. A click on a cell switches
+ * its value, with an edit of the network.
  *
  * @author ckonig
  *
@@ -78,10 +78,7 @@ public class LinkRestrictionPanel extends ProbabilityTablePanel {
 	}
 
 	/**
-	 * This method initializes valuesTable and defines that first column and
-	 * first row are not selectable.
-	 *
-	 * @return a new values table.
+	 * Returns the table of values, creating it the first time. None of its cells can be edited by typing.
 	 */
 	protected ValuesTable getLinkRestrictionValuesTable() {
 		if (valuesTable == null) {
@@ -93,9 +90,8 @@ public class LinkRestrictionPanel extends ProbabilityTablePanel {
 	}
 
 	/**
-	 * This method initializes tableModel.
-	 *
-	 * @return a new tableModel.
+	 * Returns the model of the table or, if the table has none yet, a new model with the data and the columns of this
+	 * panel.
 	 */
 	protected ValuesTableModel getTableModel() {
         if (valuesTable == null || valuesTable.getTableModel() == null) {
@@ -105,9 +101,7 @@ public class LinkRestrictionPanel extends ProbabilityTablePanel {
     }
 
 	/**
-	 * This method initializes valuesTableScrollPane.
-	 *
-	 * @return a new values table scroll pane.
+	 * Returns the scroll pane of the table, creating it the first time.
 	 */
 	protected JScrollPane getValuesTableScrollPane() {
 		if (valuesTableScrollPane == null) {
@@ -119,14 +113,10 @@ public class LinkRestrictionPanel extends ProbabilityTablePanel {
 	}
 
 	/*****
-	 * This method gets the information of the link potential from the two nodes
-	 * of the link and transforms the tablePotential of the link restriction to
-	 * a format, which can be displayed in a table.
+	 * Fills the table with the restriction of the link of this panel and makes a click on a cell switch its value.
 	 *
-	 * @param node1 the node1
-	 *            Parent node of the link.
-	 * @param node2 the node2
-	 *            Child node of the link.
+	 * @param node1 the parent of the link of this panel
+	 * @param node2 the child of the link of this panel
 	 */
 	public void setData(Node node1, Node node2) {
         
@@ -164,13 +154,11 @@ public class LinkRestrictionPanel extends ProbabilityTablePanel {
 	}
 
 	/*****
-	 * Prepare the table data from the two nodes of the link.
+	 * Builds the table data from the nodes and the restriction of the link of this panel: the variable of the parent
+	 * in the upper left corner, the states of the parent in the first row, the states of the child in the first
+	 * column, and 1 or 0 in the other cells. The arguments are not used.
 	 *
-	 * @param node1 the node1
-	 *            Parent node of the link
-	 * @param node2 the node2
-	 *            Child node of the link
-	 * @return he table data to be set
+	 * @return the table data to be set
 	 */
 	protected Object[][] convertListPotentialsToTableFormat(Node node1, Node node2) {
         Object[][] values = setValuesTableSize();
@@ -209,7 +197,7 @@ public class LinkRestrictionPanel extends ProbabilityTablePanel {
 
 	/**
 	 * This method sets the first column with the values of the states of the
-	 * childe node (node2).
+	 * child node (node2).
 	 *
 	 * @param oldValues - the table that is being modified
 	 * @return the table data having assigned the values of the states of node2.
@@ -250,12 +238,10 @@ public class LinkRestrictionPanel extends ProbabilityTablePanel {
 	}
 
 	/**
-	 * This methods fills the Upper Left corner of the table with the name of
-	 * the nodes of the potential.
+	 * Puts the variable of the parent node in the upper left corner of the table data.
 	 *
 	 * @param oldValues - the table that is being modified
-	 * @return the table data having assigned the names of the two nodes to the
-	 * upper left position.
+	 * @return the table data with the variable of the parent in the upper left position.
 	 */
 
 	private Object[][] setParentsNameInUpperLeftCornerArea(Object[][] oldValues) {
@@ -265,9 +251,10 @@ public class LinkRestrictionPanel extends ProbabilityTablePanel {
 	}
 
 	/**
-	 * Set values table size for the link restriction potential.
+	 * Creates empty table data with one row more than the states of the child and one column more than the states of
+	 * the parent, and takes the variables of the restriction potential of the link.
 	 *
-	 * @return the table data having the correct size to displau the link
+	 * @return the table data having the correct size to display the link
 	 * restriction potential.
 	 */
     
@@ -322,8 +309,10 @@ public class LinkRestrictionPanel extends ProbabilityTablePanel {
 		});
 	}
 
+	/**
+	 * Does nothing: the table is filled from the link given to the constructor.
+	 */
 	@Override public void setData(Node node) {
-		// TODO Auto-generated method stub
 	}
 
 	@Override public void close() {

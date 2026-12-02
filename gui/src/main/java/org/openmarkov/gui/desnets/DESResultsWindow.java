@@ -30,7 +30,9 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Presents DES simulation results from each decision criteria and gives the option to save them in a .csv file
+ * Presents the results of a DES simulation: a table with the mean of each criterion, and the discounted mean of those
+ * with a discount, for each option of the decision in each series, with buttons to save them in a .csv file or to copy
+ * the table as HTML.
  *
  * @author cmyago - 14/01/2023
  * @version 1
@@ -40,10 +42,12 @@ public class DESResultsWindow {
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#.####");
     
     /**
-     * Presents the DES simulation results in a table
+     * Presents the DES simulation results in a table, in a window whose title gives the time the simulation took.
      *
+     * @param simulationTime    seconds the simulation took
      * @param simulationResults DES simulation results
      * @param usingDiscount     whether each criterion has a discount or not
+     * @param psaPanel          panel shown in a second tab, or null for none
      */
     public static void presentResults(double simulationTime, SimulationSummaryResults simulationResults, boolean[] usingDiscount, JPanel psaPanel) {
         var data = seriesData(simulationResults, usingDiscount);
@@ -158,6 +162,9 @@ public class DESResultsWindow {
         return field;
     }
     
+    /**
+     * Returns the HTML table of the results, or a text with the error if it cannot be built.
+     */
     static String generateTable(SimulationSummaryResults simulationResults, boolean[] usingDiscount) {
         try {
             int discountedCount = 0;
@@ -230,6 +237,10 @@ public class DESResultsWindow {
         }
     }
     
+    /**
+     * Returns, for each series and each option of the decision, the discounted mean of each criterion with a discount
+     * and the mean of the others.
+     */
     static List<LinkedHashMap<String, LinkedHashMap<EqualCriterion, Double>>> seriesData(SimulationSummaryResults simulationResults, boolean[] usingDiscount) {
         List<String> interventions = options(simulationResults);
         List<EqualCriterion> criteria = simulationResults.getCriteria();

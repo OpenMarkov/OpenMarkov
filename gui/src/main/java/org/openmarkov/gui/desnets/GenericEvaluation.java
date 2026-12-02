@@ -27,7 +27,7 @@ public abstract class GenericEvaluation<T extends DESRecord> {
 
 
     /**
-     * HashMap when any node is matches with its DESRecord
+     * Record of each node of the type of this evaluation.
      */
     protected final HashMap<Node, T> desRecordHashMap;
     /**
@@ -45,7 +45,7 @@ public abstract class GenericEvaluation<T extends DESRecord> {
     Finding decisionFinding;
 
     /**
-     * List with the orphanRecords for CHANCE and UTILITY nodes (The only orphan EVENT record is the initial one)
+     * Records of the nodes of the type of this evaluation that have no event ancestor.
      */
     List<T> orphanRecords;
 
@@ -58,8 +58,8 @@ public abstract class GenericEvaluation<T extends DESRecord> {
      * @param probNet      DESnet to be evaluated
      * @param nodeType     type of node to be simulated
      * @param recordClass  class of the DESrecord corresponding to nodeType
-     * @param desInference
-     * @throws OpenMarkovException thrown if simulation cannot be created
+     * @param desInference the inference that coordinates the simulation
+     * @throws OpenMarkovException if the record of a node refuses it because the simulation cannot use it
      */
     GenericEvaluation(ProbNet probNet, NodeType nodeType, Class<T> recordClass, DESInference desInference) throws OpenMarkovException {
         this.desInference = desInference;
@@ -86,6 +86,9 @@ public abstract class GenericEvaluation<T extends DESRecord> {
     }
 
 
+    /**
+     * Collects in {@code orphanRecords} the records of the nodes that have no event ancestor.
+     */
     protected void setOrphanNodes() {
         orphanRecords = new ArrayList<>();
         orphanRecords.addAll(getDesRecordHashMap().values().stream().filter(DESRecord::isOrphanNode).collect(Collectors.toList()));
@@ -94,7 +97,7 @@ public abstract class GenericEvaluation<T extends DESRecord> {
     /**
      * Prepares the T DESRecord for a new simulation by clearing it and setting the decisionFinding
      *
-     * @param decisionFinding
+     * @param decisionFinding the option of the decision simulated
      */
     void startSimulation(Finding decisionFinding) throws OpenMarkovException {
         desRecordHashMap.values().forEach(T::clear);
@@ -103,7 +106,7 @@ public abstract class GenericEvaluation<T extends DESRecord> {
 
 
     /**
-     * Finishes update of UtilityValues after utility has been computed and logs if applicable
+     * Does nothing: the logging of the changed values is not written yet.
      * FIXME finish log
      */
     void finishUpdate(Consumer<T> log) {
@@ -116,24 +119,18 @@ public abstract class GenericEvaluation<T extends DESRecord> {
     }
 
     /**
-     * Updates the value of the variables when an event happens. Data from event happened is stored in eventRecord*
+     * Updates the value of the variables when an event happens.
      *
      * @param eventHappened - Event happened data
      */
     abstract void update(EventRecord eventHappened) throws OpenMarkovException;
 
-    /**
-     * HashMap when any node is matches with its DESRecord
-     */
     public HashMap<Node, T> getDesRecordHashMap() {
         return desRecordHashMap;
     }
 
     /**
-     * Returns the ChanceRecord associated a chanceNode
-     *
-     * @param node
-     * @return the DESRecord associated a chanceNode
+     * Returns the record of {@code node}, or null if it is not a node of the type of this evaluation.
      */
     DESRecord getDESRecord(Node node) {
 

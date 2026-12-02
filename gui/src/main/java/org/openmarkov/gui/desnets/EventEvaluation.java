@@ -23,7 +23,6 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
 
     //Events
 
-    //13/03/2023 - removing the necessity of an initial event.
 //    /**
 //     * Initial Event Node
 //     */
@@ -39,17 +38,16 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
     //Constructor
     EventEvaluation(ProbNet probNet, DESInference desInference) throws OpenMarkovException {
         super(probNet, NodeType.EVENT, EventRecord.class, desInference);
-        //13/03/2023 - removing the necessity of an initial event.
         //Sets initial event
 //        initialEvent = nodeList.stream()
 //                .filter(node -> node.getPurpose().equals(PurposeType.INITIAL_EVENT.getName())).findFirst().get();
         //Set orphan list
         orphanEvents.addAll( getDesRecordHashMap().values().stream().filter(EventRecord::isEventOrphan).collect(Collectors.toList()));
-        //12/03/2023 - end
     }
 
     /**
-     * Finds the event descendants and event children for every event node
+     * Finds, for every event node, its event and utility children and the chance and utility nodes it reaches
+     * through chance nodes.
      */
     public void findDescendants() {
         getDesRecordHashMap().values().forEach(eventRecord -> eventRecord.findDescendants(desInference));
@@ -59,16 +57,15 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
     void startSimulation(Finding decisionFinding) throws OpenMarkovException {
         super.startSimulation(decisionFinding);
         queue = new ArrayList<>();
-        //13/03/2023 - removing the necessity of an initial event.
 //        queue.add(getDesRecordHashMap().get(initialEvent));
         updateOrphanEvents();
-        //13/03/2023 end
     }
 
     /**
-     * Updates the value of the variables when an event happens. Data from event happened is stored in eventRecord*
-     * Adds to queue(with its timeStamp and tte computed) every Event node child of nextEvent.getNodeRecord compatible with its parent configuration
-     * An event is considered compatible with its parent configuration if it has not been marked as impossible (FIXME what to do with impossibleConfiguration)
+     * Computes again the time of occurrence of each event child of {@code eventHappened}, the event itself last if it
+     * is its own child, and puts in the queue, sorted by time of occurrence, those that occur within the time horizon.
+     * An event that is not always appended replaces the events with the same name in the queue.
+     * FIXME what to do with impossibleConfiguration
      *
      * @param eventHappened - Event happened data
      */
@@ -96,7 +93,6 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
     private void updateChildEvent(EventRecord eventHappened, EventRecord eventRecord) throws OpenMarkovException {
         Configuration configuration = new Configuration();
         
-        //26/10/2023; the findings in the events now have its variableValue
             configuration.addFinding(eventHappened.getRecordVariable(), eventHappened.getVariableValue());
             //Compute tte
             if (eventRecord.hasDecisionParent()) {
@@ -106,10 +102,9 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
                 configuration.addFinding(chanceParent.getVariable(), desInference.getChanceEvaluation().getDESRecord(chanceParent).getVariableValue());
             }
 
-            //14/08/2022 changed use variablevalue
             eventRecord.setVariableValue(configuration, eventHappened.getTimeOfOccurrence());
 
-//25/10/2020 The event is added to the queue depending on its behaviour
+//The event is added to the queue depending on its behaviour
             if (!eventRecord.getRecordNode().isAlwaysAppend()) {
                 String finalEventName = eventRecord.getRecordNode().getName();
                 //Method equals in "org.openmarkov.core.model.network.Node" checks equality in Variable which is not overridden
@@ -126,10 +121,9 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
         
     }
 
-    //13/03/2023 - removing the necessity of an initial event.
     /**
      * Adds orphan events to queue at clock=0;
-     * FIXME -->merge with #update
+     * FIXME: merge with #update
      */
     void updateOrphanEvents() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         //Calculating TTE
@@ -144,10 +138,8 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
                 for (Node chanceParent : eventRecord.getParentsByType(NodeType.CHANCE)) {
                     configuration.addFinding(chanceParent.getVariable(), desInference.getChanceEvaluation().getDESRecord(chanceParent).getVariableValue());
                 }
-                //14/08/2022 changed use variablevalue
-                //26/10/2023 changed again :-). variableValue is TTE
                 eventRecord.setVariableValue(configuration,0);
-//25/10/2020 The event is added to the queue depending on its behaviour; FIXME check
+//The event is added to the queue depending on its behaviour; FIXME check
                 if (!eventRecord.getRecordNode().isAlwaysAppend()) {
                     String finalEventName = eventRecord.getRecordNode().getName();
                     //Method equals in "org.openmarkov.core.model.network.Node" checks equality in Variable which is not overridden
@@ -170,11 +162,10 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
 
         desInference.getDesLogTextWriter().logScheduledEventList(queue);
     }
-    //End
 
 
     /**
-     * Extracts the first event from the event queue (scheduledEventList)
+     * Extracts the first event from the event queue and logs it.
      *
      * @return the first event from the event queue
      */
@@ -188,7 +179,6 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
     /**
      * Returns true if the happened event  is terminal.
      *
-     * @param eventHappened
      * @return true if the happened event is terminal
      */
     boolean finalEventHappened(EventRecord eventHappened) {
@@ -198,7 +188,7 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
     /**
      * Returns true if there are events in the events queue.
      *
-     * @return true in the events queue (scheduledEventList) has at least one event
+     * @return true if the event queue has at least one event
      */
     boolean isEventInQueue() {
         return !queue.isEmpty();
