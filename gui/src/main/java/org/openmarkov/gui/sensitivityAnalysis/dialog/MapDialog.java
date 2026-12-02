@@ -55,7 +55,9 @@ import java.text.DecimalFormat;
 import java.util.List;
 
 /**
- * Dialog that shows Map sensitivity analysis
+ * Dialog that runs a map sensitivity analysis of two uncertain parameters and shows a grid over their variations.
+ * With a global scope, the grey level of each cell gives the global utility; with a decision scope, its colour says
+ * which option of the decision has the greatest utility, or that two or more share it.
  *
  * @author jperez-martin
  * @author Manuel Arias
@@ -110,11 +112,12 @@ public class MapDialog extends JDialog {
     private StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     
     /**
-     * Dialog with map analysis
+     * Runs the analysis and shows the dialog.
      *
      * @param owner                    Owner window
      * @param probNet                  ProbNet
-     * @param preResolutionEvidence    PreResolutionEvidence (included the scenario if applies)
+     * @param preResolutionEvidence    findings before the resolution, including those of the scenario with a decision
+     *                                 scope
      * @param sensitivityAnalysisModel Sensitivity model parameters
      */
     public MapDialog(Window owner, ProbNet probNet, EvidenceCase preResolutionEvidence,
@@ -142,7 +145,6 @@ public class MapDialog extends JDialog {
         Rectangle bounds = owner.getBounds();
         int width = screenSize.width / 2;
         int height = screenSize.height / 2;
-        // center point of the owner window
         int x = bounds.x / 2 - width / 2;
         int y = bounds.y / 2 - height / 2;
         this.setBounds(x, y, width, height);
@@ -168,8 +170,6 @@ public class MapDialog extends JDialog {
     
     /**
      * Gets the content pane with all panels
-     *
-     * @return
      */
     private JPanel getJContentPane() {
         JPanel jContentPane = new JPanel();
@@ -180,19 +180,12 @@ public class MapDialog extends JDialog {
     
     /**
      * Gets a JPanel with the chart
-     *
-     * @return
      */
     private JPanel getMapPanel() {
         JFreeChart mapChart = getMapChart();
         return new ChartPanel(mapChart);
     }
     
-    /**
-     * Build the chart
-     *
-     * @return
-     */
     /** The range of the scale of utilities; when the utility is the same in the whole map, a little around it. */
     public static double[] scaleRange(double minUtility, double maxUtility) {
         if (minUtility < maxUtility) {
@@ -217,6 +210,7 @@ public class MapDialog extends JDialog {
         return draw ? -1 : bestOption;
     }
     
+    /** Build the chart */
     private JFreeChart getMapChart() {
         
         // Format domain axis

@@ -27,7 +27,9 @@ import java.util.HashMap;
 import java.util.List;
 
 /**
- * Panel for uncertain parameters selection
+ * Panel where the user selects the uncertain parameters of the analysis: any number of them, with check boxes and an
+ * "all" box, or one for each axis, with radio buttons, as the analysis type requires. The tooltip of each parameter is
+ * its reference value, and every change of the selection is passed to the model.
  *
  * @author jperez-martin
  */
@@ -66,7 +68,8 @@ public class ParametersPanel extends JPanel {
 	private StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
 
 	/**
-	 * Panel with the probNet uncertain parameters
+	 * Builds the selectors for the named uncertain parameters of the network of {@code controller}; all of them start
+	 * selected with check boxes, and the first one with radio buttons (the second one on the Y axis).
 	 *
 	 * @param controller Controller of the sensitivity analysis
 	 */
@@ -175,11 +178,12 @@ public class ParametersPanel extends JPanel {
 	}
 
 	/**
-	 * Checks if a radiobutton is selected in a specified axis and disallows it if the radiobutton is selected
+	 * In a biaxial analysis, disables in {@code axisToCompare} the parameter just chosen in the other axis and enables
+	 * the rest; then passes the selection to the model.
 	 *
 	 * @param isBiaxial     true if the analysis is biaxial
-	 * @param radioButton   ratido button to check
-	 * @param axisToCompare list in wich we check if the radio button is selected
+	 * @param radioButton   radio button just chosen
+	 * @param axisToCompare radio buttons of the other axis
 	 */
 	private void checkRadioButtonSelected(boolean isBiaxial, JRadioButton radioButton,
 			List<JRadioButton> axisToCompare) {
@@ -253,8 +257,6 @@ public class ParametersPanel extends JPanel {
 
 	/**
 	 * Gets selected uncertain parameters of X axis
-	 *
-	 * @return
 	 */
 	public List<UncertainParameter> getSelectedUncertainParametersXaxis() {
 		List<UncertainParameter> selectedUncertainParametersXaxis = new ArrayList<>();
@@ -278,9 +280,8 @@ public class ParametersPanel extends JPanel {
 	}
 
 	/**
-	 * Gets selected uncertain parameters of Y axis
-	 *
-	 * @return
+	 * Gets selected uncertain parameter of Y axis, in a list of one element, or {@code null} if the analysis does not
+	 * select one parameter for each of two axes
 	 */
 	public List<UncertainParameter> getSelectedUncertainParametersYaxis() {
 		List<UncertainParameter> selectedUncertainParametersYaxis = null;

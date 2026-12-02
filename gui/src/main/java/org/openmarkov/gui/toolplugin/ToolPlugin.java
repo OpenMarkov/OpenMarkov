@@ -14,36 +14,27 @@ import org.openmarkov.core.developmentStaticAnalysis.requirements.RequiredConstr
 import javax.swing.JFrame;
 import javax.swing.JMenuItem;
 
-@ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({}))
 /**
- * This interface is to be implemented to create a functionality that can be accessed in the {@code Tools} bar of
- * OpenMarkov's interface, where you'll find a menu item you can click to trigger the functionality of this {@code tool
- * plugin}.
- * <p>
- * This interface is implemented for some classes in plugin repositories, such as {@code costEffectiveness} or
- * {@code dbGenerator}.
- * Hence, the name {@code Tool Plugin}.
- * <p>
- * The methods that you can override are:
- * <ul>
- *   <li>{@link ToolPlugin#menuOptionText()} this returns the visual foreground, and it is the same foreground that will show for
- *   this {@code tool plugin}'s menu item in the {@code Tools} bar</li>
- *   <li>{@link ToolPlugin#mnemonic()} this is a shortcut for easily accessing this {@code tool plugin}. You can return
- *   {@code null} if there is no mnemonic.</li>
- *   <li>{@link ToolPlugin#showDialog(JFrame)} this is executed when the user clicks on the menu item for this
- *   {@code tool plugin}.
- *   It is where you should write how the user interacts with the plugin</li>
- * </ul>
+ * A tool offered in the {@code Tools} menu of OpenMarkov. {@link ToolPluginManager} finds every class that implements
+ * this interface and creates it with its constructor without arguments; the menu shows the item given by
+ * {@link #toMenuItem()}, in the place given by {@link #pluginGroup()} and {@link #priorityInGroup()}.
  *
  * @author unknown
  * @version 1.1 jrico Simplified interface by removing the old of Localization. Added documentation.
  */
+@ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({}))
 public interface ToolPlugin {
     
+    /**
+     * Returns the menu item of this tool. The {@code Tools} menu calls it each time it is opened, so the item can be
+     * enabled or not from the network open at that moment.
+     */
     JMenuItem toMenuItem();
     
+    /** Returns the group of the {@code Tools} menu where the item of this tool goes. */
     @NotNull ToolPluginGroup pluginGroup();
     
+    /** Returns the position of the item of this tool within its group: lower values go first. */
     int priorityInGroup();
     
     /**
@@ -54,6 +45,7 @@ public interface ToolPlugin {
         return false;
     }
     
+    /** Groups of the {@code Tools} menu, in the order the menu shows them, separated by a line. */
     enum ToolPluginGroup {
         ANALYSIS,
         PROCESSING,
@@ -62,6 +54,7 @@ public interface ToolPlugin {
         UNCATEGORIZED;
     }
     
+    /** An operation on a value that may throw an exception of type {@code E}. */
     @FunctionalInterface
     interface ThrowingConsumer<T, E extends Exception> {
         void accept(T t) throws E;

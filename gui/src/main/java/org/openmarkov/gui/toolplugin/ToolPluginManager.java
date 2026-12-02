@@ -17,14 +17,10 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Manager class for tool plugins in OpenMarkov.
- * <p>
- * This class is responsible for locating, loading, and managing all tool plugins
- * defined with the {@link ToolPlugin} annotation. It dynamically generates
- * corresponding menu items and executes the selected plugins at runtime.
- * </p>
+ * Holds one instance of each class of OpenMarkov that implements {@link ToolPlugin}, from which the main menu builds
+ * the {@code Tools} menu.
  *
- * <p>This class implements the Singleton pattern.</p>
+ * <p>There is a single manager, given by {@link #getInstance()}.</p>
  *
  * @author unknown
  * @version 1.1 jrico. Removed the old use of {@code actionCommand}. Simplified class without changing behavior.
@@ -44,9 +40,7 @@ public final class ToolPluginManager {
     private final List<? extends ToolPlugin> plugins;
     
     /**
-     * Private constructor.
-     * Initializes the plugin loader and populates the plugin map
-     * with all available tool plugins.
+     * Creates one instance of each class that implements {@link ToolPlugin}, with its constructor without arguments.
      */
     private ToolPluginManager() {
         this.plugins = ToolPluginManager
@@ -76,9 +70,9 @@ public final class ToolPluginManager {
     
     
     /**
-     * Finds all Plugin Tools classes.
+     * Finds the classes that implement {@link ToolPlugin}.
      *
-     * @return a list of Plugin Tools classes.
+     * @return a stream of those classes.
      */
     private static Stream<Class<? extends ToolPlugin>> findAllToolPlugins() {
         return PluginSearch.init().childrenOf(ToolPlugin.class).stream();

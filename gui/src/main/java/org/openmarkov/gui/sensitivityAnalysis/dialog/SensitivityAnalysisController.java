@@ -33,7 +33,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Controller of the sensitivity analysis
+ * Controller of the sensitivity analysis dialog: it holds the network of the current editor, its findings before the
+ * resolution, its named uncertain parameters and the analysis model, and opens the dialogs with the results.
  *
  * @author jperez-martin
  */
@@ -80,9 +81,10 @@ public class SensitivityAnalysisController {
 	private Window owner;
 
 	/**
-	 * Controller constructor
+	 * Reads the network of the current editor, a copy of its findings before the resolution and its named uncertain
+	 * parameters; without an open network they stay {@code null} or empty.
 	 *
-	 * @param owner owner windos
+	 * @param owner window that owns the dialogs with the results
 	 */
 	public SensitivityAnalysisController(Window owner) {
 		this.owner = owner;
@@ -114,9 +116,9 @@ public class SensitivityAnalysisController {
 	}
 
 	/**
-	 * The named parameters, in their order, by the name the analysis shows. Two parameters with the same name, which
-	 * a file can bring, are told apart by the node of their relation: the second used to replace the first, which
-	 * could not be analysed, and the tornado failed on the repeated name (error 308).
+	 * The named parameters, in their order, by the name the analysis shows, which is also set as the label of each
+	 * parameter. Two parameters with the same name, which a file can bring, are told apart by the name of the first
+	 * variable of their potential, and by a number if that is not enough (error 308).
 	 */
 	public static LinkedHashMap<String, UncertainParameter> byLabel(List<UncertainParameter> parameters) {
 		Map<String, Long> timesOfEachName = parameters.stream()
@@ -168,6 +170,8 @@ public class SensitivityAnalysisController {
 	/**
 	 * Runs the analysis with the model parameters and {@code evidence} as the findings before the resolution, and
 	 * shows the results in a dialog
+	 *
+	 * @throws IncompatibleEvidenceException if the findings of {@code evidence} are impossible
 	 */
     public void runAnalysis(EvidenceCase evidence) throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NotSupportedOperationException, ConstraintViolatedException {
 		VEPropagation.refuseImpossibleFindings(probNet, evidence);
@@ -208,7 +212,7 @@ public class SensitivityAnalysisController {
 	}
 
 	/**
-	 * Close all open plots
+	 * Closes all the dialogs with results that this controller has opened.
 	 */
 	public void closeAllPlots() {
 		for (JDialog sensitivityAnalysisPlot : sensitivityAnalysisPlots) {

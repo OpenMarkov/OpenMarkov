@@ -53,7 +53,9 @@ import java.text.DecimalFormat;
 import java.util.List;
 
 /**
- * Dialog that shows Plot sensitivity analysis
+ * Dialog that runs a plot sensitivity analysis of one uncertain parameter and shows the global utility along the
+ * variation of that parameter: one line, or one line for each option of the decision with a decision scope. A
+ * horizontal line marks the utility of the network without varying the parameter.
  *
  * @author jperez-martin
  */
@@ -102,11 +104,12 @@ public class PlotDialog extends JDialog {
     private StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     
     /**
-     * Dialog for plot analysis
+     * Evaluates the network, runs the analysis and shows the dialog.
      *
      * @param owner                    Owner window
      * @param probNet                  ProbNet
-     * @param preResolutionEvidence    PreResolutionEvidence (included the scenario if applies)
+     * @param preResolutionEvidence    findings before the resolution, including those of the scenario with a decision
+     *                                 scope
      * @param sensitivityAnalysisModel Sensitivity model parameters
      */
     public PlotDialog(Window owner, ProbNet probNet, EvidenceCase preResolutionEvidence,
@@ -135,7 +138,6 @@ public class PlotDialog extends JDialog {
         Rectangle bounds = owner.getBounds();
         int width = screenSize.width / 2;
         int height = screenSize.height / 2;
-        // center point of the owner window
         int x = bounds.x / 2 - width / 2;
         int y = bounds.y / 2 - height / 2;
         this.setBounds(x, y, width, height);
@@ -161,8 +163,6 @@ public class PlotDialog extends JDialog {
     
     /**
      * Gets the content pane with all panels
-     *
-     * @return
      */
     private JPanel getJContentPane() {
         JPanel jContentPane = new JPanel();
@@ -173,8 +173,6 @@ public class PlotDialog extends JDialog {
     
     /**
      * Gets a JPanel with the chart
-     *
-     * @return
      */
     private JPanel getPlotPanel() {
         JFreeChart plotChart = getPlotChart();
@@ -196,8 +194,6 @@ public class PlotDialog extends JDialog {
     
     /**
      * Build the chart
-     *
-     * @return
      */
     private JFreeChart getPlotChart() {
         // JFreeChart attributes definition

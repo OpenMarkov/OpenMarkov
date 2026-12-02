@@ -31,7 +31,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Panel for scope selection
+ * Panel where the user chooses the scope of the analysis, global or a decision, and, for a decision, which one and the
+ * scenario: a state for each of its informational predecessors. Each choice is passed to the model.
  *
  * @author jperez-martin
  */
@@ -77,10 +78,7 @@ public class ScopePanel extends JPanel {
      */
     private Variable decisionSelected;
     
-    /**
-     * Selected scenario
-     */
-    /** The selectors of the scenario; null with a global scope. */
+    /** The selectors of the scenario; null until a scenario has been built for a decision scope. */
     private PossibleScenario selectedScenario;
     
     /**
@@ -95,11 +93,6 @@ public class ScopePanel extends JPanel {
     
     private StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     
-    /**
-     * Scope panel constructor
-     *
-     * @param controller
-     */
     public ScopePanel(SensitivityAnalysisController controller) {
         super();
         this.controller = controller;
@@ -110,9 +103,8 @@ public class ScopePanel extends JPanel {
     }
     
     /**
-     * Builds the main panel
-     *
-     * @return
+     * Builds the main panel: the scope type selector and, when the analysis can have a decision scope, the decision
+     * selector and the scenario
      */
     public JPanel getMainPanel() {
         mainPanel = new JPanel();
@@ -135,9 +127,8 @@ public class ScopePanel extends JPanel {
     }
     
     /**
-     * Builds the scope type panel
-     *
-     * @return
+     * Builds the scope type panel. When the analysis allows only one scope, that one is selected and the panel is
+     * disabled
      */
     public JPanel getScopeTypePanel() {
         scopeTypePanel = new JPanel();
@@ -209,9 +200,8 @@ public class ScopePanel extends JPanel {
     }
     
     /**
-     * Builds decision selector panel
-     *
-     * @return
+     * Builds decision selector panel, with every decision of the network and the first one selected; it is disabled
+     * with a global scope
      */
     public JPanel getDecisionSelectorPanel() {
         
@@ -249,9 +239,7 @@ public class ScopePanel extends JPanel {
     }
     
     /**
-     * Updates the selected scope type
-     *
-     * @param scopeType
+     * Updates the selected scope type, here and in the model
      */
     private void setScopeType(ScopeType scopeType) {
         this.scopeType = scopeType;
@@ -260,9 +248,8 @@ public class ScopePanel extends JPanel {
     }
     
     /**
-     * Builds the decision scenario panel
-     *
-     * @return
+     * Builds the decision scenario panel, each selector starting from its first possible state; it is empty unless the
+     * scope is a decision
      */
     public JPanel getDecisionScenarioPanel() {
         return getDecisionScenarioPanel(List.of());
@@ -309,10 +296,9 @@ public class ScopePanel extends JPanel {
      * evidence since the panel was built shows its state and can no longer be chosen.
      */
     public void refreshScenarioFromEvidence() {
-        // The scenario chosen by the user is kept while it is still possible: rebuilding it from scratch put every
-        // selector back to its first state, and the analysis was made with a scenario the user had not chosen
+        // The scenario chosen by the user is kept while it is still possible
         refreshScenario(selectedScenario == null ? List.of() : selectedScenario.findings());
-        // With a global scope there is no scenario to update.
+        // Before a scenario has been built for a decision scope there is no scenario to update.
         if (selectedScenario != null) {
             updateSelectedScenario();
         }
@@ -339,9 +325,7 @@ public class ScopePanel extends JPanel {
     }
     
     /**
-     * Updates the selected decision
-     *
-     * @param decisionSelected
+     * Updates the selected decision, here and in the model, and rebuilds the scenario panel
      */
     private void setDecisionSelected(Variable decisionSelected) {
         this.decisionSelected = decisionSelected;

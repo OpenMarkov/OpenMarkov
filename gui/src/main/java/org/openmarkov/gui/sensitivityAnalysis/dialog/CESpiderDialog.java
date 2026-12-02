@@ -75,7 +75,9 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Create the spider plot for cost-effectiveness sensitivity analysis.
+ * Dialog that runs a cost-effectiveness spider analysis of the selected uncertain parameters and shows, for each
+ * parameter, the effectiveness and the cost of an option of the decision at each point of the variation of the
+ * parameter, either absolute or minus those of a reference option, at the willingness to pay (WTP) the user chooses.
  *
  * @author ahmed
  *
@@ -102,16 +104,13 @@ public class CESpiderDialog extends JDialog {
      */
     private Variable decisionVariable;
     /**
-     * Specific scenario based in previous evidence (decision nodes)
+     * Findings before the resolution, including those of the scenario with a decision scope
      */
     private EvidenceCase preResolutionEvidence;
     /**
      * ProbNet
      */
     private ProbNet probNet;
-    /**
-     * Task to perform the cost-effectiveness probability sensitivity analysis
-     */
     /**
      * Panel for WTP selector
      */
@@ -137,21 +136,19 @@ public class CESpiderDialog extends JDialog {
     private NumericSpinner<Double> spiderLambdaSelectorTextField;
     private JPanel decisionSelectorPanel;
     
-    /**
-     * // JFreeChart attributes definition
-     */
+    // JFreeChart attributes definition
     private XYSeriesCollection dataset;
     private XYLineAndShapeRenderer renderer;
     private XYPlot plot;
     private JFreeChart chart;
     
     /**
-     * Dialog with spider cost-effectiveness analysis
+     * Runs the analysis and shows the dialog, with a WTP of 30000.
      *
      * @param owner                    Owner window
      * @param probNet                  ProbNet
-     * @param preResolutionEvidence    PreResolutionEvidence (included the scenario
-     *                                 if applies)
+     * @param preResolutionEvidence    findings before the resolution, including those of the scenario with a decision
+     *                                 scope
      * @param sensitivityAnalysisModel Sensitivity model parameters
      */
     public CESpiderDialog(Window owner, ProbNet probNet, EvidenceCase preResolutionEvidence,
@@ -187,7 +184,7 @@ public class CESpiderDialog extends JDialog {
     }
     
     /**
-     * Initializes the dialog (set the main panel title, icon, and content)
+     * Initializes the dialog (set the main panel title, icon, and content) and shows it
      *
      */
     private void initializeDialog(Window owner) {
@@ -206,7 +203,7 @@ public class CESpiderDialog extends JDialog {
     }
     
     /**
-     * Sets the dialog bounds based on the owner window's size.
+     * Sets the size of the dialog to half the size of the screen, and its position from that of {@code owner}.
      */
     private void setDialogBounds(Window owner) {
         Dimension screenSize = Toolkit.getDefaultToolkit().getScreenSize();
@@ -240,9 +237,7 @@ public class CESpiderDialog extends JDialog {
     }
     
     /**
-     * Get the WTP panel
-     *
-     * @return
+     * Builds the WTP panel, with a number field and a slider from 1 to 100000
      */
     public JPanel getWTPpanel() {
         JPanel WTPPanel = new JPanel(new BorderLayout());
@@ -269,7 +264,7 @@ public class CESpiderDialog extends JDialog {
     }
     
     /**
-     * Updates the WTP slider based on the value in the foreground field.
+     * Takes the WTP from the number field, moves the slider to it and rebuilds the chart.
      */
     private void updateWTPselector() {
         spiderLambdaSelector.removeChangeListener(sliderChangeListener);
@@ -304,9 +299,8 @@ public class CESpiderDialog extends JDialog {
     };
     
     /**
-     * Builds the right panel for the chart, including decision selectors
-     *
-     * @return
+     * Builds the right panel for the chart, including decision selectors, on the first call; later calls return the
+     * same panel
      */
     public JPanel getOptionsChartPanel() {
         if(optionsChartPanel != null) {
@@ -371,9 +365,7 @@ public class CESpiderDialog extends JDialog {
     }
     
     /**
-     * Creates the main chart panel displaying the spider diagram.
-     *
-     * @return
+     * Creates the main chart panel displaying the spider diagram, with the options chosen now.
      */
     public ChartPanel getChartPanel() {
         setChart();
@@ -546,11 +538,7 @@ public class CESpiderDialog extends JDialog {
     }
     
     /**
-     * Creates a JPanel with a label (For the 'values' radioButton)
-     *
-     * @param label
-     *
-     * @return JPanel
+     * Creates a JPanel with the text of the key {@code "SensitivityAnalysis.General." + label}
      */
     private JPanel createLabel(String label) {
         JPanel labelPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
@@ -559,13 +547,11 @@ public class CESpiderDialog extends JDialog {
     }
     
     /**
-     * Creates a JPanel containing the 'values' of the RadioButton ('absolute' 'relative to').
-     * When the selected radioButton is 'absolute', the WTPpanel is hidden
+     * Creates one of the radio buttons 'absolute' and 'relative to'. When either is chosen, the reference selector and
+     * the controls of the WTP panel are enabled only if 'relative to' is selected, and the chart is rebuilt
      *
-     * @param label
-     * @param selectedButton
-     *
-     * @return RadioButton
+     * @param label          last part of the key of its text
+     * @param selectedButton whether it starts selected
      */
     private JRadioButton createRadioButton(String label, boolean selectedButton) {
         JRadioButton radioButton = new JRadioButton(stringDatabase.getString("SensitivityAnalysis.General." + label),

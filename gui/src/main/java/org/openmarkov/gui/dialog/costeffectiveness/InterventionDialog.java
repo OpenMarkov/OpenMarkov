@@ -24,6 +24,10 @@ import java.awt.*;
  */
 @SuppressWarnings("serial") public class InterventionDialog extends OkCancelDialog {
 
+	/**
+	 * Builds the dialog for {@code strategyTree}, which must not be {@code null}; {@code probNet} is given only to the
+	 * cell renderer of the tree.
+	 */
 	public InterventionDialog(Window owner, ProbNet probNet, StrategyTree strategyTree) {
 		super(owner);
 		TreeADDCellRenderer cellRenderer = new TreeADDCellRenderer(probNet);
