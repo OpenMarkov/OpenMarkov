@@ -13,7 +13,9 @@ import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 import javax.swing.*;
 
 /**
- * Dialog showing the options and parameters of the K-Dependence Bayesian (KDB) algorithm.
+ * Dialog where the user sets the options of the K-Dependence Bayesian (KDB) algorithm: k, the maximum number
+ * of parents of each node apart from the class variable, and the alpha parameter. The two metrics are those
+ * the algorithm declares.
  *
  * @author Manuel Arias
  */

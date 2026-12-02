@@ -28,8 +28,10 @@ import javax.swing.SwingConstants;
 import java.awt.event.KeyEvent;
 
 /**
- * Panel for the "General" tab in the Learning dialog.
- * Creates and lays out all widgets; action listeners are wired by LearningDialog.
+ * Panel for the "General" tab in the Learning dialog: the case file with its Open button; the algorithm, chosen
+ * among the generative or the discriminative ones, with the class variable (hidden at first) and the text and
+ * button of its options; and the choice between interactive and automatic learning.
+ * Creates and lays out all widgets; action listeners are wired by {@link LearningDialog}.
  */
 class GeneralTabPanel extends JPanel {
 

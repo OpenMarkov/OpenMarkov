@@ -20,7 +20,8 @@ import javax.swing.*;
 import java.util.Set;
 
 /**
- * Dialog showing the options and parameters of the Hill Climbing algorithm.
+ * Dialog where the user sets the options of the Hill Climbing algorithm: the metric (K2 by default, when
+ * available), the maximum number of parents of each node (0 for no limit) and the alpha parameter.
  *
  * @author joliva
  * @author Manuel Arias
@@ -83,6 +84,7 @@ public class HillClimbingParametersDialog extends AlgorithmParametersDialog {
         return metric;
     }
 
+    /** Returns the maximum number of parents of each node accepted by the user; 0 means no limit. */
     public int getMaxNumParents() {
         return maxNumParents;
     }

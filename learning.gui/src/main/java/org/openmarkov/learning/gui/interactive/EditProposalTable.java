@@ -5,16 +5,6 @@
  * WITHOUT WARRANTIES OF ANY KIND.
  */
 
-/*
- * To change this template, choose Tools | Templates
- * and open the template in the editor.
- */
-
-/*
- * EditionsTable.java
- *
- * Created on 17-abr-2011, 12:09:05
- */
 package org.openmarkov.learning.gui.interactive;
 
 import org.openmarkov.core.action.base.PNEdit;
@@ -38,8 +28,10 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * Table component that displays candidate learning edits ranked by their score.
- * Supports sorting by column and notifies listeners when an edit row is selected.
+ * Table that lists edits proposed by a learning algorithm, with the description and the motivation (for
+ * example, the score) of each, sorted at first by motivation, highest first. Each click on a column header
+ * sorts by that column, switching between ascending and descending order; double-clicking a row notifies the
+ * {@link EditSelectionListener}s.
  *
  * @author Inigo
  */
@@ -56,7 +48,7 @@ public class EditProposalTable extends JTable {
     private final EditionsTableModel tableModel;
     
     /**
-     * Creates new EditionsTable
+     * Creates an empty table with a column for the description of each edit and another for its motivation.
      */
     public EditProposalTable() {
         super();
@@ -77,6 +69,10 @@ public class EditProposalTable extends JTable {
         setAutoResizeMode(AUTO_RESIZE_LAST_COLUMN);
     }
     
+    /**
+     * Shows {@code edits} in place of the rows shown before, sorted by the current column and order,
+     * and selects the first row.
+     */
     public void fill(List<LearningEditProposal> edits) {
         rows = new ArrayList<EditionsTableRow>();
         
@@ -92,6 +88,11 @@ public class EditProposalTable extends JTable {
         listeners.add(listener);
     }
     
+    /**
+     * Sends the edit of the selected row ({@code null} if no row is selected) to every listener.
+     *
+     * @throws Exception whatever a listener throws
+     */
     public void notifyListeners() throws Exception {
         EditionEvent action = new EditionEvent(this, getSelectedEdit());
         for (EditSelectionListener listener : listeners) {
@@ -99,11 +100,16 @@ public class EditProposalTable extends JTable {
         }
     }
     
+    /** Returns the edit of the selected row, or {@code null} if no row is selected. */
     public PNEdit getSelectedEdit() {
         
         return (getSelectedRow() >= 0) ? rows.get(getSelectedRow()).edit : null;
     }
     
+    /**
+     * Returns a new proposal with the edit and the motivation of the selected row, or {@code null} if no row
+     * is selected.
+     */
     public LearningEditProposal getSelectedEditProposal() {
         return (getSelectedRow() >= 0) ?
                 new LearningEditProposal(rows.get(getSelectedRow()).edit, rows.get(getSelectedRow()).motivation) :
@@ -129,6 +135,7 @@ public class EditProposalTable extends JTable {
         populateTable(rows);
     }
     
+    /** Listener told when the user double-clicks a row of the table. */
     public interface EditSelectionListener {
         void editionPerformed(EditionEvent edition) throws Exception;
     }
@@ -241,6 +248,7 @@ public class EditProposalTable extends JTable {
         }
     }
     
+    /** Event sent to the listeners: the table and the edit of its selected row. */
     public static class EditionEvent {
         private final Object source;
         private final PNEdit edition;

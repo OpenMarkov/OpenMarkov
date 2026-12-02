@@ -17,7 +17,7 @@ import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 import javax.swing.*;
 
 /**
- * Dialog showing the options and parameters of the EM algorithm.
+ * Dialog where the user sets the alpha parameter of the EM (expectation maximization) algorithm.
  *
  * @author ibermejo
  */

@@ -13,7 +13,8 @@ import javax.swing.*;
 import static org.openmarkov.learning.algorithm.nbderived.common.util.CommonUtils.getStringFromCamelCaseExpression;
 
 /**
- * Dialog showing the options and parameters of the Forest Augmented Naive Bayes (FAN) algorithm.
+ * Dialog where the user sets the alpha parameter of the Forest Augmented Naive Bayes (FAN) algorithm.
+ * The two metrics are those the algorithm declares.
  *
  * @author Manuel Arias
  */

@@ -13,7 +13,8 @@ import javax.swing.*;
 import static org.openmarkov.learning.algorithm.nbderived.common.util.CommonUtils.getStringFromCamelCaseExpression;
 
 /**
- * Dialog showing the options and parameters of the Super Parent Naive Bayes (SPNB) algorithm.
+ * Dialog where the user sets the options of the Super Parent Naive Bayes (SPNB) algorithm: whether to use a
+ * unique superparent (checked by default) and the alpha parameter. The metric is the one the algorithm declares.
  *
  * @author Manuel Arias
  */

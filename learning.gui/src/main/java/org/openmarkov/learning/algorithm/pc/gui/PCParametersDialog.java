@@ -28,7 +28,9 @@ import javax.swing.JLabel;
 import javax.swing.JTextField;
 
 /**
- * Dialog showing the options and parameters of the PC algorithm.
+ * Dialog where the user sets the options of the PC algorithm: the independence test, its significance level,
+ * the alpha parameter, and whether to orient the links that remain undirected with the additive noise model
+ * (ANM) test.
  *
  * @author joliva
  * @author Manuel Arias
@@ -100,6 +102,7 @@ public class PCParametersDialog extends AlgorithmParametersDialog {
         return independenceTester;
     }
 
+    /** Returns the significance level of the independence tests accepted by the user, as typed. */
     public String getDegreeOfAccuracy() {
         return significanceLevel;
     }

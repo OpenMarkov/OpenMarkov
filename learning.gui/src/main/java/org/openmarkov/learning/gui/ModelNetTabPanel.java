@@ -13,8 +13,10 @@ import javax.swing.*;
 import java.awt.event.KeyEvent;
 
 /**
- * Panel for the "Model Network" tab in the Learning dialog.
- * Creates and lays out all widgets; action listeners are wired by LearningDialog.
+ * Panel for the "Model Network" tab in the Learning dialog: whether to use no model network, the network open
+ * in OpenMarkov or one loaded from a file, and how to use it (the information of its nodes, starting from its links,
+ * and whether the algorithm may add, remove or invert links).
+ * Creates and lays out all widgets; action listeners are wired by {@link LearningDialog}.
  */
 class ModelNetTabPanel extends JPanel {
 

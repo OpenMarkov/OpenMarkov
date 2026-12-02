@@ -10,7 +10,7 @@ import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 import javax.swing.*;
 
 /**
- * Dialog showing the options and parameters of the Naive Bayes algorithm.
+ * Dialog where the user sets the alpha parameter of the Naive Bayes algorithm.
  *
  * @author Manuel Arias
  */

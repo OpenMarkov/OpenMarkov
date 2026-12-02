@@ -61,8 +61,10 @@ public class LearningController {
      * @param algorithm      algorithm class to use
      * @param modelNet       optional model network (may be null)
      * @param modelNetUse    how the model network should be used (may be null)
-     * @param optionsGUI     optional parameters dialog already configured by the user
-     * @param classVariable  class variable name for discriminative algorithms (may be empty)
+     * @param optionsGUI     optional parameters dialog already configured by the user; if null, the
+     *                       algorithm is created by {@link LearningManager#instantiate}
+     * @param classVariable  class variable name for discriminative algorithms (may be null or empty);
+     *                       used only when {@code optionsGUI} is not null
      * @return initialised {@link LearningManager}, ready to run
      */
     public static LearningManager initLearning(
@@ -123,7 +125,7 @@ public class LearningController {
     }
 
     /**
-     * Formats an elapsed-time value as {@code m' s'' ms ms.}.
+     * Formats an elapsed time as minutes, seconds and milliseconds, for example {@code 1' 5" 300 ms.}
      *
      * @param elapsedTimeMillis elapsed time in milliseconds
      * @return human-readable elapsed-time string

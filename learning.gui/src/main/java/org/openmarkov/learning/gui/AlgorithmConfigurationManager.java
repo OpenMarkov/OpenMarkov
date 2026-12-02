@@ -27,7 +27,8 @@ public class AlgorithmConfigurationManager {
     private final JFrame parent;
     
     /**
-     * Constructor for AlgorithmConfigurationManager.
+     * Creates a manager that finds the parameters dialogs on the classpath and creates them
+     * as modal dialogs of {@code parent}.
      */
     @SuppressWarnings("unchecked") public AlgorithmConfigurationManager(JFrame parent) {
         this.parent = parent;
@@ -41,9 +42,10 @@ public class AlgorithmConfigurationManager {
     
     /**
      * Finds and instantiates the parameters dialog for the given learning algorithm class.
+     * There must be a dialog annotated for {@code algorithmClass}: this method never returns {@code null}.
      *
      * @param algorithmClass the learning algorithm class
-     * @return the corresponding parameters dialog, or {@code null} if none found
+     * @return the corresponding parameters dialog
      */
     public final AlgorithmParametersDialog instanciateForAlgorithm(Class<? extends LearningAlgorithm> algorithmClass) {
         return instanciate(algorithmConfigurations.stream().filter(config-> info(config).algorithm()==algorithmClass )
@@ -51,9 +53,10 @@ public class AlgorithmConfigurationManager {
     }
     
     /**
-     * Returns a learning algorithm by name.
+     * Creates a modal parameters dialog of the given class, owned by the parent frame of this manager.
      *
-     * @return a learning algorithm.
+     * @throws UnreachableException if the class has no public constructor taking a {@link JFrame}
+     *                              and a {@code boolean}, or that constructor fails
      */
     public final AlgorithmParametersDialog instanciate(Class<? extends AlgorithmParametersDialog> algorithmOptionsGUIClass) {
         try {
@@ -66,9 +69,7 @@ public class AlgorithmConfigurationManager {
     }
     
     /**
-     * Finds all learning algorithms.
-     *
-     * @return a list of learning algorithms.
+     * Finds the subclasses of {@link AlgorithmParametersDialog} annotated with {@link AlgorithmConfiguration}.
      */
     private static @NotNull Stream<Class<? extends AlgorithmParametersDialog>> findAllAlgorithmsConfigurations() {
         return PluginSearch.init()

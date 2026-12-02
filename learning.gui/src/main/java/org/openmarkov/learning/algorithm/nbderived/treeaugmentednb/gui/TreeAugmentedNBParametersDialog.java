@@ -13,7 +13,8 @@ import javax.swing.*;
 import static org.openmarkov.learning.algorithm.nbderived.common.util.CommonUtils.getStringFromCamelCaseExpression;
 
 /**
- * Dialog showing the options and parameters of the Tree Augmented Naive Bayes (TAN) algorithm.
+ * Dialog where the user sets the alpha parameter of the Tree Augmented Naive Bayes (TAN) algorithm.
+ * The metric is the one the algorithm declares.
  *
  * @author Manuel Arias
  */

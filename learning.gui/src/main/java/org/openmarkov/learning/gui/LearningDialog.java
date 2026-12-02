@@ -5,12 +5,6 @@
  * WITHOUT WARRANTIES OF ANY KIND.
  */
 
-/*
- * LearningGUI.java
- *
- * Created on 5 de junio de 2008, 19:59
- */
-
 package org.openmarkov.learning.gui;
 
 import org.apache.commons.io.FilenameUtils;
@@ -105,7 +99,11 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * GUI to the learning option
+ * Dialog for learning a network from a database of cases. In the "General" tab the user opens the database,
+ * chooses the algorithm (and, for a discriminative one, the class variable), its options, and interactive or
+ * automatic learning; in the "Model network" tab, the user can choose a model network and how to use it.
+ * The Learn button opens the learned network in OpenMarkov and, for interactive learning, an
+ * {@link InteractiveLearningDialog}.
  *
  * @author joliva
  * @author Manuel Arias
@@ -164,6 +162,10 @@ public class LearningDialog extends JDialog {
     private final GeneralTabPanel generalTabPanel;
     private final ModelNetTabPanel modelNetTabPanel;
 
+    /**
+     * Creates the learning dialog, modal over {@code parent}. Using the network open in OpenMarkov as model
+     * network is possible only if a network is open at that moment.
+     */
     public LearningDialog(JFrame parent) {
         super(parent, true);
         this.parent = parent;
@@ -671,7 +673,7 @@ public class LearningDialog extends JDialog {
         return LearningDialog.ALLOWED_NET_FORMATS.contains(fileExtension);
     }
 
-    //TODO: These FileChoosers can replace those in the initComponents method to improve perfomance,
+    //TODO: These FileChoosers can replace those in the constructor to improve perfomance,
     // but first, it is needed to study if they won't alter the current behaviour.
     final DBReaderOMFileChooser COMMON_DB_READER_CHOOSER = new DBReaderOMFileChooser(true);
     final DBWriterOMFileChooser COMMON_DB_WRITER_CHOOSER = new DBWriterOMFileChooser(false);
@@ -747,7 +749,8 @@ public class LearningDialog extends JDialog {
             CaseDatabaseReader reader = caseDbManager.getReader(FilenameUtils.getExtension(file.getName()));
             CaseDatabase loaded = CaseDatabaseLoading.load(this, reader, file);
             if (loaded == null) {
-                // The file starts with a byte order mark, and the user did not want it removed
+                // The user chose not to open the file: it has cells with an error, or a byte order mark
+                // that the user did not want removed
                 resetCaseDatabaseFile();
                 return;
             }
@@ -931,8 +934,8 @@ public class LearningDialog extends JDialog {
                     LearningController.placeNodesInCircle(learningManager.getLearnedNet(), selectedClassVariable);
                 }
                 interactiveLearningGUI.setVisible(true);
-                // Ensure parametric learning has been called: if the user closed the dialog
-                // without applying any edits (e.g. single-node network), nodes have no potentials.
+                // The interactive dialog is not modal, so this runs as soon as it is shown:
+                // learns the parameters if some node has no potential yet.
                 boolean needsParametricLearning = learningManager.getLearnedNet().getNodes()
                         .stream().anyMatch(node -> node.getNumPotentials() == 0);
                 if (needsParametricLearning) {

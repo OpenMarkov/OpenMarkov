@@ -45,9 +45,6 @@ import java.awt.Insets;
 @ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({JFrame.class, boolean.class}))
 public abstract class AlgorithmParametersDialog extends JDialog {
 
-	/**
-	 * String database
-	 */
 	protected final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
 
 	/**
@@ -69,6 +66,9 @@ public abstract class AlgorithmParametersDialog extends JDialog {
 	protected JPanel mainPanel;
 
 	/**
+	 * Creates the dialog with the alpha label and field, without laying them out: the subclass
+	 * constructor must call {@link #initStandardLayout}.
+	 *
 	 * @param parent the parent frame
 	 * @param modal  whether the dialog is modal
 	 */
@@ -87,8 +87,9 @@ public abstract class AlgorithmParametersDialog extends JDialog {
 
 	/**
 	 * Builds the standard dialog layout: a titled panel containing the given custom fields,
-	 * an alpha parameter row, and an Accept button. Subclasses should call this from their
-	 * constructor after creating any custom fields they need.
+	 * an alpha parameter row, and an Accept button. The alpha row is left out when a subclass has
+	 * already placed {@link #alphaLabel} and {@link #alphaText} among its custom fields.
+	 * Subclasses should call this from their constructor after creating any custom fields they need.
 	 *
 	 * @param titleKey       localization key for the dialog title and panel border
 	 * @param customFieldRows label-field pairs to place above the alpha row (may be empty)
@@ -164,8 +165,9 @@ public abstract class AlgorithmParametersDialog extends JDialog {
 	}
 
 	/**
-	 * Hook for subclasses to perform additional validation when Accept is clicked.
-	 * Called after {@link #applyAlpha()} succeeds.
+	 * Hook for subclasses to validate and store the values of their own fields when Accept is clicked.
+	 * Called after {@link #applyAlpha()} succeeds; if it throws {@link InvalidArgumentException}, the
+	 * dialog stays open.
 	 */
 	protected void acceptCustomFields() {
 		// Default: no extra validation
@@ -201,8 +203,18 @@ public abstract class AlgorithmParametersDialog extends JDialog {
 		return config.algorithm().getAnnotation(LearningAlgorithmType.class).metrics();
 	}
 
+	/**
+	 * Returns a text with the parameters of the algorithm, shown in the learning dialog below the
+	 * algorithm.
+	 */
 	public abstract String getDescription();
 
+	/**
+	 * Creates the learning algorithm with the parameters set in this dialog.
+	 *
+	 * @param probNet  the network the algorithm will learn
+	 * @param database the cases to learn from
+	 */
 	public abstract LearningAlgorithm getInstance(ProbNet probNet, CaseDatabase database);
  
  
