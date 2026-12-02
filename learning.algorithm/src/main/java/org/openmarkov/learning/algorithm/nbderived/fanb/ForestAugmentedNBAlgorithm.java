@@ -21,6 +21,12 @@ import org.openmarkov.learning.metric.cmi.mutualInformation.MutualInformationMet
 import java.util.List;
 
 
+/**
+ * Forest-augmented naive Bayes: a naive Bayes classifier whose features are also linked by a forest. The forest
+ * holds the links of the maximum weight spanning tree of the features, scored by {@code metric}, whose score is
+ * above the average score of the pairs of features; the tree is directed away from the feature that
+ * {@code unconditionedMetric} relates most to the class.
+ */
 @LearningAlgorithmType(name = "Forest augmented naive Bayes", discriminative = true, supportsUnobservedVariables = false,
 		metrics = {"ConditionalMutualInformation", "MutualInformation"})
 public class ForestAugmentedNBAlgorithm extends DiscriminativeAlgorithm {
@@ -43,6 +49,13 @@ public class ForestAugmentedNBAlgorithm extends DiscriminativeAlgorithm {
     protected Node subtreeRoot;
     
     
+    /**
+     * Creates the algorithm and initializes {@code unconditioned} with the network and the database.
+     *
+     * @param metric        the metric that scores the links between two features
+     * @param unconditioned the metric that scores the links from the class to a feature
+     * @param alpha         the number added to every count when the parameters are learned
+     */
     public ForestAugmentedNBAlgorithm(ProbNet probNet, CaseDatabase caseDatabase, Metric metric, Metric unconditioned, Double alpha) {
         super(probNet, caseDatabase, metric, alpha);
         this.unconditionedMetric = unconditioned;
@@ -77,10 +90,12 @@ public class ForestAugmentedNBAlgorithm extends DiscriminativeAlgorithm {
     
     
     /**
-     * Method to obtain the edit with the highest associated score.
+     * Returns the next link to add and marks it as considered. The first call returns the link from the class to
+     * the feature chosen as the root of the tree; the following ones return the link of the tree with the highest
+     * score among those above the average score (any link between features when {@code onlyAllowedEdits} is
+     * false).
      *
-     * @param learnedNet net to learn.
-     * @return {@code PNEdit} edit with the highest associated score.
+     * @return the link to add with its score, or {@code null} if there is none
      */
     @Override
     protected LearningEditProposal getOptimalEdit(boolean onlyAllowedEdits,
@@ -128,7 +143,8 @@ public class ForestAugmentedNBAlgorithm extends DiscriminativeAlgorithm {
     
     
     /**
-     * Retrieves all the conditional mutual information values and averages them based on the number of nodes
+     * Retrieves all the conditional mutual information values and averages them based on the number of nodes.
+     * Returns 0 when there are fewer than two features.
      *
      * @return averaged conditional mutual information
      */
@@ -150,6 +166,10 @@ public class ForestAugmentedNBAlgorithm extends DiscriminativeAlgorithm {
     }
     
     
+    /**
+     * Returns the link from the class to the feature with the highest positive score of
+     * {@code unconditionedMetric}, or {@code null} if no feature has a positive score.
+     */
     protected BaseLinkEdit getBestRootForSubtree() {
         BaseLinkEdit bestEdit = null;
         double bestScore = 0.0;

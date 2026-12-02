@@ -11,19 +11,18 @@ import java.util.List;
 public interface IDiscriminativeBayes {
 
     /**
-     * Sets the standard NB net given a root node
+     * Adds a link from the root (class) node to every other node that does not have it yet,
+     * which gives the structure of naive Bayes.
      */
     void setRelationsForRootVariable();
 
     /**
-     * Returns those nodes which are not been selected by the user as the root of NB
-     * @return List of nodes
+     * Returns the nodes of the network other than the root (class) node.
      */
     List<Node> getNonRootNodes();
 
     /**
-     * Returns the root node that has been selected for this net
-     * @return root node
+     * Returns the node of the class variable, which is the root of the classifier.
      */
     Node getRootNode();
 
@@ -37,8 +36,7 @@ public interface IDiscriminativeBayes {
     }
 
     /**
-     * Returns the list of variables that have not been selected as root of NB
-     * @return List of variables
+     * Returns the variables of the nodes other than the root (class) node.
      */
     default List<Variable> getNonRootVariables() {
         return getNonRootNodes().stream().map(Node::getVariable).toList();

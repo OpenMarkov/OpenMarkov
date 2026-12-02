@@ -20,7 +20,8 @@ import java.util.List;
 
 /**
  * This class implements an independence tester based on the conditional entropy
- * criterion.
+ * criterion: the statistic 2·N·(H(X|Z) - H(X|Y,Z)), where N is the number of cases,
+ * is compared with a chi-square distribution.
  *
  * @author joliva
  * @author ibermejo
@@ -30,11 +31,13 @@ public class CrossEntropyIndependenceTester implements IndependenceTester {
     /**
      * This method computes the value of the independence test for two nodes
      *
+     * @param caseDatabase    the database of cases
      * @param nodeX           {@code Node} first variable.
      * @param nodeY           {@code Node} second variable.
      * @param adjacencySubset {@code List} of {@code Node}
      *                        representing the separation set (i.e. the conditional set).
-     * @return the score obtained in the independence test.
+     * @return the p-value of the test; 0 when no configuration of the conditional set
+     *         shows at least two values of X and two values of Y in the database.
      */
     @Override
     public double test(@NotNull CaseDatabase caseDatabase, @NotNull Node nodeX, @NotNull Node nodeY,
@@ -178,7 +181,6 @@ public class CrossEntropyIndependenceTester implements IndependenceTester {
      *   <li>p(x, z) is the joint probability of X = x and Z = z</li>
      *   <li>p(x | z) is the conditional probability of X = x given Z = z</li>
      * </ul>
-     * </p>
      *
      * @param caseDatabase    The database of cases
      * @param nodeX           The target variable
@@ -228,10 +230,9 @@ public class CrossEntropyIndependenceTester implements IndependenceTester {
      * configurations of the given nodes.
      *
      * @param caseDatabase case database
-     * @param nodeList     {@code List} formed by the node and its parents.
+     * @param nodeList     {@code List} of the nodes whose configurations are counted.
      * @return {@code TablePotential} with the absolute frequencies in the
-     * database of each of the configurations of the given node and its
-     * parents.
+     * database of each of the configurations of the given nodes.
      */
     private static TablePotential absoluteFrequencies(CaseDatabase caseDatabase, List<Node> nodeList) {
         

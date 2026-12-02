@@ -42,8 +42,8 @@ public final class StatisticalUtilities {
      * P(X ≤ statistic) where X ~ ChiSquare(degreesOfFreedom)
      * </pre>
      *
-     * @param statistic chi-square statistic value (must be >= 0)
-     * @param degreesOfFreedom degrees of freedom (must be > 0)
+     * @param statistic chi-square statistic value (must be at least 0)
+     * @param degreesOfFreedom degrees of freedom (must be greater than 0)
      * @return chi-square CDF at {@code statistic}
      * @throws IllegalArgumentException if arguments are outside their domain
      * @throws ArithmeticException if the internal numerical method does not converge
@@ -62,8 +62,8 @@ public final class StatisticalUtilities {
      *
      * <p>This is the value usually used in chi-square hypothesis tests.
      *
-     * @param statistic chi-square statistic value (must be >= 0)
-     * @param degreesOfFreedom degrees of freedom (must be > 0)
+     * @param statistic chi-square statistic value (must be at least 0)
+     * @param degreesOfFreedom degrees of freedom (must be greater than 0)
      * @return chi-square right-tail probability (p-value)
      * @throws IllegalArgumentException if arguments are outside their domain
      * @throws ArithmeticException if the internal numerical method does not converge
@@ -74,14 +74,10 @@ public final class StatisticalUtilities {
     }
 
     /**
-     * Backward-compatible method.
+     * Returns the chi-square CDF, like {@link #chiSquareCDF(double, double)}.
      *
-     * <p>Historically this method returned the chi-square CDF, not the p-value.
-     * Prefer using {@link #chiSquareCDF(double, double)} or
-     * {@link #chiSquarePValue(double, double)} explicitly.
-     *
-     * @param statistic chi-square statistic value (must be >= 0)
-     * @param degreesOfFreedom degrees of freedom (must be > 0)
+     * @param statistic chi-square statistic value (must be at least 0)
+     * @param degreesOfFreedom degrees of freedom (must be greater than 0)
      * @return chi-square CDF at {@code statistic}
      * @deprecated Use {@link #chiSquareCDF(double, double)} or
      *             {@link #chiSquarePValue(double, double)}.
@@ -94,8 +90,8 @@ public final class StatisticalUtilities {
     /**
      * Computes the regularized lower incomplete gamma function P(a, x).
      *
-     * @param a shape parameter (must be > 0)
-     * @param x evaluation point (must be >= 0)
+     * @param a shape parameter (must be greater than 0)
+     * @param x evaluation point (must be at least 0)
      * @return P(a, x)
      * @throws IllegalArgumentException if arguments are outside their domain
      * @throws ArithmeticException if the internal numerical method does not converge
@@ -117,8 +113,8 @@ public final class StatisticalUtilities {
     /**
      * Computes the regularized upper incomplete gamma function Q(a, x).
      *
-     * @param a shape parameter (must be > 0)
-     * @param x evaluation point (must be >= 0)
+     * @param a shape parameter (must be greater than 0)
+     * @param x evaluation point (must be at least 0)
      * @return Q(a, x) = 1 - P(a, x)
      * @throws IllegalArgumentException if arguments are outside their domain
      * @throws ArithmeticException if the internal numerical method does not converge
@@ -139,7 +135,7 @@ public final class StatisticalUtilities {
 
     /**
      * Series representation for the regularized lower incomplete gamma function P(a, x).
-     * Best suited for x < a + 1.
+     * Best suited for x &lt; a + 1.
      */
     private static double gser(double a, double x) {
         validateGammaArguments(a, x);
@@ -171,7 +167,7 @@ public final class StatisticalUtilities {
 
     /**
      * Continued-fraction representation for the regularized upper incomplete gamma
-     * function Q(a, x). Best suited for x >= a + 1.
+     * function Q(a, x). Best suited for x &gt;= a + 1.
      */
     private static double gammaCF(double a, double x) {
         validateGammaArguments(a, x);
@@ -222,7 +218,7 @@ public final class StatisticalUtilities {
     /**
      * Computes ln(Gamma(xx)) using a classical Lanczos-style approximation.
      *
-     * @param xx argument (must be > 0)
+     * @param xx argument (must be greater than 0)
      * @return ln(Gamma(xx))
      * @throws IllegalArgumentException if xx &lt;= 0
      */

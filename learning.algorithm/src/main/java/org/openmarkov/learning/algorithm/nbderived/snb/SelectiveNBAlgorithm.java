@@ -18,6 +18,11 @@ import org.openmarkov.learning.metric.cmi.accuracy.Accuracy;
 import java.util.Collection;
 
 
+/**
+ * Selective naive Bayes: a naive Bayes classifier that links the class only to the features chosen by the
+ * classification accuracy that the metric computes. Searching forward, it starts with no feature linked to the
+ * class and adds links; searching backward, it starts from naive Bayes and removes them.
+ */
 @LearningAlgorithmType(name = "Selective naive Bayes", discriminative = true, supportsUnobservedVariables = false,
 		metrics = "Accuracy")
 public class SelectiveNBAlgorithm extends DiscriminativeAlgorithm {
@@ -26,10 +31,26 @@ public class SelectiveNBAlgorithm extends DiscriminativeAlgorithm {
 
     private boolean forward;
 
+    /**
+     * Creates the algorithm searching backward.
+     *
+     * @param metric the metric, which must be an {@link Accuracy}
+     * @param alpha  the number added to every count when the parameters are learned and when the accuracy is
+     *               computed
+     */
     public SelectiveNBAlgorithm(ProbNet probNet, CaseDatabase caseDatabase, Metric metric, Double alpha) {
         super(probNet, caseDatabase, metric, alpha);
     }
     
+    /**
+     * Creates the algorithm.
+     *
+     * @param metric the metric, which must be an {@link Accuracy}
+     * @param alpha  the number added to every count when the parameters are learned and when the accuracy is
+     *               computed
+     * @param fwd    {@code true} to search forward (adding links from the class), {@code false} to search
+     *               backward (removing them)
+     */
     public SelectiveNBAlgorithm(ProbNet probNet, CaseDatabase caseDatabase, Metric metric, Double alpha, boolean fwd) {
         this(probNet, caseDatabase, metric, alpha);
         forward = fwd;
@@ -51,10 +72,11 @@ public class SelectiveNBAlgorithm extends DiscriminativeAlgorithm {
     
     
     /**
-     * Method to obtain the edit with the highest associated score.
+     * Returns the addition (forward) or removal (backward) of a link from the class to a feature that gives the
+     * highest accuracy, and marks it as considered; with {@code onlyPositiveEdits}, only if it does not lower the
+     * accuracy to beat. The accuracy of the edit returned becomes the accuracy to beat.
      *
-     * @param learnedNet net to learn.
-     * @return {@code PNEdit} edit with the highest associated score.
+     * @return the edit with its accuracy, or {@code null} if there is none
      */
     @Override
     protected LearningEditProposal getOptimalEdit(boolean onlyAllowedEdits,

@@ -74,14 +74,16 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
     protected IndependenceTester independenceTester;
 
     /**
-     * Degree of accuracy of the independence test.
+     * Significance level of the independence tests: when only positive edits are searched, a link is proposed for
+     * removal only if the p-value of its test is above it.
      */
     protected double significanceLevel;
 
     /**
      * Optional causal direction tester for orienting remaining undirected links.
-     * When non-null, it is used in the REMAINING_LINKS_ORIENTATION phase to prefer
-     * the direction supported by the Additive Noise Model over an arbitrary choice.
+     * When non-null, it is used in the REMAINING_LINKS_ORIENTATION phase, for the links
+     * that no Meek rule orients, to prefer the direction the tester supports over an
+     * arbitrary choice.
      */
     CausalDirectionTester causalDirectionTester;
 
@@ -104,11 +106,12 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
     private final MeekOrientation meek;
 
     /**
-     * Constructor for the PC Algorithm.
+     * Constructor for the PC Algorithm. The algorithm registers itself as a listener of the edits of
+     * {@code probNet}.
      *
      * @param probNet               Probabilistic Network to learn, initially it contains only the nodes.
      * @param caseDatabase          Database of cases
-     * @param alpha                 Learning rate
+     * @param alpha                 The number added to every count when the parameters are learned
      * @param independenceTester    Independence test method
      * @param significanceLevel     Statistical significance level
      * @param causalDirectionTester Optional tester for orienting remaining links; may be null
@@ -137,8 +140,9 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
     }
 
     /**
-     * Initializes the algorithm. Resets phase and cache so that a fresh run
-     * (e.g. via the "Finish" button in the interactive dialog) starts from the beginning.
+     * Initializes the algorithm: sets the undirected graph the search starts from (see
+     * {@link IndependenceRelationsAlgorithm#init}) and resets the phase, the cache of
+     * independence tests and the edit history, so that the search starts from the beginning.
      */
     @Override
     public void init(ModelNetUse modelNetUse) {
@@ -157,8 +161,8 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
      * if there are no more edits to consider. When the current phase has none,
      * it returns the best edit of the next phase without moving to it.
      *
-     * @param onlyAllowedEdits the only allowed edits
-     * @param onlyPositiveEdits the only positive edits
+     * @param onlyAllowedEdits  if true, only allowed edits are considered
+     * @param onlyPositiveEdits if true, only positive edits are considered
      * @return LearningEditProposal, or null if no edits are available.
      */
     @Override
@@ -230,11 +234,12 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
      * <p>
      * For {@code INITIAL_PHASE}, delegates to {@link SkeletonDiscovery}.
      * For orientation phases, delegates to {@link ColliderOrientation} or
-     * {@link MeekOrientation} as appropriate.
+     * {@link MeekOrientation} as appropriate. When the current phase has no edit
+     * left, moves the algorithm to the next phase and searches there.
      *
      * @param onlyAllowedEdits  if true, only allowed edits are considered
      * @param onlyPositiveEdits if true, only positive edits are considered
-     * @return LearningEditProposal
+     * @return LearningEditProposal, or null when no phase has an edit left
      */
     public LearningEditProposal getOptimalEdit(boolean onlyAllowedEdits, boolean onlyPositiveEdits) {
         if (phase == Phase.INITIAL_PHASE) {
@@ -260,14 +265,13 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
     }
 
     /**
-     * Returns the {@code PCEditProposal} with the
-     * {@code DirectLinkEdit} depending on which stage is the algorithm.
-     * If the "head to head" orientations have not been done, then, the
-     * DirectLinkEdit contains these edits. Else, it contains the remaining
-     * orientations.
+     * Returns the next orientation of a collider (head-to-head links). When there is none and
+     * no collider orientation has been returned since the edit history was last reset, it moves
+     * the algorithm to the orientation of the remaining links and returns the first of them,
+     * moving to the end of the orientation when there is none either.
      *
-     * @param onlyAllowedEdits the only allowed edits
-     * @return LearningEditProposal the orientation edit
+     * @param onlyAllowedEdits if true, only allowed orientations are considered
+     * @return LearningEditProposal the orientation edit, or null if there is none
      */
     public LearningEditProposal getOrientationEdit(boolean onlyAllowedEdits) {
         LearningEditProposal bestEdit = colliders.findEdit(onlyAllowedEdits);
@@ -285,7 +289,8 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
     }
 
     /**
-     * Returns the motivation of the edit.
+     * Returns the motivation of the edit: the cached independence test for a link removal, and a
+     * text for a collider orientation or for an orientation of a remaining link; null for any other edit.
      */
     @Override public LearningEditMotivation getMotivation(PNEdit edit) {
         Node nodeX, nodeY, nodeZ;
@@ -489,7 +494,7 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
     // ---- Utilities ----
 
     /**
-     * @return int The number of neighbors of the node with the maximum
+     * Returns the largest number of neighbors of a node of the network.
      */
     private int maxOfAdjacencies() {
         int max = 0;
@@ -502,14 +507,15 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
     }
 
     /**
-     * Returns a list of the subsets of size n of the given set
+     * Returns a list of the subsets of size {@code subSetsSize} of the given set,
+     * each one with its nodes in the order of {@code set}
      *
      * @param set         {@code List} of
      *                    {@code Node} from which extract the subsets.
      * @param subSetsSize size of the subsets.
      * @return {@code List} of {@code List} of
      * {@code Node}. Each {@code List} of {@code Node}
-     * is one of the subsets of size n.
+     * is one of the subsets of size {@code subSetsSize}.
      */
     public static List<List<Node>> subSetsOfSize(List<Node> set, int subSetsSize) {
 
@@ -565,20 +571,22 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
     }
 
     /**
-     * Given a RemoveLinkEdit, this method returns the same link with the inverse
-     * direction. For example, if the parameter edit is a RemoveLinkEdit A-&gt;B,
-     * it returns the RemoveLinkEdit B-&gt;A
+     * Given a RemoveLinkEdit, this method returns the removal of the undirected link
+     * between the same two nodes, with the nodes in the inverse order. For example,
+     * if the parameter edit is a RemoveLinkEdit A-&gt;B or A-B, it returns the
+     * RemoveLinkEdit B-A
      *
      * @param edit RemoveLinkEdit to be inverted
-     * @return RemoveLinkEdit with the inverse direction
+     * @return undirected RemoveLinkEdit with the nodes in the inverse order
      */
     public RemoveLinkEdit inverseEdit(RemoveLinkEdit edit) {
         return new RemoveLinkEdit(probNet, edit.getVariableTo(), edit.getVariableFrom(), false);
     }
 
     /**
-     * @param edit the edit
-     * @param consideredEdits the considered edits
+     * Checks whether {@code consideredEdits} contains {@code edit} or the removal of
+     * the link between the same nodes in the inverse order, directed like {@code edit}.
+     *
      * @return true if the edit has already been considered, false otherwise
      */
     public boolean alreadyConsidered(BaseLinkEdit edit, Set<PNEdit> consideredEdits) {

@@ -6,8 +6,8 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Helper class to manage edit history for hill-climbing style algorithms.
- * Uses a {@link Set} for O(1) lookup instead of a List.
+ * The link edits that a search algorithm has already considered in its current search cycle.
+ * Two edits are the same when they are of the same class and join the same variables in the same way.
  */
 public class EditHistorySupport {
 

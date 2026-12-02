@@ -33,8 +33,7 @@ import java.util.List;
  * where k is the number of non-empty Z strata.
  *
  * <p>For variables with more than two states this tester falls back to the
- * Pearson chi-square approximation, since exact enumeration for general r×c
- * tables (Freeman–Halton) is computationally prohibitive.
+ * Pearson chi-square approximation.
  *
  * <p>This tester is most appropriate when the dataset is small or when some
  * cells of the contingency table have very low counts, making asymptotic

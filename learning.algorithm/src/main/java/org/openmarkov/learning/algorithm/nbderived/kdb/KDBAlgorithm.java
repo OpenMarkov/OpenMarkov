@@ -20,12 +20,17 @@ import org.openmarkov.learning.metric.cmi.mutualInformation.MutualInformationMet
 import java.util.LinkedList;
 
 
+/**
+ * K-dependence Bayesian classifier: the features are taken one at a time, each time the one whose link from the
+ * class gets the highest score of {@code unconditionedMetric}, and each feature gets as parents the class and up
+ * to k of the features taken before it, those whose link to it gets the highest score of {@code metric}.
+ */
 @LearningAlgorithmType(name = "K-Dependence Bayesian classifier", discriminative = true, supportsUnobservedVariables = false,
 		metrics = {"ConditionalMutualInformation", "MutualInformation"})
 public class KDBAlgorithm extends DiscriminativeAlgorithm {
     
     
-    /**
+    /*
      * KDB Algorithm
      * 1. For each feature Xi, compute mutual information I(Xi;C) where C is the class
      * 2. Compute class conditional mutual information I(Xi; Xj|C) for each pair of features Xi and Xj where i!=j
@@ -35,7 +40,7 @@ public class KDBAlgorithm extends DiscriminativeAlgorithm {
      * 	5.1. Select feature Xmax which is not in S and has the largest value I(Xmax;C)
      * 	5.2. Add a node to BN representing Xmax
      * 	5.3. Add an arc from C to Xmax in BN
-     * 	5.4. Add m=min(|S|,k) arcs from m distinct features Xj in S with the highest value for I(max;Xj|C).
+     * 	5.4. Add m=min(|S|,k) arcs from m distinct features Xj in S with the highest value for I(Xmax;Xj|C).
      * 	5.5. Add Xmax to S
      */
     
@@ -45,17 +50,34 @@ public class KDBAlgorithm extends DiscriminativeAlgorithm {
      */
     private int kDependence;
     /**
-     * Domain features - Step 5
+     * Names of the features already taken (the list S in the steps above), in the order they were taken
      */
     private LinkedList<String> domainFeatures;
     
     
+    /**
+     * Creates the algorithm with k = 0, which gives naive Bayes, and initializes {@code unconditioned} with the
+     * network and the database.
+     *
+     * @param metric        the metric that scores the links between two features
+     * @param unconditioned the metric that scores the links from the class to a feature
+     * @param alpha         the number added to every count when the parameters are learned
+     */
     public KDBAlgorithm(ProbNet probNet, CaseDatabase caseDatabase, Metric metric, Metric unconditioned, Double alpha) {
         super(probNet, caseDatabase, metric, alpha);
         unconditionedMetric = unconditioned;
         unconditionedMetric.init(probNet, caseDatabase);
     }
     
+    /**
+     * Creates the algorithm and initializes {@code unconditioned} with the network and the database.
+     *
+     * @param metric        the metric that scores the links between two features
+     * @param unconditioned the metric that scores the links from the class to a feature
+     * @param alpha         the number added to every count when the parameters are learned
+     * @param kDependence   the largest number of features that can be parents of a feature; a larger value is
+     *                      reduced to the number of nodes of the network minus two
+     */
     public KDBAlgorithm(ProbNet probNet, CaseDatabase caseDatabase, Metric metric, Metric unconditioned, Double alpha, int kDependence) {
         this(probNet, caseDatabase, metric, unconditioned, alpha);
         this.kDependence = Math.min(kDependence, probNet.getNumNodes() - 2);
@@ -84,10 +106,11 @@ public class KDBAlgorithm extends DiscriminativeAlgorithm {
     }
     
     /**
-     * Method to obtain the edit with the highest associated score.
+     * Returns the next link of the algorithm and marks it as considered. While the last feature taken still lacks
+     * feature parents, it is the best link to it from another feature taken; otherwise, it is the link from the class
+     * to the next feature to take (step 5.1), which is added to the features taken.
      *
-     * @param learnedNet net to learn.
-     * @return {@code PNEdit} edit with the highest associated score.
+     * @return the link to add with its score, or {@code null} if there is none
      */
     @Override
     protected LearningEditProposal getOptimalEdit(boolean onlyAllowedEdits,
@@ -131,10 +154,8 @@ public class KDBAlgorithm extends DiscriminativeAlgorithm {
     }
     
     /**
-     * Checks whether we need to compute a new Xmax -- step 5.1. KDB algorithm
-     *
-     * @param xMax the x max
-     * @return the result
+     * Checks whether we need to compute a new Xmax -- step 5.1. KDB algorithm: true when {@code xMax} is
+     * {@code null} or already has all its feature parents.
      */
     private boolean needToComputeXMax(Node xMax) {
         return xMax == null || (xMax.getNumParents() - 1) >= Math.min(kDependence, domainFeatures.size() - 1);
@@ -144,7 +165,7 @@ public class KDBAlgorithm extends DiscriminativeAlgorithm {
     /**
      * Returns the last node that has been added only if there are parent-connections pending for this node
      *
-     * @return Node to connect
+     * @return Node to connect, or {@code null} if there is none
      */
     private Node getLastXMaxWithPendingArcs() {
         Node node = !domainFeatures.isEmpty() && (probNet.getNode(domainFeatures.getLast())
@@ -155,9 +176,10 @@ public class KDBAlgorithm extends DiscriminativeAlgorithm {
     
     
     /**
-     * Provides the feature not in the domainFeature list that returns the highest IM value
+     * Returns the link from the class to the feature not yet taken whose link from the class gets the highest
+     * positive score of {@code unconditionedMetric}.
      *
-     * @return Best Class-XMaxFeature edit
+     * @return Best Class-XMaxFeature edit, or {@code null} if no feature left has a positive score
      */
     private BaseLinkEdit getNewXMaxFeatureEdit() {
         

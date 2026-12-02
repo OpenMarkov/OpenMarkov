@@ -15,10 +15,9 @@ import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.util.ModelNetUse;
 
 /**
- * This class implements the basic structure of any algorithm based on the
- * independence relations approach.
- * The particular behavior of each algorithm is given by the
- * <i>editionsGenerator</i> class.
+ * Base class of the learning algorithms that find the network structure from the
+ * independence relations among the variables of the database, starting from an
+ * undirected graph.
  *
  * @author joliva
  * @author manuel
@@ -36,7 +35,7 @@ public abstract class IndependenceRelationsAlgorithm extends LearningAlgorithm {
 	 *
 	 * @param probNet      the probabilistic network to learn
 	 * @param caseDatabase the case database to learn from
-	 * @param alpha        the significance level for independence tests
+	 * @param alpha        the number added to every count when the parameters are learned
 	 */
 	public IndependenceRelationsAlgorithm(ProbNet probNet, CaseDatabase caseDatabase, double alpha) {
 		super(probNet, caseDatabase, alpha);
@@ -44,7 +43,10 @@ public abstract class IndependenceRelationsAlgorithm extends LearningAlgorithm {
 
 	/**
 	 * Initializes the algorithm depending on the model net use selected
-	 * by the user.
+	 * by the user: replaces the links of the network with a complete undirected
+	 * graph or, when the user allows removing or inverting links but not adding them
+	 * and does not take the node positions of the model net, with the same links made
+	 * undirected.
 	 *
 	 * @param modelNetUse the model network usage configuration
 	 */

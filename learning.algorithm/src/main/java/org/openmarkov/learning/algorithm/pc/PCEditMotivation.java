@@ -20,8 +20,7 @@ import java.util.Locale;
  * in the PC algorithm. It contains both the statistical score (e.g., p-value)
  * obtained from an independence test and the separation set that led to this decision.
  * <p>
- * It is mainly used to record why a link was oriented or removed during
- * the causal discovery process.
+ * It records why a link is removed during the skeleton discovery phase.
  */
 public class PCEditMotivation extends ScoreEditMotivation {
 
@@ -75,9 +74,11 @@ public class PCEditMotivation extends ScoreEditMotivation {
      * <p>
      * The comparison is based on:
      * <ol>
-     *     <li>The size of the separation set (larger separation sets are considered greater).</li>
+     *     <li>The size of the separation set (smaller separation sets are considered greater).</li>
      *     <li>If the sizes are equal, the comparison defined in {@link ScoreEditMotivation} is used.</li>
      * </ol>
+     * This motivation is greater than {@code null} and equal to any motivation that is not a
+     * {@code PCEditMotivation}.
      *
      * @param otherEdit another edit motivation.
      * @return A negative integer, zero, or a positive integer as this motivation

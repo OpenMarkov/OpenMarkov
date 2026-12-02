@@ -83,12 +83,12 @@ public class EMAlgorithm extends LearningAlgorithm {
      * @param alpha        Dirichlet prior strength used by the M-step smoothing
      *                     {@code theta = (count + alpha * prior) / (parentCount + alpha)};
      *                     {@code alpha = 0} gives the maximum-likelihood estimate. The prior
-     *                     mean is the network's initial (uniform) CPT.
+     *                     mean is the table each potential holds when learning starts
+     *                     (uniform for a node whose potential is uniform).
      */
     public EMAlgorithm(ProbNet probNet, CaseDatabase caseDatabase, Double alpha) {
         super(probNet, caseDatabase, alpha);
-        // TODO: support a non-uniform prior mean. Currently the prior is the initial
-        // (uniform) CPT, so alpha only pulls the estimates toward the uniform distribution.
+        // TODO: support a prior mean other than the tables the network holds when learning starts.
     }
     
     @Override
@@ -115,7 +115,9 @@ public class EMAlgorithm extends LearningAlgorithm {
     }
     
     /**
-     * Parametric learning
+     * Learns with EM the conditional probabilities of the network, including the noisy parameters
+     * of its ICI potentials, stores them in the network and returns the same network.
+     * With an empty database the network is left untouched.
      */
     @Override
     public ProbNet parametricLearning() throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException {
@@ -249,6 +251,13 @@ public class EMAlgorithm extends LearningAlgorithm {
         }
     }
     
+    /**
+     * Returns a copy of the network, sharing its potentials, in which each uniform potential is replaced
+     * by a uniform table and each ICI potential is expanded into one node per noisy table (plus the leaky
+     * node, if any). Fills {@code potentials} with the tables to learn, {@code iciSubpotentials} with the
+     * noisy tables of each ICI potential and {@code tablesOfUniformNodes} with the tables that replace
+     * uniform potentials.
+     */
     private static ProbNet adaptNetwork(ProbNet probNet, List<TablePotential> potentials,
                                         Map<ICIPotential, List<TablePotential>> iciSubpotentials,
                                         List<TablePotential> tablesOfUniformNodes) {
@@ -336,20 +345,17 @@ public class EMAlgorithm extends LearningAlgorithm {
         return null;
     }
     
+    /**
+     * Computes, for one case of the database, the joint probability of the variables of each conditional
+     * probability potential of the expanded network given the values observed in the case (a value
+     * {@code "?"} is not entered as a finding), keyed by the first variable of the potential.
+     */
     private static class JointProbabilityCalculator implements Callable<Map<Variable, TablePotential>> {
         private List<Variable> variables;
         private int[] dataCase;
         private HuginPropagation inferenceAlgorithm;
         private ProbNet expandedNet;
         
-        /**
-         * Constructor for JointProbabilityCalculator.
-         *
-         * @param variables          the variables
-         * @param dataCase           the data case
-         * @param inferenceAlgorithm the inference algorithm
-         * @param expandedNet        the expanded net
-         */
         public JointProbabilityCalculator(List<Variable> variables, int[] dataCase, HuginPropagation inferenceAlgorithm,
                                           ProbNet expandedNet) {
             this.variables = variables;

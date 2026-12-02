@@ -70,10 +70,10 @@ class MeekOrientation {
     // ---- Meek R1 ----
 
     /**
-     * Meek Rule R1: for each undirected edge B-C, if there exists A->B where A and C
-     * are not adjacent, orient B->C.
+     * Meek Rule R1: for each undirected edge B-C, if there exists {@code A->B} where A and C
+     * are not adjacent, orient {@code B->C}.
      * <p>
-     * Rationale: orienting C->B instead would create a new unshielded collider A->B<-C
+     * Rationale: orienting {@code C->B} instead would create a new unshielded collider {@code A->B<-C}
      * (unshielded because A and C are not adjacent), contradicting the collider set.
      */
     private LearningEditProposal meekR1(boolean onlyAllowedEdits) {
@@ -92,7 +92,7 @@ class MeekOrientation {
         return r1Orients(nodeB, nodeC) ? buildOrientProposal(nodeB, nodeC, "Meek R1", onlyAllowedEdits) : null;
     }
 
-    /** Whether there is A->B with A not adjacent to C. */
+    /** Whether there is {@code A->B} with A not adjacent to C. */
     private static boolean r1Orients(Node nodeB, Node nodeC) {
         return nodeB.getParents().stream().anyMatch(nodeA -> !nodeA.getNeighbors().contains(nodeC));
     }
@@ -100,10 +100,10 @@ class MeekOrientation {
     // ---- Meek R2 ----
 
     /**
-     * Meek Rule R2: for each undirected edge A-C, if there exists a directed path A=>C,
-     * orient A->C.
+     * Meek Rule R2: for each undirected edge A-C, if there exists a directed path {@code A=>C},
+     * orient {@code A->C}.
      * <p>
-     * Rationale: orienting C->A instead would create a directed cycle.
+     * Rationale: orienting {@code C->A} instead would create a directed cycle.
      */
     private LearningEditProposal meekR2(boolean onlyAllowedEdits) {
         for (Link<Node> link : pc.sortedLinks()) {
@@ -121,7 +121,7 @@ class MeekOrientation {
         return r2Orients(nodeA, nodeC) ? buildOrientProposal(nodeA, nodeC, "Meek R2", onlyAllowedEdits) : null;
     }
 
-    /** Whether there is a directed path A=>C. */
+    /** Whether there is a directed path {@code A=>C}. */
     private boolean r2Orients(Node nodeA, Node nodeC) {
         return pc.net().existsPath(nodeA, nodeC, true, Collections.emptyList());
     }
@@ -130,11 +130,11 @@ class MeekOrientation {
 
     /**
      * Meek Rule R3: for each undirected edge D-A, if there exist two distinct nodes B and C
-     * such that D-B (undirected), D-C (undirected), B->A, C->A, and B not adjacent to C,
-     * orient D->A.
+     * such that D-B (undirected), D-C (undirected), {@code B->A}, {@code C->A}, and B not adjacent to C,
+     * orient {@code D->A}.
      * <p>
-     * Rationale: orienting A->D instead would create a new unshielded collider at D
-     * in the path B->A->D<-C, since B and C are not adjacent.
+     * Rationale: orienting {@code A->D} instead would create a new unshielded collider at D
+     * in the path {@code B->A->D<-C}, since B and C are not adjacent.
      */
     private LearningEditProposal meekR3(boolean onlyAllowedEdits) {
         for (Link<Node> link : pc.sortedLinks()) {

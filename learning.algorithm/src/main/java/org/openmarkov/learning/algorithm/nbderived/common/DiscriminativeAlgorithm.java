@@ -32,7 +32,8 @@ public abstract class DiscriminativeAlgorithm extends ScoreAndSearchAlgorithm im
     protected final EditHistorySupport editHistory = new EditHistorySupport();
 
     /**
-     * Metric used to compute the Conditional Mutual Information for each pair of nodes conditioned to the class variable
+     * Metric that scores the links from the class variable to a feature, in the algorithms that receive it
+     * in their constructor; {@code null} in the others.
      */
     protected Metric unconditionedMetric;
 
@@ -44,7 +45,7 @@ public abstract class DiscriminativeAlgorithm extends ScoreAndSearchAlgorithm im
      * @param probNet      the probabilistic network to learn
      * @param caseDatabase the case database to learn from
      * @param metric       the scoring metric for evaluating inter-feature links
-     * @param alpha        smoothing or significance parameter
+     * @param alpha        the number added to every count when the parameters are learned
      */
     public DiscriminativeAlgorithm(ProbNet probNet, CaseDatabase caseDatabase, Metric metric, Double alpha) {
         super(probNet, caseDatabase, metric, alpha);

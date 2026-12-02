@@ -6,14 +6,11 @@ import org.openmarkov.core.model.network.Node;
  * Immutable representation of an unordered pair of nodes.
  * <p>
  * This class ensures that (X,Y) and (Y,X) are treated as equal by enforcing
- * a canonical order based on node names. This is critical for the PC
- * Algorithm's
- * cache mechanism, which stores independence test results keyed by node pairs.
+ * a canonical order based on node names. The PC algorithm's cache stores the
+ * independence test results keyed by node pairs.
  * <p>
- * <b>Canonical Ordering:</b> Nodes are ordered lexicographically by name to
- * ensure
- * deterministic behavior across different JVM executions. This prevents issues
- * where {@code System.identityHashCode()} might produce different orderings.
+ * <b>Canonical Ordering:</b> Nodes are ordered lexicographically by name, so the
+ * order is the same in every run.
  * <p>
  * <b>Usage Example:</b>
  * 
@@ -34,6 +31,8 @@ public record NodePair(Node first, Node second) {
     /**
      * Compact canonical constructor that validates and enforces canonical ordering.
      * The nodes are ordered by name to ensure (A,B) and (B,A) are equivalent.
+     *
+     * @throws IllegalArgumentException if either node is {@code null}
      */
     public NodePair {
         if (first == null || second == null) {
@@ -54,9 +53,10 @@ public record NodePair(Node first, Node second) {
      * Factory method for creating a NodePair with automatic ordering.
      * This is the preferred way to create NodePair instances.
      * 
-     * @param nodeA first node
-     * @param nodeB second node
+     * @param nodeA one of the nodes
+     * @param nodeB the other node
      * @return a NodePair with nodes in canonical order
+     * @throws IllegalArgumentException if either node is {@code null}
      */
     public static NodePair of(Node nodeA, Node nodeB) {
         if (nodeA == null || nodeB == null) {

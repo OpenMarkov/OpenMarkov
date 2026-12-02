@@ -27,8 +27,8 @@ import org.openmarkov.learning.core.util.ModelNetUse;
 import org.openmarkov.learning.core.util.ScoreEditMotivation;
 
 /**
- * This class implements the basic structure of the classic hill climber
- * algorithm.
+ * Structure learning by hill climbing: starting from the current network, each step
+ * adds, removes or inverts the link whose edit gets the highest score from the metric.
  *
  * @author joliva
  * @author manuel
@@ -74,9 +74,10 @@ public class HillClimbingAlgorithm extends ScoreAndSearchAlgorithm {
 	 *
 	 * @param probNet      The probabilistic network to learn
 	 * @param caseDatabase The database of cases for learning
-	 * @param alpha        Significance level parameter (usage depends on metric)
-	 * @param metric       The scoring metric used to evaluate edits (e.g., BIC,
-	 *                     AIC, K2)
+	 * @param alpha        The number added to every count when the parameters are
+	 *                     learned
+	 * @param metric       The scoring metric used to evaluate edits (e.g., K2,
+	 *                     AIC, MDL)
 	 */
 	public HillClimbingAlgorithm(ProbNet probNet, CaseDatabase caseDatabase, Double alpha, Metric metric) {
 		super(probNet, caseDatabase, metric, alpha);
@@ -90,7 +91,8 @@ public class HillClimbingAlgorithm extends ScoreAndSearchAlgorithm {
 	 *
 	 * @param probNet       The probabilistic network to learn
 	 * @param caseDatabase  The database of cases for learning
-	 * @param alpha         Significance level parameter (usage depends on metric)
+	 * @param alpha         The number added to every count when the parameters are
+	 *                      learned
 	 * @param metric        The scoring metric used to evaluate edits
 	 * @param maxNumParents Maximum number of parents allowed for any node;
 	 *                      a value of 0 means no limit
@@ -110,11 +112,7 @@ public class HillClimbingAlgorithm extends ScoreAndSearchAlgorithm {
 	}
 
 	/**
-	 * Returns the motivation (score) for a given edit.
-	 * <p>
-	 * <b>Note:</b> There is an open question about whether the score should come
-	 * from the metric (current implementation) or from inference. The metric-based
-	 * approach is computationally efficient but may not capture all dependencies.
+	 * Returns the motivation (score) for a given edit: the score the metric gives it.
 	 *
 	 * @param edit The proposed network edit
 	 * @return A ScoreEditMotivation containing the metric score for this edit
@@ -127,14 +125,16 @@ public class HillClimbingAlgorithm extends ScoreAndSearchAlgorithm {
 
 	/**
 	 * This method returns the best edit (and its associated score)
-	 * that can be done to the network that is being learnt.
+	 * that can be done to the network that is being learnt, after forgetting
+	 * the edits returned before.
 	 *
 	 * @param onlyAllowedEdits  If this parameter is true, only those edits
 	 *                          that do not provoke a ConstraintViolatedException
 	 *                          are returned
 	 * @param onlyPositiveEdits If this parameter is true, only those
 	 *                          edits with a positive associated score are returned.
-	 * @return {@code LearningEditProposal} with the best edit and its score.
+	 * @return {@code LearningEditProposal} with the best edit and its score, or
+	 *         {@code null} if there is none.
 	 */
 	@Override
 	public LearningEditProposal getBestEdit(boolean onlyAllowedEdits, boolean onlyPositiveEdits) {
@@ -144,14 +144,16 @@ public class HillClimbingAlgorithm extends ScoreAndSearchAlgorithm {
 
 	/**
 	 * This method returns the next best edit (and its associated score)
-	 * that can be done to the network that is being learnt.
+	 * that can be done to the network that is being learnt: the best one among
+	 * those not returned since the last call to {@link #getBestEdit}.
 	 *
 	 * @param onlyAllowedEdits  If this parameter is true, only those edits
 	 *                          that do not provoke a ConstraintViolatedException
 	 *                          are returned
 	 * @param onlyPositiveEdits If this parameter is true, only those
 	 *                          edits with a positive associated score are returned.
-	 * @return {@code LearningEditProposal} with the best edit and its score.
+	 * @return {@code LearningEditProposal} with the best edit and its score, or
+	 *         {@code null} if there is none.
 	 */
 	@Override
 	public LearningEditProposal getNextEdit(boolean onlyAllowedEdits, boolean onlyPositiveEdits) {
@@ -189,10 +191,11 @@ public class HillClimbingAlgorithm extends ScoreAndSearchAlgorithm {
 	}
 
 	/**
-	 * Method to obtain the edit with the highest associated score.
+	 * Returns the link addition, removal or inversion with the highest score that
+	 * has not been considered yet, and marks it as considered.
 	 *
 	 * @param learnedNet net to learn.
-	 * @return {@code PNEdit} edit with the highest associated score.
+	 * @return the edit with the highest score, or {@code null} if there is none.
 	 */
 	private LearningEditProposal getOptimalEdit(ProbNet learnedNet, boolean onlyAllowedEdits,
 			boolean onlyPositiveEdits) {

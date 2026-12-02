@@ -20,9 +20,9 @@ import java.util.*;
  * Implements the head-to-head orientation phase (collider detection) of the PC algorithm.
  * <p>
  * For every unconnected pair (X, Z) that share a common neighbor Y, if Y is not in the
- * separation set S(X, Z), then orient X->Y<-Z (a v-structure / collider).
+ * separation set S(X, Z), then orient {@code X->Y<-Z} (a v-structure / collider).
  * <p>
- * This implementation correctly handles partially oriented graphs (e.g., A->B, B->E, C--E)
+ * This implementation correctly handles partially oriented graphs (e.g., {@code A->B, B->E, C--E})
  * by orienting only the remaining undirected edges and avoiding redundant re-orientations.
  *
  * @author Manuel Arias
@@ -37,7 +37,7 @@ class ColliderOrientation {
     }
 
     /**
-     * Detects and orients head-to-head (v-structure) patterns X->Y<-Z.
+     * Detects and orients head-to-head (v-structure) patterns {@code X->Y<-Z}.
      * <p>
      * Iterates over every possible middle node Y and each unordered pair (X, Z) of Y's
      * neighbors. For each unshielded triple (X-Y-Z where X and Z are not adjacent),
@@ -96,8 +96,9 @@ class ColliderOrientation {
     // ---- internal ----
 
     /**
-     * Attempts to create and return a compound orientation edit for the collider X->Y<-Z.
-     * Only undirected edges are oriented; already-directed edges are skipped.
+     * Attempts to create and return a compound orientation edit for the collider {@code X->Y<-Z}.
+     * Only undirected edges are oriented; already-directed edges, orientations that would create a
+     * cycle or break a constraint, and orientations that contradict a separation set are skipped.
      *
      * @return the proposal, or {@code null} if the orientation is blocked, duplicate, or empty
      */

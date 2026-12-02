@@ -37,7 +37,8 @@ public class ANMCausalDirectionTester implements CausalDirectionTester {
      * @param caseDatabase the case database
      * @param nodeX        the candidate cause node
      * @param nodeY        the candidate effect node
-     * @return p-value in [0, 1]; higher values support X → Y
+     * @return p-value in [0, 1]; higher values support X → Y. It is 0 when either variable is
+     *         not in the database or the database has no cases.
      */
     @Override
     public double testDirection(CaseDatabase caseDatabase, Node nodeX, Node nodeY) {

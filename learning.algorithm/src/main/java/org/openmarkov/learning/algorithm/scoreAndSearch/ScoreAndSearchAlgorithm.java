@@ -13,10 +13,9 @@ import org.openmarkov.learning.metric.Metric;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 
 /**
- * This class implements the basic structure of any algorithm based on the
- * score-and-search approach.
- * The particular behavior of each algorithm is given by the
- * {@code editionsGenerator} class.
+ * Base class of the learning algorithms that search for the network structure
+ * guided by a metric that scores each candidate edit. Each subclass decides
+ * which edits it considers.
  *
  * @author joliva
  * @author manuel
@@ -32,12 +31,13 @@ public abstract class ScoreAndSearchAlgorithm extends LearningAlgorithm {
 	protected Metric metric;
 
 	/**
-	 * Constructs a score-and-search algorithm with the given metric.
+	 * Constructs a score-and-search algorithm with the given metric, and initializes
+	 * the metric with the network and the database.
 	 *
 	 * @param probNet      the probabilistic network to learn
 	 * @param caseDatabase the case database to learn from
 	 * @param metric       the scoring metric used to evaluate edits
-	 * @param alpha        significance level or smoothing parameter
+	 * @param alpha        the number added to every count when the parameters are learned
 	 */
 	public ScoreAndSearchAlgorithm(ProbNet probNet, CaseDatabase caseDatabase, Metric metric, Double alpha) {
 		super(probNet, caseDatabase, alpha);

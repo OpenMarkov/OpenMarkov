@@ -28,12 +28,18 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 
 
+/**
+ * Superparent naive Bayes: starting from naive Bayes, it chooses as superparent the feature that, made parent of
+ * the other features, gives the highest classification accuracy, and adds the link from it to the orphan (a feature
+ * whose only parent is the class) that most improves the accuracy. When created with {@code sp} true, a single
+ * superparent is linked to all the orphans in one step.
+ */
 @LearningAlgorithmType(name = "Superparent naive Bayes", discriminative = true, supportsUnobservedVariables = false,
 		metrics = "Accuracy")
 public class SuperParentNBAlgorithm extends DiscriminativeAlgorithm {
     
     
-    /**
+    /*
      *         SUPERPARENT ALGORITHM
      *             0. Initialize network to naive Bayes.
      *             1. Evaluate the current classifier.
@@ -51,10 +57,25 @@ public class SuperParentNBAlgorithm extends DiscriminativeAlgorithm {
     /** The accuracy of each set of links between features that has been scored, keyed by those links. */
     private final Map<Set<String>, Double> accuracies = new HashMap<>();
     
+    /**
+     * Creates the algorithm, which adds one link at a time.
+     *
+     * @param metric the metric that computes the classification accuracy (an {@link Accuracy})
+     * @param alpha  the number added to every count when the parameters are learned and when the accuracy is
+     *               computed
+     */
     public SuperParentNBAlgorithm(ProbNet probNet, CaseDatabase caseDatabase, Metric metric, Double alpha) {
         super(probNet, caseDatabase, metric, alpha);
     }
     
+    /**
+     * Creates the algorithm.
+     *
+     * @param metric the metric that computes the classification accuracy (an {@link Accuracy})
+     * @param alpha  the number added to every count when the parameters are learned and when the accuracy is
+     *               computed
+     * @param sp     {@code true} to link a single superparent to all the orphans in one step
+     */
     public SuperParentNBAlgorithm(ProbNet probNet, CaseDatabase caseDatabase, Metric metric, Double alpha, boolean sp) {
         this(probNet, caseDatabase, metric, alpha);
         this.sameSP = sp;
@@ -84,10 +105,12 @@ public class SuperParentNBAlgorithm extends DiscriminativeAlgorithm {
     
     
     /**
-     * Method to obtain the edit with the highest associated score.
+     * Returns a link from the superparent with the highest accuracy to an orphan, and marks it as considered: with
+     * {@code onlyPositiveEdits}, the link that most improves the accuracy of the network as it is, if any. When the
+     * algorithm was created with {@code sp} true, it returns instead the links from that superparent to all the
+     * orphans, as one edit, provided the network has no superparent yet.
      *
-     * @param learnedNet net to learn.
-     * @return {@code PNEdit} edit with the highest associated score.
+     * @return the edit with its accuracy, or {@code null} if there is none
      */
     @Override
     protected LearningEditProposal getOptimalEdit(boolean onlyAllowedEdits,
@@ -186,7 +209,7 @@ public class SuperParentNBAlgorithm extends DiscriminativeAlgorithm {
         });
     }
     
-    /** The links between features of the network, together with {@code added}, written as «parent->child». */
+    /** The links between features of the network, together with {@code added}, written as {@code parent->child}. */
     private Set<String> linksBetweenFeatures(List<? extends PNEdit> added) {
         Set<String> links = new TreeSet<>();
         for (Node node : getNonRootNodes()) {

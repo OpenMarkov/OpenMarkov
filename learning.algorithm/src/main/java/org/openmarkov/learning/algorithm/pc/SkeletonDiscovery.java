@@ -29,14 +29,15 @@ import java.util.*;
  */
 class SkeletonDiscovery {
 
+    /** Score cached for a pair of nodes whose link has been removed. */
     static final int ALREADY_DONE = -1;
 
     private final PCAlgorithm pc;
 
     /**
      * PC-Stable: current conditioning-set depth being explored.
-     * Persists across getBestEdit calls so all removals at depth d are found before
-     * advancing to depth d+1.
+     * Persists across calls to {@link #findEdit} until {@link #resetState} so all removals
+     * at depth d are found before advancing to depth d+1.
      */
     private int stableDepth = 0;
 
@@ -206,7 +207,8 @@ class SkeletonDiscovery {
      * Evaluates separation sets for a given pair of nodes and updates the cache.
      * The candidate sets are the subsets of the neighbors of X and those of the neighbors of Y.
      * Always caches the best separation set found regardless of the significance level;
-     * the onlyPositiveEdits filtering is applied later when displaying the table.
+     * the significance level is applied later, by {@link #getOptimalEditFromCache} when
+     * onlyPositiveEdits is true. Nothing is cached when no test scores above 0.
      */
     private void evaluateSeparationSets(Node nodeX, Node nodeY, int adjacencySize) {
         double bestScore = 0.0;
@@ -232,7 +234,11 @@ class SkeletonDiscovery {
     }
 
     /**
-     * Returns the optimal edit from the cache, according to the PC algorithm.
+     * Returns the optimal edit from the cache, according to the PC algorithm: the removal of the link
+     * whose cached test is greatest (see {@link PCEditMotivation#compareTo}) among the links that are
+     * not blocked and have not been returned since the history was last reset, and records it as
+     * returned. With onlyPositiveEdits, only tests whose p-value is above the significance level count;
+     * with onlyAllowedEdits, only removals that the constraints allow. Returns null if there is none.
      */
     LearningEditProposal getOptimalEditFromCache(boolean onlyAllowedEdits, boolean onlyPositiveEdits) {
         PCEditMotivation bestMotivation = null;

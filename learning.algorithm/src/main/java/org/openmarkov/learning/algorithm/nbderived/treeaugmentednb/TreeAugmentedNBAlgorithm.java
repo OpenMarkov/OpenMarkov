@@ -19,6 +19,11 @@ import org.openmarkov.learning.metric.cmi.mutualInformation.MutualInformationMet
 import java.util.List;
 
 
+/**
+ * Tree-augmented naive Bayes: a naive Bayes classifier whose features are also linked by the maximum weight
+ * spanning tree of the features, scored by the metric and directed away from the first feature of the network.
+ * Each feature has at most two parents: the class and its parent in the tree.
+ */
 @LearningAlgorithmType(name = "Tree augmented naive Bayes", discriminative = true, supportsUnobservedVariables = false,
 		metrics = "ConditionalMutualInformation")
 public class TreeAugmentedNBAlgorithm extends DiscriminativeAlgorithm {
@@ -55,10 +60,10 @@ public class TreeAugmentedNBAlgorithm extends DiscriminativeAlgorithm {
 
 
     /**
-     * Method to obtain the edit with the highest associated score.
+     * Returns the link of the tree with the highest score that has not been considered yet (any link between
+     * features when {@code onlyAllowedEdits} is false), and marks it as considered.
      *
-     * @param learnedNet net to learn.
-     * @return {@code PNEdit} edit with the highest associated score.
+     * @return the link to add with its score, or {@code null} if there is none
      */
     @Override
     protected LearningEditProposal getOptimalEdit(boolean onlyAllowedEdits,
