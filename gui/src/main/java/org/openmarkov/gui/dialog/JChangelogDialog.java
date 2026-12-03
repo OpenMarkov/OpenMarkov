@@ -76,7 +76,9 @@ public final class JChangelogDialog extends DialogBase {
         int lastCommitIndex = model.indexOf(Commit.LAST.get());
         
         if (currentCommitIndex != -1 && lastCommitIndex != -1) {
-            this.commitList.setSelectionInterval(Math.min(currentCommitIndex, lastCommitIndex), Math.max(currentCommitIndex, lastCommitIndex));
+            int first = Math.min(currentCommitIndex, lastCommitIndex);
+            int last = Math.max(currentCommitIndex, lastCommitIndex);
+            this.commitList.setSelectionInterval(first, Math.max(last - 1, first));
         } else if (Math.max(currentCommitIndex, lastCommitIndex) != -1) {
             this.commitList.setSelectedIndex(Math.max(currentCommitIndex, lastCommitIndex));
         }
