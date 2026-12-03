@@ -68,6 +68,8 @@ public class EditorCommandHandlerGenerator {
     private double diffX;
     private double diffY;
     
+    private @Nullable Node lastOperationProducedNode;
+    
     private final MouseAdapter preCommandMouseAdapter;
     private final KeyListener preCommandKeyListener;
     private final MouseAdapter postCommandMouseAdapter;
@@ -86,6 +88,9 @@ public class EditorCommandHandlerGenerator {
             
             @Override
             public void mousePressed(MouseEvent e) {
+                if (e.getClickCount() <= 1) {
+                    EditorCommandHandlerGenerator.this.lastOperationProducedNode = null;
+                }
                 EditorCommandHandlerGenerator.this.networkEditorPanel.requestFocus();
                 // requestFocusInWindow(); Activate if nodes can't be moved by arrows.
                 Graphics2D g = (Graphics2D) EditorCommandHandlerGenerator.this.networkEditorPanel.getGraphics();
@@ -380,7 +385,7 @@ public class EditorCommandHandlerGenerator {
                                            && this.networkEditorPanel.getVisualNetwork()
                                                                      .getElementInPosition(this.cursorPosition, this.graphics) == null)
                                    .withAction((_, _) -> {
-                                       EditorCommandHandlerGenerator.createNode(this.networkEditorPanel.getProbNet(), this.networkEditorPanel.getPreferredNodeToCreate(), this.cursorPosition, this.networkEditorPanel);
+                                       this.createNode(this.networkEditorPanel.getProbNet(), this.networkEditorPanel.getPreferredNodeToCreate(), this.cursorPosition, this.networkEditorPanel);
                                    }),
                 
                 BindingCommandGroup.of(Bindings.Network.CREATE_NEW_LINK_IN_LINK_CREATION, Binding.MeetCondition.ON_GAIN, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_PRESSED))
@@ -519,7 +524,7 @@ public class EditorCommandHandlerGenerator {
                                    )
                                    
                                    .withAction((_, _) -> requestPropertiesAfterCreateNode(
-                                           EditorCommandHandlerGenerator.createNode(this.networkEditorPanel.getProbNet(), NodeType.CHANCE, this.cursorPosition, this.networkEditorPanel))),
+                                           this.createNode(this.networkEditorPanel.getProbNet(), NodeType.CHANCE, this.cursorPosition, this.networkEditorPanel))),
                 
                 BindingCommandGroup.of(Bindings.Network.DEFINE_DECISION_NODE, Binding.MeetCondition.ON_GAIN, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_PRESSED))
                                    .processIf((_, _) -> this.selectionState == SelectionState.NOTHING
@@ -529,7 +534,7 @@ public class EditorCommandHandlerGenerator {
                                            && NodeTypeInfo.of(NodeType.DECISION)
                                                           .canBeUsedInProbnet(this.visualNetwork.getProbNet()))
                                    .withAction((_, _) -> requestPropertiesAfterCreateNode(
-                                           EditorCommandHandlerGenerator.createNode(this.networkEditorPanel.getProbNet(), NodeType.DECISION, this.cursorPosition, this.networkEditorPanel))),
+                                           this.createNode(this.networkEditorPanel.getProbNet(), NodeType.DECISION, this.cursorPosition, this.networkEditorPanel))),
                 
                 
                 BindingCommandGroup.of(Bindings.Network.DEFINE_UTILITY_NODE, Binding.MeetCondition.ON_GAIN, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_PRESSED))
@@ -540,7 +545,7 @@ public class EditorCommandHandlerGenerator {
                                            && NodeTypeInfo.of(NodeType.UTILITY)
                                                           .canBeUsedInProbnet(this.visualNetwork.getProbNet()))
                                    .withAction((_, _) -> requestPropertiesAfterCreateNode(
-                                           EditorCommandHandlerGenerator.createNode(this.networkEditorPanel.getProbNet(), NodeType.UTILITY, this.cursorPosition, this.networkEditorPanel))),
+                                           this.createNode(this.networkEditorPanel.getProbNet(), NodeType.UTILITY, this.cursorPosition, this.networkEditorPanel))),
                 
                 
                 BindingCommandGroup.of(Bindings.Network.DEFINE_EVENT_NODE, Binding.MeetCondition.ON_GAIN, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_PRESSED))
@@ -551,7 +556,7 @@ public class EditorCommandHandlerGenerator {
                                            && NodeTypeInfo.of(NodeType.EVENT)
                                                           .canBeUsedInProbnet(this.visualNetwork.getProbNet()))
                                    .withAction((_, _) -> requestPropertiesAfterCreateNode(
-                                           EditorCommandHandlerGenerator.createNode(this.networkEditorPanel.getProbNet(), NodeType.EVENT, this.cursorPosition, this.networkEditorPanel))),
+                                           this.createNode(this.networkEditorPanel.getProbNet(), NodeType.EVENT, this.cursorPosition, this.networkEditorPanel))),
                 
                 
                 BindingCommandGroup.of(Bindings.Network.CREATE_CHANCE_NODE, Binding.MeetCondition.ON_GAIN, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_PRESSED))
@@ -564,7 +569,7 @@ public class EditorCommandHandlerGenerator {
                                    )
                                    
                                    .withAction((_, _) ->
-                                                       EditorCommandHandlerGenerator.createNode(this.networkEditorPanel.getProbNet(), NodeType.CHANCE, this.cursorPosition, this.networkEditorPanel)),
+                                                       this.createNode(this.networkEditorPanel.getProbNet(), NodeType.CHANCE, this.cursorPosition, this.networkEditorPanel)),
                 
                 BindingCommandGroup.of(Bindings.Network.CREATE_DECISION_NODE, Binding.MeetCondition.ON_GAIN, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_PRESSED))
                                    .processIf((_, _) -> this.selectionState == SelectionState.NOTHING
@@ -574,7 +579,7 @@ public class EditorCommandHandlerGenerator {
                                            && NodeTypeInfo.of(NodeType.DECISION)
                                                           .canBeUsedInProbnet(this.visualNetwork.getProbNet()))
                                    .withAction((_, _) ->
-                                                       EditorCommandHandlerGenerator.createNode(this.networkEditorPanel.getProbNet(), NodeType.DECISION, this.cursorPosition, this.networkEditorPanel)),
+                                                       this.createNode(this.networkEditorPanel.getProbNet(), NodeType.DECISION, this.cursorPosition, this.networkEditorPanel)),
                 
                 
                 BindingCommandGroup.of(Bindings.Network.CREATE_UTILITY_NODE, Binding.MeetCondition.ON_GAIN, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_PRESSED))
@@ -585,7 +590,7 @@ public class EditorCommandHandlerGenerator {
                                            && NodeTypeInfo.of(NodeType.UTILITY)
                                                           .canBeUsedInProbnet(this.visualNetwork.getProbNet()))
                                    .withAction((_, _) ->
-                                                       EditorCommandHandlerGenerator.createNode(this.networkEditorPanel.getProbNet(), NodeType.UTILITY, this.cursorPosition, this.networkEditorPanel)),
+                                                       this.createNode(this.networkEditorPanel.getProbNet(), NodeType.UTILITY, this.cursorPosition, this.networkEditorPanel)),
                 
                 
                 BindingCommandGroup.of(Bindings.Network.CREATE_EVENT_NODE, Binding.MeetCondition.ON_GAIN, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_PRESSED))
@@ -596,7 +601,7 @@ public class EditorCommandHandlerGenerator {
                                            && NodeTypeInfo.of(NodeType.EVENT)
                                                           .canBeUsedInProbnet(this.visualNetwork.getProbNet()))
                                    .withAction((_, _) ->
-                                                       EditorCommandHandlerGenerator.createNode(this.networkEditorPanel.getProbNet(), NodeType.EVENT, this.cursorPosition, this.networkEditorPanel)),
+                                                       this.createNode(this.networkEditorPanel.getProbNet(), NodeType.EVENT, this.cursorPosition, this.networkEditorPanel)),
                 
                 
                 BindingCommandGroup.of(Bindings.Network.CHANGE_PROPERTIES, Binding.MeetCondition.ON_GAIN, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_PRESSED))
@@ -612,50 +617,43 @@ public class EditorCommandHandlerGenerator {
                                        } else if (this.networkEditorPanel.getVisualNetwork()
                                                                          .whatNodeInPosition(this.cursorPosition, this.graphics) instanceof VisualNode node) {
                                            try {
-                                               this.networkEditorPanel.changeNodeProperties(node, false);
-                                           } catch (NotEvaluableNetworkException | NonProjectablePotentialException |
-                                                    NotEnoughMemoryException | IncompatibleEvidenceException |
-                                                    ConstraintViolatedException | CannotNormalizePotentialException |
-                                                    ThereIsNoPotentialInNodeException e) {
+                                               try {
+                                                   boolean lastOperationProducedThisNode = this.lastOperationProducedNode == node.getNode();
+                                                   boolean userAcceptedChanges = this.networkEditorPanel.changeNodeProperties(node, lastOperationProducedThisNode);
+                                                   if (!userAcceptedChanges && lastOperationProducedThisNode) {
+                                                       ArrayList<PNEdit> undone;
+                                                       do {
+                                                           undone = this.networkEditorPanel.getNetworkEditorPanel()
+                                                                                           .getProbNet()
+                                                                                           .getPNESupport()
+                                                                                           .undo();
+                                                       } while (undone != null && undone.stream()
+                                                                                        .noneMatch(AddNodeEdit.class::isInstance));
+                                                       this.networkEditorPanel.getNetworkEditorPanel()
+                                                                              .getProbNet()
+                                                                              .getPNESupport()
+                                                                              .removeUndoneEdits();
+                                                   }
+                                                   this.lastOperationProducedNode = null;
+                                               } catch (NotEvaluableNetworkException |
+                                                        NonProjectablePotentialException |
+                                                        NotEnoughMemoryException |
+                                                        IncompatibleEvidenceException | ConstraintViolatedException |
+                                                        NotSupportedOperationException |
+                                                        CannotNormalizePotentialException ex) {
+                                                   this.networkEditorPanel.repaint();
+                                                   throw new UnrecoverableException(ex);
+                                               }
+                                               
+                                               
+                                           } catch (ThereIsNoPotentialInNodeException e) {
                                                throw new UnrecoverableException(e);
                                            }
                                        } else {
                                            this.networkEditorPanel.changeNetworkProperties();
                                        }
-
-
-//                                           node = this.networkEditorPanel.getVisualNetwork().whatNodeInPosition(this.cursorPosition, g);
-//                                           if (node == null) {
-//                                               createNode(this.networkEditorPanel.getProbNet(), NodeType.CHANCE, this.cursorPosition, this.networkEditorPanel);
-//                                               node = this.networkEditorPanel.getVisualNetwork()
-//                                                                             .whatNodeInPosition(this.cursorPosition, g);
-//                                               this.lastLeftClickProducedANode = true;
-//                                           }
-//                                           try {
-//                                               boolean userAcceptedChanges = this.networkEditorPanel.changeNodeProperties(node, this.lastLeftClickProducedANode);
-//                                               if (!userAcceptedChanges && this.lastLeftClickProducedANode) {
-//                                                   ArrayList<PNEdit> undone;
-//                                                   do {
-//                                                       undone = this.networkEditorPanel.getNetworkEditorPanel()
-//                                                                                       .getProbNet()
-//                                                                                       .getPNESupport()
-//                                                                                       .undo();
-//                                                   } while (undone != null && undone.stream().noneMatch(AddNodeEdit.class::isInstance));
-//                                                   this.networkEditorPanel.getNetworkEditorPanel()
-//                                                                          .getProbNet()
-//                                                                          .getPNESupport()
-//                                                                          .removeUndoneEdits();
-//                                               }
-//                                           } catch (NotEvaluableNetworkException | NonProjectablePotentialException |
-//                                                    NotEnoughMemoryException |
-//                                                    IncompatibleEvidenceException | ConstraintViolatedException |
-//                                                    NotSupportedOperationException |
-//                                                    CannotNormalizePotentialException ex) {
-//                                               this.networkEditorPanel.repaint();
-//                                               throw new UnrecoverableException(ex);
-//                                           }
-                                   
-                                   
+                                       
+                                       
                                    }),
                 
                 
@@ -838,7 +836,7 @@ public class EditorCommandHandlerGenerator {
                        .orElse(null);
     }
     
-    public static VisualNode createNode(ProbNet currentNetwork, NodeType nodeType, Point2D.Double position, NetworkEditorPanel networkEditorPanel) {
+    public VisualNode createNode(ProbNet currentNetwork, NodeType nodeType, Point2D.Double position, NetworkEditorPanel networkEditorPanel) {
         HashSet<String> existingNames = new HashSet<>();
         for (Node node : currentNetwork.getNodes()) {
             String name = node.getName();
@@ -883,6 +881,7 @@ public class EditorCommandHandlerGenerator {
                                                                                                    .getHeight() / 2));
             new MoveNodeEdit(List.of(visualNode)).executeEdit();
             currentNetwork.getPNESupport().closeSubEditHistory();
+            lastOperationProducedNode = visualNode.getNode();
             return visualNode;
         } catch (DoEditException e) {
             throw new UnreachableException(e);
