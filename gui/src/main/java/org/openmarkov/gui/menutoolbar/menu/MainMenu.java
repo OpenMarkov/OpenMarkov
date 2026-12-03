@@ -16,6 +16,8 @@ import org.openmarkov.gui.component.LastRecentFilesMenuItem;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
 import org.openmarkov.gui.configuration.LastOpenFiles;
 import org.openmarkov.gui.configuration.UserPreferences;
+import org.openmarkov.gui.dialog.JChangelogDialog;
+import org.openmarkov.gui.dialog.UpdateHandler;
 import org.openmarkov.gui.dialog.common.DialogBase;
 import org.openmarkov.gui.license.License;
 import org.openmarkov.gui.license.LicenseHolder;
@@ -70,6 +72,7 @@ import java.util.EnumMap;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.TreeMap;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
@@ -479,6 +482,18 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
         
         this.helpMenu.add(new JSeparator());
         
+        this.helpMenu.add(new JMenuItemBuilder("Changelog")
+                                  .onClick(() -> {
+                                      JChangelogDialog changelogDialog = new JChangelogDialog(Objects.requireNonNull(ComponentUtilities.getOwner(this.mainPanel)));
+                                      ComponentUtilities.showDialog(changelogDialog);
+                                  })
+                                  .build());
+        
+        this.helpMenu.add(new JMenuItemBuilder("Check update...")
+                                  .onClick(UpdateHandler::visualCheckUpdate)
+                                  .build());
+        
+        
         this.helpMenu.add(new JMenuItemBuilder("OpenMarkov license")
                                   .onClick(() -> {
                                       ArrayList<License> omLicenseList = new ArrayList<>();
@@ -491,6 +506,7 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
                                       ComponentUtilities.showDialog(dialog);
                                   })
                                   .build());
+        
         
         var licenses = LicenseHolder.LICENSE_HOLDERS.stream()
                                                     .flatMap(licenseHolder -> licenseHolder.licenses().stream())

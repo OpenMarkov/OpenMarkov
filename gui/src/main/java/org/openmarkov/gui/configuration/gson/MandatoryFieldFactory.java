@@ -19,6 +19,7 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -97,19 +98,21 @@ public final class MandatoryFieldFactory implements TypeAdapterFactory {
         
         private static void validateJsonFields(JsonObject jsonObject, Class<?> visitingClass) {
             var fieldsByName = MandatoryFieldVerifier.nonTransientFieldsByNameOf(visitingClass);
-            var missingFields = fieldsByName.entrySet()
+            var missingMandatoryFields = fieldsByName.entrySet()
                                             .stream()
+                                                     .filter(field -> field.getValue()
+                                                                           .getAnnotation(GSONNullable.class) == null)
                                             .filter(field -> !jsonObject.has(field.getKey()))
                                             .toList();
-            if (!missingFields.isEmpty()) {
-                var errors = missingFields.stream()
+            if (!missingMandatoryFields.isEmpty()) {
+                var errors = missingMandatoryFields.stream()
                                           .map(field -> "\t- " + field.getKey() + " of " + field.getValue()
                                                                                                 .getDeclaringClass())
                                           .collect(Collectors.joining(System.lineSeparator()));
                 throw new JsonParseException("Missing required fields when deserializing " + visitingClass + System.lineSeparator() + errors);
             }
-            var wrongFields = jsonObject.asMap()
-                                        .keySet()
+            Set<String> fieldsOfObject = jsonObject.asMap().keySet();
+            var wrongFields = fieldsOfObject
                                         .stream()
                                         .filter(key -> !fieldsByName.containsKey(key))
                                         .toList();

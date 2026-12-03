@@ -507,26 +507,30 @@ public class NetworkFileHandler {
     
     /** Does what {@link MainPanelListenerAssistant#networkCanBeClosed} says. */
     boolean networkCanBeClosed(NetworkEditorPanel networkPanel) throws WriterException {
-        boolean canClose = !networkPanel.getModified();
-        if (networkPanel.getModified()) {
-            String title = StringDatabase.getUniqueInstance()
-                                         .getFormattedString("NetworkNotSaved.Title", networkPanel.getProbNet()
-                                                                                                  .getName());
-            String message = StringDatabase.getUniqueInstance()
-                                           .getFormattedString("NetworkNotSaved.Text", networkPanel.getProbNet()
-                                                                                                   .getName());
-            
-            OptionDialog<CommonOptions.YesNoCancel> dialog = new OptionDialog<>(MainGUI.INSTANCE, title, message, CommonOptions.YesNoCancel.class);
-            canClose = switch (dialog.request(CommonOptions.YesNoCancel.CANCEL)) {
-                case CommonOptions.YesNoCancel.YES -> this.saveNetwork(networkPanel);
-                case CommonOptions.YesNoCancel.NO -> true;
-                case CommonOptions.YesNoCancel.CANCEL -> false;
-            };
-        }
+        boolean canClose = requestUserToSaveNetworkIfNeccesary(networkPanel);
         if (canClose) {
             networkPanels.remove(networkPanel);
         }
         return canClose;
+    }
+    
+    public boolean requestUserToSaveNetworkIfNeccesary(NetworkEditorPanel networkPanel) throws WriterException {
+        if(!networkPanel.getModified()){
+            return true;
+        }
+        String title = StringDatabase.getUniqueInstance()
+                                     .getFormattedString("NetworkNotSaved.Title", networkPanel.getProbNet()
+                                                                                              .getName());
+        String message = StringDatabase.getUniqueInstance()
+                                       .getFormattedString("NetworkNotSaved.Text", networkPanel.getProbNet()
+                                                                                               .getName());
+        
+        OptionDialog<CommonOptions.YesNoCancel> dialog = new OptionDialog<>(MainGUI.INSTANCE, title, message, CommonOptions.YesNoCancel.class);
+        return switch (dialog.request(CommonOptions.YesNoCancel.CANCEL)) {
+            case CommonOptions.YesNoCancel.YES -> this.saveNetwork(networkPanel);
+            case CommonOptions.YesNoCancel.NO -> true;
+            case CommonOptions.YesNoCancel.CANCEL -> false;
+        };
     }
     
     /**

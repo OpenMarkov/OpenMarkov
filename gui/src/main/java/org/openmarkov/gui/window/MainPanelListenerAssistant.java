@@ -463,4 +463,7 @@ public class MainPanelListenerAssistant extends WindowAdapter
         return panel.close();
     }
     
+    public NetworkFileHandler getNetworkFileHandler() {
+        return this.fileHandler;
+    }
 }

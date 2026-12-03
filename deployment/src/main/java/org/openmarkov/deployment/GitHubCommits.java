@@ -3,6 +3,7 @@ package org.openmarkov.deployment;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.openmarkov.gui.configuration.gson.GsonCommon;
+import org.openmarkov.gui.configuration.versionControl.Commit;
 
 import java.io.IOException;
 import java.net.URI;
@@ -26,21 +27,6 @@ import java.util.stream.StreamSupport;
  */
 public final class GitHubCommits {
     
-    public record CommitInfo(
-            String sha,
-            String message,
-            String authorName,
-            String authorEmail,
-            Instant authoredAt,
-            String authorLogin,        // GitHub username, may be null
-            String committerName,
-            String committerEmail,
-            Instant committedAt,
-            List<String> parentShas,
-            boolean verified,
-            String htmlUrl) {
-    }
-    
     private static final HttpClient HTTP = HttpClient.newHttpClient();
     private static final ObjectMapper MAPPER = new ObjectMapper();
     private static final Pattern NEXT_LINK = Pattern.compile("<([^>]+)>;\\s*rel=\"next\"");
@@ -49,10 +35,10 @@ public final class GitHubCommits {
      * @param token GitHub personal access token (nullable). Without it you are
      *              limited to 60 requests/hour; with it, 5000/hour.
      */
-    public static List<CommitInfo> fetchCommits(String owner, String repo, String branch, String token)
+    public static List<Commit> fetchCommits(String owner, String repo, String branch, String token)
             throws IOException, InterruptedException {
         
-        var commits = new ArrayList<CommitInfo>();
+        var commits = new ArrayList<Commit>();
         String url = "https://api.github.com/repos/%s/%s/commits?sha=%s&per_page=100"
                 .formatted(owner, repo, URLEncoder.encode(branch, StandardCharsets.UTF_8));
         
@@ -84,7 +70,7 @@ public final class GitHubCommits {
         return commits;
     }
     
-    private static CommitInfo parse(JsonNode n) {
+    private static Commit parse(JsonNode n) {
         JsonNode c = n.path("commit");
         JsonNode author = c.path("author");
         JsonNode committer = c.path("committer");
@@ -93,7 +79,7 @@ public final class GitHubCommits {
                                             .map(p -> p.path("sha").asText())
                                             .toList();
         
-        return new CommitInfo(
+        return new Commit(
                 n.path("sha").asText(),
                 c.path("message").asText(),
                 author.path("name").asText(null),

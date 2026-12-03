@@ -112,6 +112,8 @@ public class OpenMarkov {
                 }
             }).start();
         }
+        
+        
         if (UserPreferences.UI_SCALE.isSet()) {
             System.setProperty("sun.java2d.uiScale", UserPreferences.UI_SCALE.get().toString());
         }

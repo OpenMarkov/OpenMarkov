@@ -1,6 +1,7 @@
 package org.openmarkov.gui.configuration;
 
 import com.google.gson.reflect.TypeToken;
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.gui.bindings.InputCombination;
@@ -130,6 +131,10 @@ public final class UserPreferences {
     /** The key and mouse combinations the user has assigned to bindings, by the locator of each binding. */
     public static final UserPreference<HashMap<String, InputCombination>> COMBINATIONS = UserPreference
             .of("user_interface/bindings", HashMap::new, null, new TypeToken<>() {
+            });
+    
+    public static final UserPreference<@Nullable String> LAST_COMMIT = UserPreference
+            .of("version_control/last_commit_before_update", () -> null, null, new TypeToken<>() {
             });
     
     public static final UserPreference<String> PREFERENCE_LANGUAGE = UserPreference

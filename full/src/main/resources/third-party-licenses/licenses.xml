@@ -134,6 +134,29 @@
       </licenses>
     </dependency>
     <dependency>
+      <groupId>com.googlecode.owasp-java-html-sanitizer</groupId>
+      <artifactId>owasp-java-html-sanitizer</artifactId>
+      <version>20261110.1</version>
+      <licenses>
+        <license>
+          <name>Apache License, Version 2.0</name>
+          <url>https://www.apache.org/licenses/LICENSE-2.0.txt</url>
+          <distribution>repo</distribution>
+          <file>the apache license, version 2.0 - license-2.0.txt</file>
+          <comments>Dual-licensed; you may use this software under either this
+        license or the BSD 2-Clause License. See COPYING.</comments>
+        </license>
+        <license>
+          <name>BSD 2-Clause License</name>
+          <url>https://opensource.org/licenses/BSD-2-Clause</url>
+          <distribution>repo</distribution>
+          <file>bsd 2-clause license - bsd-2-clause.html</file>
+          <comments>Dual-licensed; you may use this software under either this
+        license or the Apache License, Version 2.0. See COPYING.</comments>
+        </license>
+      </licenses>
+    </dependency>
+    <dependency>
       <groupId>com.jhlabs</groupId>
       <artifactId>filters</artifactId>
       <version>2.0.235</version>
@@ -192,7 +215,7 @@
         <license>
           <name>Public domain, Sun Microsoystems</name>
           <url>&gt;http://gee.cs.oswego.edu/dl/classes/EDU/oswego/cs/dl/util/concurrent/intro.html</url>
-            <comments>All classes are released to the public domain and may be used for any purpose whatsoever without
+          <comments>All classes are released to the public domain and may be used for any purpose whatsoever without
                 permission or acknowledgment. Portions of the CopyOnWriteArrayList and ConcurrentReaderHashMap classes
                 are adapted from Sun JDK source code. These are copyright of Sun Microsystems, Inc, and are used with
                 their kind permission, &lt;a
@@ -607,7 +630,7 @@
           <url>https://raw.github.com/hunterhacker/jdom/master/LICENSE.txt</url>
           <distribution>repo</distribution>
           <file>similar to apache license but with the acknowledgment clause removed - license.txt</file>
-            <comments>/*--
+          <comments>/*--
                 Copyright (C) 2000-2012 Jason Hunter &amp; Brett McLaughlin.
                 All rights reserved.
                 Redistribution and use in source and binary forms, with or without
