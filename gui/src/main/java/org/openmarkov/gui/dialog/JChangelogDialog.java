@@ -1,7 +1,6 @@
 package org.openmarkov.gui.dialog;
 
 import org.openmarkov.gui.commonComponents.JComboBoxFunctionRender;
-import org.openmarkov.gui.configuration.UserPreferences;
 import org.openmarkov.gui.configuration.versionControl.Commit;
 import org.openmarkov.gui.configuration.versionControl.Task;
 import org.openmarkov.gui.dialog.common.DialogBase;
@@ -14,7 +13,6 @@ import javax.swing.JScrollPane;
 import javax.swing.JSplitPane;
 import javax.swing.JTextPane;
 import javax.swing.ListSelectionModel;
-import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.text.html.HTMLEditorKit;
@@ -22,6 +20,7 @@ import javax.swing.text.html.StyleSheet;
 import java.awt.Window;
 import java.util.Arrays;
 import java.util.Collection;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.HashMap;
 import java.util.List;
@@ -135,7 +134,11 @@ public final class JChangelogDialog extends DialogBase {
                                      ));
         categoriesToTasks.remove(null);
         
-        String categoriesAsHTML = categoriesToTasks.entrySet().stream().map(entry -> {
+        String categoriesAsHTML = categoriesToTasks.entrySet().stream()
+                                                   .sorted(Comparator.comparingInt(entry -> Arrays.stream(JChangelogDialog.CATEGORIES)
+                                                                                                  .toList()
+                                                                                                  .indexOf(entry.getKey())))
+                                                   .map(entry -> {
             String tasksAsHTML = entry.getValue()
                                       .stream()
                                       .map(task -> task.message)
