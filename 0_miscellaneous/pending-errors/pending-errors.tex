@@ -12657,10 +12657,10 @@ Prueba: una probabilidad de 1,5 se rechaza en la tabla y en el fichero; una tasa
 \setcounter{subsection}{442}
 \subsection[Desde 06cec5fa, «Show optimal strategy» o el «Cost-effectiveness plot» de una red de sucesos fallan con un aviso que no se entiende]{Desde \texttt{06cec5fa}, la eliminación de variables acepta las redes de sucesos: en una red de sucesos con decisiones, «Show optimal strategy» y el «Cost-effectiveness plot» del análisis de sensibilidad, que avisaban de que el algoritmo no evalúa ese tipo de red, fallan con «Potential P(Onset | Therapy, Sex) cannot be converted to a table»}\label{err:443}
 \begin{ficha}
-\fichakey{Estado}Presente. Se deja hasta que Jorge Rico termine el análisis probabilístico de las redes de sucesos, que es lo que empezó en el bloque desactivado de \texttt{DESInference} (Manuel Arias, 24-11-2026)
+\fichakey{Estado}Presente. Se deja hasta que Jorge Rico termine el análisis probabilístico de las redes de sucesos, que es lo que empezó en el bloque desactivado de \texttt{DESInference} (Manuel Arias, 24-11-2026). Ese bloque se quitó en \texttt{75ce9ec7} (4-12-2026), y desde \texttt{c8492169} la pestaña del análisis probabilístico de la simulación dibuja el plano con los resultados simulados, sin la eliminación de variables
 \fichakey{Módulo}inference, gui
-\fichakey{Paquete}org.openmarkov.inference.algorithm.variableElimination.tasks; org.openmarkov.gui.window; org.openmarkov.gui.desnets
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VariableElimination.java:142-150} \newline \path{gui/src/main/java/org/openmarkov/gui/window/MainPanelMenuAssistant.java:793-795} \newline \path{gui/src/main/java/org/openmarkov/gui/window/InferenceHandler.java:280-295} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:463-483}
+\fichakey{Paquete}org.openmarkov.inference.algorithm.variableElimination.tasks; org.openmarkov.gui.window
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VariableElimination.java:142-150} \newline \path{gui/src/main/java/org/openmarkov/gui/window/MainPanelMenuAssistant.java:793-795} \newline \path{gui/src/main/java/org/openmarkov/gui/window/InferenceHandler.java:280-295}
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{07bbdb98} (24-11-2026): \texttt{io/\allowbreak{}src/\allowbreak{}test/\allowbreak{}resources/\allowbreak{}DES-\allowbreak{}illness.\allowbreak{}pgmx} abierta con el lector y, sobre ella, \texttt{VEOptimal\allowbreak{}Intervention}, que es lo que hace «Show optimal strategy» en una red que no es de análisis de decisiones, y \texttt{VECEPSA}, que es lo que hace el «Cost-effectiveness plot»; el mismo programa con la \texttt{Variable\allowbreak{}Elimination} de \texttt{c6e34424} da lo de antes. El título y el texto del aviso son los que la excepción da a la ventana de errores. Que la opción del menú esté activa y el camino por el diálogo del análisis de sensibilidad se han leído en el código, sin ejecutarlos
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
@@ -12670,7 +12670,7 @@ En una red de sucesos con alguna decisión, en el modo de edición, «Show optim
 
 Lo mismo pasa con el «Cost-effectiveness plot» del análisis de sensibilidad, que calcula con \texttt{VECEPSA}. Las demás tareas de la eliminación de variables, entre ellas las del análisis de sensibilidad determinista, pasan por la misma comprobación y no se han medido. No se ha buscado si hay alguna red de sucesos en la que la eliminación de variables llegue a dar un número: \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx} es la única red de sucesos guardada en el repositorio.
 
-El mensaje del commit no menciona la línea. Lo único que la usaría es un bloque de \texttt{DESInference.\allowbreak{}show\allowbreak{}Results\allowbreak{}Window} (líneas 463-483) que abre el «Cost-effectiveness plot» con la red simulada y que está desactivado con \texttt{if (1 == 0)}; con \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}, ese cálculo falla igual, como se ve abajo.
+El mensaje del commit no menciona la línea. Lo único que la usaba era un bloque de \texttt{DESInference.\allowbreak{}show\allowbreak{}Results\allowbreak{}Window} que abría el «Cost-effectiveness plot» con la red simulada y que estaba desactivado con \texttt{if (1 == 0)}; se quitó en \texttt{75ce9ec7}. Con \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}, ese cálculo fallaba igual, como se ve abajo.
 
 Medido:
 
