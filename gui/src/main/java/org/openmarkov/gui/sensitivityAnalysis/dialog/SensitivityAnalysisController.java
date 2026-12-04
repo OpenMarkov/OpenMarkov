@@ -12,12 +12,15 @@ import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
+import org.openmarkov.core.inference.CEPSAResults;
 import org.openmarkov.core.inference.MulticriteriaOptions;
+import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.modelUncertainty.SystematicSampling;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainParameter;
 import org.openmarkov.gui.window.MainGUI;
+import org.openmarkov.inference.algorithm.variableElimination.tasks.VECEPSA;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEPropagation;
 import org.openmarkov.sensitivityanalysis.model.AnalysisType;
 import org.openmarkov.sensitivityanalysis.model.SensitivityAnalysisConfiguration;
@@ -187,13 +190,32 @@ public class SensitivityAnalysisController {
 			sensitivityAnalysisResultsDialog = new MapDialog(owner, probNet, evidence,
 					sensitivityAnalysisModel);
         } else if (sensitivityAnalysisType == AnalysisType.CEPLANE) {
-			sensitivityAnalysisResultsDialog = new CEProbabilisticDialog(owner, probNet, evidence,
-					sensitivityAnalysisModel);
+			sensitivityAnalysisResultsDialog = new CEProbabilisticDialog(owner,
+					"OpenMarkov - " + StringDatabase.getUniqueInstance().getString("SensitivityAnalysis.Title")
+							+ " - " + probNet.getName(),
+					probabilisticCEAnalysis(probNet, evidence, sensitivityAnalysisModel));
         } else if (sensitivityAnalysisType == AnalysisType.SPIDER_CE) {
 			sensitivityAnalysisResultsDialog = new CESpiderDialog(owner, probNet, evidence,
 					sensitivityAnalysisModel);
 		}
 		this.sensitivityAnalysisPlots.add(sensitivityAnalysisResultsDialog);
+	}
+
+	/**
+	 * Runs, in one thread, the probabilistic cost-effectiveness analysis of the decision of {@code model}, with its
+	 * number of simulations and its seed.
+	 */
+	public static CEPSAResults probabilisticCEAnalysis(ProbNet probNet, EvidenceCase preResolutionEvidence,
+														SensitivityAnalysisModel model)
+			throws NonProjectablePotentialException, IncompatibleEvidenceException,
+			NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
+		VECEPSA analysis = new VECEPSA(probNet);
+		analysis.setPreResolutionEvidence(preResolutionEvidence);
+		analysis.setDecisionVariable(model.getDecisionVariable());
+		analysis.setNumSimulations(model.getNumberOfIterationsSimulations());
+		analysis.setUseMultithreading(false);
+		analysis.setSeed(model.getSeed());
+		return CEPSAResults.fromPotentials(model.getDecisionVariable(), analysis.getCEPPotentials());
 	}
 
 	/** Reads again the pre-resolution evidence that the network of the window has now. */

@@ -120,7 +120,8 @@ class TheCheckBoxesOfBothTabsAgreeTest {
         model.setNumberOfIterationsSimulations(20);
         model.setSeed(1L);
         try {
-            dialog = new CEProbabilisticDialog(MainGUI.INSTANCE, net, new EvidenceCase(), model);
+            dialog = new CEProbabilisticDialog(MainGUI.INSTANCE, "",
+                    SensitivityAnalysisController.probabilisticCEAnalysis(net, new EvidenceCase(), model));
         } catch (Exception e) {
             throw new IllegalStateException(e);
         }

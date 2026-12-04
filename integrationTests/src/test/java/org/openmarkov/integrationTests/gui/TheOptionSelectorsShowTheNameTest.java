@@ -21,6 +21,7 @@ import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.costEffectiveness.CEDecisionResults;
 import org.openmarkov.gui.configuration.UserPreference;
 import org.openmarkov.gui.sensitivityAnalysis.dialog.CEProbabilisticDialog;
+import org.openmarkov.gui.sensitivityAnalysis.dialog.SensitivityAnalysisController;
 import org.openmarkov.gui.sensitivityAnalysis.dialog.TornadoSpiderDialog;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.integrationTests.IntegrationTest;
@@ -36,7 +37,9 @@ import javax.swing.SwingUtilities;
 import java.awt.Component;
 import java.awt.Container;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -77,7 +80,8 @@ class TheOptionSelectorsShowTheNameTest {
             SensitivityAnalysisModel model = theModel();
             model.setNumberOfIterationsSimulations(20);
             model.setSeed(1L);
-            return new CEProbabilisticDialog(MainGUI.INSTANCE, net, new EvidenceCase(), model);
+            return new CEProbabilisticDialog(MainGUI.INSTANCE, "",
+                    SensitivityAnalysisController.probabilisticCEAnalysis(net, new EvidenceCase(), model));
         });
     }
 
@@ -106,7 +110,10 @@ class TheOptionSelectorsShowTheNameTest {
         JDialog make() throws Exception;
     }
 
-    /** Every selector of an option of the dialog shows, for its first option, the name of that option. */
+    /**
+     * Every selector of an option of the dialog shows, for its first option, the name of that option. A selector of
+     * an option holds the options themselves or their names.
+     */
     private static void assertEachOptionShowsItsName(DialogMaker maker) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
             JDialog dialog;
@@ -118,18 +125,27 @@ class TheOptionSelectorsShowTheNameTest {
             try {
                 List<JComboBox<?>> selectors = new ArrayList<>();
                 collect(dialog.getContentPane(), selectors);
-                selectors.removeIf(comboBox -> comboBox.getItemCount() == 0 || !(comboBox.getItemAt(0) instanceof State));
+                List<String> optionNames = Arrays.stream(net.getVariable("Therapy").getStates()).map(State::getName)
+                                                 .toList();
+                selectors.removeIf(comboBox -> comboBox.getItemCount() == 0
+                        || !(comboBox.getItemAt(0) instanceof State || itemsOf(comboBox).equals(optionNames)));
                 assertFalse(selectors.isEmpty(), "the dialog has no selector of an option");
                 for (JComboBox<?> comboBox : selectors) {
-                    State first = (State) comboBox.getItemAt(0);
+                    Object first = comboBox.getItemAt(0);
+                    String name = first instanceof State state ? state.getName() : optionNames.getFirst();
                     @SuppressWarnings("unchecked") var renderer = (ListCellRenderer<Object>) comboBox.getRenderer();
                     Component cell = renderer.getListCellRendererComponent(new JList<>(), first, 0, false, false);
-                    assertEquals(first.getName(), ((JLabel) cell).getText());
+                    assertEquals(name, ((JLabel) cell).getText());
                 }
             } finally {
                 dialog.dispose();
             }
         });
+    }
+
+    private static List<Object> itemsOf(JComboBox<?> comboBox) {
+        return IntStream.range(0, comboBox.getItemCount()).mapToObj(comboBox::getItemAt).map(Object.class::cast)
+                        .toList();
     }
 
     private static void collect(Container container, List<JComboBox<?>> found) {
