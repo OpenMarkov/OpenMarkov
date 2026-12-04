@@ -144,6 +144,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
         this.decisionVariable = decisionSelected;
     }
     
+    /** One simulation of the analysis, on its own copy of the network so that it can run alongside the others. */
     private class Simulation implements Callable<GTablePotential> {
         
         final ProbNet probNet;
@@ -158,8 +159,9 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
         
         @Override
         public GTablePotential call() throws IncompatibleEvidenceException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
-            sampleNetworkPotentials(probNet, randomGenerator);
-            CEAnalysis veEvaluation = new VECEAnalysis(probNet);
+            ProbNet sampled = probNet.copy();
+            sampleNetworkPotentials(sampled, randomGenerator);
+            CEAnalysis veEvaluation = new VECEAnalysis(sampled);
             veEvaluation.setPreResolutionEvidence(getPreResolutionEvidence());
             veEvaluation.setDecisionVariable(decisionVariable);
             return veEvaluation.getUtility();
