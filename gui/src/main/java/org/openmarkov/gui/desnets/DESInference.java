@@ -25,6 +25,7 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.TransitionTablePotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.type.DESNetworkType;
+import org.openmarkov.gui.sensitivityAnalysis.dialog.CEProbabilisticPanel;
 import org.openmarkov.inference.DES.DESRandomProvider;
 import org.openmarkov.inference.DES.DESRecord;
 import org.openmarkov.inference.DES.exception.ChanceNodeCannotBeDiscretized;
@@ -32,9 +33,12 @@ import org.openmarkov.inference.DES.exception.OnlyDESNetsAllowedException;
 import org.openmarkov.inference.DES.exception.RelationCannotBeSimulated;
 import org.openmarkov.inference.DES.exception.RelationDoesNotTakeEventsIntoAccount;
 
+import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.ProgressMonitor;
+import javax.swing.SwingConstants;
+import java.awt.BorderLayout;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -194,13 +198,26 @@ public class DESInference {
         );*/
         //Showing results in a Window.
         if (monteCarloOptions.isPsa()) {
-            CEDESDialog dialog = new CEDESDialog(probNet, simulationSummaryResults);
-            showResultsWindow(elapsedTime, dialog.getJContentPane());
+            showResultsWindow(elapsedTime, costEffectivenessPanel());
         } else showResultsWindow(elapsedTime, null);
         
         
     }
     
+    /**
+     * The cost-effectiveness plane of the series, or a message when no criterion has the role of cost or none that of
+     * effectiveness.
+     */
+    private JPanel costEffectivenessPanel() {
+        if (simulationSummaryResults.hasCostAndEffectiveness()) {
+            return new CEProbabilisticPanel(simulationSummaryResults.toCEPSAResults());
+        }
+        JPanel message = new JPanel(new BorderLayout());
+        message.add(new JLabel("The cost-effectiveness plane needs a criterion whose role is cost and another whose "
+                               + "role is effectiveness.", SwingConstants.CENTER), BorderLayout.CENTER);
+        return message;
+    }
+
     /**
      * Replaces each uncertain value of {@code tablePotential} with a fixed value sampled from it.
      */
