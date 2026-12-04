@@ -13,9 +13,11 @@ table, th, td {
 
 th {
     background-color: #CFE3FD;
+    color: #000000;
     font-weight: bold;
 }
 
 td.even {
     background-color: #dddddd;
+    color: #000000;
 }
