@@ -189,17 +189,23 @@ public class CEProbabilisticPanel extends JPanel {
             }
         });
         lambdaSelectorTextField.addActionListener(e -> {
+            Double typed = willingnessToPayIn(lambdaSelectorTextField);
+            if (typed == null) {
+                lambdaSelectorTextField.setText(
+                        String.valueOf(analysisTab == AnalysisTab.CEPLANE ? evaluationWTP : referenceWTP));
+                return;
+            }
             JSlider lambdaSelector;
             if (analysisTab == AnalysisTab.CEPLANE) {
                 lambdaSelector = cePlaneLambdaSelector;
                 lambdaSelector.removeChangeListener(sliderChangeLister);
-                evaluationWTP = Double.parseDouble(cePlaneLambdaSelectorTextField.getText());
+                evaluationWTP = typed;
                 cePlaneLambdaSelector.setValue((int) evaluationWTP);
                 lambdaSelector.addChangeListener(sliderChangeLister);
             } else if (analysisTab == AnalysisTab.ACCEPTABILITY_CURVE) {
                 lambdaSelector = ceacLambdaSelector;
                 lambdaSelector.removeChangeListener(sliderChangeLister);
-                referenceWTP = Double.parseDouble(ceacLambdaSelectorTextField.getText());
+                referenceWTP = typed;
                 ceacLambdaSelector.setValue((int) referenceWTP);
                 lambdaSelector.addChangeListener(sliderChangeLister);
             }
@@ -229,6 +235,16 @@ public class CEProbabilisticPanel extends JPanel {
         }
 
         return intervalsPanel;
+    }
+
+    /** The number written in {@code field} if it is finite and not lower than 0, otherwise {@code null}. */
+    private static Double willingnessToPayIn(JTextField field) {
+        try {
+            double value = Double.parseDouble(field.getText());
+            return value >= 0 && Double.isFinite(value) ? value : null;
+        } catch (NumberFormatException notANumber) {
+            return null;
+        }
     }
 
     /** Builds the right column with both panels: the display options and the show/hide check boxes */
