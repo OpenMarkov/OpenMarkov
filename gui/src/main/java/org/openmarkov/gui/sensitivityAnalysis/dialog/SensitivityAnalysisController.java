@@ -202,8 +202,8 @@ public class SensitivityAnalysisController {
 	}
 
 	/**
-	 * Runs, in one thread, the probabilistic cost-effectiveness analysis of the decision of {@code model}, with its
-	 * number of simulations and its seed.
+	 * Runs the probabilistic cost-effectiveness analysis of the decision of {@code model}, with its number of
+	 * simulations, its seed and, if it asks for them, several threads.
 	 */
 	public static CEPSAResults probabilisticCEAnalysis(ProbNet probNet, EvidenceCase preResolutionEvidence,
 														SensitivityAnalysisModel model)
@@ -213,7 +213,7 @@ public class SensitivityAnalysisController {
 		analysis.setPreResolutionEvidence(preResolutionEvidence);
 		analysis.setDecisionVariable(model.getDecisionVariable());
 		analysis.setNumSimulations(model.getNumberOfIterationsSimulations());
-		analysis.setUseMultithreading(false);
+		analysis.setUseMultithreading(model.isMultithreading());
 		analysis.setSeed(model.getSeed());
 		return CEPSAResults.fromPotentials(model.getDecisionVariable(), analysis.getCEPPotentials());
 	}
