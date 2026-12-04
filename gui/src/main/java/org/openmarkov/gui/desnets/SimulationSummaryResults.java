@@ -1,12 +1,15 @@
 package org.openmarkov.gui.desnets;
 
+import org.openmarkov.core.inference.CEPSAResults;
 import org.openmarkov.core.inference.InferenceOptions;
 import org.openmarkov.core.inference.MonteCarloOptions;
+import org.openmarkov.core.model.network.Criterion.CECriterion;
 import org.openmarkov.core.model.network.EqualCriterion;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
@@ -150,6 +153,53 @@ public class SimulationSummaryResults {
 
     public MonteCarloOptions getMonteCarloOptions() {
         return monteCarloOptions;
+    }
+
+    /** Whether some criterion has the role of cost and some other that of effectiveness. */
+    public boolean hasCostAndEffectiveness() {
+        return criteria.stream().anyMatch(criterion -> criterion.getCECriterion() == CECriterion.Cost)
+                && criteria.stream().anyMatch(criterion -> criterion.getCECriterion() == CECriterion.Effectiveness);
+    }
+
+    /**
+     * The results as a probabilistic cost-effectiveness analysis with one sample per series. The cost of an option is
+     * the sum of the means of the criteria whose role is cost, each one times its cost-effectiveness scale, and
+     * likewise its effectiveness; a criterion with a discount gives its discounted mean.
+     */
+    public CEPSAResults toCEPSAResults() {
+        List<String> options = Arrays.stream(decisionVariable.getStates()).map(State::getName).toList();
+        CEPSAResults.Builder builder = new CEPSAResults.Builder(options, label(CECriterion.Cost, "Cost"),
+                                                                label(CECriterion.Effectiveness, "Effectiveness"));
+        for (HashMap<String, CriteriaValues> series : seriesList) {
+            double[] costs = new double[options.size()];
+            double[] effectivenesses = new double[options.size()];
+            for (int option = 0; option < options.size(); option++) {
+                CriteriaValues values = series.get(options.get(option));
+                costs[option] = total(values, CECriterion.Cost);
+                effectivenesses[option] = total(values, CECriterion.Effectiveness);
+            }
+            builder.addSample(costs, effectivenesses);
+        }
+        return builder.build();
+    }
+
+    private double total(CriteriaValues values, CECriterion role) {
+        double total = 0;
+        for (EqualCriterion criterion : criteria) {
+            if (criterion.getCECriterion() == role) {
+                SimulationResults results = values.getSimulationResults(criterion);
+                double mean = criterion.getDiscount() > 0 ? results.getDiscountedMean() : results.getMean();
+                total += criterion.getCeScale() * mean;
+            }
+        }
+        return total;
+    }
+
+    /** The name of the criterion with {@code role} when it is the only one, {@code general} otherwise. */
+    private String label(CECriterion role, String general) {
+        List<EqualCriterion> withRole = criteria.stream().filter(criterion -> criterion.getCECriterion() == role)
+                                                .toList();
+        return withRole.size() == 1 ? withRole.getFirst().getCriterionName() : general;
     }
 
     /**
