@@ -340,12 +340,15 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \end{itemize}
 
 % ═════════════════════════════════════════════════════════════════════════════
+\paragraph{Errores añadidos el 4 de diciembre}
+Los \hyperref[err:464]{errores~464} a \hyperref[err:471]{471} se encontraron al revisar el código del plano de coste-efectividad y de la simulación de sucesos, después de que los commits \texttt{ccd302c5} a \texttt{c8492169} hicieran que los dos usen el mismo panel. Se han comprobado con el código de \texttt{c8492169}: los 464, 465 y 469 ejecutándolos, los 467, 468 y 471 con capturas de las ventanas, y los 466 y 470 leyendo el código; la fila \emph{Comprobado} de cada ficha dice cómo.
+
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{461 errores}; 317 de ellos son defectos nuevos: 106 encontrados al
-comprobar o corregir los demás, 133 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows y 2 al revisar el commit del 26 de noviembre. \textbf{67} necesitan antes una decisión del equipo. Por esfuerzo estimado: 410 pequeños, 50 medios y 1 grandes.
-De los 461, 445 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{469 errores}; 325 de ellos son defectos nuevos: 106 encontrados al
+comprobar o corregir los demás, 133 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre y 8 al revisar el plano de coste-efectividad y la simulación de sucesos. \textbf{69} necesitan antes una decisión del equipo. Por esfuerzo estimado: 417 pequeños, 51 medios y 1 grandes.
+De los 469, 445 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 201 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -361,8 +364,8 @@ El apéndice recoge además 201 notas con lo que se comprobó y no entra en la l
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 29 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 25 \\
 \ref{sec:temporal}. Modelos temporales y evolución temporal & 17 \\
-\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 32 \\
-\ref{sec:des}. Simulación de sucesos discretos & 24 \\
+\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 35 \\
+\ref{sec:des}. Simulación de sucesos discretos & 29 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 61 \\
 \ref{sec:casos}. Bases de casos & 40 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 42 \\
@@ -569,6 +572,9 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:375]{375} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un modelo de coste-efectividad evaluado con un solo criterio suma el coste en vez de restarlo & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:445]{445} & \textcolor{corregidoverde}{\textbf{Corregido}} · Desde b6b50968, seis pruebas del análisis de sensibilidad no encuentran su red y ya no comprueban los errores que corrigieron & \texttt{gui} & S \hfill No\\
 \hyperref[err:455]{455} & Desde b7edd0b, las opciones de inferencia avisan de que «el coste se suma» en una red sin ningún coste & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:469]{469} & En la casilla de la disposición a pagar, un texto vacío, «1E» o «.» acaba en NumberFormatException & \texttt{gui} & S \hfill No\\
+\hyperref[err:470]{470} & «Use multithreading» no tiene efecto en el plano de coste-efectividad & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:471]{471} & La etiqueta «WTP» de la línea de referencia de la curva de aceptabilidad sale cortada & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:des}.\ Simulación de sucesos discretos}}\\
 \hyperref[err:95]{95} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una utilidad acumulativa vale cero hasta el primer suceso que la alcanza & \texttt{gui}, \texttt{inference.\allowbreak{}des} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:96]{96} & \textcolor{corregidoverde}{\textbf{Corregido}} · La simulación se cae si un nodo espera a un padre de un suceso no ocurrido & \texttt{gui} & S \hfill No\\
@@ -594,6 +600,11 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:333]{333} & \textcolor{corregidoverde}{\textbf{Corregido}} · El CSV de una simulación no pone entre comillas un nombre con una coma & \texttt{gui} & S \hfill No\\
 \hyperref[err:359]{359} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un valor fuera de rango en una tabla de vida da tiempos que no son números, sin avisar & \texttt{core}, \texttt{io}, \texttt{gui} & S \hfill No\\
 \hyperref[err:443]{443} & Desde 06cec5fa, «Show optimal strategy» o el «Cost-effectiveness plot» de una red de sucesos fallan con un aviso que no se entiende & \texttt{inference}, \texttt{gui} & S \hfill No\\
+\hyperref[err:464]{464} & Con «PSA», la simulación de sucesos muestrea los valores inciertos pero simula con los fijos & \texttt{core}, \texttt{gui} & M \hfill No\\
+\hyperref[err:465]{465} & Una simulación con «PSA» deja fijos los valores inciertos de la red abierta en el editor & \texttt{gui} & S \hfill No\\
+\hyperref[err:466]{466} & La simulación de sucesos con «PSA» no se puede repetir: no tiene semilla & \texttt{gui}, \texttt{inference.des}, \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:467]{467} & Con el tema oscuro, la tabla de resultados de la simulación de sucesos no se lee & \texttt{inference.des}, \texttt{gui} & S \hfill No\\
+\hyperref[err:468]{468} & El botón de la ventana de resultados de la simulación sale en el idioma del sistema («Aceptar») & \texttt{gui}, \texttt{full} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:ficheros}.\ Abrir y guardar redes}}\\
 \hyperref[err:111]{111} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un .pgmx mal escrito se abre sin aviso y con todas las tablas uniformes & \texttt{io} & S \hfill No\\
 \hyperref[err:112]{112} & \textcolor{corregidoverde}{\textbf{Corregido}} · Guardar en formato 1.0 deja la red sin poder evaluarse al reabrirla & \texttt{io} & M \hfill No\\
@@ -11074,6 +11085,70 @@ Avisar solo si, además, hay un criterio con el papel de efectividad, que es cua
 
 Prueba: la red de dos criterios de arriba no da el aviso, y una con «Cost» y «Effectiveness» con escalas positivas lo sigue dando.
 
+\setcounter{subsection}{468}
+\subsection[En la casilla de la disposición a pagar, un texto vacío, «1E» o «.» acaba en NumberFormatException]{En la casilla de la disposición a pagar del plano de coste-efectividad y de la curva de aceptabilidad, un texto vacío, «1E», «.» o «1.2.3» y Enter acaban en \texttt{NumberFormatException}}\label{err:469}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.sensitivityAnalysis.dialog
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/sensitivityAnalysis/dialog/CEProbabilisticPanel.java:184-205}
+\fichakey{Comprobado}Ejecutándolo sin ventana, con el código de \texttt{c8492169} (4-12-2026): un \texttt{CEProbabilisticPanel} con resultados escritos a mano; en su primera casilla, cada texto y Enter
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\end{ficha}
+\paragraph{Qué pasa}
+La casilla deja escribir cifras, puntos y la letra E, y al pulsar Enter convierte el texto con \texttt{Double.\allowbreak{}parseDouble} sin comprobarlo. Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+""       NumberFormatException: empty String
+"1E"     NumberFormatException: For input string: "1E"
+"."      NumberFormatException: For input string: "."
+"1.2.3"  NumberFormatException: multiple points
+"1E5"    aceptado
+\end{Verbatim}
+
+El gráfico no cambia, y en la aplicación la excepción llega a \texttt{OMExceptionHandler}, que la presenta como un error (leído, no medido). El código vino sin cambios del diálogo anterior.
+\paragraph{Cómo arreglarlo}
+Si el texto no es un número no negativo, dejar el gráfico como estaba y volver a poner en la casilla el valor que tenía.
+
+Prueba: con esos textos, el gráfico y la casilla quedan como estaban y no hay excepción.
+
+\setcounter{subsection}{469}
+\subsection[«Use multithreading» no tiene efecto en el plano de coste-efectividad]{La casilla «Use multithreading» del análisis de sensibilidad no tiene efecto en el plano de coste-efectividad: el análisis va siempre en un solo hilo}\label{err:470}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.sensitivityAnalysis.dialog
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/sensitivityAnalysis/dialog/SensitivityAnalysisController.java:216} \newline \path{gui/src/main/java/org/openmarkov/gui/sensitivityAnalysis/dialog/SensitivityAnalysisDialog.java:330-333, 587-591}
+\fichakey{Comprobado}Leyendo el código de \texttt{c8492169} (4-12-2026)
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}\textcolor{decisionrojo}{Sí}: respetar la casilla o apagarla en este análisis
+\end{ficha}
+\paragraph{Qué pasa}
+El diálogo guarda lo que el usuario marca en la casilla, y con una semilla la apaga. Pero el plano de coste-efectividad llama siempre a \texttt{setUseMultithreading(false)}, así que marcarla no cambia nada. No da números distintos: solo puede tardar más de lo que el usuario espera.
+\paragraph{Cómo arreglarlo}
+Respetar la casilla, comprobando antes que las muestras en paralelo de \texttt{VECEPSA} no comparten la red que modifican, o apagarla cuando el análisis es el plano.
+
+Prueba: según lo que se elija, el análisis usa varios hilos con la casilla marcada, o la casilla está apagada.
+
+\setcounter{subsection}{470}
+\subsection[La etiqueta «WTP» de la línea de referencia de la curva de aceptabilidad sale cortada]{La etiqueta «WTP» de la línea de la disposición a pagar de referencia, en la curva de aceptabilidad, sale cortada: se ve «\ldots» encima del gráfico}\label{err:471}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.sensitivityAnalysis.dialog
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/sensitivityAnalysis/dialog/CEProbabilisticPanel.java:397-400}
+\fichakey{Comprobado}Con capturas en una pantalla virtual, con el código de \texttt{3ebe5247} y de \texttt{c8492169} (4-12-2026), en el análisis de sensibilidad y en la simulación de sucesos
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\end{ficha}
+\paragraph{Qué pasa}
+La etiqueta de la línea se ancla por su base al borde de arriba del gráfico (\texttt{TextAnchor.\allowbreak{}BASELINE\_CENTER}), así que queda fuera del área de dibujo y JFreeChart la recorta.
+\paragraph{Cómo arreglarlo}
+Anclarla dentro del área de dibujo, junto a la línea.
+
+Prueba: en la captura de la curva se lee «WTP».
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Simulación de sucesos discretos}\label{sec:des}
 
@@ -12617,6 +12692,109 @@ DES-illness.pgmx (decisión Therapy)
 Quitar la línea 148, para que la eliminación de variables vuelva a rechazar las redes de sucesos con el aviso de antes. Si más adelante el análisis probabilístico de una red de sucesos ha de salir de la simulación, tendrá que hacerse con ella: la eliminación de variables no sabe convertir en tabla el tiempo hasta un suceso.
 
 Prueba: con \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}, \texttt{VEOptimal\allowbreak{}Intervention} y \texttt{VECEPSA} se rechazan con \texttt{Not\allowbreak{}Applicable\allowbreak{}Network}.
+
+\setcounter{subsection}{463}
+\subsection[Con «PSA», la simulación de sucesos muestrea los valores inciertos pero simula con los fijos: las series salen como sin él]{Con «PSA», la simulación de una red de sucesos muestrea antes de cada serie los valores inciertos de las relaciones, pero simula con los valores fijos de sus tablas: el plano de coste-efectividad enseña solo la variación del azar entre series, no la incertidumbre de los parámetros}\label{err:464}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, gui
+\fichakey{Paquete}org.openmarkov.core.model.network.potential; org.openmarkov.gui.desnets
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/ExactDistrPotential.java:207-209} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/DistributionTablePotential.java:323-325} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:140-181, 224-232}
+\fichakey{Comprobado}Ejecutándolo en una pantalla virtual, con el código de \texttt{c8492169} (4-12-2026) y \texttt{DESInference} como la lanza el menú: \texttt{io/\allowbreak{}src/\allowbreak{}test/\allowbreak{}resources/\allowbreak{}DES-\allowbreak{}illness.\allowbreak{}pgmx}, con un valor incierto uniforme entre 0 y 100\,000 en las dos casillas del coste de los cuidados (\texttt{CareCost}, que valen 100 sano y 2000 enfermo), 6 series de 200 individuos, con y sin «PSA»
+\fichakey{Esfuerzo}Medio (días)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:465]{error~465}, \hyperref[err:466]{error~466}, \hyperref[err:443]{error~443}
+\end{ficha}
+\paragraph{Qué pasa}
+Con «PSA» marcado en las opciones de Monte Carlo, \texttt{DESInference} recorre antes de cada serie los valores inciertos de las tablas internas de las relaciones (tablas de distribuciones, de transición y de valores exactos) y cambia cada uno por un valor fijo sacado de su distribución (\texttt{sample\allowbreak{}PSA\allowbreak{}Table\allowbreak{}Potential}). Pero la simulación no lee los valores inciertos: \texttt{Exact\allowbreak{}Distr\allowbreak{}Potential.\allowbreak{}sample\allowbreak{}Conditioned\allowbreak{}Variable} devuelve \texttt{tablePotential.\allowbreak{}getValue(parents)}, y \texttt{Distribution\allowbreak{}Table\allowbreak{}Potential} toma los parámetros de su distribución con \texttt{getTablePotential().\allowbreak{}getValue(...)}. Las dos leen los valores de la tabla, que no cambian.
+
+Medido, coste medio de las seis series:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+                sin tratamiento    fármaco
+  con PSA       6362 - 6367        4316 - 4403
+  sin PSA       6362 - 6368        4287 - 4403
+\end{Verbatim}
+
+Con un coste de los cuidados entre 0 y 100\,000, un análisis probabilístico daría costes muy distintos de una serie a otra. La pestaña «Probabilistic Sensitivity Analysis» dibuja, por tanto, la variación del azar entre series y la presenta como un análisis de sensibilidad probabilístico.
+\paragraph{Cómo arreglarlo}
+Que cada serie se simule con una copia de la red, no la del editor (\hyperref[err:465]{error~465}), en cuyas tablas estén escritos como valores los muestreados, y que los registros de la simulación tomen sus relaciones de esa copia.
+
+Prueba: con la red de la sonda, el coste medio de las series varía con «PSA» tanto como el coste incierto, y sin «PSA» no.
+
+\setcounter{subsection}{464}
+\subsection[Una simulación con «PSA» deja fijos los valores inciertos de la red abierta en el editor]{Una simulación de sucesos con «PSA» cambia los valores inciertos de la red abierta en el editor por valores fijos: si después se guarda, se pierden las distribuciones, y la siguiente simulación parte de esos valores}\label{err:465}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.desnets; org.openmarkov.gui.window
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:142, 224-232} \newline \path{gui/src/main/java/org/openmarkov/gui/window/InferenceHandler.java:390, 405}
+\fichakey{Comprobado}Con la misma sonda que el \hyperref[err:464]{error~464}: después de simular con «PSA», las dos casillas inciertas del coste de los cuidados de la red que recibió \texttt{DESInference} son valores fijos (\texttt{ExactFunction}), y la copia que hace \texttt{probNet.\allowbreak{}copy()} tiene la misma tabla que la red original (el mismo objeto). Que la orden pasa la red del editor, leyendo \texttt{InferenceHandler.\allowbreak{}monteCarloSimulation} en \texttt{c8492169}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:464]{error~464}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{DESInference} muestrea sobre \texttt{probNet.\allowbreak{}copy()}, una copia superficial que comparte las relaciones, y con ellas las tablas, con la red que recibe; y la orden que lanza la simulación (\texttt{InferenceHandler.\allowbreak{}monteCarloSimulation}) le pasa la red del editor. Cada valor muestreado sustituye al valor incierto en el vector de la tabla, así que la red del editor se queda con valores fijos. Consecuencias, deducidas y no medidas: guardar la red después escribe valores fijos en lugar de las distribuciones; la siguiente simulación con «PSA» parte de ellos; y, una vez corregido el \hyperref[err:464]{error~464}, todas las series menos la primera usarían los valores de la primera, porque muestrear un valor fijo da siempre el mismo.
+\paragraph{Cómo arreglarlo}
+Muestrear sobre una copia completa de la red y sacar cada valor siempre de la distribución original, sin escribir nunca en la red que se recibe.
+
+Prueba: después de simular con «PSA», las casillas inciertas de la red tienen las mismas distribuciones que antes.
+
+\setcounter{subsection}{465}
+\subsection[La simulación de sucesos con «PSA» no se puede repetir: no tiene semilla]{Una simulación de sucesos con «PSA» no se puede repetir: los valores de cada serie se sacan sin semilla, y la simulación tampoco tiene}\label{err:466}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui, inference.des, core
+\fichakey{Paquete}org.openmarkov.gui.desnets; org.openmarkov.inference.DES; org.openmarkov.core.inference
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:180} \newline \path{inference.des/src/main/java/org/openmarkov/inference/DES/DESRandomProvider.java:22, 41-58} \newline \path{core/src/main/java/org/openmarkov/core/inference/MonteCarloOptions.java}
+\fichakey{Comprobado}Leyendo el código de \texttt{c8492169} (4-12-2026)
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}\textcolor{decisionrojo}{Sí}: de dónde sale la semilla, porque las opciones de Monte Carlo no tienen ninguna
+\fichakey{Relacionados}\hyperref[err:464]{error~464}
+\end{ficha}
+\paragraph{Qué pasa}
+Los valores de cada serie se sacan con \texttt{ThreadLocalRandom.\allowbreak{}current()}, que no admite semilla, y los flujos de números de la simulación (\texttt{DESRandomProvider}) se siembran con un \texttt{Random} estático creado sin semilla. El análisis de sensibilidad probabilístico de la eliminación de variables, en cambio, pide una. Solo importa del todo cuando se corrija el \hyperref[err:464]{error~464}: hasta entonces el muestreo no cambia nada.
+\paragraph{Cómo arreglarlo}
+Una semilla en las opciones de Monte Carlo que, si está, siembre el muestreo de las series y los flujos de la simulación.
+
+Prueba: dos simulaciones con la misma semilla dan los mismos resultados, serie a serie.
+
+\setcounter{subsection}{466}
+\subsection[Con el tema oscuro, la tabla de resultados de la simulación de sucesos no se lee]{Con el tema oscuro, la tabla de resultados de la simulación de sucesos no se lee: los encabezados y una fila de cada dos tienen fondo claro y texto blanco}\label{err:467}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}inference.des, gui
+\fichakey{Paquete}org.openmarkov.gui.desnets
+\fichakey{Ficheros}\path{inference.des/src/main/resources/resultStyle.css:14-21} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESResultsWindow.java:58-61, 176-177, 211}
+\fichakey{Comprobado}Con capturas de la ventana en una pantalla virtual, con el tema oscuro, con el código de \texttt{3ebe5247} y de \texttt{c8492169} (4-12-2026)
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\end{ficha}
+\paragraph{Qué pasa}
+La tabla es HTML con la hoja de estilo \texttt{resultStyle.css}, que da fondo claro a los encabezados (\texttt{\#CFE3FD}) y a las filas de clase \texttt{even} (\texttt{\#dddddd}), pero no da color al texto. El texto toma el del tema, que en el oscuro es casi blanco: sobre esos fondos no se lee. Las demás filas, con el fondo del tema, sí se leen.
+\paragraph{Cómo arreglarlo}
+Dar también el color del texto en esas dos reglas, o tomar fondo y texto del tema.
+
+Prueba: con el tema oscuro, los encabezados y todas las filas se leen.
+
+\setcounter{subsection}{467}
+\subsection[El botón de la ventana de resultados de la simulación sale en el idioma del sistema («Aceptar»)]{El botón de la ventana de resultados de la simulación de sucesos sale en el idioma del sistema: «Aceptar» en un ordenador en español}\label{err:468}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui, full
+\fichakey{Paquete}org.openmarkov.gui.desnets; org.openmarkov.full
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/desnets/DESResultsWindow.java:93-97} \newline \path{full/src/main/java/org/openmarkov/full/OpenMarkov.java:124}
+\fichakey{Comprobado}Con capturas en una pantalla virtual, en un sistema en español (\texttt{LANG=es\_ES.UTF-8}), con el código de \texttt{c8492169} (4-12-2026) y el formato de los números en inglés, como lo pone la aplicación al arrancar
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\end{ficha}
+\paragraph{Qué pasa}
+La ventana de resultados es un \texttt{JOptionPane}, cuyos botones salen en el idioma del sistema. Al arrancar, la aplicación pone en inglés solo el formato de los números (\texttt{Locale.\allowbreak{}Category.\allowbreak{}FORMAT}), no el idioma de la interfaz. El equipo decidió que la aplicación está solo en inglés. Es probable que pase lo mismo en las demás ventanas hechas con \texttt{JOptionPane} (deducido, no medido).
+\paragraph{Cómo arreglarlo}
+Poner el texto del botón en inglés en esta ventana, o fijar al arrancar también el idioma de la interfaz, lo que alcanzaría a todas.
+
+Prueba: en un sistema en español el botón dice «OK».
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Abrir y guardar redes}\label{sec:ficheros}
@@ -27381,6 +27559,14 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:461]{Error 461} & registro de fallos de la versión en C++/Qt, nº 438, al llevar a ella la lectura de las casillas con formato \\
 \hyperref[err:462]{Error 462} & hallazgo nuevo, al revisar el commit \texttt{6b74e5d8} para llevarlo a la versión en C++/Qt \\
 \hyperref[err:463]{Error 463} & hallazgo nuevo, al revisar el commit \texttt{6b74e5d8} para llevarlo a la versión en C++/Qt \\
+\hyperref[err:464]{Error 464} & hallazgo nuevo, al revisar el plano de coste-efectividad y la simulación de sucesos tras \texttt{c8492169} \\
+\hyperref[err:465]{Error 465} & hallazgo nuevo, al revisar el plano de coste-efectividad y la simulación de sucesos tras \texttt{c8492169} \\
+\hyperref[err:466]{Error 466} & hallazgo nuevo, al revisar el plano de coste-efectividad y la simulación de sucesos tras \texttt{c8492169} \\
+\hyperref[err:467]{Error 467} & hallazgo nuevo, al revisar el plano de coste-efectividad y la simulación de sucesos tras \texttt{c8492169} \\
+\hyperref[err:468]{Error 468} & hallazgo nuevo, al revisar el plano de coste-efectividad y la simulación de sucesos tras \texttt{c8492169} \\
+\hyperref[err:469]{Error 469} & hallazgo nuevo, al revisar el plano de coste-efectividad y la simulación de sucesos tras \texttt{c8492169} \\
+\hyperref[err:470]{Error 470} & hallazgo nuevo, al revisar el plano de coste-efectividad y la simulación de sucesos tras \texttt{c8492169} \\
+\hyperref[err:471]{Error 471} & hallazgo nuevo, al revisar el plano de coste-efectividad y la simulación de sucesos tras \texttt{c8492169} \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
