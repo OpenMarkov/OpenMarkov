@@ -17,6 +17,7 @@ import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.chart.plot.ValueMarker;
 import org.jfree.chart.plot.XYPlot;
 import org.jfree.chart.renderer.xy.XYItemRenderer;
+import org.jfree.chart.ui.RectangleAnchor;
 import org.jfree.chart.ui.RectangleEdge;
 import org.jfree.chart.ui.TextAnchor;
 import org.jfree.data.xy.XYDataset;
@@ -413,7 +414,8 @@ public class CEProbabilisticPanel extends JPanel {
         Marker marker = new ValueMarker(referenceWTP);
         marker.setLabel("WTP");
         marker.setPaint(GUIColors.General.TEXT.getColor());
-        marker.setLabelTextAnchor(TextAnchor.BASELINE_CENTER);
+        marker.setLabelAnchor(RectangleAnchor.TOP_RIGHT);
+        marker.setLabelTextAnchor(TextAnchor.TOP_LEFT);
         plot.addDomainMarker(marker);
 
         ceacChartPanel.setAutoscrolls(true);
