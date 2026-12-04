@@ -27,6 +27,7 @@ import org.openmarkov.gui.dialog.SplashScreenLoader;
 import org.openmarkov.gui.exception.CorruptNetworkFile;
 import org.openmarkov.gui.window.MainGUI;
 
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JOptionPane;
 import javax.swing.UnsupportedLookAndFeelException;
@@ -65,6 +66,15 @@ public class OpenMarkov {
      * Starts OpenMarkov. The arguments are network files to open and, optionally, {@code -l} or {@code -language}
      * followed by a language; arguments that are not existing files are ignored.
      */
+    /**
+     * Makes English the language of the texts Swing writes itself, such as the buttons of its dialogs, and of the
+     * format of numbers and dates, which then use the decimal point. It must run before any window is created.
+     */
+    static void useEnglish() {
+        Locale.setDefault(Locale.ENGLISH);
+        JComponent.setDefaultLocale(Locale.ENGLISH);
+    }
+
     public static void main(String[] baseArgs) {
         try {
             OpenMarkov.onSingleInstance(baseArgs);
@@ -119,9 +129,7 @@ public class OpenMarkov {
         }
         System.setProperty("flatlaf.uiScale", String.valueOf(UserPreferences.UI_SCALE.get()));
         NetworkCurrency.USERS_LOCALE = Locale.getDefault(Locale.Category.FORMAT);
-        // Numbers and dates are written in English's format way, such as using the decimal point instead of the
-        // Spanish's decimal comma. This avoids multiple problems related to localization.
-        Locale.setDefault(Locale.Category.FORMAT, Locale.ENGLISH);
+        useEnglish();
         Thread.setDefaultUncaughtExceptionHandler(new OMExceptionHandler());
         try {
             Theme.updateInterfaceToLook();
