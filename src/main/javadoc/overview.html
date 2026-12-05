@@ -20,6 +20,12 @@ generation and the output of stochastic propagation.</li>
 {@code org.openmarkov.full} puts everything together and starts the application.</li>
 </ul>
 
+<p>The diagram shows which module requires which; the module {@code org.openmarkov.integrationTests}, which holds
+support for the tests and tools for the source code, is left out.</p>
+
+<p><img src="doc-files/module-map.png" alt="Diagram of the modules of OpenMarkov and the modules each one requires"
+        style="max-width:100%"></p>
+
 <h1>Where to start</h1>
 <ul>
 <li>{@link org.openmarkov.core.model.network.ProbNet}: a probabilistic network, the central class.</li>
@@ -43,12 +49,20 @@ lung cancer with variable elimination; {@code file} is the {@link java.net.URL} 
 <p>These package pages include a diagram:</p>
 <ul>
 <li>{@link org.openmarkov.core.model.network}: the domain model.</li>
+<li>{@link org.openmarkov.core.model.network.type}: the constraints that each type of network imposes.</li>
+<li>{@link org.openmarkov.core.model.network.constraint}: where the constraints are checked.</li>
 <li>{@link org.openmarkov.core.model.network.potential}: the hierarchy of potentials and the tables
 with events.</li>
 <li>{@link org.openmarkov.core.model.network.potential.treeadd}: an example of a tree of potentials.</li>
 <li>{@link org.openmarkov.core.model.network.modelUncertainty}: the probability distributions.</li>
 <li>{@link org.openmarkov.core.action.base}: doing and undoing an edit.</li>
+<li>{@link org.openmarkov.core.exception}: the hierarchy of exceptions.</li>
+<li>{@link org.openmarkov.plugin}: how the plugins are found.</li>
 <li>{@link org.openmarkov.core.inference.tasks}: the inference tasks.</li>
+<li>{@link org.openmarkov.inference.algorithm.variableElimination.tasks}: the inference tasks done by variable
+elimination.</li>
+<li>{@link org.openmarkov.core.io}: how a network file is opened.</li>
+<li>{@link org.openmarkov.learning.core.algorithm}: the learning algorithms and how a network is learned.</li>
 <li>{@link org.openmarkov.inference.algorithm.huginPropagation}: the Hugin propagation algorithm.</li>
 <li>{@link org.openmarkov.learning.metric}: the cache of scores of the learning metrics.</li>
 <li>{@link org.openmarkov.gui.dialog.node}: the undo history of the node properties dialog.</li>

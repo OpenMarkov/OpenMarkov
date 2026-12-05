@@ -1,0 +1,58 @@
+// @author Manuel Arias
+
+@startuml module-map
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam nodesep 30
+skinparam ranksep 40
+skinparam componentStyle rectangle
+
+[full] #E8E8E8
+[costeffectiveness] as ce #FFE4C4
+[dbgenerator] as dbg #FFE4C4
+[stochasticpropagationoutput] as spo #FFE4C4
+[bnEvaluation] as bne #FFE4C4
+[learning.gui] as lgui #D8F0D8
+[gui] #E8E8E8
+[sensitivityanalysis] as sa #FFE4C4
+[learning.algorithm] as lalg #D8F0D8
+[learning.metric] as lmetric #D8F0D8
+[learning.core] as lcore #D8F0D8
+[io] #DDE8F8
+[inference] #F0E0F0
+[inference.DES] as des #F0E0F0
+[core] #DDE8F8
+
+full --> gui
+bne --> lgui
+lgui --> gui
+lgui --> lalg
+ce --> gui
+dbg --> gui
+spo --> gui
+gui --> io
+gui --> des
+gui --> sa
+sa --> inference
+lalg --> lmetric
+lalg --> inference
+lmetric --> lcore
+io --> core
+inference --> core
+des --> core
+lcore --> core
+
+note right of full
+  full also packs bnEvaluation, costeffectiveness,
+  dbgenerator, stochasticpropagationoutput and
+  learning.gui without requiring them: their tools
+  are found at run time as plugins.
+end note
+
+legend bottom
+  An arrow: the module requires the other one in its module-info.java.
+  Only the direct requirements are drawn; a module also reaches what those require.
+
+  Colours: <back:#DDE8F8> model and file formats </back>  <back:#F0E0F0> inference </back>  <back:#D8F0D8> learning </back>  <back:#FFE4C4> analysis </back>  <back:#E8E8E8> user interface and application </back>
+endlegend
+@enduml

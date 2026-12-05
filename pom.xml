@@ -352,6 +352,10 @@
                             <outputDirectory>${project.reporting.outputDirectory}/apidocs</outputDirectory>
                             <resources>
                                 <resource>
+                                    <directory>src/main/javadoc</directory>
+                                    <includes><include>doc-files/**</include></includes>
+                                </resource>
+                                <resource>
                                     <directory>core/src/main/java</directory>
                                     <targetPath>org.openmarkov.core</targetPath>
                                     <includes><include>**/doc-files/**</include></includes>
@@ -364,6 +368,16 @@
                                 <resource>
                                     <directory>inference/src/main/java</directory>
                                     <targetPath>org.openmarkov.inference</targetPath>
+                                    <includes><include>**/doc-files/**</include></includes>
+                                </resource>
+                                <resource>
+                                    <directory>io/src/main/java</directory>
+                                    <targetPath>org.openmarkov.io</targetPath>
+                                    <includes><include>**/doc-files/**</include></includes>
+                                </resource>
+                                <resource>
+                                    <directory>learning.core/src/main/java</directory>
+                                    <targetPath>org.openmarkov.learning.core</targetPath>
                                     <includes><include>**/doc-files/**</include></includes>
                                 </resource>
                                 <resource>
