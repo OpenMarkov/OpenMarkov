@@ -21,7 +21,9 @@ generation and the output of stochastic propagation.</li>
 </ul>
 
 <p>The diagram shows which module requires which; the module {@code org.openmarkov.integrationTests}, which holds
-support for the tests and tools for the source code, is left out.</p>
+support for the tests and tools for the source code, is left out. {@code org.openmarkov.full} also packs
+{@code bnEvaluation}, {@code costeffectiveness}, {@code dbgenerator}, {@code stochasticpropagationoutput} and
+{@code learning.gui} without requiring them: their tools are found at run time as plugins.</p>
 
 <p><img src="doc-files/module-map.png" alt="Diagram of the modules of OpenMarkov and the modules each one requires"
         style="max-width:100%"></p>

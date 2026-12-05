@@ -42,12 +42,6 @@ inference --> core
 des --> core
 lcore --> core
 
-note right of full
-  full also packs bnEvaluation, costeffectiveness,
-  dbgenerator, stochasticpropagationoutput and
-  learning.gui without requiring them: their tools
-  are found at run time as plugins.
-end note
 
 legend bottom
   An arrow: the module requires the other one in its module-info.java.
