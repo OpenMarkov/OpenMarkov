@@ -1,0 +1,81 @@
+// @author Manuel Arias
+
+@startuml tasks
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam nodesep 12
+skinparam ranksep 60
+hide empty members
+left to right direction
+
+interface Task {
+  setPreResolutionEvidence(EvidenceCase)
+  setConditioningVariables(List<Variable>)
+}
+
+interface Propagation {
+  getPosteriorValues() : HashMap<Variable, TablePotential>
+  setPostResolutionEvidence(EvidenceCase)
+  setVariablesOfInterest(List<Variable>)
+}
+
+interface TemporalEvolution {
+  getTemporalEvolution() : HashMap<Variable, TablePotential>
+  default getTemporalEvolutionWithDiscount() : HashMap<Variable, TablePotential>
+  default getTemporalEvolutionWithDiscount(Criterion) : HashMap<Variable, TablePotential>
+  default getAtemporalUtility() : TablePotential
+  setDecisionVariable(Variable)
+  getExpandedNetwork() : ProbNet
+}
+
+interface Evaluation {
+  getProbability() : TablePotential
+  getUtility() : TablePotential
+  getOptimalStrategyTree() : StrategyTree
+}
+
+interface OptimalPolicies {
+  getOptimalPolicies() : HashMap<Variable, Potential>
+  getOptimalPolicy(Variable) : Potential
+}
+
+interface OptimalIntervention {
+  getOptimalIntervention() : StrategyTree
+}
+
+interface ExpectedUtilityDecision {
+  getExpectedUtility() : TablePotential
+}
+
+interface GenerateDecisionTree {
+  getDecisionTree() : DecisionTreeNode
+}
+
+interface CEAnalysis {
+  getUtility() : GTablePotential
+  getProbability() : TablePotential
+  setDecisionVariable(Variable)
+  getCEP() : CEP
+}
+
+interface CE_PSA {
+  getCEPPotentials() : Collection<GTablePotential>
+  setDecisionVariable(Variable)
+}
+
+interface SensitivityAnalysis {
+  getUncertainParametersPotentials() : HashMap<UncertainParameter, TablePotential>
+}
+
+Task <|-- Propagation
+Task <|-- TemporalEvolution
+Task <|-- Evaluation
+Task <|-- OptimalPolicies
+Task <|-- OptimalIntervention
+Task <|-- ExpectedUtilityDecision
+Task <|-- GenerateDecisionTree
+Task <|-- CEAnalysis
+Task <|-- CE_PSA
+Task <|-- SensitivityAnalysis
+@enduml
