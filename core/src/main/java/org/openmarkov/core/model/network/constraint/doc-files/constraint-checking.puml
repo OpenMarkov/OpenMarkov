@@ -1,0 +1,55 @@
+@startuml constraint-checking
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+hide footbox
+
+participant "caller" as C
+participant "edit : PNEdit" as E
+participant ProbNet as N
+participant "constraint :\nPNConstraint" as K
+participant ConstraintChecker as CC
+
+== Checking a whole network ==
+note over C
+switching to inference mode (GUI),
+InferenceAlgorithm.checkEvaluability()
+end note
+C -> N : checkConstraints()
+activate N
+loop each constraint of the network
+  N -> K : checkProbNet(this, checker)
+  K -> CC : addException(violation)\n[for each violation found]
+end
+N -> CC : buildAndThrow()
+CC --> C : throws ConstraintViolatedException\n[if any violation was recorded]
+deactivate N
+note over N, K
+getConstraintViolations(), used when a network is opened,
+and getUnsatisfiedConstraints(), through isMetBy(probNet),
+also call checkProbNet on each constraint of the network.
+setNetworkType() calls it on the constraints the new type adds.
+end note
+
+== Checking an edit before it is done ==
+note over C
+the GUI and any code that edits a network,
+through executeEdit();
+tryConstraintsWillBeMet() and constraintsWillBeMet()
+check without doing the edit
+end note
+C -> E : executeEdit()
+activate E
+E -> E : checkConstraintsWillBeMet(checker)
+loop each constraint class the edit can break
+  E -> N : getConstraintOfClass(X.class)\n[or getConstraintsOfClass, through\nchecker.checkConstraint(X.class, check)]
+  E -> CC : addException(violation)\n[if the network has X and the edit would break it]
+end
+E -> CC : buildAndThrow()
+alt a constraint would be violated
+  E --> C : throws CannotDoEditException
+else
+  E -> E : doEdit()
+end
+deactivate E
+@enduml

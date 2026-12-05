@@ -1,0 +1,29 @@
+@startuml network-type-constraints
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam rectangle {
+  BackgroundColor #FEFECE
+  BorderColor #A80036
+}
+
+rectangle "**Every type, by default**\n(a type may remove any of them)\n\nDistinctLinks\nDistinctVariableNames\nNoAlwaysObservedDescendantOfDecision\nNoBackwardLink\nNoCycle\nNoEmptyName\nNoEventNodes\nNoLinkRestriction\nNoMultipleLinks\nNoRevelationArc\nNoSelfLoop\nNoUtilityParent\nOneRelationPerNode\nOnlyAtemporalVariables\nOnlyDirectedLinks\nOnlyOneAgent\nValidCriterionName\nValidState" as defaults
+
+note right of defaults
+|= Network type |= Adds |= Removes|
+|BayesianNetworkType|OnlyChanceNodes| |
+|DynamicBayesianNetwork|OnlyChanceNodes\nOnlyTemporalVariables|OnlyAtemporalVariables|
+|MarkovNetworkType|OnlyChanceNodes\nOnlyUndirectedLinks|OnlyDirectedLinks\nOneRelationPerNode|
+|InfluenceDiagramType|NoMixedParents| |
+|LIMIDType| | |
+|DynamicLimidType|OnlyTemporalVariables|OnlyAtemporalVariables|
+|MIDType|NoMixedParents|OnlyAtemporalVariables|
+|DecisionAnalysisNetworkType|NoMixedParents|NoRevelationArc\nNoLinkRestriction|
+|MarkovDANType| |NoRevelationArc\nNoLinkRestriction\nOnlyAtemporalVariables|
+|MDPType|AllChanceVariablesHaveChancePotentials\nUtilityNodes| |
+|POMDPType|OnlyTemporalVariables|OnlyAtemporalVariables|
+|DECPOMDPType\n(extends POMDPType)|as POMDPType|as POMDPType, and OnlyOneAgent|
+|TuningNetworkType| |NoLinkRestriction|
+|DESNetworkType|EveryCycleHasAnEvent\nNoDiscretizedChanceNodes\nOnlyOneOrphanInitialEvent\nOnlySelfLoopsWithEventAndChanceNodes|NoBackwardLink\nNoCycle\nNoEventNodes\nNoSelfLoop\nOnlyAtemporalVariables|
+end note
+
+@enduml
