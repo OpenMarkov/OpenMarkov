@@ -309,6 +309,10 @@ Los \hyperref[err:589]{errores~589} a \hyperref[err:593]{593} salen de comprobar
 Los \hyperref[err:594]{errores~594} y \hyperref[err:595]{595} salen de comprobar los once defectos que se vieron al dibujar los diagramas del Javadoc. De los otros nueve, a cuatro no llega nadie, dos no tienen consecuencia, uno ya estaba en la lista (\hyperref[nota:40]{nota~40}), otro no era un error y el último, una cabecera de licencia, no es un fallo del programa. Se han comprobado con el código de \texttt{ec14e630} (5-12-2026), que solo se diferencia del de hoy en comentarios.
 
 
+\paragraph{Errores añadidos al describir los paquetes del Javadoc, el 5 de diciembre}
+Los \hyperref[err:596]{errores~596}, \hyperref[err:597]{597} y \hyperref[err:598]{598} salen de comprobar los veinticuatro defectos que se vieron al describir los paquetes y dibujar los diagramas del Javadoc, más dos que aparecieron durante la propia comprobación (los errores~596 y 598). De los otros veintitrés, a nueve no llega nadie, nueve no tienen consecuencia, dos ya estaban en la lista (\hyperref[err:111]{error~111} y \hyperref[nota:145]{nota~145}) y tres no eran errores. Se han comprobado con el código de \texttt{7c49e2e2} (5-12-2026), que solo se diferencia del de hoy en comentarios.
+
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -362,9 +366,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{593 errores}; 449 de ellos son defectos nuevos: 109 encontrados al
-comprobar o corregir los demás, 133 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) y 25 al comprobar lo que se vio de paso en esa revisión. \textbf{77} necesitan antes una decisión del equipo. Por esfuerzo estimado: 537 pequeños, 55 medios y 1 grandes.
-De los 593, 450 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{596 errores}; 452 de ellos son defectos nuevos: 109 encontrados al
+comprobar o corregir los demás, 133 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) y 28 al comprobar lo que se vio de paso en esa revisión. \textbf{78} necesitan antes una decisión del equipo. Por esfuerzo estimado: 540 pequeños, 55 medios y 1 grandes.
+De los 596, 450 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 202 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -384,9 +388,9 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:des}. Simulación de sucesos discretos & 38 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 69 \\
 \ref{sec:casos}. Bases de casos & 41 \\
-\ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 60 \\
+\ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 61 \\
 \ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 82 \\
-\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 38 \\
+\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 40 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 33 \\
 \ref{sec:rendimiento}. Rendimiento & 5 \\
 \ref{sec:amua}. Exportación a Amua & 11 \\
@@ -841,6 +845,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:579]{579} & La red recién aprendida conserva las reglas del aprendizaje: el editor rechaza enlaces que, guardada y abierta otra vez, acepta & \texttt{learning.\allowbreak{}algorithm}, \texttt{learning.\allowbreak{}core}, \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:580]{580} & Aprendizaje interactivo: tras deshacer y rehacer, la tabla y «Finish» no siguen a la red & \texttt{learning.\allowbreak{}algorithm}, \texttt{learning.\allowbreak{}metric} & S \hfill No\\
 \hyperref[err:591]{591} & Aprendizaje interactivo: crear o quitar un nodo en el editor da un error no previsto, y tras crear uno el aprendizaje no avanza & \texttt{learning.\allowbreak{}gui}, \texttt{learning.\allowbreak{}metric}, \texttt{learning.\allowbreak{}algorithm}, \texttt{learning.\allowbreak{}core}, \texttt{gui} & M \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:596]{596} & El ascenso de colinas con un máximo de padres puede no terminar nunca, y OpenMarkov se queda bloqueado & \texttt{core}, \texttt{learning.\allowbreak{}core}, \texttt{learning.\allowbreak{}algorithm}, \texttt{learning.\allowbreak{}gui}, \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:editor}.\ Interfaz: editor de red y paneles de las relaciones}}\\
 \hyperref[err:150]{150} & \textcolor{corregidoverde}{\textbf{Corregido}} · Volver a elegir la clase de relación que ya tiene un nodo borra sus números & \texttt{gui} & S \hfill No\\
 \hyperref[err:151]{151} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una regresión, lo escrito como Cholesky se pierde al guardar la red & \texttt{gui} & S \hfill No\\
@@ -963,6 +968,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:563]{563} & La ayuda de atajos no se abre centrada sobre la ventana principal & \texttt{gui} & S \hfill No\\
 \hyperref[err:564]{564} & Sin poder escribir en la carpeta personal, «Restore default configuration» no devuelve ninguna preferencia a su valor por omisión & \texttt{gui} & S \hfill No\\
 \hyperref[err:593]{593} & La visita guiada «Onboarding» se para en su primer clic derecho sobre el lienzo & \texttt{gui}, \texttt{full} & S \hfill No\\
+\hyperref[err:597]{597} & En Linux, aceptar la actualización de «Check update\ldots» no hace nada y no avisa & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:598]{598} & En Windows, «Cancel» al guardar antes de actualizar no para la actualización y se pierden los cambios & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:textos}.\ Textos y títulos que se ven mal}}\\
 \hyperref[err:177]{177} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ayuda de atajos da dos teclas equivocadas, y una cierra el programa & \texttt{gui} & S \hfill No\\
 \hyperref[err:178]{178} & \textcolor{corregidoverde}{\textbf{Corregido}} · Pegar un nodo de sucesos donde no se admite da «\texttt{\textgreater\textgreater\textgreater{}\ eventNode\ is\ null\ \textless\textless\textless}» & \texttt{core} & S \hfill No\\
@@ -24191,6 +24198,59 @@ Aparte, las dos \texttt{create\allowbreak{}Node} deben cerrar la subhistoria tam
 
 Prueba: con la ventana abierta y el ascenso de colinas, el TAN y el PC sobre \texttt{BN-\allowbreak{}asia10k.\allowbreak{}csv}, quitar X-ray o Dyspnea y crear un nodo no lanzan (o el editor no deja hacerlo, según lo que se decida), «Apply edit» y «Finish» siguen funcionando, y «Undo» sigue alcanzando las propuestas aplicadas antes.
 
+\setcounter{subsection}{595}
+\subsection[El ascenso de colinas con un máximo de padres puede no terminar nunca, y OpenMarkov se queda bloqueado]{El aprendizaje por ascenso de colinas con «Maximum number of parents» puede no terminar nunca: propone una y otra vez invertir un enlace que daría a un nodo más padres de los permitidos, la inversión se rechaza y se vuelve a proponer; en el aprendizaje automático toda la ventana de OpenMarkov se queda bloqueada, y pasa incluso con el máximo por omisión, 5}\label{err:596}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, learning.core, learning.algorithm, learning.gui, bnEvaluation
+\fichakey{Paquete}org.openmarkov.core.action.base.linkEdits; org.openmarkov.learning.core.algorithm; org.openmarkov.learning.algorithm.hillclimbing; org.openmarkov.learning.gui; org.openmarkov.bnEvaluation.view
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/InvertLinkEdit.java:65-107, 138-144} \newline \path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/AddLinkEdit.java:82-90} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/hillclimbing/HillClimbingAlgorithm.java:105-111, 238-249} \newline \path{learning.core/src/main/java/org/openmarkov/learning/core/algorithm/LearningAlgorithm.java:98-131, 246-256} \newline \path{learning.gui/src/main/java/org/openmarkov/learning/algorithm/hillclimbing/gui/HillClimbingParametersDialog.java:60-74} \newline \path{learning.gui/src/main/java/org/openmarkov/learning/gui/LearningDialog.java:557-565, 913-916} \newline \path{bnEvaluation/src/main/java/org/openmarkov/bnEvaluation/view/BackgroundEvaluation.java:110-113, 140-143}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{7c49e2e2} (5-12-2026): el ascenso de colinas construido como su ventana de opciones (\texttt{Hill\allowbreak{}Climbing\allowbreak{}Algorithm} con alfa 0,5, la métrica creada por \texttt{Metric\allowbreak{}Manager} y el máximo de padres), preparado con \texttt{Learning\allowbreak{}Manager.\allowbreak{}init}; después \texttt{learn} («Learn» del aprendizaje automático), \texttt{run\allowbreak{}Till\allowbreak{}Next\allowbreak{}Phase} («Complete phase»), y las llamadas de la ventana interactiva (llenar la tabla con \texttt{get\allowbreak{}Best\allowbreak{}Edit} y \texttt{get\allowbreak{}Next\allowbreak{}Edit}, «Apply edit» con \texttt{Learning\allowbreak{}Manager.\allowbreak{}apply\allowbreak{}Edit}, «Block edit» con \texttt{block\allowbreak{}Edit}, «Finish» con \texttt{learn\allowbreak{}From\allowbreak{}The\allowbreak{}Current\allowbreak{}State}). Seis métricas (BDe, MDL, Bayesian, K2, Entropy, AIC), máximos 1, 2, 3 y 5 (y 0 como control), sobre seis bases de \path{learning.algorithm/src/test/resources/network}. La interrupción del hilo, que es lo que hace «Cancel» en la validación cruzada, se ha medido sobre \texttt{learn}. Leído y no ejecutado: que «Learn» corre en el hilo de la interfaz (\texttt{Learning\allowbreak{}Dialog}, líneas 557-565 y 916), y lo que hacen la ventana de error y la de progreso de la validación cruzada
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:579]{error~579}
+\end{ficha}
+\paragraph{Qué pasa}
+El usuario elige «Hill climbing» en Herramientas («Tools») → «Learning», abre sus opciones y escribe el máximo de padres en «Maximum number of parents» (5 por omisión; la ventana acepta cualquier entero desde 0, que es sin límite). Con aprendizaje automático pulsa «Learn». Con ciertas bases y ciertos máximos el aprendizaje no termina nunca.
+
+Pasa con el máximo 1 en cuatro de las seis bases, con las seis métricas en casi todas; con el máximo 2 en \texttt{learn\allowbreak{}Test\allowbreak{}Data\allowbreak{}Base.\allowbreak{}csv} con todas las métricas; y con la métrica Entropy sobre \texttt{BN-\allowbreak{}asia10k.\allowbreak{}csv} también con 2, 3 y 5, el valor por omisión. Sin límite (0) no pasa en ninguna de las pruebas.
+
+«Learn» llama a \texttt{learn} directamente desde el botón, en el hilo que pinta la interfaz: lo que se lee en el código es que toda la ventana de OpenMarkov deja de responder, sin botón para pararlo, y solo queda cerrar el programa (no se ha abierto la ventana). La pestaña de la red aprendida se crea antes de aprender (línea 913).
+
+En la validación cruzada de \texttt{bnEvaluation}, que también ofrece el ascenso de colinas, el aprendizaje corre aparte con una barra de progreso y «Cancel». «Cancel» interrumpe el hilo y cierra la ventana de progreso (leído), pero el bucle del aprendizaje no mira la interrupción: medido, 10 s después de interrumpirlo sigue en marcha, y se queda ocupando el procesador hasta cerrar OpenMarkov.
+
+En el aprendizaje interactivo no se bloquea la ventana: la tabla ofrece la inversión como única propuesta, «Apply edit» la rechaza con el aviso «Cannot invert link … due to [All nodes contain no more than 1 parents.]» (texto medido; la ventana que lo enseña, leída), y al volver a llenar la tabla aparece la misma propuesta. «Complete phase» y «Finish» no terminan. Si el usuario bloquea la propuesta con «Block edit», la tabla se vacía y «Finish» termina (medido).
+
+Por qué pasa: la regla del máximo de padres (\texttt{Max\allowbreak{}Num\allowbreak{}Parents}), que el ascenso de colinas pone en la red al prepararse (\texttt{init}, líneas 105-111), se comprueba de dos formas. Antes de proponer, \texttt{Learning\allowbreak{}Algorithm.\allowbreak{}is\allowbreak{}Allowed} (líneas 246-256) pregunta a la edición con \texttt{check\allowbreak{}Constraints\allowbreak{}Will\allowbreak{}Be\allowbreak{}Met}. \texttt{Add\allowbreak{}Link\allowbreak{}Edit} mira el máximo de padres (líneas 82-90); \texttt{Invert\allowbreak{}Link\allowbreak{}Edit} no (líneas 65-107), así que la inversión que deja al nodo de origen con un padre de más pasa como permitida. Al ejecutarla, \texttt{Invert\allowbreak{}Link\allowbreak{}Edit.\allowbreak{}do\allowbreak{}Edit} sí mira todas las reglas de la red, ve rota la del máximo, deshace la inversión y lanza \texttt{Cannot\allowbreak{}Invert\allowbreak{}Link} (líneas 138-144).
+
+El bucle de \texttt{run\allowbreak{}From\allowbreak{}The\allowbreak{}Current\allowbreak{}State} (líneas 98-112) se salta la edición rechazada y pide otra vez la mejor. La red no ha cambiado y \texttt{get\allowbreak{}Best\allowbreak{}Edit} vacía su historial antes de buscar, así que la mejor vuelve a ser la misma inversión, para siempre. \texttt{run\allowbreak{}Till\allowbreak{}Next\allowbreak{}Phase} (líneas 118-131) tiene el mismo bucle.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+HeadToHead2.csv, K2, máximo 1, paso a paso:
+  0: Add link: F --> E -> aplicada;  1: Add link: C --> A;  2: Add link: E --> B;  3: Add link: B --> C  (4 enlaces)
+  4, 5, 6, 7: Invert link: C-->A ==> A-->C -> rechazada: CannotInvertLink
+     Cannot invert link from ... C ... to ... A ... due to [All nodes contain no more than 1 parents.]
+Se repite la misma inversión rechazada (bases, métrica, máximo):
+  HeadToHead2.csv      máximo 1: las 6 métricas; máximo 2, 3, 5: termina
+  HeadToHead1.csv      máximo 1: BDe, Bayesian, K2; MDL, Entropy, AIC terminan
+  BN-asia10k.csv       máximo 1: las 6; máximo 2: Entropy y AIC; máximo 3 y 5: Entropy
+  learnTestDataBase.csv máximo 1 y 2: las 6; máximo 3: Entropy
+  ThreeNodesAtoBtoC.csv, TwoNodesAtoB-1000.csv: termina siempre
+  máximo 0 (sin límite), BN-asia10k.csv con K2 y Entropy, learnTestDataBase.csv con Entropy: termina
+BN-asia10k.csv, Entropy, máximo 5: Invert link: Dyspnea-->LungCancer rechazada: ... due to [All nodes contain no more than 5 parents.]
+learn, a los 20 s: HeadToHead2 K2 1, learnTestDataBase K2 2, BN-asia10k Entropy 5: sigue en marcha; BN-asia10k K2 5 (control): terminado, 8 enlaces
+run_Till_Next_Phase, HeadToHead2 K2 1: sigue en marcha a los 20 s
+learn interrumpido a los 3 s: sigue en marcha 10 s después
+Interactivo, HeadToHead2 K2 1: tras 4 propuestas aplicadas, tabla de 1 fila «Invert link: C-->A ==> A-->C»; Apply edit -> CannotInvertLink; tabla otra vez con la misma fila
+  bloqueándola: get_Best_Edit -> null; Finish termina con 4 enlaces
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que \texttt{Invert\allowbreak{}Link\allowbreak{}Edit.\allowbreak{}check\allowbreak{}Constraints\allowbreak{}Will\allowbreak{}Be\allowbreak{}Met} mire \texttt{Max\allowbreak{}Num\allowbreak{}Parents} como ya hace \texttt{Add\allowbreak{}Link\allowbreak{}Edit}: tras invertir, el nodo de origen gana un padre. Así la inversión deja de proponerse. Conviene, además, que los dos bucles de \texttt{Learning\allowbreak{}Algorithm} no puedan repetir para siempre una edición rechazada (por ejemplo, bloqueándola), porque cualquier otra regla que una edición compruebe al ejecutarse y no al proponerse daría lo mismo.
+
+Prueba: el ascenso de colinas con K2 y máximo 1 sobre \texttt{Head\allowbreak{}To\allowbreak{}Head2.\allowbreak{}csv}, y con Entropy y máximo 5 sobre \texttt{BN-\allowbreak{}asia10k.\allowbreak{}csv}, termina, y ningún nodo de la red aprendida tiene más padres que el máximo.
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: editor de red y paneles de las relaciones}\label{sec:editor}
 
@@ -29574,6 +29634,59 @@ Arreglado esto, hay que recorrer la visita entera con pantalla: nadie ha podido 
 
 Prueba: con la visita lanzada desde el menú, el clic derecho del paso de la línea 66 abre el menú contextual y la visita pasa a pedir «Chance node»; con un Robot en una pantalla virtual, la visita llega a su último mensaje.
 
+\setcounter{subsection}{596}
+\subsection[En Linux, aceptar la actualización de «Check update\ldots» no hace nada y no avisa]{En Linux y en los sistemas que no son Windows, «Help → Check update\ldots» ofrece una actualización que dice que cerrará la aplicación, la instalará y la reiniciará; tras «Yes» solo pregunta si se guardan las redes, y no pasa nada más ni sale ningún mensaje}\label{err:597}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog; org.openmarkov.gui.menutoolbar.menu
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/UpdateHandler.java:90-113, 146-176} \newline \path{gui/src/main/java/org/openmarkov/gui/menutoolbar/menu/MainMenu.java:492-494} \newline \path{gui/src/main/java/org/openmarkov/gui/configuration/OperatingSystem.java}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{7c49e2e2} (5-12-2026), en Linux: el sistema que detecta \texttt{Operating\allowbreak{}System.\allowbreak{}CURRENT\_\allowbreak{}OS} y la comparación que hace \texttt{visual\allowbreak{}Check\allowbreak{}Update} entre el commit publicado en \path{https://openmarkov.github.io/OpenMarkov/commit_hash.bin} y el de la compilación. Leyendo el código de \texttt{7c49e2e2} (5-12-2026): \texttt{ask\allowbreak{}And\allowbreak{}Update}, a partir de la respuesta «Yes». Los diálogos no se han abierto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}Sí: si en Linux se instala la actualización (la entrega publica también instaladores para Linux) o se avisa al usuario de dónde descargarla; o si la entrada solo se ofrece en Windows
+\fichakey{Relacionados}\hyperref[err:598]{error~598}
+\end{ficha}
+\paragraph{Qué pasa}
+La entrada «Check update\ldots» del menú Help está en todos los sistemas. Si hay una versión publicada más nueva, pregunta «A new experimental update has been found. The application will close, install the update and restart. Do you want to update?». En Linux, al contestar «Yes», pregunta si se guarda cada red modificada y ahí termina: no se descarga nada, la aplicación no se cierra y no sale ningún mensaje. El usuario no sabe si la actualización ha fallado, si sigue en marcha o si tiene que hacer algo él.
+
+La causa: \texttt{Update\allowbreak{}Handler.\allowbreak{}ask\allowbreak{}And\allowbreak{}Update} (líneas 169-175) elige qué hacer según el sistema, y solo la rama \texttt{WINDOWS} hace algo (\texttt{download\allowbreak{}For\allowbreak{}Windows}); las ramas \texttt{LINUX} y \texttt{OTHER} están vacías. Ni la comprobación (\texttt{visual\allowbreak{}Check\allowbreak{}Update}) ni el menú (\texttt{Main\allowbreak{}Menu}, líneas 492-494) miran el sistema antes de ofrecer la actualización.
+
+Medido en Linux con la versión publicada el 5-12-2026; la comprobación dice que hay actualización, así que el usuario llega a la pregunta:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+os.name=Linux -> OperatingSystem.CURRENT_OS=Linux
+CURRENT_COMMIT_HASH=06cec5faf27eedceac70eba641798350d426e4cb
+remote commit_hash.bin=4c5263b1697494d6adcdf4b94aa0df47678e23c2 index in history=12, current index=155
+visualCheckUpdate would offer the update: true
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+En \texttt{Update\allowbreak{}Handler.\allowbreak{}ask\allowbreak{}And\allowbreak{}Update}, dar contenido a las ramas \texttt{LINUX} y \texttt{OTHER} según lo que se decida: instalar el paquete de Linux publicado, o un mensaje que diga que la actualización automática solo existe en Windows y dónde descargar la versión nueva. Si se elige no ofrecerla, la pregunta no debe salir fuera de Windows, porque promete cerrar, instalar y reiniciar; lo mejor es decirlo antes de preguntar si se guardan las redes.
+
+Prueba: en Linux, con una actualización disponible, «Yes» en la pregunta termina en la instalación o en un mensaje; nunca en nada.
+
+\setcounter{subsection}{597}
+\subsection[En Windows, «Cancel» al guardar antes de actualizar no para la actualización y se pierden los cambios]{En Windows, al aceptar la actualización de «Check update\ldots», contestar «Cancel» a «Save network» (o cerrar esa pregunta, o no elegir fichero en «Save as») no detiene nada: la aplicación se cierra para instalar y se pierden los cambios sin guardar de esa red}\label{err:598}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog; org.openmarkov.gui.window; org.openmarkov.gui.dialog.common
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/UpdateHandler.java:157-166, 178-221, 223-264} \newline \path{gui/src/main/java/org/openmarkov/gui/window/NetworkFileHandler.java:350-369, 517-533} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/OptionDialog.java:65-87, 105-109}
+\fichakey{Comprobado}Leyendo el código de \texttt{7c49e2e2} (5-12-2026): \texttt{Update\allowbreak{}Handler.\allowbreak{}ask\allowbreak{}And\allowbreak{}Update}, la pregunta de guardar (\texttt{Network\allowbreak{}File\allowbreak{}Handler.\allowbreak{}request\allowbreak{}User\allowbreak{}To\allowbreak{}Save\allowbreak{}Network\allowbreak{}If\allowbreak{}Neccesary}, \texttt{save\allowbreak{}Network}, \texttt{save\allowbreak{}Network\allowbreak{}As}), \texttt{Option\allowbreak{}Dialog} y el camino de Windows hasta \texttt{System.\allowbreak{}exit(\allowbreak{}0)}. No se ha ejecutado nada: las preguntas son diálogos, que piden pantalla, y la pérdida solo ocurre en Windows; en Linux la rama vacía del \hyperref[err:597]{error~597} hace que no se cierre nada
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:597]{error~597}
+\end{ficha}
+\paragraph{Qué pasa}
+Tras contestar «Yes» a la actualización, por cada red modificada sale «Save network»: «The network "\ldots" has been modified. Do you want to save the changes?», con «Yes», «No» y «Cancel». Quien pulsa «Cancel» espera que no pase nada. En Windows pasa lo mismo que con «No»: se descarga el instalador y la aplicación se cierra con \texttt{System.\allowbreak{}exit(\allowbreak{}0)}, sin volver a preguntar, y los cambios de esa red se pierden. Lo mismo ocurre si se cierra la pregunta con la X o con Escape, y si se contesta «Yes» en una red sin fichero (nueva o abierta desde una dirección de internet) y luego no se elige fichero en «Save as».
+
+Antes del cierre solo queda una salida: cerrar la ventana de la descarga mientras dura, que la cancela (\texttt{cancel\allowbreak{}On\allowbreak{}Close}). La ventana «Starting the installer\ldots» no se puede cerrar.
+
+La causa: \texttt{request\allowbreak{}User\allowbreak{}To\allowbreak{}Save\allowbreak{}Network\allowbreak{}If\allowbreak{}Neccesary} (líneas 517-533) devuelve \texttt{false} con «Cancel», y también al cerrar la pregunta, porque \texttt{Option\allowbreak{}Dialog.\allowbreak{}request(\allowbreak{}CANCEL)} da \texttt{CANCEL} cuando no se elige ningún botón; con «Yes» devuelve lo que devuelve \texttt{save\allowbreak{}Network}, que es \texttt{false} si \texttt{save\allowbreak{}Network\allowbreak{}As} no recibe fichero (líneas 364-369). \texttt{Update\allowbreak{}Handler.\allowbreak{}ask\allowbreak{}And\allowbreak{}Update} (líneas 157-166) llama a ese método por cada red y no mira lo que devuelve; sigue a \texttt{download\allowbreak{}For\allowbreak{}Windows} y de ahí a \texttt{install\allowbreak{}On\allowbreak{}Windows}, que termina en \texttt{System.\allowbreak{}exit(\allowbreak{}0)} (línea 263). Cerrar la aplicación por el menú sí respeta esa respuesta: \texttt{network\allowbreak{}Can\allowbreak{}Be\allowbreak{}Closed} (líneas 509-515) no cierra la pestaña si es \texttt{false}.
+\paragraph{Cómo arreglarlo}
+En \texttt{Update\allowbreak{}Handler.\allowbreak{}ask\allowbreak{}And\allowbreak{}Update}, dejar de actualizar en cuanto \texttt{request\allowbreak{}User\allowbreak{}To\allowbreak{}Save\allowbreak{}Network\allowbreak{}If\allowbreak{}Neccesary} devuelve \texttt{false}, antes de descargar nada. Es independiente del arreglo del \hyperref[err:597]{error~597}, pero si en Linux se llega a instalar, la misma regla vale para esa rama.
+
+Prueba: con una red modificada, «Cancel» (o cerrar la pregunta) deja la aplicación abierta, sin descarga y con la red todavía modificada; con «No» la actualización sigue.
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Textos y títulos que se ven mal}\label{sec:textos}
 
@@ -32458,6 +32571,9 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:593]{Error 593} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
 \hyperref[err:594]{Error 594} & hallazgo nuevo, visto al dibujar los diagramas del Javadoc el 5-12-2026 \\
 \hyperref[err:595]{Error 595} & hallazgo nuevo, visto al dibujar los diagramas del Javadoc el 5-12-2026 \\
+\hyperref[err:596]{Error 596} & hallazgo nuevo, visto al describir los paquetes del Javadoc el 5-12-2026 \\
+\hyperref[err:597]{Error 597} & hallazgo nuevo, visto al describir los paquetes del Javadoc el 5-12-2026 \\
+\hyperref[err:598]{Error 598} & hallazgo nuevo, visto al describir los paquetes del Javadoc el 5-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
