@@ -312,6 +312,8 @@ Los \hyperref[err:594]{errores~594} y \hyperref[err:595]{595} salen de comprobar
 \paragraph{Errores añadidos al describir los paquetes del Javadoc, el 5 de diciembre}
 Los \hyperref[err:596]{errores~596}, \hyperref[err:597]{597} y \hyperref[err:598]{598} salen de comprobar los veinticuatro defectos que se vieron al describir los paquetes y dibujar los diagramas del Javadoc, más dos que aparecieron durante la propia comprobación (los errores~596 y 598). De los otros veintitrés, a nueve no llega nadie, nueve no tienen consecuencia, dos ya estaban en la lista (\hyperref[err:111]{error~111} y \hyperref[nota:145]{nota~145}) y tres no eran errores. Se han comprobado con el código de \texttt{7c49e2e2} (5-12-2026), que solo se diferencia del de hoy en comentarios.
 
+\paragraph{Errores de la versión en C++ y Qt añadidos el 5 de diciembre}
+Los \hyperref[err:599]{errores~599} y \hyperref[err:600]{600} se encontraron al llevar a la versión en C++ y Qt \texttt{8a58b853} y \texttt{b5765346}, los arreglos del \hyperref[err:470]{470}; los \hyperref[err:601]{601} y \hyperref[err:602]{602}, al dibujar allí los diagramas que el Javadoc trajo ese día. El 599 y el 600 se han comprobado ejecutándolos con el código de \texttt{4c5263b1}, y el 601 y el 602 leyendo el de \texttt{7c49e2e2}.
 
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
@@ -366,9 +368,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{596 errores}; 452 de ellos son defectos nuevos: 109 encontrados al
-comprobar o corregir los demás, 133 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) y 28 al comprobar lo que se vio de paso en esa revisión. \textbf{78} necesitan antes una decisión del equipo. Por esfuerzo estimado: 540 pequeños, 55 medios y 1 grandes.
-De los 596, 450 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{600 errores}; 456 de ellos son defectos nuevos: 109 encontrados al
+comprobar o corregir los demás, 137 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) y 28 al comprobar lo que se vio de paso en esa revisión. \textbf{78} necesitan antes una decisión del equipo. Por esfuerzo estimado: 540 pequeños, 55 medios y 1 grandes.
+De los 600, 450 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 202 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -379,12 +381,12 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:potenciales}. Operaciones con potenciales & 3 \\
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 26 \\
-\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 46 \\
+\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 47 \\
 \ref{sec:restricciones}. Restricciones de red & 4 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 30 \\
 \ref{sec:temporal}. Modelos temporales y evolución temporal & 23 \\
-\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 44 \\
+\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 46 \\
 \ref{sec:des}. Simulación de sucesos discretos & 38 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 69 \\
 \ref{sec:casos}. Bases de casos & 41 \\
@@ -394,7 +396,7 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:textos}. Textos y títulos que se ven mal & 33 \\
 \ref{sec:rendimiento}. Rendimiento & 5 \\
 \ref{sec:amua}. Exportación a Amua & 11 \\
-\ref{sec:construccion}. Construcción del programa & 3 \\
+\ref{sec:construccion}. Construcción del programa & 4 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -494,6 +496,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:482]{482} & Cancelar o deshacer «Standard criteria» deja las utilidades con un criterio que la red no tiene, y la red guardada no se abre & \texttt{gui} & S \hfill No\\
 \hyperref[err:483]{483} & Quitar el enlace de un padre y pegar el nodo sin él dejan relaciones distintas, y una de las dos impide evaluar & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:594]{594} & Tras cambiar el tipo de relación y hacer otra edición, «Cancel» no devuelve la relación original & \texttt{gui}, \texttt{core} & S \hfill No\\
+\hyperref[err:601]{601} & Deshacer una sub-historia avisa de que sus ediciones se han deshecho antes de deshacerlas & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:restricciones}.\ Restricciones de red}}\\
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -633,6 +636,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:502]{502} & Cada análisis «CE-Spider diagram» escribe todos sus resultados en la consola & \texttt{gui} & S \hfill No\\
 \hyperref[err:574]{574} & Si la utilidad no depende del parámetro, el análisis de sensibilidad dibuja curvas que caen a cero o falla & \texttt{inference}, \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:590]{590} & Un «Complement» con nombre se analiza con valor de referencia 1 y da utilidades sin sentido & \texttt{core}, \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:599]{599} & Copiar una red reescribe el dominio de sus utilidades y sus sucesos, que comparte con la copia & \texttt{core}, \texttt{inference} & S \hfill No\\
+\hyperref[err:600]{600} & Con varios hilos, una simulación que falla deja el análisis probabilístico sin resultados y sin aviso & \texttt{inference} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:des}.\ Simulación de sucesos discretos}}\\
 \hyperref[err:95]{95} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una utilidad acumulativa vale cero hasta el primer suceso que la alcanza & \texttt{gui}, \texttt{inference.\allowbreak{}des} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:96]{96} & \textcolor{corregidoverde}{\textbf{Corregido}} · La simulación se cae si un nodo espera a un padre de un suceso no ocurrido & \texttt{gui} & S \hfill No\\
@@ -1026,6 +1031,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:452]{452} & \textcolor{corregidoverde}{\textbf{Corregido}} · El complemento de Spring Boot de \texttt{resttemplate} no tiene versión: Maven avisa y usa la última publicada, aunque sea de pruebas & \texttt{resttemplate} & S \hfill No\\
 \hyperref[err:453]{453} & \textcolor{corregidoverde}{\textbf{Corregido}} · \texttt{gui} declara dos veces la dependencia de \texttt{sensitivity\allowbreak{}Analysis}, y Maven avisa en cada construcción & \texttt{gui} & S \hfill No\\
 \hyperref[err:454]{454} & \textcolor{corregidoverde}{\textbf{Corregido}} · La wiki de construcción dice mal dónde salen los instaladores, no habla de IntelliJ ni de qué hacer tras instalar WiX, y achaca a Linux un mensaje de Windows & wiki & S \hfill No\\
+\hyperref[err:602]{602} & El diagrama del modelo del dominio dibuja ProbNet como hija de Graph & \texttt{core} & S \hfill No\\
 \bottomrule
 \end{longtable}
 }
@@ -5528,6 +5534,27 @@ En \texttt{uncommit\allowbreak{}Changes}, deshacer primero la sub-historia y rep
 Prueba: en «Dyspnea», cambiar el tipo, reordenar y «Cancel» deja la tabla {[}0.9, 0.1, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9{]} sobre Dyspnea, TuberculosisOrCancer y Bronchitis, también con «Reset Probability»; y en «Cost», «Probability distribution», «Gamma» y «Cancel» dejan una sola relación, «Table of utilities», y la red se evalúa.
 
 % ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{600}
+\subsection[Deshacer una sub-historia avisa de que sus ediciones se han deshecho antes de deshacerlas]{Al cerrar una sub-historia con \texttt{UNDO} ---lo que hace «Cancel» en las propiedades de un nodo---, \texttt{Edits\allowbreak{}History\allowbreak{}Stacker} avisa a los oyentes con \texttt{after\allowbreak{}Undoing\allowbreak{}Edit} antes de deshacer las ediciones, y el que mira la red la ve aún sin deshacer}\label{err:601}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.action.base
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/EditsHistoryStacker.java:67-74} \newline \path{core/src/main/java/org/openmarkov/core/action/base/PNESupport.java:195-206}
+\fichakey{Comprobado}Leyendo el código de \texttt{7c49e2e2} (5-12-2026); no se ha buscado un oyente en el que se note
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:580]{error~580}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{close\allowbreak{}Sub\allowbreak{}Edit\allowbreak{}History} con \texttt{Close\allowbreak{}Edit\allowbreak{}Stack\allowbreak{}Options.\allowbreak{}UNDO} recorre las ediciones de la sub-historia llamando a \texttt{after\allowbreak{}Undoing\allowbreak{}Edit} de cada oyente (línea 71), y solo después llama a \texttt{stack\allowbreak{}As\allowbreak{}Edit.\allowbreak{}undo()} (línea 74). \texttt{PNE\allowbreak{}Support.\allowbreak{}undo} lo hace al revés: deshace y luego avisa. Un oyente que lea la red al saber que algo se deshizo ---como la métrica del aprendizaje, que en \texttt{after\allowbreak{}Undoing\allowbreak{}Edit} recalcula sus puntuaciones con la red (\hyperref[err:580]{error~580})--- la ve como estaba antes de deshacer. Es el camino de \texttt{cancel\allowbreak{}Last\allowbreak{}Sub\allowbreak{}Edit\allowbreak{}History}, el «Cancel» de las propiedades de un nodo.
+
+Se vio al dibujar en la versión en C++ y Qt el diagrama del diálogo de propiedades y del deshacer, que allí sigue al Java en esto para que las dos versiones avisen igual.
+\paragraph{Cómo arreglarlo}
+Deshacer primero (\texttt{stack\allowbreak{}As\allowbreak{}Edit.\allowbreak{}undo()}) y avisar después, como \texttt{PNE\allowbreak{}Support.\allowbreak{}undo}.
+
+Prueba: un oyente que en \texttt{after\allowbreak{}Undoing\allowbreak{}Edit} mire si existe el enlace que una \texttt{Add\allowbreak{}Link\allowbreak{}Edit} de la sub-historia añadió lo encuentra ya quitado.
+
 \section{Restricciones de red}\label{sec:restricciones}
 
 Una restricción es una regla que dice qué permite cada tipo de red (por ejemplo, que no haya ciclos). Se imponen dos veces: al comprobar una red entera (PNConstraint.checkProbNet) y antes de cada edición (PNEdit.checkConstraintsWillBeMet).
@@ -12364,6 +12391,7 @@ Prueba: con esos textos, el gráfico y la casilla quedan como estaban y no hay e
 \fichakey{Comprobado}Leyendo el código de \texttt{c8492169} (4-12-2026)
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}\textcolor{decisionrojo}{Sí}: respetar la casilla o apagarla en este análisis
+\fichakey{Relacionados}\hyperref[err:599]{error~599}, \hyperref[err:600]{error~600}
 \end{ficha}
 \paragraph{Qué pasa}
 El diálogo guarda lo que el usuario marca en la casilla, y con una semilla la apaga. Pero el plano de coste-efectividad llama siempre a \texttt{setUseMultithreading(false)}, así que marcarla no cambia nada. No da números distintos: solo puede tardar más de lo que el usuario espera.
@@ -12716,6 +12744,60 @@ Según lo que se decida. Si un «Complement» no es un parámetro, que \texttt{b
 Prueba: en \texttt{ID-\allowbreak{}decide-\allowbreak{}test.\allowbreak{}pgmx} con el nombre «no disease» en el «Complement» de \texttt{Disease}, o el análisis no lo ofrece, o su valor de referencia es 0,86 y el intervalo de 0,82 a 0,90 da 9,2093, 9,2691, 9,3289, 9,3887 y 9,4485, lo mismo que «prevalence» de 0,18 a 0,10.
 
 % ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{598}
+\subsection[Copiar una red reescribe el dominio de sus utilidades y sus sucesos, que comparte con la copia]{Copiar una red con \texttt{Prob\allowbreak{}Net.\allowbreak{}copy} cambia la red original: el intervalo de cada utilidad vuelve a $(-\infty, +\infty)$ y su estado es otro objeto, porque la copia comparte las variables y les vuelve a imponer el tipo; desde \texttt{8a58b853}, las simulaciones del análisis probabilístico lo hacen a la vez en varios hilos}\label{err:599}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, inference
+\fichakey{Paquete}org.openmarkov.core.model.network; org.openmarkov.inference.algorithm.variableElimination.tasks
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/ProbNetCopier.java:47} \newline \path{core/src/main/java/org/openmarkov/core/model/network/Node.java:119-127} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VECEPSA.java:162}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{4c5263b1} (5-12-2026): una red con una utilidad cuyo intervalo es {[}$-10$, 50{]}, copiada con \texttt{Prob\allowbreak{}Net.\allowbreak{}copy}. Las líneas citadas son las de \texttt{7c49e2e2}, que no cambia nada de esto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:470]{error~470}, \hyperref[err:600]{error~600}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Prob\allowbreak{}Net\allowbreak{}Copier.\allowbreak{}shallow\allowbreak{}Copy} crea cada nodo de la copia con \texttt{dest.\allowbreak{}addNode(\allowbreak{}variable, node.\allowbreak{}getNodeType())}, sobre la misma variable del original. El constructor de \texttt{Node}, para un nodo de utilidad o de suceso, le impone el tipo a la variable (\texttt{set\allowbreak{}Variable\allowbreak{}Type}), y eso le rehace los estados y el intervalo. Así, copiar una red cambia la red copiada: el intervalo que el usuario dio a una utilidad se pierde.
+
+Desde \texttt{8a58b853}, el arreglo del \hyperref[err:470]{error~470}, cada simulación del análisis probabilístico copia la red en su propio hilo (\texttt{VECEPSA.\allowbreak{}Simulation.\allowbreak{}call}, línea 162). Varias copias reescriben entonces a la vez las mismas variables mientras otras simulaciones las leen. En Java eso no rompe la memoria, pero las simulaciones leen variables a medio rehacer. En la versión en C++ y Qt la misma escritura acababa con el programa (\texttt{malloc(): unaligned tcache chunk detected}); ThreadSanitizer, la herramienta del compilador que vigila los accesos de varios hilos a la misma memoria, la señaló en la copia.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+antes de copiar:    interval[0]=[-10.0,50.0]
+después de copiar:  interval[0]=(-Infinity,Infinity)   el estado es el mismo objeto: false
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que la copia no le vuelva a imponer el tipo a una variable que ya lo tiene, porque es la del original: un constructor de \texttt{Node} que no llame a \texttt{set\allowbreak{}Variable\allowbreak{}Type}, para uso de \texttt{shallow\allowbreak{}Copy}. Es lo que hace la versión en C++ y Qt.
+
+Prueba: copiar una red con una utilidad de intervalo {[}$-10$, 50{]} deja el intervalo y el estado como estaban; y el análisis probabilístico con varios hilos da lo mismo con ThreadSanitizer, o con una red de muchas utilidades y muchas simulaciones, que sin ellos.
+
+\setcounter{subsection}{599}
+\subsection[Con varios hilos, una simulación que falla deja el análisis probabilístico sin resultados y sin aviso]{Con «Use multithreading», si una simulación del análisis probabilístico de coste-efectividad lanza una excepción, el análisis vuelve a empezar con la mitad de hilos y semillas nuevas, y si falla siempre acaba sin resultados y sin ningún aviso; sin varios hilos, la misma excepción se dice}\label{err:600}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}inference
+\fichakey{Paquete}org.openmarkov.inference.algorithm.variableElimination.tasks
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VECEPSA.java:72-107}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{4c5263b1} (5-12-2026): \texttt{VECEPSA} sobre \path{0_miscellaneous/networks/id/ID-CEA-test-2therapies.pgmx}, cinco simulaciones, semilla 2026, con y sin varios hilos. Para que cada simulación falle se le da un hallazgo de «Disease» en un estado que no tiene. Las líneas citadas son las de \texttt{7c49e2e2}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:470]{error~470}, \hyperref[err:599]{error~599}
+\end{ficha}
+\paragraph{Qué pasa}
+Con varios hilos, \texttt{VECEPSA.\allowbreak{}resolve} recoge las simulaciones con \texttt{Future.\allowbreak{}get}. Si una lanza una excepción, la apunta en el registro, vacía los resultados, divide el número de hilos entre dos y vuelve a empezar, sacando semillas nuevas del generador, que ya ha avanzado. Si entonces sale bien, el análisis contesta con otros números que los de la semilla pedida. Si falla siempre ---lo corriente: una red que no se puede evaluar falla igual con un hilo que con ocho---, al llegar a cero hilos sale del bucle con la lista vacía, y las ventanas reciben un análisis de cero simulaciones. Sin varios hilos, la misma excepción sube y se dice.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+sin varios hilos:  java.lang.ArrayIndexOutOfBoundsException: Index 2 out of bounds for length 2
+con varios hilos:  0 resultados, sin excepción
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Relanzar la causa de la \texttt{Execution\allowbreak{}Exception}, como sin varios hilos, en lugar de reintentar: un fallo de la evaluación no depende del número de hilos. Es lo que hace la versión en C++ y Qt.
+
+Prueba: con el hallazgo de arriba, el análisis con varios hilos lanza la misma excepción que sin ellos.
+
 \section{Simulación de sucesos discretos}\label{sec:des}
 
 Las redes de simulación de eventos discretos (DES), en las que el tiempo avanza de suceso en suceso, y la simulación de Monte Carlo y la propagación estocástica.
@@ -24105,7 +24187,7 @@ Prueba: tras aprender con el superpadre, el TAN, el selectivo y el ascenso de co
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): lo que hace la ventana tras cada clic ---llenar la tabla con \texttt{get\allowbreak{}Best\allowbreak{}Edit} y \texttt{get\allowbreak{}Next\allowbreak{}Edit}, aplicar con \texttt{Learning\allowbreak{}Manager.\allowbreak{}apply\allowbreak{}Edit}, deshacer y rehacer con \texttt{PNESupport}, «Complete phase» con \texttt{run\allowbreak{}Till\allowbreak{}Next\allowbreak{}Phase} y «Finish» con \texttt{learn\allowbreak{}From\allowbreak{}The\allowbreak{}Current\allowbreak{}State}---, con el PC (prueba de entropía cruzada, nivel de significación 0,05) sobre las seis bases de \path{learning.algorithm/src/test/resources/network}, y con el ascenso de colinas (K2) sobre \path{learning.algorithm/src/test/resources/network/HeadToHead2.csv} y \path{learning.algorithm/src/test/resources/network/BN-asia10k.csv}. Como control, la métrica avisada a mano tras rehacer, como tras hacer. La ventana no se ha abierto. Rehacer desde el menú de la ventana principal se ha medido con la ventana creada sin su constructor, con su tabla real y sus botones, y apuntada como oyente de la red como hace el constructor, llamando a \texttt{PNESupport.\allowbreak{}redo}, que es lo que hace \texttt{Edit\allowbreak{}And\allowbreak{}View\allowbreak{}Handler.\allowbreak{}undo\allowbreak{}Redo}; la red con enlaces repetidos se ha guardado con \texttt{PGMXWriter\_\allowbreak{}1\_\allowbreak{}0} y abierto con \texttt{NetsIO.\allowbreak{}open\allowbreak{}Network\allowbreak{}File}. Que el «Redo» de la ventana principal esté encendido tras deshacer en la ventana se ha leído en \texttt{Main\allowbreak{}Panel\allowbreak{}Menu\allowbreak{}Assistant.\allowbreak{}after\allowbreak{}Undoing\allowbreak{}Edit} (líneas 764-773)
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:531]{error~531}, \hyperref[err:140]{error~140}, \hyperref[err:578]{error~578}, \hyperref[err:476]{error~476}
+\fichakey{Relacionados}\hyperref[err:531]{error~531}, \hyperref[err:140]{error~140}, \hyperref[err:578]{error~578}, \hyperref[err:476]{error~476}, \hyperref[err:601]{error~601}
 \end{ficha}
 \paragraph{Qué pasa}
 En la ventana «Interactive learning», «Undo» y «Redo» deshacen y rehacen la última propuesta aplicada. Tras deshacer y rehacer, la red es la misma que antes de deshacer, pero el algoritmo no sigue como estaba.
@@ -31724,6 +31806,26 @@ Corregir la carpeta en los cuatro sitios y decir que git no la sube; añadir un 
 
 Prueba: construir los instaladores de Linux con la orden de la página y ver que salen donde dice. La parte de Windows no se puede probar en Linux.
 
+\setcounter{subsection}{601}
+\subsection[El diagrama del modelo del dominio dibuja ProbNet como hija de Graph]{El diagrama \texttt{domain-\allowbreak{}model.\allowbreak{}puml} del Javadoc dibuja \texttt{Prob\allowbreak{}Net} como subclase de \texttt{Graph}, pero \texttt{Prob\allowbreak{}Net} no hereda de \texttt{Graph}: tiene uno dentro y le pasa las llamadas}\label{err:602}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network (documentación)
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/doc-files/domain-model.puml:127} \newline \path{core/src/main/java/org/openmarkov/core/model/network/ProbNet.java:61, 1230}
+\fichakey{Comprobado}Leyendo el código de \texttt{7c49e2e2} (5-12-2026)
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\end{ficha}
+\paragraph{Qué pasa}
+La línea 127 del diagrama dice \texttt{Graph <|-- ProbNet}, que en PlantUML es herencia. \texttt{Prob\allowbreak{}Net} se declara \texttt{implements Potential\allowbreak{}Network, Cloneable, Class\allowbreak{}Localizable} (línea 61) y guarda un \texttt{Graph<\allowbreak{}Node>} al que delega (línea 1230, «delegation to internal Graph<Node>»). Quien lea el diagrama buscará en \texttt{Prob\allowbreak{}Net} métodos de \texttt{Graph} que no tiene, o pasará una red donde se pide un grafo.
+
+Se vio al dibujar los diagramas en la versión en C++ y Qt, donde el de la red dibuja la composición.
+\paragraph{Cómo arreglarlo}
+Cambiar la línea por \texttt{ProbNet *-- Graph}, la composición.
+
+Prueba: la imagen del diagrama en el Javadoc enseña un rombo lleno en \texttt{Prob\allowbreak{}Net} y no una flecha de herencia hacia \texttt{Graph}.
+
 % ═════════════════════════════════════════════════════════════════════════════
 \appendix
 \renewcommand{\thesection}{\Alph{section}}
@@ -32574,6 +32676,10 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:596]{Error 596} & hallazgo nuevo, visto al describir los paquetes del Javadoc el 5-12-2026 \\
 \hyperref[err:597]{Error 597} & hallazgo nuevo, visto al describir los paquetes del Javadoc el 5-12-2026 \\
 \hyperref[err:598]{Error 598} & hallazgo nuevo, visto al describir los paquetes del Javadoc el 5-12-2026 \\
+\hyperref[err:599]{Error 599} & hallazgo nuevo, al portar OpenMarkov a C++/Qt \\
+\hyperref[err:600]{Error 600} & hallazgo nuevo, al portar OpenMarkov a C++/Qt \\
+\hyperref[err:601]{Error 601} & hallazgo nuevo, al portar OpenMarkov a C++/Qt \\
+\hyperref[err:602]{Error 602} & hallazgo nuevo, al portar OpenMarkov a C++/Qt \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
