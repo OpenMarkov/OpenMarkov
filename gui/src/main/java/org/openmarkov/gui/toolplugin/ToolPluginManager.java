@@ -23,8 +23,7 @@ import java.util.stream.Stream;
  * <p>There is a single manager, given by {@link #getInstance()}.</p>
  *
  * @author unknown
- * @version 1.1 jrico. Removed the old use of {@code actionCommand}. Simplified class without changing behavior.
- * Adapted to version 1.1 of {@link ToolPlugin}.
+ * @version 1.1
  */
 public final class ToolPluginManager {
     

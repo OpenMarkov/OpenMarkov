@@ -19,7 +19,7 @@ import java.util.Map;
  * Stores the simulation results for every series of simulations. It keeps individual and aggregated results.
  *
  * @author cmyago
- * @version 2 03/01/2022
+ * @version 2
  */
 public class SimulationSummaryResults {
 

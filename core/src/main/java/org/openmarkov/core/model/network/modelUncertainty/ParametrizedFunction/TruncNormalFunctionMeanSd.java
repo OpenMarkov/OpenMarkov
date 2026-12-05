@@ -7,7 +7,7 @@ import org.openmarkov.core.model.network.modelUncertainty.TruncatedNormalFunctio
  * the part of the density below 0 is removed and the rest is rescaled.
  *
  * @author cmyago
- * @version 1 20/10/2020 - only implemented the methods currently needed
+ * @version 1
  */
 @ParametrizedFunctionType(distributionName = "Truncated Normal", parametrizationName = "Mean / Sd", parameters = {"mu", "sigma"}, isValidForTTE = true)
 public class TruncNormalFunctionMeanSd extends TruncatedNormalFunction {

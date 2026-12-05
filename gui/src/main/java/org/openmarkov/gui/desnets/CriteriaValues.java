@@ -9,7 +9,7 @@ import java.util.List;
 /**
  * This class associates a set of criteria with its simulation results
  *
- * @version 2.1 13/11/2020 added discounted values
+ * @version 2.1
  * @author cmyago
  */
 public class CriteriaValues {

@@ -11,8 +11,7 @@ import java.util.Objects;
  * TODO Implement equal method in Criterion or change the name of this class
  *
  * @author cmyago
- * @version 1.0 implemented comparable
- * @version 2.0 25/04/2020 implements equal method. I need compare equality no order. Refactored from ComparableCriterion
+ * @version 2.0
  * 04/01/2023 FIXME to be merged with Criterion
  */
 public class EqualCriterion extends Criterion {

@@ -14,7 +14,7 @@ import org.openmarkov.core.action.base.PNEdit;
  * Edit that changes the relevance of a node.
  *
  * @author Miguel Palacios
- * @version 1.0 21/12/10
+ * @version 1.0
  */
 @SuppressWarnings("serial") public class RelevanceEdit extends PNEdit {
 	/**

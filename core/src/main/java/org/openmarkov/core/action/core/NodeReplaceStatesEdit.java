@@ -27,7 +27,7 @@ import java.util.List;
  * conditions of the links to its children; undoing gives all of them back.
  *
  * @author Miguel Palacios
- * @version 1.0 10/05/2011
+ * @version 1.0
  */
 
 @SuppressWarnings("serial") public class NodeReplaceStatesEdit extends PNEdit {

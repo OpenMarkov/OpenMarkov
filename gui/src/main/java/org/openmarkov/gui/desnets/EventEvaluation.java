@@ -16,7 +16,7 @@ import java.util.stream.Collectors;
  * Part of the evaluation algorithm corresponding to event nodes
  *
  * @author cmyago
- * @version 1.4 -16/08/2022 - time of occurrence is variableValue
+ * @version 1.4
  */
 public class EventEvaluation extends GenericEvaluation<EventRecord> {
 

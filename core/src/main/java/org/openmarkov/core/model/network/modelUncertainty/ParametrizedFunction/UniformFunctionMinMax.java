@@ -6,7 +6,7 @@ import org.openmarkov.core.model.network.modelUncertainty.UniformFunction;
  * Parametrization of the Uniform distribution between a min and a max value
  *
  * @author cmyago
- * @version 1 19/01/2025 - only implemented the methods currently needed
+ * @version 1
  * @see UniformFunction
  */
 

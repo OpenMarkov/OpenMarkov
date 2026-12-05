@@ -17,7 +17,7 @@ import java.io.Serial;
  * Undecorated window that shows an image above a progress bar with a message.
  *
  * @author jlgozalo
- * @version 1.0 22/11/2008
+ * @version 1.0
  */
 public class SplashScreen extends JFrame {
     

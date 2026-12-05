@@ -18,7 +18,7 @@ import java.util.stream.Collectors;
  * clock and the random numbers it uses.
  *
  * @author cmyago
- * @version 1.7.1 - 24/10/2023 - adapted to potentials with an indeterminate use of random numbers
+ * @version 1.7.1
  */
 public class DESRecord {
     

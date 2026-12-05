@@ -6,7 +6,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ExactFunctionDES;
  * Parametrization of the Exact distribution which nu as a parameter
  *
  * @author cmyago
- * @version 2 20/08/2022 -  adapting to nuisance variance by inheriting from ProbDensFunctionWithKnownInverseCDF in order to be working with random numbers instead of Random or RandomStream (related to change in signature)
+ * @version 2
  */
 
 @ParametrizedFunctionType(distributionName = "Exact", parametrizationName = "Nu", parameters = {"nu"}, isValidForTTE = true)

@@ -37,8 +37,7 @@ import java.util.function.Consumer;
  * the application.
  *
  * @author jmendoza
- * @version 1.3 jrico - Added showDialog.
- * and fix warnings
+ * @version 1.3
  */
 public final class GUIUtils {
     

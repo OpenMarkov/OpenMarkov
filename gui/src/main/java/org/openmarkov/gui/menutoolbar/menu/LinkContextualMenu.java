@@ -33,7 +33,7 @@ import java.awt.event.ActionListener;
  * @author jmendoza
  * @author jlgozalo
  * @author iagoparis - summer 2018
- * @version 1.1 jlgozalo - Add change locale management setting the item names.
+ * @version 1.1
  */
 class LinkContextualMenu extends ContextualMenu {
     

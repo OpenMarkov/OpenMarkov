@@ -29,7 +29,7 @@ import java.util.MissingResourceException;
  * square whose side depends on the interface scale chosen by the user.
  *
  * @author jlgozalo
- * @version 1.0 jlgozalo 25/08 based on IconLoader
+ * @version 1.0
  */
 public class ImageLoader {
     

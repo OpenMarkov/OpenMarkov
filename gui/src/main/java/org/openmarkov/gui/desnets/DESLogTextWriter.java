@@ -25,8 +25,7 @@ import static org.openmarkov.core.inference.MonteCarloOptions.TEXTUAL_LOG_DIRECT
  * nothing.
  *
  * @author cmyago
- * @version 2.1 - 11/04/2022 - do nothing if textualLog is not set
- * @version 3 - 13/01/2023 - adapted to new way of working with random numbers and recoding
+ * @version 3
  */
 class DESLogTextWriter {
     //Constants

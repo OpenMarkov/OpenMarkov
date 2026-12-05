@@ -18,7 +18,7 @@ import org.openmarkov.core.model.network.PartitionedInterval;
  * with {@code MODIFY_VALUE_INTERVAL} it sets the limit to {@link #getNewValue()}, which nothing assigns, so it is 0.
  *
  * @author Miguel Palacios
- * @version 1.0 21/12/10
+ * @version 1.0
  */
 public class NodePartitionedIntervalEdit extends PNEdit {
 

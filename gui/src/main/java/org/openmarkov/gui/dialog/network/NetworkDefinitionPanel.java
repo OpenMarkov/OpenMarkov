@@ -40,7 +40,7 @@ import java.text.MessageFormat;
  * shown when the network is opened. For an existing network, each change is applied to it at once, as an edit.
  *
  * @author jlgozalo
- * @version 1.1 ibermejo
+ * @version 1.1
  */
 public class NetworkDefinitionPanel extends JPanel implements CommentListener {
     /**

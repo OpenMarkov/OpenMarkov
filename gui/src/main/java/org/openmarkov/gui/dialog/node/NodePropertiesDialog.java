@@ -48,7 +48,7 @@ import java.util.stream.Stream;
  * of edits, which OK closes and Cancel undoes.
  *
  * @author jmendoza
- * @version 1.4 jrico. Merged with CommonNodePropertiesDialog. Minor clean-up.
+ * @version 1.4
  */
 public class NodePropertiesDialog extends OkCancelDialog {
     

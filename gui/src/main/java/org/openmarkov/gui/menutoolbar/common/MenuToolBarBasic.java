@@ -11,7 +11,7 @@ package org.openmarkov.gui.menutoolbar.common;
  * A menu or toolbar whose options, identified by their action commands, can be enabled, selected and relabelled.
  *
  * @author jmendoza
- * @version 1.1 jlgozalo Fixing semantic errors as this class is an interface
+ * @version 1.1
  */
 public interface MenuToolBarBasic {
     

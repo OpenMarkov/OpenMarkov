@@ -18,9 +18,7 @@ import java.util.List;
  *  Transition class to be merged with the new structure of tables
  * There have to be at least one Event variable
  * @author cmyago
- * @version 1.0 -24/03/2019- -cmyago -
- * @version 1.1 -24/08/2019 - renamed to TransitionTable and added the possibility of incompatible combinations
- * @version 1.2 -25/04/2020 - changed sampling method
+ * @version 1.2
 */
 
 

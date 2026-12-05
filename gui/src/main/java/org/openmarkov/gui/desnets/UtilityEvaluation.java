@@ -20,7 +20,7 @@ import java.util.stream.Collectors;
  * Part of the evaluation algorithm corresponding to Utility nodes
  *
  * @author cmyago
- * @version 1.5 - 25/05/2022 - separating updating and accrual
+ * @version 1.5
  */
 public class UtilityEvaluation extends GenericEvaluation<UtilityRecord> {
 

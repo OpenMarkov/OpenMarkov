@@ -24,7 +24,7 @@ import java.awt.event.MouseMotionListener;
  * decision tree, the sensitivity analysis and the cost-effectiveness analysis.
  *
  * @author jmendoza
- * @version 1.2 20100408 jlgozalo Change the order of ZoomIn and ZoomOut buttons
+ * @version 1.2
  */
 public class StandardToolBar extends ToolBarBasic implements ZoomMenuToolBar, MouseMotionListener {
     /**

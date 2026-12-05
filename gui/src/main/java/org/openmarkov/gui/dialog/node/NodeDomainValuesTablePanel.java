@@ -73,7 +73,7 @@ import java.util.Locale;
  * @author jlgozalo
  * @author mkpalacio
  * @author myebra
- * @version 1.2 myebra
+ * @version 1.2
  */
 public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, ActionListener {
     

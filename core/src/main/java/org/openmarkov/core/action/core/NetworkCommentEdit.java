@@ -14,7 +14,7 @@ import org.openmarkov.core.action.base.PNEdit;
  * Edit that changes the comment of the network and whether that comment is shown when the network is opened.
  *
  * @author Miguel Palacios
- * @version 1.0 21/12/10
+ * @version 1.0
  */
 @SuppressWarnings("serial") public class NetworkCommentEdit extends PNEdit {
     

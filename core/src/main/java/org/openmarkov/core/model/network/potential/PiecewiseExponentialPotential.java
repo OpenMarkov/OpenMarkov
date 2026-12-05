@@ -41,7 +41,7 @@ import java.util.stream.Collectors;
  *
  * FIXME The table can be introduced in the GUI graph or read from a file ??
  * @author cmyago
- * @version 1.0 23/10/2023
+ * @version 1.0
  *
  */
 @PotentialType(names = "Piecewise Exponential")

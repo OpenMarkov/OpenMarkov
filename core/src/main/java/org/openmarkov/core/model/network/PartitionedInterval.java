@@ -18,7 +18,7 @@ import java.util.Arrays;
  *
  * @author fjdiez
  * @author manuel
- * @version 1.2 jlgozalo add method equals()
+ * @version 1.2
  * invariant belongsToLeftSide.length = limits.length
  */
 public class PartitionedInterval implements Cloneable, Serializable, ClassLocalizable {

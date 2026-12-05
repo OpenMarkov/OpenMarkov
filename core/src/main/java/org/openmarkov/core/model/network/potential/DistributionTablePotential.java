@@ -33,7 +33,7 @@ import java.util.Map;
  * the parameters can be functions of them.
  *
  * @author cmyago
- * @version 1.5 -07/10/2022 -cmyago- changed to be used also with continuous variables (UTILITY and CHANCE nodes)
+ * @version 1.5
  */
 
 @PotentialType(names = "DistributionTable")

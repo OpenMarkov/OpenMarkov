@@ -14,7 +14,7 @@ import java.util.Locale;
  * Event for Locale Changes in the OPENMARKOV project
  *
  * @author jlgozalo
- * @version 1.0 26 Jun 2009
+ * @version 1.0
  */
 public class LocaleChangeEvent extends EventObject {
 

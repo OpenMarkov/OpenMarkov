@@ -25,10 +25,7 @@ import java.util.Vector;
  * Panel for editing a {@link DistributionTablePotential}: two combo boxes to choose the distribution and its
  * parametrization and, below them, a {@link TableWithEventsPanel} with the parameters of the distribution.
  * @author cmyago
- * @version 1.0 - cmyago - 24/03/2019
- * @version 1.1 - cmyago - 22/04/2021 - Added parametrization for distributions and javadoc
- * @version 1.2 - cmyago - 23/05/2022 - Refactored from TimeToEventTablePotentialPanel to DistributionTablePotentialPanel FIXME refactor assotiated classes
- * @version 1.2.1  - cmyago - 17/01/2023 corrected listener and UniformPotential issues.
+ * @version 1.2.1
  */
 @SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = DistributionTablePotential.class)
 public class DistributionTablePotentialPanel

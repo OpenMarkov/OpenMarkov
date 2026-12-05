@@ -18,8 +18,7 @@ import java.util.stream.Collectors;
  * children, and the chance and utility nodes it reaches through chance nodes.
  *
  * @author cmyago
- * @version 2.1 -16/08/2022 - time of occurrence is variableValue
- * @version 2.2 -26/10/2023 - TTE is variableValue; time of occurrence variable added
+ * @version 2.2
  */
 public class EventRecord extends DESRecord {
 

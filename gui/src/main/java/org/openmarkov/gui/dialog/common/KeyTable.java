@@ -31,7 +31,7 @@ import java.util.Arrays;
  * be neither reordered nor resized.
  *
  * @author jmendoza
- * @version 1.0 jmendoza
+ * @version 1.0
  */
 public class KeyTable extends StickyColumnsTablePane {
     /**

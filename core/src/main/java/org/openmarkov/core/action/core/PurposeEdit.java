@@ -22,7 +22,7 @@ import java.util.List;
 /**
  * Edit that changes the purpose of a node.
  *
- * @version 1.0 21/12/10
+ * @version 1.0
  * @author Miguel Palacios
  */
 @SuppressWarnings("serial")

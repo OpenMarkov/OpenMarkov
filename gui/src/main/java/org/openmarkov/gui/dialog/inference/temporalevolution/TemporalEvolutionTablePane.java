@@ -30,7 +30,7 @@ import java.util.*;
  * Table to show temporal evolution of temporal variables, or of decision criteria for each option of a decision
  *
  * @author myebra
- * @version 2 cyago - 09/11/2022 - temporal evolution by criterion and discount added
+ * @version 2
  */
 @SuppressWarnings("serial")
 public class TemporalEvolutionTablePane extends JScrollPane {

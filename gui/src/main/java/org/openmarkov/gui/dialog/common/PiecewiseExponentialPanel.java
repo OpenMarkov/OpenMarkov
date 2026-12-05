@@ -31,7 +31,7 @@ import java.util.TreeMap;
  * FIXME --&gt; replace the table
  *
  * @author cmyago
- * @version 1.0 - cmyago - 04/11/2023
+ * @version 1.0
  */
 @SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = PiecewiseExponentialPotential.class)
 public class PiecewiseExponentialPanel

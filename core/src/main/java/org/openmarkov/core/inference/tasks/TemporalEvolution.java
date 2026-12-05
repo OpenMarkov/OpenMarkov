@@ -21,7 +21,7 @@ import java.util.HashMap;
  *
  * @author jperez-martin
  * @author artasom
- * @version 2 cmyago 03/11/2022; added methods getTemporalEvolutionWithDiscount, getTemporalEvolutionWithDiscount(Criterion) and getAtemporalUtility()
+ * @version 2
  */
 public interface TemporalEvolution extends Task {
 

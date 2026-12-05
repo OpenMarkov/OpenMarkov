@@ -42,7 +42,7 @@ import java.util.stream.IntStream;
  * </ul>
  *
  * @author jmendoza
- * @version 1.0 jmendoza
+ * @version 1.0
  */
 public class PrefixedOtherPropertiesTablePanel extends KeyTablePanel implements TableModelListener {
     /**

@@ -18,7 +18,7 @@ import java.util.List;
  * Potential which represents an increment in the value taken by a numeric variable.
  * TODO It does not represent a probability distribucion --???
  * @author cmyago
- * @version 1.0 10/04/2020 - Adapted from Uniform
+ * @version 1.0
  * 04/01/2023 - FIXME merge with CycleLengthShift?
  */
 @PotentialType(names = "Increment")

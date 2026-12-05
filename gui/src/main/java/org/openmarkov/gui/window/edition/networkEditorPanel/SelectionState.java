@@ -17,8 +17,7 @@ import java.awt.Cursor;
  * drawing a link. Each state has its own mouse cursor.
  *
  * @author jmendoza
- * @version 1.0
- * @version 1.1 - jrico: Reduced over complexity
+ * @version 1.1
  */
 public enum SelectionState {
     

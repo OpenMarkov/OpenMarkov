@@ -18,7 +18,7 @@ import java.util.List;
  * Edit that moves a group of nodes to new positions, supporting undo.
  *
  * @author Miguel Palacios
- * @version 1.0 21/12/10
+ * @version 1.0
  */
 @ConsiderAutoLocalizationIsValid
 public class MoveNodeEdit extends PNEdit {

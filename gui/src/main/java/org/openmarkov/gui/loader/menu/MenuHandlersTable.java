@@ -19,7 +19,7 @@ import java.util.Hashtable;
  * registered.
  *
  * @author jlgozalo
- * @version 1.0 06/12/2008
+ * @version 1.0
  */
 public class MenuHandlersTable {
     

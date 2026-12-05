@@ -22,7 +22,7 @@ import java.awt.event.ItemListener;
  * with buttons to add, remove and move rows.
  *
  * @author jlgozalo
- * @version 1.0 jlgozalo initial
+ * @version 1.0
  */
 public class NodeOtherPropsTablePanel extends JPanel implements ItemListener {
 	/**

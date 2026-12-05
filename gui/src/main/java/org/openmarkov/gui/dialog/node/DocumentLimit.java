@@ -16,7 +16,7 @@ import javax.swing.text.PlainDocument;
  * field longer than a maximum number of characters.
  *
  * @author Alberto Manuel Ruiz Lafuente UCLM 2008
- * @version 1.1 25/07/2009 jlgozalo set variables in english language
+ * @version 1.1
  */
 public class DocumentLimit extends PlainDocument {
 

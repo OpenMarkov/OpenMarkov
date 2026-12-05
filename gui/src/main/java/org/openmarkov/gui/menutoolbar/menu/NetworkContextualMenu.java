@@ -39,7 +39,7 @@ import java.util.stream.Stream;
  *
  * @author jmendoza
  * @author jlgozalo
- * @version 1.2.1 - cmyago 26/02/2023 - Added "Expand network" menu item added (fixing regression).
+ * @version 1.2.1
  */
 public class NetworkContextualMenu extends ContextualMenu {
     /**

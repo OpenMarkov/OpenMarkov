@@ -43,7 +43,7 @@ import org.apache.commons.math3.exception.OutOfRangeException;
  * so that what is called the shape by eha::dgompertz is called the rate in flexsurv, and what is called 1 / scale in eha::dgompertz is
  * called the shape in flexsurv (https://rdrr.io/cran/flexsurv/man/Gompertz.html accesed 22/10/2021)
  *
- * @version 1.0 - 25/10/2021 Adapted from WeibullFunction
+ * @version 1.0
  * @author  cmyago
  */
 public class GompertzFunction extends ProbDensFunctionWithKnownInverseCDF {

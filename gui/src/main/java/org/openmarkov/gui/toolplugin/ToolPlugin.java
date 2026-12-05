@@ -20,7 +20,7 @@ import javax.swing.JMenuItem;
  * {@link #toMenuItem()}, in the place given by {@link #pluginGroup()} and {@link #priorityInGroup()}.
  *
  * @author unknown
- * @version 1.1 jrico Simplified interface by removing the old of Localization. Added documentation.
+ * @version 1.1
  */
 @ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({}))
 public interface ToolPlugin {

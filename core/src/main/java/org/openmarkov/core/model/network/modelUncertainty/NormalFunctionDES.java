@@ -6,7 +6,7 @@ import org.openmarkov.core.exception.InvalidArgumentException;
  * Normal distribution where a real number of a random stream is provided for sampling in order to cope with nuisance variance
  *
  * @author cmyago
- * @version 1.0 - 11/12/2022 copied from NormalFunction for testing nuisance variance in DESnets
+ * @version 1.0
  * FIXME merge with use NormalFunction; Problem: I need to control random number sequence in order to avoid nuisance variance
  */
 

@@ -29,7 +29,7 @@ import java.util.stream.Stream;
  * bottom of the window. The buttons can also be pressed with keys (see {@link #reassignButtonsToKeys()}).
  *
  * @author jmendoza
- * @version 1.0 jmendoza
+ * @version 1.0
  */
 public class BottomPanelButtonDialog extends DialogBase {
     

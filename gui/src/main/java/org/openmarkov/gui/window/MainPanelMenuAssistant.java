@@ -55,7 +55,7 @@ import java.util.stream.IntStream;
  * done on the network.
  *
  * @author jmendoza
- * @version 1.2.1 - cmyago - 20/10/2022; 09/11/2022 - disabling "Add Finding" for temporal nodes which are not the first in the temporal sequence and implementing "Temporal evolution by criterion"
+ * @version 1.2.1
  */
 public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListener, SelectionListener {
     /**

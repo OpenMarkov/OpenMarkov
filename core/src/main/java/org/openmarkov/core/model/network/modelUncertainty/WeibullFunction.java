@@ -16,7 +16,7 @@ import java.util.List;
  * 16/01/2023 FIXME Use WeibullDistribution from Apache Commons; currently it is not used for homogeneity
  * @author cmyago
  * @author Manuel Arias
- * @version 1.0 - 19/03/2020 Adapted from ExponentialFunction
+ * @version 1.0
  */
 public class WeibullFunction extends ProbDensFunctionWithKnownInverseCDF {
     /**

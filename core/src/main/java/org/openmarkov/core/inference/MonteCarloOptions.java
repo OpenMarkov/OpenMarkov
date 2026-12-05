@@ -8,7 +8,7 @@ import java.nio.file.Path;
  *
  * @author cmyago
  * 04/10/2023 FIXME Merge with inference options
- * @version 1.3 21/02/2020 -changed textual log options having only one check for "detailedTextualLog"
+ * @version 1.3
  */
 public class MonteCarloOptions implements Cloneable {
 

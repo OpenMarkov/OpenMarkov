@@ -38,7 +38,7 @@ import java.util.List;
  * each change is applied to it at once, as an edit.
  *
  * @author jlgozalo
- * @version 1.0 jlgozalo initial
+ * @version 1.0
  */
 public class NetworkVariablesPanel extends JPanel {
     private static final long serialVersionUID = -5183671164848473079L;

@@ -17,9 +17,7 @@ import java.util.Optional;
  * Each constant holds the command name set on its components, which {@link #of(String)} turns back into the constant.
  *
  * @author jmendoza
- * @version 1.1 jlgozalo Add help menus (previously to change to dynamic version),
- * ficheros usados recientemente y cambios de lenguaje
- * @version 1.2 jrico converted this file from a 'class' file to an 'enum' file.
+ * @version 1.2
  */
 public enum ActionCommands {
     

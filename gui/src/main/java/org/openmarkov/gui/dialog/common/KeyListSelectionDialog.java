@@ -19,7 +19,7 @@ import java.awt.*;
  * from a table, whose first column is hidden.
  *
  * @author jmendoza
- * @version 1.1 jlgozalo not showing the id column
+ * @version 1.1
  */
 public class KeyListSelectionDialog extends OkCancelDialog {
 	/**

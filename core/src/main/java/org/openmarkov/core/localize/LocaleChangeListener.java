@@ -13,7 +13,7 @@ import java.util.EventListener;
  * Interface for LocaleChangeEvent Listeners
  *
  * @author jlgozalo
- * @version 1.0 25 Jun 2009
+ * @version 1.0
  */
 public interface LocaleChangeListener extends EventListener {
 	void processLocaleChange(LocaleChangeEvent event);

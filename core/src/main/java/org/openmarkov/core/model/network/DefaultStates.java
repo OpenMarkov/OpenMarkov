@@ -14,8 +14,7 @@ import java.util.List;
  * menus that offer the domains as a list and answer with the position chosen.
  *
  * @author jmendoza
- * @version 1.1 jlgozalo - fix javadoc and initial values for fields
- * @version 1.2 The domains are no longer declared here: {@link StandardDomain} holds them.
+ * @version 1.2
  */
 public class DefaultStates {
 

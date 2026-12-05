@@ -8,7 +8,7 @@ import org.openmarkov.core.model.network.Node;
  * Edit that changes the {@code alwaysAppend} property of an event node.
  *
  * @author cmyago
- * @version 1.0 25/10/2020
+ * @version 1.0
  */
 
 @SuppressWarnings("serial") public class EventNodeAlwaysAppendEdit extends PNEdit {

@@ -14,7 +14,7 @@ import java.util.Enumeration;
  * Static helpers that change the state and the texts of the components of the menus and toolbars.
  *
  * @author jmendoza
- * @version 1.0 jmendoza
+ * @version 1.0
  */
 public class MenuToolBarBasicImpl {
 

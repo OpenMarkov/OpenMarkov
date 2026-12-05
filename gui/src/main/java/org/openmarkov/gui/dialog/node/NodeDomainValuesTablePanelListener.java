@@ -32,7 +32,7 @@ import java.text.NumberFormat;
  * rounds the limits of the intervals to it.
  *
  * @author jlgozalo
- * @version 1.0 5 Feb 2010
+ * @version 1.0
  */
 public class NodeDomainValuesTablePanelListener
         implements ActionListener, ItemListener, FocusListener, PropertyChangeListener {

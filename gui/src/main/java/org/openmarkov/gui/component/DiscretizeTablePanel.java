@@ -70,7 +70,7 @@ import java.util.Vector;
  *
  * @author jlgozalo
  * @author myebra
- * @version 1.0 29 Jun 2009
+ * @version 1.0
  */
 public class DiscretizeTablePanel extends KeyTablePanel implements TableModelListener, MouseListener {
     

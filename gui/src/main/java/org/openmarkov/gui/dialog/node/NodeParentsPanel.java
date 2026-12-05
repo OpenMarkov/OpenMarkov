@@ -21,7 +21,7 @@ import java.util.List;
  * Panel to set the parents of a node.
  *
  * @author jlgozalo
- * @version 1.0 jlgozalo
+ * @version 1.0
  */
 public class NodeParentsPanel extends JPanel implements ItemListener {
 	/**

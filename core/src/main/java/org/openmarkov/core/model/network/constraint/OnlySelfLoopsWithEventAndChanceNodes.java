@@ -12,7 +12,7 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
  *
  * @author cmyago - cmyago adapted it from NoSelfLoop - 31/12/2019 - this constraint is only used in DESNets.
  * 04/10/2023 FI
- * @version 1.1 - self-loops in Chance and Event nodes - 05/04/2020
+ * @version 1.1
  */
 @Constraint(name = "OnySelfLoopsWithEventAndChanceNodes", defaultBehavior = ConstraintBehavior.NO)
 public class OnlySelfLoopsWithEventAndChanceNodes extends PNConstraint {

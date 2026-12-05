@@ -54,7 +54,7 @@ import java.util.ListIterator;
  * Transition class to be merged with the new structure of tables
  *
  * @author cyago
- * @version 2.0 - 29/08/2023 - cmyago; refactored to ValuesTableWithEvents (from EventValuesTable); impossible configurations commented
+ * @version 2.0
  *
  */
 public class ValuesTableWithEvents extends ValuesTable {

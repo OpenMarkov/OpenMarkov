@@ -11,7 +11,7 @@ import org.apache.commons.math3.exception.OutOfRangeException;
  * (the event never happens) otherwise.
  * 18/03/2023 FIXME; this distribution is only for events; should be kept?
  * @author cmyago
- * @version 1.0 - 19/03/2020 Adapted from WeibullFunction
+ * @version 1.0
  */
 public class IndicatorFunction extends ProbDensFunctionWithKnownInverseCDF {
     /**

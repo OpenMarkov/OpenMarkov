@@ -36,7 +36,7 @@ import java.util.concurrent.atomic.AtomicReference;
  *
  * @author jmendoza
  * @author jlgozalo
- * @version 1.1 adding StringResourceLocaleChangeListener
+ * @version 1.1
  */
 public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBasic, LocaleChangeListener {
     

@@ -26,7 +26,7 @@ import java.util.function.IntPredicate;
  *
  * @author jlgozalo
  * @author Manuel Arias
- * @version 2.0 cmyago - 27/05/2016
+ * @version 2.0
  */
 public class PotentialsTablePanelOperations {
 

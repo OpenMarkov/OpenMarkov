@@ -28,8 +28,7 @@ import java.net.URL;
  * resource folder at the size that the interface scale asks for.
  *
  * @author jmendoza
- * @version 1.1 jlgozalo - Handle Exceptions and Change inefficient Integer
- * conversion to String in load(number)
+ * @version 1.1
  */
 public class CursorLoader {
     /**

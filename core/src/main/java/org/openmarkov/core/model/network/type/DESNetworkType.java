@@ -16,8 +16,7 @@ import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 /**
  * PGM network to implement Discrete Event Simulation (DES) Models
  * @author cmyago - 10/01/2019
- * @version 1.0 -cmyago- 10/01/2019
- * @version 1.1 -cmyago - 31/21/2019 -constrains changed to allow self loops in event nodes
+ * @version 1.1
  */
 @NetworkTypeInfo(name = "DESNet", visualName = "DESNet")
 public final class DESNetworkType extends NetworkType {

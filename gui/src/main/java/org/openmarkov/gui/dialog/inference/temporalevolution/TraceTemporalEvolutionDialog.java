@@ -112,7 +112,7 @@ import java.util.stream.IntStream;
  * are aggregated, and save the chart as a PNG image or the table as an Excel file.
  *
  * @author myebra
- * @version 2 cmyago   16/11/2022; progress bar; reworked constructors
+ * @version 2
  */
 public class TraceTemporalEvolutionDialog extends JDialog {
     private static final String CRITERION = "Criterion";

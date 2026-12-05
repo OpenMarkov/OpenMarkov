@@ -25,7 +25,7 @@ import java.util.List;
  * replaced by two, {@code Agent 1} and {@code Agent 2}.
  *
  * @author mpalacios
- * @version 1.0 21/12/10
+ * @version 1.0
  */
 //TODO verify the performance when undo is executed.  
 @SuppressWarnings("serial") public class ChangeNetworkTypeEdit extends PNEdit {

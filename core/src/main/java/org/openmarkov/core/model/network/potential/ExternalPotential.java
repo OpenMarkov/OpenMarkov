@@ -18,7 +18,7 @@ import java.util.List;
  * A potential whose value is meant to be taken from an external source, such as a file; it cannot
  * be projected, and its samples are always {@code Double.MAX_VALUE}.
  * @author cmyago
- * @version 1.0 28/08/2023 - Adapted from IncrementPotential
+ * @version 1.0
  *
  */
 @PotentialType(names = "External")

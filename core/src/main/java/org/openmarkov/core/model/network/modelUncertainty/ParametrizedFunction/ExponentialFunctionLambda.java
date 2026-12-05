@@ -6,7 +6,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ExponentialFunction;
  * Parametrization of the Exponential distribution which the rate (lambda) as parameter
  *
  * @author cmyago
- * @version 1 20/10/2020 - only implemented the methods currently needed
+ * @version 1
  */
 
 @ParametrizedFunctionType(distributionName = "Exponential", parametrizationName = "Lambda", parameters = {"lambda"}, isValidForTTE = true)

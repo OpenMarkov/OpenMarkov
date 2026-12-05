@@ -14,7 +14,7 @@ import javax.swing.*;
  * whose component is a menu or a menu bar also has the list of its own entries.
  *
  * @author jlgozalo
- * @version 1.0 18/11/2008
+ * @version 1.0
  */
 public class MenuNode {
 

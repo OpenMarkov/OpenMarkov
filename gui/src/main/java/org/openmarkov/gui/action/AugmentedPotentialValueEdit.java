@@ -35,7 +35,7 @@ import static org.openmarkov.core.expression.VariableExpression.Common.COMPLEMEN
  * {@code UnivariateDistrPotential}, another distribution.
  *
  * @author carmenyago
- * @version 1.1 22/05/2017 Changed into AugmentedPotentialValueEdit: now is the edit for all the AugmentedPotentials
+ * @version 1.1
  */
 @SuppressWarnings("serial") public class AugmentedPotentialValueEdit extends PotentialChangeEdit {
     /**

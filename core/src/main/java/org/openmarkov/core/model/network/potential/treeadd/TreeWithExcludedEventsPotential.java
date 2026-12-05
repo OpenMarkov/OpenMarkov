@@ -33,7 +33,7 @@ import java.util.stream.Collectors;
  * the sampled value only depends on those parents, and the parents that are events are ignored.
  *
  * @author cmyago
- * @version 1 14/03/2023; Created for Cochlear implant
+ * @version 1
  */
 @PotentialType(names = "Tree with Excluded Events")
 public class TreeWithExcludedEventsPotential extends Potential implements DESSimulablePotential {

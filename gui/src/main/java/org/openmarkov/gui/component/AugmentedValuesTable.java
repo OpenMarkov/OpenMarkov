@@ -32,7 +32,7 @@ import java.util.Collections;
  * cells take the new expressions when the edit tells this table.
  *
  * @author carmenyago
- * @version 1 Apr/2017
+ * @version 1
  */
 public class AugmentedValuesTable extends ValuesTable {
     /**

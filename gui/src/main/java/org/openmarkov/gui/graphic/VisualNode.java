@@ -40,8 +40,7 @@ import java.util.List;
  *
  * @author jmendoza 1.0
  * @author jlgozalo 1.1
- * @version 1.2 asaez - The class is defined as abstract
- * Some new constants, attributes and methods are defined
+ * @version 1.2
  */
 public final class VisualNode extends VisualElement implements ClassLocalizable {
     

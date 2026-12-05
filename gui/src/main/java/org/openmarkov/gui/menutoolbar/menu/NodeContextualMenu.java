@@ -38,8 +38,7 @@ import java.util.List;
  *
  * @author jmendoza
  * @author jlgozalo
- * @version 1.2 asaez - Add options for expanding and contracting nodes, setting
- * and deleting findings and policies.
+ * @version 1.2
  */
 public class NodeContextualMenu extends ContextualMenu {
     /**

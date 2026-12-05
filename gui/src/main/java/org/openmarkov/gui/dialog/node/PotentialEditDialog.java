@@ -30,7 +30,7 @@ import java.awt.event.ComponentListener;
  * @author mpalacios
  * @author jmendoza
  * @author ibermejo
- * @version 1.3 cmyago 19/06/2016 - adapted the class to the new utility treatment; minor changes
+ * @version 1.3
  */
 public class PotentialEditDialog extends OkCancelDialog {
     

@@ -30,7 +30,7 @@ import java.io.Serial;
  * user closes the window. Without a cancel button, closing the window does nothing.
  *
  * @author jmendoza
- * @version 1.0 jmendoza
+ * @version 1.0
  */
 public class DialogBase extends JDialog {
     

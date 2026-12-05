@@ -31,7 +31,7 @@ import java.util.stream.Stream;
  * of a key.
  *
  * @author jmendoza
- * @version 1.3. ibermejo challenge everything
+ * @version 1.3
  */
 public class StringDatabase {
     

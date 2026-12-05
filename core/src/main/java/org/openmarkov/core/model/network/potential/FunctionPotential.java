@@ -32,7 +32,7 @@ import java.util.Map;
  * with only one covariate with coefficient=1
  *
  * @author carmenyago
- * @version 1.0 2016
+ * @version 1.0
  */
 @PotentialType(names = "Function")
 public class FunctionPotential extends GLMPotential implements DESSimulablePotential {

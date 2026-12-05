@@ -12,7 +12,7 @@ package org.openmarkov.gui.component;
  * the other cells hold the values.
  *
  * @author jlgozalo
- * @version 1.0 7 Jul 2009
+ * @version 1.0
  */
 public class ValuesTableModel extends OMTableModel {
 	/**

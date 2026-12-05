@@ -14,7 +14,7 @@ import java.util.LinkedList;
  * objects.
  *
  * @author jlgozalo
- * @version 1.0 18/11/2008
+ * @version 1.0
  */
 public class MenuNodeLinkedList {
 

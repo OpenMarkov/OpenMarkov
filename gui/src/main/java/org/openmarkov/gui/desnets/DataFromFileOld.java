@@ -22,7 +22,7 @@ import java.util.List;
  * and extract the correspondent values in the current simulation. Only the numeric cells are read.
  *
  * @author cmyago
- * @version 1.1 - 24/04/2021
+ * @version 1.1
  */
 public class DataFromFileOld {
     /**

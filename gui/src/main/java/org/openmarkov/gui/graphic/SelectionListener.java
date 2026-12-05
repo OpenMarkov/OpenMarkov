@@ -15,8 +15,7 @@ import java.util.List;
  *
  * @author jmendoza
  * @author asaez
- * @version 1.1    Added arrayOfNodes as a new parameter
- * Needed for knowing which nodes are currently selected
+ * @version 1.1
  */
 public interface SelectionListener {
 

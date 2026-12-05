@@ -12,8 +12,7 @@ import java.util.Random;
  * Each time the node needs a random number it uses one from the list until it exhaust it. Then a new number is added to the list from a Random Stream
  *
  * @author cmyago
- * @version 1.0 21/08/2022
- * @version 1.1 24/10/2023 - adapted for potentitials requiring an indetermed number of random numbers
+ * @version 1.1
  */
 public class DESRandomProvider {
     /**

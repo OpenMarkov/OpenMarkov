@@ -29,7 +29,7 @@ import static org.openmarkov.gui.dialog.inference.common.InferenceOptionsDialog.
  * of values with different colors and can show an uncertainty icon in the cells of marked columns.
  *
  * @author jlgozalo
- * @version 1.0 15/08/2009
+ * @version 1.0
  */
 public class ValuesTableCellRenderer extends DefaultTableCellRenderer {
     /**

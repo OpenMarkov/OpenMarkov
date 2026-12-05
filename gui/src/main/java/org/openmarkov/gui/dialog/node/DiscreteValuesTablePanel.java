@@ -29,7 +29,7 @@ import java.awt.event.ItemListener;
  * domain fills the table with the names of its states. It does not change any node.
  *
  * @author jlgozalo
- * @version 1.0 jlgozalo
+ * @version 1.0
  */
 public class DiscreteValuesTablePanel extends JPanel implements ItemListener {
     /**

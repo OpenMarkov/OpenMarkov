@@ -36,12 +36,7 @@ import java.util.zip.ZipFile;
  * image. A class that cannot be loaded is left out.
  *
  * @author jvelez
- * @version 1.0 - jvelez: Initial implementation.
- * <br>1.1 - jrico:
- * <br>- Plugin loading is now done just once per program execution.
- * <br>- Functions are no longer recursive, but iterative.
- * <br>- PluginLoaderIF#loadAllPlugins(FilterIF) no longer throws PluginException (It was never thrown)
- * <br>- Added nullability annotations.
+ * @version 1.0
  */
 
 @SuppressWarnings("unchecked") class PluginLoader {

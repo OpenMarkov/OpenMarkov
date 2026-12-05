@@ -25,7 +25,7 @@ import java.util.HashSet;
  * {@link CommentListener}s.
  *
  * @author jlgozalo
- * @version 1.0 based on definition made by alberto
+ * @version 1.0
  */
 public class CommentHTMLScrollPane extends JScrollPane implements MouseListener {
     @Serial

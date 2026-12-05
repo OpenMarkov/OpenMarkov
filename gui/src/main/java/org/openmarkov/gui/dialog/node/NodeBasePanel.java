@@ -16,7 +16,7 @@ import java.awt.event.ItemListener;
  * its node is new.
  *
  * @author jlgozalo
- * @version 1.0 jlgozalo
+ * @version 1.0
  */
 public class NodeBasePanel extends JPanel implements ItemListener {
 	/**

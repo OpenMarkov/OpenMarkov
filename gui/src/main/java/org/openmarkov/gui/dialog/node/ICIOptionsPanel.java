@@ -22,7 +22,7 @@ import javax.swing.border.LineBorder;
  *
  * @author jlgozalo
  * @author maryebra
- * @version 1.0 jlgozalo
+ * @version 1.0
  */
 public class ICIOptionsPanel extends JPanel {
 	/**

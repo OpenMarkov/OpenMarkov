@@ -4,7 +4,7 @@ package org.openmarkov.core.model.network.modelUncertainty;
  * This class represents a Uniform(min, max) distribution
  * 16/01/2023 FIXME Use UniformDistribution from Apache Commons; currently it is not used for homogeneity
  * @author cmyago
- * @version 1.0 - 19/01/2025 Adapted from WeibullFunction
+ * @version 1.0
  */
 public class UniformFunction extends ProbDensFunctionWithKnownInverseCDF {
     /**

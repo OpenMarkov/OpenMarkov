@@ -12,7 +12,7 @@ import org.openmarkov.inference.DES.exception.NodeMustBeUtility;
  * Stores data from Variables from Utility nodes. Utilities are updated when an event is triggered
  *
  * @author cmyago
- * @version 2  - 07/2022 - adapted to new version of the algorithm previous values removed
+ * @version 2
  */
 public class UtilityRecord extends DESRecord {
 

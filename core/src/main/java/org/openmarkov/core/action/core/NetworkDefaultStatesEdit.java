@@ -15,7 +15,7 @@ import org.openmarkov.core.action.base.PNEdit;
  * Edit that changes the default states of the network.
  *
  * @author Miguel Palacios
- * @version 1.0 21/12/2010
+ * @version 1.0
  */
 @SuppressWarnings("serial") public class NetworkDefaultStatesEdit extends PNEdit {
 

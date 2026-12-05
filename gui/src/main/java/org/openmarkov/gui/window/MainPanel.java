@@ -62,8 +62,7 @@ import java.util.stream.Stream;
  * on its title) to save its network and to close it or other tabs.
  *
  * @author jmendoza
- * @version 1.2 asaez	Added InferenceToolBar. Layout changed for having the
- * main and the secondary toolbar in the same line
+ * @version 1.2
  */
 public class MainPanel extends JPanel {
     

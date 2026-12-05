@@ -40,7 +40,7 @@ import java.util.List;
  * (event). Each change is made on the node at once, through an edit.
  *
  * @author jlgozalo
- * @version 1.5 mpalacios
+ * @version 1.5
  */
 public final class NodeDefinitionPanel extends JPanel
         implements FocusListener, ItemListener, CommentListener, ActionListener {

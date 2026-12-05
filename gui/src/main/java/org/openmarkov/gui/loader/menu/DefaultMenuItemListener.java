@@ -18,7 +18,7 @@ import java.awt.event.ItemListener;
  * {@link MenuHandlersTable}.
  *
  * @author jlgozalo
- * @version 1.0 07/12/2008
+ * @version 1.0
  */
 public class DefaultMenuItemListener implements ActionListener, ItemListener {
 

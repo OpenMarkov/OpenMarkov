@@ -32,7 +32,7 @@ import java.util.ArrayList;
  * messages at the bottom right of the visible area that disappear when clicked.
  *
  * @author jmendoza
- * @version 1.2 jrico - Added a prototype for toasts.
+ * @version 1.2
  */
 public abstract sealed class EditorPanel extends JPanel permits DecisionTreeEditor, NetworkEditorPanel {
     /**

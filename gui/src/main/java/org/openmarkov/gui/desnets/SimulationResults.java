@@ -9,7 +9,7 @@ import javax.swing.JOptionPane;
  * deviation.
  *
  * @author cmyago
- * @version 1 30/12/2021
+ * @version 1
  */
 public class SimulationResults {
     private final double[] values;

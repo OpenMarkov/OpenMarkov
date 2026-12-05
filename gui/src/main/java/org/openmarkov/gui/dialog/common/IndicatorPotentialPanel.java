@@ -30,7 +30,7 @@ import java.text.ParseException;
  * Panel for editing an {@link IndicatorPotential}: two spinners, for the time to event and for the probability of
  * occurrence.
  * @author cmyago
- * @version 1.0 FIXME resize panel elements
+ * @version 1.0
  */
 
 @SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = IndicatorPotential.class) public class IndicatorPotentialPanel

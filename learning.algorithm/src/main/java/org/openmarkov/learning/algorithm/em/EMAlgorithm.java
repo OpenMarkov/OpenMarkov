@@ -60,7 +60,7 @@ import java.util.concurrent.Callable;
  *
  * @author Iñigo
  * @author Manuel Arias
- * @version 0.3.0-SNAPSHOT
+ * @version 0.3.0
  * @see <a href=
  * "https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm">EM
  * Algorithm on Wikipedia</a>

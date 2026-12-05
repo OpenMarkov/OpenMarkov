@@ -40,7 +40,7 @@ import java.util.List;
  *
  * @author jmendoza
  * @author myebra
- * @version 1.0 jmendoza
+ * @version 1.0
  */
 public class PrefixedKeyTablePanel extends KeyTablePanel implements TableModelListener {
     

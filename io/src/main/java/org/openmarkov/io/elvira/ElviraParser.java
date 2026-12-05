@@ -43,7 +43,7 @@ import java.util.List;
  * {@code ProbNet}
  *
  * @author Manuel Arias
- * @version 1.1 carmenyago - adapted parser to new IO methods for OpenMarkov 0.3.x by filling loadProbNetInfo(String netName, InputStream... file)
+ * @version 1.1
  */
 @FormatType(name = "ElviraParser", extensions = "elv", description = "Elvira") public class ElviraParser
 		implements ProbNetReader {

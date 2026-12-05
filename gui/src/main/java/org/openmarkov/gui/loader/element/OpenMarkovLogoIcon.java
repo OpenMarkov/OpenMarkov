@@ -14,7 +14,7 @@ import java.awt.*;
  * of windows
  *
  * @author jlgozalo
- * @version 1.0 14 Jun 2009
+ * @version 1.0
  */
 public class OpenMarkovLogoIcon {
 

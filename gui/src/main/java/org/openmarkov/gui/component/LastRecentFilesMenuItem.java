@@ -14,7 +14,7 @@ import javax.swing.*;
  * is left untouched when the texts of the menus are updated for the language.
  *
  * @author jlgozalo
- * @version 1.0 25 Jul 2009
+ * @version 1.0
  */
 public class LastRecentFilesMenuItem extends JMenuItem {
 

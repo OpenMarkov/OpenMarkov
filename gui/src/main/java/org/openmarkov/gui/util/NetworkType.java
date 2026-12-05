@@ -17,7 +17,7 @@ import java.util.Set;
  * This enum class encapsulates the types of a network.
  *
  * @author jmendoza
- * @version 1.1 - jrico revision of overcomplexity
+ * @version 1.1
  */
 public enum NetworkType {
 

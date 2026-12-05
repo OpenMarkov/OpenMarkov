@@ -28,7 +28,7 @@ import java.util.Map;
  * {@link StateAction}s do nothing.
  *
  * @author Miguel Palacios
- * @version 1.0 21/12/10
+ * @version 1.0
  */
 public class NodeStateEdit extends PNEdit {
     private static final long serialVersionUID = 4325259909756103849L;

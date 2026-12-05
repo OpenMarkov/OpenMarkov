@@ -12,7 +12,7 @@ package org.openmarkov.gui.component;
  * {@code UnivariateDistrPotential}, whose cells hold expressions.
  *
  * @author carmenyago
- * @version 1.0 Apr 2017
+ * @version 1.0
  */
 public class AugmentedValuesTableModel extends ValuesTableModel {
 	/**

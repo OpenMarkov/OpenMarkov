@@ -60,7 +60,7 @@ import java.util.List;
  * of a dataset split, and lets the user export them to an Excel file.
  *
  * @author evillar
- * @version 1.0 evillar
+ * @version 1.0
  **/
 
 public final class ResultsDialog extends BottomPanelButtonDialog {

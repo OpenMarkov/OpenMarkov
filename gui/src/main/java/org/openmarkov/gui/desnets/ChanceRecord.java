@@ -15,7 +15,7 @@ import java.util.Collection;
  * the records of its chance parents.
  *
  * @author cmyago
- * @version 3 - 10/06/2022 - adapted to Collection
+ * @version 3
  */
 public class ChanceRecord extends DESRecord {
 

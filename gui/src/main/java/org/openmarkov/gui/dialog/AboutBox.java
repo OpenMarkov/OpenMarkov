@@ -26,7 +26,7 @@ import java.util.Properties;
  * copyright, the license, the authors and the disclaimer, with an OK button that hides it.
  *
  * @author jlgozalo
- * @version 1.0 17/03/2009
+ * @version 1.0
  */
 public class AboutBox extends JDialog implements ActionListener {
     // TODO to be consider to re-write as an standard dialog using the

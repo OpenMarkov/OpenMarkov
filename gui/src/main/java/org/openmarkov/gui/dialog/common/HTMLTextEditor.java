@@ -22,8 +22,7 @@ import java.io.Serial;
  * Modal dialog where the user edits a comment as HTML, with OK and Cancel buttons.
  *
  * @author Alberto Manuel Ruiz Lafuente UCLM 2008
- * @version 1.1 jlgozalo - javadocs, undo variables and localize methods
- * @version 1.2 jrico - Replaced JavaFX's HTMLEditor with the custom implementation of {@link SimpleHTMLEditor}.
+ * @version 1.2
  */
 public class HTMLTextEditor extends JDialog {
 	

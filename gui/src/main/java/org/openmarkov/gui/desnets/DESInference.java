@@ -53,7 +53,7 @@ import java.util.stream.Collectors;
  * end shows the results window.
  *
  * @author cmyago
- * @version 5.2 - 12/03/2023 - removed necessity of an Initial Event; now events without an event ancestor are enqueued at clock=0; Fixme self-loops?
+ * @version 5.2
  */
 public class DESInference {
     

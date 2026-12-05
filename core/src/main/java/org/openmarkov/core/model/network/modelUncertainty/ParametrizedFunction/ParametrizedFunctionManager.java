@@ -18,7 +18,7 @@ import java.util.Map;
  * indexed by distribution name and parametrization name.
  *
  * @author cmyago
- * @version 1 20/10/2020
+ * @version 1
  */
 public class ParametrizedFunctionManager {
 

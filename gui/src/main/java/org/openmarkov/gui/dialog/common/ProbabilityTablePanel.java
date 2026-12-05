@@ -23,7 +23,7 @@ import java.util.List;
  *
  * @author jlgozalo
  * @author maryebra
- * @version 1.0 jlgozalo
+ * @version 1.0
  */
 public abstract class ProbabilityTablePanel extends PotentialPanel implements ActionListener {
 

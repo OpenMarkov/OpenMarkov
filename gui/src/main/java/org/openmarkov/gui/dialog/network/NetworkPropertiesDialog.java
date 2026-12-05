@@ -32,7 +32,7 @@ import java.util.stream.IntStream;
  * Cancel undoes the edits made while the dialog was open.
  *
  * @author jmendoza
- * @version 1.2 jlgozalo new Group layout and semantic errors fixed
+ * @version 1.2
  */
 public class NetworkPropertiesDialog extends OkCancelDialog implements PropertyNames {
     private static final long serialVersionUID = -8734100506781534551L;

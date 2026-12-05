@@ -7,7 +7,7 @@ import org.openmarkov.core.exception.InvalidArgumentException;
  * through its inverse cumulative distribution function, which always returns {@code nu}.
  *
  * @author cmyago
- * @version 1.0 - 15/08/2022 copied from ExactFunction for testing nuisance variance in DESnets
+ * @version 1.0
  * FIXME merge with ExactFunction. Problem: I need to control random number sequence in order to avoid nuisance variance
  */
 public class ExactFunctionDES extends ProbDensFunctionWithKnownInverseCDF {

@@ -19,7 +19,7 @@ import java.util.List;
  * parent to those of the next, and in the second from one column to the next.
  *
  * @author jlgozalo
- * @version 1.0 15/08/2009
+ * @version 1.0
  */
 @SuppressWarnings("serial") public class ICIValuesTableCellRenderer extends ValuesTableCellRenderer {
     private final List<Variable> variables;

@@ -33,7 +33,7 @@ import java.awt.event.ActionListener;
  * store it in the preferences; Accept and Cancel close the dialog.
  *
  * @author jlgozalo
- * @version 1.0 26 Jun 2009
+ * @version 1.0
  */
 public class LanguageDialog extends JDialog implements LocaleChangeListener {
 	private static final long serialVersionUID = 1L;

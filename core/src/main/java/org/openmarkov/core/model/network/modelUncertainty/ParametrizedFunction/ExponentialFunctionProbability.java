@@ -6,7 +6,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ExponentialFunction;
  * Parametrization of the Exponential distribution which the transition probability as parameter
  *
  * @author cmyago
- * @version 1 20/10/2020 - only implemented the methods currently needed
+ * @version 1
  */
 @ParametrizedFunctionType(distributionName = "Exponential", parametrizationName = "Probability per time unit", parameters = {"probability"}, isValidForTTE = true)
 public class ExponentialFunctionProbability extends ExponentialFunction {

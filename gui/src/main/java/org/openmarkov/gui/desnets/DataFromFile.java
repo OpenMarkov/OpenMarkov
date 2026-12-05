@@ -20,8 +20,7 @@ import java.util.regex.PatternSyntaxException;
  *  FIXME: Currently the whole file is kept in memory for speed; it will be upgraded with the option of reading the file row by row in order to save memory
  *
  *  @author cmyago
- *  @version 1.1 - 24/04/2021 - Kept in DataFromFileOld
- *  @version 2 - 26/08/2923 - Redone for using csv files and new code structure and algorithm; the whole file is kept in memory for speedd
+ *  @version 2
  */
 
 public class DataFromFile {

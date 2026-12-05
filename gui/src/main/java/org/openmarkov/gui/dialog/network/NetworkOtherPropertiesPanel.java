@@ -19,7 +19,7 @@ import javax.swing.*;
  * them; each change is applied to the network at once.
  *
  * @author jlgozalo
- * @version 1.0 jlgozalo initial
+ * @version 1.0
  */
 public class NetworkOtherPropertiesPanel extends JPanel {
 	private static final long serialVersionUID = 2760077067652885395L;

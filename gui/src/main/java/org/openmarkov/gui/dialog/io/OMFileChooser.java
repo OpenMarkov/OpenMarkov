@@ -27,8 +27,7 @@ import java.util.Arrays;
  *
  * @author jmendoza
  * @author m.arias
- * @version 1.1 jlgozalo - set appropriate variables names and redo For loop to
- * use enhanced loop syntax
+ * @version 1.1
  */
 public class OMFileChooser extends JFileChooser {
     

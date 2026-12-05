@@ -35,7 +35,7 @@ import java.io.Serial;
  *
  * @author mendoza
  * @author jlgozalo
- * @version 1.3 jlgozalo - replacing System.err with JOptionPane
+ * @version 1.3
  */
 public class MainGUI extends JFrame {
     

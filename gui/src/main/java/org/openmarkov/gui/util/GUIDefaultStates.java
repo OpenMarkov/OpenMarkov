@@ -22,7 +22,7 @@ import java.util.List;
  * dependent-language strings.
  *
  * @author jmendoza
- * @version 1.1 jlgozalo - fix javadoc and initial values for fields
+ * @version 1.1
  */
 public class GUIDefaultStates extends DefaultStates {
 	/**

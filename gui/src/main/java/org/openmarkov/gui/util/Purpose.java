@@ -18,7 +18,7 @@ import java.util.MissingResourceException;
  * dependent-language strings.
  *
  * @author jmendoza
- * @version 1.1 jlgozalo - fix initial values for fields
+ * @version 1.1
  */
 public class Purpose {
     /**

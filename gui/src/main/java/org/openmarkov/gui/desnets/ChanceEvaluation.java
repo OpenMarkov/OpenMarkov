@@ -18,10 +18,7 @@ import java.util.List;
  * This class performs the part of the evaluation algorithm corresponding to Chance Nodes
  *
  * @author cmyago
- * @version 3.1 -25/08/2023 - Recoded orphan nodes  and data from file treatment
- * @version 3 - 08/03/2023 - Adapted to paper and version 1.2 of the simulation algorithm
- * @version 2 -10/06/2022 - Adapted to Collections and reducing time
- * @version 1.1 -14/05/2020 - added one Decision node
+ * @version 1.1
  */
 public class ChanceEvaluation extends GenericEvaluation<ChanceRecord> {
 

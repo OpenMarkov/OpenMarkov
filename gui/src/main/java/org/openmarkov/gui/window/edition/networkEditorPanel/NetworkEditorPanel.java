@@ -111,10 +111,7 @@ import java.util.function.Consumer;
  *
  * @author jmendoza
  * @author jlgozalo
- * @version 1.3 - asaez - Functionality added: - Explanation capabilities, -
- * Management of working modes (edition/inference), - Expansion and
- * contraction of nodes, - Introduction and elimination of evidence -
- * Management of multiple evidence cases.
+ * @version 1.3
  */
 public final class NetworkEditorPanel extends EditorPanel implements PNEditListener {
     /**

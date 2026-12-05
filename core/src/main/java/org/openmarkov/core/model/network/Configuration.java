@@ -11,7 +11,7 @@ import java.util.List;
  * TODO rename
  *
  * @author cmyago
- * @version 1.3 - 24/10/2023 - removed addEventFinding; this class is to be removed; check about equals and move addFinding() to superclass
+ * @version 1.3
  */
 public class Configuration extends EvidenceCase {
     

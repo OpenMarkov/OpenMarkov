@@ -21,7 +21,7 @@ import java.util.stream.Collectors;
  *
  * @param <T> DESRecord descendants for creating the hashmap with the nodes for DES simulation
  * @author cmyago
- * @version 1.2 -11/04/2022 - textualLog comprobation moved to DESLogTextWriter
+ * @version 1.2
  */
 public abstract class GenericEvaluation<T extends DESRecord> {
 

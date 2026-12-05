@@ -6,10 +6,7 @@ import org.openmarkov.core.model.network.EvidenceCase;
 /**
  * Interface implemented by Potentials which can be simulated in DES models (DESnets)
  * @author cmyago
- * @version 1.0 2019 - TimeToEvent only for events
- * @version 1.1 cmyago - 05/01/2020
- * @version 2 cmyago - 15/01/2023 refactored TimeToEvent from  to DESSimulablePotential because it is implemented by potentials which can be sampled in DES evaluation.
- * @version 3 cmyago - 24/10/2023 adapted to potentials requiring an indeterminate number of random numbers
+ * @version 3
  */
 public interface DESSimulablePotential {
 

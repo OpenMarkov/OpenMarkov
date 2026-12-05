@@ -27,7 +27,7 @@ import java.util.List;
  * to {@code null}.
  *
  * @author mluque
- * @version 1 23/06/11
+ * @version 1
  */
 
 @SuppressWarnings("serial") public class UncertainValuesRemoveEdit extends PNEdit {

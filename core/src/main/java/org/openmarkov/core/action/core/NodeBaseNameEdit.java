@@ -20,7 +20,7 @@ import org.openmarkov.core.action.base.PNEdit;
  * Edit that changes the base name of a node's variable, the name without its time slice.
  *
  * @author Miguel Palacios
- * @version 1.0 21/12/10
+ * @version 1.0
  */
 @SuppressWarnings("serial") public class NodeBaseNameEdit extends PNEdit {
     

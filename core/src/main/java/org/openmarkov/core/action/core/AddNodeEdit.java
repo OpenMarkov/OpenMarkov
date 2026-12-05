@@ -22,7 +22,7 @@ import java.util.Optional;
  * node is set to optimal.
  *
  * @author mpalacios
- * @version 1 21/12/10
+ * @version 1
  */
 public class AddNodeEdit extends PNEdit {
     

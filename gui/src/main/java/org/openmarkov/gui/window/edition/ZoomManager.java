@@ -16,7 +16,7 @@ import java.awt.event.MouseWheelEvent;
  * of the screen to those of the panel according to it.
  *
  * @author jmendoza
- * @version 1.1 jlgozalo - fix constants values adding final modifiers
+ * @version 1.1
  */
 public class ZoomManager {
     

@@ -9,7 +9,7 @@ import java.lang.annotation.Target;
  * Annotation class with parametrization data for a parametrized ProbDensFuncion
  *
  * @author cmyago
- * @version 1.0 20/10/2020
+ * @version 1.0
  */
 @Retention(RetentionPolicy.RUNTIME)
 @Target(ElementType.TYPE)

@@ -14,7 +14,7 @@ import org.openmarkov.core.model.network.Node;
  * Edit that changes the comment of a node.
  *
  * @author Miguel Palacios
- * @version 1.0 21/12/10
+ * @version 1.0
  */
 @SuppressWarnings("serial") public class NodeCommentEdit extends PNEdit {
     

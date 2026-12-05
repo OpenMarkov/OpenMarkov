@@ -30,7 +30,7 @@ import java.util.Map;
  *         style="max-width:100%">
  *
  * @author cmyago
- * @version 2.0 -14/08/2022 - changed for rework sampling  for avoiding nuisance variance
+ * @version 2.0
  * FIXME Check if this has to extend Potential
  *
  */

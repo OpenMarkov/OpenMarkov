@@ -23,7 +23,7 @@ import java.util.stream.IntStream;
  * {@link UserPreferences#LAST_OPEN_NETWORKS_SOURCES}.
  *
  * @author jlgozalo
- * @version 1.0 25 Jul 2009
+ * @version 1.0
  */
 public class LastOpenFiles {
     

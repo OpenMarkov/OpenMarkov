@@ -10,7 +10,7 @@ import javax.swing.undo.CannotUndoException;
 /**
  * Edit that replaces the Monte Carlo options of the network's inference options.
  * @author cmyago
- * @version 1.0 25/08/2019
+ * @version 1.0
  */
 public class MonteCarloOptionsEdit extends PNEdit {
 

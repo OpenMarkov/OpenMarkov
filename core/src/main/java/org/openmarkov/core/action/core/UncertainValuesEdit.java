@@ -29,7 +29,7 @@ import java.util.List;
  * puts the original back.
  *
  * @author mluque
- * @version 1 23/06/11
+ * @version 1
  */
 @SuppressWarnings("serial") public class UncertainValuesEdit extends PNEdit {
     private final List<Double> newValuesColumn;

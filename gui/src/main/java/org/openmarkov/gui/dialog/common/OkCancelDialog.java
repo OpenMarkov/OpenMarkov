@@ -26,7 +26,7 @@ import java.util.List;
  * ESC key.
  *
  * @author jmendoza
- * @version 1.2 jlgozalo - 30/05/2010 set OK_BUTTON to default
+ * @version 1.2
  */
 public class OkCancelDialog extends BottomPanelButtonDialog {
     

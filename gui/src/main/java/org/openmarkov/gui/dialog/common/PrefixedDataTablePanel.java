@@ -39,7 +39,7 @@ import java.util.List;
  *
  * @author jmendoza
  * @author jlgozalo
- * @version 1.0 jlgozalo - change class modifier to public
+ * @version 1.0
  */
 public class PrefixedDataTablePanel extends KeyTablePanel {
     

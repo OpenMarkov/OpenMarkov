@@ -11,7 +11,7 @@ import java.util.List;
  * FIXME Throw exception when configurations does not exist??
  * FIXME Keep or not?
  * @author cmyago
- * @version 1.0 - 2019
+ * @version 1.0
  */
 public interface ImpossibleConfiguration {
 

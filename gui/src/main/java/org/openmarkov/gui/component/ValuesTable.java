@@ -52,8 +52,7 @@ import java.util.ListIterator;
  *
  * @author jlgozalo
  * @author mpalacios
- * @version 3.0 - cmyago - May 2016 - eliminates the different treatment for the Utility nodes.
- * - eliminates the deterministic values
+ * @version 3.0
  */
 public class ValuesTable extends KeyTable implements PNEditListener {
     

@@ -7,7 +7,7 @@ import org.openmarkov.core.model.network.modelUncertainty.NormalFunctionDES;
  * no truncation.
  *
  * @author cmyago
- * @version 1 20/10/2020 - only implemented the methods currently needed
+ * @version 1
  */
 @ParametrizedFunctionType(distributionName = "Normal", parametrizationName = "Mean / Sd", parameters = {"mu", "sigma"}, isValidForTTE = true)
 public class NormalFunctionMeanSd extends NormalFunctionDES {

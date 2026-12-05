@@ -36,8 +36,7 @@ import java.util.Objects;
  * progress bar and a message for each step.
  *
  * @author jlgozalo
- * @version 1.1 - jrico: Reduced most of the complexity of this class while moving it to a {@link SwingWorker} to allow safe
- * load of the splash screen.
+ * @version 1.1
  */
 public class SplashScreenLoader {
     
