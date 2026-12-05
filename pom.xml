@@ -296,6 +296,12 @@
                     <addStylesheets>
                         <addStylesheet>openmarkov.css</addStylesheet>
                     </addStylesheets>
+                    <!-- The example of the overview page is taken from a test, which keeps it compiling and right. -->
+                    <additionalOptions>
+                        <additionalOption>--snippet-path</additionalOption>
+                        <additionalOption>${project.basedir}/integrationTests/src/test/java/org/openmarkov/integrationTests/javadoc</additionalOption>
+                        <additionalOption>--syntax-highlight</additionalOption>
+                    </additionalOptions>
                     <bottom><![CDATA[Copyright &#169; CISIAD, UNED, Spain. Licensed under the
                         <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License,
                         version 3</a>. Generated on ${maven.build.timestamp}.]]></bottom>
