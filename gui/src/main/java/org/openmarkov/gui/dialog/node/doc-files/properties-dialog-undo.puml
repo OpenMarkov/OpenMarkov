@@ -1,0 +1,63 @@
+@startuml properties-dialog-undo
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+hide footbox
+
+actor User as U
+participant "dialog :\nNodePropertiesDialog\n(and its tabs)" as D
+participant "panel :\nPotentialEditPanel" as P
+participant "PNESupport\n(of the ProbNet)" as S
+
+note over S
+  Its EditsHistoryStacker keeps the main history and a stack
+  of open sub-histories. An executed edit is recorded in the one
+  on top. Nothing is recorded, opened or closed while
+  isWithUndo() is false.
+end note
+
+== Opening the dialog and editing a tab ==
+U -> D : opens the properties of a node
+D -> S : openNewSubEditHistory()
+note right : open sub-histories: [A]
+U -> D : changes a field
+D -> D : executeEdit() of an edit\n(e.g. NodeBaseNameEdit)
+note right : recorded in A
+
+== The relation tab ==
+U -> D : selects the relation tab
+D -> P : new PotentialEditPanel(node, readOnly, true)
+activate P
+P -> P : keeps a deep copy of the potential
+P -> S : openNewSubEditHistory()
+note right : [A, B]
+U -> P : edits the relation
+P -> P : executeEdit() of an edit\n(e.g. SetPotentialVariablesEdit)
+note right : recorded in B
+alt leaving the tab, or OK, or Cancel
+  D -> P : commitChanges()
+  P -> S : closeSubEditHistory(FORGET)
+  note right : B is dropped and its\nedits stay done: [A]
+  opt the potential changed, or the node has other relations
+    P -> P : executeEdit() of\nSetPotentialEdit(original, current)
+    note right : recorded in A
+  end
+else the button that resets the relation
+  D -> P : uncommitChanges()
+  P -> P : puts the original potential back
+  P -> S : closeSubEditHistory(FORGET, UNDO)
+  note right : the edits of B are\nundone and dropped: [A]
+end
+deactivate P
+
+== Closing the dialog ==
+alt the user presses OK
+  D -> S : closeSubEditHistory()
+  S -> S : wraps the edits of A in one ListPNEdit\nand adds it to the history below A
+  note right : []: one Undo in the editor\nundoes the whole dialog
+else the user presses Cancel or Esc, or closes the window
+  D -> S : cancelLastSubEditHistory()
+  S -> S : closeSubEditHistory(FORGET, UNDO):\nundoes every edit of A and drops A
+  note right : []
+end
+@enduml

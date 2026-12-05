@@ -1,0 +1,47 @@
+@startuml sticky-columns-objects
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam nodesep 30
+skinparam ranksep 45
+
+object "valuesTable : ValuesTable" as VT {
+  frozenColumns = 1
+}
+object "stickyTable : OMJTable" as ST
+object "model : ValuesTableModel" as M
+object "scrollableTable : OMJTable" as CT
+object "stickyTableModel : OMTableModel" as SM
+object "scrollableTableModel : OMTableModel" as CM
+
+VT --> ST : stickyTable
+VT --> M : model
+VT --> CT : scrollableTable
+ST --> SM : model
+CT --> CM : model
+VT --> SM : stickyTableModel
+VT --> CM : scrollableTableModel
+ST -[hidden]right- M
+M -[hidden]right- CT
+
+note bottom of ST : row header of the pane:\nstays in place
+note right of CT : viewport of the pane:\nscrolls horizontally
+note bottom of SM : column 0 is\ncolumn 0 of model
+note bottom of M : columns 0 to n
+note bottom of CM : column j is\ncolumn j + 1 of model
+
+note as Flow
+  valuesTable listens to the three models: a changed cell is
+  copied to the other model that holds its column, and an
+  inserted or removed row, to the other two models.
+  --
+  A method that takes a source reads the row and the
+  column in the table, or model, that source is; for any
+  other source, in model.
+  --
+  A value typed in column j of scrollableTable goes to
+  valuesTable.setValueAt(value, row, j + 1, model), which
+  executes a TablePotentialValueEdit. afterEditExecutes
+  then writes the values in model, and they are copied to
+  scrollableTableModel.
+end note
+@enduml

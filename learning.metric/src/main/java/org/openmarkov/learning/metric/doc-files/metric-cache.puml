@@ -1,0 +1,57 @@
+@startuml metric-cache
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+hide footbox
+
+participant "caller" as A
+participant "edit : PNEdit" as E
+participant "PNESupport\n(of the ProbNet)" as S
+participant "metric : Metric" as M
+participant "cache : Cache" as C
+
+== Doing an edit ==
+A -> E : executeEdit()
+E -> M : beforeEditExecutes(edit)
+opt no cache yet
+  M -> M : initCache()
+  note right
+    new Cache, flush(probNet); scores every node into
+    cachedNodeScores, with their sum in cachedScore; caches
+    the score of adding each link between two variables,
+    or of removing it if it is already there
+  end note
+end
+E -> E : doEdit()
+E -> M : afterEditExecutes(e)\nfor the edit and each of its sub-edits
+opt e is a link edit (BaseLinkEdit)
+  M -> M : updateCache(e)
+  alt no cache
+    M -> M : initCache()
+  else e is an AddLinkEdit, RemoveLinkEdit or InvertLinkEdit
+    M -> M : cachedScore = score(e, true)\nstores the new score of the nodes e changed
+  end
+  loop every other variable tail, except links whose removal score is -infinity
+    M -> M : score(e'), where e' = AddLinkEdit(tail, head of e),\nor RemoveLinkEdit(tail, head of e) if tail is a parent
+    M -> C : cacheScore(e', score)
+  end
+  opt e is an InvertLinkEdit
+    M -> M : the same loop for the tail of e
+  end
+end
+
+== Undoing an edit ==
+A -> S : undo()
+S -> M : afterUndoingEdit(e)\nfor the edit and each of its sub-edits
+opt e is a link edit (BaseLinkEdit)
+  M -> M : updateCache(e.getUndoEdit())
+end
+
+== Redoing an edit ==
+A -> S : redo()
+S -> M : afterRedoingEdit(e)\nfor the edit and each of its sub-edits
+note right of M
+  Metric does not override afterRedoingEdit, whose
+  default does nothing: the cache is not updated.
+end note
+@enduml

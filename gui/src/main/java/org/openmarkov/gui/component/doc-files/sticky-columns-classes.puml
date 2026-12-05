@@ -1,0 +1,76 @@
+@startuml sticky-columns-classes
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+hide empty members
+
+class JScrollPane
+class JTable
+class DefaultTableModel
+
+class StickyColumnsTablePane {
+  - frozenColumns : int
+  + setModel(baseModel : OMTableModel)
+  + setModelData(baseModel : OMTableModel)
+  + setValueAt(value, row, column, source)
+  - onModelChange(event : TableModelEvent)
+}
+
+class KeyTable {
+  - modifiable : boolean
+  - firstColumnHidden : boolean
+}
+
+class ValuesTable {
+  + setValueAt(value, row, column, source)
+  + afterEditExecutes(edit : PNEdit)
+  + afterUndoingEdit(edit : PNEdit)
+}
+
+class ICIValuesTable
+class AugmentedValuesTable
+class ValuesTableWithEvents
+class LinkRestrictionValuesTable
+
+class OMJTable {
+  + setValueAt(value, row, column)
+  + canGenerateEditorWhen(condition)
+}
+
+class OMTableModel {
+  + split(columnSplit : int) : Tuple2Record<OMTableModel, OMTableModel>
+  + copyFromModel(model : OMTableModel)
+}
+
+class ValuesTableModel
+
+interface PNEditListener
+
+JScrollPane <|-- StickyColumnsTablePane
+StickyColumnsTablePane <|-- KeyTable
+KeyTable <|-- ValuesTable
+PNEditListener <|.. ValuesTable
+ValuesTable <|-- ICIValuesTable
+ValuesTable <|-- AugmentedValuesTable
+ValuesTable <|-- ValuesTableWithEvents
+ValuesTable <|-- LinkRestrictionValuesTable
+
+JTable <|-- OMJTable
+DefaultTableModel <|-- OMTableModel
+OMTableModel <|-- ValuesTableModel
+
+StickyColumnsTablePane *--> "2" OMJTable : stickyTable,\nscrollableTable
+StickyColumnsTablePane --> "3" OMTableModel : model,\nstickyTableModel,\nscrollableTableModel
+OMJTable --> OMTableModel : model
+ValuesTable --> ValuesTableModel : tableModel
+
+note right of KeyTable
+  Passes 1 as frozenColumns:
+  only the first column stays in place.
+end note
+
+note bottom of ValuesTable
+  Its setValueAt executes a TablePotentialValueEdit;
+  afterEditExecutes writes the new values in the main model.
+end note
+@enduml

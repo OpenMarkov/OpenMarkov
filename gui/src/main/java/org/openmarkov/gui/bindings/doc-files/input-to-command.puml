@@ -1,0 +1,78 @@
+@startuml input-to-command
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+hide footbox
+
+participant "Java event\ndispatching" as J
+participant "reactor :\nBindingCommandReactor" as R
+collections "command :\nBindingCommandGroup" as C
+participant "binding :\nBinding" as B
+participant "combination :\nInputCombination" as IC
+participant InputTracer as T
+participant GlobalInputTracker as GT
+participant "EditorCommand\nHandlerGenerator" as G
+
+== Setting up the network editor ==
+G -> R : new BindingCommandReactor(commands)
+G -> R : addListenersTo(networkEditorPanel)\n[in applyListeners()]
+
+== Each key, mouse or wheel event ==
+opt key pressed or released; mouse pressed, released,\nclicked, moved or dragged; wheel turned
+  J -> GT : the event, to its global listeners\n[before the listeners of the component]
+  activate GT
+  GT -> GT : update the keys and\nbuttons held, the clicks\nand the wheel direction
+  GT -> T : update(event)\n[previousInput = currentInput;\ncurrentInput = what is held now]
+  deactivate GT
+end
+note over GT, G
+  Its listeners are installed when InputTracer is
+  first loaded. It also updates InputTracer when no
+  component has the focus (it lets go of everything)
+  and 150 ms after the last wheel turn.
+end note
+
+J -> R : process(event)\n[through the reactor's\nlisteners on the editor panel]
+activate R
+R -> R : OnEvent.of(event)\n[null: the event is ignored]
+loop each command, in the order given
+  opt the command reacts to this kind of event (eventsToReact)
+    R -> C : isTriggered()
+    activate C
+    C -> B : isMet(meetCondition, true)\n[each binding; combined\nby ALL, ANY or NONE]
+    activate B
+    note right of B
+      With reactingOn(...), isTriggered() first calls
+      isMet(previousMeetCondition, false), which swaps
+      what was held before and after the event.
+    end note
+    B -> IC : isMet(meetCondition,\nexclusivity, true)\n[not called if the\ncombination is empty\nor not valid]
+    activate IC
+    IC -> T : previousInput,\ncurrentInput
+    note right of IC
+      wasMet: met by previousInput; isMet: met by currentInput
+      ON_GAIN (just pressed): not wasMet and isMet
+      ON_LOSE (just released): wasMet and not isMet
+      HELD: isMet;  NOT_PRESENT: not isMet
+      EXCLUSIVE: no input other than its own may be held
+    end note
+    IC --> B : met or not
+    deactivate IC
+    B --> C
+    deactivate B
+    C --> R
+    deactivate C
+    opt the event is of the class inputKind and the command is triggered
+      R -> C : allowsProcessing(event)\n[true without processIf\nconditions, or if any\nof them is true]
+      opt allowed
+        R -> C : triggerAction(event)
+        C -> G : the action set with withAction(...)
+        break isBlocker
+          R -> R : the commands after\nit are not tried
+        end
+      end
+    end
+  end
+end
+deactivate R
+@enduml

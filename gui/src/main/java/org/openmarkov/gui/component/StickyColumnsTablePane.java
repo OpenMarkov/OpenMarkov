@@ -30,6 +30,16 @@ import java.util.stream.Stream;
  * <p>
  * Methods that take a {@code source} read the row and the column as indexes of the table, or of the model of the
  * table, that {@code source} is; for any other source, as indexes of the main model.
+ * <p>
+ * The first diagram shows the classes: {@link org.openmarkov.gui.dialog.common.KeyTable} keeps its first column in
+ * place, and {@link ValuesTable} and its subclasses edit the values of a potential. The second shows the two tables
+ * and the three models of a {@link ValuesTable}.
+ * <p>
+ * <img src="doc-files/sticky-columns-classes.png" alt="Class diagram of the tables with fixed columns"
+ *      style="max-width:100%">
+ * <p>
+ * <img src="doc-files/sticky-columns-objects.png"
+ *      alt="Object diagram of the two tables and the three models of a values table" style="max-width:100%">
  */
 public class StickyColumnsTablePane extends JScrollPane {
     
