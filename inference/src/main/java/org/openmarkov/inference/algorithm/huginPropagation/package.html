@@ -2,15 +2,21 @@
 <html>
 
 <head>
-    <title>Package carmen.inference.hugin</title>
+    <title>Package org.openmarkov.inference.algorithm.huginPropagation</title>
 </head>
 
 <body>
 
-Class for inference with Hugin algorithm. This package has only three classes
-strongly connected by inheritance with the parent package carmen.inference as
-shown in figure.
-<img src="doc-files/Hugin.gif" alt="Class diagram of carmen.inference.hugin">
+Hugin propagation for Bayesian networks whose variables are all discrete.
+{@link org.openmarkov.inference.algorithm.huginPropagation.ClusterPropagation} turns the network into a forest of
+clusters of variables and computes the posterior probabilities by sending messages up and down each tree;
+{@link org.openmarkov.inference.algorithm.huginPropagation.HuginPropagation} builds that forest with the cliques of a
+{@link org.openmarkov.inference.algorithm.huginPropagation.HuginForest}.
+
+<p>The diagram shows the classes of the package, what they extend and what each one holds.
+
+<p><img src="doc-files/hugin.png" alt="Class diagram of org.openmarkov.inference.algorithm.huginPropagation"
+        style="max-width:100%">
 
 </body>
 

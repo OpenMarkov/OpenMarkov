@@ -1,0 +1,99 @@
+@startuml hugin
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam nodesep 70
+skinparam ranksep 45
+hide empty members
+
+package "core" <<Rectangle>> {
+  abstract class InferenceAlgorithm {
+    # probNet : ProbNet
+  }
+  interface Propagation
+  class "Graph<ClusterOfVariables>" as Graph
+}
+
+package "huginPropagation" <<Rectangle>> {
+  abstract class ClusterPropagation {
+    # heuristic : EliminationHeuristic
+    # evidence : EvidenceCase
+    # storageLevel : StorageLevel
+    + compilePriorPotentials()
+    + getPosteriorValues(List<Variable>) : HashMap<Variable, TablePotential>
+    + getJointProbability(List<Variable>) : TablePotential
+    # {abstract} createForest(ProbNet, EliminationHeuristic) : ClusterForest
+  }
+
+  abstract class ClusterForest {
+    # rootClusters : List<ClusterOfVariables>
+    # variables2Clusters : Map<Variable, ClusterOfVariables>
+    + getCluster(Variable) : ClusterOfVariables
+  }
+
+  abstract class ClusterOfVariables {
+    # variables : List<Variable>
+    + separatorVariables : List<Variable>
+    # priorPotentials : List<TablePotential>
+    # evidencePotentials : List<TablePotential>
+    # posteriorPotential : TablePotential
+    # upgoingMessage : TablePotential
+    # downgoingMessage : TablePotential
+    - clusterForest : ClusterForest
+    + compilePriorPotentials()
+    + collectEvidence(StorageLevel) : TablePotential
+    + distributeEvidence(StorageLevel)
+  }
+
+  class HuginPropagation {
+    # createForest(ProbNet, EliminationHeuristic) : ClusterForest
+  }
+
+  class HuginForest {
+    # markovNet : ProbNet
+    # orphanCliques : Map<Variable, List<HuginClique>>
+    + HuginForest(ProbNet, EliminationHeuristic)
+    # removeMarkovNetNode(Variable)
+  }
+
+  class HuginClique {
+    + distributeEvidence(StorageLevel)
+  }
+}
+
+InferenceAlgorithm <|-- ClusterPropagation
+Propagation <|.. ClusterPropagation
+Graph <|-- ClusterForest
+
+ClusterPropagation <|-- HuginPropagation
+ClusterForest <|-- HuginForest
+ClusterOfVariables <|-- HuginClique
+
+ClusterPropagation -right-> "0..1" ClusterForest : clusterForest
+ClusterForest "1" o-right- "0..*" ClusterOfVariables : nodes
+HuginPropagation .right.> HuginForest : creates
+HuginForest .right.> HuginClique : creates
+
+note bottom of HuginPropagation
+  ClusterPropagation.compilePriorPotentials() builds
+  a Markov network from the potentials of probNet,
+  an elimination heuristic (RolloutElimination) and the
+  forest. The queries call collectEvidence and then
+  distributeEvidence on every root cluster the first
+  time and after the evidence changes.
+end note
+
+note bottom of HuginForest
+  The constructor eliminates the variables of markovNet
+  in the order of the heuristic: each one makes a clique
+  with its node and its neighbours, and the nodes with no
+  neighbours outside the clique leave markovNet.
+end note
+
+note bottom of HuginClique
+  distributeEvidence multiplies the posterior potential
+  of each child by this posterior potential, marginalized
+  onto the child's separator and divided by the child's
+  upgoing message; then the child distributes.
+end note
+@enduml
