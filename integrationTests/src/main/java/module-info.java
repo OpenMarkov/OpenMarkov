@@ -1,3 +1,6 @@
+/**
+ * Support for the tests that cross modules, and tools that analyse or clean up the source code of the project.
+ */
 open module org.openmarkov.integrationTests {
     requires org.jetbrains.annotations;
     requires org.json;

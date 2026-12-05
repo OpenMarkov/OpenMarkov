@@ -1,3 +1,8 @@
+/**
+ * The domain model of OpenMarkov: probabilistic networks with their nodes, variables and potentials, the edits
+ * that change them, the inference tasks, the plugin framework and the localization of texts. Every other module
+ * builds on it.
+ */
 open module org.openmarkov.core {
     requires commons.math3;
     requires jeval;

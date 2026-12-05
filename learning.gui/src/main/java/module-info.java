@@ -1,3 +1,7 @@
+/**
+ * The dialogs to learn a network from a case database, including interactive learning, in which the user accepts
+ * or rejects each proposed edit.
+ */
 open module org.openmarkov.learning.gui {
 	requires org.openmarkov.core;
 	requires org.openmarkov.gui;

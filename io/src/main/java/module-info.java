@@ -1,3 +1,7 @@
+/**
+ * Readers and writers of network files: ProbModelXML ({@code .pgmx}), the native format, XMLBIF, Elvira and Amua,
+ * and readers and writers of case databases.
+ */
 open module org.openmarkov.io {
     requires org.openmarkov.core;
     

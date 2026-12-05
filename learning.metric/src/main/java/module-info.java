@@ -1,3 +1,7 @@
+/**
+ * Metrics that score how well the structure of a network fits a case database, used by the score-and-search
+ * learning algorithms.
+ */
 open module org.openmarkov.learning.metric {
     requires org.openmarkov.core;
     requires org.openmarkov.learning.core;

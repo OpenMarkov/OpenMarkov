@@ -1,5 +1,9 @@
 import org.openmarkov.sensitivityanalysis.localize.SensitivityAnalysisResourceBundleProvider;
 
+/**
+ * The model of sensitivity analysis: which parameters vary, over what range, and the kind of analysis and its
+ * results.
+ */
 open module org.openmarkov.sensitivityanalysis {
 	requires org.openmarkov.core;
 	requires org.jfree.jfreechart;

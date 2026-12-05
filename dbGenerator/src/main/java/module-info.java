@@ -1,5 +1,8 @@
 import org.openmarkov.dbgenerator.localize.DBGeneratorResourceBundleProvider;
 
+/**
+ * Generation of case databases by sampling a network.
+ */
 open module org.openmarkov.dbgenerator {
 	requires org.openmarkov.core;
 	requires org.openmarkov.gui;

@@ -1,3 +1,7 @@
+/**
+ * The algorithms that learn a network from a case database: PC, hill climbing, EM, naive Bayes and the
+ * classifiers derived from it.
+ */
 open module org.openmarkov.learning.algorithm {
     requires transitive java.desktop;
     requires org.apache.logging.log4j;

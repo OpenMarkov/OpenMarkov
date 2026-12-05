@@ -1,3 +1,6 @@
+/**
+ * The desktop application: puts the user interface and the analysis modules together and starts OpenMarkov.
+ */
 open module org.openmarkov.full {
 	requires org.openmarkov.core;
 	requires org.openmarkov.gui;

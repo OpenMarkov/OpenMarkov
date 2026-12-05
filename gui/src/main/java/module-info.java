@@ -1,5 +1,9 @@
 import org.openmarkov.gui.localize.GUIResourceBundleProvider;
 
+/**
+ * The Swing user interface of OpenMarkov: the main window, the network editor, the dialogs, menus and toolbars,
+ * and the views of inference results.
+ */
 open module org.openmarkov.gui {
     
     requires org.apache.commons.io;

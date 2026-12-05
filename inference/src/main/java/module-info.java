@@ -1,3 +1,7 @@
+/**
+ * Inference algorithms: variable elimination, Hugin propagation, stochastic propagation, the evaluation of
+ * decision analysis networks and LIMIDs, temporal evaluation and the expansion of decision trees.
+ */
 open module org.openmarkov.inference {
 	requires org.openmarkov.core;
 	requires org.apache.logging.log4j;

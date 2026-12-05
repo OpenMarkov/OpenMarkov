@@ -1,3 +1,7 @@
+/**
+ * Support for discrete-event simulation: the simulation data of each node, the random numbers it uses and the
+ * errors of networks that cannot be simulated.
+ */
 open module inference.DES {
     requires commons.math3;
     requires java.datatransfer;

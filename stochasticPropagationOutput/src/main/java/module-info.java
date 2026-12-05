@@ -1,5 +1,9 @@
 import org.openmarkov.stochasticPropagationOutput.localize.StochasticPropagationOutputResourceBundleProvider;
 
+/**
+ * Saves to a spreadsheet the samples that stochastic propagation draws from a Bayesian network, with the
+ * approximate and the exact posterior probabilities.
+ */
 open module org.openmarkov.stochasticpropagationoutput {
 	requires org.openmarkov.core;
 	requires org.openmarkov.gui;

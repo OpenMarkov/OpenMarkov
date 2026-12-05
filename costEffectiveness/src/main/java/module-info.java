@@ -1,5 +1,9 @@
 import org.openmarkov.costEffectiveness.localize.CostEffectivenessResourceBundleProvider;
 
+/**
+ * The cost-effectiveness analysis tool: the dialog where the user chooses the scope of the analysis, and its
+ * results.
+ */
 open module org.openmarkov.costeffectiveness {
     requires java.desktop;
     requires org.apache.commons.io;

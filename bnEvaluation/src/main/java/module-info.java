@@ -1,3 +1,7 @@
+/**
+ * Evaluation of Bayesian networks: measures of how well a network, or a learning algorithm, predicts a case
+ * database, with cross-validation and export of the results.
+ */
 open module org.openmarkov.bnEvaluation {
     requires org.openmarkov.core;
     requires org.openmarkov.gui;

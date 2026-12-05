@@ -1,3 +1,7 @@
+/**
+ * The common part of learning networks from data: the learning manager, the base class of the learning
+ * algorithms and the preprocessing of case databases.
+ */
 open module org.openmarkov.learning.core {
 	requires org.openmarkov.core;
 	requires commons.math3;
