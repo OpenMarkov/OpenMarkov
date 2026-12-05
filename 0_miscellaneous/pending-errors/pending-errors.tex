@@ -315,6 +315,10 @@ Los \hyperref[err:596]{errores~596}, \hyperref[err:597]{597} y \hyperref[err:598
 \paragraph{Errores de la versión en C++ y Qt añadidos el 5 de diciembre}
 Los \hyperref[err:599]{errores~599} y \hyperref[err:600]{600} se encontraron al llevar a la versión en C++ y Qt \texttt{8a58b853} y \texttt{b5765346}, los arreglos del \hyperref[err:470]{470}; los \hyperref[err:601]{601} y \hyperref[err:602]{602}, al dibujar allí los diagramas que el Javadoc trajo ese día. El 599 y el 600 se han comprobado ejecutándolos con el código de \texttt{4c5263b1}, y el 601 y el 602 leyendo el de \texttt{7c49e2e2}.
 
+\paragraph{Error añadido al estudiar lo visto de paso en la tanda anterior, el 5 de diciembre}
+El \hyperref[err:603]{error~603} sale de comprobar dos apuntes vistos de paso al comprobar los errores~596 a 598. El otro apunte, una clave de texto de los tipos de red que falta en \texttt{core\_en.xml}, no es un error: ningún código la pide y todos los tipos de red tienen nombre donde el usuario lo ve.
+
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -368,9 +372,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{600 errores}; 456 de ellos son defectos nuevos: 109 encontrados al
-comprobar o corregir los demás, 137 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) y 28 al comprobar lo que se vio de paso en esa revisión. \textbf{78} necesitan antes una decisión del equipo. Por esfuerzo estimado: 540 pequeños, 55 medios y 1 grandes.
-De los 600, 450 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{601 errores}; 457 de ellos son defectos nuevos: 109 encontrados al
+comprobar o corregir los demás, 137 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) y 29 al comprobar lo que se vio de paso en esa revisión. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 545 pequeños, 55 medios y 1 grandes.
+De los 601, 450 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 202 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -392,7 +396,7 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 61 \\
 \ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 82 \\
-\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 40 \\
+\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 41 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 33 \\
 \ref{sec:rendimiento}. Rendimiento & 5 \\
 \ref{sec:amua}. Exportación a Amua & 11 \\
@@ -975,6 +979,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:593]{593} & La visita guiada «Onboarding» se para en su primer clic derecho sobre el lienzo & \texttt{gui}, \texttt{full} & S \hfill No\\
 \hyperref[err:597]{597} & En Linux, aceptar la actualización de «Check update\ldots» no hace nada y no avisa & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:598]{598} & En Windows, «Cancel» al guardar antes de actualizar no para la actualización y se pierden los cambios & \texttt{gui} & S \hfill No\\
+\hyperref[err:603]{603} & «Temporal evolution» se ofrece en redes que no puede evaluar y acaba en un error & \texttt{gui}, \texttt{inference}, \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:textos}.\ Textos y títulos que se ven mal}}\\
 \hyperref[err:177]{177} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ayuda de atajos da dos teclas equivocadas, y una cierra el programa & \texttt{gui} & S \hfill No\\
 \hyperref[err:178]{178} & \textcolor{corregidoverde}{\textbf{Corregido}} · Pegar un nodo de sucesos donde no se admite da «\texttt{\textgreater\textgreater\textgreater{}\ eventNode\ is\ null\ \textless\textless\textless}» & \texttt{core} & S \hfill No\\
@@ -29769,6 +29774,41 @@ En \texttt{Update\allowbreak{}Handler.\allowbreak{}ask\allowbreak{}And\allowbrea
 
 Prueba: con una red modificada, «Cancel» (o cerrar la pregunta) deja la aplicación abierta, sin descarga y con la red todavía modificada; con «No» la actualización sigue.
 
+\setcounter{subsection}{602}
+\subsection[«Temporal evolution» se ofrece en redes que no puede evaluar y acaba en un error]{En una red bayesiana dinámica, un LIMID dinámico, un POMDP, un Dec-POMDP o una red de análisis de decisiones de Markov, el menú de un nodo temporal ofrece «Temporal evolution»; tras rellenar sus opciones y pulsar «OK», solo sale el error «This algorithm cannot evaluate \ldots{}»}\label{err:603}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui, inference, core
+\fichakey{Paquete}org.openmarkov.gui.window; org.openmarkov.gui.menutoolbar.menu; org.openmarkov.gui.dialog.inference.temporalevolution; org.openmarkov.inference.algorithm.variableElimination.tasks; org.openmarkov.core.inference
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/MainPanelMenuAssistant.java:645-662, 741} \newline \path{gui/src/main/java/org/openmarkov/gui/menutoolbar/menu/NodeContextualMenu.java:170-171} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/inference/temporalevolution/TraceTemporalEvolutionDialog.java:316-338} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VariableElimination.java:142-150} \newline \path{core/src/main/java/org/openmarkov/core/inference/InferenceAlgorithm.java:137-147}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{f12f47aa} (5-12-2026): lo que hace la ventana al pulsar «OK» en las opciones de la evolución temporal de un nodo (\texttt{MID\allowbreak{}Temporal\allowbreak{}Evolution.\allowbreak{}check\allowbreak{}Decision} y \texttt{new MID\allowbreak{}Temporal\allowbreak{}Evolution}), con \path{integrationTests/src/main/resources/networks_for_every_potential/Dynamic-LIMID-every-potential.pgmx} y con redes de dos ciclos hechas en código de tipo red bayesiana dinámica, POMDP, DAN de Markov y MID; la excepción, envuelta como la envuelve el diálogo, se pasó por \texttt{OM\allowbreak{}Exception\allowbreak{}Handler.\allowbreak{}type\allowbreak{}Of} y se leyó el título y el mensaje que enseña \texttt{Exception\allowbreak{}Dialog}. Leído y no medido: que el menú enciende la opción (\texttt{Main\allowbreak{}Panel\allowbreak{}Menu\allowbreak{}Assistant}), el diálogo de error pintado y el Dec-POMDP, que hereda del POMDP y cae en la misma comparación
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}Sí: apagar la opción en los tipos que la evolución temporal no evalúa, o hacer que la evalúe en alguno de ellos (la red bayesiana dinámica es el caso más natural)
+\fichakey{Relacionados}\hyperref[err:201]{error~201}, \hyperref[err:66]{error~66}
+\end{ficha}
+\paragraph{Qué pasa}
+En el editor, el menú contextual de un nodo temporal tiene «Temporal evolution», encendido en modo edición, para cualquier tipo de red que admita nodos temporales. El usuario rellena el número de ciclos y el escenario, pulsa «OK», y en vez de la gráfica sale un diálogo de error que dice que «este algoritmo» no evalúa ese tipo de red. Pasa con la red bayesiana dinámica, el LIMID dinámico, el POMDP, el Dec-POMDP y la red de análisis de decisiones de Markov: en ninguno de ellos puede funcionar.
+
+Por qué pasa. \texttt{Main\allowbreak{}Panel\allowbreak{}Menu\allowbreak{}Assistant} (líneas 645-662) enciende la opción con solo que el nodo seleccionado sea temporal (y no sea de azar numérico), y \texttt{Node\allowbreak{}Contextual\allowbreak{}Menu} (líneas 170-171) la añade a todo nodo temporal. La evolución temporal es \texttt{MID\allowbreak{}Temporal\allowbreak{}Evolution}, una eliminación de variables, que solo acepta redes bayesianas, diagramas de influencia, MID, redes de análisis de decisiones y redes de sucesos discretos (\texttt{Variable\allowbreak{}Elimination.\allowbreak{}get\allowbreak{}Possible\allowbreak{}Network\allowbreak{}Types}, líneas 142-150, comparadas con \texttt{==} en \texttt{Inference\allowbreak{}Algorithm.\allowbreak{}check\allowbreak{}Applicability}). El diálogo envuelve el rechazo en \texttt{Unrecoverable\allowbreak{}Exception} (\texttt{Trace\allowbreak{}Temporal\allowbreak{}Evolution\allowbreak{}Dialog}, línea 338) y el manejador global lo enseña como error esperado. El mensaje es comprensible, pero llega después de pedirle al usuario unas opciones que no sirven para nada.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+Red: Dynamic-LIMID-every-potential.pgmx tipo=Dynamic LIMID nodo=Chance_FiniteStates_Parent1 [0] temporal=true
+  excepción: org.openmarkov.core.exception.NotEvaluableNetworkException$NotApplicableNetwork
+  OMExceptionHandler.typeOf = EXPECTED
+  título ExceptionDialog: Not applicable network
+  mensaje ExceptionDialog: This algorithm cannot evaluate Dynamic LIMID network named Dynamic-LIMID-every-potential.pgmx, as it can only evaluate networks of type: [Bayesian, Influence diagram, Markov Influence Diagram, Decision analysis, DESNet].
+Red: X-dbn tipo=Dynamic Bayesian nodo=X [0]    -> NotApplicableNetwork, EXPECTED, el mismo mensaje
+Red: X-pomdp tipo=POMDP nodo=X [0]             -> NotApplicableNetwork, EXPECTED, el mismo mensaje
+Red: X-mdan tipo=Markov DAN nodo=X [0]         -> NotApplicableNetwork, EXPECTED, el mismo mensaje
+Red: X-mid tipo=Markov Influence Diagram nodo=X [0]  -> construida sin error
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Según lo que se decida. Si la opción se apaga, la regla de \texttt{Main\allowbreak{}Panel\allowbreak{}Menu\allowbreak{}Assistant} tiene que preguntar también si la evolución temporal acepta el tipo de la red, con la misma lista que usa el algoritmo, no con otra escrita a mano; así la sigue el menú contextual, que se enciende desde ahí. Si se decide evaluar alguno de esos tipos, se añade a la lista del algoritmo y se comprueba que el resultado es correcto.
+
+Prueba: con una red bayesiana dinámica de dos ciclos, la opción del menú de un nodo temporal está apagada (o la evolución temporal da sus curvas); con un MID sigue encendida y funciona.
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Textos y títulos que se ven mal}\label{sec:textos}
 
@@ -32680,6 +32720,7 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:600]{Error 600} & hallazgo nuevo, al portar OpenMarkov a C++/Qt \\
 \hyperref[err:601]{Error 601} & hallazgo nuevo, al portar OpenMarkov a C++/Qt \\
 \hyperref[err:602]{Error 602} & hallazgo nuevo, al portar OpenMarkov a C++/Qt \\
+\hyperref[err:603]{Error 603} & hallazgo nuevo, visto al comprobar los errores 596 a 598 el 5-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
