@@ -305,6 +305,10 @@ Los \hyperref[err:571]{errores~571} a \hyperref[err:588]{588} salen de comprobar
 Los \hyperref[err:589]{errores~589} a \hyperref[err:593]{593} salen de comprobar los diez defectos que se vieron de paso en la comprobación anterior: cuatro son errores nuevos, y el quinto, el de la visita guiada, se encontró al comprobar uno de ellos. Otros cuatro eran otro camino de un error de la lista: las fichas de los \hyperref[err:572]{errores~572}, \hyperref[err:579]{579} y \hyperref[err:580]{580} lo cuentan ahora, y la del \hyperref[err:571]{571} ya lo medía. A los demás no llega nadie o no tienen consecuencia. Se han comprobado con el código de \texttt{ec14e630} (5-12-2026).
 
 
+\paragraph{Errores añadidos al dibujar los diagramas, el 5 de diciembre}
+Los \hyperref[err:594]{errores~594} y \hyperref[err:595]{595} salen de comprobar los once defectos que se vieron al dibujar los diagramas del Javadoc. De los otros nueve, a cuatro no llega nadie, dos no tienen consecuencia, uno ya estaba en la lista (\hyperref[nota:40]{nota~40}), otro no era un error y el último, una cabecera de licencia, no es un fallo del programa. Se han comprobado con el código de \texttt{ec14e630} (5-12-2026), que solo se diferencia del de hoy en comentarios.
+
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -358,9 +362,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{591 errores}; 447 de ellos son defectos nuevos: 109 encontrados al
-comprobar o corregir los demás, 133 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) y 23 al comprobar lo que se vio de paso en esa revisión. \textbf{77} necesitan antes una decisión del equipo. Por esfuerzo estimado: 535 pequeños, 55 medios y 1 grandes.
-De los 591, 450 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{593 errores}; 449 de ellos son defectos nuevos: 109 encontrados al
+comprobar o corregir los demás, 133 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) y 25 al comprobar lo que se vio de paso en esa revisión. \textbf{77} necesitan antes una decisión del equipo. Por esfuerzo estimado: 537 pequeños, 55 medios y 1 grandes.
+De los 593, 450 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 202 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -371,7 +375,7 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:potenciales}. Operaciones con potenciales & 3 \\
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 26 \\
-\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 45 \\
+\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 46 \\
 \ref{sec:restricciones}. Restricciones de red & 4 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 30 \\
@@ -381,7 +385,7 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:ficheros}. Abrir y guardar redes & 69 \\
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 60 \\
-\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 81 \\
+\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 82 \\
 \ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 38 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 33 \\
 \ref{sec:rendimiento}. Rendimiento & 5 \\
@@ -485,6 +489,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:481]{481} & Cancelar el diálogo de la media de una gaussiana condicional no deshace el cambio, y «OK» lo guarda & \texttt{gui} & S \hfill No\\
 \hyperref[err:482]{482} & Cancelar o deshacer «Standard criteria» deja las utilidades con un criterio que la red no tiene, y la red guardada no se abre & \texttt{gui} & S \hfill No\\
 \hyperref[err:483]{483} & Quitar el enlace de un padre y pegar el nodo sin él dejan relaciones distintas, y una de las dos impide evaluar & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:594]{594} & Tras cambiar el tipo de relación y hacer otra edición, «Cancel» no devuelve la relación original & \texttt{gui}, \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:restricciones}.\ Restricciones de red}}\\
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -918,6 +923,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:583]{583} & «Change interval» deja mover el principio del dominio si es un número como 0.1, y quedan valores sin rama & \texttt{gui} & S \hfill No\\
 \hyperref[err:584]{584} & Con varios enlaces seleccionados, «Remove restrictions» y «Edit restrictions» actúan sobre otro enlace, no sobre el pulsado & \texttt{gui} & S \hfill No\\
 \hyperref[err:592]{592} & Una «Probability distribution» recién creada enseña «1» en cada parámetro y calcula con 0 & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:595]{595} & Si el puntero aún no ha pasado por un lienzo, la primera tecla no cuenta para los atajos: el primer Escape no deja la herramienta de crear nodos & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
 \hyperref[err:172]{172} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Edits history» deja un núcleo al cien por cien y puede colgar el programa & \texttt{full} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -5159,7 +5165,7 @@ Prueba: la secuencia de \emph{Medido} deja en el lienzo las mismas flechas que e
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{1d2aee5a} (2-12-2026): sobre «Dyspnea» de \path{0_miscellaneous/networks/bn/BN-asia.pgmx}, los pasos del diálogo de la relación: la copia de la relación y la sub-historia que hace el panel al abrirse, el \texttt{Uncertain\allowbreak{}Values\allowbreak{}Edit} de «Assign uncertainty» en la primera columna, el \texttt{Uncertain\allowbreak{}Values\allowbreak{}Remove\allowbreak{}Edit} de «Remove uncertainty» en esa columna, y lo que hace «Cancel» (\texttt{uncommit\allowbreak{}Changes}: reponer la copia y cerrar la sub-historia con \texttt{FORGET} y \texttt{UNDO}), dos veces. Que el diálogo siga abierto tras el primer «Cancel» se ha leído en \texttt{Ok\allowbreak{}Cancel\allowbreak{}Dialog}, y que salga la ventana de los fallos imprevistos, en \texttt{OMException\allowbreak{}Handler}
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:532]{error~532}
+\fichakey{Relacionados}\hyperref[err:532]{error~532}, \hyperref[err:594]{error~594}
 \end{ficha}
 \paragraph{Qué pasa}
 En «Edit relation» de un nodo cuya tabla no tiene incertidumbre: clic derecho en una columna, «Assign uncertainty» y aceptar; clic derecho en la misma columna, «Remove uncertainty»; y «Cancel». Al deshacer salta una \texttt{Null\allowbreak{}Pointer\allowbreak{}Exception}, el diálogo sigue abierto y la red queda con su tabla de antes. Un segundo «Cancel» lo cierra sin error.
@@ -5471,6 +5477,48 @@ utility relations offered with parent A, and what removeVariable(A) gives:
 Que los dos caminos compartan un solo método que dé la relación del nodo sin el padre, con las dos reglas de \texttt{Remove\allowbreak{}Link\allowbreak{}Edit}: la utilidad que queda uniforme toma la relación de una utilidad nueva (\texttt{without\allowbreak{}The\allowbreak{}Parent}), y la tabla que suma cero pasa a uniforme solo si es una tabla de probabilidades de una variable finita, como dice su comentario: una regresión de un nodo numérico, igual que la relación exacta, da valores y no probabilidades. \texttt{Paste\allowbreak{}Edit} lo llamaría por cada variable que no se pega (líneas 173-175), y \texttt{Remove\allowbreak{}Link\allowbreak{}Edit} en la rama de la utilidad y en la del nodo de azar.
 
 Prueba: con N = 3·A, quitar A → N y pegar N solo dejan los dos la regresión 0 y la red se evalúa (utilidad esperada 0); con U un árbol sobre A, quitar A → U y pegar U solo dejan los dos la «Table of utilities» 0 y la red se evalúa.
+
+\setcounter{subsection}{593}
+\subsection[Tras cambiar el tipo de relación y hacer otra edición, «Cancel» no devuelve la relación original]{En «Edit probability», si se cambia el tipo de relación y después se hace otra edición ---reordenar las variables o elegir otra distribución---, «Cancel» y «Reset Probability» no devuelven la relación original: el nodo se queda con la del tipo elegido, con sus valores perdidos, o con dos relaciones, y la red deja de evaluarse}\label{err:594}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui, core
+\fichakey{Paquete}org.openmarkov.gui.dialog.node; org.openmarkov.gui.action; org.openmarkov.core.action.core
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:430-442, 535-572, 638-648, 704-721} \newline \path{core/src/main/java/org/openmarkov/core/action/core/SetPotentialVariablesEdit.java:52-62} \newline \path{core/src/main/java/org/openmarkov/core/action/core/PotentialChangeEdit.java:44-50} \newline \path{gui/src/main/java/org/openmarkov/gui/action/AugmentedPotentialValueEdit.java:40} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditDialog.java:126-128} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodePropertiesDialog.java:227-236, 327-334, 400-403}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): el \texttt{Potential\allowbreak{}Edit\allowbreak{}Panel} de «Dyspnea» de \path{0_miscellaneous/networks/bn/BN-asia.pgmx} y el de la utilidad «Cost» de \path{io/src/test/resources/ID-CEA-minimal-1-0.pgmx}, construidos sin ventana con una copia del panel del comentario que no crea su editor oculto (una ventana); los selectores del tipo y de la distribución del propio panel; lo que hace «Reorder variables» cuando su ventana devuelve OK (\texttt{Set\allowbreak{}Potential\allowbreak{}Variables\allowbreak{}Edit} y \texttt{update\allowbreak{}Potential\allowbreak{}Panel}); \texttt{uncommit\allowbreak{}Changes}, que es lo que hacen «Cancel» de «Edit probability» y «Reset Probability» de las propiedades del nodo; y lo que hace «Cancel» de las propiedades (la sub-historia de la línea 78, \texttt{commit\allowbreak{}Changes} y \texttt{cancel\allowbreak{}Last\allowbreak{}Sub\allowbreak{}Edit\allowbreak{}History}). La red se ha evaluado con \texttt{VEEvaluation}. Las ventanas no se han abierto: qué llama cada botón se ha leído en el código
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:475]{error~475}, \hyperref[err:400]{error~400}
+\end{ficha}
+\paragraph{Qué pasa}
+En «Edit probability ...» de «Dyspnea» (\texttt{BN-\allowbreak{}asia.\allowbreak{}pgmx}), el usuario elige el tipo «Uniform» y vuelve a «Table of probabilities»: la tabla sale con 0,5 en cada casilla, como corresponde a una tabla nueva. Si además reordena los padres con «Reorder variables» y luego pulsa «Cancel» para recuperar lo que tenía, el nodo se queda con la tabla de 0,5: sus valores (0,9, 0,1, 0,3\ldots) se pierden. No queda ninguna edición que deshacer, y la red no queda marcada como cambiada.
+
+Pasa lo mismo con «Reset Probability», en la pestaña «Probability» de las propiedades del nodo, y el «Cancel» posterior de esas propiedades tampoco lo arregla. Sin «Reset», el «Cancel» de las propiedades sí devuelve la tabla, porque va por otro camino: guarda los cambios y después los deshace.
+
+Con otra edición, la consecuencia es otra. En la utilidad «Cost» de \texttt{ID-\allowbreak{}CEA-\allowbreak{}minimal-\allowbreak{}1-\allowbreak{}0.\allowbreak{}pgmx}, que tiene una «Table of utilities», el usuario elige el tipo «Probability distribution», después la distribución «Gamma», y pulsa «Cancel». El nodo se queda con dos relaciones: la original y la del tipo elegido. La red incumple entonces la regla de una relación por nodo del \hyperref[err:400]{error~400} y ningún algoritmo la evalúa; el mensaje de esa regla dice cómo quitar la sobrante.
+
+Por qué pasa. Cambiar el tipo no es una edición: \texttt{potential\allowbreak{}Type\allowbreak{}Changed} pone la relación nueva directamente en el nodo (línea 567). Las ediciones posteriores guardan como «relación anterior» la del tipo nuevo. \texttt{uncommit\allowbreak{}Changes} (líneas 638-648) repone primero la copia de la original y después deshace la sub-historia. Deshacer \texttt{Set\allowbreak{}Potential\allowbreak{}Variables\allowbreak{}Edit} (líneas 52-62) vuelve a poner en el nodo la relación que esa edición sustituyó, la del tipo nuevo, encima de la copia. \texttt{Augmented\allowbreak{}Potential\allowbreak{}Value\allowbreak{}Edit}, la edición del selector de la distribución y de las casillas de una distribución, es una \texttt{Potential\allowbreak{}Change\allowbreak{}Edit}; deshacerla (líneas 44-50) añade la relación del tipo nuevo junto a la copia. Sin cambio de tipo, la relación que vuelve es la original y no se nota nada.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+«Dyspnea»; antes: TablePotential [Dyspnea, TuberculosisOrCancer, Bronchitis] [0.9, 0.1, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9]
+   solo cambiar el tipo (Uniform y luego Table), Cancel:   [0.9, 0.1, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9]
+   solo reordenar, Cancel:                                  [0.9, 0.1, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9]
+   cambiar el tipo, reordenar, Cancel:  TablePotential [Dyspnea, Bronchitis, TuberculosisOrCancer] [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+      deshacer posible en la red: false; red marcada como cambiada: false
+   propiedades: cambiar el tipo, reordenar, «Reset» y «Cancel» de las propiedades:  [0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5, 0.5]
+   propiedades: cambiar el tipo, reordenar y «Cancel» de las propiedades:  [0.9, 0.1, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9]
+«Cost»; antes: 1 relación: ExactDistrPotential; evaluación: se acepta
+   tipo «Probability distribution», distribución «Gamma», Cancel:  2 relación(es): ExactDistrPotential UnivariateDistrPotential(Exact)
+   regla incumplida: Could not meet the constraint: Only one relation per node allowed.
+   Cost has 2 probability or utility relations instead of one. Only the first is shown. To keep only that one, open it with «Edit probability» or «Edit utility» and press OK.
+   evaluación: NodeHasMoreThanOneRelation
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+En \texttt{uncommit\allowbreak{}Changes}, deshacer primero la sub-historia y reponer después la copia de la relación original y las demás relaciones del nodo: cada deshacer actúa entonces sobre la relación que cambió, y la copia es lo último que se pone. El diálogo de imponer o editar una política (\texttt{Impose\allowbreak{}Policy\allowbreak{}Panel}) hereda \texttt{uncommit\allowbreak{}Changes} y queda arreglado con él (leído). El \hyperref[err:475]{error~475} falla en ese mismo paso con otra edición.
+
+Prueba: en «Dyspnea», cambiar el tipo, reordenar y «Cancel» deja la tabla {[}0.9, 0.1, 0.3, 0.7, 0.2, 0.8, 0.1, 0.9{]} sobre Dyspnea, TuberculosisOrCancer y Bronchitis, también con «Reset Probability»; y en «Cost», «Probability distribution», «Gamma» y «Cancel» dejan una sola relación, «Table of utilities», y la red se evalúa.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Restricciones de red}\label{sec:restricciones}
@@ -17438,14 +17486,14 @@ Prueba: \texttt{BN-\allowbreak{}asia.\allowbreak{}pgmx} sin el \texttt{\textless
 \setcounter{subsection}{399}
 \subsection[Dos relaciones para el mismo nodo se abren sin aviso y la inferencia las multiplica]{\textcolor{corregidoverde}{[Corregido]} Dos relaciones para el mismo nodo en un \texttt{.\allowbreak{}pgmx} se abren sin aviso, y la inferencia las multiplica mientras el editor enseña solo la primera; cinco ficheros de \texttt{BN-\allowbreak{}prostanet} y \texttt{MID-\allowbreak{}Cochlear} del repositorio las tienen}\label{err:400}
 \begin{ficha}
-\fichakey{Estado}Corregido en el commit \texttt{d4f85d09} (23-11-2026): una restricción nueva, \texttt{One\allowbreak{}Relation\allowbreak{}Per\allowbreak{}Node}, que tienen todos los tipos de red menos las redes de Markov. Con el mecanismo del \hyperref[err:37]{error~37}, la red se abre con un aviso que nombra el nodo y dice cómo corregirlo, y ningún algoritmo la evalúa mientras tanto. En el editor de la relación, «OK» deja el nodo con la relación que se ve, aunque no se haya cambiado nada, y «Cancel» lo deja como estaba, con las dos; deshacer ese «OK» no devuelve la relación sobrante. Ningún gesto de la ventana añade una segunda relación, así que no hace falta vigilar ninguna edición. Se quita la relación sobrante de los cinco ficheros del repositorio; sus resultados son idénticos antes y después (las 104 probabilidades a posteriori de \texttt{BN-\allowbreak{}prostanet} y el coste y la efectividad de las tres intervenciones de \texttt{MID-\allowbreak{}Cochlear} con horizonte 20). Batería completa: 4235 pruebas, sin fallos. El aviso al abrir no se ha visto pintado en la ventana: se ha comprobado la lista de textos que enseña
+\fichakey{Estado}Corregido en el commit \texttt{d4f85d09} (23-11-2026): una restricción nueva, \texttt{One\allowbreak{}Relation\allowbreak{}Per\allowbreak{}Node}, que tienen todos los tipos de red menos las redes de Markov. Con el mecanismo del \hyperref[err:37]{error~37}, la red se abre con un aviso que nombra el nodo y dice cómo corregirlo, y ningún algoritmo la evalúa mientras tanto. En el editor de la relación, «OK» deja el nodo con la relación que se ve, aunque no se haya cambiado nada, y «Cancel» lo deja como estaba, con las dos; deshacer ese «OK» no devuelve la relación sobrante. Ningún gesto de la ventana añade una segunda relación, así que no hace falta vigilar ninguna edición. Hay uno que sí la añade, encontrado el 5-12-2026: «Cancel» en el editor de la relación tras cambiar el tipo y elegir otra distribución (\hyperref[err:594]{error~594}). Se quita la relación sobrante de los cinco ficheros del repositorio; sus resultados son idénticos antes y después (las 104 probabilidades a posteriori de \texttt{BN-\allowbreak{}prostanet} y el coste y la efectividad de las tres intervenciones de \texttt{MID-\allowbreak{}Cochlear} con horizonte 20). Batería completa: 4235 pruebas, sin fallos. El aviso al abrir no se ha visto pintado en la ventana: se ha comprobado la lista de textos que enseña
 \fichakey{Módulo}io, core, gui
 \fichakey{Paquete}org.openmarkov.io.probmodel.reader; org.openmarkov.core.model.network; org.openmarkov.gui.dialog.node
 \fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/probmodel/reader/PGMXReader_0_2.java:1273-1287} \newline \path{core/src/main/java/org/openmarkov/core/model/network/ProbNet.java:966-985} \newline \path{core/src/main/java/org/openmarkov/core/model/network/Node.java:313-318} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:150-152, 733-735} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/operation/LinkRestrictionPotentialOperations.java:516-531} \newline \path{0_miscellaneous/networks/bn/BN-prostanet.pgmx} \newline \path{0_miscellaneous/networks/mid/MID-Cochlear.pgmx}
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{46b8e85} (18-11-2026): \texttt{Nets\allowbreak{}IO.\allowbreak{}open\allowbreak{}Network\allowbreak{}File}, lo que llama la ventana al abrir, con una copia de \texttt{BN-\allowbreak{}asia.\allowbreak{}pgmx} con la tabla de «X-ray» dos veces, y después la propagación (\texttt{VEPropagation}) y el guardado con el escritor que da el lector, el de «Save»; y la cuenta de relaciones por nodo en las 292 redes del repositorio que se abren. Lo que hace el editor de la relación, leyendo el código
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No. Pedía decidir si un nodo con dos relaciones hace rechazar el fichero, lo abre con un aviso o lo abre quedándose con una; y quitar la relación sobrante de los cinco ficheros del repositorio. Manuel Arias lo decidió el 23-11-2026: se abre con un aviso que dice cómo corregirlo, y se limpian los cinco ficheros
-\fichakey{Relacionados}\hyperref[err:29]{error~29}, \hyperref[err:37]{error~37}
+\fichakey{Relacionados}\hyperref[err:29]{error~29}, \hyperref[err:37]{error~37}, \hyperref[err:594]{error~594}
 \end{ficha}
 \paragraph{Qué pasa}
 En una red bayesiana o en un diagrama de influencia, cada nodo tiene una relación: su tabla, su árbol o su modelo canónico. Si un \texttt{.\allowbreak{}pgmx} trae dos para el mismo nodo, se abre con «Open» o «Recent» sin ningún aviso, y el nodo se queda con las dos. El editor de la relación enseña y edita solo la primera; la inferencia las usa todas y las multiplica. Si la segunda no es neutra, la red da otros números de los que enseña su editor, y nada explica por qué. Al guardar se escriben las dos.
@@ -27833,6 +27881,67 @@ Que crear la relación cumpla la regla que el \hyperref[err:153]{error~153} fij�
 
 Prueba: elegir «Probability distribution» para la utilidad «Health state» de \texttt{ID-\allowbreak{}decide-\allowbreak{}test.\allowbreak{}pgmx} y aceptar: la utilidad esperada es 1, lo que enseñan las casillas, y sigue siendo 1 tras guardar y reabrir en 0.2 y en 1.0; pasar a «Normal» y volver a «Exact» deja expresiones y números iguales.
 
+\setcounter{subsection}{594}
+\subsection[Si el puntero aún no ha pasado por un lienzo, la primera tecla no cuenta para los atajos: el primer Escape no deja la herramienta de crear nodos]{Mientras el puntero no haya pasado por ningún lienzo de red en la sesión, la primera tecla que recibe el lienzo no la ve ningún atajo: el primer Escape no deja la herramienta de crear nodos, y un Control que se mantiene pulsado no cuenta, así que Control+clic sobre un nodo deja señalado solo ese nodo en vez de quitarlo de lo señalado}\label{err:595}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.inputTracing; org.openmarkov.gui.bindings; org.openmarkov.gui.window.edition.networkEditorPanel; org.openmarkov.gui.window; org.openmarkov.gui.menutoolbar.toolbar
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/inputTracing/InputTracer.java:25-31} \newline \path{gui/src/main/java/org/openmarkov/gui/inputTracing/GlobalInputTracker.java:62-133} \newline \path{gui/src/main/java/org/openmarkov/gui/bindings/InputCombination.java:44-55} \newline \path{gui/src/main/java/org/openmarkov/gui/bindings/BindingCommandReactor.java:36-63} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/EditorCommandHandlerGenerator.java:267-295, 343-351} \newline \path{gui/src/main/java/org/openmarkov/gui/window/NetworkFileHandler.java:153} \newline \path{gui/src/main/java/org/openmarkov/gui/menutoolbar/toolbar/EditionToolBar.java:151-158}
+\fichakey{Comprobado}Ejecutándolo con pantalla, con el código de \texttt{ec14e630} (5-12-2026): el programa en una pantalla virtual (Xephyr, \texttt{:99}), con la ventana principal real; cada caso en un proceso nuevo, como una sesión nueva, con \texttt{BN-\allowbreak{}asia.\allowbreak{}pgmx} abierto con \texttt{Main\allowbreak{}GUI.\allowbreak{}open\allowbreak{}Network\allowbreak{}Source}, que es como el arranque reabre las redes de la sesión anterior (\texttt{OpenMarkov}, línea 152), y el puntero sobre la barra de menús; las teclas y los clics, hechos con \texttt{java.\allowbreak{}awt.\allowbreak{}Robot}. Si el rastreador está instalado se ha mirado en los oyentes de \texttt{Toolkit}, sin tocar \texttt{Input\allowbreak{}Tracer} antes que el programa. Controles: los mismos pasos, con el puntero pasado antes por el lienzo. Medido también: un clic con el puntero quieto sobre un lienzo recién abierto no se pierde, y la visita guiada «Onboarding» instala el rastreador antes de su clic derecho
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:593]{error~593}, \hyperref[err:369]{error~369}
+\end{ficha}
+\paragraph{Qué pasa}
+Al empezar una sesión con una red abierta ---por ejemplo, una que el arranque reabre de la sesión anterior--- y con el puntero sin haber pasado aún por el lienzo, se elige en la barra de herramientas el botón «Chance», que pone la herramienta de crear nodos. Los botones de esa barra no se llevan el foco (\texttt{Edition\allowbreak{}Tool\allowbreak{}Bar}, línea 151), así que lo sigue teniendo el lienzo, que lo recibió al abrirse la red (\texttt{Network\allowbreak{}File\allowbreak{}Handler.\allowbreak{}create\allowbreak{}New\allowbreak{}Frame}, línea 153). Se pulsa Escape para dejarla: no pasa nada, y la herramienta sigue siendo la de crear nodos. El segundo Escape la deja. Si el puntero ha pasado antes por el lienzo, basta el primero.
+
+Lo mismo pasa con una tecla que se mantiene pulsada. Con Control pulsado como primera tecla, Ctrl+E (Edit > Select all) señala los ocho nodos de \texttt{asia}; sin soltar Control, un clic sobre «X-ray» debería quitarlo de lo señalado («Add to selection», \texttt{ADD\_\allowbreak{}ELEMENT\_\allowbreak{}TO\_\allowbreak{}SELECTION}, Control y botón izquierdo, líneas 343-351). Deja señalado solo «X-ray», como un clic sin Control. Con el puntero pasado antes por el lienzo, «X-ray» sale de lo señalado y quedan los otros siete.
+
+Los atajos del lienzo comparan lo que \texttt{Input\allowbreak{}Tracer} dice que estaba pulsado antes y después de cada evento (\texttt{Input\allowbreak{}Combination.\allowbreak{}is\allowbreak{}Met}, líneas 44-55). Lo que está pulsado lo sigue, para todo el programa, \texttt{Global\allowbreak{}Input\allowbreak{}Tracker}, que pone sus oyentes al cargarse su clase (líneas 62-133); y esa clase la carga el bloque estático de \texttt{Input\allowbreak{}Tracer} (líneas 25-31). Nada carga \texttt{Input\allowbreak{}Tracer} hasta que se comprueba el primer atajo, y eso pasa dentro del primer evento que llega al lienzo (\texttt{Binding\allowbreak{}Command\allowbreak{}Reactor.\allowbreak{}process}, línea 49). Ese evento ya ha pasado por el gestor del foco y por los oyentes globales, así que el rastreador no lo ve: para el primer Escape, antes y después no hay nada pulsado, «recién pulsado» (\texttt{ON\_\allowbreak{}GAIN}) es falso y el atajo \texttt{EXIT} (líneas 267-295) no corre. Un Control pulsado así no figura como pulsado hasta que se suelta y se vuelve a pulsar.
+
+El rastreador se instala con el primer evento de cualquier clase que llega a un lienzo, y solo pierde ese. Cuando el puntero entra en un lienzo, ese primer evento es el de entrada (\texttt{MOUSE\_\allowbreak{}ENTERED}), y no se pierde nada: Java lo manda también antes de un clic con el puntero quieto sobre un lienzo recién abierto, y ese clic señala el nodo. Lo que se pierde es una tecla (la rueda no se ha probado), y solo la primera de la sesión, cuando el lienzo tiene el foco y el puntero no ha pasado por ningún lienzo, por ejemplo al arrancar con las redes reabiertas y llevar el puntero a la barra de herramientas por arriba. La visita guiada «Onboarding» no cambia por esto: su capa reenvía al lienzo un \texttt{MOUSE\_\allowbreak{}ENTERED} antes del clic derecho, y el fallo de ese paso es el del \hyperref[err:593]{error~593}.
+
+Dos pruebas del editor cargan \texttt{Global\allowbreak{}Input\allowbreak{}Tracker} antes de empezar por esta razón, con el comentario «alone, this test's first key would be lost» (\texttt{Alt\allowbreak{}Click\allowbreak{}On\allowbreak{}A\allowbreak{}Decision\allowbreak{}Opens\allowbreak{}Its\allowbreak{}Policy\allowbreak{}Test}, líneas 56-57, y \texttt{AModified\allowbreak{}Drag\allowbreak{}From\allowbreak{}The\allowbreak{}Empty\allowbreak{}Canvas\allowbreak{}Moves\allowbreak{}Nodes\allowbreak{}To\allowbreak{}Expected\allowbreak{}Positions}, líneas 53-54). El programa no lo hace.
+
+Medido (las líneas «canvas got» van recortadas: de lo que el rastreador tiene por pulsado se deja lo que importa en cada caso, nunca la rueda, que no cambia; «...» marca un corte en medio):
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+== Escape (proceso nuevo) ==
+  asia open; pointer on the menu bar; focus owner: NetworkEditorPanel; tracker NOT installed
+  after a click on the toolbar button «Chance» (JToggleButton): tool NODE; focus owner: NetworkEditorPanel; tracker NOT installed
+  first Escape:
+    canvas got KEY_PRESSED Escape -> tracker installed; before: Held Keys: [None] || after: Held Keys: [None] | tool NODE
+  -> tool NODE
+  second Escape:
+    canvas got KEY_PRESSED Escape -> tracker installed; before: Held Keys: [None] || after: Held Keys: [Escape] | tool SELECTION
+  -> tool SELECTION
+== Escape, control: the pointer passes over the canvas first ==
+    canvas got MOUSE_ENTERED -> tracker installed; ... | tool SELECTION
+  after a click on the toolbar button «Chance» (JToggleButton): tool NODE; focus owner: NetworkEditorPanel; tracker installed
+  first Escape:
+    canvas got KEY_PRESSED Escape -> tracker installed; before: Held Keys: [None] || after: Held Keys: [Escape] | tool SELECTION
+  -> tool SELECTION
+== Control (proceso nuevo) ==
+  Ctrl pressed and held, E pressed and released (Edit > Select all):
+    canvas got KEY_PRESSED Ctrl -> tracker installed; before: Held Keys: [None] || after: Held Keys: [None]
+  -> selected [X-ray, Bronchitis, Dyspnea, VisitToAsia, Smoker, LungCancer, Tuberculosis, TuberculosisOrCancer]
+  Ctrl still held, the pointer goes to X-ray and clicks:
+    canvas got MOUSE_PRESSED button 1 -> tracker installed; before: Held Keys: [None] | Held Mouse: [None] || after: Held Keys: [None] | Held Mouse: [Left click - 1 clicks]
+  Ctrl released -> selected [X-ray]
+== Control, control: the pointer passes over the canvas first ==
+    canvas got MOUSE_PRESSED button 1 -> tracker installed; before: Held Keys: [Ctrl] | Held Mouse: [None] || after: Held Keys: [Ctrl] | Held Mouse: [Left click - 1 clicks]
+  Ctrl released -> selected [Bronchitis, Dyspnea, VisitToAsia, Smoker, LungCancer, Tuberculosis, TuberculosisOrCancer]
+== Un clic con el puntero quieto sobre el lienzo recién abierto (proceso nuevo) ==
+  asia open again under the still pointer; selected []; tracker NOT installed
+    canvas got MOUSE_ENTERED -> tracker installed; ...
+  -> selected [X-ray]
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Instalar el rastreador antes de que ningún lienzo reciba eventos, y no al comprobar el primer atajo: por ejemplo, cargar \texttt{Global\allowbreak{}Input\allowbreak{}Tracker} al crear la ventana principal, o en el constructor de \texttt{Binding\allowbreak{}Command\allowbreak{}Reactor}, que corre al crear cada lienzo, antes de que se vea. Hecho esto, las dos pruebas de arriba ya no necesitan su línea.
+
+Prueba: en un proceso nuevo, en cuanto existe el primer lienzo y antes de ningún evento, los oyentes de \texttt{Toolkit.\allowbreak{}get\allowbreak{}AWT\allowbreak{}Event\allowbreak{}Listeners} incluyen el del rastreador; y con pantalla, en el caso de arriba, el primer Escape devuelve la herramienta de señalar.
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: menús, diálogos y herramientas}\label{sec:menus}
 
@@ -32347,6 +32456,8 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:591]{Error 591} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
 \hyperref[err:592]{Error 592} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
 \hyperref[err:593]{Error 593} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:594]{Error 594} & hallazgo nuevo, visto al dibujar los diagramas del Javadoc el 5-12-2026 \\
+\hyperref[err:595]{Error 595} & hallazgo nuevo, visto al dibujar los diagramas del Javadoc el 5-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
