@@ -1,0 +1,94 @@
+@startuml learning-algorithms
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "learning.core" <<Rectangle>> {
+  class "@LearningAlgorithmType" as LearningAlgorithmType <<annotation>> {
+    name : String
+    discriminative : boolean
+    supportsUnobservedVariables : boolean
+    learnsStructure : boolean
+    metrics : String[]
+  }
+  class LearningAlgorithmManager {
+    {static} INSTANCE : LearningAlgorithmManager
+    getGenerativeAlgorithms()
+    getDiscriminativeAlgorithms()
+    instantiateByClass(algorithmClass, parameters)
+  }
+  abstract class LearningAlgorithm {
+    run(modelNetUse)
+    init(modelNetUse)
+    {abstract} getBestEdit(onlyAllowed, onlyPositive)
+    {abstract} getNextEdit(onlyAllowed, onlyPositive)
+    {abstract} getMotivation(edit)
+    parametricLearning()
+  }
+}
+
+package "learning.algorithm" <<Rectangle>> {
+  abstract class ScoreAndSearchAlgorithm {
+    # metric : Metric
+  }
+  abstract class DiscriminativeAlgorithm {
+    # unconditionedMetric : Metric
+  }
+  abstract class IndependenceRelationsAlgorithm
+  interface IDiscriminativeBayes
+  class HillClimbingAlgorithm
+  class TreeAugmentedNBAlgorithm
+  class ForestAugmentedNBAlgorithm
+  class KDBAlgorithm
+  class SelectiveNBAlgorithm
+  class SuperParentNBAlgorithm
+  class PCAlgorithm
+  class EMAlgorithm
+  class NaiveBayesAlgorithm
+  interface IndependenceTester
+}
+
+package "learning.metric" <<Rectangle>> {
+  abstract class Metric {
+    init(probNet, caseDatabase)
+    getScore(edit)
+  }
+  class MetricManager {
+    createInstance(name)
+  }
+}
+
+LearningAlgorithmManager ..> LearningAlgorithmType : finds the subclasses of\nLearningAlgorithm that carry it
+LearningAlgorithmManager ..> LearningAlgorithm : instantiates
+
+LearningAlgorithm <|-- ScoreAndSearchAlgorithm
+LearningAlgorithm <|-- IndependenceRelationsAlgorithm
+LearningAlgorithm <|-- EMAlgorithm
+LearningAlgorithm <|-- NaiveBayesAlgorithm
+ScoreAndSearchAlgorithm <|-- HillClimbingAlgorithm
+ScoreAndSearchAlgorithm <|-- DiscriminativeAlgorithm
+DiscriminativeAlgorithm <|-- TreeAugmentedNBAlgorithm
+DiscriminativeAlgorithm <|-- ForestAugmentedNBAlgorithm
+DiscriminativeAlgorithm <|-- KDBAlgorithm
+DiscriminativeAlgorithm <|-- SelectiveNBAlgorithm
+DiscriminativeAlgorithm <|-- SuperParentNBAlgorithm
+IndependenceRelationsAlgorithm <|-- PCAlgorithm
+IDiscriminativeBayes <|.. DiscriminativeAlgorithm
+IDiscriminativeBayes <|.. NaiveBayesAlgorithm
+PCAlgorithm --> IndependenceTester
+
+ScoreAndSearchAlgorithm --> Metric : scores each\ncandidate edit
+MetricManager ..> Metric : creates by the name\nof its @MetricType
+
+note bottom of LearningAlgorithmType
+  Carried by the nine classes of
+  learning.algorithm that are neither
+  abstract nor interfaces.
+end note
+note top of MetricManager
+  The parameter dialogs of learning.gui create
+  the metrics that the constructor of a
+  score-and-search algorithm receives.
+end note
+@enduml

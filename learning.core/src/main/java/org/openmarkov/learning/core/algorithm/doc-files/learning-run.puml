@@ -1,0 +1,50 @@
+@startuml learning-run
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+hide footbox
+
+participant "window\n(learning.gui)" as W
+participant "parameters dialog\n(learning.gui)" as D
+participant LearningManager as LM
+participant "algorithm :\nLearningAlgorithm" as A
+participant "metric : Metric" as M
+participant "edit : PNEdit" as E
+
+== Setting up (LearningController.initLearning) ==
+W -> LM : new LearningManager(database, algorithmClass,\nmodelNet, modelNetUse)
+note right of LM : builds the network to learn
+W -> D : getInstance(learnedNet, database)
+D -> A : new ...(learnedNet, database, ...)\nwith the metrics made by MetricManager
+opt score-and-search algorithm
+  A -> M : init(learnedNet, database)
+end
+W -> LM : init(algorithm)
+LM -> A : init(modelNetUse)
+
+== Automatic learning ==
+W -> LM : learn()
+LM -> A : run(modelNetUse)
+A -> A : init(modelNetUse)
+A -> A : runFromTheCurrentState()
+loop while getBestEdit(true, true) returns an edit
+  opt score-and-search algorithm
+    A -> M : getScore(candidate)\nfor each candidate edit
+  end
+  A -> E : executeEdit()
+  note right of E
+    the metric listens to the edits
+    and updates its cache of scores
+  end note
+end
+A -> A : parametricLearning()
+
+== Interactive learning ==
+W -> A : getBestEdit(...), then getNextEdit(...)\nto list the proposed edits
+W -> LM : applyEdit(edit)\nfor the edit the user chooses
+LM -> E : executeEdit()
+LM -> A : parametricLearning()
+W -> A : runTillNextPhase()\nfor the button of the next phase
+W -> LM : learnFromTheCurrentState()\nto finish
+LM -> A : runFromTheCurrentState()
+@enduml
