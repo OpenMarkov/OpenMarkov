@@ -19,4 +19,9 @@ open module org.openmarkov.bnEvaluation {
     requires org.apache.logging.log4j;
     requires org.openmarkov.io;
     requires swingx;
+
+    exports org.openmarkov.bnEvaluation;
+    exports org.openmarkov.bnEvaluation.measures;
+    exports org.openmarkov.bnEvaluation.exceptions;
+    exports org.openmarkov.bnEvaluation.export;
 }
