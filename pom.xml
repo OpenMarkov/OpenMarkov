@@ -273,6 +273,103 @@
                 <groupId>org.jacoco</groupId>
                 <artifactId>jacoco-maven-plugin</artifactId>
             </plugin>
+            <plugin>
+                <!--
+                    Settings of the single Javadoc of the whole project, made with
+                    "mvn compile javadoc:aggregate" into target/site/apidocs. The modules without a
+                    module-info.java are left out: javadoc cannot mix them with named modules.
+                -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-javadoc-plugin</artifactId>
+                <inherited>false</inherited>
+                <executions>
+                    <execution>
+                        <id>javadoc-jar</id>
+                        <phase>none</phase>
+                    </execution>
+                </executions>
+                <configuration>
+                    <skippedModules>deployment,resttemplate</skippedModules>
+                    <windowtitle>OpenMarkov ${project.version} API</windowtitle>
+                    <doctitle>OpenMarkov ${project.version} API</doctitle>
+                    <overview>${project.basedir}/src/main/javadoc/overview.html</overview>
+                    <addStylesheets>
+                        <addStylesheet>openmarkov.css</addStylesheet>
+                    </addStylesheets>
+                    <bottom><![CDATA[Copyright &#169; CISIAD, UNED, Spain. Licensed under the
+                        <a href="https://www.gnu.org/licenses/gpl-3.0.html">GNU General Public License,
+                        version 3</a>. Generated on ${maven.build.timestamp}.]]></bottom>
+                    <groups>
+                        <group>
+                            <title>Model and file formats</title>
+                            <packages>org.openmarkov.core:org.openmarkov.io</packages>
+                        </group>
+                        <group>
+                            <title>Inference</title>
+                            <packages>org.openmarkov.inference:inference.DES</packages>
+                        </group>
+                        <group>
+                            <title>Learning</title>
+                            <packages>org.openmarkov.learning.*</packages>
+                        </group>
+                        <group>
+                            <title>Analysis</title>
+                            <packages>org.openmarkov.bnEvaluation:org.openmarkov.costeffectiveness:org.openmarkov.sensitivityanalysis:org.openmarkov.dbgenerator:org.openmarkov.stochasticpropagationoutput</packages>
+                        </group>
+                        <group>
+                            <title>User interface and application</title>
+                            <packages>org.openmarkov.gui:org.openmarkov.full</packages>
+                        </group>
+                        <group>
+                            <title>Tests and tools</title>
+                            <packages>org.openmarkov.integrationTests</packages>
+                        </group>
+                    </groups>
+                </configuration>
+            </plugin>
+            <plugin>
+                <!--
+                    Copies the doc-files folders into the single Javadoc of the whole project, one
+                    entry per module that has them; the target path is the module's Java name.
+                -->
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-resources-plugin</artifactId>
+                <inherited>false</inherited>
+                <executions>
+                    <execution>
+                        <id>javadoc-doc-files-aggregate</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>copy-resources</goal>
+                        </goals>
+                        <configuration>
+                            <outputDirectory>${project.reporting.outputDirectory}/apidocs</outputDirectory>
+                            <resources>
+                                <resource>
+                                    <directory>core/src/main/java</directory>
+                                    <targetPath>org.openmarkov.core</targetPath>
+                                    <includes><include>**/doc-files/**</include></includes>
+                                </resource>
+                                <resource>
+                                    <directory>gui/src/main/java</directory>
+                                    <targetPath>org.openmarkov.gui</targetPath>
+                                    <includes><include>**/doc-files/**</include></includes>
+                                </resource>
+                                <resource>
+                                    <directory>inference/src/main/java</directory>
+                                    <targetPath>org.openmarkov.inference</targetPath>
+                                    <includes><include>**/doc-files/**</include></includes>
+                                </resource>
+                                <resource>
+                                    <directory>learning.metric/src/main/java</directory>
+                                    <targetPath>org.openmarkov.learning.metric</targetPath>
+                                    <includes><include>**/doc-files/**</include></includes>
+                                </resource>
+                            </resources>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
     <dependencies>

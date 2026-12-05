@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><title>OpenMarkov API</title></head>
+<body>
+<p>OpenMarkov is an open-source tool for probabilistic graphical models: Bayesian networks, influence
+diagrams, Markov networks and other decision-analytic models. It is developed by the CISIAD research
+group at UNED, Madrid.</p>
+
+<h1>How the modules fit together</h1>
+<ul>
+<li><b>Model and file formats.</b> {@code org.openmarkov.core} holds the networks, their variables and
+potentials, the edits that change them and the plugin framework; every other module builds on it.
+{@code org.openmarkov.io} reads and writes network files.</li>
+<li><b>Inference.</b> {@code org.openmarkov.inference} holds the inference algorithms;
+{@code inference.DES} adds discrete-event simulation.</li>
+<li><b>Learning.</b> The four {@code org.openmarkov.learning} modules learn networks from data.</li>
+<li><b>Analysis.</b> Evaluation of Bayesian networks, cost-effectiveness, sensitivity analysis, database
+generation and the output of stochastic propagation.</li>
+<li><b>User interface and application.</b> {@code org.openmarkov.gui} is the Swing interface and
+{@code org.openmarkov.full} puts everything together and starts the application.</li>
+</ul>
+
+<h1>Where to start</h1>
+<ul>
+<li>{@link org.openmarkov.core.model.network.ProbNet}: a probabilistic network, the central class.</li>
+<li>{@link org.openmarkov.core.model.network.potential.Potential}: the quantitative part attached to
+the nodes.</li>
+<li>{@link org.openmarkov.core.inference.tasks}: the inference tasks, the entry points for running
+inference.</li>
+<li>{@link org.openmarkov.core.action.base}: how the network is changed, done and undone.</li>
+<li>{@link org.openmarkov.plugin}: how algorithms, constraints, potentials and file
+formats are found at run time.</li>
+<li>{@link org.openmarkov.full.OpenMarkov}: the entry point of the desktop application.</li>
+</ul>
+
+<h1>Diagrams</h1>
+<p>These package pages include a diagram:</p>
+<ul>
+<li>{@link org.openmarkov.core.model.network}: the domain model.</li>
+<li>{@link org.openmarkov.core.model.network.potential}: the hierarchy of potentials and the tables
+with events.</li>
+<li>{@link org.openmarkov.core.model.network.potential.treeadd}: an example of a tree of potentials.</li>
+<li>{@link org.openmarkov.core.model.network.modelUncertainty}: the probability distributions.</li>
+<li>{@link org.openmarkov.core.action.base}: doing and undoing an edit.</li>
+<li>{@link org.openmarkov.core.inference.tasks}: the inference tasks.</li>
+<li>{@link org.openmarkov.inference.algorithm.huginPropagation}: the Hugin propagation algorithm.</li>
+<li>{@link org.openmarkov.learning.metric}: the cache of scores of the learning metrics.</li>
+<li>{@link org.openmarkov.gui.dialog.node}: the undo history of the node properties dialog.</li>
+<li>{@link org.openmarkov.gui.component}: the tables with fixed columns.</li>
+</ul>
+</body>
+</html>
