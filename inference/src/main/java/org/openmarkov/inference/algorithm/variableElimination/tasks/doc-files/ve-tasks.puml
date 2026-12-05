@@ -1,0 +1,55 @@
+// @author Manuel Arias
+
+@startuml ve-tasks
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+skinparam nodesep 14
+skinparam ranksep 45
+hide empty members
+
+package "org.openmarkov.core.inference.tasks" as T <<Rectangle>> {
+  interface CE_PSA
+  interface CEAnalysis
+  interface TemporalEvolution
+  interface Propagation
+  interface ExpectedUtilityDecision
+  interface Evaluation
+  interface OptimalPolicies
+  interface OptimalIntervention
+  interface SensitivityAnalysis
+}
+
+package "subclasses of VariableElimination" as S <<Rectangle>> {
+  class VEPropagation
+  class VEEvaluation
+  class VECEAnalysis
+  class VECEPSA
+  class VETemporalEvolution
+  class VEExpectedUtilityDecision
+  class VECESensAnSpider
+}
+
+class VEOptimalIntervention
+class VESensAnMap
+class VESensAnPlot
+class VESensAnTornadoSpider
+
+abstract class InferenceAlgorithm
+abstract class VariableElimination
+InferenceAlgorithm <|-- VariableElimination
+VariableElimination <|-- S
+
+Propagation <|.. VEPropagation
+Evaluation <|.. VEEvaluation
+OptimalPolicies <|.. VEEvaluation
+CEAnalysis <|.. VECEAnalysis
+CE_PSA <|.. VECEPSA
+TemporalEvolution <|.. VETemporalEvolution
+ExpectedUtilityDecision <|.. VEExpectedUtilityDecision
+OptimalIntervention <|.. VEOptimalIntervention
+SensitivityAnalysis <|.. VESensAnMap
+SensitivityAnalysis <|.. VESensAnPlot
+SensitivityAnalysis <|.. VESensAnTornadoSpider
+
+@enduml
