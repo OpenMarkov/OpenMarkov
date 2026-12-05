@@ -297,6 +297,10 @@ Los \hyperref[err:464]{errores~464} a \hyperref[err:471]{471} se encontraron al 
 Los \hyperref[err:472]{errores~472} a \hyperref[err:570]{570} se añadieron después de comprobar uno por uno los defectos que se vieron al revisar la documentación del código (el Javadoc) el 2 de diciembre, y otros ocho vistos al corregir errores de la lista en octubre y noviembre. De los 356 defectos de la revisión salen 96 errores; los demás estaban ya en la lista, no los alcanza nadie, no tienen consecuencia o no eran errores. De los ocho, salen 3 (\hyperref[err:483]{483}, \hyperref[err:495]{495} y \hyperref[err:531]{531}); otros cuatro estaban ya en la lista. Una parte se comprobó con el código de \texttt{1d2aee5a} (2-12-2026) y el resto con el de \texttt{ec14e630} (5-12-2026); la fila \emph{Comprobado} de cada ficha dice con cuál, qué se ejecutó y qué solo se leyó. Un defecto que solo se da por un camino muy estrecho quedó como la \hyperref[nota:202]{nota~202}, por decisión de Manuel Arias.
 
 
+\paragraph{Errores añadidos la noche del 5 de diciembre}
+Los \hyperref[err:571]{errores~571} a \hyperref[err:588]{588} salen de comprobar uno por uno los 26 defectos que se vieron de paso al verificar los de la revisión del Javadoc, y que se habían apuntado sin estudiar. Los demás no eran errores, no tienen consecuencia o no los alcanza nadie, y uno era una frase equivocada de la propia lista, la del \hyperref[err:289]{error~289}, ya corregida. Se han comprobado con el código de \texttt{ec14e630} (5-12-2026); la fila \emph{Comprobado} de cada ficha dice qué se ejecutó y qué solo se leyó.
+
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -350,9 +354,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{568 errores}; 424 de ellos son defectos nuevos: 109 encontrados al
-comprobar o corregir los demás, 133 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos y 96 al revisar la documentación del código (el Javadoc). \textbf{73} necesitan antes una decisión del equipo. Por esfuerzo estimado: 513 pequeños, 54 medios y 1 grandes.
-De los 568, 450 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{586 errores}; 442 de ellos son defectos nuevos: 109 encontrados al
+comprobar o corregir los demás, 133 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) y 18 al comprobar lo que se vio de paso en esa revisión. \textbf{75} necesitan antes una decisión del equipo. Por esfuerzo estimado: 531 pequeños, 54 medios y 1 grandes.
+De los 586, 450 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 202 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -366,16 +370,16 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 45 \\
 \ref{sec:restricciones}. Restricciones de red & 4 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
-\ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 29 \\
-\ref{sec:temporal}. Modelos temporales y evolución temporal & 20 \\
-\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 42 \\
-\ref{sec:des}. Simulación de sucesos discretos & 36 \\
+\ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 30 \\
+\ref{sec:temporal}. Modelos temporales y evolución temporal & 22 \\
+\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 43 \\
+\ref{sec:des}. Simulación de sucesos discretos & 38 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 69 \\
 \ref{sec:casos}. Bases de casos & 41 \\
-\ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 55 \\
-\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 76 \\
+\ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 59 \\
+\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 80 \\
 \ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 37 \\
-\ref{sec:textos}. Textos y títulos que se ven mal & 29 \\
+\ref{sec:textos}. Textos y títulos que se ven mal & 33 \\
 \ref{sec:rendimiento}. Rendimiento & 5 \\
 \ref{sec:amua}. Exportación a Amua & 11 \\
 \ref{sec:construccion}. Construcción del programa & 3 \\
@@ -546,6 +550,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:490]{490} & En una red de análisis de decisiones con un ciclo, «Decision tree» y «Show optimal strategy» no terminan nunca & \texttt{core}, \texttt{inference}, \texttt{gui} & S \hfill No\\
 \hyperref[err:491]{491} & Cancel en las opciones de inferencia no detiene el árbol de decisión & \texttt{gui} & S \hfill No\\
 \hyperref[err:492]{492} & Tras rechazar un nombre repetido de agente o de criterio, la tabla se queda con él y la siguiente edición cambia otro & \texttt{gui} & S \hfill No\\
+\hyperref[err:571]{571} & En las ventanas de la estrategia óptima y de la intervención, el botón derecho o el doble clic en una rama da un error no previsto & \texttt{gui}, \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:temporal}.\ Modelos temporales y evolución temporal}}\\
 \hyperref[err:67]{67} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con evidencia, las curvas de la evolución temporal no suman uno & \texttt{inference} & M \hfill No\\
 \hyperref[err:68]{68} & \textcolor{corregidoverde}{\textbf{Corregido}} · La evolución temporal de una variable que empieza en el ciclo 1 falla & \texttt{inference} & S \hfill No\\
@@ -567,6 +572,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:493]{493} & «Cycle length shift» se ofrece a una variable de estados y su propagación falla & \texttt{core} & S \hfill No\\
 \hyperref[err:494]{494} & En la red expandida, los árboles de los ciclos nuevos no dejan añadir subárboles ni variables & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:495]{495} & Al desplegar un modelo temporal, una «Probability distribution» sigue calculando con los padres del ciclo anterior & \texttt{core} & S \hfill No\\
+\hyperref[err:572]{572} & Con 0 ciclos o menos, la evolución temporal no se abre y no avisa & \texttt{gui}, \texttt{inference}, \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:573]{573} & Tras un «OK» fallido en la evolución temporal, cambiar el escenario hace fallar todo «OK» & \texttt{gui}, \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:coste}.\ Coste-efectividad y análisis de sensibilidad}}\\
 \hyperref[err:74]{74} & \textcolor{corregidoverde}{\textbf{Corregido}} · El jar publicado mezcla dos JFreeChart y muchas gráficas no se abren & \texttt{full} & S \hfill No\\
 \hyperref[err:75]{75} & \textcolor{corregidoverde}{\textbf{Corregido}} · La araña de coste-efectividad reescribe la red abierta con las medias & \texttt{core} & M \hfill No\\
@@ -610,6 +617,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:500]{500} & Pinchar la intervención «\texttt{-{}-{}-}» de una partición de coste-efectividad da un error no previsto & \texttt{gui} & S \hfill No\\
 \hyperref[err:501]{501} & En las gráficas «Plot» y de araña, solo la primera línea sale gruesa y sin marcas & \texttt{gui} & S \hfill No\\
 \hyperref[err:502]{502} & Cada análisis «CE-Spider diagram» escribe todos sus resultados en la consola & \texttt{gui} & S \hfill No\\
+\hyperref[err:574]{574} & Si la utilidad no depende del parámetro, el análisis de sensibilidad dibuja curvas que caen a cero o falla & \texttt{inference}, \texttt{core}, \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:des}.\ Simulación de sucesos discretos}}\\
 \hyperref[err:95]{95} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una utilidad acumulativa vale cero hasta el primer suceso que la alcanza & \texttt{gui}, \texttt{inference.\allowbreak{}des} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:96]{96} & \textcolor{corregidoverde}{\textbf{Corregido}} · La simulación se cae si un nodo espera a un padre de un suceso no ocurrido & \texttt{gui} & S \hfill No\\
@@ -647,6 +655,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:507]{507} & Un fichero de datos de la simulación que no se puede leer da «desResultsExcelWriter exception» y «Internal error» & \texttt{gui} & S \hfill No\\
 \hyperref[err:508]{508} & La traza de la simulación repite las utilidades inmediatas una vez por cada utilidad del suceso, con totales a medias & \texttt{gui} & S \hfill No\\
 \hyperref[err:509]{509} & En «Export stochastic propagation data», un número de muestras que no es un entero positivo acaba en la ventana de error no previsto & \texttt{stochastic\allowbreak{}Propagation\allowbreak{}Output}, \texttt{inference} & S \hfill No\\
+\hyperref[err:575]{575} & En las tablas de una red de sucesos se pueden editar las filas de cabecera, y lo escrito cambia el parámetro de otra casilla & \texttt{gui} & S \hfill No\\
+\hyperref[err:576]{576} & Una fila del fichero de datos de la simulación con menos valores que la cabecera da un error no previsto & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:ficheros}.\ Abrir y guardar redes}}\\
 \hyperref[err:111]{111} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un .pgmx mal escrito se abre sin aviso y con todas las tablas uniformes & \texttt{io} & S \hfill No\\
 \hyperref[err:112]{112} & \textcolor{corregidoverde}{\textbf{Corregido}} · Guardar en formato 1.0 deja la red sin poder evaluarse al reabrirla & \texttt{io} & M \hfill No\\
@@ -815,6 +825,10 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:529]{529} & Con una red modelo discretizada, un valor por encima del último intervalo se cuenta como del primero & \texttt{learning.\allowbreak{}core} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:530]{530} & EM con un «OR / MAX» recién creado en la red modelo falla en el primer paso, y la ventana aconseja un alfa que no lo arregla & \texttt{learning.\allowbreak{}algorithm}, \texttt{learning.\allowbreak{}gui}, \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:531]{531} & El PC interactivo enseña otro conjunto separador para la misma red según los clics anteriores & \texttt{learning.\allowbreak{}algorithm} & M \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:577]{577} & Aprendizaje interactivo: «Block edit» con la tabla vacía y «Unblock edit» sin nada bloqueado dan un error no previsto & \texttt{learning.\allowbreak{}gui} & S \hfill No\\
+\hyperref[err:578]{578} & Tras evaluar o aprender una red, el editor falla al quitar un nodo con padres o al enlazar un nodo nuevo & \texttt{bn\allowbreak{}Evaluation}, \texttt{learning.\allowbreak{}metric}, \texttt{learning.\allowbreak{}algorithm} & S \hfill No\\
+\hyperref[err:579]{579} & La red recién aprendida conserva las reglas del aprendizaje: el editor rechaza enlaces que, guardada y abierta otra vez, acepta & \texttt{learning.\allowbreak{}algorithm}, \texttt{learning.\allowbreak{}core}, \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:580]{580} & Aprendizaje interactivo: tras deshacer y rehacer, la tabla y «Finish» no siguen a la red & \texttt{learning.\allowbreak{}algorithm}, \texttt{learning.\allowbreak{}metric} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:editor}.\ Interfaz: editor de red y paneles de las relaciones}}\\
 \hyperref[err:150]{150} & \textcolor{corregidoverde}{\textbf{Corregido}} · Volver a elegir la clase de relación que ya tiene un nodo borra sus números & \texttt{gui} & S \hfill No\\
 \hyperref[err:151]{151} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una regresión, lo escrito como Cholesky se pierde al guardar la red & \texttt{gui} & S \hfill No\\
@@ -892,6 +906,10 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:552]{552} & «Change interval» acepta un tramo al revés y deja ramas que se pisan y una que no se usa & \texttt{gui} & S \hfill No\\
 \hyperref[err:553]{553} & Un árbol con una hoja de texto muy corto, como «A = no», no deja abrir su relación & \texttt{gui} & S \hfill No\\
 \hyperref[err:554]{554} & El parámetro de la distribución de un suceso admite un texto, que pasa a 0, o un valor infinito o «NaN», que hace que el suceso no ocurra y que el fichero guardado no se abra & \texttt{gui} & S \hfill No\\
+\hyperref[err:581]{581} & El selector ofrece «Sum» y «Product» a un nodo de azar numérico, que luego no se evalúa o da otro número & \texttt{core} & S \hfill No\\
+\hyperref[err:582]{582} & A una utilidad se le ofrece «Table of distributions», y con ella la red no se evalúa ni se guarda & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:583]{583} & «Change interval» deja mover el principio del dominio si es un número como 0.1, y quedan valores sin rama & \texttt{gui} & S \hfill No\\
+\hyperref[err:584]{584} & Con varios enlaces seleccionados, «Remove restrictions» y «Edit restrictions» actúan sobre otro enlace, no sobre el pulsado & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
 \hyperref[err:172]{172} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Edits history» deja un núcleo al cien por cien y puede colgar el programa & \texttt{full} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -960,6 +978,10 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:567]{567} & El título de la ventana de incertidumbre de una columna lleva comas de más & \texttt{gui} & S \hfill No\\
 \hyperref[err:568]{568} & El selector de «Create config backup file\ldots» se titula «Preferences to restore» & \texttt{gui} & S \hfill No\\
 \hyperref[err:569]{569} & La ayuda de «Restore last session networks» dice «only one the first one» & \texttt{gui} & S \hfill No\\
+\hyperref[err:585]{585} & El aviso de no poder mover un estado de un modelo canónico enseña un método y una clase de Java & \texttt{core} & S \hfill No\\
+\hyperref[err:586]{586} & El aviso de añadir padres sin elegir ninguno está mal escrito & \texttt{gui} & S \hfill No\\
+\hyperref[err:587]{587} & La hoja de «Export stochastic propagation data» dice «Ocurrences» & \texttt{stochastic\allowbreak{}Propagation\allowbreak{}Output} & S \hfill No\\
+\hyperref[err:588]{588} & El aviso de un ProbModelXML con una versión no admitida acaba en dos puntos & \texttt{core}, \texttt{io} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:rendimiento}.\ Rendimiento}}\\
 \hyperref[err:189]{189} & \textcolor{corregidoverde}{\textbf{Corregido}} · Entrar en modo inferencia con una red grande congela la ventana & \texttt{gui} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:190]{190} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cada resultado de una operación sobre tablas reserva una tabla que tira & \texttt{core} & S \hfill No\\
@@ -8937,6 +8959,55 @@ En los dos paneles, cuando el cambio de nombre se rechaza, volver a llenar la ta
 
 Prueba: en las dos pestañas, tras un nombre rechazado, la tabla coincide con la lista de la red; y el siguiente cambio de nombre o de unidad afecta solo al agente o criterio de su fila.
 
+\setcounter{subsection}{570}
+\subsection[En las ventanas de la estrategia óptima y de la intervención, el botón derecho o el doble clic en una rama da un error no previsto]{Las ventanas «Optimal strategy» e «Intervention», que enseñan el resultado de evaluar la red, abren el árbol en el editor de árboles como editable: el clic derecho o el doble clic en casi cualquier rama lanza NullPointerException, porque las ramas de un árbol de estrategia no guardan sus variables padre o no llevan hoja; donde sí sale el menú, lo que cambia es una copia, y el resultado del análisis sigue igual}\label{err:571}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui, core
+\fichakey{Paquete}org.openmarkov.gui.dialog.network; org.openmarkov.gui.dialog.costeffectiveness; org.openmarkov.gui.dialog.treeadd; org.openmarkov.core.model.network.potential
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/network/OptimalStrategyDialog.java:46, 80} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/costeffectiveness/InterventionDialog.java:41} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/treeadd/TreeADDEditorPanel.java:129-131, 335-345, 1215-1222, 1397-1446} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeADDPotential.java:548-552} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/StrategyTree.java:96-124, 130-139}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): el árbol de la estrategia óptima de \path{0_miscellaneous/networks/id/ID-decide-test.pgmx} (\texttt{VEOptimal\allowbreak{}Intervention}, como la rama de los diagramas de influencia de \texttt{Inference\allowbreak{}Handler.\allowbreak{}show\allowbreak{}Optimal\allowbreak{}Strategy}, línea 339), el de \path{0_miscellaneous/networks/dan/DAN-decide-test.pgmx} (como la rama de las DAN, línea 317) y el de la primera intervención del análisis de coste-efectividad de \path{0_miscellaneous/networks/id/ID-CEA-test-2therapies.pgmx} (\texttt{VECEAnalysis}, como en \texttt{CEPDialog}, línea 143); cada uno en un \texttt{Tree\allowbreak{}ADDEditor\allowbreak{}Panel} construido como lo hacen \texttt{Optimal\allowbreak{}Strategy\allowbreak{}Dialog} e \texttt{Intervention\allowbreak{}Dialog}, con el clic derecho y el doble clic pasados al oyente del ratón del árbol en cada fila. Sin pantalla, el menú y la ventana de la hoja no llegan a mostrarse; que la excepción acaba en la ventana de error no previsto se ha leído: nadie la captura en el oyente
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:550]{error~550}, \hyperref[err:494]{error~494}
+\end{ficha}
+\paragraph{Qué pasa}
+«Show optimal strategy» (en un diagrama de influencia o en una red de análisis de decisiones) abre la ventana «Optimal strategy», y en el análisis de coste-efectividad el clic en la columna de una intervención abre la ventana «Intervention». Las dos enseñan un árbol de estrategia (\texttt{Strategy\allowbreak{}Tree}), que es un resultado, con el mismo editor que la relación en árbol de un nodo: \texttt{new\ Tree\allowbreak{}ADDEditor\allowbreak{}Panel(\allowbreak{}cell\allowbreak{}Renderer,\allowbreak{}\ dummy\allowbreak{}Node)} (líneas 46 y 80 de \texttt{Optimal\allowbreak{}Strategy\allowbreak{}Dialog}, línea 41 de \texttt{Intervention\allowbreak{}Dialog}), que es el constructor que lo deja editable (líneas 129-131). Así, el clic derecho en una rama construye el menú de edición y el doble clic intenta abrir la ventana de la hoja (líneas 1397-1446).
+
+Pero las ramas de un árbol de estrategia no tienen lo que ese editor necesita. Los constructores de \texttt{Strategy\allowbreak{}Tree} (líneas 96-124 y 130-139) crean las ramas sin lista de variables padre (\texttt{null}), y las de la última decisión, además, sin hoja. El menú pide las variables padre de la rama (\texttt{possible\allowbreak{}Root\allowbreak{}Variables}, líneas 335-345, que llama a \texttt{Tree\allowbreak{}ADDPotential.\allowbreak{}variables\allowbreak{}To\allowbreak{}Ask\allowbreak{}For}, línea 549) y la hoja (línea 337); el doble clic busca en la red del nodo de mentira las variables de la hoja (líneas 1221-1222), y esa red está vacía. Las cuatro cosas lanzan \texttt{Null\allowbreak{}Pointer\allowbreak{}Exception}.
+
+En el árbol de «Intervention», la rama de arriba sí lleva variables padre y su menú sale: «Remove subtree», «Add states to branch» y «Set label». «Remove subtree» cambia el árbol de la ventana, que es una copia, y no el resultado del análisis: el resultado no se puede editar, pero la ventana deja hacer como que sí.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+== ID-decide-test.pgmx, Show optimal strategy (OptimalStrategyDialog)
+   editor read-only: false
+   row 1 branch Do test? = [state yes] | parentVariables=null | potential=StrategyTree
+      right click: java.lang.NullPointerException: Cannot invoke "java.util.Collection.toArray()" because "c" is null  at org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential.variablesToAskFor(TreeADDPotential.java:549)
+      double click: java.lang.NullPointerException: Cannot invoke "org.openmarkov.core.model.network.Node.getNodeType()" because the return value of "org.openmarkov.core.model.network.ProbNet.getNode(org.openmarkov.core.model.network.Variable)" is null  at org.openmarkov.gui.dialog.treeadd.TreeADDEditorPanel.editPotential(TreeADDEditorPanel.java:1222)
+   row 5 branch Therapy = [state no] | parentVariables=null | potential=null
+      right click: java.lang.NullPointerException: Cannot invoke "org.openmarkov.core.model.network.potential.Potential.getConditionedVariable()" because the return value of "org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch.getPotential()" is null  at org.openmarkov.gui.dialog.treeadd.TreeADDEditorPanel.possibleRootVariables(TreeADDEditorPanel.java:337)
+      double click: java.lang.NullPointerException: Cannot invoke "org.openmarkov.core.model.network.potential.Potential.getVariables()" because "potential" is null  at org.openmarkov.gui.dialog.treeadd.TreeADDEditorPanel.editPotential(TreeADDEditorPanel.java:1221)
+   (rows 3 "Result of test = negative" and 6 "Result of test = positive": the same as row 1)
+== DAN-decide-test.pgmx, Show optimal strategy (OptimalStrategyDialog)
+   (the same four rows, with the same exceptions)
+== ID-CEA-test-2therapies.pgmx, CEP row 0 (InterventionDialog)
+   editor read-only: false
+   row 1 branch Dec:Test = [state no] | parentVariables=[Finite states variable Therapy ..., Finite states variable Dec:Test ...] | potential=StrategyTree
+      right click: menu filled; showing it needs a screen (IllegalComponentStateException)
+      menu offered: «Remove subtree» «Add states to branch» «Set label»
+      double click: java.lang.NullPointerException: Cannot invoke "org.openmarkov.core.model.network.Node.getNodeType()" because the return value of "org.openmarkov.core.model.network.ProbNet.getNode(org.openmarkov.core.model.network.Variable)" is null  at org.openmarkov.gui.dialog.treeadd.TreeADDEditorPanel.editPotential(TreeADDEditorPanel.java:1222)
+   row 3 branch Therapy = [state no] | parentVariables=null | potential=null
+      right click: java.lang.NullPointerException: ... TreeADDBranch.getPotential() is null  at ...possibleRootVariables(TreeADDEditorPanel.java:337)
+      double click: java.lang.NullPointerException: ... "potential" is null  at ...editPotential(TreeADDEditorPanel.java:1221)
+   row 1, «Remove subtree»: tree in the window, first branch potential=UniformPotential; result tree (CEP), first branch potential=StrategyTree (before: StrategyTree)
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Las dos ventanas enseñan un resultado, que no se edita: abrir el árbol sin menú de edición y sin el doble clic que abre la hoja. Pasar el tercer parámetro, \texttt{read\allowbreak{}Only}, a \texttt{true} no basta hoy: en solo lectura el oyente del ratón sigue construyendo los menús (\hyperref[err:550]{error~550}), y el menú ya falla al construirse. Que el oyente no haga nada en solo lectura arregla las dos cosas.
+
+Prueba: en «Optimal strategy» de \texttt{ID-\allowbreak{}decide-\allowbreak{}test.\allowbreak{}pgmx}, el clic derecho y el doble clic en cualquier rama no lanzan nada ni cambian el árbol; en «Intervention» de \texttt{ID-\allowbreak{}CEA-\allowbreak{}test-\allowbreak{}2therapies.\allowbreak{}pgmx}, tampoco.
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Modelos temporales y evolución temporal}\label{sec:temporal}
 
@@ -10074,6 +10145,95 @@ X [2] distribution with K [1] = 3, K [2] = 5: parameters [6.0]
 Dar a \texttt{Univariate\allowbreak{}Distr\allowbreak{}Potential} su propio \texttt{shift}, como el de \texttt{Augmented\allowbreak{}Prob\allowbreak{}Table\allowbreak{}Potential} (líneas 169-183): con un mapa de cada variable a la del ciclo nuevo, cambiar a la vez las variables, las dos listas (\texttt{classify\allowbreak{}Variables}), las variables de \texttt{distribution\allowbreak{}Table} y sus fórmulas (\texttt{replace\allowbreak{}Variables\allowbreak{}In\allowbreak{}Functions}), para que dos ciclos de la misma variable no se confundan. \texttt{replace\allowbreak{}Variable} (líneas 402-408) ya lo hace para una sola variable.
 
 Prueba: en el modelo de arriba, la utilidad esperada con «Probability distribution» es 30, como con «Table of values»; la relación de X {[}2{]} tiene S {[}2{]} entre sus padres finitos y en su tabla de parámetros, y la fórmula desplegada es 2·\{K {[}2{]}\}.
+
+\setcounter{subsection}{571}
+\subsection[Con 0 ciclos o menos, la evolución temporal no se abre y no avisa]{La casilla «Number of cycles» acepta 0 y números negativos: con ellos, la evolución temporal de un nodo o de los criterios no se abre y no dice nada, y la evaluación calcula sin avisar los ciclos que tiene la red dibujada; en las redes cuyo fichero no da horizonte, 0 es el número que la ventana propone}\label{err:572}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui, inference, core
+\fichakey{Paquete}org.openmarkov.gui.dialog.inference.temporalevolution; org.openmarkov.gui.dialog.inference.common; org.openmarkov.inference.algorithm.temporalevaluation.tasks; org.openmarkov.core.model.network
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/inference/temporalevolution/TemporalEvolutionDialog.java:127-136, 152-159} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/inference/temporalevolution/TraceTemporalEvolutionDialog.java:288, 319, 339-341, 366, 412-414} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/temporalevaluation/tasks/MIDTemporalEvolution.java:124-135, 420, 431} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/inference/common/InferenceOptionsDialog.java:1063-1070} \newline \path{core/src/main/java/org/openmarkov/core/model/network/TemporalNetOperations.java:128-134}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): con el número de ciclos puesto en la red como lo hace la línea 156, lo que hace el hilo de \texttt{Trace\allowbreak{}Temporal\allowbreak{}Evolution\allowbreak{}Dialog} (\texttt{MIDTemporal\allowbreak{}Evolution} y \texttt{get\allowbreak{}Temporal\allowbreak{}Evolution}), para «State {[}0{]}» y para los dos criterios de \path{0_miscellaneous/networks/mid/MID-Chancellor-corrected.pgmx}, y para «State {[}0{]}» de \path{0_miscellaneous/networks/mid/DMHEE/MID-dmhee-3.5.pgmx}; y \texttt{VEEvaluation} de la primera red con varios números de ciclos. Las ventanas no se han abierto: que no se abra nada y que el monitor de progreso no aparezca se ha leído en \texttt{Trace\allowbreak{}Temporal\allowbreak{}Evolution\allowbreak{}Dialog}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}Sí: qué números de ciclos se admiten; en particular, si 0 vale, porque es el que tienen las redes cuyo fichero no da horizonte, y qué significa entonces
+\fichakey{Relacionados}\hyperref[err:561]{error~561}, \hyperref[err:356]{error~356}, \hyperref[err:573]{error~573}
+\end{ficha}
+\paragraph{Qué pasa}
+En un modelo temporal, la evolución temporal (clic derecho sobre un nodo temporal → «Temporal Evolution», o la de la red entera) abre primero una ventana con la casilla «Number of cycles», que propone el número de ciclos guardado en la red (\texttt{Temporal\allowbreak{}Evolution\allowbreak{}Dialog}, líneas 127-136). Si el número es 0 o negativo, al pulsar «OK» la ventana se cierra y no se abre ninguna otra: ni la gráfica ni un aviso.
+
+Por qué pasa. «OK» guarda el número en las opciones de la red sin mirar su signo (líneas 155-156). \texttt{MIDTemporal\allowbreak{}Evolution} prepara una lista de relaciones por ciclo, del 0 al número pedido (líneas 124-135), y después pone cada relación de la red en la lista de su ciclo (líneas 420 y 431). Las dos redes medidas tienen dibujados los ciclos 0 y 1: con 0 ciclos hay una sola lista, y con un número negativo ninguna. Sale una \texttt{Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}, y el hilo de \texttt{Trace\allowbreak{}Temporal\allowbreak{}Evolution\allowbreak{}Dialog} la recoge y no hace nada (líneas 339-341, y 412-414 para los criterios): ese \texttt{catch} está para cuando el usuario pulsa «Cancel» en el monitor de progreso. El monitor tampoco aparece, porque su máximo es el número de ciclos (líneas 319 y 366).
+
+En las cuatro redes del repositorio cuyo fichero no da horizonte (\texttt{MID-\allowbreak{}mammography} y \texttt{MID-\allowbreak{}dmhee-3.5}, \texttt{4.7} y \texttt{4.8}, ver \hyperref[err:356]{error~356}), 0 es lo que la ventana propone: la evolución temporal no se abre si el usuario no cambia el número.
+
+El número queda guardado en la red. La misma casilla del diálogo de opciones de inferencia, que se abre antes de los análisis, también lo acepta sin mirar el signo (\texttt{Inference\allowbreak{}Options\allowbreak{}Dialog}, líneas 1063-1070). Con 0 o menos, la evaluación no añade ningún ciclo a la red (\texttt{Temporal\allowbreak{}Net\allowbreak{}Operations.\allowbreak{}expand\allowbreak{}Network}, línea 131) y calcula la red tal como está dibujada, sin avisar: en \texttt{MID-\allowbreak{}Chancellor-\allowbreak{}corrected}, −3 ciclos dan lo mismo que 1.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+MID-Chancellor-corrected.pgmx (horizonte guardado 20), evolución de «State [0]»:
+ciclos   3 -> 4 resultados (State [0] a State [3])
+ciclos   1 -> 2 resultados (State [0] y State [1])
+ciclos   0 -> java.lang.IndexOutOfBoundsException: Index 1 out of bounds for length 1
+             desde MIDTemporalEvolution.tableProjectAndClassifyPotentials(MIDTemporalEvolution.java:431)
+ciclos  -1 -> java.lang.IndexOutOfBoundsException: Index 1 out of bounds for length 0
+ciclos  -3 -> java.lang.IndexOutOfBoundsException: Index 1 out of bounds for length 0
+evolución por criterio, «cost» y «effectiveness»: 4 resultados con 3 ciclos; la misma excepción con 0 y con -3
+
+MID-dmhee-3.5.pgmx (horizonte guardado 0), evolución de «State [0]»:
+ciclos   1 -> 2 resultados
+ciclos   0 -> java.lang.IndexOutOfBoundsException: Index 1 out of bounds for length 1
+
+MID-Chancellor-corrected.pgmx, utilidad esperada con VEEvaluation:
+ciclos  20 -> 51930.00479114882
+ciclos   2 -> 13707.924476058864
+ciclos   1 -> 6934.026699096832
+ciclos   0 -> 6934.026699096832
+ciclos  -3 -> 6934.026699096832
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Una vez decidido qué números valen, rechazar los demás con la ventana de error normal y dejar el diálogo abierto, en las dos casillas: \texttt{Temporal\allowbreak{}Evolution\allowbreak{}Dialog.\allowbreak{}do\allowbreak{}Ok\allowbreak{}Click\allowbreak{}Before\allowbreak{}Hide} e \texttt{Inference\allowbreak{}Options\allowbreak{}Dialog.\allowbreak{}do\allowbreak{}Ok\allowbreak{}Click\allowbreak{}Before\allowbreak{}Hide}. Son las mismas líneas que arregla el \hyperref[err:561]{error~561}.
+
+Además, que el hilo de \texttt{Trace\allowbreak{}Temporal\allowbreak{}Evolution\allowbreak{}Dialog} no tome cualquier \texttt{Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception} por un «Cancel»: que mire si el monitor se canceló, y si no, que deje llegar el error. Y, si 0 sigue valiendo, que \texttt{MIDTemporal\allowbreak{}Evolution} prepare listas hasta el último ciclo dibujado cuando el número pedido es menor.
+
+Prueba: con «-3» en «Number of cycles», «OK» da un aviso y el diálogo sigue abierto; la evolución temporal de \texttt{MID-\allowbreak{}dmhee-3.5} con su número por omisión se abre o explica por qué no.
+
+\setcounter{subsection}{572}
+\subsection[Tras un «OK» fallido en la evolución temporal, cambiar el escenario hace fallar todo «OK»]{En la ventana de la evolución temporal, un «OK» que falla ---por ejemplo, con un número de ciclos que no es un número--- deja añadidos como hallazgos los estados del escenario; si después se cambia uno, cada «OK» falla con «\ldots{} contradicts the finding \ldots{}, already in the evidence» hasta cerrar con «Cancel»}\label{err:573}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui, core
+\fichakey{Paquete}org.openmarkov.gui.dialog.inference.temporalevolution; org.openmarkov.core.model.network
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/inference/temporalevolution/TemporalEvolutionDialog.java:100, 152-159} \newline \path{core/src/main/java/org/openmarkov/core/model/network/EvidenceCase.java:104-112} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/OkCancelDialog.java:72-83}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): el \texttt{Scope\allowbreak{}Selector\allowbreak{}Panel} real de \path{0_miscellaneous/networks/mid/MID-mammography.pgmx}, construido como en la línea 142, y los pasos de las líneas 153-158 para tres «OK»: con «abc», y con «10» dos veces después de cambiar en el panel el estado de «Breast density»; y lo mismo sin cambiarlo. El título y el texto del aviso, con \texttt{Exception\allowbreak{}Dialog.\allowbreak{}get\allowbreak{}Title\allowbreak{}And\allowbreak{}Message}. El diálogo no se ha abierto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:561]{error~561}, \hyperref[err:572]{error~572}
+\end{ficha}
+\paragraph{Qué pasa}
+Si el modelo tiene una decisión sin política con predecesores informativos, la ventana de la evolución temporal enseña un escenario: un desplegable con un estado para cada predecesor. Así es en \texttt{MID-\allowbreak{}mammography}, con la decisión «Mamm frequency» y los predecesores «Breast density», «Family history» e «History of breast biopsy». Si un «OK» falla y el diálogo sigue abierto, y después el usuario cambia un estado del escenario, ningún «OK» vuelve a funcionar: cada uno da «Evidence is incompatible with other: The finding Breast density = categories 3-4 contradicts the finding Breast density = categories 1-2, already in the evidence.», sobre un hallazgo que el usuario no ha puesto. Solo sale de ahí con «Cancel» y volviendo a abrir la ventana. Si no cambia el escenario, el segundo «OK» pasa (medido).
+
+Basta un número de ciclos que no es un número para que el primer «OK» falle (\hyperref[err:561]{error~561}).
+
+Por qué pasa. \texttt{Temporal\allowbreak{}Evolution\allowbreak{}Dialog} guarda una copia de la evidencia al abrirse (línea 100). En \texttt{do\allowbreak{}Ok\allowbreak{}Click\allowbreak{}Before\allowbreak{}Hide}, añade a esa copia los estados del escenario como hallazgos (línea 153) antes de leer el número de ciclos (línea 155). Si después algo falla, \texttt{Ok\allowbreak{}Cancel\allowbreak{}Dialog} (líneas 72-83) deja el diálogo abierto, pero la copia se queda con los hallazgos. En el siguiente «OK», \texttt{Evidence\allowbreak{}Case.\allowbreak{}add\allowbreak{}Finding} (líneas 104-112) no añade un hallazgo igual al que ya está, pero rechaza uno distinto sobre la misma variable.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+decisión: Mamm frequency
+escenario ofrecido: [Breast density:categories 1-2(0), Family history:no(0), History of breast biopsy:negative(0)]
+OK 1 con «abc»: no es un número (error 561); el diálogo sigue abierto; hallazgos ya añadidos: [Breast density:categories 1-2(0), Family history:no(0), History of breast biopsy:negative(0)]
+se cambia «Breast density» a «categories 3-4»
+OK 2 con «10»: lanza IncompatibleEvidenceException$EvidenceIsIncompatibleWithOther; el diálogo sigue abierto
+   ventana EXPECTED: title=Evidence is incompatible with other, message=The finding Breast density = categories 3-4 contradicts the finding Breast density = categories 1-2, already in the evidence.
+OK 3 con «10»: lo mismo
+
+sin cambiar el escenario, tras el mismo OK 1:
+OK 2 con «10»: pasa; la evolución se calcularía con [Breast density:categories 1-2(0), Family history:no(0), History of breast biopsy:negative(0)]
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+En \texttt{do\allowbreak{}Ok\allowbreak{}Click\allowbreak{}Before\allowbreak{}Hide}, añadir el escenario en cada «OK» a una copia nueva de la evidencia del editor, no a la que guarda el diálogo. El arreglo del \hyperref[err:561]{error~561}, que lee el número antes de tocar nada, quita el camino medido; la copia nueva lo quita también para cualquier otro fallo del mismo «OK».
+
+Prueba: con \texttt{MID-\allowbreak{}mammography}, un «OK» con «abc», el escenario cambiado y otro «OK» con «10» abren la evolución con el escenario nuevo.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Coste-efectividad y análisis de sensibilidad}\label{sec:coste}
@@ -12340,6 +12500,57 @@ Quitar la línea 182.
 
 Prueba: un análisis «CE-Spider diagram» no escribe nada en la salida estándar.
 
+\setcounter{subsection}{573}
+\subsection[Si la utilidad no depende del parámetro, el análisis de sensibilidad dibuja curvas que caen a cero o falla]{En el análisis de sensibilidad, cuando la utilidad esperada no depende del parámetro analizado ---por ejemplo, la prevalencia con un hallazgo en la enfermedad---, «Plot (one-way analysis)», el tornado y la araña, y «Map (two-way analysis)» dan, con el ámbito de una decisión, el valor de cada opción en el primer punto y cero en los demás, o fallan con \texttt{Array\allowbreak{}Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}; con el ámbito global, leen fuera de la tabla}\label{err:574}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}inference, core, gui
+\fichakey{Paquete}org.openmarkov.inference.algorithm.variableElimination.tasks; org.openmarkov.core.model.network.potential; org.openmarkov.gui.sensitivityAnalysis.dialog
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VESensAnPlot.java:85-91} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VESensAnTornadoSpider.java:95-99} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VESensAnMap.java:89-93} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/TablePotential.java:727-750} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/StrategicTablePotential.java:103-136} \newline \path{gui/src/main/java/org/openmarkov/gui/sensitivityAnalysis/dialog/PlotDialog.java:252-255} \newline \path{gui/src/main/java/org/openmarkov/gui/sensitivityAnalysis/dialog/TornadoSpiderDialog.java:590-596} \newline \path{gui/src/main/java/org/openmarkov/gui/sensitivityAnalysis/dialog/MapDialog.java:286-298}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): \texttt{VESensAnPlot}, \texttt{VESensAnTornadoSpider} y \texttt{VESensAnMap} sobre \path{0_miscellaneous/networks/id/ID-decide-test.pgmx}, con los hallazgos que les pasa la ventana y una variación del 20~\% sobre el valor de referencia en 4 intervalos (5 puntos). Lo que leen de esas tablas \texttt{Plot\allowbreak{}Dialog}, \texttt{Tornado\allowbreak{}Spider\allowbreak{}Dialog} y \texttt{Map\allowbreak{}Dialog}, que necesitan pantalla, y que la excepción acaba en la ventana de error inesperado, se ha leído en el código
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:52]{error~52}
+\end{ficha}
+\paragraph{Qué pasa}
+Camino del usuario: abrir \path{0_miscellaneous/networks/id/ID-decide-test.pgmx}, poner en modo edición el hallazgo Disease = present y pedir el análisis de sensibilidad «Plot (one-way analysis)» del parámetro «prevalence» con el ámbito de la decisión «Therapy». El diálogo añade el escenario que propone, Do test? = no y Result of test = not done. Con la enfermedad observada, la prevalencia ya no cambia nada, y la gráfica debería tener dos rectas, en 4 y en 7,25. \texttt{VESensAnPlot} da a cada opción su valor en el primer punto y 0 en los otros cuatro, y la gráfica dibuja esas caídas a cero como si fueran utilidades, sin aviso.
+
+Con el ámbito de la decisión «Do test?», que no tiene escenario, el análisis falla con \texttt{Array\allowbreak{}Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}. Con el ámbito global, \texttt{VESensAnPlot} da un solo número, y \texttt{Plot\allowbreak{}Dialog} (líneas 252-255) lee una casilla por punto: leído en el código, la segunda lectura ya se sale de la tabla.
+
+Por qué pasa. \texttt{VESensAnPlot} pide a \texttt{VEEvaluation} la utilidad condicionada a la variable de iteración del parámetro y, si hay ámbito de decisión, a la decisión, y la reordena a ese orden (línea 90). Pero la utilidad solo lleva las variables de las que depende, y con el hallazgo no depende de la iteración. Reordenar a más variables de las que hay no está previsto: \texttt{Table\allowbreak{}Potential.\allowbreak{}reorder} (líneas 727-750) copia los valores en las casillas del primer estado de la variable que falta y deja ceros en el resto, como ya contaba el \hyperref[err:52]{error~52}; \texttt{Strategic\allowbreak{}Table\allowbreak{}Potential.\allowbreak{}reorder}, que es la utilidad que sale cuando queda otra decisión por eliminar, da a su lista de árboles de estrategia el tamaño de la tabla vieja (línea 112) y se sale de ella (línea 136). Sin decisión no se reordena, y los diálogos leen la tabla como si tuviera un valor por punto.
+
+\texttt{VESensAnTornadoSpider} (línea 98) y \texttt{VESensAnMap} (línea 92) hacen lo mismo. Con el escenario de «Therapy», los tres parámetros que el hallazgo deja sin efecto (prevalence, sensitivity y specificity) dan al tornado y a la araña la misma tabla con ceros, y el mapa de prevalence y specificity sale con 48 ceros en 50 casillas; con «Do test?», los dos fallan; con el ámbito global dan un solo número, que la araña (\texttt{Tornado\allowbreak{}Spider\allowbreak{}Dialog}, línea 596) y el mapa (\texttt{Map\allowbreak{}Dialog}, línea 290) leen como una tabla entera (leído). El \hyperref[err:52]{error~52} era lo mismo en «Show expected utility», y se corrigió en \texttt{d592f80} añadiendo a la utilidad, antes de reordenarla, las variables que le faltan.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+ID-decide-test.pgmx, «prevalence», 5 puntos
+sin hallazgos, Therapy:
+  Therapy = no:  9.3280 9.2440 9.1600 9.0760 8.9920
+  Therapy = yes: 8.1380 8.1240 8.1100 8.0960 8.0820
+Disease = present, Do test? = no, Result of test = not done, Therapy:
+  VEEvaluation.getUtility sobre [Therapy] = [4.0, 7.25]
+  VESensAnPlot sobre [***Iteration***, Therapy] = [4.0, 0.0, 0.0, 0.0, 0.0, 7.25, 0.0, 0.0, 0.0, 0.0]
+  Therapy = no:  4.0000 0.0000 0.0000 0.0000 0.0000
+  Therapy = yes: 7.2500 0.0000 0.0000 0.0000 0.0000
+  tornado y araña de prevalence, sensitivity y specificity: la misma tabla
+  mapa de prevalence y specificity: 50 casillas, 48 a cero
+Disease = present, Do test?:
+  VESensAnPlot: ArrayIndexOutOfBoundsException: Index 5 out of bounds for length 2
+     at StrategicTablePotential.reorder(StrategicTablePotential.java:136)
+     at VESensAnPlot.<init>(VESensAnPlot.java:90)
+  VESensAnTornadoSpider: Index 5 out of bounds for length 2
+  VESensAnMap: Index 25 out of bounds for length 2
+Disease = present, ámbito global:
+  VESensAnPlot sobre [] = [7.25]
+  tornado y araña de prevalence, sensitivity y specificity sobre [] = [7.25]
+  mapa: 1 casilla
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+En los tres \texttt{VESensAn*}, añadir a la utilidad las variables de condición que le falten antes de reordenarla, como hace \texttt{VEExpected\allowbreak{}Utility\allowbreak{}Decision.\allowbreak{}resolve} desde el \hyperref[err:52]{error~52}, y hacerlo también sin decisión, con la variable de iteración (y la segunda, en el mapa), para que los diálogos reciban siempre un valor por punto.
+
+Prueba: en el caso de arriba, «Plot» con «Therapy» da 4 y 7,25 en los cinco puntos; con «Do test?» no falla; y con el ámbito global da 7,25 en los cinco puntos; el tornado, la araña y el mapa, igual.
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Simulación de sucesos discretos}\label{sec:des}
 
@@ -14266,6 +14477,96 @@ Medido:
 Comprobar el número antes de calcular nada: un entero de 1 en adelante, leído con \texttt{Integer.\allowbreak{}parse\allowbreak{}Int}, y si no lo es, decirlo en el propio diálogo y no seguir, como hace desde el \hyperref[err:469]{error~469} la casilla de la disposición a pagar.
 
 Prueba: con «10 000», «10k», «-5», «0» y «3000000000», el diálogo dice que el número de muestras no vale y no calcula; con «10000» sigue como ahora.
+
+\setcounter{subsection}{574}
+\subsection[En las tablas de una red de sucesos se pueden editar las filas de cabecera, y lo escrito cambia el parámetro de otra casilla]{En el panel de la relación de un suceso o de un nodo con tabla de transiciones de una red de sucesos, las filas de cabecera (los estados de los padres) abren el editor de la casilla: un número escrito ahí va al parámetro de otra configuración, sin que la tabla lo enseñe, y un texto lo pone a 0}\label{err:575}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog.common; org.openmarkov.gui.component
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/TableWithEventsPanel.java:174, 211, 371} \newline \path{gui/src/main/java/org/openmarkov/gui/component/ValuesTableWithEvents.java:151, 420-426} \newline \path{gui/src/main/java/org/openmarkov/gui/component/ValuesTable.java:161} \newline \path{gui/src/main/java/org/openmarkov/gui/component/TableWithEventsModel.java:50-63} \newline \path{gui/src/main/java/org/openmarkov/gui/action/EventTablePotentialValueEdit.java:136-140}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): los paneles de las relaciones de «Onset», «Ill», «Checkup» y «Death» de \path{io/src/test/resources/DES-illness.pgmx}, creados como los crea la ventana de la relación (\texttt{Potential\allowbreak{}Panel\allowbreak{}Manager.\allowbreak{}create\allowbreak{}Potential\allowbreak{}Panel}); en cada casilla de la tabla que se ve, si deja empezar a editar (\texttt{edit\allowbreak{}Cell\allowbreak{}At}); en «Onset», «7» y después «placebo» escritos en dos casillas de cabecera con el editor de la tabla (\texttt{edit\allowbreak{}Cell\allowbreak{}At} y \texttt{stop\allowbreak{}Cell\allowbreak{}Editing}, que es lo que hace Intro), y la relación del nodo leída después. La ventana no se abre sin pantalla
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:505]{error~505}, \hyperref[err:544]{error~544}, \hyperref[err:554]{error~554}
+\end{ficha}
+\paragraph{Qué pasa}
+En una red de simulación de sucesos discretos, la relación de un suceso (\texttt{Distribution\allowbreak{}Table\allowbreak{}Potential\allowbreak{}Panel}) o de un nodo con tabla de transiciones (\texttt{Transition\allowbreak{}Table\allowbreak{}Potential\allowbreak{}Panel}) se edita en una tabla cuyas primeras filas son la cabecera: los estados de los padres de cada columna. Debajo están los valores. En «Onset» hay dos filas de cabecera (la terapia y el sexo) y una de valores (el parámetro «nu»).
+
+\texttt{Table\allowbreak{}With\allowbreak{}Events\allowbreak{}Panel} calcula la primera fila editable (línea 371) y se la da al modelo y al pintor de las casillas, pero no a la tabla (líneas 174 y 211): \texttt{Values\allowbreak{}Table\allowbreak{}With\allowbreak{}Events} guarda la suya en un campo propio (línea 151) que nadie cambia y vale 0. La tabla decide qué casilla tiene editor con esa fila (\texttt{Values\allowbreak{}Table}, línea 161). La regla del modelo, que no deja editar la cabecera (\texttt{Table\allowbreak{}With\allowbreak{}Events\allowbreak{}Model.\allowbreak{}is\allowbreak{}Cell\allowbreak{}Editable}, líneas 50-63), no llega a la tabla que se ve, que es una copia partida del modelo sin sus reglas (\hyperref[err:505]{error~505}). Así, todas las filas de cabecera abren el editor.
+
+Lo que se escribe en una casilla de cabecera llega a \texttt{Event\allowbreak{}Table\allowbreak{}Potential\allowbreak{}Value\allowbreak{}Edit}, que calcula de la fila qué valor cambiar (líneas 136-140) y cambia el parámetro de otra configuración: «7» en la casilla «none» de la columna «none, male» cambia el parámetro de «none, female». La tabla sigue enseñando «none» y los parámetros de antes, porque tras la edición no se repinta (\hyperref[err:505]{error~505}). Un texto, como «placebo», pone el parámetro a 0 y saca en la consola una traza de \texttt{jeval} (\hyperref[err:554]{error~554}). La simulación usa después los parámetros cambiados.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+relation of Onset: DistributionTablePotential
+rows 3, columns 5 (1 fixed), first editable row 0
+row 0: [none editor=yes] [none editor=yes] [drug editor=yes] [drug editor=yes]
+row 1: [male editor=yes] [female editor=yes] [male editor=yes] [female editor=yes]
+row 2: [2.0 editor=yes] [3.0 editor=yes] [5.0 editor=yes] [6.0 editor=yes]
+before: parameters [2.0, 5.0, 3.0, 6.0]
+edit row 0 col 1 (none): started=true, editor JTextField
+   typed 7 and Enter: stopCellEditing=true
+   cell now «none»; node relation parameters [2.0, 5.0, 7.0, 6.0]
+edit row 1 col 2 (female): started=true, editor JTextField
+   typed 7 and Enter: stopCellEditing=true
+   cell now «female»; node relation parameters [2.0, 5.0, 7.0, 7.0]
+same rows in the table that is shown (scrollable part): row 0: [none] [none] [drug] [drug] row 1: [male] [female] [male] [female] row 2: [2.0] [3.0] [5.0] [6.0]
+node Onset (DistributionTablePotential, DistributionTablePotentialPanel): header rows of the model 2, first editable row of the table 0; header rows that open an editor: row 0=yes row 1=yes
+node Ill (TransitionTablePotential, TransitionTablePotentialPanel): header rows of the model 1, first editable row of the table 0; header rows that open an editor: row 0=yes
+node Checkup (DistributionTablePotential, DistributionTablePotentialPanel): header rows of the model 1, first editable row of the table 0; header rows that open an editor: row 0=yes
+node Death (DistributionTablePotential, DistributionTablePotentialPanel): header rows of the model 2, first editable row of the table 0; header rows that open an editor: row 0=yes row 1=yes
+-- the same with «placebo» (fresh network):
+net.sourceforge.jeval.EvaluationException: Expression is invalid.
+Caused by: java.lang.NumberFormatException: For input string: "placebo"
+   typed «placebo» and Enter: stopCellEditing=true
+   cell now «none»; node relation parameters [2.0, 5.0, 0.0, 6.0]
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Dar a la tabla la primera fila editable al crearla (líneas 174 y 211): \texttt{values\allowbreak{}Table\allowbreak{}With\allowbreak{}Events.\allowbreak{}set\allowbreak{}First\allowbreak{}Editable\allowbreak{}Row(\allowbreak{}first\allowbreak{}Editable\allowbreak{}Row)}, como hace \texttt{Table\allowbreak{}Potential\allowbreak{}Panel.\allowbreak{}set\allowbreak{}First\allowbreak{}Editable\allowbreak{}Row} con las tablas de probabilidad (líneas 126-128). Si se arregla la pérdida de reglas de la copia partida (\hyperref[err:505]{error~505}), también dejaría de editarse la cabecera; basta con una de las dos cosas.
+
+Prueba: en el panel de «Onset» de \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}, las dos filas de cabecera no abren el editor y la de «nu» sí; en el de «Ill», la fila de cabecera tampoco.
+
+\setcounter{subsection}{575}
+\subsection[Una fila del fichero de datos de la simulación con menos valores que la cabecera da un error no previsto]{En el fichero de datos de entrada de la simulación de sucesos, una fila con menos valores que la cabecera ---también una con el último valor vacío, como «female,», o una línea en blanco--- para la simulación con una \texttt{Array\allowbreak{}Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}, que sale en la ventana de error no previsto}\label{err:576}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.desnets; org.openmarkov.gui.window
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/desnets/DataFromFile.java:63-70, 108-115} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/ChanceEvaluation.java:71} \newline \path{gui/src/main/java/org/openmarkov/gui/window/InferenceHandler.java:403-409}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): la simulación como la lanza el menú, \texttt{new DESInference(\allowbreak{}red,\allowbreak{}\ monitor)}, con \path{io/src/test/resources/DES-illness.pgmx}, una serie de 4 individuos y, en las opciones de Monte Carlo, cuatro ficheros de datos que solo cambian en su segunda fila de datos. La ventana que le toca a la excepción, con \texttt{OMException\allowbreak{}Handler.\allowbreak{}typeOf}; la ventana no se ha abierto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:507]{error~507}
+\end{ficha}
+\paragraph{Qué pasa}
+Las opciones de Monte Carlo de una red de sucesos permiten elegir un fichero de datos de entrada («Add Input File»): un CSV cuya primera fila nombra nodos y cuyas filas siguientes dan sus valores, una por individuo. Si una fila tiene menos valores que la cabecera, la simulación se para en ese individuo con una \texttt{Array\allowbreak{}Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}, que no recoge nadie y sale en la ventana de error no previsto, la que pide enviar el fallo a los desarrolladores. Pasa aunque la columna que falta no sea de ningún nodo de la red: en la medida, «Age» no lo es.
+
+Tres casos corrientes dan una fila corta. Una fila a la que le falta el último valor; una fila con el último valor vacío, como «female,», que es como una hoja de cálculo guarda una casilla vacía; y una línea en blanco entre filas o al final.
+
+Por qué pasa. El constructor de \texttt{Data\allowbreak{}From\allowbreak{}File} (líneas 63-70) parte cada fila con \texttt{split(\allowbreak{}",")}, que da tantos trozos como valores tiene la fila y quita los vacíos del final: «female,» y una línea en blanco dan un solo trozo. Al empezar cada individuo, \texttt{Chance\allowbreak{}Evaluation} (línea 71) llama a \texttt{get\allowbreak{}Input\allowbreak{}Values} (líneas 108-115), que lee en la fila la posición de cada columna de la cabecera sin mirar si existe. La simulación corre en el hilo que lanza \texttt{Inference\allowbreak{}Handler.\allowbreak{}monte\allowbreak{}Carlo\allowbreak{}Simulation} (líneas 403-409), que solo recoge las excepciones de lectura y las de OpenMarkov.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+== completo.csv: [«Sex,Age», «male,50», «female,61»]
+   simula hasta la ventana de resultados (HeadlessException al abrirla)
+== fila-corta.csv: [«Sex,Age», «male,50», «female»]
+   lanza java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
+      en org.openmarkov.gui.desnets.DataFromFile.getInputValues(DataFromFile.java:112)
+   ventana RUNTIME
+== ultimo-vacio.csv: [«Sex,Age», «male,50», «female,»]
+   lanza java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
+   ventana RUNTIME
+== linea-en-blanco.csv: [«Sex,Age», «male,50», «», «female,61»]
+   lanza java.lang.ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
+   ventana RUNTIME
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Comprobar el fichero al leerlo, en el constructor de \texttt{Data\allowbreak{}From\allowbreak{}File}: partir las filas con \texttt{split(\allowbreak{}",",\allowbreak{}\ -1)}, que conserva los valores vacíos, saltarse las líneas en blanco y, si una fila no tiene tantos valores como la cabecera, rechazar el fichero con una excepción de OpenMarkov que diga el fichero y la línea. Es el mismo sitio y la misma forma de avisar que pide el \hyperref[err:507]{error~507} para los ficheros que no se pueden leer.
+
+Prueba: con el fichero de la fila «female», la simulación no empieza y el aviso nombra el fichero y la línea 3; con una línea en blanco al final, la simulación se hace.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Abrir y guardar redes}\label{sec:ficheros}
@@ -23502,6 +23803,171 @@ Que el motivo de un borrado dependa solo de la red y de la profundidad a que ha 
 
 Prueba: en \texttt{HeadToHead2.csv}, los caminos H1, H4 y H5 de arriba enseñan el mismo motivo en cada fila, y los dos caminos de la segunda medida aprenden la misma red.
 
+\setcounter{subsection}{576}
+\subsection[Aprendizaje interactivo: «Block edit» con la tabla vacía y «Unblock edit» sin nada bloqueado dan un error no previsto]{En el aprendizaje interactivo, «Block edit» con la tabla de propuestas vacía, y «Unblock edit» cuando no hay ninguna propuesta bloqueada, acaban en \texttt{Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}, que sale en la ventana de los errores no previstos}\label{err:577}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}learning.gui
+\fichakey{Paquete}org.openmarkov.learning.gui.interactive
+\fichakey{Ficheros}\path{learning.gui/src/main/java/org/openmarkov/learning/gui/interactive/EditProposalTable.java:104-117, 123-130} \newline \path{learning.gui/src/main/java/org/openmarkov/learning/gui/interactive/InteractiveLearningDialog.java:315-321, 417-423} \newline \path{learning.gui/src/main/java/org/openmarkov/learning/gui/interactive/BlockedEditDialog.java:102-104}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): las dos ventanas (\texttt{Interactive\allowbreak{}Learning\allowbreak{}Dialog} y \texttt{Blocked\allowbreak{}Edit\allowbreak{}Dialog}) creadas sin su constructor, con sus tablas reales (\texttt{Edit\allowbreak{}Proposal\allowbreak{}Table}), sus botones y el ascenso de colinas con K2 sobre \path{learning.algorithm/src/test/resources/network/HeadToHead2.csv}; \texttt{update\allowbreak{}UI}, que es lo que hacen «Show blocked» y cada «Apply edit», y los métodos de los botones «Block edit» y «Unblock edit»; la ventana en que sale la excepción, con \texttt{OMException\allowbreak{}Handler.\allowbreak{}type\allowbreak{}Of}. Que un doble clic no llegue a una tabla sin filas se ha leído en el código
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}
+\end{ficha}
+\paragraph{Qué pasa}
+En la ventana «Interactive learning», el botón «Block edit» sigue encendido cuando la tabla de propuestas está vacía, que es como queda al terminar el aprendizaje: entonces solo se apagan «Apply edit» y «Complete phase» (líneas 421-423). Pulsarlo lanza \texttt{Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}, y sale la ventana de los errores que ningún desarrollador previó.
+
+Lo mismo pasa en la ventana de las propuestas bloqueadas, la que abre «Show blocked»: con la lista vacía ---lo normal si no se ha bloqueado nada, y también después de desbloquear la última---, «Unblock edit» lanza la misma excepción. En los dos casos no se pierde nada: el algoritmo y la red quedan como estaban.
+
+Por qué pasa: al llenar la tabla, \texttt{Edit\allowbreak{}Proposal\allowbreak{}Table.\allowbreak{}populate\allowbreak{}Table} elige la fila 0 aunque no haya filas (línea 129). La selección de una \texttt{JTable} no sabe cuántas filas hay, así que \texttt{get\allowbreak{}Selected\allowbreak{}Row} devuelve 0, y \texttt{get\allowbreak{}Selected\allowbreak{}Edit} y \texttt{get\allowbreak{}Selected\allowbreak{}Edit\allowbreak{}Proposal} piden la fila 0 de una lista vacía. Su comentario dice que devuelven \texttt{null} si no hay fila elegida, y los botones se fían de eso.
+
+Un doble clic sobre la tabla, que llama a lo mismo, no llega con la tabla vacía: sin filas, la tabla no ocupa sitio en su panel y el clic lo recibe el panel (leído).
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+HeadToHead2.csv, ascenso de colinas con K2; al abrir, «Show blocked»: tabla de bloqueadas con 0 filas, fila elegida 0
+   «Unblock edit»: java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0   (RUNTIME: ventana de error no previsto)
+        at EditProposalTable.getSelectedEditProposal(EditProposalTable.java:115)
+        at BlockedEditDialog.btnUnblockEditActionPerformed(BlockedEditDialog.java:103)
+Tras aplicar las 8 propuestas: tabla con 0 filas, fila elegida 0; «Apply edit» y «Complete phase» apagados
+   «Block edit»: java.lang.IndexOutOfBoundsException: Index 0 out of bounds for length 0   (RUNTIME)
+        at EditProposalTable.getSelectedEdit(EditProposalTable.java:106)
+        at InteractiveLearningDialog.btnBlockEditActionPerformed(InteractiveLearningDialog.java:317)
+Bloquear la primera fila, desbloquearla y pulsar otra vez «Unblock edit»: la misma excepción
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+En \texttt{populate\allowbreak{}Table}, elegir la fila 0 solo si hay filas; así los dos métodos devuelven \texttt{null} con la tabla vacía, «Block edit» ya no hace nada con \texttt{null} y desbloquear \texttt{null} no cambia la lista. Y apagar «Block edit» y «Unblock edit» cuando su tabla está vacía, como se apaga «Apply edit».
+
+Prueba: una \texttt{Edit\allowbreak{}Proposal\allowbreak{}Table} llenada con una lista vacía devuelve \texttt{null} en \texttt{get\allowbreak{}Selected\allowbreak{}Edit} y en \texttt{get\allowbreak{}Selected\allowbreak{}Edit\allowbreak{}Proposal}, y los dos botones, con su tabla vacía, no lanzan nada.
+
+\setcounter{subsection}{577}
+\subsection[Tras evaluar o aprender una red, el editor falla al quitar un nodo con padres o al enlazar un nodo nuevo]{Después de evaluar la red abierta con una medida de puntuación, o de aprender una red, la red sigue avisando de cada edición a las métricas (y, tras el PC, al propio algoritmo): en el editor, quitar un nodo que tiene padres o enlazar un nodo nuevo acaba en la ventana de error no previsto, cada evaluación hace más lenta cada edición de enlaces, y en la red aprendida con el PC un enlace trazado queda sin dirección}\label{err:578}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}bnEvaluation, learning.metric, learning.algorithm
+\fichakey{Paquete}org.openmarkov.bnEvaluation; org.openmarkov.learning.metric; org.openmarkov.learning.algorithm.scoreAndSearch; org.openmarkov.learning.algorithm.pc
+\fichakey{Ficheros}\path{bnEvaluation/src/main/java/org/openmarkov/bnEvaluation/NetEvaluator.java:210-214} \newline \path{bnEvaluation/src/main/java/org/openmarkov/bnEvaluation/dialog/BNEvaluationDialog.java:232-235, 395} \newline \path{learning.metric/src/main/java/org/openmarkov/learning/metric/Metric.java:87-92, 155-190, 260-338} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/scoreAndSearch/ScoreAndSearchAlgorithm.java:42-46} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/pc/PCAlgorithm.java:131, 339-366, 345-352} \newline \path{learning.gui/src/main/java/org/openmarkov/learning/gui/LearningDialog.java:909-929}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): \path{learning.algorithm/src/test/resources/network/BN-asia.pgmx} abierta con \texttt{NetsIO.\allowbreak{}open\allowbreak{}Network\allowbreak{}File} y con el deshacer activado, como la abre el editor; \texttt{Network\allowbreak{}Database\allowbreak{}Coherence.\allowbreak{}analyze} y \texttt{Net\allowbreak{}Evaluator.\allowbreak{}run\allowbreak{}Evaluator} con \path{learning.algorithm/src/test/resources/network/BN-asia10k.csv} y las seis medidas de puntuación, o solo K2, como hace «OK»; después, las ediciones que hace el editor: \texttt{Add\allowbreak{}Node\allowbreak{}Edit}, \texttt{Multi\allowbreak{}Add\allowbreak{}Link\allowbreak{}Edit} (trazar un enlace), \texttt{CRemove\allowbreak{}Node\allowbreak{}Edit} (lo que hace \texttt{Remove\allowbreak{}Selected\allowbreak{}Edit} con un nodo) y deshacer. Lo mismo sobre la red que deja \texttt{Learning\allowbreak{}Manager.\allowbreak{}learn} con el ascenso de colinas (K2), el TAN (clase Bronchitis) y el PC sobre la misma base. Que la excepción llegue al manejador global se ha leído en \texttt{Visual\allowbreak{}Network.\allowbreak{}remove\allowbreak{}Selected\allowbreak{}Objects} y \texttt{finish\allowbreak{}Link\allowbreak{}Creation}, que solo recogen \texttt{Do\allowbreak{}Edit\allowbreak{}Exception}; cómo queda el lienzo después no se ha mirado
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:580]{error~580}
+\end{ficha}
+\paragraph{Qué pasa}
+Tools → «Bayesian network evaluation» evalúa por omisión la red abierta en el editor («Network already open»). Si entre las medidas hay alguna de puntuación («Bayesian», «AIC», «Entropy», «BDe», «K2», «MDL»), cada una se apunta como oyente de las ediciones de esa red, y nadie la quita: la red de la pestaña sigue avisándolas después de cerrar la evaluación, una más por medida en cada evaluación.
+
+Tras cada enlace añadido, quitado o invertido, cada oyente recalcula las puntuaciones de su caché para el nodo de llegada, recorriendo la base de casos entera una vez por cada otro nodo; y la base se queda en memoria mientras la red esté abierta (leído). Y la caché no sabe de nodos que cambian: quitar en el editor un nodo que tiene padres, o crear un nodo y enlazarlo (o enlazar cualquier otra cosa después de crearlo), acaba en \texttt{Null\allowbreak{}Pointer\allowbreak{}Exception} o \texttt{Array\allowbreak{}Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception} dentro de la métrica. La edición ya está hecha y apuntada para deshacer cuando la métrica lanza, así que el usuario ve la ventana de error no previsto con el nodo quitado o el enlace puesto; deshacer ese enlace vuelve a lanzar.
+
+La red que deja el aprendizaje tiene el mismo problema, por la misma causa. El ascenso de colinas y los clasificadores (\texttt{Score\allowbreak{}And\allowbreak{}Search\allowbreak{}Algorithm}, y además KDB y FAN con su métrica sin condicionar) apuntan su métrica en la red que aprenden, y esa misma red es la que se abre en la pestaña nueva (\texttt{Learning\allowbreak{}Dialog}, líneas 909-929). El PC se apunta a sí mismo (línea 131): tras aprender, el enlace que el usuario traza en el editor queda sin dirección (medido con uno; la rama de las líneas 345-352 trata así toda \texttt{Add\allowbreak{}Link\allowbreak{}Edit}), y quitar un nodo con padres falla en \texttt{Skeleton\allowbreak{}Discovery.\allowbreak{}on\allowbreak{}Edit\allowbreak{}Executed}.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+BN-asia.pgmx evaluada con BN-asia10k.csv (10000 casos) y las seis medidas de puntuación:
+   antes de evaluar: 20 oyentes; añadir y deshacer un enlace: 0,22 ms
+   tras 1, 2 y 3 evaluaciones: 26, 32 y 38 oyentes; 5,51, 8,86 y 11,77 ms
+Tras una evaluación con solo K2:
+   quitar X-ray (tiene padre): NullPointerException: ... because "destinationNode" is null
+        at Metric.score(Metric.java:186) ... at PNEdit.executeEdit(PNEdit.java:99)
+        X-ray ya no está en la red; deshacer disponible
+   quitar VisitToAsia (sin padres): sin error
+   nodo nuevo N y enlace N -> Smoker: ArrayIndexOutOfBoundsException: Index -1 out of bounds for length 8 (Util.java:78)
+   nodo nuevo N y enlace Smoker -> N: NullPointerException; el enlace queda puesto; deshacerlo: NullPointerException
+   nodo nuevo N y después VisitToAsia -> Smoker: NullPointerException (Cache.java:124)
+Control, evaluada solo con la verosimilitud: 20 oyentes; nodo nuevo y enlace N -> Smoker sin error
+Red aprendida (automático) de BN-asia10k.csv:
+   ascenso de colinas K2: oyente K2Metric; quitar X-ray: NullPointerException (Metric.java:186); N -> Smoker: ArrayIndexOutOfBoundsException
+   TAN, clase Bronchitis: oyente ConditionalMutualInformationMetric; quitar Dyspnea: NullPointerException (ConditionalMutualInformationMetric.java:115)
+   PC: oyente PCAlgorithm; enlace VisitToAsia -> Smoker trazado: queda VisitToAsia--Smoker, sin dirección
+       quitar X-ray: IllegalArgumentException: Nodes cannot be null. (NodePair.java:39, desde SkeletonDiscovery.onEditExecuted)
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que lo que se apunta como oyente para calcular algo sobre una red se borre al acabar. En la evaluación, \texttt{Net\allowbreak{}Evaluator.\allowbreak{}calculate\allowbreak{}Score} debe quitar la métrica (\texttt{remove\allowbreak{}Listener}) después de \texttt{get\allowbreak{}Score}, o puntuar una copia de la red. En el aprendizaje, al terminar ---tras \texttt{learn} en el automático; con «Finish» o al cerrar la ventana en el interactivo, porque mientras dura sí hacen falta---, quitar la métrica de \texttt{Score\allowbreak{}And\allowbreak{}Search\allowbreak{}Algorithm}, la métrica sin condicionar de KDB y FAN, y el \texttt{PCAlgorithm}. \texttt{Learning\allowbreak{}Evaluator} evalúa redes que tira, así que no lo nota.
+
+Prueba: tras evaluar \texttt{BN-\allowbreak{}asia.\allowbreak{}pgmx} con las seis medidas, la red tiene los mismos oyentes que antes y quitar X-ray o enlazar un nodo nuevo no lanza; tras aprender con el ascenso de colinas, el TAN y el PC, lo mismo, y en la red del PC un enlace trazado queda dirigido.
+
+\setcounter{subsection}{578}
+\subsection[La red recién aprendida conserva las reglas del aprendizaje: el editor rechaza enlaces que, guardada y abierta otra vez, acepta]{La red recién aprendida conserva las reglas que el algoritmo puso para aprender ---el número máximo de padres de los clasificadores y del ascenso de colinas, y la de la red modelo---: el editor rechaza enlaces que la misma red acepta después de guardarla y volver a abrirla, porque el fichero no las lleva}\label{err:579}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}learning.algorithm, learning.core, io
+\fichakey{Paquete}org.openmarkov.learning.algorithm.nbderived; org.openmarkov.learning.algorithm.hillclimbing; org.openmarkov.learning.core; org.openmarkov.io.probmodel.writer
+\fichakey{Ficheros}\path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/nbderived/spnb/SuperParentNBAlgorithm.java:95-98} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/nbderived/treeaugmentednb/TreeAugmentedNBAlgorithm.java:51-53} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/nbderived/snb/SelectiveNBAlgorithm.java:68-70} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/nbderived/kdb/KDBAlgorithm.java:103-105} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/nbderived/fanb/ForestAugmentedNBAlgorithm.java:86-88} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/hillclimbing/HillClimbingAlgorithm.java:107-112} \newline \path{learning.core/src/main/java/org/openmarkov/learning/core/LearningManager.java:215-227} \newline \path{io/src/main/java/org/openmarkov/io/probmodel/writer/PGMXWriter_0_2.java:372-391}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): \texttt{Learning\allowbreak{}Manager.\allowbreak{}learn}, como «Learn» con el aprendizaje automático, con el superpadre (con y sin «Unique superparent»), el TAN y el selectivo hacia delante con la clase Bronchitis, y el ascenso de colinas con K2, sobre \path{learning.algorithm/src/test/resources/network/BN-asia10k.csv}; y el ascenso de colinas partiendo de \path{learning.algorithm/src/test/resources/network/BN-asia.pgmx} como red modelo, sin permitir añadir, quitar ni invertir enlaces. En cada red aprendida, las ediciones del editor (\texttt{Multi\allowbreak{}Add\allowbreak{}Link\allowbreak{}Edit} para trazar un enlace, \texttt{Remove\allowbreak{}Link\allowbreak{}Edit} para quitarlo); después, la red guardada con \texttt{PGMXWriter\_\allowbreak{}1\_\allowbreak{}0} y vuelta a abrir con \texttt{NetsIO.\allowbreak{}open\allowbreak{}Network\allowbreak{}File}. KDB y FAN no se han ejecutado: que ponen su máximo de padres se ha leído. Que «Remove» del editor compruebe las reglas de cada \texttt{Remove\allowbreak{}Link\allowbreak{}Edit} se ha leído en \texttt{Multi\allowbreak{}Edit}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}Sí: si la red aprendida conserva alguna de las reglas del aprendizaje (por ejemplo, el máximo de padres que eligió el usuario en el ascenso de colinas) y, si la conserva, guardarla en el fichero
+\fichakey{Relacionados}\hyperref[err:39]{error~39}, \hyperref[nota:38]{nota~38}
+\end{ficha}
+\paragraph{Qué pasa}
+Los algoritmos ponen reglas a la red mientras aprenden: el superpadre y el TAN, como mucho dos padres por nodo; KDB y FAN, k + 1; el selectivo, uno; el ascenso de colinas, el número que el usuario elige en sus opciones (5 por omisión); y «Start learning from model network», una regla que impide quitar, añadir o invertir los enlaces de la red modelo si no se marcan «Allow link removal», «Allow link addition» o «Allow link inversion». Nadie las quita al terminar.
+
+La red aprendida se abre en una pestaña con ellas, y el editor las aplica a lo que haga el usuario: no deja dar un tercer padre a un nodo de la red del superpadre o del TAN, ni trazar ningún enlace hacia una característica del selectivo que ya tenga la clase de padre, ni quitar un enlace que venía de la red modelo. El aviso habla de una regla que el usuario no ve en ningún sitio de la red.
+
+El fichero no las lleva. Al guardar la red y volver a abrirla, la red solo tiene las reglas de su tipo, y el mismo enlace se acepta. Lo que el editor deja hacer con la red depende, pues, de si se ha guardado y abierto otra vez.
+
+Además, el superpadre quita a su red la regla de su tipo que impide enlaces repetidos (\texttt{Distinct\allowbreak{}Links}, línea 98), que vuelve al abrir el fichero; eso no se nota, porque el editor no construye nunca la edición de un enlace que ya existe.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+Superpadre, BN-asia10k.csv, clase Bronchitis: MaxNumParents(2), sin DistinctLinks
+   X-ray -> Dyspnea (Dyspnea tiene 2 padres): rechazado: Could not meet the constraint: All nodes contain no more than 2 parents. Node Dyspnea already has 2 parents. No more can be added.
+   guardada y vuelta a abrir: sin MaxNumParents, con DistinctLinks; X-ray -> Dyspnea: aceptado
+Superpadre único: lo mismo con Dyspnea -> X-ray
+TAN: MaxNumParents(2); X-ray -> Dyspnea rechazado; vuelta a abrir: aceptado
+Selectivo hacia delante: MaxNumParents(1); Dyspnea -> X-ray: rechazado: ... All nodes contain no more than 1 parents. Node X-ray already has 1 parents. ...; vuelta a abrir: aceptado
+Ascenso de colinas K2: MaxNumParents(5)
+Ascenso de colinas desde BN-asia.pgmx, sin permitir añadir, quitar ni invertir: MaxNumParents(5) y ModelNetworkConstraint
+   quitar Smoker -> Bronchitis: rechazado: Could not meet the constraint: Tried to add, remove or invert the wrong link Model doesn't allow removing links, meaning it is imposible to remove link from Smoker to Bronchitis.
+   guardada (<AdditionalConstraints /> vacío) y vuelta a abrir: ninguna de las dos; quitar Smoker -> Bronchitis: aceptado
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Si la red aprendida no debe conservar ninguna regla del aprendizaje, quitarlas al terminar: en el automático, después de \texttt{learn} (\texttt{Learning\allowbreak{}Dialog}, líneas 916-917); en el interactivo, con «Finish» o al cerrar la ventana, porque mientras dura sí sirven; y devolver \texttt{Distinct\allowbreak{}Links} a la red del superpadre. Si alguna debe quedarse, el escritor tiene que guardarla y el lector leerla, para que la red abierta otra vez sea la misma.
+
+Prueba: tras aprender con el superpadre, el TAN, el selectivo y el ascenso de colinas desde una red modelo, la red tiene solo las restricciones de su tipo, y X-ray → Dyspnea, Dyspnea → X-ray y quitar Smoker → Bronchitis se aceptan igual que en la red guardada y abierta otra vez.
+
+\setcounter{subsection}{579}
+\subsection[Aprendizaje interactivo: tras deshacer y rehacer, la tabla y «Finish» no siguen a la red]{En el aprendizaje interactivo, «Redo» no avisa al algoritmo ni a su métrica: tras deshacer y rehacer, el ascenso de colinas propone con las puntuaciones de la red sin la edición y «Finish» puede aprender otra red; el PC vuelve a la fase de quitar enlaces y, con «Only positive edits» desmarcada, ofrece borrados en vez de la orientación siguiente}\label{err:580}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}learning.algorithm, learning.metric
+\fichakey{Paquete}org.openmarkov.learning.algorithm.pc; org.openmarkov.learning.metric
+\fichakey{Ficheros}\path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/pc/PCAlgorithm.java:339-387} \newline \path{learning.metric/src/main/java/org/openmarkov/learning/metric/Metric.java:266-282} \newline \path{core/src/main/java/org/openmarkov/core/action/base/PNESupport.java:92-104} \newline \path{core/src/main/java/org/openmarkov/core/action/base/PNEditListener.java:54-55} \newline \path{learning.gui/src/main/java/org/openmarkov/learning/gui/interactive/InteractiveLearningDialog.java:305-313}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): lo que hace la ventana tras cada clic ---llenar la tabla con \texttt{get\allowbreak{}Best\allowbreak{}Edit} y \texttt{get\allowbreak{}Next\allowbreak{}Edit}, aplicar con \texttt{Learning\allowbreak{}Manager.\allowbreak{}apply\allowbreak{}Edit}, deshacer y rehacer con \texttt{PNESupport}, «Complete phase» con \texttt{run\allowbreak{}Till\allowbreak{}Next\allowbreak{}Phase} y «Finish» con \texttt{learn\allowbreak{}From\allowbreak{}The\allowbreak{}Current\allowbreak{}State}---, con el PC (prueba de entropía cruzada, nivel de significación 0,05) sobre las seis bases de \path{learning.algorithm/src/test/resources/network}, y con el ascenso de colinas (K2) sobre \path{learning.algorithm/src/test/resources/network/HeadToHead2.csv} y \path{learning.algorithm/src/test/resources/network/BN-asia10k.csv}. Como control, la métrica avisada a mano tras rehacer, como tras hacer. La ventana no se ha abierto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:531]{error~531}, \hyperref[err:140]{error~140}, \hyperref[err:578]{error~578}
+\end{ficha}
+\paragraph{Qué pasa}
+En la ventana «Interactive learning», «Undo» y «Redo» deshacen y rehacen la última propuesta aplicada. Tras deshacer y rehacer, la red es la misma que antes de deshacer, pero el algoritmo no sigue como estaba.
+
+Con el ascenso de colinas, la métrica guarda la puntuación de cada enlace posible. Al deshacer, la pone al día para la red sin la edición; al rehacer, nadie la avisa, y se queda así. La tabla propone con puntuaciones de otra red, y «Finish», que sigue desde el estado actual, puede aprender otra red. Los clasificadores también apuntan su métrica en la red (leído); no se ha medido si sus propuestas salen de esa caché.
+
+Con el PC, la fase en que está el algoritmo depende de lo último aplicado (\hyperref[err:140]{error~140}). Deshacer una orientación de un colisionador lo devuelve a la fase de quitar enlaces; rehacerla no lo vuelve a sacar. Con «Only positive edits» marcada no se nota, porque en esa fase no queda ningún borrado que pase la prueba y la búsqueda sigue a la siguiente: la tabla y «Finish» dan lo mismo que sin deshacer en las seis bases, y «Complete phase» en las tres en que se probó. Con la casilla desmarcada, la tabla ofrece otra vez borrados de enlaces que la prueba no separa (p 0.0000), que sin deshacer y rehacer no ofrecería; aplicar uno y pulsar «Finish» aprende una red con un enlace menos.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+Ascenso de colinas K2, HeadToHead2.csv; primera propuesta aplicada: Add link: F --> E
+   primeras filas sin deshacer:            C --> A (932.138052) | A --> C (931.859639) | C --> E (616.170757)
+   primeras filas tras deshacer y rehacer: C --> A (932.138052) | A --> C (931.859639) | B --> E (360.040932)
+   «Finish» sin deshacer:            [B->A, C->A, C->B, E->B, E->C, F->C, F->E]
+   «Finish» tras deshacer y rehacer: [B->A, B->C, B->E, C->A, C->F, E->F]
+   con la métrica avisada a mano tras rehacer: la misma tabla y la misma red que sin deshacer
+PC, HeadToHead2.csv; primer colisionador aplicado (A -> C <- B); fase: 1 sin deshacer, 0 tras deshacer y rehacer
+   tabla desmarcada sin deshacer:            1 fila, el colisionador C -> F <- E
+   tabla desmarcada tras deshacer y rehacer: Remove link between B -- E | Remove link between C -- F
+   aplicar la primera fila y «Finish»: [A->C, B->C, B->E, C->F, E->F] | tras deshacer y rehacer, «Remove link between B -- E {C} p: 0.0000»: [A->C, B->C, C->F, E->F]
+PC, BN-asia10k.csv; lo mismo, la fila que ofrece es «Remove link between LungCancer -- Smoker {TuberculosisOrCancer} p: 0.0000»; «Finish» acaba sin Smoker -> LungCancer
+\end{Verbatim}
+
+El \hyperref[err:531]{error~531} ya cuenta la misma falta para la caché de pruebas del PC tras rehacer un borrado.
+\paragraph{Cómo arreglarlo}
+Que los oyentes del aprendizaje atiendan a \texttt{after\allowbreak{}Redoing\allowbreak{}Edit} como a \texttt{after\allowbreak{}Edit\allowbreak{}Executes}: \texttt{PCAlgorithm} (también arregla la parte del \hyperref[err:531]{error~531} que toca a rehacer) y \texttt{Metric}. \texttt{PNEdit\allowbreak{}Listener.\allowbreak{}after\allowbreak{}Redoing\allowbreak{}Edit} no hace nada por omisión, y ninguna clase del aprendizaje lo redefine. La ventana tampoco lo atiende: su botón «Redo» rehace la tabla él mismo, pero rehacer desde el menú de edición de la ventana principal no (leído).
+
+Prueba: con el ascenso de colinas sobre \texttt{Head\allowbreak{}To\allowbreak{}Head2.\allowbreak{}csv}, aplicar F → E, deshacer y rehacer da la misma tabla y la misma red tras «Finish» que aplicarlo una vez; con el PC, tras deshacer y rehacer el primer colisionador, la fase es la 1 y la tabla desmarcada es la misma que sin deshacer.
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: editor de red y paneles de las relaciones}\label{sec:editor}
 
@@ -26989,6 +27455,158 @@ Comprobar el valor antes de escribirlo, en \texttt{Values\allowbreak{}Table\allo
 
 Prueba: en la relación de «Onset» de \path{DES-illness.pgmx}, escribir \texttt{'abc'}, «1/0», «sqrt(-1)», «Infinity» o «NaN» en la casilla de un parámetro, con «Add Function» o tecleándolo, deja el parámetro como estaba y avisa; y una red guardada después se vuelve a abrir.
 
+\setcounter{subsection}{580}
+\subsection[El selector ofrece «Sum» y «Product» a un nodo de azar numérico, que luego no se evalúa o da otro número]{El selector de relaciones de un nodo de azar numérico ofrece «Sum» y «Product», que son para combinar utilidades: con un padre numérico, la evaluación y la propagación fallan con «No projected potential is conditioned on M\ldots»; con un padre finito o sin padres, la utilidad esperada cambia sin aviso}\label{err:581}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.potential
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/SumPotential.java:70-79, 88-99} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/ProductPotential.java:68-77} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:182-203}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): la lista del selector, como la arma \texttt{Potential\allowbreak{}Edit\allowbreak{}Panel} con \texttt{Potential\allowbreak{}Utils.\allowbreak{}get\allowbreak{}Filtered\allowbreak{}Potential\allowbreak{}Classes}; la relación nueva creada como la crea el diálogo (\texttt{Potential\allowbreak{}Utils.\allowbreak{}instanciate\allowbreak{}Safely} con el papel de la actual, y \texttt{Set\allowbreak{}Potential\allowbreak{}Edit}), y la red evaluada con \texttt{VEEvaluation} (diagrama de influencia) o propagada con \texttt{VEPropagation} (red bayesiana)
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:382]{error~382}
+\end{ficha}
+\paragraph{Qué pasa}
+«Sum» y «Product» son las relaciones de un nodo de utilidad que suma o multiplica las utilidades de sus padres. El selector de relaciones las ofrece también a cualquier nodo de azar numérico, de cualquier tipo de red salvo las de simulación de sucesos discretos. Si el usuario elige una:
+
+\begin{itemize}
+\tightlist
+\item
+  con un padre numérico M, la evaluación del diagrama de influencia y la propagación de la red bayesiana fallan con \texttt{Unrecoverable\allowbreak{}Exception}: «Argument is invalid: No projected potential is conditioned on M, so it cannot be found among the 0 projected so far\ldots»;
+\item
+  con un padre de estados finitos, la red se evalúa con un número sin sentido: suma o multiplica la tabla de probabilidad del padre como si fueran valores;
+\item
+  sin padres, el nodo vale 0 con «Sum» y 1 con «Product».
+\end{itemize}
+
+Por qué pasa. \texttt{Sum\allowbreak{}Potential.\allowbreak{}validate} (líneas 70-79) y \texttt{Product\allowbreak{}Potential.\allowbreak{}validate} (líneas 68-77) aceptan, además de la utilidad de un nodo de supervalor, cualquier relación con papel de probabilidad o de política cuya primera variable sea numérica. Al proyectarse (\texttt{Sum\allowbreak{}Potential.\allowbreak{}table\allowbreak{}Project}, líneas 88-99) buscan entre las tablas ya proyectadas la de cada padre: para un padre numérico no hay ninguna, y \texttt{Potential.\allowbreak{}find\allowbreak{}Potential\allowbreak{}By\allowbreak{}Variable} (líneas 182-203) lanza; para uno finito encuentran su tabla de probabilidad. El \hyperref[err:382]{error~382} quitó «Sum» y «Product» del selector de una utilidad con padres de azar, pero no tocó esta otra rama de \texttt{validate}. En el repositorio solo los tiene \path{integrationTests/src/main/resources/networks_for_every_potential/Dynamic-LIMID-every-potential.pgmx}, la red de pruebas con una relación de cada tipo, en dos nodos de azar sin padres («Sum [0]» y «Product [0]»).
+
+Medido, en un diagrama de influencia A → N → U con P(A) = (0,3; 0,7) y U = N, y en la red bayesiana con los mismos A y N:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+N numérica, el selector ofrece (nombres de @PotentialType): [UnivariateDistr, Uniform, Product, Linear combination, Function, Exponential, DistributionTable, Delta, Binomial, Sum, Exact, Tree/ADD]
+N con padre finito A, «Table of values» (1, 2):   utilidad esperada 1.7;  con «Sum» 0.58;  con «Product» 0.58
+N con padre numérico M = 5 o 7 según A, N = M:   utilidad esperada 6.4
+  con «Sum» o «Product»: UnrecoverableException: Argument is invalid: No projected potential is conditioned on M, so it cannot be found among the 0 projected so far. Either it has not been projected yet, or its potential contributed several factors rather than a single…
+  red bayesiana: la propagación, la misma excepción
+N sin padres, «Table of values» 4:   utilidad esperada 4.0;  con «Sum» 0.0;  con «Product» 1.0
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que \texttt{Sum\allowbreak{}Potential.\allowbreak{}validate} y \texttt{Product\allowbreak{}Potential.\allowbreak{}validate} acepten solo la utilidad de un nodo de supervalor. Antes, comprobar que ninguna decisión numérica necesita la rama del papel de política.
+
+Prueba: el selector de un nodo de azar numérico, con o sin padres, no ofrece «Sum» ni «Product»; el de un nodo de supervalor los sigue ofreciendo.
+
+\setcounter{subsection}{581}
+\subsection[A una utilidad se le ofrece «Table of distributions», y con ella la red no se evalúa ni se guarda]{El selector de la relación ofrece «Table of distributions», la relación de las redes de sucesos, a la utilidad de un diagrama de influencia; elegida, la evaluación se para con «Potential cannot be converted to a table» y el escritor del formato 0.2 no guarda la red}\label{err:582}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, gui
+\fichakey{Paquete}org.openmarkov.core.model.network.potential; org.openmarkov.gui.dialog.node
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/DistributionTablePotential.java:165-171, 418-436} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/plugin/PotentialUtils.java:138-155} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:256-285} \newline \path{io/src/main/java/org/openmarkov/io/probmodel/writer/PGMXWriter_0_2.java:146-151} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/UnivariateDistrPotential.java:142-148, 338-345}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): la utilidad «Health state» de \path{0_miscellaneous/networks/id/ID-decide-test.pgmx}; los tipos que ofrece el selector (\texttt{Potential\allowbreak{}Utils.\allowbreak{}get\allowbreak{}Filtered\allowbreak{}Potential\allowbreak{}Classes}, sin los que no tienen panel, como en \texttt{Potential\allowbreak{}Edit\allowbreak{}Panel}, líneas 263-265); cada tipo elegido como lo crea el editor (\texttt{Potential\allowbreak{}Utils.\allowbreak{}instanciate\allowbreak{}Safely}) y su panel; la red evaluada con \texttt{VEEvaluation} y guardada con \texttt{PGMXWriter\_\allowbreak{}0\_\allowbreak{}2}. El título y el texto del aviso se han medido con la distribución normal, que lanza la misma excepción; que pasa lo mismo en un nodo de azar numérico fuera de una red de sucesos se ha leído en \texttt{validate}, y si el formato 1.0 guarda la red no se ha mirado
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:101]{error~101}, \hyperref[err:307]{error~307}
+\end{ficha}
+\paragraph{Qué pasa}
+El selector de la relación del editor de nodos ofrece todo tipo cuyo \texttt{validate} acepte el nodo y que tenga panel. \texttt{Distribution\allowbreak{}Table\allowbreak{}Potential.\allowbreak{}validate} (líneas 165-171) acepta un suceso o cualquier nodo cuya primera variable sea numérica, sin mirar el tipo de red. La variable de una utilidad es numérica, así que a la utilidad de un diagrama de influencia se le ofrece «Table of distributions», que es la relación de los sucesos y nodos numéricos de las redes de simulación de sucesos discretos.
+
+Elegida, el panel se abre, pero la red ya no se puede evaluar: \texttt{table\allowbreak{}Project} de esta relación lanza siempre \texttt{Potential\allowbreak{}Cannot\allowbreak{}Be\allowbreak{}Converted\allowbreak{}To\allowbreak{}ATable} (líneas 418-436), y la evaluación se para con el aviso «Potential cannot be converted to a table». Tampoco se guarda con el escritor del formato 0.2, que comprueba que podrá leer lo que escribe (líneas 146-151). Para evaluar o guardar la red hay que volver a otro tipo de relación.
+
+«Probability distribution» (\texttt{Univariate\allowbreak{}Distr\allowbreak{}Potential}) también se ofrece a la utilidad, pero su \texttt{validate} (líneas 142-148) sí deja fuera las redes de sucesos: con «Exact» la red se evalúa y se guarda; con otra distribución, la evaluación da el mismo aviso (líneas 338-345), igual que en un nodo de azar numérico.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+== id/ID-decide-test.pgmx, utility node «Health state» (ExactDistrPotential, variables [Health state, Disease, Therapy])
+   expected utility before: 9.3289
+   offered by the selector: [UnivariateDistrPotential, UniformPotential, LinearCombinationPotential, FunctionPotential, ExponentialPotential, DistributionTablePotential, ExactDistrPotential, TreeADDPotential]
+   chose DistributionTablePotential: DistributionTablePotential [Health state, Disease, Therapy]
+   panel: DistributionTablePotentialPanel
+   expected utility after (VEEvaluation): PotentialCannotBeConvertedToATable: null at org.openmarkov.core.model.network.potential.DistributionTablePotential.tableProject(DistributionTablePotential.java:435)
+   save/reopen: The network is not saved: the relation of Health state, of type DistributionTable, cannot be saved in format 0.2.0, which could not read it back. Save the network in another format.
+   chose UnivariateDistrPotential (Exact): expected utility 0.0; saved and reopened: ExactDistrPotential, expected utility 0.0
+== UnivariateDistr Normal(5, 1) in «Health state»: expected utility PotentialCannotBeConvertedToATable at UnivariateDistrPotential.asExactDistribution(UnivariateDistrPotential.java:341)
+   message the user gets: title «Potential cannot be converted to a table», text «Potential 3 Variables: Health state, Disease, Therapy cannot be converted to a table»
+names in the selector: DistributionTablePotential -> «Table of distributions»; UnivariateDistrPotential -> «Probability distribution»
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que \texttt{Distribution\allowbreak{}Table\allowbreak{}Potential.\allowbreak{}validate} acepte solo nodos de una red de simulación de sucesos discretos, que es donde esta relación se usa (se simula, no se proyecta), como ya hace al revés \texttt{Univariate\allowbreak{}Distr\allowbreak{}Potential.\allowbreak{}validate}.
+
+Prueba: en la utilidad «Health state» de \texttt{ID-\allowbreak{}decide-\allowbreak{}test.\allowbreak{}pgmx}, el selector no ofrece «Table of distributions»; en un suceso de \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}, sí.
+
+\setcounter{subsection}{582}
+\subsection[«Change interval» deja mover el principio del dominio si es un número como 0.1, y quedan valores sin rama]{El panel de «Change interval» compara los límites de la rama con los del dominio pasados a \texttt{float}: si el borde del dominio no cabe exacto en un \texttt{float} (0.1, 2.7), el límite de la rama que lo toca queda editable, se puede mover hacia dentro, y los valores entre el borde y el límite nuevo se quedan sin rama}\label{err:583}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog.treeadd
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/treeadd/ChangeIntervalPanel.java:33-38, 70-77} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/treeadd/TreeADDEditorPanel.java:469-662}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): un árbol de Y sobre X (numérica) con dos ramas que parten el dominio por la mitad, con los dominios {[}0, 1{]}, {[}0.1, 1{]} y {[}2.7, 10{]}; el panel de «Change interval» de la primera rama, construido como lo hace la ventana; el cuerpo de \texttt{change\allowbreak{}Interval} copiado tal cual en la sonda, como en el \hyperref[err:552]{error~552}, con el límite inferior subido a la mitad de la rama; y el árbol proyectado (\texttt{table\allowbreak{}Project}) con un valor de X entre el borde del dominio y el límite nuevo. La ventana no se abre sin pantalla, y lo que ve el usuario al propagar con ese valor no se ha visto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:552]{error~552}, \hyperref[err:161]{error~161}
+\end{ficha}
+\paragraph{Qué pasa}
+En el editor de árboles, «Change interval», en el menú de una rama de una variable numérica, abre un panel con los dos límites de la rama. Un límite que coincide con el borde del dominio de la variable no se debe mover, y el panel desactiva su campo (líneas 70-77). Para decidirlo compara el límite de la rama, un \texttt{double}, con el borde del dominio pasado a \texttt{float} (líneas 37-38). Si el borde es un número que un \texttt{float} no guarda exacto, como 0.1 (que en \texttt{float} vale 0.10000000149011612) o 2.7, los dos números no son iguales y el campo queda editable.
+
+Entonces el usuario puede subir el principio de la primera rama. \texttt{change\allowbreak{}Interval} solo comprueba que el límite nuevo esté dentro del dominio, y lo acepta. Los valores de X entre el borde del dominio y el límite nuevo ya no caen en ninguna rama: la relación no da probabilidades para ellos, y proyectarla con uno de esos valores lanza una excepción. Con un dominio que empieza en 0 el campo sí se desactiva. El valor que se enseña y el que se guarda son los \texttt{double}; el \texttt{float} solo se usa en esta comparación.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+== X in [0.0, 1.0], first branch [0.0, 0.5); (float) 0.0 = 0.0
+   context menu offers «Change interval»: true
+   panel: lower bound field «0.0» editable=false, its symbol enabled=false; upper bound field «0.5» editable=true
+== X in [0.1, 1.0], first branch [0.1, 0.55); (float) 0.1 = 0.10000000149011612
+   context menu offers «Change interval»: true
+   panel: lower bound field «0.1» editable=true, its symbol enabled=true; upper bound field «0.55» editable=true
+   OK with lower bound 0.32500000000000007: tree now [0.32500000000000007, 0.55) [0.55, 1.0]
+   X = 0.21250000000000002 (inside the domain) -> P(Y) = There was no top variable value was not within any domain (Domains: [TreeADDBranch for Numeric variable X ..., TreeADDBranch for Numeric variable X ...])
+== X in [2.7, 10.0], first branch [2.7, 6.35); (float) 2.7 = 2.700000047683716
+   panel: lower bound field «2.7» editable=true, its symbol enabled=true; upper bound field «6.35» editable=true
+   OK with lower bound 4.525: tree now [4.525, 6.35) [6.35, 10.0]
+   X = 3.6125000000000003 (inside the domain) -> P(Y) = There was no top variable value was not within any domain (...)
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Comparar con los bordes del dominio tal como son, en \texttt{double}, sin pasarlos a \texttt{float} (líneas 37-38).
+
+Prueba: con X en {[}0.1, 1{]}, el límite inferior de la primera rama sale no editable en «Change interval», como con {[}0, 1{]}; y lo mismo el superior de la última rama con X en {[}0, 0.9{]}.
+
+\setcounter{subsection}{583}
+\subsection[Con varios enlaces seleccionados, «Remove restrictions» y «Edit restrictions» actúan sobre otro enlace, no sobre el pulsado]{Con varios enlaces seleccionados, el botón derecho sobre uno de ellos abre su menú, pero «Remove restrictions» quita las restricciones del primer enlace que se seleccionó, y «Edit restrictions» abre la ventana de ese, no la del pulsado; si el primero no tiene restricciones, «Remove restrictions» no hace nada}\label{err:584}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.window; org.openmarkov.gui.action; org.openmarkov.gui.graphic
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/MainPanelListenerAssistant.java:257-272} \newline \path{gui/src/main/java/org/openmarkov/gui/action/RemoveLinkRestrictionEdit.java:29-61} \newline \path{gui/src/main/java/org/openmarkov/gui/menutoolbar/menu/LinkContextualMenu.java:85-96} \newline \path{gui/src/main/java/org/openmarkov/gui/graphic/VisualNetwork.java:463-474, 827-836}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): \path{0_miscellaneous/networks/dan/DAN-dating.pgmx} en un \texttt{Visual\allowbreak{}Network}; dos enlaces seleccionados y el clic derecho sobre el segundo, con los pasos de selección que da el editor al clic derecho (\texttt{Editor\allowbreak{}Command\allowbreak{}Handler\allowbreak{}Generator}, líneas 660-667); después, la edición de «Remove restrictions» (\texttt{Remove\allowbreak{}Link\allowbreak{}Restriction\allowbreak{}Edit}) ejecutada como la lanza el menú, y el enlace que toma «Edit restrictions», calculado con la misma expresión (línea 261). La ventana de las restricciones no se ha abierto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}
+\end{ficha}
+\paragraph{Qué pasa}
+Para dejar seleccionados varios enlaces basta con un rectángulo de selección o con varios clics con la tecla de añadir a la selección. Un clic derecho sobre uno de los enlaces seleccionados abre el menú de ese enlace, que activa «Edit restrictions» y «Remove restrictions» según el enlace pulsado (\texttt{Link\allowbreak{}Contextual\allowbreak{}Menu}, líneas 85-96), y deja la selección como estaba, con el enlace pulsado movido al final (\texttt{set\allowbreak{}Selection\allowbreak{}Of\allowbreak{}Element}, líneas 463-474).
+
+Las dos acciones, sin embargo, no usan el enlace pulsado sino el primero de la selección: «Edit restrictions» toma \texttt{links.\allowbreak{}get\allowbreak{}First()} (\texttt{Main\allowbreak{}Panel\allowbreak{}Listener\allowbreak{}Assistant}, línea 261), y «Remove restrictions» crea \texttt{Remove\allowbreak{}Link\allowbreak{}Restriction\allowbreak{}Edit}, que hace lo mismo (líneas 33 y 39-40). Con más de un enlace seleccionado, el primero nunca es el pulsado. Así, «Remove restrictions» quita las restricciones de otro enlace y deja las del pulsado; si el primero no tenía, no se ve ningún cambio. «Edit restrictions» abre la ventana del otro enlace, y si este no tenía restricciones, se las crea (líneas 262-264). «Invert link» y la ventana del arco de revelación sí usan el enlace pulsado (\texttt{get\allowbreak{}Last\allowbreak{}Selected\allowbreak{}Link}, líneas 249 y 275).
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+links with restrictions: 9; without: 15
+Case 1 - right click on Accept -> ToDo (menu built for it); selected links in order: [Accept -> NClub?, Accept -> ToDo]
+   «Edit restrictions» would open the window of: Accept -> NClub?   (MainPanelListenerAssistant: links.getFirst())
+   «Invert link» would act on: Accept -> ToDo   (getLastSelectedLink)
+   after «Remove restrictions»: Accept -> NClub? has restrictions=false; Accept -> ToDo (the one clicked) has restrictions=true
+Case 2 - right click on Accept -> ToDo (with restrictions), LikesMe -> Accept (without) selected before it
+   after «Remove restrictions»: LikesMe -> Accept has restrictions=false; Accept -> ToDo (the one clicked) has restrictions=true
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que las dos acciones usen el enlace pulsado, \texttt{get\allowbreak{}Last\allowbreak{}Selected\allowbreak{}Link}, como «Invert link»; y que \texttt{Remove\allowbreak{}Link\allowbreak{}Restriction\allowbreak{}Edit} reciba ese enlace en vez de leer la selección.
+
+Prueba: en \texttt{DAN-\allowbreak{}dating.\allowbreak{}pgmx}, con «Accept → NClub?» y «Accept → ToDo» seleccionados, el clic derecho en «Accept → ToDo» y «Remove restrictions» quitan las restricciones de «Accept → ToDo» y dejan las de «Accept → NClub?».
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: menús, diálogos y herramientas}\label{sec:menus}
 
@@ -29682,6 +30300,130 @@ Escribir «\ldots, only the first one will restore the session.». En la misma a
 
 Prueba: el texto de la ayuda no contiene «only one the».
 
+\setcounter{subsection}{584}
+\subsection[El aviso de no poder mover un estado de un modelo canónico enseña un método y una clase de Java]{Al intentar mover un estado de un nodo cuya relación es un modelo canónico («OR / MAX», «AND / MIN» o «Tuning»), el aviso empieza por «Operation refuseIfAnyPotentialCannotBeReordered is not supported» y llama a la relación por su clase de Java, como «MaxPotential», y no por el nombre que le da el selector}\label{err:585}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.exception; org.openmarkov.core.model.network.potential.canonical; org.openmarkov.core.model.network
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/exception/NotSupportedOperationException.java} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/canonical/ICIPotential.java:620-628} \newline \path{core/src/main/java/org/openmarkov/core/model/network/VariableStateOperations.java:226-236} \newline \path{core/src/main/java/org/openmarkov/core/action/core/NodeStateEdit.java:144-153}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): \texttt{Node\allowbreak{}State\allowbreak{}Edit} con \texttt{DOWN}, la edición que lanzan los botones de mover estado, sobre X de tres estados con un padre de tres, con cada uno de los tres modelos canónicos; el título y el mensaje que toma de la excepción la ventana de error, por el mismo camino que el \hyperref[err:566]{error~566}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:566]{error~566}, \hyperref[err:179]{error~179}
+\end{ficha}
+\paragraph{Qué pasa}
+Mover un estado de la variable de un modelo canónico se rechaza a propósito, y la ventana de error explica por qué. Pero el mensaje empieza por «Operation refuseIfAnyPotentialCannotBeReordered is not supported:», el nombre de un método interno que el usuario no ha pedido, y nombra la relación por su clase de Java: «MaxPotential», «MinPotential» o «TuningPotential», cuando el selector las llama «OR / MAX», «AND / MIN» y «Tuning».
+
+Por qué pasa. El prefijo lo pone \texttt{Not\allowbreak{}Supported\allowbreak{}Operation\allowbreak{}Exception.\allowbreak{}get\allowbreak{}Message}, que antepone a la razón el nombre del método que lanzó la excepción, aquí \texttt{Variable\allowbreak{}State\allowbreak{}Operations.\allowbreak{}refuse\allowbreak{}If\allowbreak{}Any\allowbreak{}Potential\allowbreak{}Cannot\allowbreak{}Be\allowbreak{}Reordered} (líneas 226-236); \texttt{Node\allowbreak{}State\allowbreak{}Edit} (líneas 144-153) lo pasa tal cual a la ventana. Ese prefijo lo lleva toda excepción de esa clase; no se ha buscado qué otras llegan a una ventana. El nombre de la clase lo escribe \texttt{ICIPotential.\allowbreak{}why\allowbreak{}States\allowbreak{}Cannot\allowbreak{}Be\allowbreak{}Reordered} (líneas 620-628) con \texttt{getClass().\allowbreak{}getSimpleName()}.
+
+El \hyperref[err:566]{error~566} trata otra parte del mismo texto, la que dice que el modelo de ajuste usa un máximo o un mínimo; su arreglo no quita el método ni la clase.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+OR / MAX:  «Operation not supported» / «Operation refuseIfAnyPotentialCannotBeReordered is not supported: the states of X cannot be put in another order while it carries a MaxPotential, because that model combines the influences of its parents with a maximum or a minimum over the indices of those states, so its meaning depends on the order of its states»
+AND / MIN: lo mismo con «MinPotential»
+Tuning:    lo mismo con «TuningPotential»
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que el mensaje de \texttt{Not\allowbreak{}Supported\allowbreak{}Operation\allowbreak{}Exception} sea solo la razón cuando la hay, y que \texttt{ICIPotential.\allowbreak{}why\allowbreak{}States\allowbreak{}Cannot\allowbreak{}Be\allowbreak{}Reordered} nombre la relación como el selector, con \texttt{Potential\allowbreak{}Utils.\allowbreak{}get\allowbreak{}Potential\allowbreak{}Name}. Conviene hacerlo junto con el \hyperref[err:566]{error~566}, que cambia el mismo texto.
+
+Prueba: mover un estado de X con cada modelo canónico da un aviso sin «refuseIfAnyPotentialCannotBeReordered» y con «OR / MAX», «AND / MIN» o «Tuning».
+
+\setcounter{subsection}{585}
+\subsection[El aviso de añadir padres sin elegir ninguno está mal escrito]{Al añadir padres en la pestaña «Parents» de un nodo, pulsar OK sin elegir ningún nodo saca el aviso «No row selected» con el texto «There is no row selected, and at least one it is required.», que está mal escrito}\label{err:586}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.exception; org.openmarkov.gui.dialog.common
+\fichakey{Ficheros}\path{gui/src/main/resources/gui/localize/gui_class_localizations_en.xml:58-59} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/KeyListSelectionDialog.java:160-165, 181-194} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/PrefixedDataTablePanel.java:163-169}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): \texttt{new\ No\allowbreak{}Row\allowbreak{}Selected\allowbreak{}Exception()}, su título y su mensaje (\texttt{get\allowbreak{}Exception\allowbreak{}Title}, \texttt{get\allowbreak{}Exception\allowbreak{}Message}) y el tipo que le da el gestor de errores cuando llega envuelta como la envuelve \texttt{Ok\allowbreak{}Cancel\allowbreak{}Dialog} (líneas 78-81). Que se lanza al pulsar OK sin fila elegida en la ventana «New parents for the node» se ha leído (\texttt{Key\allowbreak{}List\allowbreak{}Selection\allowbreak{}Dialog}, líneas 160-165); la ventana no se ha abierto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}
+\end{ficha}
+\paragraph{Qué pasa}
+En las propiedades de un nodo, la pestaña «Parents» tiene un botón para añadir padres, que abre la lista de los nodos que pueden serlo («New parents for the node», \texttt{Prefixed\allowbreak{}Data\allowbreak{}Table\allowbreak{}Panel}, líneas 163-169). Si se pulsa OK sin elegir ninguno, \texttt{Key\allowbreak{}List\allowbreak{}Selection\allowbreak{}Dialog} lanza \texttt{No\allowbreak{}Row\allowbreak{}Selected\allowbreak{}Exception} (líneas 160-165), y sale la ventana de error normal con el título «No row selected» y el texto del recurso (líneas 58-59): «There is no row selected, and at least one it is required.». La frase está mal construida en inglés.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+title:   No row selected
+message: There is no row selected, and at least one it is required.
+handler, wrapped as OkCancelDialog does: EXPECTED
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Cambiar el texto del recurso por uno bien escrito, por ejemplo «No row is selected; select at least one.».
+
+Prueba: \texttt{new\ No\allowbreak{}Row\allowbreak{}Selected\allowbreak{}Exception().\allowbreak{}get\allowbreak{}Exception\allowbreak{}Message()} devuelve el texto nuevo.
+
+\setcounter{subsection}{586}
+\subsection[La hoja de «Export stochastic propagation data» dice «Ocurrences»]{En el fichero \texttt{.\allowbreak{}xlsx} de «Export stochastic propagation data», la hoja «General stats» titula «Ocurrences», con una errata, la fila de cada variable que cuenta cuántas veces sale cada estado}\label{err:587}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}stochasticPropagationOutput
+\fichakey{Paquete}recursos de \texttt{stochastic\allowbreak{}Propagation\allowbreak{}Output}; org.openmarkov.stochasticPropagationOutput
+\fichakey{Ficheros}\path{stochasticPropagationOutput/src/main/resources/stochasticpropagationoutput/localize/stochasticPropagationOutput_en.xml:37} \newline \path{stochasticPropagationOutput/src/main/java/org/openmarkov/stochasticPropagationOutput/XlsxWrite.java:389, 452}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): el \texttt{Xlsx\allowbreak{}Write} real, que es el hilo que lanza «Export to a .xlsx file», con \path{0_miscellaneous/networks/bn/BN-asia.pgmx}, 200 muestras de «Likelihood weighting» y los hallazgos X-ray = yes y Dyspnea = yes; el fichero escrito, leído con POI. La ventana de la herramienta no se ha abierto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:184]{error~184}, \hyperref[err:187]{error~187}
+\end{ficha}
+\paragraph{Qué pasa}
+Tools → «Export stochastic propagation data» muestrea la red bayesiana abierta y guarda las muestras en un \texttt{.\allowbreak{}xlsx}. En su hoja «General stats», cada variable lleva una fila con el número de muestras de cada estado, titulada «Ocurrences». En inglés se escribe «Occurrences», con dos ces al principio. La errata sale en todas las variables, muestreadas o no.
+
+El texto es el valor de la clave \texttt{Row\allowbreak{}Titles.\allowbreak{}Ocurrences} del fichero de textos (línea 37), que \texttt{Xlsx\allowbreak{}Write} pide en la línea 389, para los hallazgos que no se muestrean, y en la 452, para las variables muestreadas.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+hoja "General stats", fila 11: Ocurrences | Non sampled | Non sampled
+hoja "General stats", fila 15: Ocurrences | Non sampled | Non sampled
+hoja "General stats", fila 20: Ocurrences | 103.0 | 97.0
+hoja "General stats", fila 25: Ocurrences | 192.0 | 8.0
+... (una fila así por cada una de las ocho variables)
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Cambiar el valor de la línea 37 a «Occurrences». Si se corrige también el nombre de la clave, cambiarlo a la vez en las líneas 389 y 452 de \texttt{Xlsx\allowbreak{}Write}.
+
+Prueba: el \texttt{.\allowbreak{}xlsx} escrito con BN-asia no tiene ninguna casilla «Ocurrences» y tiene una «Occurrences» por variable.
+
+\setcounter{subsection}{587}
+\subsection[El aviso de un ProbModelXML con una versión no admitida acaba en dos puntos]{El aviso de un fichero ProbModelXML cuya versión empieza como una admitida pero no es exactamente «0.2.0» ni «1.0.0» ---«1.0», «0.2.1»--- pone un punto detrás del mensaje del validador de XML, que ya acaba en punto: «\ldots{}It must be a value from the enumeration..»}\label{err:588}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, io
+\fichakey{Paquete}recursos de \texttt{core}; org.openmarkov.io.probmodel.reader
+\fichakey{Ficheros}\path{core/src/main/resources/core/localize/core_class_localizations_en.xml:321-322} \newline \path{io/src/main/java/org/openmarkov/io/probmodel/reader/PGMXReader_0_2.java:155-161} \newline \path{io/src/main/java/org/openmarkov/io/probmodel/reader/ReaderFactory.java:27-38} \newline \path{core/src/main/resources/version.xsd}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026) y el idioma por omisión en inglés, como lo pone \texttt{Open\allowbreak{}Markov.\allowbreak{}main} (línea 74): \texttt{Nets\allowbreak{}IO.\allowbreak{}open\allowbreak{}Network\allowbreak{}File}, lo que llaman «Open» y el menú de las redes recientes, con \path{core/src/test/resources/nets/HPV-model-0.0.1.pgmx} y con dos copias de \path{0_miscellaneous/networks/bn/BN-asia.pgmx}, con su versión «0.2.0» y con «0.2.1». El título y el texto del aviso, con \texttt{get\allowbreak{}Exception\allowbreak{}Title} y \texttt{get\allowbreak{}Exception\allowbreak{}Message}, los que enseña \texttt{Exception\allowbreak{}Dialog}; la ventana no se ha abierto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:431]{error~431}, \hyperref[err:182]{error~182}
+\end{ficha}
+\paragraph{Qué pasa}
+Al abrir un \texttt{.\allowbreak{}pgmx}, el programa elige el lector por el principio del atributo \texttt{format\allowbreak{}Version} (\texttt{Reader\allowbreak{}Factory.\allowbreak{}get\allowbreak{}Reader}, línea 30): «1.0» o «0.2.1» van a un lector. Ese lector comprueba después que la versión sea exactamente una de las dos del esquema \texttt{version.\allowbreak{}xsd}, «0.2.0» o «1.0.0» (\texttt{PGMXReader\_\allowbreak{}0\_\allowbreak{}2.\allowbreak{}read}, línea 157). Si no lo es, lanza \texttt{PGMXInvalid} con el mensaje del validador (línea 160).
+
+La frase de esa excepción (líneas 321-322 del fichero de textos) acaba en «\texttt{\{message\}.}», y el mensaje del validador ya acaba en punto, así que el aviso acaba en dos puntos. Es lo mismo que el \hyperref[err:431]{error~431} corrigió en el aviso de un fichero mal formado.
+
+Se llega con \texttt{HPV-\allowbreak{}model-\allowbreak{}0.\allowbreak{}0.\allowbreak{}1.\allowbreak{}pgmx}, del repositorio, que declara la versión «1.0», o con cualquier red cuya versión sea, por ejemplo, «0.2.1».
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+HPV-model-0.0.1.pgmx: ProbNetParserException$PGMXInvalid
+   título:  PGMX invalid
+   mensaje: Invalid PGMX Structure due to: cvc-enumeration-valid: Value '1.0' is not facet-valid with respect to enumeration '[0.2.0, 1.0.0]'. It must be a value from the enumeration..
+BN-asia-0.2.1.pgmx: ProbNetParserException$PGMXInvalid
+   título:  PGMX invalid
+   mensaje: Invalid PGMX Structure due to: cvc-enumeration-valid: Value '0.2.1' is not facet-valid with respect to enumeration '[0.2.0, 1.0.0]'. It must be a value from the enumeration..
+BN-asia.pgmx (0.2.0): se abre
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Quitar el punto final de la frase de la línea 322, como se hizo en el \hyperref[err:431]{error~431}, para que acabe en «\texttt{\{message\}}».
+
+Prueba: abrir BN-asia con la versión «0.2.1» da un aviso que acaba en «enumeration.», con un solo punto.
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Rendimiento}\label{sec:rendimiento}
 
@@ -31304,6 +32046,24 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:568]{Error 568} & hallazgo nuevo, al revisar la documentación del código (el Javadoc) el 2-12-2026 \\
 \hyperref[err:569]{Error 569} & hallazgo nuevo, al revisar la documentación del código (el Javadoc) el 2-12-2026 \\
 \hyperref[err:570]{Error 570} & hallazgo nuevo, al revisar la documentación del código (el Javadoc) el 2-12-2026 \\
+\hyperref[err:571]{Error 571} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:572]{Error 572} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:573]{Error 573} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:574]{Error 574} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:575]{Error 575} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:576]{Error 576} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:577]{Error 577} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:578]{Error 578} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:579]{Error 579} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:580]{Error 580} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:581]{Error 581} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:582]{Error 582} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:583]{Error 583} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:584]{Error 584} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:585]{Error 585} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:586]{Error 586} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:587]{Error 587} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
+\hyperref[err:588]{Error 588} & hallazgo nuevo, visto de paso al comprobar los defectos de la revisión del Javadoc \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
