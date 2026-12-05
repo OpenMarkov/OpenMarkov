@@ -12696,14 +12696,14 @@ Prueba: con \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}, \texttt{VEOptim
 \setcounter{subsection}{463}
 \subsection[Con «PSA», la simulación de sucesos muestrea los valores inciertos pero simula con los fijos: las series salen como sin él]{Con «PSA», la simulación de una red de sucesos muestrea antes de cada serie los valores inciertos de las relaciones, pero simula con los valores fijos de sus tablas: el plano de coste-efectividad enseña solo la variación del azar entre series, no la incertidumbre de los parámetros}\label{err:464}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Presente, pero hoy ningún usuario llega aquí: la casilla «Perfom PSA» de las opciones de Monte Carlo se crea y no se pone en el panel (\texttt{Monte\allowbreak{}Carlo\allowbreak{}Options\allowbreak{}Panel.\allowbreak{}get\allowbreak{}Psa\allowbreak{}Check\allowbreak{}Box}), y nadie llama a \texttt{Monte\allowbreak{}Carlo\allowbreak{}Options.\allowbreak{}set\allowbreak{}Psa}, tampoco el lector de ficheros, como ya dice la \hyperref[nota:192]{nota~192}. La sonda encendió la opción desde el programa. La ficha describe lo que hará la simulación cuando se active
 \fichakey{Módulo}core, gui
 \fichakey{Paquete}org.openmarkov.core.model.network.potential; org.openmarkov.gui.desnets
 \fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/ExactDistrPotential.java:207-209} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/DistributionTablePotential.java:323-325} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:140-181, 224-232}
 \fichakey{Comprobado}Ejecutándolo en una pantalla virtual, con el código de \texttt{c8492169} (4-12-2026) y \texttt{DESInference} como la lanza el menú: \texttt{io/\allowbreak{}src/\allowbreak{}test/\allowbreak{}resources/\allowbreak{}DES-\allowbreak{}illness.\allowbreak{}pgmx}, con un valor incierto uniforme entre 0 y 100\,000 en las dos casillas del coste de los cuidados (\texttt{CareCost}, que valen 100 sano y 2000 enfermo), 6 series de 200 individuos, con y sin «PSA»
 \fichakey{Esfuerzo}Medio (días)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:465]{error~465}, \hyperref[err:466]{error~466}, \hyperref[err:443]{error~443}
+\fichakey{Relacionados}\hyperref[err:465]{error~465}, \hyperref[err:466]{error~466}, \hyperref[err:443]{error~443}, \hyperref[nota:192]{nota~192}
 \end{ficha}
 \paragraph{Qué pasa}
 Con «PSA» marcado en las opciones de Monte Carlo, \texttt{DESInference} recorre antes de cada serie los valores inciertos de las tablas internas de las relaciones (tablas de distribuciones, de transición y de valores exactos) y cambia cada uno por un valor fijo sacado de su distribución (\texttt{sample\allowbreak{}PSA\allowbreak{}Table\allowbreak{}Potential}). Pero la simulación no lee los valores inciertos: \texttt{Exact\allowbreak{}Distr\allowbreak{}Potential.\allowbreak{}sample\allowbreak{}Conditioned\allowbreak{}Variable} devuelve \texttt{tablePotential.\allowbreak{}getValue(parents)}, y \texttt{Distribution\allowbreak{}Table\allowbreak{}Potential} toma los parámetros de su distribución con \texttt{getTablePotential().\allowbreak{}getValue(...)}. Las dos leen los valores de la tabla, que no cambian.
@@ -12725,14 +12725,14 @@ Prueba: con la red de la sonda, el coste medio de las series varía con «PSA» 
 \setcounter{subsection}{464}
 \subsection[Una simulación con «PSA» deja fijos los valores inciertos de la red abierta en el editor]{Una simulación de sucesos con «PSA» cambia los valores inciertos de la red abierta en el editor por valores fijos: si después se guarda, se pierden las distribuciones, y la siguiente simulación parte de esos valores}\label{err:465}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Presente, pero hoy ningún usuario llega aquí: «PSA» no se puede pedir desde la ventana (\hyperref[err:464]{error~464}, \hyperref[nota:192]{nota~192})
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.desnets; org.openmarkov.gui.window
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:142, 224-232} \newline \path{gui/src/main/java/org/openmarkov/gui/window/InferenceHandler.java:390, 405}
 \fichakey{Comprobado}Con la misma sonda que el \hyperref[err:464]{error~464}: después de simular con «PSA», las dos casillas inciertas del coste de los cuidados de la red que recibió \texttt{DESInference} son valores fijos (\texttt{ExactFunction}), y la copia que hace \texttt{probNet.\allowbreak{}copy()} tiene la misma tabla que la red original (el mismo objeto). Que la orden pasa la red del editor, leyendo \texttt{InferenceHandler.\allowbreak{}monteCarloSimulation} en \texttt{c8492169}
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:464]{error~464}
+\fichakey{Relacionados}\hyperref[err:464]{error~464}, \hyperref[nota:192]{nota~192}
 \end{ficha}
 \paragraph{Qué pasa}
 \texttt{DESInference} muestrea sobre \texttt{probNet.\allowbreak{}copy()}, una copia superficial que comparte las relaciones, y con ellas las tablas, con la red que recibe; y la orden que lanza la simulación (\texttt{InferenceHandler.\allowbreak{}monteCarloSimulation}) le pasa la red del editor. Cada valor muestreado sustituye al valor incierto en el vector de la tabla, así que la red del editor se queda con valores fijos. Consecuencias, deducidas y no medidas: guardar la red después escribe valores fijos en lugar de las distribuciones; la siguiente simulación con «PSA» parte de ellos; y, una vez corregido el \hyperref[err:464]{error~464}, todas las series menos la primera usarían los valores de la primera, porque muestrear un valor fijo da siempre el mismo.
@@ -12744,14 +12744,14 @@ Prueba: después de simular con «PSA», las casillas inciertas de la red tienen
 \setcounter{subsection}{465}
 \subsection[La simulación de sucesos con «PSA» no se puede repetir: no tiene semilla]{Una simulación de sucesos con «PSA» no se puede repetir: los valores de cada serie se sacan sin semilla, y la simulación tampoco tiene}\label{err:466}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Presente, pero hoy ningún usuario llega aquí: «PSA» no se puede pedir desde la ventana (\hyperref[err:464]{error~464}, \hyperref[nota:192]{nota~192})
 \fichakey{Módulo}gui, inference.des, core
 \fichakey{Paquete}org.openmarkov.gui.desnets; org.openmarkov.inference.DES; org.openmarkov.core.inference
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:180} \newline \path{inference.des/src/main/java/org/openmarkov/inference/DES/DESRandomProvider.java:22, 41-58} \newline \path{core/src/main/java/org/openmarkov/core/inference/MonteCarloOptions.java}
 \fichakey{Comprobado}Leyendo el código de \texttt{c8492169} (4-12-2026)
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}\textcolor{decisionrojo}{Sí}: de dónde sale la semilla, porque las opciones de Monte Carlo no tienen ninguna
-\fichakey{Relacionados}\hyperref[err:464]{error~464}
+\fichakey{Relacionados}\hyperref[err:464]{error~464}, \hyperref[nota:192]{nota~192}
 \end{ficha}
 \paragraph{Qué pasa}
 Los valores de cada serie se sacan con \texttt{ThreadLocalRandom.\allowbreak{}current()}, que no admite semilla, y los flujos de números de la simulación (\texttt{DESRandomProvider}) se siembran con un \texttt{Random} estático creado sin semilla. El análisis de sensibilidad probabilístico de la eliminación de variables, en cambio, pide una. Solo importa del todo cuando se corrija el \hyperref[err:464]{error~464}: hasta entonces el muestreo no cambia nada.
