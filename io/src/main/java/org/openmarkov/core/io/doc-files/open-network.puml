@@ -1,0 +1,44 @@
+// @author Manuel Arias
+
+@startuml open-network
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+hide footbox
+
+participant "caller" as C
+participant FormatManager as FM
+participant "PGMXReader\n<<FormatType>> pgmx, xml" as R
+participant ReaderFactory as RF
+participant "reader : PGMXReader_0_2\nor PGMXReader_1_0" as V
+
+note over FM : On loading, it creates one instance of every\nclass annotated with @FormatType that\nimplements ProbNetReader or ProbNetWriter.
+
+C -> FM : getProbNetReader(url)
+activate FM
+FM -> FM : getFileVersion(url, extension)\nreads formatVersion of the root element
+FM -> FM : getProbNetReaderInstanceFor(extension)\nfirst reader whose @FormatType has the extension
+alt no reader has the extension
+  FM --> C : throws NoReaderForFileException
+end
+FM --> C : the PGMXReader
+deactivate FM
+
+C -> R : read(url)
+activate R
+R -> R : PGMXReader_0_2.getRootElement(url)
+alt the root is not ProbModelXML, has a namespace or no formatVersion
+  R --> C : throws PGMXParserException
+end
+R -> RF : getReader(formatVersion)
+RF --> R : new reader of the first version\nthat formatVersion starts with
+note right of RF : no version matches:\nthrows WrongVersion
+R -> V : read(url)
+activate V
+V -> FM : checkVersion(url)\nagainst version.xsd
+V -> V : reads the network, its inference options,\nevidence, policies, variable types\nand default states
+V --> R : NetworkAndEvidence
+deactivate V
+R --> C : ProbNetInfo(probNet, evidence, this, writer)\nwriter: PGMXWriter_0_2 or PGMXWriter_1_0,\nthe one of the version read
+deactivate R
+@enduml
