@@ -19,7 +19,6 @@ import java.util.List;
  * optimal strategy at each configuration.
  *
  * @author Manuel Arias Calleja
- * @since OpenMarkov 0.3
  */
 public class StrategicTablePotential extends TablePotential implements StrategyCarrier {
 

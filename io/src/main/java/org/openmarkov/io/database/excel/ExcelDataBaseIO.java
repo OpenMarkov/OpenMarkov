@@ -61,7 +61,6 @@ import java.util.Locale;
  * @author manuel
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 @CaseDatabaseFormat(extension = "xlsx", name = "Excel") public class ExcelDataBaseIO
         implements CaseDatabaseReader, CaseDatabaseWriter {

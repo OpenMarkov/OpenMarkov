@@ -31,7 +31,6 @@ import java.util.List;
  * @author joliva
  * @author manuel
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 @MetricType(name = "MutualInformation", classConditionedMetric = true)
 public class MutualInformationMetric extends Metric {

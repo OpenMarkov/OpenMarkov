@@ -110,7 +110,6 @@ import java.util.stream.Stream;
  * @author fjdiez
  * @author ibermejo
  * @version 1.1
- * @since OpenMarkov 1.0
  */
 public class LearningDialog extends JDialog {
 

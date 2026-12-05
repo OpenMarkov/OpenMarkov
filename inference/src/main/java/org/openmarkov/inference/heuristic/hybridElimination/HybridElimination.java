@@ -35,7 +35,6 @@ import java.util.Set;
  *
  * @author mkpalacio
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 public class HybridElimination extends EliminationHeuristic {
     

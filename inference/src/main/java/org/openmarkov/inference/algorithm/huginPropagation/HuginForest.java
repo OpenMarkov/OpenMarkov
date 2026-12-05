@@ -37,7 +37,6 @@ import java.util.Stack;
  * @see ClusterForest
  * @see HuginClique
  * @see org.openmarkov.inference.heuristic.simpleElimination.SimpleElimination
- * @since OpenMarkov 1.0
  */
 public class HuginForest extends ClusterForest {
 	// Attributes

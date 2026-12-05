@@ -34,7 +34,6 @@ import java.util.Map.Entry;
  * @author manuel
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 //DBC is currently deactivated. It can be re-enabled by uncommenting the following line:
 //@CaseDatabaseFormat(extension = "dbc", name = "ElviraDB")

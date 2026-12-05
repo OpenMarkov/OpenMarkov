@@ -14,7 +14,6 @@ package org.openmarkov.core.model.graph;
  * @author manuel
  * @version 1.0
  * @see Link
- * @since OpenMarkov 1.0
  */
 public class LabelledLink<T> extends Link<T> {
 

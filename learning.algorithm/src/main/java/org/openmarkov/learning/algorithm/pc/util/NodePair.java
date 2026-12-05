@@ -23,7 +23,6 @@ import org.openmarkov.core.model.network.Node;
  *
  * @author OpenMarkov Development Team
  * @version 1.1
- * @since OpenMarkov 0.3.0
  * @see org.openmarkov.learning.algorithm.pc.PCAlgorithm
  */
 public record NodePair(Node first, Node second) {

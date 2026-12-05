@@ -37,7 +37,6 @@ import static org.openmarkov.core.model.network.VariableType.NUMERIC;
  * @version 1.0
  * @see Node
  * @see ProbNet
- * @since OpenMarkov 1.0
  */
 public class Node implements Cloneable, ClassLocalizable {
     

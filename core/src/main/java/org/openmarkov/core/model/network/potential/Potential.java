@@ -45,7 +45,6 @@ import java.util.stream.Collectors;
  * @author Manuel Arias
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 @ImplementationRequirements(
         requiresOneOfTheseConstructors = {

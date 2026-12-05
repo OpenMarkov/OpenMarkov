@@ -34,7 +34,6 @@ import java.util.stream.Collectors;
  * invariant Two different nodes can not represent the same object
  * @see Node
  * @see Link
- * @since OpenMarkov 1.0
  */
 public class Graph<T> {
 

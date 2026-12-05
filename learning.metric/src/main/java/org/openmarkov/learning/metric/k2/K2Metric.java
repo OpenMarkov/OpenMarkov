@@ -18,7 +18,6 @@ import org.openmarkov.learning.metric.bayesian.BayesianMetric;
  * @author manuel
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 @MetricType(name = "K2") public class K2Metric extends BayesianMetric {
 

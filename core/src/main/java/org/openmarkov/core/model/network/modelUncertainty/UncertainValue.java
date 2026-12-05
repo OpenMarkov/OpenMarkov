@@ -17,7 +17,6 @@ import java.util.Random;
  * @author Elena Almaraz
  * @author Javier Diez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 public final class UncertainValue {
 	// Attributes

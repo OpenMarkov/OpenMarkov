@@ -64,7 +64,6 @@ import java.util.concurrent.Callable;
  * @see <a href=
  * "https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm">EM
  * Algorithm on Wikipedia</a>
- * @since OpenMarkov 0.3.0
  */
 @LearningAlgorithmType(name = "Expectation maximization (EM)", discriminative = false, supportsUnobservedVariables = true,
         learnsStructure = false)

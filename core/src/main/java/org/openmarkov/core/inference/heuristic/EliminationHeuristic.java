@@ -28,7 +28,6 @@ import java.util.List;
  * @author manuel
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 @ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({ProbNet.class, List.class}))
 public abstract class EliminationHeuristic implements PNEditListener {

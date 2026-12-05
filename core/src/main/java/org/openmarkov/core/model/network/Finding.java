@@ -19,7 +19,6 @@ import org.openmarkov.core.localize.ClassLocalizable;
  * @version 1.0
  * @see Variable
  * @see EvidenceCase
- * @since OpenMarkov 1.0
  */
 public class Finding implements ClassLocalizable {
     

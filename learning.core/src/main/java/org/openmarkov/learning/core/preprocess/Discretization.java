@@ -36,7 +36,6 @@ import java.util.TreeMap;
  * @author fjdiez
  * @author ibermejo
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 public class Discretization {
     

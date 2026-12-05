@@ -26,7 +26,6 @@ import java.util.List;
  *
  * @author Manuel Arias
  * @see Link
- * @since OpenMarkov 1.0
  */
 public final class LinkOperations {
 

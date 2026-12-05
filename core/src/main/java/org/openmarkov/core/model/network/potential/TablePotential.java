@@ -48,7 +48,6 @@ import java.util.Random;
  * @author Manuel Arias
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 @PotentialType(names = {"ProbTable", "Table"})
 public class TablePotential extends AbstractIndexedPotential

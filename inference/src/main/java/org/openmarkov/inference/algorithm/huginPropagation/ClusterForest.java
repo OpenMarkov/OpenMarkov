@@ -25,7 +25,6 @@ import java.util.stream.Collectors;
  * @author Manuel Arias
  * @author Francisco Javier Diez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 	// Attributes

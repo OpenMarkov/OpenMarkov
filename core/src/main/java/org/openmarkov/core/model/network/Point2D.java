@@ -12,15 +12,12 @@ public class Point2D {
     /**
      * The {@code Double} class defines a point specified in
      * {@code double} precision.
-     *
-     * @since 1.2
      */
     public static class Double implements Serializable, ClassLocalizable {
         /**
          * The X coordinate of this {@code Point2D}.
          *
          * @serial
-         * @since 1.2
          */
         public double x;
         
@@ -28,15 +25,12 @@ public class Point2D {
          * The Y coordinate of this {@code Point2D}.
          *
          * @serial
-         * @since 1.2
          */
         public double y;
         
         /**
          * Constructs and initializes a {@code Point2D} with
          * coordinates (0,&nbsp;0).
-         *
-         * @since 1.2
          */
         public Double() {
         }
@@ -49,8 +43,6 @@ public class Point2D {
          *          constructed {@code Point2D}
          * @param y the Y coordinate of the newly
          *          constructed {@code Point2D}
-         *
-         * @since 1.2
          */
         public Double(double x, double y) {
             this.x = x;
@@ -59,8 +51,6 @@ public class Point2D {
         
         /**
          * Returns the X coordinate of this point.
-         *
-         * @since 1.2
          */
         public double getX() {
             return x;
@@ -68,8 +58,6 @@ public class Point2D {
         
         /**
          * Returns the Y coordinate of this point.
-         *
-         * @since 1.2
          */
         public double getY() {
             return y;
@@ -85,8 +73,6 @@ public class Point2D {
         
         /**
          * Moves this point to the given coordinates.
-         *
-         * @since 1.2
          */
         public void setLocation(double x, double y) {
             this.x = x;
@@ -98,8 +84,6 @@ public class Point2D {
          * of this {@code Point2D}.
          *
          * @return a string representation of this {@code Point2D}.
-         *
-         * @since 1.2
          */
         public String toString() {
             return this.localize();
@@ -118,8 +102,6 @@ public class Point2D {
          *
          * @param p the specified {@code Point2D} to which to set
          *          this {@code Point2D}
-         *
-         * @since 1.2
          */
         public void setLocation(Double p) {
             setLocation(p.getX(), p.getY());
@@ -135,8 +117,6 @@ public class Point2D {
          *
          * @return the square of the distance between the two
          * sets of specified coordinates.
-         *
-         * @since 1.2
          */
         public static double distanceSq(double x1, double y1,
                                         double x2, double y2) {
@@ -155,8 +135,6 @@ public class Point2D {
          *
          * @return the distance between the two sets of specified
          * coordinates.
-         *
-         * @since 1.2
          */
         public static double distance(double x1, double y1,
                                       double x2, double y2) {
@@ -176,8 +154,6 @@ public class Point2D {
          *
          * @return the square of the distance between this
          * {@code Point2D} and the specified point.
-         *
-         * @since 1.2
          */
         public double distanceSq(double px, double py) {
             px -= getX();
@@ -194,8 +170,6 @@ public class Point2D {
          *
          * @return the square of the distance between this
          * {@code Point2D} to a specified {@code Point2D}.
-         *
-         * @since 1.2
          */
         public double distanceSq(Double pt) {
             double px = pt.getX() - this.getX();
@@ -214,8 +188,6 @@ public class Point2D {
          *
          * @return the distance between this {@code Point2D}
          * and a specified point.
-         *
-         * @since 1.2
          */
         public double distance(double px, double py) {
             px -= getX();
@@ -232,8 +204,6 @@ public class Point2D {
          *
          * @return the distance between this {@code Point2D} and
          * the specified {@code Point2D}.
-         *
-         * @since 1.2
          */
         public double distance(Double pt) {
             double px = pt.getX() - this.getX();
@@ -249,7 +219,6 @@ public class Point2D {
          *
          * @throws OutOfMemoryError if there is not enough memory.
          * @see Cloneable
-         * @since 1.2
          */
         public Double clone() {
             return new Double(getX(), getY());
@@ -277,8 +246,6 @@ public class Point2D {
          * @return {@code true} if the object to be compared is
          * an instance of {@code Point2D} and has
          * the same values; {@code false} otherwise.
-         *
-         * @since 1.2
          */
         public boolean equals(Object obj) {
             if (obj instanceof Double p2d) {

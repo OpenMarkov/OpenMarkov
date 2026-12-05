@@ -30,7 +30,6 @@ import java.util.Map;
  * @author fjdiez
  * @author ibermejo
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 public class MissingValues {
 

@@ -38,7 +38,6 @@ import java.util.List;
  * @author Manuel Arias
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 public abstract class ClusterPropagation extends InferenceAlgorithm implements Propagation {
     // Attributes

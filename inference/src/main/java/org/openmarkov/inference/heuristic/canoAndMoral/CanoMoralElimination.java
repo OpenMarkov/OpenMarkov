@@ -30,7 +30,6 @@ import java.util.Set;
  *
  * @author Manuel arias
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 public class CanoMoralElimination extends EliminationHeuristic {
     

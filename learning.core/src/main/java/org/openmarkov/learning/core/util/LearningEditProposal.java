@@ -19,7 +19,6 @@ import java.util.Objects;
  * @author manuel
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 public class LearningEditProposal implements Comparable<LearningEditProposal> {
 

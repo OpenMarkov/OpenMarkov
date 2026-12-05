@@ -20,7 +20,6 @@ import org.openmarkov.learning.metric.annotation.MetricType;
  * @author manuel
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 @MetricType(name = "Entropy") public class EntropyMetric extends Metric {
 

@@ -15,7 +15,6 @@ package org.openmarkov.learning.metric.util;
  * @author manuel
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 public class MathUtils {
 

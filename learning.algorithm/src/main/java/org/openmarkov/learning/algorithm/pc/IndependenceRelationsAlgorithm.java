@@ -23,7 +23,6 @@ import org.openmarkov.learning.core.util.ModelNetUse;
  * @author manuel
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 public abstract class IndependenceRelationsAlgorithm extends LearningAlgorithm {
 

@@ -35,7 +35,6 @@ import java.util.*;
  * @author manuel
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 public class LearningManager {
     

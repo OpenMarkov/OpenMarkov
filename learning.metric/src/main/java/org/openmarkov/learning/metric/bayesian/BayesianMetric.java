@@ -22,7 +22,6 @@ import org.openmarkov.learning.metric.util.MathUtils;
  * @author fjdiez
  * @author ibermejo
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 @MetricType(name = "Bayesian") public class BayesianMetric extends Metric {
 	//Members

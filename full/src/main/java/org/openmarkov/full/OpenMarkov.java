@@ -54,7 +54,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * attributes (not required); add explicit initial value and fix bug in
  * the getUniqueInstance with the mainGui starting inside the singleton
  * (not outside) to prevent double GUI initialization
- * @since OpenMarkov 1.0
  */
 public class OpenMarkov {
     

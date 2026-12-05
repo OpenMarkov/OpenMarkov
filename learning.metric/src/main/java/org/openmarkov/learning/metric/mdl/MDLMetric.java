@@ -26,7 +26,6 @@ import java.util.HashMap;
  * @author manuel
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 @MetricType(name = "MDL") public class MDLMetric extends EntropyMetric {
 

@@ -20,7 +20,6 @@ import java.util.Arrays;
  * @author manuel
  * @version 1.2 jlgozalo add method equals()
  * invariant belongsToLeftSide.length = limits.length
- * @since OpenMarkov 1.0
  */
 public class PartitionedInterval implements Cloneable, Serializable, ClassLocalizable {
     

@@ -56,7 +56,6 @@ import java.util.stream.Stream;
  * @version 1.0
  * @see org.openmarkov.core.model.graph
  * @see Node
- * @since OpenMarkov 1.0
  */
 public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     

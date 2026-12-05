@@ -40,7 +40,6 @@ import java.util.Scanner;
  * @author manuel
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 @CaseDatabaseFormat(extension = "csv", name = "CSV") public class CSVDataBaseIO
         implements CaseDatabaseReader, CaseDatabaseWriter {

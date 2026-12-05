@@ -24,7 +24,6 @@ import java.util.stream.Collectors;
  * @author fjdiez
  * @version 1.0
  * @see Finding
- * @since OpenMarkov 1.0
  */
 public class EvidenceCase implements ClassLocalizable {
     

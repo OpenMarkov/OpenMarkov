@@ -17,7 +17,6 @@ import java.util.Deque;
  * @author manuel
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 public class Util {
     

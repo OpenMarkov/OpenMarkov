@@ -34,7 +34,6 @@ import java.util.stream.Collectors;
  * @author manuel
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 @CaseDatabaseFormat(extension = "arff", name = "WekaDB")
 public class ArffDataBaseIO implements CaseDatabaseReader, CaseDatabaseWriter {

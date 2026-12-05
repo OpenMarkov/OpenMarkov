@@ -31,7 +31,6 @@ import java.util.stream.Collectors;
  * sum of theirs.
  * @author iagoparis - summer 2018
  * @version 1.0
- * @since OpenMarkov 0.3
  */
 
 @SuppressWarnings("serial") public class AbsorbNodeEdit extends PNEdit {

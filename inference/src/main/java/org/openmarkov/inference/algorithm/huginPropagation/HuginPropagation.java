@@ -29,7 +29,6 @@ import java.util.List;
  * @author Manuel Arias
  * @author fjdiez
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 @InferenceAnnotation(name = "HuginPropagation") public class HuginPropagation extends ClusterPropagation {
 	// Constructor

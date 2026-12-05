@@ -55,7 +55,6 @@ import java.nio.file.FileSystems;
  * @author fjdiez
  * @author ibermejo
  * @version 1.0
- * @since OpenMarkov 1.0
  */
 public class DBGeneratorGUI extends JDialog {
     /**

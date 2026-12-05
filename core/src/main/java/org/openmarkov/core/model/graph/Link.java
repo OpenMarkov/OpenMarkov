@@ -35,7 +35,6 @@ import java.util.Set;
  * @author fjdiez
  * @version 1.0
  * @see Graph
- * @since OpenMarkov 1.0
  */
 @ConsiderAutoLocalizationIsValid
 public class Link<T> implements ClassLocalizable, Cloneable {

@@ -23,7 +23,6 @@ import java.util.List;
  * {@code initialPosition} starts at 0.
  *
  * @author Manuel Arias Calleja
- * @since OpenMarkov 0.3
  */
 public abstract class AbstractIndexedPotential extends Potential {
 
