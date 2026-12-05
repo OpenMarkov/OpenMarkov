@@ -50,10 +50,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * @author manuel
  * @author fjdiez
  * @author jmendoza
- * @version 1.1 jlgozalo - Suppress public modifier in the configuration
- * attributes (not required); add explicit initial value and fix bug in
- * the getUniqueInstance with the mainGui starting inside the singleton
- * (not outside) to prevent double GUI initialization
+ * @version 1.1
  */
 public class OpenMarkov {
     

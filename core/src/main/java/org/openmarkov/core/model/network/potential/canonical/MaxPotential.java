@@ -105,7 +105,7 @@ import java.util.List;
     @Override
     public TablePotential getAccruedPotential(
             TablePotential subPotential) {
-        // TODO Revisar este metodo para el caso de un potential proyectado
+        // TODO Review this method for a projected potential
         List<Variable> subPotentialVariables = subPotential.getVariables();
         List<Variable> accruedPotentialVariables = new ArrayList<>(subPotentialVariables);
         accruedPotentialVariables.set(0, pseudoVariable);

@@ -8,8 +8,7 @@ import org.openmarkov.core.model.network.potential.TransitionTablePotential;
  * Panel that shows and edits the table of the {@link TransitionTablePotential} of a node, without the option of
  * writing functions in its cells.
  * @author cmyago
- * @version 1.0 - cmyago - 24/03/2019 - only one TableWithEventsPanel
- * 04/10/2023 FIXME Check if it complies with OM wiki
+ * @version 1.0
  */
 @SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = TransitionTablePotential.class)
 public class TransitionTablePotentialPanel

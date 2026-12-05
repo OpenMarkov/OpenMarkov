@@ -27,8 +27,7 @@ import java.util.stream.IntStream;
  * supporting undo.
  *
  * @author agoni
- * @version 1.1 jrico. Simplified edit and corrected a bug where the "Rename", "Up" and "Down" operations would throw
- * exceptions.
+ * @version 1.1
  */
 
 public class OtherPropertyEdit extends PNEdit {

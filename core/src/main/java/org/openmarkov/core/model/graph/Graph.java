@@ -27,11 +27,12 @@ import java.util.stream.Collectors;
  * revealing conditions.</li>
  * </ul>
  *
+ * <p>A node must be added only once: {@code addNode} does not check whether it is already in the graph.
+ *
  * @author Manuel Arias
  * @author fjdiez
  * @author ibermejo
  * @version 1.1
- * invariant Two different nodes can not represent the same object
  * @see Node
  * @see Link
  */

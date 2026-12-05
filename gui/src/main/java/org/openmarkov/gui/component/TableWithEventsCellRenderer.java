@@ -18,10 +18,8 @@ import java.util.Locale;
 /**
  * Renderer of the cells of the table of a {@code TableWithEvents} potential, which paints the header rows, the first
  * column and the cells of values with different colors.
- * To be mixed to ValuesTableCellRenderer when Tables change
  * @author cmyago
- * @version 1.0  01/09/2019
- * @version 2.0 - 29/08/2023 - cmyago; refactored to ValuesTableWithEventsCellRenderer (from EventValuesTableCellRenderer):impossible configurations commented
+ * @version 2.0
  */
 public class TableWithEventsCellRenderer extends DefaultTableCellRenderer {
 

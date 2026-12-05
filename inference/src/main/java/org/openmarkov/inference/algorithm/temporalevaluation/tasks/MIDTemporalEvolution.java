@@ -29,11 +29,10 @@ import java.util.*;
  * Performs MID temporal evolution with Jorge Pérez algorithm: computes the evolution along the time slices of a
  * variable, or of the sum of a set of utility nodes, conditioned on at most one decision; every other decision must
  * have a policy. A decision without a policy whose evolution is asked follows its optimal policy.
- * FIXME Currently crashes when there is no decision.
  * TODO test cycles, units
  *
  * @author cmyago
- * @version 1.1 17/11/2022 - javadoc added; changes for working with projected utility potentials; set as progress monitor source; discounting process reworked
+ * @version 1.1
  */
 public class MIDTemporalEvolution extends VariableElimination implements TemporalEvolution {
     /** Name of the variable that keys the results of the aggregated utilities. */

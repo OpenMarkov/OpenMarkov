@@ -18,7 +18,6 @@ import java.util.List;
 /**
  * A network that cannot be saved to a file.
  */
-//TODO
 public abstract sealed class WriterException extends UserInputException {
     
     @Override public String toString() {

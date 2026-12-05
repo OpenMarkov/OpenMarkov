@@ -20,7 +20,7 @@ import java.awt.event.ActionListener;
  * function for the selected cell.
  *
  * @author cyago
- * @version 2 - 29/08/2023 impossible configuration commented
+ * @version 2
  *
  */
 public class TableWithEventsContextualMenu extends ContextualMenu {

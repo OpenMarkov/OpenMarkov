@@ -23,9 +23,8 @@ import java.util.List;
  * {@link TableWithFunctions}. For any other variable it writes the number and adjusts the other values of the column,
  * in the order of the priority list, so that the column sums to 1. Undoing it changes nothing.
  *
- * @author cmyago - copied/adapted from TablePotentialValueEdit;
- * 04/10/2023 FIXME check if it complies with OM wiki
- * @version 1.1 18/05/2022 - Changed to be used with numeric variables
+ * @author cmyago
+ * @version 1.1
  */
 @SuppressWarnings("serial") public class EventTablePotentialValueEdit extends PNEdit {
 	/**

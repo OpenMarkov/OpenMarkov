@@ -37,7 +37,7 @@ import java.util.List;
  *
  * @author cmyago
  * @author carmenyago
- * @version 2 - cmyago - 29/08/2023 impossible configuration commented; doble click listener commented
+ * @version 2
  */
 
 public class TableWithEventsPanel

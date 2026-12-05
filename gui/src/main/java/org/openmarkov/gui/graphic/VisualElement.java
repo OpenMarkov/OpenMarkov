@@ -24,8 +24,7 @@ import java.awt.geom.Rectangle2D;
  *
  * @author jmendoza 1.0
  * @author jlgozalo 1.1
- * @version 1.2 asaez - add method for adjusting the foreground that should be
- * shown in a limited space
+ * @version 1.2
  */
 public abstract sealed class VisualElement permits InnerBox, VisualArrow, VisualNode, VisualState {
 

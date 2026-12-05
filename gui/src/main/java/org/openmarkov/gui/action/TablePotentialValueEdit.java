@@ -25,8 +25,7 @@ import java.util.LinkedList;
  * value.
  *
  * @author mpalacios
- * @version 1.1 28/05/2016 - cmyago - Eliminated the different treatment of the utility nodes and introduces the behaviour of ExactDistrPotential
- * - adding the attribute getExactDistrPotential
+ * @version 1.1
  */
 public class TablePotentialValueEdit extends PotentialChangeEdit {
     /**

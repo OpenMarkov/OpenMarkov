@@ -9,10 +9,8 @@ package org.openmarkov.gui.component;
 
 /**
  * Model of the table of a {@code TableWithEvents} potential, whose header rows and first column are not editable.
- * Transition class to be merged with the new structure of tables.
  * @author cyago
- * @version 1.0 - 24/03/2019
- * @version 2.0 - 29/08/2023 - cmyago; refactored to TableWithEventsModel (from EventValuesTableModel)
+ * @version 2.0
  */
 public class TableWithEventsModel extends ValuesTableModel {
 	/**

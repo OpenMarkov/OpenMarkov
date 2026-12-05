@@ -14,14 +14,13 @@ import java.util.MissingResourceException;
 import java.util.Set;
 
 /**
- * This class contains a ResourceBundle object and limits the access to this
- * object.
+ * A {@link StringBundle} that reads its texts from an {@link XMLResourceBundle}. {@link #getString(String)} returns
+ * {@code null} for a key the bundle does not hold.
  *
  * @author jmendoza 1.0
  * @author jlgozalo 1.1
  * @author jlgozalo jrico 1.2
- * @version 1.2 always return a String. If the key is not found, return a blank
- * string to avoid stopping OPENMARKOV
+ * @version 1.2
  */
 public class XMLStringBundle implements StringBundle {
     

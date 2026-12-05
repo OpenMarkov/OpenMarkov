@@ -31,10 +31,7 @@ import java.nio.file.Path;
  * Panel with the options/parameters for Monte Carlo Simulations.
  * There are three types of options: those which establish how the simulation is carried out and what is calculated,
  * those which determine how this simulation is logged (log options), and the input file of the simulation
- * @version 1.0 cyago - 04/01/2019 - In this version Monte Carlo options is only used for DESNets
- * @version 1.1 cyago - 24/04/2021 - Added support for an input file
- * @version 1.2 cyago - 16/08/2023 - Keeping data from previous simulation
- * @version 1.3 cyago - 23/05/2024 - PSA
+ * @version 1.3
  */
 public class MonteCarloOptionsPanel extends JPanel implements ActionListener {
 

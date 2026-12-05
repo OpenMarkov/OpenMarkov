@@ -47,8 +47,7 @@ import java.util.stream.Stream;
  *
  * @author jmendoza 1.0
  * @author jlgozalo 1.1
- * @version 1.2 asaez - modified the constructor, the creation of
- * visual nodes and the order of painting nodes
+ * @version 1.2
  */
 public class VisualNetwork implements PNEditListener {
     

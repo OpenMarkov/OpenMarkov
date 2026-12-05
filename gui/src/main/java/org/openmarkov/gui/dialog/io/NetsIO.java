@@ -31,8 +31,7 @@ import java.util.List;
  * This class contains some routines to load and to save nets.
  *
  * @author jmendoza
- * @version 1.1 - jlgozalo - Catch block deleted form OpenNetwork (not required)
- * private constructor added
+ * @version 1.1
  */
 public class NetsIO {
     

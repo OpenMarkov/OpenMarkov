@@ -161,8 +161,7 @@ public abstract class InferenceAlgorithm implements Task {
         // Check that the probNet satisfies the specific constraints of the algorithm
         List<PNConstraint> additionalConstraints = getAdditionalConstraints();
         
-        /// [Iago] If there is no constraints, don't execute the next chunk of code.
-        /// Without the if, HuginPropagation breaks with a NullPointerException
+        // getAdditionalConstraints() may return null or an empty list: then there is nothing to check.
         if (additionalConstraints == null || additionalConstraints.isEmpty()) {
             return;
         }

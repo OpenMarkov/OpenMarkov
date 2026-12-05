@@ -34,8 +34,7 @@ import java.util.Vector;
  * and, when the panel is reorderable, Up and Down. Subclasses decide what Add does.
  *
  * @author jmendoza
- * @version 1.1 jlgozalo Add support for i18N by having setName() property to
- * all components Change attributes to protected to allow extension
+ * @version 1.1
  */
 public class KeyTablePanel extends JPanel implements ActionListener, ListSelectionListener {
     
