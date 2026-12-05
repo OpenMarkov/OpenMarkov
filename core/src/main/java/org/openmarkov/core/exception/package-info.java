@@ -14,5 +14,12 @@
  * {@link IOpenMarkovException#of(Exception)} adapts any other Java exception to it. {@link UnreachableException}
  * wraps an exception that should never happen, and {@link UnrecoverableException} one the code cannot recover
  * from.
+ *
+ * <p>The first diagram shows the interfaces and the base classes, and the second the subclasses of
+ * {@link OpenMarkovException} and {@link UserInputException}, without the nested classes of each family.
+ * <p><img src="doc-files/exception-overview.png" alt="Class diagram of the interfaces and base classes of the
+ * exceptions" style="max-width:100%">
+ * <p><img src="doc-files/exception-families.png" alt="Class diagram of the subclasses of OpenMarkovException"
+ * style="max-width:100%">
  */
 package org.openmarkov.core.exception;

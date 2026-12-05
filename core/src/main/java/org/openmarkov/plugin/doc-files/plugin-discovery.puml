@@ -1,0 +1,42 @@
+@startuml plugin-discovery
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+hide footbox
+
+participant "ConstraintManager\n(a caller)" as C
+participant PluginSearch as S
+participant PluginLoader as L
+participant "ClassGraph\n(library)" as G
+participant "system\nClassLoader" as CL
+
+C -> S : init()
+activate S
+S -> L : pluginsStream(OPENMARKOV)
+activate L
+opt first search over this category in the run
+  L -> G : new ClassGraph().scan()\ngetClasspathURLs()
+  L -> L : getClassesQualifiedNames(path)\nfor each directory or jar of the classpath;\nkeeps the names that start with "org.openmarkov"
+  L -> CL : loadClass(name) for each name
+  L -> L : LOADED_CLASSES.put(OPENMARKOV, classes)\n[a class that cannot be loaded is left out]
+end
+L --> S : stream of the classes of the category
+deactivate L
+S --> C : search
+deactivate S
+
+C -> S : annotatedWith(Constraint.class)
+S --> C : search that keeps the classes with that annotation
+C -> S : childrenOf(PNConstraint.class)
+S --> C : search that keeps the subclasses of PNConstraint
+C -> S : stream()
+S --> C : Stream<Class<? extends PNConstraint>>
+C -> C : getAnnotation(Constraint.class)\nfor each class, to read its defaultBehavior
+
+note over C, S
+  Each filter returns a new PluginSearch over the same lazy stream: the classes are filtered
+  when the caller reads them, and a search can be read only once (stream(), list() or extensionTree()).
+  extensionTree() returns instead an ExtensionTree: the classes found, arranged by inheritance
+  below the class given to extending(), with the classes between them added.
+end note
+@enduml

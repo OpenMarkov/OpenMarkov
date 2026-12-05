@@ -1,0 +1,56 @@
+@startuml exception-overview
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+hide empty members
+
+interface Localizable
+interface ClassLocalizable
+interface IOpenMarkovException {
+  getExceptionTitle()
+  getExceptionMessage()
+  {static} of(Exception)
+}
+interface IBundledOpenMarkovException
+Localizable <|-- ClassLocalizable
+Localizable <|-- IOpenMarkovException
+IOpenMarkovException <|-- IBundledOpenMarkovException
+ClassLocalizable <|-- IBundledOpenMarkovException
+
+abstract class "OpenMarkovException\n(extends Exception)" as OpenMarkovException
+abstract class UserInputException
+IBundledOpenMarkovException <|.. OpenMarkovException
+OpenMarkovException <|-- UserInputException
+
+package "Java exceptions adapted to IOpenMarkovException" <<Rectangle>> {
+  class "LocalizedJavaException\n(extends Exception)" as LocalizedJavaException
+  class "UnlocalizedJavaException\n(extends Exception)" as UnlocalizedJavaException
+  class "InferenceStoppedException\n(extends RuntimeException)" as InferenceStoppedException
+  class "InvalidArgumentException\n(extends IllegalArgumentException)" as InvalidArgumentException
+  class "NotSupportedOperationException\n(extends UnsupportedOperationException)" as NotSupportedOperationException
+}
+IOpenMarkovException <|.. LocalizedJavaException
+IOpenMarkovException <|.. UnlocalizedJavaException
+IOpenMarkovException <|.. InferenceStoppedException
+IOpenMarkovException <|.. InvalidArgumentException
+IOpenMarkovException <|.. NotSupportedOperationException
+
+package "Programming errors (extend RuntimeException only)" <<Rectangle>> {
+  class UnreachableException
+  class UnreachableCodeException
+  class UnrecoverableException
+}
+UnreachableException -[hidden]- UnreachableCodeException
+UnreachableCodeException -[hidden]- UnrecoverableException
+
+note right of IOpenMarkovException
+  of(Exception) returns the exception itself when it already
+  implements IOpenMarkovException, and otherwise a
+  LocalizedJavaException or an UnlocalizedJavaException.
+end note
+note right of OpenMarkovException
+  Its message comes from the localization bundle,
+  under the full name of the class; its title is
+  made from the name of the class.
+end note
+@enduml

@@ -1,0 +1,66 @@
+@startuml exception-families
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+hide empty members
+left to right direction
+
+abstract class OpenMarkovException
+abstract class UserInputException
+OpenMarkovException <|-- UserInputException
+
+package "Families: the subclasses are nested classes" <<Rectangle>> {
+  abstract class ConstraintViolatedException
+  abstract class DoEditException
+  abstract class "CostEffectivenessException\n<<sealed>>" as CostEffectivenessException
+  abstract class "InvalidNetworkTypeException\n<<sealed>>" as InvalidNetworkTypeException
+  abstract class "NonProjectablePotentialException\n<<sealed>>" as NonProjectablePotentialException
+  abstract class "NotEvaluableNetworkException\n<<sealed>>" as NotEvaluableNetworkException
+  abstract class "PotentialOperationException\n<<sealed>>" as PotentialOperationException
+  abstract class "UnexpectedInferenceException\n<<sealed>>" as UnexpectedInferenceException
+  class CannotNormalizePotentialException
+}
+OpenMarkovException <|-- ConstraintViolatedException
+OpenMarkovException <|-- DoEditException
+OpenMarkovException <|-- CostEffectivenessException
+OpenMarkovException <|-- InvalidNetworkTypeException
+OpenMarkovException <|-- NonProjectablePotentialException
+OpenMarkovException <|-- NotEvaluableNetworkException
+OpenMarkovException <|-- PotentialOperationException
+OpenMarkovException <|-- UnexpectedInferenceException
+OpenMarkovException <|-- CannotNormalizePotentialException
+
+package "Single exceptions" <<Rectangle>> {
+  class IntervalsAreNotEvenException
+  class IntervalsAreNotMultipleOf3Exception
+  class NetworkHasNoNodesException
+  class NotAllNodesHavePoliciesException
+  class ThereIsNoPotentialInNodeException
+  class ThereIsNoTimeVariableInWeibullHazardPotential
+  class ThereMustBeJustOneEventInConfiguration
+}
+OpenMarkovException <|-- IntervalsAreNotEvenException
+OpenMarkovException <|-- IntervalsAreNotMultipleOf3Exception
+OpenMarkovException <|-- NetworkHasNoNodesException
+OpenMarkovException <|-- NotAllNodesHavePoliciesException
+OpenMarkovException <|-- ThereIsNoPotentialInNodeException
+OpenMarkovException <|-- ThereIsNoTimeVariableInWeibullHazardPotential
+OpenMarkovException <|-- ThereMustBeJustOneEventInConfiguration
+
+package "Caused by what the user gives" <<Rectangle>> {
+  abstract class IncompatibleEvidenceException
+  abstract class ProbNetParserException
+  abstract class "ParsingSourceException\n<<sealed>>" as ParsingSourceException
+  abstract class "WriterException\n<<sealed>>" as WriterException
+  class EmptyDatabaseException
+  class DatabaseWithoutCasesException
+}
+UserInputException <|-- IncompatibleEvidenceException
+UserInputException <|-- ProbNetParserException
+UserInputException <|-- ParsingSourceException
+UserInputException <|-- WriterException
+UserInputException <|-- EmptyDatabaseException
+EmptyDatabaseException <|-- DatabaseWithoutCasesException
+
+note "Each family keeps its subclasses as nested classes of its base,\nfor example ConstraintViolatedException.ThereIsACycle; the four\nabstract classes caused by what the user gives are built the same way.\nOther packages and modules add more subclasses of both bases." as N
+@enduml
