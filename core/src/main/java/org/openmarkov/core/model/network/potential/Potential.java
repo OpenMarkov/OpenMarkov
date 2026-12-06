@@ -9,10 +9,6 @@ package org.openmarkov.core.model.network.potential;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.openmarkov.core.developmentStaticAnalysis.requirements.ImplementationRequirements;
-import org.openmarkov.core.developmentStaticAnalysis.requirements.RequiredConstructor;
-import org.openmarkov.core.developmentStaticAnalysis.requirements.RequiredMethod;
-import org.openmarkov.core.developmentStaticAnalysis.requirements.SelfClass;
 import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.UnreachableException;
@@ -39,27 +35,15 @@ import java.util.stream.Collectors;
  * a safe default ({@link #isUncertain}) or throw {@link UnsupportedOperationException}
  * / {@link NonProjectablePotentialException}. Subclasses should override them as needed.
  * <p>
- * A new potential class is annotated with {@link org.openmarkov.core.model.network.potential.plugin.PotentialType}
- * and added to the list {@link org.openmarkov.core.model.network.potential.plugin.PotentialUtils#POTENTIAL_CLASSES}:
- * the program does not search for potentials, it knows only those in that list. A test fails if an annotated class is
- * missing from it.
+ * A new kind of potential is added, with its names, its {@code validate} method and its constructor, to the list
+ * {@link org.openmarkov.core.model.network.potential.plugin.PotentialUtils#POTENTIAL_KINDS}: the program does not
+ * search for potentials, it knows only those in that list. A test fails if a potential of the program is missing from
+ * it.
  *
  * @author Manuel Arias
  * @author fjdiez
  * @version 1.0
  */
-@ImplementationRequirements(
-        requiresOneOfTheseConstructors = {
-                @RequiredConstructor({List.class, CycleLength.class}),
-                @RequiredConstructor({List.class, PotentialRole.class}),
-                @RequiredConstructor(List.class),
-                @RequiredConstructor(SelfClass.class)
-        },
-        requiresMethods = @RequiredMethod(
-                methodKind = RequiredMethod.MethodKind.Instance, methodName = "validate",
-                returnType = Boolean.class, parameters = {Node.class, List.class, PotentialRole.class}
-        )
-)
 public abstract class Potential implements Localizable {
     
     // Constants

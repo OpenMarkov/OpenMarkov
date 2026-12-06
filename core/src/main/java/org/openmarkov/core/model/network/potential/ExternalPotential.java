@@ -9,7 +9,6 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.List;
@@ -21,7 +20,6 @@ import java.util.List;
  * @version 1.0
  *
  */
-@PotentialType(names = "External")
 public class ExternalPotential extends Potential implements DESSimulablePotential {
 
 

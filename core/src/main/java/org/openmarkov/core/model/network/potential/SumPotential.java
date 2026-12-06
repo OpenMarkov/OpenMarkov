@@ -17,7 +17,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -31,7 +30,7 @@ import java.util.List;
  * @author mkpalacio
  * @version 1.0
  */
-@PotentialType(names = "Sum") public class SumPotential extends Potential {
+public class SumPotential extends Potential {
     
     // Constructor
     //	/**

@@ -10,8 +10,7 @@ import org.openmarkov.core.model.network.potential.TransitionTablePotential;
  * @author cmyago
  * @version 1.0
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = TransitionTablePotential.class)
-public class TransitionTablePotentialPanel
+@SuppressWarnings("serial") public class TransitionTablePotentialPanel
 		extends TableWithEventsPanel {
 
 	/**

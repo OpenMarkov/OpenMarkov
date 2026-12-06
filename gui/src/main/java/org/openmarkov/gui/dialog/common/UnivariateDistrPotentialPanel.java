@@ -38,8 +38,7 @@ import java.util.List;
  *
  * @author carmenyago
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = UnivariateDistrPotential.class)
-public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
+@SuppressWarnings("serial") public class UnivariateDistrPotentialPanel extends TablePotentialPanel {
     
     protected List<Variable> pseudoVariablesDistribution = null;
     

@@ -20,14 +20,12 @@ import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
 import org.openmarkov.core.model.network.potential.Potential;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.dialog.common.PotentialPanel;
 import org.openmarkov.gui.dialog.common.PotentialPanelManager;
-import org.openmarkov.gui.dialog.common.PotentialPanelPlugin;
 import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmConfigurationManager;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
@@ -107,8 +105,19 @@ class EveryAnnotatedClassIsInTheListOfItsRegistryTest {
                      listed(ParametrizedFunctionManager.PARAMETRIZED_FUNCTION_CLASSES));
     }
 
+    /**
+     * Left out, because nothing creates them from variables and a role: {@code GTablePotential}, the results of a
+     * cost-effectiveness analysis, and {@code StrategyTree} and {@code SDAGStrategyTree}, which the inference builds.
+     * The abstract {@code ICIPotential} is in: the names of the canonical models in network files are its names.
+     */
     @Test void potentials() {
-        assertEquals(annotated(PotentialType.class, Potential.class), listed(PotentialUtils.POTENTIAL_CLASSES));
+        Set<String> expected = concrete(Potential.class);
+        expected.removeAll(Set.of("org.openmarkov.core.model.network.potential.GTablePotential",
+                                  "org.openmarkov.core.model.network.potential.StrategyTree",
+                                  "org.openmarkov.core.model.network.potential.sdag.SDAGStrategyTree"));
+        expected.add("org.openmarkov.core.model.network.potential.canonical.ICIPotential");
+        assertEquals(expected,
+                     namesOf(PotentialUtils.POTENTIAL_KINDS.stream().map(PotentialUtils.PotentialKind::type)));
     }
 
     @Test void formatsOfNetworkFiles() {
@@ -128,8 +137,18 @@ class EveryAnnotatedClassIsInTheListOfItsRegistryTest {
                      listed(AlgorithmConfigurationManager.DIALOG_CLASSES));
     }
 
+    /**
+     * Left out, because their callers create them: {@code CPTablePanel}, by the panel of the canonical models;
+     * {@code TableWithEventsPanel}, the parent of two panels; {@code LinkRestrictionPanel}, by the dialog of the
+     * restrictions of a link; and {@code NotEditablePotentialPanel}, by the registry when no panel edits a potential.
+     */
     @Test void panelsOfThePotentials() {
-        assertEquals(annotated(PotentialPanelPlugin.class, PotentialPanel.class),
-                     listed(PotentialPanelManager.PANEL_CLASSES));
+        Set<String> expected = concrete(PotentialPanel.class);
+        expected.removeAll(Set.of("org.openmarkov.gui.dialog.common.CPTablePanel",
+                                  "org.openmarkov.gui.dialog.common.TableWithEventsPanel",
+                                  "org.openmarkov.gui.dialog.link.LinkRestrictionPanel",
+                                  "org.openmarkov.gui.dialog.common.NotEditablePotentialPanel"));
+        assertEquals(expected,
+                     namesOf(PotentialPanelManager.PANELS.stream().map(PotentialPanelManager.PanelKind::type)));
     }
 }

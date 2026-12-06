@@ -16,7 +16,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -30,7 +29,7 @@ import java.util.List;
  * takes the probability of the values between {@code i - 0.5} and {@code i + 0.5}. In both cases
  * the first and the last states reach to infinity.
  */
-@PotentialType(names = "Discretized Cauchy") public class DiscretizedCauchyPotential extends Potential {
+public class DiscretizedCauchyPotential extends Potential {
     
     private Potential median;
     private Potential scale;

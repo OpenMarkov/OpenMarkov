@@ -29,8 +29,7 @@ import java.util.List;
  * @author jlgozalo
  * @author myebra
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = ICIPotential.class)
-public class ICIPotentialsTablePanel
+@SuppressWarnings("serial") public class ICIPotentialsTablePanel
         extends ProbabilityTablePanel {
     
     private ICIOptionsPanel iciOptionPanel;

@@ -23,7 +23,6 @@ import org.openmarkov.core.model.network.potential.DESSimulablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -36,7 +35,6 @@ import java.util.stream.Collectors;
  * The variables of each TreeADDPotential are the conditioned variable, the Event Variable (which is the root Variable) and the
  * parents whose type is not Event.
  */
-@PotentialType(names = "Tree with Events")
 public class TreeWithEventsPotential extends Potential implements DESSimulablePotential {
     
     // Attributes

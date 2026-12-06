@@ -26,7 +26,6 @@ import java.awt.BorderLayout;
  * replaces the potential of the node when the changes are saved.
  */
 @SuppressWarnings("serial")
-@PotentialPanelPlugin(potentialClasses = DiscretizedCauchyPotential.class)
 public class DiscretizedCauchyPotentialPanel extends PotentialPanel implements PNEditListener {
     
     private JButton editMedianButton;

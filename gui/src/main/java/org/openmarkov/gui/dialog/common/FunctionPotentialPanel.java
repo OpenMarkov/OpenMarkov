@@ -28,8 +28,7 @@ import java.util.List;
  * and allowing the user to modify it via a dialog, which a double click on the expression opens.
  * For a {@link PiecewiseExponentialPotential} it shows the function of its initial time.
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = FunctionPotential.class)
-public class FunctionPotentialPanel extends PotentialPanel {
+@SuppressWarnings("serial") public class FunctionPotentialPanel extends PotentialPanel {
     
     /**
      * Text area that shows the function

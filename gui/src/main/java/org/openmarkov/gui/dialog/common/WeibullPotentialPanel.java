@@ -39,8 +39,7 @@ import java.util.Map;
  * Panel for editing a {@link WeibullHazardPotential}, including shape/scale parameters,
  * time variable selection, covariates, and an optional uncertainty matrix.
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = WeibullHazardPotential.class)
-public class WeibullPotentialPanel extends PotentialPanel implements ItemListener, ActionListener {
+@SuppressWarnings("serial") public class WeibullPotentialPanel extends PotentialPanel implements ItemListener, ActionListener {
     
     private static final String MATRIX_TYPE_COVARIANCE = "Covariance matrix";
     private static final String MATRIX_TYPE_CHOLESKY = "Cholesky decomposition";

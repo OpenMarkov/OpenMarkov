@@ -14,7 +14,6 @@ import org.openmarkov.core.expression.VariableExpression;
 import org.openmarkov.core.inference.InferenceOptions;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.operation.AugmentedProbTableInference;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.*;
@@ -26,7 +25,6 @@ import java.util.*;
  * evaluated with the evidence values of the numeric parents to produce a standard
  * {@link TablePotential}.
  */
-@PotentialType(names = "AugmentedProbTable")
 public class AugmentedProbTablePotential extends Potential {
     
     protected AugmentedProbTable augmentedProbTable;

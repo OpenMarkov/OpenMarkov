@@ -29,7 +29,6 @@ import java.util.List;
  * user-editable, so the panel is always read-only.
  */
 @SuppressWarnings("serial")
-@PotentialPanelPlugin(potentialClasses = {GTablePotential.class})
 public class GTablePotentialPanel extends PotentialPanel {
 
 	private JTable table;

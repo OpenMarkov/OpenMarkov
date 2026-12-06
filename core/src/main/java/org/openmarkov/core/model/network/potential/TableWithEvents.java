@@ -13,7 +13,6 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,7 +35,6 @@ import java.util.Map;
  */
 
 
-@PotentialType(names = "TableWithEvents")
 public class TableWithEvents extends Potential implements DESSimulablePotential {
     //implements ImpossibleConfiguration {
     

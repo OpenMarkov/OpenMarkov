@@ -33,8 +33,7 @@ import java.util.TreeMap;
  * @author cmyago
  * @version 1.0
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = PiecewiseExponentialPotential.class)
-public class PiecewiseExponentialPanel
+@SuppressWarnings("serial") public class PiecewiseExponentialPanel
         extends PotentialPanel implements ItemListener{
     JPanel upperPanel;
     FunctionPotentialPanel functionPanel ;

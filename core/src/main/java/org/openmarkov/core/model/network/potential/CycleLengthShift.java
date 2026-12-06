@@ -14,7 +14,6 @@ import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.inference.InferenceOptions;
 import org.openmarkov.core.model.network.*;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -29,7 +28,6 @@ import java.util.List;
  * @author Manuel Arias
  * @version 1.0
  */
-@PotentialType(names = "CycleLengthShift")
 public class CycleLengthShift extends Potential {
     
     private CycleLength cycleLength;

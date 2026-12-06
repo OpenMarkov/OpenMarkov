@@ -18,7 +18,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -30,7 +29,7 @@ import java.util.Map;
  * variable's value is {@code exp(linear_combination)}. Used for modeling rates,
  * counts, and other positive-valued quantities.
  */
-@PotentialType(names = "Exponential") public class ExponentialPotential extends GLMPotential {
+public class ExponentialPotential extends GLMPotential {
     
     public ExponentialPotential(List<Variable> variables, PotentialRole role) {
         super(variables, role);

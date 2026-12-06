@@ -9,7 +9,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.List;
@@ -21,7 +20,6 @@ import java.util.List;
  * @version 1.0
  * 04/01/2023 - FIXME merge with CycleLengthShift?
  */
-@PotentialType(names = "Increment")
 public class IncrementPotential extends Potential implements DESSimulablePotential {
 	/**
 	 * Number of increments

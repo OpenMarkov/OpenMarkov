@@ -38,7 +38,6 @@ import java.util.List;
  * @author carmenyago Apr/2017
  */
 
-@PotentialPanelPlugin(potentialClasses = AugmentedProbTablePotential.class)
 public class AugmentedProbTablePotentialPanel extends TablePotentialPanel {
     /**
      * Variables of the AugmentedProbTablePotential.

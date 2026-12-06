@@ -21,7 +21,6 @@ import org.openmarkov.core.model.network.potential.DESSimulablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -35,7 +34,6 @@ import java.util.stream.Collectors;
  * @author cmyago
  * @version 1
  */
-@PotentialType(names = "Tree with Excluded Events")
 public class TreeWithExcludedEventsPotential extends Potential implements DESSimulablePotential {
     
     // Attributes

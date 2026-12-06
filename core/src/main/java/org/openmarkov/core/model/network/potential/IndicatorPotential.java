@@ -17,7 +17,6 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 
 import java.util.List;
 
@@ -27,7 +26,6 @@ import java.util.List;
  * probability of occurrence and a time-to-event, and is sampled rather than
  * projected to a table.
  */
-@PotentialType(names = "Indicator")
 public class IndicatorPotential extends Potential implements DESSimulablePotential {
     
     /**

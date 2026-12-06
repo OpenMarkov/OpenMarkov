@@ -17,7 +17,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -33,7 +32,7 @@ import java.util.Random;
  * @author Manuel Arias
  * @version 1.0
  */
-@PotentialType(names = "Uniform") public class UniformPotential extends Potential implements Projectable {
+public class UniformPotential extends Potential implements Projectable {
 
     // Attributes
     /**

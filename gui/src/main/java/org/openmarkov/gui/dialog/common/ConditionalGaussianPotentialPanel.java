@@ -32,8 +32,7 @@ import java.awt.*;
  * edit the mean and variance sub-potentials in separate dialogs. The edits act on a copy of the potential, which
  * replaces the potential of the node when the changes are saved.
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = ConditionalGaussianPotential.class)
-public class ConditionalGaussianPotentialPanel
+@SuppressWarnings("serial") public class ConditionalGaussianPotentialPanel
         extends PotentialPanel implements PNEditListener {
 
     private final ProbNet probNet;

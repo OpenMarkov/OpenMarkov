@@ -34,7 +34,6 @@ import org.openmarkov.core.model.network.potential.UncertainTablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.operation.AuxiliaryOperations;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -58,7 +57,6 @@ import java.util.stream.Collectors;
  *
  * @author myebra
  */
-@PotentialType(names = "Tree/ADD")
 public class TreeADDPotential extends Potential implements DESSimulablePotential {
     
     // Attributes

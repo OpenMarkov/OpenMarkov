@@ -17,7 +17,6 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 
 import java.util.List;
 import java.util.Random;
@@ -31,7 +30,7 @@ import java.util.Random;
  * @author Manuel Arias
  * @version 1.0
  */
-@PotentialType(names = "Same as previous") public class SameAsPrevious extends Potential {
+public class SameAsPrevious extends Potential {
     // Constructors
     
     /**

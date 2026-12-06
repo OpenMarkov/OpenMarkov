@@ -16,8 +16,7 @@
  * subclasses list the parents, the states or the additional properties of a node.
  *
  * <p>A {@link PotentialPanel} edits the potential of a node, and there is one subclass for each kind of potential,
- * marked with {@link PotentialPanelPlugin}. {@link PotentialPanelManager} finds these panels at startup and creates
- * the one for a given node; {@link org.openmarkov.gui.dialog.node.PotentialEditPanel} is the caller. The panels that
+ * listed in {@link PotentialPanelManager}, which creates the one for a given node; {@link org.openmarkov.gui.dialog.node.PotentialEditPanel} is the caller. The panels that
  * show the potential as a table, such as {@link TablePotentialPanel}, put in it a table of
  * {@link org.openmarkov.gui.component}.
  */

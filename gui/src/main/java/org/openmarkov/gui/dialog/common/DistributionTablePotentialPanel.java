@@ -27,8 +27,7 @@ import java.util.Vector;
  * @author cmyago
  * @version 1.2.1
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = DistributionTablePotential.class)
-public class DistributionTablePotentialPanel
+@SuppressWarnings("serial") public class DistributionTablePotentialPanel
 		extends ProbabilityTablePanel implements ItemListener{
 
 	private JPanel jDistributionAndParametrization;

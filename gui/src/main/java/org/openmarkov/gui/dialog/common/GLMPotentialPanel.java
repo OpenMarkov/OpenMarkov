@@ -31,7 +31,7 @@ import java.awt.event.ActionListener;
  * Cholesky decomposition. For a {@link WeibullHazardPotential} it also shows a check box to say whether the
  * coefficients give the logarithm of the rate.
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = GLMPotential.class) public class GLMPotentialPanel
+@SuppressWarnings("serial") public class GLMPotentialPanel
         extends PotentialPanel implements ActionListener {
     
     private static final String MATRIX_TYPE_COVARIANCE = "Covariance matrix";

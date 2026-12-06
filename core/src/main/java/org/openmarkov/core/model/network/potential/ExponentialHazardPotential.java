@@ -15,7 +15,6 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.List;
@@ -26,7 +25,6 @@ import java.util.Map;
  * {@link WeibullHazardPotential} where the shape parameter k = 1 (i.e., constant hazard rate).
  * Used for modeling time-to-event with memoryless property.
  */
-@PotentialType(names = "Hazard (Exponential)")
 public class ExponentialHazardPotential extends WeibullHazardPotential {
     
     protected static final VariableExpression[] MANDATORY_COVARIATES = new VariableExpression[]{VariableExpression.Common.CONSTANT};

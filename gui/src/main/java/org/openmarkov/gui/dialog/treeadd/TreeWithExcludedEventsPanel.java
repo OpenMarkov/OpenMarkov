@@ -11,7 +11,6 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.treeadd.TreeWithExcludedEventsPotential;
 import org.openmarkov.gui.dialog.common.PotentialPanel;
-import org.openmarkov.gui.dialog.common.PotentialPanelPlugin;
 
 import javax.swing.BoxLayout;
 import java.awt.Color;
@@ -21,7 +20,7 @@ import java.util.List;
  * Panel that shows, in a {@link TreeADDEditorPanel}, the tree of a {@link TreeWithExcludedEventsPotential}, which
  * leaves out the parents that are events.
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = TreeWithExcludedEventsPotential.class) public class TreeWithExcludedEventsPanel
+@SuppressWarnings("serial") public class TreeWithExcludedEventsPanel
 		extends PotentialPanel {
 
 	/**

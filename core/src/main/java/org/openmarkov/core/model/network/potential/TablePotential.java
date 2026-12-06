@@ -23,7 +23,6 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.modelUncertainty.TablePotentialSampler;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
@@ -49,7 +48,6 @@ import java.util.Random;
  * @author fjdiez
  * @version 1.0
  */
-@PotentialType(names = {"ProbTable", "Table"})
 public class TablePotential extends AbstractIndexedPotential
         implements Comparable<TablePotential>, Projectable, Reorderable, Scalable, CEUtilityPotential, DESSimulablePotential {
     // Attributes

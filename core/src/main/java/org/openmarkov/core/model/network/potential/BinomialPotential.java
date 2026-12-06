@@ -16,7 +16,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.List;
@@ -28,7 +27,6 @@ import java.util.Map;
  * This potential cannot be projected to a table.
  */
 //UNCLEAR I think this potential does not belong to the GLM Family
-@PotentialType(names = "Binomial")
 
 public class BinomialPotential extends Potential {
     

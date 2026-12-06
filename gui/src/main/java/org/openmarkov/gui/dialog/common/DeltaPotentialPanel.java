@@ -28,8 +28,7 @@ import java.awt.*;
  * fixed state (for variables of finite states) or enter a numeric value, within the domain of the variable
  * (for the other variables).
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = DeltaPotential.class)
-public class DeltaPotentialPanel
+@SuppressWarnings("serial") public class DeltaPotentialPanel
         extends PotentialPanel {
     
     private JComboBox<String> stateComboBox;

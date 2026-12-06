@@ -6,7 +6,6 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -22,7 +21,6 @@ import java.util.List;
 */
 
 
-@PotentialType(names = "TransitionTable")
 public class TransitionTablePotential extends TableWithEvents implements DESSimulablePotential {
 
 

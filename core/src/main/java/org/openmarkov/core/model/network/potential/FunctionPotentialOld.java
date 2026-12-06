@@ -18,7 +18,6 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -36,7 +35,6 @@ import java.util.Map;
  * @version 2
  * 04/10/2023 FIXME Check license
  */
-@PotentialType(names = "FunctionOld")
 public class FunctionPotentialOld extends GLMPotential implements DESSimulablePotential {
     
     /**

@@ -13,15 +13,13 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.dialog.common.PotentialPanel;
-import org.openmarkov.gui.dialog.common.PotentialPanelPlugin;
 
 import java.awt.*;
 
 /**
  * Panel for editing a {@link TreeADDPotential} using a visual tree editor.
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = TreeADDPotential.class)
-public class TreeADDPanel extends PotentialPanel {
+@SuppressWarnings("serial") public class TreeADDPanel extends PotentialPanel {
     /**
      * The editor of the tree, which works on a copy of the potential of the node.
      */

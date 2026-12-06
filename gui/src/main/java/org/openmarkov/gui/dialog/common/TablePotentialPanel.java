@@ -64,7 +64,6 @@ import java.util.List;
  * @version 2
  */
 //ExactDistrPotential) potential).getTablePotential() : (TablePotential
-@PotentialPanelPlugin(potentialClasses = {ExactDistrPotential.class, TablePotential.class})
 public class TablePotentialPanel extends ProbabilityTablePanel {
     /**
      * JTable where show the values.

@@ -32,7 +32,6 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.UnivariateDistrPotential;
 import org.openmarkov.core.model.network.potential.operation.LinkRestrictionPotentialOperations;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.gui.action.AugmentedPotentialValueEdit;
@@ -291,7 +290,7 @@ public class PotentialEditPanel extends JPanel {
      */
     static String relationTypeName(Class<? extends Potential> relationType, Node node) {
         Class<?> annotated = relationType;
-        while (!annotated.isAnnotationPresent(PotentialType.class) && annotated.getSuperclass() != null) {
+        while (PotentialUtils.getNames(annotated).isEmpty() && annotated.getSuperclass() != null) {
             annotated = annotated.getSuperclass();
         }
         String block = "relationType." + annotated.getSimpleName() + ".";

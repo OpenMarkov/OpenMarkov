@@ -19,7 +19,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -34,7 +33,6 @@ import java.util.List;
  *
  * @author Manuel Arias
  */
-@PotentialType(names = "Delta")
 public class DeltaPotential extends Potential implements Projectable, Scalable, DESSimulablePotential {
     
     // state and stateIndex are used for finite states variables

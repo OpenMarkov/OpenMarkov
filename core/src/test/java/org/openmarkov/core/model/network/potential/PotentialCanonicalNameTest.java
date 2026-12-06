@@ -17,7 +17,7 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * Verifies the canonical name (first element of {@code @PotentialType.names()}) emitted
+ * Verifies the canonical name (the first of the names of each kind in {@link PotentialUtils#POTENTIAL_KINDS}) emitted
  * by {@link PotentialUtils#getPotentialName(Class)} for each registered potential.
  * Acts as a guard-rail against accidental reordering of the {@code names} array.
  * See docs/rediseno-potenciales/nombres-canonicos.md for the authoritative table.

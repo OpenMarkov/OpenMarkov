@@ -26,7 +26,6 @@ import org.openmarkov.core.model.network.potential.Projectable;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -45,7 +44,6 @@ import java.util.stream.Collectors;
  * @see ICIFamily
  * @see ICIModelType
  */
-@PotentialType(names = "ICIModel")
 public abstract class ICIPotential extends Potential implements Projectable {
     
     /* Model type may be OR, causal MAX, AND, etc. */

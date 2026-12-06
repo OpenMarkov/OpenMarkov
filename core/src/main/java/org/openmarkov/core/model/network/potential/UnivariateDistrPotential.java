@@ -25,7 +25,6 @@ import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.java.cloneUtils.CloneUtils;
 
@@ -43,7 +42,6 @@ import java.util.stream.Collectors;
  * class, and its parameters are stored in an {@link AugmentedProbTable}. Used for numeric
  * conditioned variables.
  */
-@PotentialType(names = "UnivariateDistr")
 public class UnivariateDistrPotential extends TableWithEvents
         implements DESSimulablePotential, UncertaintyCarrier {
     

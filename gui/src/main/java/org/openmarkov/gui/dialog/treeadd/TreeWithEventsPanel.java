@@ -11,7 +11,6 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.treeadd.TreeWithEventsPotential;
 import org.openmarkov.gui.dialog.common.PotentialPanel;
-import org.openmarkov.gui.dialog.common.PotentialPanelPlugin;
 
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
@@ -24,7 +23,7 @@ import java.util.List;
  * Panel that shows a {@link TreeWithEventsPotential} as one {@link TreeADDEditorPanel} for each event variable of the
  * potential.
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = TreeWithEventsPotential.class) public class TreeWithEventsPanel
+@SuppressWarnings("serial") public class TreeWithEventsPanel
 		extends PotentialPanel {
 
 	/**

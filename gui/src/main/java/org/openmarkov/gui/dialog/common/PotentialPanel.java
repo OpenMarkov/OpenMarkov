@@ -6,8 +6,6 @@
  */
 package org.openmarkov.gui.dialog.common;
 
-import org.openmarkov.core.developmentStaticAnalysis.requirements.ImplementationRequirements;
-import org.openmarkov.core.developmentStaticAnalysis.requirements.RequiredConstructor;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.ThereIsNoPotentialInNodeException;
 import org.openmarkov.core.model.network.Node;
@@ -20,14 +18,12 @@ import java.util.List;
 
 /**
  * Abstract base class for panels that edit a node's {@link org.openmarkov.core.model.network.potential.Potential}.
- * Concrete implementations are instantiated by {@link PotentialPanelManager}; each must have a constructor that takes
- * the {@link Node}, alone or followed by the owner component.
+ * Concrete implementations are created by {@link PotentialPanelManager}.
  * <p>
- * A new panel is annotated with {@link PotentialPanelPlugin} and added to the list
- * {@link PotentialPanelManager#PANEL_CLASSES}: the program does not search for panels, it knows only those in that
- * list. A test fails if an annotated class is missing from it.
+ * A new panel is added, with its constructor and the potentials it edits, to the list
+ * {@link PotentialPanelManager#PANELS}: the program does not search for panels, it knows only those in that list. A
+ * test fails if a panel of the program is missing from it.
  */
-@ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor(Node.class))
 @SuppressWarnings("serial") public abstract class PotentialPanel extends JPanel {
 	private final List<PanelResizeEventListener> listeners;
 	/**

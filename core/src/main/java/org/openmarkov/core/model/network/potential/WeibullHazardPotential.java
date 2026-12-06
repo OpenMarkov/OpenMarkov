@@ -22,7 +22,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -35,7 +34,6 @@ import java.util.Map;
  * parameterized by a shape parameter (gamma) and covariates. Used in cost-effectiveness
  * and temporal Bayesian network models.
  */
-@PotentialType(names = "Hazard (Weibull)")
 public class WeibullHazardPotential extends GLMPotential implements DESSimulablePotential {
     
     protected static final VariableExpression[] MANDATORY_COVARIATES = new VariableExpression[]{

@@ -13,7 +13,6 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,7 +22,7 @@ import java.util.List;
  * The deterministic combination function returns the minimum state index among all
  * auxiliary Z-variables and the leak variable.
  */
-@PotentialType(names = "AND / MIN") public class MinPotential extends MinMaxPotential {
+public class MinPotential extends MinMaxPotential {
 
 	/**
 	 * Creates a model of type {@code modelType} with the default parameters.

@@ -33,7 +33,7 @@ import java.text.ParseException;
  * @version 1.0
  */
 
-@SuppressWarnings("serial") @PotentialPanelPlugin(potentialClasses = IndicatorPotential.class) public class IndicatorPotentialPanel
+@SuppressWarnings("serial") public class IndicatorPotentialPanel
 		extends PotentialPanel {
 
 	private JSpinner tteSpinner;

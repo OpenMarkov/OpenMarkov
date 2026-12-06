@@ -15,9 +15,7 @@ import java.awt.*;
  * Placeholder panel used for potential types that require no user-editable parameters
  * (e.g. Uniform, CycleLengthShift, Product, SameAsPrevious, Sum).
  */
-@SuppressWarnings("serial") @PotentialPanelPlugin(
-        potentialClasses = {UniformPotential.class, CycleLengthShift.class, ProductPotential.class, SameAsPrevious.class, SumPotential.class})
-public class EmptyPotentialPanel
+@SuppressWarnings("serial") public class EmptyPotentialPanel
 		extends PotentialPanel {
 	public EmptyPotentialPanel(Node node) {
 		setLayout(new BorderLayout());

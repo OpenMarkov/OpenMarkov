@@ -1779,8 +1779,7 @@ public class PGMXReader_0_2 {
     /** @return the parser of the relations of the type {@code sXmlPotentialType}, or null if there is none */
     private PotentialParser parserOf(String sXmlPotentialType) {
         Class<? extends Potential> potentialClass = PotentialUtils.getClassByName(sXmlPotentialType);
-        // Walk up the hierarchy: subclasses that inherit a parent's @PotentialType name
-        // (e.g. UncertainTablePotential inheriting "Table") may not have their own entry.
+        // Walk up the hierarchy: a subclass that takes the name of its parent may have no parser of its own.
         for (Class<?> c = potentialClass; c != null && c != Object.class; c = c.getSuperclass()) {
             PotentialParser parser = this.potentialParsers.get(c);
             if (parser != null) {

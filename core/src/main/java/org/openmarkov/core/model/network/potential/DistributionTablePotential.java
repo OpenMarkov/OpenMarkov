@@ -15,7 +15,6 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction.ParametrizedFunctionManager;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionWithKnownInverseCDF;
-import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.lang.reflect.InvocationTargetException;
@@ -37,7 +36,6 @@ import java.util.Map;
  * @version 1.5
  */
 
-@PotentialType(names = "DistributionTable")
 public class DistributionTablePotential extends Potential implements DESSimulablePotential {
 //        implements ImpossibleConfiguration {
 
