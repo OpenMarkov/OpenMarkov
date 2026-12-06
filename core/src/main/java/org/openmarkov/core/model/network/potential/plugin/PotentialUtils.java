@@ -17,8 +17,13 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.*;
 import org.openmarkov.core.model.network.potential.operation.PotentialOperations;
-import org.openmarkov.plugin.ExtensionTree;
-import org.openmarkov.plugin.PluginSearch;
+import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
+import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
+import org.openmarkov.core.model.network.potential.canonical.MinPotential;
+import org.openmarkov.core.model.network.potential.canonical.TuningPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeWithEventsPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeWithExcludedEventsPotential;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -64,6 +69,43 @@ public class PotentialUtils {
         return Arrays.asList(annotation.names());
     }
     
+    /** The classes of all the potentials, each one annotated with {@link PotentialType}. */
+    public static final List<Class<? extends Potential>> POTENTIAL_CLASSES = List.of(
+            AugmentedProbTablePotential.class,
+            BinomialPotential.class,
+            ConditionalGaussianPotential.class,
+            CycleLengthShift.class,
+            DeltaPotential.class,
+            DiscretizedCauchyPotential.class,
+            DistributionTablePotential.class,
+            ExactDistrPotential.class,
+            ExponentialHazardPotential.class,
+            ExponentialPotential.class,
+            ExternalPotential.class,
+            FunctionPotential.class,
+            FunctionPotentialOld.class,
+            ICIPotential.class,
+            IncrementPotential.class,
+            IndicatorPotential.class,
+            LinearCombinationPotential.class,
+            MaxPotential.class,
+            MinPotential.class,
+            PiecewiseExponentialPotential.class,
+            ProductPotential.class,
+            SameAsPrevious.class,
+            SumPotential.class,
+            TablePotential.class,
+            TableWithEvents.class,
+            TransitionTablePotential.class,
+            TreeADDPotential.class,
+            TreeWithEventsPotential.class,
+            TreeWithExcludedEventsPotential.class,
+            TuningPotential.class,
+            UniformPotential.class,
+            UnivariateDistrPotential.class,
+            WeibullHazardPotential.class
+    );
+    
     /**
      * Every name given in a {@link PotentialType} annotation, mapped to the class that carries it.
      */
@@ -71,20 +113,8 @@ public class PotentialUtils {
     
     static {
         HashMap<String, Class<? extends Potential>> potentialsByName = new HashMap<>();
-        var potentialsByExceptionLevel = PluginSearch.init()
-                                                     .extending(Potential.class).extensionTree()
-                                                     .breathFirstLevelOrderQueue()
-                                                     .stream().map(ExtensionTree::getCurrentClass).toList();
-        potentialsByExceptionLevel.forEach(potentialClass -> {
-            PotentialUtils.getNames(potentialClass).forEach(potentialName -> {
-                potentialsByName.put(potentialName, potentialClass);
-            });
-        });
-        potentialsByExceptionLevel.forEach(potentialClass -> {
-            String potentialName = PotentialUtils.getPotentialName(potentialClass);
-            if (potentialName == null || potentialName.isBlank()) return;
-            potentialsByName.putIfAbsent(potentialName, potentialClass);
-        });
+        PotentialUtils.POTENTIAL_CLASSES.forEach(potentialClass -> PotentialUtils.getNames(potentialClass).forEach(
+                potentialName -> potentialsByName.put(potentialName, potentialClass)));
         POTENTIALS_BY_NAME = potentialsByName;
     }
     
@@ -155,13 +185,10 @@ public class PotentialUtils {
     }
     
     /**
-     * Finds all the classes that extend {@link Potential} and carry the {@link PotentialType} annotation.
+     * Returns every potential class.
      */
     private static @NotNull Stream<Class<? extends Potential>> findAllPotentials() {
-        return PluginSearch.init()
-                           .annotatedWith(PotentialType.class)
-                           .childrenOf(Potential.class)
-                           .stream();
+        return PotentialUtils.POTENTIAL_CLASSES.stream();
     }
     
     /**

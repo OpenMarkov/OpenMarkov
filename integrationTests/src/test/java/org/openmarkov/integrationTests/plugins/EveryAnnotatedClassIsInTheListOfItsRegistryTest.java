@@ -16,6 +16,9 @@ import org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction.P
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
+import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.plugin.PotentialType;
+import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
@@ -77,5 +80,9 @@ class EveryAnnotatedClassIsInTheListOfItsRegistryTest {
     @Test void parametrizedFunctions() {
         assertEquals(annotated(ParametrizedFunctionType.class, Object.class),
                      listed(ParametrizedFunctionManager.PARAMETRIZED_FUNCTION_CLASSES));
+    }
+
+    @Test void potentials() {
+        assertEquals(annotated(PotentialType.class, Potential.class), listed(PotentialUtils.POTENTIAL_CLASSES));
     }
 }
