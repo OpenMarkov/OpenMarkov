@@ -319,6 +319,9 @@ Los \hyperref[err:599]{errores~599} y \hyperref[err:600]{600} se encontraron al 
 El \hyperref[err:603]{error~603} sale de comprobar dos apuntes vistos de paso al comprobar los errores~596 a 598. El otro apunte, una clave de texto de los tipos de red que falta en \texttt{core\_en.xml}, no es un error: ningún código la pide y todos los tipos de red tienen nombre donde el usuario lo ve.
 
 
+\paragraph{Error añadido al analizar el sistema de plugins, el 6 de diciembre}
+El \hyperref[err:604]{error~604} se vio al estudiar cómo se descubren las clases en tiempo de ejecución (informe \path{OpenMarkov-Auxiliar/doc/Plugins/plugins-2026-12-06.pdf}).
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -372,9 +375,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{601 errores}; 457 de ellos son defectos nuevos: 109 encontrados al
-comprobar o corregir los demás, 137 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) y 29 al comprobar lo que se vio de paso en esa revisión. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 545 pequeños, 55 medios y 1 grandes.
-De los 601, 450 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{602 errores}; 458 de ellos son defectos nuevos: 109 encontrados al
+comprobar o corregir los demás, 137 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión y 1 al analizar el sistema de plugins. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 546 pequeños, 55 medios y 1 grandes.
+De los 602, 450 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 202 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -392,7 +395,7 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:temporal}. Modelos temporales y evolución temporal & 23 \\
 \ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 46 \\
 \ref{sec:des}. Simulación de sucesos discretos & 38 \\
-\ref{sec:ficheros}. Abrir y guardar redes & 69 \\
+\ref{sec:ficheros}. Abrir y guardar redes & 70 \\
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 61 \\
 \ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 82 \\
@@ -751,6 +754,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:515]{515} & Un .pgmx con un nodo de supervalor se lee, pero no se abre: el editor cae con un puntero nulo & \texttt{gui}, \texttt{io} & S \hfill No\\
 \hyperref[err:516]{516} & Una dirección sin «https://» en «Open network from URL» sale como error no previsto & \texttt{gui} & S \hfill No\\
 \hyperref[err:517]{517} & En Windows, una red guardada con el nombre entre comillas va a la carpeta de arranque & \texttt{gui} & S \hfill No\\
+\hyperref[err:604]{604} & Abrir un .pgmx ejecuta el constructor de cualquier clase que nombre en sus restricciones adicionales & \texttt{io} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:casos}.\ Bases de casos}}\\
 \hyperref[err:118]{118} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un «?» en una base de Weka descuadra las filas e inventa casos sin avisar & \texttt{io} & M \hfill No\\
 \hyperref[err:119]{119} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un fichero de Weka en UTF-8 con tildes o «ñ» pierde estados y lee ceros & \texttt{io} & M \hfill No\\
@@ -18773,6 +18777,39 @@ En \texttt{get\allowbreak{}Selected\allowbreak{}File}, hacer lo mismo que \textt
 
 Prueba: con \texttt{os.\allowbreak{}name} de Windows, el diálogo en una carpeta temporal y \texttt{"asia.pgmx"} escrito, \texttt{get\allowbreak{}Selected\allowbreak{}File} da \texttt{asia.\allowbreak{}pgmx} dentro de esa carpeta.
 
+\setcounter{subsection}{603}
+\subsection[Abrir un .pgmx ejecuta el constructor de cualquier clase que nombre en sus restricciones adicionales]{Al abrir un .pgmx, el lector crea un objeto de cada clase que el fichero nombra en \texttt{<AdditionalConstraints>}, sea o no una restricción, y solo después comprueba que lo sea: el fichero decide qué constructor del programa se ejecuta}\label{err:604}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}io
+\fichakey{Paquete}org.openmarkov.io.probmodel.reader
+\fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/probmodel/reader/PGMXReader_0_2.java:668-686}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el jar de \texttt{eaa56619} (6-12-2026): \texttt{Nets\allowbreak{}IO.\allowbreak{}open\allowbreak{}Network\allowbreak{}URL}, la llamada de «Open network», sobre \path{0_miscellaneous/networks/bn/BN-asia.pgmx} (formato 0.2) y \path{0_miscellaneous/networks/id/1-0/ID-CEA-minimal-1-0.pgmx} (formato 1.0), cada una con \texttt{<AdditionalConstraints><Constraint name="com.example.Marker" /></AdditionalConstraints>} añadido, y \texttt{com.example.Marker} una clase de prueba en el classpath cuyo constructor escribe un fichero
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:406]{error~406}, \hyperref[err:579]{error~579}
+\end{ficha}
+\paragraph{Qué pasa}
+Un .pgmx puede listar restricciones adicionales, cada una con el nombre completo de su clase. Al leerlo, \texttt{PGMXReader\_\allowbreak{}0\_\allowbreak{}2.\allowbreak{}get\allowbreak{}Constraints} (línea 677) hace \texttt{(PNConstraint) Class.\allowbreak{}forName(nombre).\allowbreak{}getConstructor().\allowbreak{}newInstance()}: carga la clase que diga el fichero, ejecuta su constructor sin argumentos y solo entonces la convierte en restricción. Si no lo es, la apertura falla, pero el constructor ya se ha ejecutado. Lo mismo pasa con el formato 1.0, que hereda ese método.
+
+Cualquier clase pública con constructor público sin argumentos que esté en el classpath sirve; en la aplicación instalada son las 21\,679 del jar (OpenMarkov y sus bibliotecas). No se ha buscado una cuyo constructor haga daño; lo que se ha comprobado es que el fichero, y no el programa, decide qué se ejecuta. Llega con cualquier red que el usuario abra, también desde «Open network from URL\ldots».
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+BN-asia.pgmx (0.2) con <Constraint name="com.example.Marker" />
+  MARKER: constructor of com.example.Marker ran      (y el fichero de marca existe)
+  PGMXParserException$PartCannotBeRead
+    cause ClassCastException: class com.example.Marker cannot be cast to class ...PNConstraint
+ID-CEA-minimal-1-0.pgmx (1.0) con la misma línea
+  MARKER: constructor of com.example.Marker ran      (y el fichero de marca existe)
+  PGMXParserException$PartCannotBeRead, la misma causa
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Buscar el nombre entre las restricciones que el programa conoce (las que da \texttt{Constraint\allowbreak{}Manager.\allowbreak{}find\allowbreak{}All\allowbreak{}Constraints}, por nombre de clase) y crear solo una de esas; un nombre que no esté ahí da \texttt{Constraint\allowbreak{}Not\allowbreak{}Found}, como hoy una clase que no existe. Los ficheros guardados siguen leyéndose igual, porque guardan el nombre de clase de una restricción real.
+
+Prueba: un .pgmx que nombra en \texttt{<AdditionalConstraints>} una clase de prueba que no es una restricción no se abre, da \texttt{Constraint\allowbreak{}Not\allowbreak{}Found} y el constructor de esa clase no se ejecuta; uno que nombra una restricción real se abre como hoy.
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Bases de casos}\label{sec:casos}
 
@@ -32721,6 +32758,7 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:601]{Error 601} & hallazgo nuevo, al portar OpenMarkov a C++/Qt \\
 \hyperref[err:602]{Error 602} & hallazgo nuevo, al portar OpenMarkov a C++/Qt \\
 \hyperref[err:603]{Error 603} & hallazgo nuevo, visto al comprobar los errores 596 a 598 el 5-12-2026 \\
+\hyperref[err:604]{Error 604} & hallazgo nuevo, visto al analizar el sistema de plugins el 6-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
