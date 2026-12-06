@@ -282,12 +282,6 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-javadoc-plugin</artifactId>
                 <inherited>false</inherited>
-                <executions>
-                    <execution>
-                        <id>javadoc-jar</id>
-                        <phase>none</phase>
-                    </execution>
-                </executions>
                 <configuration>
                     <skippedModules>deployment,resttemplate</skippedModules>
                     <windowtitle>OpenMarkov ${project.version} API</windowtitle>
