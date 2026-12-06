@@ -381,9 +381,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{613 errores}; 469 de ellos son defectos nuevos: 109 encontrados al
-comprobar o corregir los demás, 137 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios y 6 al revisar con sondas las demás ediciones de enlaces. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 555 pequeños, 57 medios y 1 grandes.
-De los 613, 462 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{614 errores}; 470 de ellos son defectos nuevos: 109 encontrados al
+comprobar o corregir los demás, 137 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces y 1 al medir qué clases se cargan al arrancar. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 556 pequeños, 57 medios y 1 grandes.
+De los 614, 462 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 202 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -405,7 +405,7 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 61 \\
 \ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 82 \\
-\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 41 \\
+\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 42 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 33 \\
 \ref{sec:rendimiento}. Rendimiento & 5 \\
 \ref{sec:amua}. Exportación a Amua & 11 \\
@@ -1001,6 +1001,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:597]{597} & En Linux, aceptar la actualización de «Check update\ldots» no hace nada y no avisa & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:598]{598} & En Windows, «Cancel» al guardar antes de actualizar no para la actualización y se pierden los cambios & \texttt{gui} & S \hfill No\\
 \hyperref[err:603]{603} & «Temporal evolution» se ofrece en redes que no puede evaluar y acaba en un error & \texttt{gui}, \texttt{inference}, \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:616]{616} & El orden de las herramientas con la misma prioridad en «Tools» cambia de una compilación a otra & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:textos}.\ Textos y títulos que se ven mal}}\\
 \hyperref[err:177]{177} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ayuda de atajos da dos teclas equivocadas, y una cierra el programa & \texttt{gui} & S \hfill No\\
 \hyperref[err:178]{178} & \textcolor{corregidoverde}{\textbf{Corregido}} · Pegar un nodo de sucesos donde no se admite da «\texttt{\textgreater\textgreater\textgreater{}\ eventNode\ is\ null\ \textless\textless\textless}» & \texttt{core} & S \hfill No\\
@@ -30201,6 +30202,23 @@ Según lo que se decida. Si la opción se apaga, la regla de \texttt{Main\allowb
 
 Prueba: con una red bayesiana dinámica de dos ciclos, la opción del menú de un nodo temporal está apagada (o la evolución temporal da sus curvas); con un MID sigue encendida y funciona.
 
+\setcounter{subsection}{615}
+\subsection[El orden de las herramientas con la misma prioridad en «Tools» cambia de una compilación a otra]{En el menú «Tools», dos herramientas del mismo grupo con la misma prioridad salen en el orden en que están sus clases dentro del jar, que cambia cada vez que se compila: «Bayesian network evaluation» y «Cross-validation», o «Save network as image» y «Sort probnet», cambian de sitio de una versión a otra}\label{err:616}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.menutoolbar.menu; org.openmarkov.gui.toolplugin
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/menutoolbar/menu/MainMenu.java:399-415} \newline \path{gui/src/main/java/org/openmarkov/gui/toolplugin/ToolPluginManager.java:44-60}
+\fichakey{Comprobado}Ejecutándolo el 6-12-2026 en una pantalla virtual con dos jars compilados ese día: se abrió \texttt{ID-\allowbreak{}decide-\allowbreak{}test.\allowbreak{}pgmx} y se leyó el menú entero, tres veces con cada jar; el orden fue siempre el mismo dentro de cada jar y distinto entre ellos. Sin ventana, la lista de \texttt{Tool\allowbreak{}Plugin\allowbreak{}Manager} sigue el orden de las clases en cada jar (\texttt{unzip -l})
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:604]{error~604}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Main\allowbreak{}Menu.\allowbreak{}fill\allowbreak{}Tools\allowbreak{}Menu} agrupa las herramientas por grupo y las ordena por \texttt{priority\allowbreak{}In\allowbreak{}Group}. Cuando dos tienen la misma prioridad, quedan en el orden en que las encontró \texttt{Tool\allowbreak{}Plugin\allowbreak{}Manager}, que es el de sus clases dentro del jar, y ese orden cambia al volver a compilar. Hoy empatan \texttt{BNEvaluation\allowbreak{}Plugin} y \texttt{Cross\allowbreak{}Validation\allowbreak{}Plugin} (prioridad 4 en \texttt{PROCESSING}), y las herramientas sin categoría (prioridad 0 en \texttt{UNCATEGORIZED}). El usuario ve las opciones cambiar de sitio entre una versión y la siguiente sin que nadie lo haya decidido.
+\paragraph{Cómo arreglarlo}
+Desempatar por el texto del menú después de la prioridad, para que el orden no dependa de la compilación. Prueba: con dos herramientas del mismo grupo y la misma prioridad, el menú las pone en orden alfabético sea cual sea el orden en que se le dan.
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Textos y títulos que se ven mal}\label{sec:textos}
 
@@ -33125,6 +33143,7 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:613]{Error 613} & hallazgo nuevo, visto al revisar con sondas las demás ediciones de enlaces el 6-12-2026 \\
 \hyperref[err:614]{Error 614} & hallazgo nuevo, visto al revisar con sondas las demás ediciones de enlaces el 6-12-2026 \\
 \hyperref[err:615]{Error 615} & hallazgo nuevo, visto al revisar con sondas las demás ediciones de enlaces el 6-12-2026 \\
+\hyperref[err:616]{Error 616} & hallazgo nuevo, visto al medir qué clases se cargan al arrancar (paso S6 de los plugins) el 6-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
