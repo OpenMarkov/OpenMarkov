@@ -16,8 +16,13 @@ import java.util.Random;
 /**
  * Base class of the probability density functions that describe the uncertainty of a value of a potential or the
  * distribution of a numeric variable. Every subclass must have a no-argument constructor (enforced by
- * {@link ImplementationRequirements}); those annotated with {@link ProbDensFunctionType} are registered in
- * {@link ProbDensFunctionManager}.
+ * {@link ImplementationRequirements}).
+ * <p>
+ * The program does not search for functions, it knows only those in two lists, and a test fails if an annotated class
+ * is missing from its list: a function annotated with {@link ProbDensFunctionType} is added to
+ * {@link ProbDensFunctionManager#PROB_DENS_FUNCTION_CLASSES}, and one annotated with
+ * {@link org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction.ParametrizedFunctionType} to
+ * {@link org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction.ParametrizedFunctionManager#PARAMETRIZED_FUNCTION_CLASSES}.
  */
 @ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({}))
 public abstract class ProbDensFunction {

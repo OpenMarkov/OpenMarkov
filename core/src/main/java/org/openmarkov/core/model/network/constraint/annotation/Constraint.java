@@ -15,8 +15,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a subclass of {@link org.openmarkov.core.model.network.constraint.PNConstraint} so that
- * {@link org.openmarkov.core.model.network.constraint.ConstraintManager} finds it on the classpath.
+ * Gives the default behavior of a subclass of {@link org.openmarkov.core.model.network.constraint.PNConstraint}. The
+ * annotation does not make the constraint known: its class must also be added to the list {@code CONSTRAINTS} of
+ * {@link org.openmarkov.core.model.network.constraint.ConstraintManager}, the only place where the program looks.
  */
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface Constraint {
 	String name();

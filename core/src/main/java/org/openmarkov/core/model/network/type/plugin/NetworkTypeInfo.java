@@ -12,7 +12,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a network type class, so that it is found at run time, and gives its names.
+ * Gives the names of a network type class. The annotation does not make the type known: its class must also be added
+ * to the list {@link NetworkTypeUtils#NETWORK_TYPE_CLASSES}, the only place where the program looks.
  */
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface NetworkTypeInfo {
 	/** Name that identifies the type in network files. */

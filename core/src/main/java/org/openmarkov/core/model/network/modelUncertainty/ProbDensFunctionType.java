@@ -13,11 +13,11 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a {@link ProbDensFunction} subclass as a registrable type for the
- * {@link ProbDensFunctionManager}. The annotation declares the textual name
- * used in serialisation, the optional univariate name shared by alternative
- * parametrisations, the kinds of variables the function applies to and the
- * names of its numeric parameters.
+ * Describes a {@link ProbDensFunction} subclass for the {@link ProbDensFunctionManager}: the textual name used in
+ * serialisation, the optional univariate name shared by alternative parametrisations, the kinds of variables the
+ * function applies to and the names of its numeric parameters. The annotation does not make the function known: its
+ * class must also be added to the list {@link ProbDensFunctionManager#PROB_DENS_FUNCTION_CLASSES}, the only place
+ * where the program looks.
  */
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface ProbDensFunctionType {
 	/** Unique identifier of this function type (used in network files). */

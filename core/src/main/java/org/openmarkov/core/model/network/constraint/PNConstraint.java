@@ -24,6 +24,10 @@ import org.openmarkov.core.developmentStaticAnalysis.mutability.Immutable;
  * change it would make in {@link org.openmarkov.core.action.base.PNEdit#checkConstraintsWillBeMet}. A constraint
  * added to a network is registered as a listener of its edits. Two constraints are equal when {@link #compareTo}
  * returns 0, which by default happens when they are of the same class.
+ * <p>
+ * A new constraint is annotated with {@link org.openmarkov.core.model.network.constraint.annotation.Constraint} and
+ * its class is added to the list {@code CONSTRAINTS} of {@link ConstraintManager}: the program does not search for
+ * constraints, it knows only those in that list. A test fails if an annotated class is missing from it.
  */
 @ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({}))
 public abstract class PNConstraint implements PNEditListener, ClassLocalizable, Comparable<PNConstraint>, Immutable {

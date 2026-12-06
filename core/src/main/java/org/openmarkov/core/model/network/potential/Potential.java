@@ -39,8 +39,10 @@ import java.util.stream.Collectors;
  * a safe default ({@link #isUncertain}) or throw {@link UnsupportedOperationException}
  * / {@link NonProjectablePotentialException}. Subclasses should override them as needed.
  * <p>
- * Potentials are discovered at runtime via the {@code @PotentialType} annotation
- * and the plugin system.
+ * A new potential class is annotated with {@link org.openmarkov.core.model.network.potential.plugin.PotentialType}
+ * and added to the list {@link org.openmarkov.core.model.network.potential.plugin.PotentialUtils#POTENTIAL_CLASSES}:
+ * the program does not search for potentials, it knows only those in that list. A test fails if an annotated class is
+ * missing from it.
  *
  * @author Manuel Arias
  * @author fjdiez

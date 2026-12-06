@@ -6,7 +6,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Annotation class with parametrization data for a parametrized ProbDensFuncion
+ * Parametrization data of a parametrized {@link org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction}.
+ * The annotation does not make the function known: its class must also be added to the list
+ * {@link ParametrizedFunctionManager#PARAMETRIZED_FUNCTION_CLASSES}, the only place where the program looks.
  *
  * @author cmyago
  * @version 1.0

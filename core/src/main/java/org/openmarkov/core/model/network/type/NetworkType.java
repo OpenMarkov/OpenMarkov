@@ -17,6 +17,11 @@ import java.util.HashMap;
 /**
  * Kind of a network, such as a Bayesian network or an influence diagram: it decides which constraints apply to the
  * network. Each kind has a single instance, which the static {@code getUniqueInstance} method of its class returns.
+ * <p>
+ * A new kind is annotated with {@link org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo}, permitted by
+ * this class and added to the list {@link
+ * org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils#NETWORK_TYPE_CLASSES}: the program does not search
+ * for network types, it knows only those in that list. A test fails if an annotated class is missing from it.
  */
 public abstract sealed class NetworkType implements ClassLocalizable permits BayesianNetworkType, DESNetworkType, DecisionAnalysisNetworkType, DynamicBayesianNetwork, DynamicLimidType, InfluenceDiagramType, LIMIDType, MDPType, MIDType, MarkovDANType, MarkovNetworkType, POMDPType, TuningNetworkType {
 	/** The constraints whose behavior this type overrides; the others keep their default behavior. */
