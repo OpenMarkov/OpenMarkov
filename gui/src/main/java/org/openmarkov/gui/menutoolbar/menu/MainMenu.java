@@ -405,10 +405,8 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
                                                 .collect(Collectors.groupingBy(ToolPlugin::pluginGroup)))
                 .entrySet().iterator();
         while (pluginsByGroupIterator.hasNext()) {
-            var plugins = pluginsByGroupIterator.next().getValue();
-            plugins.sort(Comparator.comparing(ToolPlugin::priorityInGroup));
-            for (ToolPlugin plugin : plugins) {
-                menu.add(toolItem(plugin.toMenuItem()));
+            for (JMenuItem item : itemsInMenuOrder(pluginsByGroupIterator.next().getValue())) {
+                menu.add(toolItem(item));
             }
             if (pluginsByGroupIterator.hasNext()) {
                 menu.addSeparator();
@@ -416,6 +414,19 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
         }
     }
     
+    /** The items of the tools of one group, by priority and, between equal priorities, by their text. */
+    static List<JMenuItem> itemsInMenuOrder(List<? extends ToolPlugin> plugins) {
+        record Entry(int priority, JMenuItem item) {
+        }
+        return plugins.stream()
+                      .map(plugin -> new Entry(plugin.priorityInGroup(), plugin.toMenuItem()))
+                      .sorted(Comparator.comparingInt(Entry::priority)
+                                        .thenComparing(entry -> entry.item().getText(),
+                                                       Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)))
+                      .map(Entry::item)
+                      .toList();
+    }
+
     /**
      * Returns the item of a tool plugin. If its action command is one of {@link ActionCommands}, the item also sends
      * its action to the listener of this menu and takes the enabled state last given to that command.
