@@ -334,7 +334,7 @@ public class MainPanelListenerAssistant extends WindowAdapter
                  ActionCommands.SENSITIVITY_ANALYSIS_PROBABILISTIC,
                  ActionCommands.SENSITIVITY_ANALYSIS_DETERMINISTIC, ActionCommands.COST_EFFECTIVENESS_SENSITIVITY,
                  ActionCommands.LEARNING,
-                 ActionCommands.VIEW_TOOLBARS, ActionCommands.LINK_PROPERTIES,
+                 ActionCommands.LINK_PROPERTIES,
                  ActionCommands.TREE_SAVE_GRAPHVIZ, ActionCommands.TREE_EXPORT_AMUA, ActionCommands.TREE_SHOW_CEP,
                  ActionCommands.TREE_OPEN_NETWORK,
                  ActionCommands.TREE_EXPAND_ALL, ActionCommands.TREE_EXPAND_NEXT,
@@ -359,9 +359,6 @@ public class MainPanelListenerAssistant extends WindowAdapter
     private void defaultActionOnCommand(ActionEvent e, String actionCommand, ActionCommands actionCommandConstant) {
         if (actionCommand.startsWith(ActionCommands.EDITION_MODE_PREFIX.getCommandName())) {
             editAndViewHandler.activateEditionMode(actionCommand);
-        } else if (actionCommand.startsWith(ActionCommands.VIEW_TOOLBARS.getCommandName())) {
-            MainGUI.INSTANCE.mainPanel.getToolbarManager()
-                                      .addToolbar(actionCommand.replace(ActionCommands.VIEW_TOOLBARS.getCommandName() + ".", ""));
         } else if (ActionCommands.isZoomActionCommand(actionCommand)) {
             editAndViewHandler.setZoom(getCurrentPanel(), ActionCommands.getValueZoomActionCommand(actionCommand));
         } else if (e.getSource() instanceof JButton source) {

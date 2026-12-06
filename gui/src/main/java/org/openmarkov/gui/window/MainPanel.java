@@ -23,7 +23,6 @@ import org.openmarkov.gui.menutoolbar.menu.MainMenu;
 import org.openmarkov.gui.menutoolbar.toolbar.EditionToolBar;
 import org.openmarkov.gui.menutoolbar.toolbar.InferenceToolBar;
 import org.openmarkov.gui.menutoolbar.toolbar.StandardToolBar;
-import org.openmarkov.gui.menutoolbar.toolbar.plugin.ToolbarManager;
 import org.openmarkov.gui.window.decisiontree.DecisionTreeEditor;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
@@ -126,8 +125,6 @@ public class MainPanel extends JPanel {
      */
     private final AutoScrollableTabbedPane tabPanels;
     
-    private final ToolbarManager toolbarManager;
-    
     /**
      * Creates a new instance with a clear declared parent.
      *
@@ -138,7 +135,6 @@ public class MainPanel extends JPanel {
         this.mainGUI = mainGUI;
         mainFrame = mainGUI;
         mainFrame.setName(mainGUI.getName());
-        toolbarManager = new ToolbarManager(this);
         this.tabPanels = new AutoScrollableTabbedPane(new OMTabbedPane());
         
         //Movement for right and left.
@@ -381,10 +377,6 @@ public class MainPanel extends JPanel {
      */
     public void openNetworkSource(NetworkEditorPanel.NetworkSource source) throws NoReaderForFileException, ProbNetParserException, IOException, CorruptNetworkFile {
         this.getMainPanelListenerAssistant().openNetworkSource(source);
-    }
-    
-    public ToolbarManager getToolbarManager() {
-        return toolbarManager;
     }
     
     private static class TabHeader extends JPanel {
