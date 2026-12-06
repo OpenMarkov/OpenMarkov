@@ -112,8 +112,7 @@ public class EveryConstraintReachesANetworkTest {
 
     private static Set<String> constraintsOfEveryNetworkType() {
         ConstraintManager manager = ConstraintManager.getUniqueInstance();
-        return NetworkTypeUtils.NETWORK_TYPE_CLASSES.stream()
-                               .map(NetworkTypeUtils::safeInstanciate)
+        return NetworkTypeUtils.NETWORK_TYPES.stream()
                                .map(manager::buildConstraintList)
                                .flatMap(List::stream)
                                .map(constraint -> constraint.getClass().getSimpleName())

@@ -10,18 +10,16 @@ package org.openmarkov.core.model.network.type;
 import org.openmarkov.core.model.network.constraint.ConstraintBehavior;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.OnlyTemporalVariables;
-import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 
 /**
  * Network type of dynamic LIMIDs (limited-memory influence diagrams), whose variables are all temporal.
  */
-@NetworkTypeInfo(name = "DynamicLIMID", visualName = "Dynamic LIMID")
 public final class DynamicLimidType extends NetworkType {
     private static final DynamicLimidType INSTANCE = new DynamicLimidType();
 
 	// Constructor
 	private DynamicLimidType() {
-		super();
+		super("DynamicLIMID", "Dynamic LIMID");
 
 		overrideConstraintBehavior(OnlyAtemporalVariables.class, ConstraintBehavior.NO);
 		overrideConstraintBehavior(OnlyTemporalVariables.class, ConstraintBehavior.YES);

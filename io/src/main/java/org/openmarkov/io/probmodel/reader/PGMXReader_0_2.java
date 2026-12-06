@@ -650,11 +650,11 @@ public class PGMXReader_0_2 {
         if (sType == null || sType.isEmpty()) {
             throw new PGMXParserException.NoNetworkTypeFound(xMLProbNet);
         }
-        Class<? extends NetworkType> networkClass = NetworkTypeUtils.getNetworkClassByName(sType);
-        if (networkClass == null) {
+        NetworkType networkType = NetworkTypeUtils.getNetworkTypeByName(sType);
+        if (networkType == null) {
             throw new PGMXParserException.UnknownNetworkType(sType, xMLProbNet);
         }
-        return NetworkTypeUtils.safeInstanciate(networkClass);
+        return networkType;
     }
     
     /**

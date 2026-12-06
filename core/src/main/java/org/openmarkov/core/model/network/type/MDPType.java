@@ -13,17 +13,16 @@ import org.openmarkov.core.model.network.constraint.NoCycle;
 import org.openmarkov.core.model.network.constraint.NoSelfLoop;
 import org.openmarkov.core.model.network.constraint.OnlyDirectedLinks;
 import org.openmarkov.core.model.network.constraint.UtilityNodes;
-import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 
 /**
  * Network type of Markov decision processes (MDPs).
  */
-@NetworkTypeInfo(name = "MDP", visualName = "MDP") public final class MDPType extends NetworkType {
+public final class MDPType extends NetworkType {
     private static final MDPType INSTANCE = new MDPType();
 
 	// Constructor
 	private MDPType() {
-		super();
+		super("MDP", "MDP");
 		overrideConstraintBehavior(NoCycle.class, ConstraintBehavior.YES);
 		overrideConstraintBehavior(AllChanceVariablesHaveChancePotentials.class, ConstraintBehavior.YES);
 		overrideConstraintBehavior(NoSelfLoop.class, ConstraintBehavior.YES);

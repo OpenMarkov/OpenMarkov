@@ -89,7 +89,7 @@ class WhatEachRegistryFindsTest {
     }
 
     private static List<NetworkType> networkTypes() {
-        return NetworkTypeUtils.NETWORK_TYPE_CLASSES.stream().map(NetworkTypeUtils::safeInstanciate).toList();
+        return NetworkTypeUtils.NETWORK_TYPES;
     }
 
     private static List<ProbNet> networksOfTheRepository() {
@@ -108,7 +108,8 @@ class WhatEachRegistryFindsTest {
         ConstraintManager constraints = ConstraintManager.getUniqueInstance();
         for (NetworkType type : networkTypes()) {
             String typeName = type.getClass().getName();
-            add("NetworkTypeUtils", typeName, NetworkTypeUtils.getInfo(type.getClass()));
+            add("NetworkTypeUtils", typeName, "name=\"" + type.getName() + "\", visualName=\"" + type.getVisualName()
+                                               + "\", alternativeNames=" + type.getAlternativeNames());
             TreeSet<String> ofTheType = new TreeSet<>();
             for (PNConstraint constraint : constraints.buildConstraintList(type)) {
                 ofTheType.add(constraint.getClass().getName() + "=" + constraints.getDefaultBehavior(constraint.getClass()));

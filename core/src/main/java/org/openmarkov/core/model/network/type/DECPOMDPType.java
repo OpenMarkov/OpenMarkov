@@ -9,18 +9,17 @@ package org.openmarkov.core.model.network.type;
 
 import org.openmarkov.core.model.network.constraint.ConstraintBehavior;
 import org.openmarkov.core.model.network.constraint.OnlyOneAgent;
-import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 
 /**
  * Network type of decentralized partially observable Markov decision processes (DEC-POMDPs): a POMDP that may have
  * more than one agent.
  */
-@NetworkTypeInfo(name = "DEC_POMDP", visualName = "DEC POMDP") public final class DECPOMDPType extends POMDPType {
+public final class DECPOMDPType extends POMDPType {
     private static final DECPOMDPType INSTANCE = new DECPOMDPType();
 
 	// Constructor
 	private DECPOMDPType() {
-		super();
+		super("DEC_POMDP", "DEC POMDP");
 
 		overrideConstraintBehavior(OnlyOneAgent.class, ConstraintBehavior.NO);
 	}

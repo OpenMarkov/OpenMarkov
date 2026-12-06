@@ -13,22 +13,49 @@ import org.openmarkov.core.model.network.constraint.ConstraintManager;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 
 import java.util.HashMap;
+import java.util.List;
 
 /**
  * Kind of a network, such as a Bayesian network or an influence diagram: it decides which constraints apply to the
  * network. Each kind has a single instance, which the static {@code getUniqueInstance} method of its class returns.
  * <p>
- * A new kind is annotated with {@link org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo}, permitted by
- * this class and added to the list {@link
- * org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils#NETWORK_TYPE_CLASSES}: the program does not search
- * for network types, it knows only those in that list. A test fails if an annotated class is missing from it.
+ * A new kind is permitted by this class and its instance is added to the list {@link
+ * org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils#NETWORK_TYPES}: the program does not search for
+ * network types, it knows only those in that list. A test fails if a kind is missing from it.
  */
 public abstract sealed class NetworkType implements ClassLocalizable permits BayesianNetworkType, DESNetworkType, DecisionAnalysisNetworkType, DynamicBayesianNetwork, DynamicLimidType, InfluenceDiagramType, LIMIDType, MDPType, MIDType, MarkovDANType, MarkovNetworkType, POMDPType, TuningNetworkType {
 	/** The constraints whose behavior this type overrides; the others keep their default behavior. */
 	protected final HashMap<Class<? extends PNConstraint>, ConstraintBehavior> constraints;
 
-	public NetworkType() {
-		constraints = new HashMap<>();
+	private final String name;
+	private final String visualName;
+	private final List<String> alternativeNames;
+
+	/**
+	 * @param name             the name of the type in network files
+	 * @param visualName       the name shown to the user
+	 * @param alternativeNames other names that network files may give to the type
+	 */
+	protected NetworkType(String name, String visualName, String... alternativeNames) {
+		this.constraints = new HashMap<>();
+		this.name = name;
+		this.visualName = visualName;
+		this.alternativeNames = List.of(alternativeNames);
+	}
+
+	/** The name of the type in network files. */
+	public String getName() {
+		return this.name;
+	}
+
+	/** The name of the type shown to the user. */
+	public String getVisualName() {
+		return this.visualName;
+	}
+
+	/** Other names that network files may give to the type. */
+	public List<String> getAlternativeNames() {
+		return this.alternativeNames;
 	}
 
 	/**

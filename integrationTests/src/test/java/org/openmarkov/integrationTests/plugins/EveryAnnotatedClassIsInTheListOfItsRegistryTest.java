@@ -23,7 +23,6 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.type.NetworkType;
-import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.dialog.common.PotentialPanel;
@@ -94,8 +93,8 @@ class EveryAnnotatedClassIsInTheListOfItsRegistryTest {
     }
 
     @Test void networkTypes() {
-        assertEquals(annotated(NetworkTypeInfo.class, NetworkType.class),
-                     listed(NetworkTypeUtils.NETWORK_TYPE_CLASSES));
+        assertEquals(concrete(NetworkType.class),
+                     namesOf(NetworkTypeUtils.NETWORK_TYPES.stream().map(NetworkType::getClass)));
     }
 
     @Test void probabilityDensityFunctions() {

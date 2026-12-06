@@ -20,7 +20,6 @@ import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
 import org.openmarkov.gui.commonComponents.JComboBoxFunctionRender;
 import org.openmarkov.gui.dialog.CommentListener;
 import org.openmarkov.gui.dialog.common.CommentHTMLScrollPane;
-import org.openmarkov.java.classUtils.ClassUtils;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -58,7 +57,7 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
     /**
      * The Network Types Combo Box Drop Down List
      */
-    private JComboBox<Class<? extends NetworkType>> jComboBoxNetworkTypes = null;
+    private JComboBox<NetworkType> jComboBoxNetworkTypes = null;
     /**
      * The Network Definition Comment Label
      */
@@ -182,23 +181,18 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
      *
      * @return jComboBoxNetworkTypes the comboBox of the Network Types field
      */
-    private JComboBox<Class<? extends NetworkType>> getJComboBoxNetworkTypes() {
+    private JComboBox<NetworkType> getJComboBoxNetworkTypes() {
         if (jComboBoxNetworkTypes == null) {
-            Class[] networkClasses = NetworkTypeUtils.NETWORK_TYPE_CLASSES
-                    .stream()
-                    .filter(ClassUtils::isConcrete)
-                    .toArray(Class[]::new);
-            jComboBoxNetworkTypes = new JComboBox<>(networkClasses);
-            jComboBoxNetworkTypes.setRenderer(new JComboBoxFunctionRender<Class<? extends NetworkType>>(
-                    networkTypeClass -> NetworkTypeUtils.getInfo(networkTypeClass).visualName()));
+            jComboBoxNetworkTypes = new JComboBox<>(NetworkTypeUtils.NETWORK_TYPES.toArray(NetworkType[]::new));
+            jComboBoxNetworkTypes.setRenderer(new JComboBoxFunctionRender<NetworkType>(NetworkType::getVisualName));
             jComboBoxNetworkTypes.setName("jComboBoxNetworkTypes");
             jComboBoxNetworkTypes.setEditable(false);
             //
             if (newNetwork) {
                 // Set Bayesian Network as default
-                jComboBoxNetworkTypes.setSelectedItem(BayesianNetworkType.class);
+                jComboBoxNetworkTypes.setSelectedItem(BayesianNetworkType.getUniqueInstance());
             } else {
-                jComboBoxNetworkTypes.setSelectedItem(probNet.getNetworkType().getClass());
+                jComboBoxNetworkTypes.setSelectedItem(probNet.getNetworkType());
                 jComboBoxNetworkTypes.addActionListener(arg0 -> {
                     try {
                         networkTypeChanged();
@@ -358,11 +352,7 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
     
     private void networkTypeChanged() throws DoEditException {
         var previousNetworkType = probNet.getNetworkType();
-        Class<? extends NetworkType> itemSelected = (Class<? extends NetworkType>) jComboBoxNetworkTypes.getSelectedItem();
-        if (itemSelected == null) {
-            return;
-        }
-        NetworkType selectedNetworkType = NetworkTypeUtils.safeInstanciate(itemSelected);
+        NetworkType selectedNetworkType = (NetworkType) jComboBoxNetworkTypes.getSelectedItem();
         if (selectedNetworkType == null) {
             return;
         }
@@ -379,14 +369,14 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
             parent.update();
             //parent.getNetworkAdvancedPanel().update(probNet); SUSTITUIDA POR 342
         } catch (DoEditException.CannotDoEditException e) {
-            this.jComboBoxNetworkTypes.setSelectedItem(previousNetworkType.getClass());
+            this.jComboBoxNetworkTypes.setSelectedItem(previousNetworkType);
             throw e;
         }
         
     }
     
     public NetworkType getNetworkType() {
-        return NetworkTypeUtils.safeInstanciate((Class<? extends NetworkType>) jComboBoxNetworkTypes.getSelectedItem());
+        return (NetworkType) jComboBoxNetworkTypes.getSelectedItem();
     }
     
     public String getNetworkComment() {

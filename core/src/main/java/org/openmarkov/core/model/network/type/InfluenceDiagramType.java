@@ -9,19 +9,17 @@ package org.openmarkov.core.model.network.type;
 
 import org.openmarkov.core.model.network.constraint.ConstraintBehavior;
 import org.openmarkov.core.model.network.constraint.NoMixedParents;
-import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 
 /**
  * Network type of influence diagrams, in which the parents of a utility node are either all utility nodes or none of
  * them.
  */
-@NetworkTypeInfo(name = "InfluenceDiagram", visualName = "Influence Diagram")
 public final class InfluenceDiagramType extends NetworkType {
     private static final InfluenceDiagramType INSTANCE = new InfluenceDiagramType();
 
 	// Constructor
 	private InfluenceDiagramType() {
-		super();
+		super("InfluenceDiagram", "Influence Diagram");
 		overrideConstraintBehavior(NoMixedParents.class, ConstraintBehavior.YES);
 	}
 

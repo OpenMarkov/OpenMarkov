@@ -29,7 +29,7 @@ import java.util.stream.Collectors;
 public class ConstraintManagerTest {
 
 	private static List<NetworkType> allNetworkTypes() {
-		return NetworkTypeUtils.NETWORK_TYPE_CLASSES.stream().map(NetworkTypeUtils::safeInstanciate).toList();
+		return NetworkTypeUtils.NETWORK_TYPES;
 	}
 
 	private static Map<Class<?>, Long> countByClass(List<PNConstraint> constraints) {

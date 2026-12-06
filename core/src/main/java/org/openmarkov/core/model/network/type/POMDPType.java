@@ -10,18 +10,21 @@ package org.openmarkov.core.model.network.type;
 import org.openmarkov.core.model.network.constraint.ConstraintBehavior;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.OnlyTemporalVariables;
-import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 
 /**
  * Network type of partially observable Markov decision processes (POMDPs), whose variables are all temporal.
  */
-@NetworkTypeInfo(name = "POMDP", visualName = "POMDP")
 public sealed class POMDPType extends NetworkType permits DECPOMDPType {
     private static final POMDPType INSTANCE = new POMDPType();
 
 	// Constructor
-	protected POMDPType() {
-		super();
+	private POMDPType() {
+		this("POMDP", "POMDP");
+	}
+
+	/** Creates a type of POMDP with its own names, for the subtypes. */
+	protected POMDPType(String name, String visualName) {
+		super(name, visualName);
 		overrideConstraintBehavior(OnlyAtemporalVariables.class, ConstraintBehavior.NO);
 		overrideConstraintBehavior(OnlyTemporalVariables.class, ConstraintBehavior.YES);
 	}

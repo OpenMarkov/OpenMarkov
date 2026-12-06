@@ -115,20 +115,20 @@ MetricManager | MDL | org.openmarkov.learning.metric.mdl.MDLMetric
 MetricManager | class-conditioned Accuracy | org.openmarkov.learning.metric.cmi.accuracy.Accuracy
 MetricManager | class-conditioned ConditionalMutualInformation | org.openmarkov.learning.metric.cmi.conditional.ConditionalMutualInformationMetric
 MetricManager | class-conditioned MutualInformation | org.openmarkov.learning.metric.cmi.mutualInformation.MutualInformationMetric
-NetworkTypeUtils | org.openmarkov.core.model.network.type.BayesianNetworkType | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={}, name="BayesianNetwork", visualName="Bayesian Network")
-NetworkTypeUtils | org.openmarkov.core.model.network.type.DECPOMDPType | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={}, name="DEC_POMDP", visualName="DEC POMDP")
-NetworkTypeUtils | org.openmarkov.core.model.network.type.DESNetworkType | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={}, name="DESNet", visualName="DESNet")
-NetworkTypeUtils | org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={}, name="DAN", visualName="Decision Analysis Network")
-NetworkTypeUtils | org.openmarkov.core.model.network.type.DynamicBayesianNetwork | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={}, name="DBN", visualName="Dynamic Bayesian Network")
-NetworkTypeUtils | org.openmarkov.core.model.network.type.DynamicLimidType | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={}, name="DynamicLIMID", visualName="Dynamic LIMID")
-NetworkTypeUtils | org.openmarkov.core.model.network.type.InfluenceDiagramType | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={}, name="InfluenceDiagram", visualName="Influence Diagram")
-NetworkTypeUtils | org.openmarkov.core.model.network.type.LIMIDType | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={}, name="LIMID", visualName="LIMID")
-NetworkTypeUtils | org.openmarkov.core.model.network.type.MDPType | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={}, name="MDP", visualName="MDP")
-NetworkTypeUtils | org.openmarkov.core.model.network.type.MIDType | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={"MPAD"}, name="MID", visualName="Markov Influence Diagram")
-NetworkTypeUtils | org.openmarkov.core.model.network.type.MarkovDANType | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={}, name="Markov DAN", visualName="Markov DAN")
-NetworkTypeUtils | org.openmarkov.core.model.network.type.MarkovNetworkType | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={}, name="MarkovNetwork", visualName="Markov Network")
-NetworkTypeUtils | org.openmarkov.core.model.network.type.POMDPType | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={}, name="POMDP", visualName="POMDP")
-NetworkTypeUtils | org.openmarkov.core.model.network.type.TuningNetworkType | @org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo(alternativeNames={}, name="TuningNetwork", visualName="Tuning Network")
+NetworkTypeUtils | org.openmarkov.core.model.network.type.BayesianNetworkType | name="BayesianNetwork", visualName="Bayesian Network", alternativeNames=[]
+NetworkTypeUtils | org.openmarkov.core.model.network.type.DECPOMDPType | name="DEC_POMDP", visualName="DEC POMDP", alternativeNames=[]
+NetworkTypeUtils | org.openmarkov.core.model.network.type.DESNetworkType | name="DESNet", visualName="DESNet", alternativeNames=[]
+NetworkTypeUtils | org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType | name="DAN", visualName="Decision Analysis Network", alternativeNames=[]
+NetworkTypeUtils | org.openmarkov.core.model.network.type.DynamicBayesianNetwork | name="DBN", visualName="Dynamic Bayesian Network", alternativeNames=[]
+NetworkTypeUtils | org.openmarkov.core.model.network.type.DynamicLimidType | name="DynamicLIMID", visualName="Dynamic LIMID", alternativeNames=[]
+NetworkTypeUtils | org.openmarkov.core.model.network.type.InfluenceDiagramType | name="InfluenceDiagram", visualName="Influence Diagram", alternativeNames=[]
+NetworkTypeUtils | org.openmarkov.core.model.network.type.LIMIDType | name="LIMID", visualName="LIMID", alternativeNames=[]
+NetworkTypeUtils | org.openmarkov.core.model.network.type.MDPType | name="MDP", visualName="MDP", alternativeNames=[]
+NetworkTypeUtils | org.openmarkov.core.model.network.type.MIDType | name="MID", visualName="Markov Influence Diagram", alternativeNames=[MPAD]
+NetworkTypeUtils | org.openmarkov.core.model.network.type.MarkovDANType | name="Markov DAN", visualName="Markov DAN", alternativeNames=[]
+NetworkTypeUtils | org.openmarkov.core.model.network.type.MarkovNetworkType | name="MarkovNetwork", visualName="Markov Network", alternativeNames=[]
+NetworkTypeUtils | org.openmarkov.core.model.network.type.POMDPType | name="POMDP", visualName="POMDP", alternativeNames=[]
+NetworkTypeUtils | org.openmarkov.core.model.network.type.TuningNetworkType | name="TuningNetwork", visualName="Tuning Network", alternativeNames=[]
 ParametrizedFunctionManager | Exact | [Nu]
 ParametrizedFunctionManager | Exponential | [Lambda, Probability per time unit]
 ParametrizedFunctionManager | Gompertz | [Shape / Rate]

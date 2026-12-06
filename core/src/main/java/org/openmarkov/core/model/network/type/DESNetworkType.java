@@ -11,21 +11,19 @@ import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.OnlyOneOrphanInitialEvent;
 import org.openmarkov.core.model.network.constraint.OnlySelfLoopsWithEventAndChanceNodes;
 import org.openmarkov.core.model.network.constraint.OnlyTemporalVariables;
-import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 
 /**
  * PGM network to implement Discrete Event Simulation (DES) Models
  * @author cmyago - 10/01/2019
  * @version 1.1
  */
-@NetworkTypeInfo(name = "DESNet", visualName = "DESNet")
 public final class DESNetworkType extends NetworkType {
 	// The only instance: network types are compared by reference identity.
 	private static final DESNetworkType INSTANCE = new DESNetworkType();
 
 	// Constructor
 	private DESNetworkType() {
-		super();
+		super("DESNet", "DESNet");
 		overrideConstraintBehavior(OnlyAtemporalVariables.class, ConstraintBehavior.NO);
 		overrideConstraintBehavior(OnlyTemporalVariables.class, ConstraintBehavior.NO);
 		overrideConstraintBehavior(NoCycle.class, ConstraintBehavior.NO);

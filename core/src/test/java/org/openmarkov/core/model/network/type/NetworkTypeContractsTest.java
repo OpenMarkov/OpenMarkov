@@ -30,25 +30,13 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class NetworkTypeContractsTest {
 
     /**
-     * Each type declares its own {@code getUniqueInstance}, and it returns the
-     * exact type, the same instance every time. This is what the reflective
-     * instantiation of {@code NetworkTypeUtils} assumes without the compiler
-     * enforcing it; a subtype that forgot its own method would silently inherit
-     * its parent's and answer an instance of the wrong type. It also pins the
-     * repaired singleton of DESNetworkType, the one type that built its
-     * instance lazily and unsynchronized.
+     * Each type of the list is of its own class: a subtype that forgot its own {@code getUniqueInstance} would
+     * inherit its parent's, and the list would hold the parent twice.
      */
     @Test
     void everyTypeIsItsOwnSingleton() {
-        for (Class<? extends NetworkType> typeClass : NetworkTypeUtils.NETWORK_TYPE_CLASSES) {
-            NetworkType first = NetworkTypeUtils.safeInstanciate(typeClass);
-            NetworkType second = NetworkTypeUtils.safeInstanciate(typeClass);
-
-            assertEquals(typeClass, first.getClass(),
-                    typeClass.getSimpleName() + " must answer an instance of its exact type");
-            assertSame(first, second,
-                    typeClass.getSimpleName() + " must always answer the same instance");
-        }
+        assertEquals(NetworkTypeUtils.NETWORK_TYPES.size(),
+                     NetworkTypeUtils.NETWORK_TYPES.stream().map(Object::getClass).distinct().count());
     }
 
     /**
@@ -60,13 +48,13 @@ class NetworkTypeContractsTest {
      */
     @Test
     void lookingUpTheEmptyNameAnswersNull() {
-        assertNull(NetworkTypeUtils.getNetworkClassByName(""));
+        assertNull(NetworkTypeUtils.getNetworkTypeByName(""));
     }
 
     /** The one real alternative name still works: MIDs used to be called MPADs. */
     @Test
     void theHistoricalAlternativeNameStillFindsItsType() {
-        assertEquals(MIDType.class, NetworkTypeUtils.getNetworkClassByName("MPAD"));
+        assertSame(MIDType.getUniqueInstance(), NetworkTypeUtils.getNetworkTypeByName("MPAD"));
     }
 
     /**
@@ -96,8 +84,8 @@ class NetworkTypeContractsTest {
      */
     @Test
     void everyTypeCanBeCreatedEmpty() {
-        for (Class<? extends NetworkType> typeClass : NetworkTypeUtils.NETWORK_TYPE_CLASSES) {
-            NetworkType type = NetworkTypeUtils.safeInstanciate(typeClass);
+        for (NetworkType type : NetworkTypeUtils.NETWORK_TYPES) {
+            Class<? extends NetworkType> typeClass = type.getClass();
 
             ProbNet network = assertDoesNotThrow(() -> new ProbNet(type),
                     "an empty " + typeClass.getSimpleName() + " must be possible to create");

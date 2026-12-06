@@ -1337,7 +1337,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     
     /** Returns the name with which the type of the network is written. */
     protected static String getXMLNetworkType(ProbNet probNet) {
-        return NetworkTypeUtils.getInfo(probNet.getNetworkType().getClass()).name();
+        return probNet.getNetworkType().getName();
     }
     
     /**
