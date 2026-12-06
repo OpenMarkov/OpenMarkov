@@ -19,4 +19,6 @@ open module org.openmarkov.learning.gui {
     exports org.openmarkov.learning.gui;
 	exports org.openmarkov.learning.gui.localize;
 	exports org.openmarkov.learning.gui.interactive;
+
+    provides org.openmarkov.core.localize.spi.LocalizeResourcesProvider with org.openmarkov.learning.gui.localize.LearningGUIResourceBundleProvider;
 }

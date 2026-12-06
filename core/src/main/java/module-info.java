@@ -74,5 +74,7 @@ open module org.openmarkov.core {
     exports org.openmarkov.java.langUtils;
     exports org.openmarkov.java.io;
     exports org.openmarkov.java.staticAnalysis;
-    
+
+    uses org.openmarkov.core.localize.spi.LocalizeResourcesProvider;
+    provides org.openmarkov.core.localize.spi.LocalizeResourcesProvider with org.openmarkov.core.localize.CoreResourceBundleProvider;
 }

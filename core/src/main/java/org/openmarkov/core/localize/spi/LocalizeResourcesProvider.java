@@ -46,8 +46,12 @@ import java.util.spi.ResourceBundleProvider;
  * This interfaces allows for individual repositories with XML localizations files to be automatically loaded in
  * OpenMarkov's Core's {@link StringDatabase}.
  * <p>
- * This means a repository that wants to use XML localizations files only needs to implement this class somewhere in the
- * project and allow this class to be exported in the {@code module-info.java}.
+ * A module that has XML localization files implements this interface and declares the implementing class in two
+ * places: in its {@code module-info.java}, with {@code provides LocalizeResourcesProvider with ...}, read when the
+ * program runs as modules (tests, the IDE); and in its file
+ * {@code src/main/resources/META-INF/services/org.openmarkov.core.localize.spi.LocalizeResourcesProvider}, one class
+ * per line, read when it runs from the single jar {@code OpenMarkov.jar}. The program does not search for providers,
+ * it knows only those declared. A test fails if one of the two places is missing.
  * <p>
  * The implementor class it is advised to be located at a package named {@code localize}, and it only needs to override
  * the {@link LocalizeResourcesProvider#getRootOfResources()} specifying where the directory containing the localization
@@ -86,8 +90,8 @@ import java.util.spi.ResourceBundleProvider;
  * {@code
  * module org.openmarkov.learning.gui {
  *     //...
- *     exports org.openmarkov.learning.gui.localize;
- *     //...
+ *     provides org.openmarkov.core.localize.spi.LocalizeResourcesProvider
+ *             with org.openmarkov.learning.gui.localize.LearningGUIResourceBundleProvider;
  * }
  * }
  * </pre></blockquote><br>

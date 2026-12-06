@@ -24,4 +24,6 @@ open module org.openmarkov.bnEvaluation {
     exports org.openmarkov.bnEvaluation.measures;
     exports org.openmarkov.bnEvaluation.exceptions;
     exports org.openmarkov.bnEvaluation.export;
+
+    provides org.openmarkov.core.localize.spi.LocalizeResourcesProvider with org.openmarkov.bnEvaluation.localize.BnEvaluationResourceBundleProvider;
 }

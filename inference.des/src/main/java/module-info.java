@@ -15,4 +15,6 @@ open module inference.DES {
     
     exports org.openmarkov.inference.DES;
     exports org.openmarkov.inference.DES.exception;
+
+    provides org.openmarkov.core.localize.spi.LocalizeResourcesProvider with org.openmarkov.inference.DES.localize.InferenceDESResourceBundleProvider;
 }

@@ -12,15 +12,15 @@ import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.localize.spi.LocalizeResourcesProvider;
 import org.openmarkov.core.logging.OpenMarkovLogger;
 import org.openmarkov.java.initialization.Lazy;
-import org.openmarkov.plugin.PluginSearch;
 
-import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
+import java.util.ServiceConfigurationError;
+import java.util.ServiceLoader;
 import java.util.Set;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.stream.Stream;
@@ -153,7 +153,6 @@ public class StringDatabase {
     }
     
     private Map<String, StringBundle> calculateAllBundles() {
-        //Iterable<LocalizeResourcesProvider> providers = ServiceLoader.load(LocalizeResourcesProvider.class);
         Iterable<? extends LocalizeResourcesProvider> providers = StringDatabase.getBundleProviders().toList();
         Map<String, StringBundle> bundlesMap = new LinkedHashMap<>();
         for (LocalizeResourcesProvider provider : providers) {
@@ -163,25 +162,22 @@ public class StringDatabase {
     }
     
     /**
-     * Returns a new instance of every {@link LocalizeResourcesProvider} found among the classes of OpenMarkov. A
-     * provider that cannot be instantiated is left out, with a warning.
+     * Returns a new instance of every {@link LocalizeResourcesProvider} that a module declares as a service. A provider
+     * that cannot be instantiated is left out, with a warning.
      */
     public static @NotNull Stream<? extends LocalizeResourcesProvider> getBundleProviders() {
-        return PluginSearch.init()
-                           .childrenOf(LocalizeResourcesProvider.class)
-                           .stream()
-                           .map(c -> {
-                               try {
-                                   return c.getDeclaredConstructor().newInstance();
-                               } catch (InstantiationException | IllegalAccessException | InvocationTargetException |
-                                        NoSuchMethodException e) {
-                                   OpenMarkovLogger.LOGGER.warn("The localization provider " + c.getName()
-                                                                        + " could not be instantiated, so the texts of"
-                                                                        + " its module will be missing.", e);
-                                   return null;
-                               }
-                           })
-                           .filter(Objects::nonNull);
+        return ServiceLoader.load(LocalizeResourcesProvider.class).stream()
+                            .map(provider -> {
+                                try {
+                                    return provider.get();
+                                } catch (ServiceConfigurationError e) {
+                                    OpenMarkovLogger.LOGGER.warn("The localization provider " + provider.type().getName()
+                                                                         + " could not be instantiated, so the texts of"
+                                                                         + " its module will be missing.", e);
+                                    return null;
+                                }
+                            })
+                            .filter(Objects::nonNull);
     }
     
     /**

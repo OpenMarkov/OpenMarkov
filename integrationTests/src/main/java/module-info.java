@@ -33,4 +33,6 @@ open module org.openmarkov.integrationTests {
     
     exports org.openmarkov.integrationTests;
     exports org.openmarkov.integrationTests.localize;
+
+    provides org.openmarkov.core.localize.spi.LocalizeResourcesProvider with org.openmarkov.integrationTests.localize.IntegrationTestResourceBundleProvider;
 }
