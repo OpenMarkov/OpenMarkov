@@ -11,18 +11,54 @@ import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 import org.openmarkov.core.model.network.type.NetworkType;
-import org.openmarkov.plugin.PluginSearch;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Single registry of the constraint classes found on the classpath and of the default behavior each one declares;
- * it builds the list of constraints of a network type.
+ * Single registry of the constraint classes and of the default behavior each one declares; it builds the list of
+ * constraints of a network type.
  */
 public class ConstraintManager {
+    /** Every constraint class, each one annotated with {@link Constraint}. */
+    private static final List<Class<? extends PNConstraint>> CONSTRAINTS = List.of(
+            AllChanceVariablesHaveChancePotentials.class,
+            DistinctLinks.class,
+            DistinctVariableNames.class,
+            EveryCycleHasAnEvent.class,
+            MaxNumParents.class,
+            ModelNetworkConstraint.class,
+            NoAlwaysObservedDescendantOfDecision.class,
+            NoBackwardLink.class,
+            NoCycle.class,
+            NoDiscretizedChanceNodes.class,
+            NoEmptyName.class,
+            NoEventNodes.class,
+            NoLinkRestriction.class,
+            NoMixedParents.class,
+            NoMultipleLinks.class,
+            NoRevelationArc.class,
+            NoSelfLoop.class,
+            NoUtilityParent.class,
+            OneRelationPerNode.class,
+            OnlyAtemporalVariables.class,
+            OnlyChanceNodes.class,
+            OnlyContinuousVariables.class,
+            OnlyDirectedLinks.class,
+            OnlyDiscreteVariables.class,
+            OnlyOneAgent.class,
+            OnlyOneOrphanInitialEvent.class,
+            OnlySelfLoopsWithEventAndChanceNodes.class,
+            OnlyTemporalVariables.class,
+            OnlyUndirectedLinks.class,
+            UtilityNodes.class,
+            ValidCriterionName.class,
+            ValidState.class
+    );
+
     private static final ConstraintManager INSTANCE = new ConstraintManager();
     private final HashMap<Class<? extends PNConstraint>, ConstraintBehavior> defaultConstraintBehaviors;
 
@@ -96,17 +132,17 @@ public class ConstraintManager {
     }
 
     /**
-     * Returns the default behavior declared by {@code constraintClass}, or {@code null} if it is not a constraint
-     * class found on the classpath.
+     * Returns the default behavior declared by {@code constraintClass}, or {@code null} if it is not one of the
+     * constraint classes.
      */
     public ConstraintBehavior getDefaultBehavior(Class<?> constraintClass) {
         return defaultConstraintBehaviors.get(constraintClass);
     }
 
     /**
-     * Returns the subclasses of {@link PNConstraint} on the classpath annotated with {@link Constraint}.
+     * Returns every constraint class.
      */
     public static @NotNull Stream<Class<? extends PNConstraint>> findAllConstraints() {
-        return PluginSearch.init().annotatedWith(Constraint.class).childrenOf(PNConstraint.class).stream();
+        return ConstraintManager.CONSTRAINTS.stream();
     }
 }
