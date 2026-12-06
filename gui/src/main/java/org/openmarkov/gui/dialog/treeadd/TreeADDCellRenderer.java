@@ -40,6 +40,11 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
     /**
      * Container of leaf data: Potential description or value
      */
+    private static final String HTML_START = "<html>";
+    private static final String HTML_END = "</html>";
+    /** The characters of the leaf that a folded branch shows. */
+    private static final int SHORT_LENGTH = 20;
+    
     private final JLabel rightLabel = new JLabel();
     /**
      * Font used in icon text
@@ -124,12 +129,9 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
         if (isLeaf && !expanded) {
             getTreeCellRendererComponent(tree, child, selected, expanded, leaf, row, hasFocus);
             String txt = rightLabel.getText();
-
-            if (txt != null && txt.length() > 15) {
-                txt = txt.substring(0, 20) + "...";
+            if (txt != null) {
+                rightLabel.setText(shortened(txt));
             }
-
-            rightLabel.setText(txt);
         }
         if (branch.isLabeled()) {
             String oldText = (rightLabel.getText() != null) ? rightLabel.getText() : "";
@@ -137,6 +139,16 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
         }
         leftLabel.setText(getBranchDescriptiontHTML(branch));
         return this;
+    }
+    
+    /** @return {@code text} with at most {@link #SHORT_LENGTH} visible characters, keeping its HTML marks whole */
+    static String shortened(String text) {
+        boolean html = text.startsWith(HTML_START) && text.endsWith(HTML_END);
+        String visible = html ? text.substring(HTML_START.length(), text.length() - HTML_END.length()) : text;
+        if (visible.length() > SHORT_LENGTH) {
+            visible = visible.substring(0, SHORT_LENGTH) + "...";
+        }
+        return html ? HTML_START + visible + HTML_END : visible;
     }
     
     /**
@@ -156,7 +168,7 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
             if (text.contains("P(")){
                 text = text.replaceFirst("P", "<i>P</i>");
             }
-            rightLabel.setText("<html>" + text + "</html>");
+            rightLabel.setText(HTML_START + text + HTML_END);
             Border normalBorder = BorderFactory.createCompoundBorder(
                     BorderFactory.createLineBorder(Color.GRAY, 1),
                     BorderFactory.createEmptyBorder(2, 4, 2, 4)
