@@ -133,6 +133,21 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         public final String parametrization;
     }
     
+    /** A canonical model whose name the program does not know. */
+    public static final class UnknownCanonicalModel extends PGMXParserException {
+        public UnknownCanonicalModel(String variableName, String modelName, String knownModels, Element element) {
+            super(element);
+            this.variableName = variableName;
+            this.modelName = modelName;
+            this.knownModels = knownModels;
+        }
+        
+        public final String variableName;
+        public final String modelName;
+        /** The names the program knows, as the message lists them. */
+        public final String knownModels;
+    }
+    
     /** The table of an event or of a transition with uncertain values, which it cannot have. */
     public static final class UncertaintyInAnEventTable extends PGMXParserException {
         public UncertaintyInAnEventTable(String variableName, Element element) {

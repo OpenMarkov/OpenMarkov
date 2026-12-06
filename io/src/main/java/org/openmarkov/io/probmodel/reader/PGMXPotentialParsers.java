@@ -148,9 +148,9 @@ public class PGMXPotentialParsers {
     public static Potential getICIPotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                              List<Variable> variables)
             throws PGMXParserException.DataMissing, PGMXParserException.UnknownVariable,
-                   PGMXParserException.WrongNumberOfValues {
+                   PGMXParserException.WrongNumberOfValues, PGMXParserException.UnknownCanonicalModel {
         Element xmlModel = xmlPotential.getChild(XMLTags.MODEL.toString());
-        ICIPotential iciPotential = null;
+        ICIPotential iciPotential;
         if (xmlModel.getText().equals(PotentialUtils.getPotentialName(MaxPotential.class))
                 || xmlModel.getText().equals("GeneralizedMax")) {
             iciPotential = new MaxPotential(variables);
@@ -159,6 +159,12 @@ public class PGMXPotentialParsers {
             iciPotential = new MinPotential(variables);
         } else if (xmlModel.getText().equals(PotentialUtils.getPotentialName(TuningPotential.class))) {
             iciPotential = new TuningPotential(variables);
+        } else {
+            String knownModels = PotentialUtils.getPotentialName(MaxPotential.class) + ", "
+                    + PotentialUtils.getPotentialName(MinPotential.class) + " and "
+                    + PotentialUtils.getPotentialName(TuningPotential.class);
+            throw new PGMXParserException.UnknownCanonicalModel(variables.getFirst().getName(), xmlModel.getText(),
+                                                                knownModels, xmlModel);
         }
         for (Element subpotential : xmlPotential.getChild(XMLTags.SUBPOTENTIALS.toString()).getChildren()) {
             List<Element> subpotentialVariables = subpotential.getChild(XMLTags.VARIABLES.toString()).getChildren();
