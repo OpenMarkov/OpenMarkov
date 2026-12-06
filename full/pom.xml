@@ -131,9 +131,9 @@
                     <finalName>OpenMarkov</finalName>
                     <appendAssemblyId>false</appendAssemblyId>
                     <attach>false</attach>
-                    <descriptorRefs>
-                        <descriptorRef>jar-with-dependencies</descriptorRef>
-                    </descriptorRefs>
+                    <descriptors>
+                        <descriptor>src/assembly/jar-with-dependencies.xml</descriptor>
+                    </descriptors>
                     <archive>
                         <manifest>
                             <mainClass>org.openmarkov.full.OpenMarkov</mainClass>
