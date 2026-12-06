@@ -30,6 +30,7 @@ import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MIDType;
 import org.openmarkov.core.model.network.type.NetworkType;
+import org.openmarkov.gui.toolplugin.ToolPluginManager;
 import org.openmarkov.gui.graphic.SelectionListener;
 import org.openmarkov.gui.graphic.VisualLink;
 import org.openmarkov.gui.graphic.VisualNode;
@@ -251,6 +252,28 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
         NetworkType networkType = currentNetworkEditorPanel.getProbNet().getNetworkType();
         return networkType instanceof InfluenceDiagramType || networkType instanceof BayesianNetworkType
                 || networkType instanceof DecisionAnalysisNetworkType || networkType instanceof MIDType;
+    }
+    
+    /**
+     * Enables or disables the option of a command on the menus and toolbars; the commands carried out by a tool stay
+     * disabled when no tool answers them.
+     */
+    @Override public void setOptionEnabled(ActionCommands actionCommand, boolean b) {
+        super.setOptionEnabled(actionCommand, b && canBeCarriedOut(actionCommand));
+    }
+    
+    /**
+     * Whether something carries out the command: the tool that answers it, or for cost-effectiveness also the
+     * simulation of a network of events.
+     */
+    private boolean canBeCarriedOut(ActionCommands actionCommand) {
+        boolean aToolAnswers = ToolPluginManager.getInstance().toolFor(actionCommand).isPresent();
+        return switch (actionCommand) {
+            case SENSITIVITY_ANALYSIS -> aToolAnswers;
+            case COST_EFFECTIVENESS_DETERMINISTIC -> aToolAnswers || (getCurrentNetworkEditorPanel() != null
+                    && getCurrentNetworkEditorPanel().getProbNet().getNetworkType() instanceof DESNetworkType);
+            default -> true;
+        };
     }
     
     /**

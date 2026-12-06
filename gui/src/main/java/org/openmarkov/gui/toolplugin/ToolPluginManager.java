@@ -9,7 +9,12 @@ package org.openmarkov.gui.toolplugin;
 
 import org.jetbrains.annotations.NotNull;
 
+import org.openmarkov.gui.menutoolbar.common.ActionCommands;
+
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Optional;
 import java.util.ServiceLoader;
 
 /**
@@ -38,7 +43,34 @@ public final class ToolPluginManager {
      * Creates one instance of each declared tool plugin, with its constructor without arguments.
      */
     private ToolPluginManager() {
-        this.plugins = ServiceLoader.load(ToolPlugin.class).stream().map(ServiceLoader.Provider::get).toList();
+        this(ServiceLoader.load(ToolPlugin.class).stream().map(ServiceLoader.Provider::get).toList());
+    }
+    
+    /** The tools that answer a command of the main window, by command. */
+    private final Map<ActionCommands, CommandTool> toolsByCommand = new HashMap<>();
+    
+    /**
+     * Holds the given tools.
+     *
+     * @throws IllegalStateException if two tools answer the same command
+     */
+    ToolPluginManager(List<? extends ToolPlugin> plugins) {
+        this.plugins = plugins;
+        for (ToolPlugin plugin : plugins) {
+            if (plugin instanceof CommandTool commandTool) {
+                CommandTool other = this.toolsByCommand.putIfAbsent(commandTool.command(), commandTool);
+                if (other != null) {
+                    throw new IllegalStateException("The tools " + other.getClass().getName() + " and "
+                                                    + commandTool.getClass().getName() + " answer the same command, "
+                                                    + commandTool.command());
+                }
+            }
+        }
+    }
+    
+    /** Returns the tool that answers the command, if any. */
+    public Optional<CommandTool> toolFor(ActionCommands command) {
+        return Optional.ofNullable(this.toolsByCommand.get(command));
     }
     
     /**

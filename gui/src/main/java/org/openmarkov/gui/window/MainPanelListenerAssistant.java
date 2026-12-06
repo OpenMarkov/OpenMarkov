@@ -37,7 +37,7 @@ import org.openmarkov.gui.exception.NotEnoughMemoryException;
 import org.openmarkov.gui.graphic.VisualLink;
 import org.openmarkov.gui.graphic.VisualNode;
 import org.openmarkov.gui.menutoolbar.common.ActionCommands;
-import org.openmarkov.gui.sensitivityAnalysis.SensitivityAnalysisPlugin;
+import org.openmarkov.gui.toolplugin.ToolPluginManager;
 import org.openmarkov.gui.util.GUIUtils;
 import org.openmarkov.gui.util.PropertyNames;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
@@ -323,7 +323,8 @@ public class MainPanelListenerAssistant extends WindowAdapter
             case ActionCommands.HELP_ABOUT -> editAndViewHandler.showAbout();
             case ActionCommands.SENSITIVITY_ANALYSIS -> {
                 GUIUtils.executeUIAction(() -> {
-                    new SensitivityAnalysisPlugin().toMenuItem().doClick();
+                    ToolPluginManager.getInstance().toolFor(ActionCommands.SENSITIVITY_ANALYSIS)
+                                     .orElseThrow().run();
                 });
             }
             

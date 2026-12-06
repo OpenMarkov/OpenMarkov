@@ -5,13 +5,14 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 import org.openmarkov.plugin.PluginSearch;
 
+import java.lang.reflect.Modifier;
 import java.util.Arrays;
 import java.util.stream.Stream;
 
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * Tests to verify classes extending {@link ToolPlugin} only have one constructor, which must receive no arguments.
+ * Tests to verify that the classes of the program implementing {@link ToolPlugin} only have one constructor, which must receive no arguments.
  * <p>
  * It also checks the constructor can be accessed using reflections, just as
  * {@link org.openmarkov.gui.toolplugin.ToolPluginManager} does to get instances of said {@link ToolPlugin}s.
@@ -21,7 +22,10 @@ import static org.junit.jupiter.api.Assertions.fail;
 public class ToolPluginTest {
     
     public static Stream<Class<? extends ToolPlugin>> toolPluginClasses() {
-        return PluginSearch.init().childrenOf(ToolPlugin.class).stream();
+        return PluginSearch.init().childrenOf(ToolPlugin.class).stream()
+                           .filter(aClass -> !aClass.isInterface() && !Modifier.isAbstract(aClass.getModifiers()))
+                           .filter(aClass -> !aClass.getProtectionDomain().getCodeSource().getLocation().getPath()
+                                                    .replace('\\', '/').contains("/test-classes"));
     }
     
     @ParameterizedTest

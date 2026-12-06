@@ -16,7 +16,6 @@ import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.exception.PotentialOperationException;
 import org.openmarkov.core.exception.ThereIsNoPotentialInNodeException;
-import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.localize.StringDatabase;
@@ -29,6 +28,7 @@ import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
+import org.openmarkov.gui.toolplugin.ToolPluginManager;
 import org.openmarkov.gui.desnets.DESInference;
 import org.openmarkov.gui.dialog.PropagationOptionsDialog;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
@@ -49,8 +49,6 @@ import javax.swing.ProgressMonitor;
 import javax.swing.SwingUtilities;
 import java.io.File;
 import java.io.IOException;
-import java.lang.reflect.InvocationTargetException;
-import java.lang.reflect.Method;
 import java.util.ArrayList;
 
 /**
@@ -347,10 +345,10 @@ class InferenceHandler {
 
     /**
      * Starts the cost-effectiveness analysis of the network of the selected tab: a simulation for a discrete-event
-     * simulation network, and the analysis of the {@code costEffectiveness} module otherwise. {@code networkPanel} is
-     * not used.
+     * simulation network, and otherwise the tool that answers the command of the cost-effectiveness button.
+     * {@code networkPanel} is not used.
      */
-    void showCostEffectivenessDeterministic(NetworkEditorPanel networkPanel) throws ThereIsNoPotentialInNodeException {
+    void showCostEffectivenessDeterministic(NetworkEditorPanel networkPanel) throws Exception {
         emptyPotentialChecker();
 
         if (getCurrentNetworkEditorPanel().getProbNet().getNetworkType() instanceof DESNetworkType){
@@ -358,20 +356,7 @@ class InferenceHandler {
             return;
         }
 
-        try {
-            Method ceMethod = Class.forName("org.openmarkov.costEffectiveness.CostEffectivenessPlugin")
-                    .getDeclaredMethod("onClick");
-            ceMethod.setAccessible(true);
-            ceMethod.invoke(null);
-        } catch (ClassNotFoundException | IllegalAccessException | NoSuchMethodException ex) {
-            throw new UnreachableException(ex);
-        } catch (InvocationTargetException ex) {
-            switch (ex.getCause()) {
-                case RuntimeException exc -> throw exc;
-                case Exception exc -> throw new UnrecoverableException(exc);
-                case null, default -> throw new UnreachableException(ex);
-            }
-        }
+        ToolPluginManager.getInstance().toolFor(ActionCommands.COST_EFFECTIVENESS_DETERMINISTIC).orElseThrow().run();
     }
 
     // ── Helpers ───────────────────────────────────────────────────

@@ -21,7 +21,8 @@ import org.openmarkov.gui.dialog.common.OkCancelDialog;
 import org.openmarkov.gui.dialog.costeffectiveness.CEPDialog;
 import org.openmarkov.gui.dialog.inference.common.InferenceOptionsDialog;
 import org.openmarkov.gui.dialog.inference.common.ScopeSelectorPanel;
-import org.openmarkov.gui.toolplugin.ToolPlugin;
+import org.openmarkov.gui.menutoolbar.common.ActionCommands;
+import org.openmarkov.gui.toolplugin.CommandTool;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.ceanalysis.DANDecompositionIntoSymmetricDANsCEA;
@@ -35,7 +36,7 @@ import javax.swing.JMenuItem;
  * Tool plugin that registers the cost-effectiveness analysis option in the Tools menu.
  * Supports Influence Diagrams, Multi-criteria IDs, and Decision Analysis Networks.
  */
-public final class CostEffectivenessPlugin implements ToolPlugin {
+public final class CostEffectivenessPlugin implements CommandTool {
 
     @Override public @NotNull ToolPluginGroup pluginGroup() {
         return ToolPluginGroup.ANALYSIS;
@@ -46,26 +47,28 @@ public final class CostEffectivenessPlugin implements ToolPlugin {
     }
 
     /**
-     * The command of the button «Cost-effectiveness analysis» of the toolbar. The main menu makes the item do what the
-     * button does, which with a network of events is the simulation, and enables it when the button is enabled.
+     * The item sends the command of the button «Cost-effectiveness analysis» of the toolbar, so it does what the button
+     * does, which with a network of events is the simulation, and is enabled when the button is.
      */
-    private static final String COST_EFFECTIVENESS_COMMAND = "Tools.CostEffectivenessDeterministic";
-    
     @Override public JMenuItem toMenuItem() {
         return new JMenuItemBuilder(StringDatabase.getUniqueInstance().getString("Tools.CostEffectiveness"))
-                .withActionCommand(COST_EFFECTIVENESS_COMMAND)
+                .withActionCommand(command().getCommandName())
                 .build();
     }
     
+    @Override public ActionCommands command() {
+        return ActionCommands.COST_EFFECTIVENESS_DETERMINISTIC;
+    }
+    
     /**
-     * What the button does with a network that is not of events: it calls this. It runs the cost-effectiveness
+     * What the button does with a network that is not of events. It runs the cost-effectiveness
      * analysis of the network of the selected tab with its pre-resolution evidence, after asking for the inference
      * options and the scope, and shows the results for the chosen decision or for the whole network. Nothing is shown
      * if the user cancels either dialog.
      *
      * @throws IncompatibleEvidenceException if the evidence is impossible
      */
-    private static void onClick() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
+    @Override public void run() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
         JFrame parent = MainGUI.INSTANCE.mainPanel.getMainFrame();
         ProbNet probNet = MainPanel.getCurrentProbNet();
         EvidenceCase preResolutionEvidence = MainGUI.INSTANCE.mainPanel

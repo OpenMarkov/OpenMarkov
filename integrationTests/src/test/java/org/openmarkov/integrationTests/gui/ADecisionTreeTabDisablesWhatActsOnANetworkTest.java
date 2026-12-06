@@ -4,7 +4,7 @@
  * this code is distributed on an "AS IS" basis,
  * WITHOUT WARRANTIES OF ANY KIND.
  */
-package org.openmarkov.gui.window;
+package org.openmarkov.integrationTests.gui;
 
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
@@ -15,6 +15,8 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.configuration.UserPreference;
 import org.openmarkov.gui.menutoolbar.common.ActionCommands;
+import org.openmarkov.gui.window.MainGUI;
+import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.gui.window.decisiontree.DecisionTreeEditor;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.io.probmodel.reader.PGMXReader;
@@ -55,7 +57,7 @@ class ADecisionTreeTabDisablesWhatActsOnANetworkTest {
     }
 
     @Test void costEffectivenessAndSelectAll() throws Exception {
-        withTheTreeOf("/ID-CEA-minimal.pgmx", ActionCommands.COST_EFFECTIVENESS_DETERMINISTIC, () -> {
+        withTheTreeOf("/networks/id/ID-CEA-minimal.pgmx", ActionCommands.COST_EFFECTIVENESS_DETERMINISTIC, () -> {
             assertFalse(selectAll().isEnabled());
             assertFalse(button(ActionCommands.COST_EFFECTIVENESS_DETERMINISTIC).isEnabled());
             assertDoesNotThrow(() -> act(ActionCommands.SELECT_ALL));
@@ -64,7 +66,7 @@ class ADecisionTreeTabDisablesWhatActsOnANetworkTest {
     }
 
     @Test void sensitivityAnalysis() throws Exception {
-        withTheTreeOf("/ID-one-utility-sa.pgmx", ActionCommands.SENSITIVITY_ANALYSIS,
+        withTheTreeOf("/networks/id/ID-one-utility-sa.pgmx", ActionCommands.SENSITIVITY_ANALYSIS,
                       () -> assertFalse(button(ActionCommands.SENSITIVITY_ANALYSIS).isEnabled()));
     }
 
