@@ -261,7 +261,7 @@ ToolPluginManager | org.openmarkov.full.EditsHistoryPlugin | UNCATEGORIZED 0 dev
 ToolPluginManager | org.openmarkov.full.HoverLoggerPlugin | UNCATEGORIZED 0 developer
 ToolPluginManager | org.openmarkov.full.SaveProbnetImagePlugin | UNCATEGORIZED 0
 ToolPluginManager | org.openmarkov.full.SortProbnetPlugin | UNCATEGORIZED 0
-ToolPluginManager | org.openmarkov.gui.sensitivityAnalysis.SensitivityAnalysisPlugin | ANALYSIS 1
+ToolPluginManager | org.openmarkov.sensitivityanalysis.SensitivityAnalysisPlugin | ANALYSIS 1
 ToolPluginManager | org.openmarkov.gui.toolplugin.SaveLogToolPlugin | UNCATEGORIZED 0
 ToolPluginManager | org.openmarkov.learning.gui.LearningPlugin | PROCESSING 2
 ToolPluginManager | org.openmarkov.stochasticPropagationOutput.StochasticPropagationOutputPlugin | EXPORT 1

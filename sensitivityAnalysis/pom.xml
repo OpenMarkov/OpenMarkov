@@ -25,5 +25,10 @@
             <artifactId>inference</artifactId>
             <version>${openmarkov.common.version}</version>
         </dependency>
+        <dependency>
+            <groupId>org.openmarkov</groupId>
+            <artifactId>gui</artifactId>
+            <version>${openmarkov.common.version}</version>
+        </dependency>
     </dependencies>
 </project>

@@ -11,7 +11,6 @@ open module org.openmarkov.gui {
     requires org.openmarkov.core;
     requires org.openmarkov.io;
     requires org.openmarkov.inference;
-    requires org.openmarkov.sensitivityanalysis;
     requires org.apache.logging.log4j;
     requires org.apache.poi.poi;
     requires org.apache.poi.ooxml;
@@ -74,14 +73,10 @@ open module org.openmarkov.gui {
     exports org.openmarkov.gui.productTour.tour;
     exports org.openmarkov.gui.productTour.tour.action;
     exports org.openmarkov.gui.license;
-    exports org.openmarkov.gui.sensitivityAnalysis;
-    exports org.openmarkov.gui.sensitivityAnalysis.dialog;
     
     uses org.openmarkov.core.localize.spi.LocalizeResourcesProvider;
     uses org.openmarkov.gui.toolplugin.ToolPlugin;
     uses org.openmarkov.gui.productTour.tour.ToursProvider;
     provides org.openmarkov.core.localize.spi.LocalizeResourcesProvider with GUIResourceBundleProvider;
-    provides org.openmarkov.gui.toolplugin.ToolPlugin with
-            org.openmarkov.gui.sensitivityAnalysis.SensitivityAnalysisPlugin,
-            org.openmarkov.gui.toolplugin.SaveLogToolPlugin;
+    provides org.openmarkov.gui.toolplugin.ToolPlugin with org.openmarkov.gui.toolplugin.SaveLogToolPlugin;
 }
