@@ -169,7 +169,7 @@ org.openmarkov.dbgenerator.DBGeneratorPlugin
 \textbf{Interfaz} & \textbf{Qué aporta} & \textbf{Quién la lee}\\
 \midrule
 \texttt{InferenceAlgorithm\-Factory} (core) & Un algoritmo de inferencia: su nombre, si es el que se usa por defecto y cómo crearlo para una red. & \texttt{InferenceManager}\\
-\texttt{LearningAlgorithm\-Description} (learning.core) & Un algoritmo de aprendizaje: su clase, su nombre, qué sabe hacer y qué métricas usa. & \texttt{LearningAlgorithm\-Manager}\\
+\texttt{LearningAlgorithm\-Description} (learning.core) & Un algoritmo de aprendizaje: su clase, su nombre, qué sabe hacer, qué métricas usa, sus parámetros por defecto y cómo crearlo con unos parámetros. & \texttt{LearningAlgorithm\-Manager}\\
 \texttt{ToolPlugin} (gui) & Una herramienta del menú \emph{Herramientas}: su elemento de menú, su grupo y su orden. & \texttt{ToolPluginManager}\\
 \texttt{LocalizeResources\-Provider} (core) & La carpeta donde un módulo guarda sus textos. & \texttt{StringDatabase}\\
 \texttt{ToursProvider} (gui) & Un grupo de visitas guiadas. & \texttt{TourManager}\\
@@ -209,6 +209,7 @@ Restricción & \texttt{ConstraintManager\allowbreak.CONSTRAINTS} (core) & La cla
 Tipo de red & \texttt{NetworkTypeUtils\allowbreak.NETWORK\_TYPES} (core) & La instancia única del tipo. Sus nombres (el de los ficheros, el que ve el usuario y los antiguos) se pasan a su constructor.\\
 Potencial & \texttt{PotentialUtils\allowbreak.POTENTIAL\_KINDS} (core) & La clase, sus nombres (el primero es el que se escribe en los ficheros), su método \texttt{validate} y cómo crearla con sus variables y su papel.\\
 Panel de un potencial & \texttt{PotentialPanelManager\allowbreak.PANELS} (gui) & La clase del panel, cómo crearlo y los potenciales que edita.\\
+Diálogo de un algoritmo de aprendizaje & \texttt{AlgorithmConfiguration\-Manager\allowbreak.DIALOGS} (learning.gui) & El algoritmo cuyos parámetros edita, la clase del diálogo y cómo crearlo.\\
 \bottomrule
 \end{tabularx}
 \end{center}
@@ -243,7 +244,6 @@ sus tipos. Estas listas no se pasaron al estilo anterior.
 Formato de fichero de red & \texttt{FormatManager.FORMAT\_CLASSES} (io) & \texttt{@FormatType}\\
 Formato de base de casos & \texttt{CaseDatabaseManager\allowbreak.CASE\_DATABASE\_CLASSES} (io) & \texttt{@CaseDatabaseFormat}\\
 Métrica de aprendizaje & \texttt{MetricManager.METRIC\_CLASSES} (learning.metric) & \texttt{@MetricType}\\
-Diálogo de un algoritmo de aprendizaje & \texttt{AlgorithmConfigurationManager\allowbreak.DIALOG\_CLASSES} (learning.gui) & \texttt{@AlgorithmConfiguration}\\
 Función de densidad & \texttt{ProbDensFunctionManager\allowbreak.PROB\_DENS\_FUNCTION\_CLASSES} (core) & \texttt{@ProbDensFunctionType}\\
 Función parametrizada & \texttt{ParametrizedFunctionManager\allowbreak.PARAMETRIZED\_FUNCTION\_CLASSES} (core) & \texttt{@ParametrizedFunctionType}\\
 \bottomrule
@@ -257,9 +257,12 @@ Función parametrizada & \texttt{ParametrizedFunctionManager\allowbreak.PARAMETR
 \begin{description}[leftmargin=1em,style=nextline]
 \item[Un algoritmo de inferencia] Escribir el algoritmo y una clase que implemente
   \texttt{InferenceAlgorithmFactory}, y declararla en los dos sitios de su módulo.
-\item[Un algoritmo de aprendizaje] Escribir el algoritmo y una clase que implemente
-  \texttt{LearningAlgorithmDescription}, declarada en los dos sitios; y su diálogo de parámetros, con
-  \texttt{@AlgorithmConfiguration}, en \texttt{AlgorithmConfigurationManager.DIALOG\_CLASSES}.
+\item[Un algoritmo de aprendizaje] Escribir el algoritmo, un \emph{record} con sus parámetros que
+  implemente \texttt{LearningParameters} y rechace los valores inválidos, y una clase que implemente
+  \texttt{LearningAlgorithmDescription}, declarada en los dos sitios, que dé los parámetros por defecto
+  y cree el algoritmo con unos parámetros. Con eso ya se aprende sin ventana. Para la ventana, su
+  diálogo de parámetros, subclase de \texttt{AlgorithmParametersDialog}, que solo lee y devuelve los
+  parámetros, en \texttt{AlgorithmConfigurationManager.DIALOGS}.
 \item[Una herramienta de menú] Una clase que implemente \texttt{ToolPlugin}, declarada en los dos
   sitios. Si responde a una orden de la ventana principal, implementa también \texttt{CommandTool}.
   El módulo de la herramienta depende de \texttt{gui}, nunca al revés; y para que esté en

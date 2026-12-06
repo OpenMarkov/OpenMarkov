@@ -12,10 +12,12 @@ participant "metric : Metric" as M
 participant "edit : PNEdit" as E
 
 == Setting up (LearningController.initLearning) ==
-W -> LM : new LearningManager(database, algorithmClass,\nmodelNet, modelNetUse)
+W -> D : configured()
+D --> W : the description and the parameters\nthe user accepted
+W -> LM : new LearningManager(database, description,\nmodelNet, modelNetUse)
 note right of LM : builds the network to learn
-W -> D : getInstance(learnedNet, database)
-D -> A : new ...(learnedNet, database, ...)\nwith the metrics made by MetricManager
+W -> W : description.create(learnedNet, database, parameters)
+W -> A : new ...(learnedNet, database, ...)\nwith the metrics made by MetricManager
 opt score-and-search algorithm
   A -> M : init(learnedNet, database)
 end

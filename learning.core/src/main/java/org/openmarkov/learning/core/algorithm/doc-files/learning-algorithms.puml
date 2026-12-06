@@ -5,19 +5,29 @@ skinparam classAttributeIconSize 0
 hide empty members
 
 package "learning.core" <<Rectangle>> {
-  interface LearningAlgorithmDescription {
+  interface LearningParameters {
+    alpha() : double
+  }
+  interface "LearningAlgorithmDescription<P>" as LearningAlgorithmDescription {
     algorithm() : Class
     name() : String
     discriminative() : boolean
     supportsUnobservedVariables() : boolean
     learnsStructure() : boolean
     metrics() : List<String>
+    defaultParameters() : P
+    create(probNet, database, P) : LearningAlgorithm
+  }
+  class "ConfiguredLearningAlgorithm<P>" as ConfiguredLearningAlgorithm <<record>> {
+    description : LearningAlgorithmDescription<P>
+    parameters : P
+    create(probNet, database)
   }
   class LearningAlgorithmManager {
     {static} INSTANCE : LearningAlgorithmManager
     getGenerativeAlgorithms()
     getDiscriminativeAlgorithms()
-    instantiateByClass(algorithmClass, parameters)
+    info(algorithmClass)
   }
   abstract class LearningAlgorithm {
     run(modelNetUse)
@@ -61,7 +71,9 @@ package "learning.metric" <<Rectangle>> {
 }
 
 LearningAlgorithmManager ..> LearningAlgorithmDescription : loads the ones the\nmodules declare as services
-LearningAlgorithmManager ..> LearningAlgorithm : instantiates
+LearningAlgorithmDescription ..> LearningAlgorithm : creates
+LearningAlgorithmDescription ..> LearningParameters : P
+ConfiguredLearningAlgorithm --> LearningAlgorithmDescription
 
 LearningAlgorithm <|-- ScoreAndSearchAlgorithm
 LearningAlgorithm <|-- IndependenceRelationsAlgorithm
@@ -85,11 +97,12 @@ MetricManager ..> Metric : creates by the name\nof its @MetricType
 note bottom of LearningAlgorithmDescription
   learning.algorithm has one for each
   of its nine algorithms, declared in its
-  module-info and in META-INF/services.
+  module-info and in META-INF/services,
+  and a record of parameters for each.
 end note
 note top of MetricManager
-  The parameter dialogs of learning.gui create
-  the metrics that the constructor of a
-  score-and-search algorithm receives.
+  The description of a score-and-search
+  algorithm creates the metrics that
+  its constructor receives.
 end note
 @enduml
