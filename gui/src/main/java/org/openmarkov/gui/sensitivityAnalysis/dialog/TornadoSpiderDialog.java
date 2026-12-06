@@ -583,7 +583,6 @@ public class TornadoSpiderDialog extends JDialog {
             TablePotential uncertainParameterPotential = veSensAnTornadoSpider.getUncertainParametersPotentials()
                                                                               .get(uncertainParameter);
             XYSeries series = new XYSeries(uncertainParameter.getLabel());
-            int seriesIndex = 0;
             
             // Get the count of the iteration
             int horizontalIteration = 0;
@@ -606,6 +605,7 @@ public class TornadoSpiderDialog extends JDialog {
             dataset.addSeries(series);
             
             // Set series presentation settings
+            int seriesIndex = dataset.getSeriesCount() - 1;
             renderer.setSeriesShapesVisible(seriesIndex, false);
             renderer.setSeriesStroke(seriesIndex, new BasicStroke(2.5f));
         }

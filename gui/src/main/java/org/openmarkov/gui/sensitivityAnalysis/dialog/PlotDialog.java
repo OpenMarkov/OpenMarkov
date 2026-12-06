@@ -246,7 +246,6 @@ public class PlotDialog extends JDialog {
                 series = new XYSeries(uncertainParameter.getLabel());
             }
             
-            int seriesIndex = 0;
             // Get the count of the iteration
             int horizontalIteration = 0;
             for (int valueIndex = 0; valueIndex <= iterations; valueIndex++) {
@@ -271,6 +270,7 @@ public class PlotDialog extends JDialog {
             dataset.addSeries(series);
             
             // Set series presentation settings
+            int seriesIndex = dataset.getSeriesCount() - 1;
             renderer.setSeriesShapesVisible(seriesIndex, false);
             renderer.setSeriesStroke(seriesIndex, new BasicStroke(2.5f));
         }
