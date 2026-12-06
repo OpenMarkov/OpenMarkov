@@ -77,6 +77,10 @@ open module org.openmarkov.gui {
     exports org.openmarkov.gui.sensitivityAnalysis.dialog;
     
     uses org.openmarkov.core.localize.spi.LocalizeResourcesProvider;
+    uses org.openmarkov.gui.toolplugin.ToolPlugin;
+    uses org.openmarkov.gui.productTour.tour.ToursProvider;
     provides org.openmarkov.core.localize.spi.LocalizeResourcesProvider with GUIResourceBundleProvider;
-    
+    provides org.openmarkov.gui.toolplugin.ToolPlugin with
+            org.openmarkov.gui.sensitivityAnalysis.SensitivityAnalysisPlugin,
+            org.openmarkov.gui.toolplugin.SaveLogToolPlugin;
 }

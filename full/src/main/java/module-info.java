@@ -19,4 +19,12 @@ open module org.openmarkov.full {
     requires org.jgrapht.core;
     
     exports org.openmarkov.full;
+
+    provides org.openmarkov.gui.toolplugin.ToolPlugin with
+            org.openmarkov.full.BreakPointPlugin,
+            org.openmarkov.full.EditsHistoryPlugin,
+            org.openmarkov.full.HoverLoggerPlugin,
+            org.openmarkov.full.SaveProbnetImagePlugin,
+            org.openmarkov.full.SortProbnetPlugin;
+    provides org.openmarkov.gui.productTour.tour.ToursProvider with org.openmarkov.full.productTours.essentials.EssentialsToursProvider;
 }

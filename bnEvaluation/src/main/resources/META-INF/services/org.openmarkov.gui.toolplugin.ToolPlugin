@@ -1,0 +1,4 @@
+org.openmarkov.bnEvaluation.plugins.BNEvaluationPlugin
+org.openmarkov.bnEvaluation.plugins.CrossValidationPlugin
+org.openmarkov.bnEvaluation.plugins.DataPreprocessingPlugin
+org.openmarkov.bnEvaluation.plugins.SplitDatasetPlugin

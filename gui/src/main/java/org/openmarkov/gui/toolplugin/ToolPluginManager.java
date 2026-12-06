@@ -8,17 +8,13 @@
 package org.openmarkov.gui.toolplugin;
 
 import org.jetbrains.annotations.NotNull;
-import org.openmarkov.core.exception.UnreachableException;
-import org.openmarkov.plugin.PluginSearch;
 
-import java.lang.reflect.Constructor;
-import java.lang.reflect.InvocationTargetException;
 import java.util.List;
-import java.util.stream.Stream;
+import java.util.ServiceLoader;
 
 /**
- * Holds one instance of each class of OpenMarkov that implements {@link ToolPlugin}, from which the main menu builds
- * the {@code Tools} menu.
+ * Holds one instance of each class that a module declares as a service implementing {@link ToolPlugin}, from which the
+ * main menu builds the {@code Tools} menu.
  *
  * <p>There is a single manager, given by {@link #getInstance()}.</p>
  *
@@ -39,23 +35,10 @@ public final class ToolPluginManager {
     private final List<? extends ToolPlugin> plugins;
     
     /**
-     * Creates one instance of each class that implements {@link ToolPlugin}, with its constructor without arguments.
+     * Creates one instance of each declared tool plugin, with its constructor without arguments.
      */
     private ToolPluginManager() {
-        this.plugins = ToolPluginManager
-                .findAllToolPlugins()
-                .map(toolPluginClass -> {
-                    try {
-                        Constructor<? extends ToolPlugin> noArgsConstructors = toolPluginClass.getDeclaredConstructor();
-                        noArgsConstructors.setAccessible(true);
-                        return noArgsConstructors.newInstance();
-                    } catch (InstantiationException | NoSuchMethodException | IllegalAccessException |
-                             InvocationTargetException e) {
-                        throw new UnreachableException(e);
-                    }
-                })
-                //.sorted(Comparator.comparing(ToolPlugin::menuOptionText))
-                .toList();
+        this.plugins = ServiceLoader.load(ToolPlugin.class).stream().map(ServiceLoader.Provider::get).toList();
     }
     
     /**
@@ -65,16 +48,6 @@ public final class ToolPluginManager {
      */
     public static ToolPluginManager getInstance() {
         return ToolPluginManager.INSTANCE;
-    }
-    
-    
-    /**
-     * Finds the classes that implement {@link ToolPlugin}.
-     *
-     * @return a stream of those classes.
-     */
-    private static Stream<Class<? extends ToolPlugin>> findAllToolPlugins() {
-        return PluginSearch.init().childrenOf(ToolPlugin.class).stream();
     }
     
     public List<? extends ToolPlugin> getAllToolPlugins() {

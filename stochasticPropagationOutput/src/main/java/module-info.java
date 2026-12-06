@@ -25,6 +25,5 @@ open module org.openmarkov.stochasticpropagationoutput {
 	 * org.apache.commons.io; requires swing.layout; requires org.jfree.jfreechart;
 	 * requires org.openmarkov.inference.variableelimination;
 	 */
-	
-
+    provides org.openmarkov.gui.toolplugin.ToolPlugin with org.openmarkov.stochasticPropagationOutput.StochasticPropagationOutputPlugin;
 }

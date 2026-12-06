@@ -18,4 +18,5 @@ open module org.openmarkov.costeffectiveness {
     exports org.openmarkov.costEffectiveness;
 
     provides org.openmarkov.core.localize.spi.LocalizeResourcesProvider with CostEffectivenessResourceBundleProvider;
+    provides org.openmarkov.gui.toolplugin.ToolPlugin with org.openmarkov.costEffectiveness.CostEffectivenessPlugin;
 }

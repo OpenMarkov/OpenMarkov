@@ -1,0 +1,5 @@
+org.openmarkov.full.BreakPointPlugin
+org.openmarkov.full.EditsHistoryPlugin
+org.openmarkov.full.HoverLoggerPlugin
+org.openmarkov.full.SaveProbnetImagePlugin
+org.openmarkov.full.SortProbnetPlugin

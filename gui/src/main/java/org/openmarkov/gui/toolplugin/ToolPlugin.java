@@ -15,9 +15,15 @@ import javax.swing.JFrame;
 import javax.swing.JMenuItem;
 
 /**
- * A tool offered in the {@code Tools} menu of OpenMarkov. {@link ToolPluginManager} finds every class that implements
- * this interface and creates it with its constructor without arguments; the menu shows the item given by
- * {@link #toMenuItem()}, in the place given by {@link #pluginGroup()} and {@link #priorityInGroup()}.
+ * A tool offered in the {@code Tools} menu of OpenMarkov. {@link ToolPluginManager} creates each tool with its public
+ * constructor without arguments; the menu shows the item given by {@link #toMenuItem()}, in the place given by
+ * {@link #pluginGroup()} and {@link #priorityInGroup()}.
+ * <p>
+ * A new tool is declared in two places of its module: in {@code module-info.java}, with
+ * {@code provides org.openmarkov.gui.toolplugin.ToolPlugin with ...}, read when the program runs as modules (tests,
+ * the IDE); and in {@code src/main/resources/META-INF/services/org.openmarkov.gui.toolplugin.ToolPlugin}, one class
+ * per line, read when it runs from the single jar {@code OpenMarkov.jar}. The program does not search for tools, it
+ * knows only those declared. A test fails if one of the two places is missing.
  *
  * @author unknown
  * @version 1.1

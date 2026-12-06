@@ -24,5 +24,5 @@ open module org.openmarkov.dbgenerator {
 	 */
 	
 	provides org.openmarkov.core.localize.spi.LocalizeResourcesProvider with DBGeneratorResourceBundleProvider;
-
+    provides org.openmarkov.gui.toolplugin.ToolPlugin with org.openmarkov.dbgenerator.DBGeneratorPlugin;
 }
