@@ -16,9 +16,10 @@ import java.io.IOException;
 
 
 /**
- * Writer of a database of cases to a file in one format. The writers that
- * {@link org.openmarkov.core.io.database.plugin.CaseDatabaseManager} offers are the classes that implement this
- * interface and carry the annotation {@link org.openmarkov.core.io.database.plugin.CaseDatabaseFormat}.
+ * Writer of a database of cases to a file in one format. A new one carries the annotation
+ * {@link org.openmarkov.core.io.database.plugin.CaseDatabaseFormat} and its class is added to the list
+ * {@link org.openmarkov.core.io.database.plugin.CaseDatabaseManager#CASE_DATABASE_CLASSES}: the program does not search
+ * for writers, it knows only those in that list. A test fails if an annotated class is missing from it.
  */
 @ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({}))
 public interface CaseDatabaseWriter {

@@ -22,9 +22,10 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * Reader of a database of cases from a file in one format. The readers that
- * {@link org.openmarkov.core.io.database.plugin.CaseDatabaseManager} offers are the classes that implement this
- * interface and carry the annotation {@link org.openmarkov.core.io.database.plugin.CaseDatabaseFormat}.
+ * Reader of a database of cases from a file in one format. A new one carries the annotation
+ * {@link org.openmarkov.core.io.database.plugin.CaseDatabaseFormat} and its class is added to the list
+ * {@link org.openmarkov.core.io.database.plugin.CaseDatabaseManager#CASE_DATABASE_CLASSES}: the program does not search
+ * for readers, it knows only those in that list. A test fails if an annotated class is missing from it.
  */
 @ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({}))
 public interface CaseDatabaseReader {

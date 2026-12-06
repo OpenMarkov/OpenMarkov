@@ -8,6 +8,10 @@ package org.openmarkov.integrationTests.plugins;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.openmarkov.core.io.database.plugin.CaseDatabaseFormat;
+import org.openmarkov.core.io.database.plugin.CaseDatabaseManager;
+import org.openmarkov.core.io.format.annotation.FormatManager;
+import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.network.constraint.ConstraintManager;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.constraint.annotation.Constraint;
@@ -84,5 +88,13 @@ class EveryAnnotatedClassIsInTheListOfItsRegistryTest {
 
     @Test void potentials() {
         assertEquals(annotated(PotentialType.class, Potential.class), listed(PotentialUtils.POTENTIAL_CLASSES));
+    }
+
+    @Test void formatsOfNetworkFiles() {
+        assertEquals(annotated(FormatType.class, Object.class), listed(FormatManager.FORMAT_CLASSES));
+    }
+
+    @Test void formatsOfCaseDatabases() {
+        assertEquals(annotated(CaseDatabaseFormat.class, Object.class), listed(CaseDatabaseManager.CASE_DATABASE_CLASSES));
     }
 }

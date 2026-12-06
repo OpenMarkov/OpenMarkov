@@ -13,8 +13,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Annotation that marks a reader or a writer of case databases, with the format it handles, so that
- * {@link CaseDatabaseManager} finds it.
+ * Gives the format that a reader or a writer of case databases handles. The annotation does not make the class known:
+ * it must also be added to the list {@link CaseDatabaseManager#CASE_DATABASE_CLASSES}, the only place where the program
+ * looks.
  */
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface CaseDatabaseFormat {
     /**

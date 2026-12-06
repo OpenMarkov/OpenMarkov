@@ -13,9 +13,10 @@ import java.io.IOException;
 import java.net.URL;
 
 /**
- * Reader of a network, and of the evidence saved with it, from a file in one format. The readers that
- * {@link org.openmarkov.core.io.format.annotation.FormatManager} offers are the classes that implement this interface
- * and carry the annotation {@link org.openmarkov.core.io.format.annotation.FormatType}.
+ * Reader of a network, and of the evidence saved with it, from a file in one format. A new reader carries the
+ * annotation {@link org.openmarkov.core.io.format.annotation.FormatType} and its class is added to the list
+ * {@link org.openmarkov.core.io.format.annotation.FormatManager#FORMAT_CLASSES}: the program does not search for
+ * readers, it knows only those in that list. A test fails if an annotated class is missing from it.
  */
 @FunctionalInterface public interface ProbNetReader {
     

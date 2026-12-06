@@ -12,7 +12,10 @@ import org.openmarkov.core.io.database.CaseDatabaseReader;
 import org.openmarkov.core.io.database.CaseDatabaseWriter;
 import org.openmarkov.core.io.exception.NoWriterForExtensionException;
 import org.openmarkov.core.io.exception.NoReaderForExtension;
-import org.openmarkov.plugin.PluginSearch;
+import org.openmarkov.io.database.excel.CSVDataBaseIO;
+import org.openmarkov.io.database.excel.ExcelDataBaseIO;
+import org.openmarkov.io.database.excel.OldExcelDataBaseIO;
+import org.openmarkov.io.database.weka.ArffDataBaseIO;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
@@ -22,13 +25,26 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 /**
- * Finds the readers and writers of case databases, the classes annotated with {@link CaseDatabaseFormat}, and gives
- * a new instance of the one for an extension.
+ * Keeps the readers and writers of case databases, the classes annotated with {@link CaseDatabaseFormat}, and gives a
+ * new instance of the one for an extension. A new reader or writer is added to {@link #CASE_DATABASE_CLASSES}: the
+ * program does not search for them, it knows only those in that list. A test fails if an annotated class is missing
+ * from it.
  *
  * @author ibermejo
  * @see org.openmarkov.core.io.format.annotation.FormatType
  */
 public class CaseDatabaseManager {
+    /**
+     * The classes of all the readers and writers of case databases, each one annotated with
+     * {@link CaseDatabaseFormat}.
+     */
+    public static final List<Class<?>> CASE_DATABASE_CLASSES = List.of(
+            ArffDataBaseIO.class,
+            CSVDataBaseIO.class,
+            ExcelDataBaseIO.class,
+            OldExcelDataBaseIO.class
+    );
+    
     /**
      * The classes of the readers of case databases, by extension in lower case
      */
@@ -52,7 +68,8 @@ public class CaseDatabaseManager {
     }
     
     /**
-     * Finds every reader and writer of case databases; when two take the same extension, the last one found is kept.
+     * Indexes the readers and writers of {@link #CASE_DATABASE_CLASSES} by extension; when two take the same
+     * extension, the last one in the list is kept.
      */
     public CaseDatabaseManager() {
         this.readerPlugins = new LinkedHashMap<>();
@@ -68,15 +85,15 @@ public class CaseDatabaseManager {
     }
     
     private static @NotNull Stream<Class<? extends CaseDatabaseReader>> findAllReaderPlugins() {
-        return PluginSearch.init().annotatedWith(CaseDatabaseFormat.class)
-                           .childrenOf(CaseDatabaseReader.class)
-                           .stream();
+        return CaseDatabaseManager.CASE_DATABASE_CLASSES.stream()
+                                                        .filter(CaseDatabaseReader.class::isAssignableFrom)
+                                                        .map(reader -> reader.asSubclass(CaseDatabaseReader.class));
     }
     
     private static @NotNull Stream<Class<? extends CaseDatabaseWriter>> findAllWriterPlugins() {
-        return PluginSearch.init().annotatedWith(CaseDatabaseFormat.class)
-                           .childrenOf(CaseDatabaseWriter.class)
-                           .stream();
+        return CaseDatabaseManager.CASE_DATABASE_CLASSES.stream()
+                                                        .filter(CaseDatabaseWriter.class::isAssignableFrom)
+                                                        .map(writer -> writer.asSubclass(CaseDatabaseWriter.class));
     }
     
     /**

@@ -13,7 +13,11 @@ import org.openmarkov.core.exception.ProbNetParserException;
 import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.ProbNetWriter;
-import org.openmarkov.plugin.PluginSearch;
+import org.openmarkov.io.elvira.ElviraParser;
+import org.openmarkov.io.elvira.ElviraWriter;
+import org.openmarkov.io.probmodel.reader.PGMXReader;
+import org.openmarkov.io.probmodel.writer.PGMXWriter_0_2;
+import org.openmarkov.io.probmodel.writer.PGMXWriter_1_0;
 import org.w3c.dom.Document;
 import org.xml.sax.ErrorHandler;
 import org.xml.sax.SAXException;
@@ -40,14 +44,24 @@ import java.util.Locale;
 import java.util.stream.Stream;
 
 /**
- * Finds the readers and writers of network files, the classes annotated with {@link FormatType}, and chooses the
- * reader of a file by its extension.
+ * Keeps the readers and writers of network files, the classes annotated with {@link FormatType}, and chooses the
+ * reader of a file by its extension. A new reader or writer is added to {@link #FORMAT_CLASSES}: the program does not
+ * search for them, it knows only those in that list. A test fails if an annotated class is missing from it.
  *
  * @author mpalacios
  * @author carmenyago -adapted the manager to different versions of ProbModelXML
  * @see FormatType
  */
 public class FormatManager {
+    /** The classes of all the readers and writers of network files, each one annotated with {@link FormatType}. */
+    public static final List<Class<?>> FORMAT_CLASSES = List.of(
+            ElviraParser.class,
+            ElviraWriter.class,
+            PGMXReader.class,
+            PGMXWriter_0_2.class,
+            PGMXWriter_1_0.class
+    );
+    
     
     private static final FormatManager INSTANCE = new FormatManager();
     
@@ -58,7 +72,7 @@ public class FormatManager {
     private final List<Class<? extends ProbNetWriter>> writerClassesList;
     
     /**
-     * Finds every reader and writer annotated with {@link FormatType} and creates an instance of each.
+     * Creates an instance of each reader and writer of {@link #FORMAT_CLASSES}.
      */
     private FormatManager() {
         super();
@@ -103,11 +117,13 @@ public class FormatManager {
     }
     
     private static Stream<Class<? extends ProbNetReader>> findAllProbNetReaderPlugins() {
-        return PluginSearch.init().annotatedWith(FormatType.class).extending(ProbNetReader.class).stream();
+        return FormatManager.FORMAT_CLASSES.stream().filter(ProbNetReader.class::isAssignableFrom)
+                                           .map(readerClass -> readerClass.asSubclass(ProbNetReader.class));
     }
     
     private static Stream<Class<? extends ProbNetWriter>> findAllProbNetWriterPlugins() {
-        return PluginSearch.init().annotatedWith(FormatType.class).extending(ProbNetWriter.class).stream();
+        return FormatManager.FORMAT_CLASSES.stream().filter(ProbNetWriter.class::isAssignableFrom)
+                                           .map(writerClass -> writerClass.asSubclass(ProbNetWriter.class));
     }
     
     /**

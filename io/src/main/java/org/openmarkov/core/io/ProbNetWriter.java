@@ -15,8 +15,10 @@ import java.util.List;
 
 /**
  * Interface that must be implemented to write a ProbNet.<p>
- * Every writer that implements this interface must be annotated with descriptive information, that will be used by OpenMarkov
- * to manage the set of different writers.<p>
+ * Every writer that implements this interface must be annotated with descriptive information, that will be used by
+ * OpenMarkov to manage the set of different writers, and its class must be added to the list
+ * {@link org.openmarkov.core.io.format.annotation.FormatManager#FORMAT_CLASSES}: the program does not search for
+ * writers, it knows only those in that list. A test fails if an annotated class is missing from it.<p>
  * Annotation: <b>FormatType</b>
  * <ul>
  *   <li>name, for example: "PGMXWriter0_2"</li>

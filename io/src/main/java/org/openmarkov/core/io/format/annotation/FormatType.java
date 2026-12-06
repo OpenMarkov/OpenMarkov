@@ -16,8 +16,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Annotation that marks a reader or a writer of network files, with the format it handles, so that
- * {@link FormatManager} finds it.
+ * Gives the format that a reader or a writer of network files handles. The annotation does not make the class known: it
+ * must also be added to the list {@link FormatManager#FORMAT_CLASSES}, the only place where the program looks.
  * @author mpalacios
  * @author carmenyago -- added the annotation type element {@code version}
  */
