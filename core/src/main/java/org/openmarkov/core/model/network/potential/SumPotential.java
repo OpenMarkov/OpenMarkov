@@ -16,7 +16,6 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.potential.plugin.PotentialType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
@@ -62,20 +61,14 @@ import java.util.List;
     // Methods
     
     /**
-     * Returns whether a sum potential makes sense for {@code node}: never in a discrete-event
-     * simulation network; otherwise, for a super-value node with the role
-     * {@link PotentialRole#UNSPECIFIED}, or for a conditional probability or a policy whose first
-     * variable is numeric.
+     * Returns whether a sum potential makes sense for {@code node}: only for a super-value node with the
+     * role {@link PotentialRole#UNSPECIFIED}, and never in a discrete-event simulation network.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         if (node.getProbNet().getNetworkType() instanceof DESNetworkType) {
             return false;
         }
-        boolean suitable = (
-                role == PotentialRole.CONDITIONAL_PROBABILITY || role == PotentialRole.POLICY
-        ) && variables.getFirst().getVariableType() == VariableType.NUMERIC;
-        
-        return suitable || (role == PotentialRole.UNSPECIFIED && node.isSuperValueNode());
+        return role == PotentialRole.UNSPECIFIED && node.isSuperValueNode();
     }
     
     /**
