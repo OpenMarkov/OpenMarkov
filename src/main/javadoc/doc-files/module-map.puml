@@ -30,10 +30,10 @@ lgui --> lalg
 ce --> gui
 dbg --> gui
 spo --> gui
+sa --> gui
 gui --> io
+gui --> inference
 gui --> des
-gui --> sa
-sa --> inference
 lalg --> lmetric
 lalg --> inference
 lmetric --> lcore
@@ -42,10 +42,20 @@ inference --> core
 des --> core
 lcore --> core
 
+full ..> ce #888888
+full ..> sa #888888
+full ..> dbg #888888
+full ..> bne #888888
+full ..> spo #888888
+full ..> lgui #888888
+gui ..> full #C00000;line.bold : by name
+
 
 legend bottom
-  An arrow: the module requires the other one in its module-info.java.
-  Only the direct requirements are drawn; a module also reaches what those require.
+  Solid arrow: the module requires the other one in its module-info.java. An arrow that follows from others is left out:
+  bnEvaluation, for instance, also requires core, gui and the learning modules, which it reaches through learning.gui.
+  Grey dashed arrow: full carries the module in OpenMarkov.jar without requiring it; the program finds its tools as services.
+  Thick red arrow: gui names a class of full in a string (the licences and the history of changes); no module-info says so.
 
   Colours: <back:#DDE8F8> model and file formats </back>  <back:#F0E0F0> inference </back>  <back:#D8F0D8> learning </back>  <back:#FFE4C4> analysis </back>  <back:#E8E8E8> user interface and application </back>
 endlegend

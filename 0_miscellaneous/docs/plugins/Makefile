@@ -1,5 +1,5 @@
 ## Makefile para compilar el documento plugins.tex
-## Requisitos: pdflatex, java, plantuml.jar
+## Requisitos: pdflatex, plantuml
 ##
 ## Uso:
 ##   make              → genera diagramas PNG y compila el PDF
@@ -8,8 +8,7 @@
 ##   make clean        → borra archivos temporales de LaTeX
 ##   make cleanall     → borra también los PNGs generados
 
-PLANTUML_JAR ?= /home/manuel/eclipse/configuration/org.eclipse.osgi/435/0/.cp/lib/plantuml-epl-1.2024.5.jar
-JAVA         ?= java
+PLANTUML     ?= plantuml
 PDFLATEX     ?= pdflatex
 
 PUML_DIR  = img
@@ -23,7 +22,7 @@ all: diagrams pdf
 diagrams: $(PNG_FILES)
 
 $(PUML_DIR)/%.png: $(PUML_DIR)/%.puml
-	$(JAVA) -jar $(PLANTUML_JAR) -tpng -o $(abspath $(PUML_DIR)) $<
+	$(PLANTUML) -tpng -o $(abspath $(PUML_DIR)) $<
 
 pdf: $(PNG_FILES) plugins.tex
 	$(PDFLATEX) -interaction=nonstopmode plugins.tex

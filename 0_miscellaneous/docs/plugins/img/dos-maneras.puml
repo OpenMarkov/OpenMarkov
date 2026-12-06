@@ -1,0 +1,28 @@
+@startuml dos-maneras
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam componentStyle rectangle
+skinparam packageStyle rectangle
+left to right direction
+
+package "Un módulo cualquiera" as mod {
+  [MiHerramienta\nimplements ToolPlugin] as tool
+  file "module-info.java\nprovides ToolPlugin\nwith MiHerramienta" as mi
+  file "META-INF/services/\n...ToolPlugin\nMiHerramienta" as sf
+}
+
+package "gui" as gui {
+  [ToolPluginManager] as tpm
+}
+
+package "core" as core {
+  [PotentialUtils\nPOTENTIAL_KINDS] as pu
+  [MiPotencial] as mp
+}
+
+tpm ..> mi : ServiceLoader\n(como módulos)
+tpm ..> sf : ServiceLoader\n(un solo jar)
+mi -- tool
+sf -- tool
+pu --> mp : offered(MiPotencial.class,\nMiPotencial::validate,\n... -> new MiPotencial(...),\n"MiPotencial")
+@enduml
