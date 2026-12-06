@@ -325,6 +325,9 @@ El \hyperref[err:604]{error~604} se vio al estudiar cómo se descubren las clase
 \paragraph{Errores añadidos al revisar la inversión de enlaces, el 6 de diciembre}
 Los \hyperref[err:605]{errores~605} a \hyperref[err:609]{609} salen de poner al día el punto F1-n del plan de cambios, que aplazaba la comprobación de restricciones de «Invert link» porque el menú la cubría. Se invirtió, en la ventana y sin ella, cada enlace que el menú deja invertir en las 308 redes distintas del repositorio, con deshacer y rehacer detrás; la \hyperref[nota:79]{nota~79}, el ciclo, sigue bloqueada por el menú.
 
+\paragraph{Errores añadidos al revisar las demás ediciones de enlaces, el 6 de diciembre}
+Los \hyperref[err:610]{errores~610} a \hyperref[err:615]{615} salen de pasar la misma sonda a las demás ediciones de enlaces y a las de nodos que los tocan: dibujar uno o varios enlaces, quitarlos, borrar y absorber nodos, y las dos ediciones que usa el aprendizaje, con deshacer, rehacer y deshacer detrás, en las 308 redes distintas del repositorio. La sonda volvió a encontrar los \hyperref[err:476]{errores~476}, \hyperref[err:478]{478} y \hyperref[err:480]{480}, ya apuntados; la ficha del 478 cuenta ahora otro camino, el de un nodo enlazado a sí mismo.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -378,9 +381,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{607 errores}; 463 de ellos son defectos nuevos: 109 encontrados al
-comprobar o corregir los demás, 137 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins y 5 al revisar la inversión de enlaces del plan de cambios. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 551 pequeños, 55 medios y 1 grandes.
-De los 607, 455 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{613 errores}; 469 de ellos son defectos nuevos: 109 encontrados al
+comprobar o corregir los demás, 137 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios y 6 al revisar con sondas las demás ediciones de enlaces. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 555 pequeños, 57 medios y 1 grandes.
+De los 613, 455 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 202 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -391,7 +394,7 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:potenciales}. Operaciones con potenciales & 3 \\
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 26 \\
-\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 52 \\
+\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 58 \\
 \ref{sec:restricciones}. Restricciones de red & 4 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 30 \\
@@ -512,6 +515,12 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:607]{607} & \textcolor{corregidoverde}{\textbf{Corregido}} · Si no puede recalcular las tablas, «Invert link» deja la red a medias y sin poder deshacer & \texttt{core} & S \hfill No\\
 \hyperref[err:608]{608} & \textcolor{corregidoverde}{\textbf{Corregido}} · Invertir un enlace borra sus restricciones y sus condiciones de revelación, y deshacer no las devuelve & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:609]{609} & \textcolor{corregidoverde}{\textbf{Corregido}} · Deshacer «Invert link» devuelve los enlaces en otro orden & \texttt{core} & S \hfill No\\
+\hyperref[err:610]{610} & Dibujar un enlace puede hacer que una variable siempre observada dependa de una decisión & \texttt{core} & S \hfill No\\
+\hyperref[err:611]{611} & Un enlace hacia un nodo con modelo de ajuste se queda en la red aunque la edición falle & \texttt{core} & S \hfill No\\
+\hyperref[err:612]{612} & Deshacer quitar un enlace, o borrar o absorber un nodo, devuelve los enlaces en otro orden & \texttt{core} & M \hfill No\\
+\hyperref[err:613]{613} & Deshacer «Absorb node» devuelve los enlaces sin sus restricciones ni su revelación & \texttt{core} & S \hfill No\\
+\hyperref[err:614]{614} & Borrar un nodo enlazado a sí mismo falla con un error no previsto y deja la red a medias & \texttt{core} & S \hfill No\\
+\hyperref[err:615]{615} & La inversión de enlaces del aprendizaje deja la red cambiada al fallar, pierde restricciones y repite variables & \texttt{core}, \texttt{learning} & M \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:restricciones}.\ Restricciones de red}}\\
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -5321,6 +5330,14 @@ control:               U | D = {5.0,7.0}
 X->U drawn and undone: U | X, D = {5.0,7.0}
    expected utility = 1 Variables: X = {7}
 \end{Verbatim}
+Otro camino, medido el 6-12-2026 con el jar compilado de \texttt{d99fc696}: el enlace de un nodo a sí mismo en una red de simulación de sucesos. La rama del lazo de \texttt{Add\allowbreak{}Link\allowbreak{}Edit.\allowbreak{}do\allowbreak{}Edit} (líneas 209-221) también añade la variable a \texttt{old\allowbreak{}Potential.\allowbreak{}get\allowbreak{}Variables(\allowbreak{})}, y \texttt{Transition\allowbreak{}Table\allowbreak{}Potential} hereda de \texttt{Table\allowbreak{}With\allowbreak{}Events}, que devuelve su propia lista. En \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}, trazar \texttt{Ill → Ill} y deshacer deja la relación de \texttt{Ill} sobre \texttt{[Ill, Onset, Ill]}, sin el enlace; la red guardada no se puede volver a abrir:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+antes:            TransitionTablePotential[Ill, Onset]
+trazar Ill->Ill:  UniformPotential[Ill, Onset, Ill]
+deshacer:         TransitionTablePotential[Ill, Onset, Ill]   ¿enlace Ill->Ill? no
+guardar y abrir:  The file cannot be read: the relation of Ill needs 4 numbers in Values, and it has 2.
+\end{Verbatim}
 \paragraph{Cómo arreglarlo}
 En \texttt{Add\allowbreak{}Link\allowbreak{}Edit.\allowbreak{}do\allowbreak{}Edit}, trabajar sobre una copia: \texttt{new\ Array\allowbreak{}List\textless{}\textgreater{}(\allowbreak{}old\allowbreak{}Potential.\allowbreak{}get\allowbreak{}Variables(\allowbreak{}))}, en la rama de la utilidad y en la del lazo. La otra salida, que \texttt{Exact\allowbreak{}Distr\allowbreak{}Potential} y \texttt{Table\allowbreak{}With\allowbreak{}Events} devuelvan una copia como \texttt{Potential}, protege también a los demás llamadores, pero cambia a quien hoy cuente con recibir la lista propia.
 
@@ -5719,6 +5736,188 @@ Medido en \texttt{BN-\allowbreak{}alarm-\allowbreak{}1-\allowbreak{}0.pgmx}, inv
 Guardar, antes de invertir, las listas de enlaces, padres e hijos de los nodos que la edición toca, y reponerlas al deshacer; lo mismo al rehacer con las de después.
 
 Prueba: en una red con varios enlaces, invertir uno que no sea el último, deshacer, y el fichero escrito es idéntico al de antes; rehacer da el mismo fichero que tras invertir.
+
+% ══════════════════════════════════════════════════════════════════
+\setcounter{subsection}{609}
+\subsection[Dibujar un enlace puede hacer que una variable siempre observada dependa de una decisión]{Dibujar un enlace desde una decisión, o desde un nodo que desciende de una, hacia un nodo del que desciende una variable siempre observada se acepta sin aviso, aunque la red lo prohíbe}\label{err:610}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.action.base.linkEdits
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/AddLinkEdit.java:169-185}
+\fichakey{Comprobado}Ejecutándolo el 6-12-2026, sin ventana, con el jar compilado de \texttt{d99fc696}: \texttt{Multi\allowbreak{}Add\allowbreak{}Link\allowbreak{}Edit} (la edición que hace la ventana al dibujar un enlace) sobre una muestra de pares de nodos de las 308 redes distintas del repositorio, y guardando y abriendo la red
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:606]{error~606}
+\end{ficha}
+\paragraph{Qué pasa}
+En un análisis de decisiones, una variable siempre observada no puede descender de una decisión (\texttt{No\allowbreak{}Always\allowbreak{}Observed\allowbreak{}Descendant\allowbreak{}Of\allowbreak{}Decision}). Al dibujar un enlace, \texttt{Add\allowbreak{}Link\allowbreak{}Edit} solo mira la regla cuando el origen del enlace es el siempre observado (línea 176). El caso contrario no lo mira: un enlace desde una decisión, o desde un descendiente suyo, hacia un nodo que es, o del que desciende, una variable siempre observada. La ventana acepta el enlace, y la red se guarda y se abre incumpliendo la regla.
+
+En \texttt{DAN-\allowbreak{}0-\allowbreak{}test-\allowbreak{}problem.\allowbreak{}pgmx}, \texttt{Symptom} es siempre observada y depende de \texttt{Disease}; dibujar \texttt{Therapy → Disease} la hace descender de la decisión \texttt{Therapy}:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+siempre observados: [Symptom]        incumple antes []
+dibujar Therapy -> Disease: aceptado incumple después [NoAlwaysObservedDescendantOfDecision]
+guardar y abrir:                     incumple [NoAlwaysObservedDescendantOfDecision]
+\end{Verbatim}
+
+En una muestra de 9\,271 pares de nodos (40 por red), la ventana acepta así 93 enlaces; y 74 de 5\,040 grupos de tres enlaces dibujados a la vez. Todos son de las redes \texttt{DAN-\allowbreak{}\emph{n}-\allowbreak{}test-\allowbreak{}problem} y \texttt{DAN-\allowbreak{}2therapies-\allowbreak{}always-\allowbreak{}observed}.
+
+Otras vías revisadas, que están bien: marcar un nodo como siempre observado (\texttt{Node\allowbreak{}Always\allowbreak{}Observed\allowbreak{}Edit}) mira las decisiones de las que desciende; pegar (\texttt{Paste\allowbreak{}Edit}) y cambiar el tipo de un nodo (\texttt{Change\allowbreak{}Node\allowbreak{}Type\allowbreak{}Edit}) comprueban la red entera; invertir un enlace con sus tablas se corrigió con el \hyperref[err:606]{error~606}.
+\paragraph{Cómo arreglarlo}
+Que la comprobación de un enlace dirigido mire si, tras añadirlo, algún nodo siempre observado de entre el destino y sus descendientes queda por debajo de una decisión que sea el origen o uno de sus antepasados.
+
+Prueba: en \texttt{DAN-\allowbreak{}0-\allowbreak{}test-\allowbreak{}problem.\allowbreak{}pgmx}, dibujar \texttt{Therapy → Disease} se rechaza nombrando la restricción, y la red no cambia.
+
+% ══════════════════════════════════════════════════════════════════
+\setcounter{subsection}{610}
+\subsection[Un enlace hacia un nodo con modelo de ajuste se queda en la red aunque la edición falle]{Dibujar un enlace hacia un nodo cuya relación es un modelo de ajuste, desde una variable que no tiene tres estados, acaba en un error no previsto; el enlace se queda en la red, la relación no lo incluye y no se puede deshacer}\label{err:611}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.action.base.linkEdits; org.openmarkov.core.model.network.potential.canonical
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/AddLinkEdit.java:190, 228} \newline \path{core/src/main/java/org/openmarkov/core/action/base/MultiEdit.java:39-52} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/canonical/TuningPotential.java:51-60}
+\fichakey{Comprobado}Ejecutándolo el 6-12-2026, sin ventana, con el jar compilado de \texttt{d99fc696}: \texttt{Multi\allowbreak{}Add\allowbreak{}Link\allowbreak{}Edit} (la edición que hace la ventana al dibujar un enlace) en las tres redes del repositorio con un modelo de ajuste, y \texttt{add\allowbreak{}Variable} de cada tipo de relación del repositorio con variables de 1, 2, 3 y 4 estados, numéricas y discretizadas
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:607]{error~607}, \hyperref[err:615]{error~615}
+\end{ficha}
+\paragraph{Qué pasa}
+El modelo de ajuste («tuning») solo admite variables de tres estados, y lo hace saber lanzando un error no previsto (\texttt{Unrecoverable\allowbreak{}Exception}) cuando se le añade otra (\texttt{Tuning\allowbreak{}Potential}, líneas 51-60). \texttt{Add\allowbreak{}Link\allowbreak{}Edit} añade el enlace (línea 190) antes de pedir a la relación del hijo la variable nueva (línea 228). Cuando eso falla, \texttt{Multi\allowbreak{}Edit} deshace los enlaces anteriores del grupo, pero no el que ha fallado: el enlace queda en la red, la relación del hijo no lo tiene entre sus variables, y la edición no entra en el historial.
+
+Medido en \texttt{test-\allowbreak{}ici-\allowbreak{}reading.\allowbreak{}pgmx}, dibujando \texttt{A → I}, con \texttt{A} de dos estados:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+error:     UnrecoverableException <- InvalidArgumentException: the tuning model needs variables of 3 states, and A has 2
+¿queda el enlace A->I? sí
+relación de I: TuningPotential[I, E, F, G]
+¿se puede deshacer? no
+\end{Verbatim}
+
+Pasa lo mismo en las otras dos redes del repositorio que tienen un modelo de ajuste: en \texttt{Dynamic-\allowbreak{}LIMID-\allowbreak{}every-\allowbreak{}potential.\allowbreak{}pgmx}, con el enlace \texttt{Exponential~[0] → Tuning\_\allowbreak{}Canonical~[0]}, y en \texttt{columns-\allowbreak{}not-\allowbreak{}adding-\allowbreak{}up-\allowbreak{}to-\allowbreak{}one.\allowbreak{}pgmx}. De todos los tipos de relación del repositorio, el modelo de ajuste es el único que falla al recibir una variable.
+
+Otras vías revisadas: cambiar el número de estados de un padre deja la relación uniforme, y deshacer la devuelve, sin error; pegar crea los nodos con su relación por omisión antes de enlazarlos. La inversión de enlaces del aprendizaje sí llega al mismo fallo (\hyperref[err:615]{error~615}).
+\paragraph{Cómo arreglarlo}
+Calcular la relación nueva del hijo antes de añadir el enlace, como se hizo en el \hyperref[err:607]{error~607}, para que un fallo deje la red como estaba. Para el modelo de ajuste, hacer lo mismo que al cambiar los estados de un padre: pasar la relación a uniforme, en vez de fallar.
+
+Prueba: en \texttt{test-\allowbreak{}ici-\allowbreak{}reading.\allowbreak{}pgmx}, dibujar \texttt{A → I} termina sin error, con la relación de \texttt{I} sobre \texttt{A}; deshacer devuelve el modelo de ajuste y quita el enlace.
+
+% ══════════════════════════════════════════════════════════════════
+\setcounter{subsection}{611}
+\subsection[Deshacer quitar un enlace, o borrar o absorber un nodo, devuelve los enlaces en otro orden]{Deshacer «Remove link», borrar un nodo o «Absorb node» vuelve a poner los enlaces, los padres y los hijos al final de sus listas, y el nodo borrado al final de la lista de nodos, así que la red guardada no es la de antes}\label{err:612}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.action.base.linkEdits; org.openmarkov.core.action.core
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/RemoveLinkEdit.java:194} \newline \path{core/src/main/java/org/openmarkov/core/action/core/RemoveNodeEdit.java:58-61} \newline \path{core/src/main/java/org/openmarkov/core/action/core/AbsorbNodeEdit.java:172-227} \newline \path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/OrientLinkEdit.java:51-55}
+\fichakey{Comprobado}Ejecutándolo el 6-12-2026, sin ventana, con el jar compilado de \texttt{d99fc696}, sobre las 308 redes distintas del repositorio: cada enlace quitado solo, todos los de cada nodo a la vez (como al seleccionarlos), cada nodo borrado y cada nodo que el menú deja absorber, con deshacer, rehacer y deshacer, comparando el fichero guardado línea por línea
+\fichakey{Esfuerzo}Medio (días)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:609]{error~609}, \hyperref[err:613]{error~613}
+\end{ficha}
+\paragraph{Qué pasa}
+Es el \hyperref[err:609]{error~609} en las demás ediciones. Al deshacer, cada una vuelve a crear los enlaces que quitó, y el grafo los pone al final de la lista de enlaces de cada nodo y de sus listas de padres y de hijos; deshacer el borrado de un nodo lo pone además al final de la lista de nodos. La red es la misma, pero el fichero guardado cambia de orden, y lo que recorre esas listas (el orden de los padres en una tabla nueva, por ejemplo) ve otra red.
+
+Medido en \texttt{BN-\allowbreak{}asia.\allowbreak{}pgmx}, quitando \texttt{Smoker → Bronchitis} y deshaciendo:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+antes:        enlaces de Smoker [Smoker->Bronchitis, Smoker->LungCancer]
+tras deshacer: enlaces de Smoker [Smoker->LungCancer, Smoker->Bronchitis]
+\end{Verbatim}
+
+En el repositorio: quitar un enlace, 5\,224 de 7\,581 enlaces; quitar todos los de un nodo a la vez, 2\,771 de 3\,417; borrar un nodo, 4\,967 de 5\,146; absorber un nodo, 70 de 123. \texttt{Orient\allowbreak{}Link\allowbreak{}Edit}, que solo usa el algoritmo PC del aprendizaje, hace lo mismo con el enlace que orienta (medido en una red construida en código: ninguna red del repositorio tiene enlaces sin dirección).
+\paragraph{Cómo arreglarlo}
+Lo mismo que en el \hyperref[err:609]{error~609}: guardar el orden de los enlaces de los nodos afectados antes de la edición (\texttt{Prob\allowbreak{}Net.\allowbreak{}link\allowbreak{}Order\allowbreak{}Of}) y volver a él al deshacer (\texttt{restore\allowbreak{}Link\allowbreak{}Order}); para el nodo borrado, volver a ponerlo en su sitio de la lista de nodos.
+
+Prueba: en \texttt{BN-\allowbreak{}asia.\allowbreak{}pgmx}, quitar \texttt{Smoker → Bronchitis} y deshacer da el mismo fichero, línea por línea; lo mismo al borrar y deshacer cualquier nodo.
+
+% ══════════════════════════════════════════════════════════════════
+\setcounter{subsection}{612}
+\subsection[Deshacer «Absorb node» devuelve los enlaces sin sus restricciones ni su revelación]{Deshacer «Absorb node» vuelve a crear los enlaces del nodo absorbido sin las restricciones ni las condiciones de revelación que tenían}\label{err:613}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.action.core
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/core/AbsorbNodeEdit.java:176-180, 199-202, 225-228}
+\fichakey{Comprobado}Ejecutándolo el 6-12-2026, sin ventana, con el jar compilado de \texttt{d99fc696}: \texttt{Absorb\allowbreak{}Node\allowbreak{}Edit} sobre cada nodo de las 308 redes distintas del repositorio que el validador del menú deja absorber, con deshacer, rehacer y deshacer
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:608]{error~608}, \hyperref[err:612]{error~612}
+\end{ficha}
+\paragraph{Qué pasa}
+Un enlace guarda en su propio objeto las restricciones (combinaciones de estados que no pueden darse) y las condiciones de revelación (los estados del padre con los que se llega a conocer el hijo). Al deshacer la absorción, \texttt{Absorb\allowbreak{}Node\allowbreak{}Edit} vuelve a crear los enlaces borrados con \texttt{add\allowbreak{}Link(\allowbreak{}from, to, true)}, que da enlaces nuevos y vacíos; no les pasa lo que tenían los guardados, como sí hace \texttt{Remove\allowbreak{}Link\allowbreak{}Edit.\allowbreak{}undo}. La red vuelve sin las restricciones y sin la revelación, y así se guarda.
+
+Medido en \texttt{DAN-\allowbreak{}dating-\allowbreak{}1-\allowbreak{}0.\allowbreak{}pgmx}, absorbiendo \texttt{mExp} y deshaciendo:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+antes:         Movie->mExp  revelación [action, romantic]
+tras deshacer: Movie->mExp  (sin revelación)
+\end{Verbatim}
+
+En el repositorio pasa en 30 de las 123 absorciones que el menú permite, en redes como \texttt{DAN-\allowbreak{}dating}, \texttt{DAN-\allowbreak{}king}, \texttt{DAN-\allowbreak{}reactor} y \texttt{DAN-\allowbreak{}UID-\allowbreak{}luque2016}.
+\paragraph{Cómo arreglarlo}
+Al deshacer, pasar a cada enlace vuelto a crear las restricciones, los estados y los intervalos de revelación del enlace guardado, como hace \texttt{Remove\allowbreak{}Link\allowbreak{}Edit.\allowbreak{}undo}.
+
+Prueba: en \texttt{DAN-\allowbreak{}dating-\allowbreak{}1-\allowbreak{}0.\allowbreak{}pgmx}, absorber \texttt{mExp} y deshacer devuelve \texttt{Movie → mExp} con su revelación, y el fichero guardado es el de antes.
+
+% ══════════════════════════════════════════════════════════════════
+\setcounter{subsection}{613}
+\subsection[Borrar un nodo enlazado a sí mismo falla con un error no previsto y deja la red a medias]{Borrar un nodo que tiene un enlace a sí mismo, en una red de simulación de sucesos, acaba en \texttt{NoSuchElementException}: el nodo sigue, sus enlaces cambian de orden y no se puede deshacer}\label{err:614}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.action.core; org.openmarkov.core.action.base.linkEdits
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/core/CRemoveNodeEdit.java:60-71} \newline \path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/RemoveLinkEdit.java:125-133}
+\fichakey{Comprobado}Ejecutándolo el 6-12-2026, sin ventana, con el jar compilado de \texttt{d99fc696}: \texttt{CRemove\allowbreak{}Node\allowbreak{}Edit} (la edición que hace la ventana al borrar un nodo) sobre cada nodo de las 308 redes distintas del repositorio, y quitando a mano, uno tras otro, los enlaces del nodo
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:476]{error~476}, \hyperref[err:612]{error~612}
+\end{ficha}
+\paragraph{Qué pasa}
+Para borrar un nodo, \texttt{CRemove\allowbreak{}Node\allowbreak{}Edit} quita primero un enlace por cada padre y otro por cada hijo (líneas 63-71). Un enlace del nodo a sí mismo sale en las dos listas, así que se intenta quitar dos veces. La segunda vez el enlace ya no está, pero \texttt{Remove\allowbreak{}Link\allowbreak{}Edit} vuelve a quitar la variable de la relación, y la rama de los bucles (líneas 125-133) deja una relación uniforme que no se puede pasar a tabla: \texttt{NoSuchElementException}. \texttt{Multi\allowbreak{}Edit} deshace lo anterior, pero el nodo queda con sus enlaces en otro orden y la edición fuera del historial; la ventana enseña un error no previsto.
+
+Medido en \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}, borrando \texttt{Checkup}:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+antes:   enlaces [Onset->Checkup, Checkup->Checkup, Checkup->CheckupCost]
+error:   NoSuchElementException (UniformPotential.tableProject, desde RemoveLinkEdit.doEdit)
+después: ¿sigue el nodo? sí; enlaces [Checkup->CheckupCost, Checkup->Checkup, Onset->Checkup]; ¿deshacer? no
+\end{Verbatim}
+
+Quitando a mano \texttt{Onset → Checkup} y luego \texttt{Checkup → Checkup}, o al revés, no falla. El mismo camino lo sigue borrar una selección que incluye el nodo (\texttt{Remove\allowbreak{}Selected\allowbreak{}Edit}).
+\paragraph{Cómo arreglarlo}
+Que \texttt{CRemove\allowbreak{}Node\allowbreak{}Edit} quite cada enlace una sola vez: el bucle, en la lista de padres o en la de hijos, no en las dos.
+
+Prueba: en \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}, borrar \texttt{Checkup} quita el nodo y sus tres enlaces, y deshacer devuelve el fichero de antes.
+
+% ══════════════════════════════════════════════════════════════════
+\setcounter{subsection}{614}
+\subsection[La inversión de enlaces del aprendizaje deja la red cambiada al fallar, pierde restricciones y repite variables]{La inversión de enlaces que propone el ascenso de colinas (\texttt{InvertLinkEdit}) deja la red cambiada cuando la rechaza, pierde las restricciones y la revelación del enlace al deshacer, y al rehacer repite la variable en los árboles}\label{err:615}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, learning
+\fichakey{Paquete}org.openmarkov.core.action.base.linkEdits
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/InvertLinkEdit.java:109-157} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeADDPotential.java:299-308} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/hillclimbing/HillClimbingAlgorithm.java:239}
+\fichakey{Comprobado}Ejecutándolo el 6-12-2026, sin ventana, con el jar compilado de \texttt{d99fc696}: \texttt{Invert\allowbreak{}Link\allowbreak{}Edit} sobre cada enlace dirigido de las 308 redes distintas del repositorio, con deshacer, rehacer y deshacer. No reproducido en la ventana del aprendizaje
+\fichakey{Esfuerzo}Medio (días)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:480]{error~480}, \hyperref[err:607]{error~607}, \hyperref[err:608]{error~608}, \hyperref[err:612]{error~612}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Invert\allowbreak{}Link\allowbreak{}Edit} invierte una flecha quitando el padre de la relación del hijo y añadiendo el hijo a la del padre. Solo la usa el ascenso de colinas del aprendizaje (\texttt{Hill\allowbreak{}Climbing\allowbreak{}Algorithm}, línea 239), y el aprendizaje interactivo deja deshacerla y rehacerla. Llega a una red con árboles, restricciones o utilidades cuando el aprendizaje parte de una red modelo que los tiene, porque la red aprendida empieza siendo una copia de ella (\texttt{Learning\allowbreak{}Manager.\allowbreak{}apply\allowbreak{}Model\allowbreak{}Net}). Tiene cuatro fallos:
+
+\begin{itemize}
+\item Cuando la inversión rompe una regla, la edición la comprueba después de hacerla y se deshace sola (líneas 139-145). Pero el árbol del padre ya ha recibido al hijo en su sitio (\hyperref[err:480]{error~480}), así que la red rechazada queda con un árbol que depende de un nodo que no es su padre. En \texttt{ID-\allowbreak{}Monty-\allowbreak{}Hall-\allowbreak{}spanish-\allowbreak{}1-\allowbreak{}0.\allowbreak{}pgmx}, invertir \texttt{Puerta escogida 2 → Premio} se rechaza y el árbol de \texttt{Puerta escogida 2} queda con \texttt{Premio}, un nodo de utilidad. Con el modelo de ajuste, el fallo del \hyperref[err:611]{error~611} deja además el enlace invertido.
+\item Deshacer devuelve el enlace sin sus restricciones ni su revelación (como el \hyperref[err:608]{error~608}): en \texttt{DAN-\allowbreak{}king-\allowbreak{}1-\allowbreak{}0.\allowbreak{}pgmx}, \texttt{Wedding → Offspring} pierde las dos.
+\item Rehacer vuelve a hacer la edición entera, y el árbol recibe la variable otra vez: en \texttt{MID-\allowbreak{}CHAP-\allowbreak{}Ryan-\allowbreak{}Griffin}, el árbol de \texttt{Death~[1]} queda con \texttt{State~[1]} dos veces.
+\item Deshacer devuelve los enlaces en otro orden (\hyperref[err:612]{error~612}).
+\end{itemize}
+
+En el repositorio, sobre 7\,581 enlaces: 438 inversiones rechazadas dejan la red cambiada, 339 pierden restricciones o revelación al deshacer, 129 repiten una variable al rehacer y 3\,421 cambian de orden. Los tres primeros solo se dan en redes con árboles, restricciones o utilidades; en una red bayesiana con tablas solo cambia el orden.
+\paragraph{Cómo arreglarlo}
+Lo mismo que se hizo con \texttt{Invert\allowbreak{}Link\allowbreak{}And\allowbreak{}Update\allowbreak{}Potentials\allowbreak{}Edit} en \texttt{e8853177}: comprobar todas las reglas antes de tocar la red; calcular las relaciones nuevas sobre copias, sin cambiar el árbol del padre; rechazar los enlaces con restricciones o revelación; y que rehacer vuelva a poner lo calculado en vez de repetir la edición, y el orden de antes.
+
+Prueba: en \texttt{ID-\allowbreak{}Monty-\allowbreak{}Hall-\allowbreak{}spanish-\allowbreak{}1-\allowbreak{}0.\allowbreak{}pgmx}, la inversión de \texttt{Puerta escogida 2 → Premio} se rechaza y el árbol no cambia; en \texttt{MID-\allowbreak{}CHAP-\allowbreak{}Ryan-\allowbreak{}Griffin}, invertir, deshacer, rehacer y deshacer da el fichero de antes.
 
 \section{Restricciones de red}\label{sec:restricciones}
 
@@ -32920,6 +33119,12 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:607]{Error 607} & plan de cambios, F1-n; hallazgo nuevo, visto al revisar la inversión de enlaces el 6-12-2026 \\
 \hyperref[err:608]{Error 608} & plan de cambios, F1-n; hallazgo nuevo, visto al revisar la inversión de enlaces el 6-12-2026 \\
 \hyperref[err:609]{Error 609} & plan de cambios, F1-n; hallazgo nuevo, visto al revisar la inversión de enlaces el 6-12-2026 \\
+\hyperref[err:610]{Error 610} & hallazgo nuevo, visto al revisar con sondas las demás ediciones de enlaces el 6-12-2026 \\
+\hyperref[err:611]{Error 611} & hallazgo nuevo, visto al revisar con sondas las demás ediciones de enlaces el 6-12-2026 \\
+\hyperref[err:612]{Error 612} & hallazgo nuevo, visto al revisar con sondas las demás ediciones de enlaces el 6-12-2026 \\
+\hyperref[err:613]{Error 613} & hallazgo nuevo, visto al revisar con sondas las demás ediciones de enlaces el 6-12-2026 \\
+\hyperref[err:614]{Error 614} & hallazgo nuevo, visto al revisar con sondas las demás ediciones de enlaces el 6-12-2026 \\
+\hyperref[err:615]{Error 615} & hallazgo nuevo, visto al revisar con sondas las demás ediciones de enlaces el 6-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
