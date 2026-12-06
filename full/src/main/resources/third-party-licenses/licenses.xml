@@ -239,19 +239,6 @@
       </licenses>
     </dependency>
     <dependency>
-      <groupId>io.github.classgraph</groupId>
-      <artifactId>classgraph</artifactId>
-      <version>4.8.184</version>
-      <licenses>
-        <license>
-          <name>The MIT License (MIT)</name>
-          <url>http://opensource.org/licenses/MIT</url>
-          <distribution>repo</distribution>
-          <file>the mit license (mit) - mit.html</file>
-        </license>
-      </licenses>
-    </dependency>
-    <dependency>
       <groupId>io.github.g00fy2</groupId>
       <artifactId>versioncompare</artifactId>
       <version>1.4.1</version>
