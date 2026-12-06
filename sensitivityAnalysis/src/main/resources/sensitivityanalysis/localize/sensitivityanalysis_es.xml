@@ -51,9 +51,6 @@
             <PointsPerParameter value="Puntos por parámetro"/>
             <Simulations value="Simulaciones"/>
             <Multithreading value="Usar multihilo"/>
-            <ProbabilityAboveOne value="Cuando la probabilidad de un parámetro es mayor que 1: "/>
-            <Ignore value="Ignorar"/>
-            <ThrowError value="Mostrar mensaje de error"/>
             <IterationsRequired value="Iteraciones requeridas"/>
             <SimulationsRequired value="Simulaciones requeridas"/>
             <Scale value="Escala"/>

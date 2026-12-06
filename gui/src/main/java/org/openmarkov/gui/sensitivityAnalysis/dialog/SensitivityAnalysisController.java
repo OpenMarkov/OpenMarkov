@@ -18,10 +18,12 @@ import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.modelUncertainty.SystematicSampling;
+import org.openmarkov.core.model.network.modelUncertainty.AxisVariation;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainParameter;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VECEPSA;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEPropagation;
+import org.openmarkov.sensitivityanalysis.exceptions.UncertainParameterException;
 import org.openmarkov.sensitivityanalysis.model.AnalysisType;
 import org.openmarkov.sensitivityanalysis.model.SensitivityAnalysisConfiguration;
 import org.openmarkov.sensitivityanalysis.model.SensitivityAnalysisModel;
@@ -175,11 +177,20 @@ public class SensitivityAnalysisController {
 	 * shows the results in a dialog
 	 *
 	 * @throws IncompatibleEvidenceException if the findings of {@code evidence} are impossible
+	 * @throws UncertainParameterException.ProbabilityAboveOne if the interval of a probability parameter goes above 1
 	 */
-    public void runAnalysis(EvidenceCase evidence) throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NotSupportedOperationException, ConstraintViolatedException {
+    public void runAnalysis(EvidenceCase evidence) throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, NotSupportedOperationException, ConstraintViolatedException, UncertainParameterException.ProbabilityAboveOne {
 		VEPropagation.refuseImpossibleFindings(probNet, evidence);
 		JDialog sensitivityAnalysisResultsDialog = null;
 		AnalysisType sensitivityAnalysisType = sensitivityAnalysisModel.getAnalysisType();
+		if (sensitivityAnalysisType != AnalysisType.CEPLANE) {
+			refuseProbabilitiesAboveOne(sensitivityAnalysisModel.getSelectedUncertainParametersXAxis(),
+										sensitivityAnalysisModel.getHorizontalAxisVariation());
+		}
+		if (sensitivityAnalysisType == AnalysisType.MAP) {
+			refuseProbabilitiesAboveOne(sensitivityAnalysisModel.getSelectedUncertainParametersYAxis(),
+										sensitivityAnalysisModel.getVerticalAxisVariation());
+		}
         if (sensitivityAnalysisType == AnalysisType.TORNADO_SPIDER) {
 			sensitivityAnalysisResultsDialog = new TornadoSpiderDialog(owner, probNet, evidence,
 					sensitivityAnalysisModel);
@@ -199,6 +210,20 @@ public class SensitivityAnalysisController {
 					sensitivityAnalysisModel);
 		}
 		this.sensitivityAnalysisPlots.add(sensitivityAnalysisResultsDialog);
+	}
+
+	/**
+	 * @throws UncertainParameterException.ProbabilityAboveOne for the first probability among {@code parameters} whose
+	 *                                                         interval with {@code variation} goes above 1
+	 */
+	static void refuseProbabilitiesAboveOne(List<UncertainParameter> parameters, AxisVariation variation)
+			throws UncertainParameterException.ProbabilityAboveOne {
+		for (UncertainParameter parameter : parameters) {
+			double maximum = variation.getMaxValue(parameter);
+			if (parameter.isProbabilityParameter() && maximum > 1) {
+				throw new UncertainParameterException.ProbabilityAboveOne(parameter.getLabel(), maximum);
+			}
+		}
 	}
 
 	/**

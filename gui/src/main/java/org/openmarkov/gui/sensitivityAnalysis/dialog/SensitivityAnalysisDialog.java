@@ -148,7 +148,8 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
                     doOkClick();
                 } catch (NonProjectablePotentialException | IncompatibleEvidenceException |
                          NotSupportedOperationException | NotEvaluableNetworkException.NotApplicableNetwork |
-                         NotEvaluableNetworkException.UnsatisfiedConstraints | ConstraintViolatedException ex) {
+                         NotEvaluableNetworkException.UnsatisfiedConstraints | ConstraintViolatedException |
+                         UncertainParameterException.ProbabilityAboveOne ex) {
                     throw new UnrecoverableException(ex);
                 }
             }
@@ -208,7 +209,6 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
             mainPanel.add(parametersPanel);
             mainPanel.add(getAxisVariationPanel());
             mainPanel.add(getScopePanel());
-            mainPanel.add(getProbabilityAbovePanel());
             mainPanel.add(getIterationsSimulationsRequiredPanel());
             getOKButton().setEnabled(true);
         }
@@ -494,36 +494,6 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
     }
     
     /**
-     * Builds the panel where the user chooses whether a probability above one is ignored or raises an error; the
-     * choice is stored in the model
-     *
-     * @return ProbabilityAbove panel
-     */
-    public JPanel getProbabilityAbovePanel() {
-        JPanel probabilityAbovePanel = new JPanel();
-        probabilityAbovePanel.setLayout(new FlowLayout(FlowLayout.LEFT));
-        
-        probabilityAbovePanel
-                .add(new JLabel(stringDatabase.getString("SensitivityAnalysis.General.ProbabilityAboveOne")));
-        
-        JComboBox<String> probabilityAboveOneSelector = new JComboBox<>();
-        probabilityAboveOneSelector.addItem(stringDatabase.getString("SensitivityAnalysis.General.Ignore"));
-        probabilityAboveOneSelector.addItem(stringDatabase.getString("SensitivityAnalysis.General.ThrowError"));
-        probabilityAboveOneSelector.addActionListener(new ActionListener() {
-            @Override @SuppressWarnings("unchecked") public void actionPerformed(ActionEvent e) {
-                JComboBox<String> selector = (JComboBox<String>) e.getSource();
-                controller.getSensitivityAnalysisModel()
-                          .setThrowErrorMessageIfProbAboveOne(
-                                  selector.getSelectedItem()
-                                          .equals(stringDatabase.getString("SensitivityAnalysis.General.ThrowError")));
-            }
-        });
-        probabilityAbovePanel.add(probabilityAboveOneSelector);
-        
-        return probabilityAbovePanel;
-    }
-    
-    /**
      * Builds the iterations/simulations required panel
      *
      * @return iterations/simulations panel
@@ -606,7 +576,7 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
      * the analysis with those findings plus, with a decision scope, those of the scenario. If a variation is wrong, it
      * shows why and runs nothing.
      */
-    protected void doOkClick() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotSupportedOperationException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException {
+    protected void doOkClick() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotSupportedOperationException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException, UncertainParameterException.ProbabilityAboveOne {
         String invalidVariation = axisVariationPanel == null ? null : axisVariationPanel.problemWithTheVariations();
         if (invalidVariation != null) {
             JOptionPane.showMessageDialog(this, invalidVariation,

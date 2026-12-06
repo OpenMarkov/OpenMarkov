@@ -71,11 +71,6 @@ public class SensitivityAnalysisModel extends Observable {
 	private List<Finding> selectedScenario;
 
 	/**
-	 * The choice of the user for a probability above one: {@code true} to throw an error, {@code false} to ignore it
-	 */
-	private boolean throwErrorMessageIfProbAboveOne;
-
-	/**
 	 * Selected number of iterations/simulations
 	 */
 	private int numberOfIterationsSimulations;
@@ -102,7 +97,6 @@ public class SensitivityAnalysisModel extends Observable {
 		verticalAxisVariation = new AxisVariation();
 		scopeType = ScopeType.GLOBAL;
 		selectedScenario = new ArrayList<>();
-		throwErrorMessageIfProbAboveOne = false;
 		multithreading = true;
 	}
 
@@ -191,14 +185,6 @@ public class SensitivityAnalysisModel extends Observable {
 
 	public void setSelectedScenario(List<Finding> selectedScenario) {
 		this.selectedScenario = selectedScenario;
-	}
-
-	public boolean isThrowErrorMessageIfProbAboveOne() {
-		return throwErrorMessageIfProbAboveOne;
-	}
-
-	public void setThrowErrorMessageIfProbAboveOne(boolean throwErrorMessageIfProbAboveOne) {
-		this.throwErrorMessageIfProbAboveOne = throwErrorMessageIfProbAboveOne;
 	}
 
 	public int getNumberOfIterationsSimulations() {
