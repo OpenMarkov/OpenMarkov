@@ -26,6 +26,7 @@ import org.openmarkov.learning.algorithm.nbderived.kdb.KDBAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.snb.SelectiveNBAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.spnb.SuperParentNBAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.treeaugmentednb.TreeAugmentedNBAlgorithm;
+import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmManager;
 import org.openmarkov.learning.gui.AlgorithmConfigurationManager;
@@ -55,7 +56,7 @@ public final class CrossValidationDialog extends OkCancelDialog {
     private final DBOpenerPanel dbOpenerPanel;
     
     //  algorithmPanel components
-    private AlgorithmParametersDialog optionsGUI;
+    private AlgorithmParametersDialog<?> optionsGUI;
     private JButton optionsButton;
     private JTextArea optionsTextArea;
     private JComboBox<Class<? extends LearningAlgorithm>> algorithmComboBox;
@@ -443,9 +444,9 @@ public final class CrossValidationDialog extends OkCancelDialog {
     protected boolean doOkClickBeforeHide() {
         Class<? extends LearningAlgorithm> algorithmType = (Class<? extends LearningAlgorithm>) algorithmComboBox.getSelectedItem();
         String algorithmName = (String) LearningAlgorithmManager.info( algorithmType).name();
-        // Build the configured algorithm from the user's options dialog (null -> default parameters).
-        LearningEvaluator.LearningAlgorithmFactory algorithmFactory =
-                (optionsGUI != null) ? optionsGUI::getInstance : null;
+        ConfiguredLearningAlgorithm<?> algorithm = (optionsGUI != null)
+                ? optionsGUI.configured()
+                : ConfiguredLearningAlgorithm.withDefaults(LearningAlgorithmManager.info(algorithmType));
         String title = "Evaluation of the " + algorithmName + " algorithm. Options: " +
                 optionsGUI.getDescription() + ".\n";
         double fraccion;
@@ -487,7 +488,7 @@ public final class CrossValidationDialog extends OkCancelDialog {
         String classVariableName = discriminativeAlgorithmButton.isSelected()
                 ? ((Variable) variableCombobox.getSelectedItem()).getName() : null;
         CrossValidationController.Request request = new CrossValidationController.Request(
-                database, algorithmType, algorithmFactory, splitMode,
+                database, algorithm, splitMode,
                 kFolderTextField.getCurrentValue(), numberSamplesTextField.getCurrentValue(),
                 sampleSizeTextField.getCurrentValue(), reproducible, seed, measuresSet, classVariableName);
         // Run off the event-dispatch thread so the interface stays responsive (progress bar + cancel).

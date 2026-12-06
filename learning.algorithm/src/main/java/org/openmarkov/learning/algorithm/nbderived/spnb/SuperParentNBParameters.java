@@ -7,6 +7,7 @@
 package org.openmarkov.learning.algorithm.nbderived.spnb;
 
 import org.openmarkov.learning.core.algorithm.AlphaParameters;
+import org.openmarkov.learning.core.algorithm.LearningParameters;
 
 /**
  * The parameters of the superparent naive Bayes classifier.
@@ -15,7 +16,7 @@ import org.openmarkov.learning.core.algorithm.AlphaParameters;
  * @param sameSuperParent   whether the superparent chosen in the first step is kept in the next ones
  * @author Manuel Arias
  */
-public record SuperParentNBParameters(double alpha, boolean sameSuperParent) {
+public record SuperParentNBParameters(double alpha, boolean sameSuperParent) implements LearningParameters {
 
     public static final SuperParentNBParameters DEFAULT =
             new SuperParentNBParameters(AlphaParameters.DEFAULT_ALPHA, true);

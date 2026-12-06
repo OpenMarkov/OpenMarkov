@@ -33,7 +33,7 @@ import java.util.stream.Stream;
  */
 public class AlgorithmConfigurationManager {
     /** The classes of all the dialogs, each one annotated with {@link AlgorithmConfiguration}. */
-    public static final List<Class<? extends AlgorithmParametersDialog>> DIALOG_CLASSES = List.of(
+    public static final List<Class<? extends AlgorithmParametersDialog<?>>> DIALOG_CLASSES = List.of(
             EMParametersDialog.class,
             ForestAugmentedNBParametersDialog.class,
             HillClimbingParametersDialog.class,
@@ -45,7 +45,7 @@ public class AlgorithmConfigurationManager {
             TreeAugmentedNBParametersDialog.class
     );
     
-    private final List<Class<? extends AlgorithmParametersDialog>> algorithmConfigurations;
+    private final List<Class<? extends AlgorithmParametersDialog<?>>> algorithmConfigurations;
     private final JFrame parent;
     
     /**
@@ -58,7 +58,7 @@ public class AlgorithmConfigurationManager {
         
     }
     
-    private static AlgorithmConfiguration info(Class<? extends AlgorithmParametersDialog> plugin) {
+    private static AlgorithmConfiguration info(Class<? extends AlgorithmParametersDialog<?>> plugin) {
         return plugin.getAnnotation(AlgorithmConfiguration.class);
     }
     
@@ -69,7 +69,7 @@ public class AlgorithmConfigurationManager {
      * @param algorithmClass the learning algorithm class
      * @return the corresponding parameters dialog
      */
-    public final AlgorithmParametersDialog instanciateForAlgorithm(Class<? extends LearningAlgorithm> algorithmClass) {
+    public final AlgorithmParametersDialog<?> instanciateForAlgorithm(Class<? extends LearningAlgorithm> algorithmClass) {
         return instanciate(algorithmConfigurations.stream().filter(config-> info(config).algorithm()==algorithmClass )
                                                   .findFirst().orElse(null));
     }
@@ -80,7 +80,7 @@ public class AlgorithmConfigurationManager {
      * @throws UnreachableException if the class has no public constructor taking a {@link JFrame}
      *                              and a {@code boolean}, or that constructor fails
      */
-    public final AlgorithmParametersDialog instanciate(Class<? extends AlgorithmParametersDialog> algorithmOptionsGUIClass) {
+    public final AlgorithmParametersDialog<?> instanciate(Class<? extends AlgorithmParametersDialog<?>> algorithmOptionsGUIClass) {
         try {
             return algorithmOptionsGUIClass.getConstructor(JFrame.class, boolean.class)
                                            .newInstance(parent, true);
@@ -93,7 +93,7 @@ public class AlgorithmConfigurationManager {
     /**
      * Finds the subclasses of {@link AlgorithmParametersDialog} annotated with {@link AlgorithmConfiguration}.
      */
-    private static @NotNull Stream<Class<? extends AlgorithmParametersDialog>> findAllAlgorithmsConfigurations() {
+    private static @NotNull Stream<Class<? extends AlgorithmParametersDialog<?>>> findAllAlgorithmsConfigurations() {
         return AlgorithmConfigurationManager.DIALOG_CLASSES.stream();
     }
     

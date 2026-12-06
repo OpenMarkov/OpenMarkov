@@ -12,6 +12,7 @@ import org.openmarkov.learning.algorithm.pc.independencetester.CrossEntropyIndep
 import org.openmarkov.learning.algorithm.pc.independencetester.G2IndependenceTester;
 import org.openmarkov.learning.algorithm.pc.independencetester.IndependenceTester;
 import org.openmarkov.learning.core.algorithm.AlphaParameters;
+import org.openmarkov.learning.core.algorithm.LearningParameters;
 
 import java.util.Objects;
 import java.util.function.Supplier;
@@ -26,7 +27,7 @@ import java.util.function.Supplier;
  * @author Manuel Arias
  */
 public record PCParameters(double alpha, IndependenceTest independenceTest, double significanceLevel,
-                           boolean orientWithANM) {
+                           boolean orientWithANM) implements LearningParameters {
 
     /** The independence tests, in the order the dialog of the algorithm offers them. */
     public enum IndependenceTest {

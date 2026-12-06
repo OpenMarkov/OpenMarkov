@@ -4,6 +4,10 @@
 
 package org.openmarkov.bnEvaluation;
 
+import java.util.function.BiFunction;
+import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
+import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
+import org.openmarkov.learning.core.algorithm.AlphaParameters;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.bnEvaluation.measures.MeasureType;
 import org.openmarkov.bnEvaluation.measures.MeasureValue;
@@ -62,6 +66,37 @@ class LearningEvaluatorTest {
         }
     }
 
+    /** The recording algorithm, created by {@code creator}, with its default parameters. */
+    static ConfiguredLearningAlgorithm<AlphaParameters> recording(
+            BiFunction<ProbNet, CaseDatabase, LearningAlgorithm> creator) {
+        return ConfiguredLearningAlgorithm.withDefaults(new LearningAlgorithmDescription<>() {
+            @Override public Class<? extends LearningAlgorithm> algorithm() {
+                return RecordingAlgorithm.class;
+            }
+
+            @Override public String name() {
+                return "Recording";
+            }
+
+            @Override public boolean discriminative() {
+                return false;
+            }
+
+            @Override public boolean supportsUnobservedVariables() {
+                return false;
+            }
+
+            @Override public AlphaParameters defaultParameters() {
+                return AlphaParameters.DEFAULT;
+            }
+
+            @Override public LearningAlgorithm create(ProbNet probNet, CaseDatabase caseDatabase,
+                                                      AlphaParameters parameters) {
+                return creator.apply(probNet, caseDatabase);
+            }
+        });
+    }
+
     /** A database of {@code numCases} cases over a 2-state class variable and a 2-state feature. */
     private static CaseDatabase database(int numCases) {
         Variable classVar = new Variable("Class", 2);
@@ -100,7 +135,7 @@ class LearningEvaluatorTest {
             List<CaseDatabase> seenTrain = new ArrayList<>();
             List<ProbNet> seenSkeleton = new ArrayList<>();
             List<RecordingAlgorithm> produced = new ArrayList<>();
-            LearningEvaluator.LearningAlgorithmFactory factory = (skeleton, train) -> {
+            BiFunction<ProbNet, CaseDatabase, LearningAlgorithm> factory = (skeleton, train) -> {
                 seenSkeleton.add(skeleton);
                 seenTrain.add(train);
                 RecordingAlgorithm algorithm = new RecordingAlgorithm(skeleton, train);
@@ -109,7 +144,7 @@ class LearningEvaluatorTest {
             };
 
             LearningEvaluator evaluator =
-                    new LearningEvaluator(RecordingAlgorithm.class, factory, sets, logLikelihoodTemplate());
+                    new LearningEvaluator(recording(factory), sets, logLikelihoodTemplate());
             evaluator.setVariable("Class");
             MeasuresSet result = evaluator.runEvaluator();
 
@@ -131,17 +166,14 @@ class LearningEvaluatorTest {
         }
     }
 
-    /**
-     * When no options dialog is available ({@code null} factory), the evaluator must fall back to
-     * the algorithm's default instantiation and still complete without error.
-     */
+    /** The algorithm with its default parameters, as when no options dialog was opened, completes the evaluation. */
     @Test
-    void nullFactoryFallsBackToDefaultInstantiationAndCompletes() {
+    void theAlgorithmWithItsDefaultParametersCompletes() {
         CaseDatabase db = database(8);
         SplitSet[] sets = new SplitSetManager(db, 5L).crossValidation(2);
 
         LearningEvaluator evaluator =
-                new LearningEvaluator(RecordingAlgorithm.class, null, sets, logLikelihoodTemplate());
+                new LearningEvaluator(recording(RecordingAlgorithm::new), sets, logLikelihoodTemplate());
 
         MeasuresSet result = assertDoesNotThrow(() -> evaluator.runEvaluator());
         assertThat(result).isNotNull();

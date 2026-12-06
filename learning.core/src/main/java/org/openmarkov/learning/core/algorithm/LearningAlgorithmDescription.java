@@ -25,7 +25,7 @@ import java.util.List;
  *
  * @author Manuel Arias
  */
-public interface LearningAlgorithmDescription<P> {
+public interface LearningAlgorithmDescription<P extends LearningParameters> {
 
     /** The class of the algorithm described. */
     Class<? extends LearningAlgorithm> algorithm();

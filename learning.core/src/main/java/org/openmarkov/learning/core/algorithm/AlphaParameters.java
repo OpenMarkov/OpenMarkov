@@ -15,7 +15,7 @@ import org.openmarkov.core.exception.InvalidArgumentException;
  * @param alpha between 0 and 1
  * @author Manuel Arias
  */
-public record AlphaParameters(double alpha) {
+public record AlphaParameters(double alpha) implements LearningParameters {
 
     /** The alpha that every algorithm uses when nobody has chosen another. */
     public static final double DEFAULT_ALPHA = 0.5;

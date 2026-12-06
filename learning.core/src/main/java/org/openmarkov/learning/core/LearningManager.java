@@ -270,21 +270,6 @@ public class LearningManager {
     }
     
     /**
-     * Instantiates a learning algorithm using the learned network and the case database.
-     *
-     * @param algorithmClass the class of the algorithm to instantiate
-     * @return the instantiated learning algorithm
-     */
-    public LearningAlgorithm instantiate(Class<? extends LearningAlgorithm> algorithmClass) {
-        try {
-            return LearningAlgorithmManager.INSTANCE.instantiateByClass(algorithmClass, List.of(this.learnedNet, this.caseDatabase));
-        } catch (InvalidArgumentException e) {
-            throw new UnreachableException(e);
-        }
-    }
-    
-    
-    /**
      * Copies the position of each node of {@code modelNet} to the node of {@code learntNet} that has the same name.
      *
      * @param modelNet - the modelNet to copy the node positions from

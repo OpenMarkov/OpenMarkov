@@ -4,6 +4,7 @@
 
 package org.openmarkov.bnEvaluation;
 
+import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.bnEvaluation.measures.MeasureType;
 import org.openmarkov.bnEvaluation.measures.MeasureValue;
@@ -50,10 +51,10 @@ class CrossValidationControllerTest {
     @Test
     void crossValidationRunsOneIterationPerFoldWithTheClassVariable() throws Exception {
         List<LearningEvaluatorTest.RecordingAlgorithm> produced = new ArrayList<>();
-        LearningEvaluator.LearningAlgorithmFactory factory = recordInto(produced);
+        ConfiguredLearningAlgorithm<?> algorithm = recordInto(produced);
 
         CrossValidationController.Request request = new CrossValidationController.Request(
-                database(12), LearningEvaluatorTest.RecordingAlgorithm.class, factory,
+                database(12), algorithm,
                 CrossValidationController.SplitMode.CROSS_VALIDATION,
                 4, 0, 0, true, 123L, logLikelihoodTemplate(), "Class");
         MeasuresSet result = CrossValidationController.run(request);
@@ -66,10 +67,10 @@ class CrossValidationControllerTest {
     @Test
     void multipleSamplesRunsOneIterationPerSample() throws Exception {
         List<LearningEvaluatorTest.RecordingAlgorithm> produced = new ArrayList<>();
-        LearningEvaluator.LearningAlgorithmFactory factory = recordInto(produced);
+        ConfiguredLearningAlgorithm<?> algorithm = recordInto(produced);
 
         CrossValidationController.Request request = new CrossValidationController.Request(
-                database(10), LearningEvaluatorTest.RecordingAlgorithm.class, factory,
+                database(10), algorithm,
                 CrossValidationController.SplitMode.MULTIPLE_SAMPLES,
                 0, 3, 4, true, 7L, logLikelihoodTemplate(), "Class");
         MeasuresSet result = CrossValidationController.run(request);
@@ -93,10 +94,10 @@ class CrossValidationControllerTest {
     @Test
     void generativeRequestDoesNotSetAClassVariable() throws Exception {
         List<LearningEvaluatorTest.RecordingAlgorithm> produced = new ArrayList<>();
-        LearningEvaluator.LearningAlgorithmFactory factory = recordInto(produced);
+        ConfiguredLearningAlgorithm<?> algorithm = recordInto(produced);
 
         CrossValidationController.Request request = new CrossValidationController.Request(
-                database(8), LearningEvaluatorTest.RecordingAlgorithm.class, factory,
+                database(8), algorithm,
                 CrossValidationController.SplitMode.CROSS_VALIDATION,
                 2, 0, 0, true, 5L, logLikelihoodTemplate(), null);   // no class variable
         CrossValidationController.run(request);
@@ -107,25 +108,24 @@ class CrossValidationControllerTest {
 
     // ---- helpers ----------------------------------------------------------
 
-    private static LearningEvaluator.LearningAlgorithmFactory recordInto(
-            List<LearningEvaluatorTest.RecordingAlgorithm> produced) {
-        return (skeleton, train) -> {
+    private static ConfiguredLearningAlgorithm<?> recordInto(List<LearningEvaluatorTest.RecordingAlgorithm> produced) {
+        return LearningEvaluatorTest.recording((skeleton, train) -> {
             LearningEvaluatorTest.RecordingAlgorithm algorithm =
                     new LearningEvaluatorTest.RecordingAlgorithm(skeleton, train);
             produced.add(algorithm);
             return algorithm;
-        };
+        });
     }
 
     /** Runs a cross-validation and returns the training-case grid seen for each fold. */
     private static List<int[][]> trainCasesPerFold(int folds, long seed) throws Exception {
         List<int[][]> trainCases = new ArrayList<>();
-        LearningEvaluator.LearningAlgorithmFactory factory = (skeleton, train) -> {
+        ConfiguredLearningAlgorithm<?> algorithm = LearningEvaluatorTest.recording((skeleton, train) -> {
             trainCases.add(train.getCases());
             return new LearningEvaluatorTest.RecordingAlgorithm(skeleton, train);
-        };
+        });
         CrossValidationController.run(new CrossValidationController.Request(
-                database(9), LearningEvaluatorTest.RecordingAlgorithm.class, factory,
+                database(9), algorithm,
                 CrossValidationController.SplitMode.CROSS_VALIDATION,
                 folds, 0, 0, true, seed, logLikelihoodTemplate(), "Class"));
         return trainCases;

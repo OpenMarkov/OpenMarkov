@@ -1,10 +1,8 @@
 package org.openmarkov.learning.algorithm.nbderived.fanb.gui;
 
-import org.openmarkov.core.model.database.CaseDatabase;
-import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.learning.core.algorithm.AlphaParameters;
+import org.openmarkov.learning.algorithm.nbderived.fanb.ForestAugmentedNBDescription;
 import org.openmarkov.learning.algorithm.nbderived.fanb.ForestAugmentedNBAlgorithm;
-import org.openmarkov.learning.metric.annotation.MetricManager;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 
@@ -19,13 +17,10 @@ import static org.openmarkov.learning.algorithm.nbderived.common.util.CommonUtil
  * @author Manuel Arias
  */
 @AlgorithmConfiguration(algorithm = ForestAugmentedNBAlgorithm.class)
-public class ForestAugmentedNBParametersDialog extends AlgorithmParametersDialog {
-
-    private final MetricManager metricManager;
+public class ForestAugmentedNBParametersDialog extends AlgorithmParametersDialog<AlphaParameters> {
 
     public ForestAugmentedNBParametersDialog(JFrame parent, boolean modal) {
-        super(parent, modal);
-        metricManager = new MetricManager();
+        super(parent, modal, new ForestAugmentedNBDescription());
         initStandardLayout("Learning.FANB.Title");
     }
 
@@ -35,15 +30,10 @@ public class ForestAugmentedNBParametersDialog extends AlgorithmParametersDialog
         return stringDatabase.getString("Learning.FANB.Metrics") + ": "
                 + getStringFromCamelCaseExpression(metrics[1]) + ", "
                 + getStringFromCamelCaseExpression(metrics[0]) + System.lineSeparator()
-                + stringDatabase.getString("Learning.Alpha") + ": " + alphaParameter;
+                + stringDatabase.getString("Learning.Alpha") + ": " + parameters().alpha();
     }
 
-    @Override
-    public LearningAlgorithm getInstance(ProbNet probNet, CaseDatabase database) {
-        String[] metrics = algorithmMetrics();
-        return new ForestAugmentedNBAlgorithm(probNet, database,
-                metricManager.createInstance(metrics[0]),
-                metricManager.createInstance(metrics[1]),
-                Double.parseDouble(alphaParameter));
+    @Override protected AlphaParameters readParameters(double alpha) {
+        return new AlphaParameters(alpha);
     }
 }

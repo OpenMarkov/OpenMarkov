@@ -5,11 +5,6 @@
 package org.openmarkov.learning.core.algorithm;
 
 import org.junit.jupiter.api.Test;
-import org.openmarkov.core.exception.InvalidArgumentException;
-import org.openmarkov.core.model.database.CaseDatabase;
-import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.learning.core.DummyLearningAlgorithm;
 
 import java.util.List;
@@ -46,34 +41,4 @@ class LearningAlgorithmManagerTest {
                                                                       DummyLearningAlgorithm.DESCRIPTION)))
                 .isInstanceOf(IllegalStateException.class);
     }
-
-    @Test
-    void instantiateByClassCreatesDummyAlgorithm() {
-        ProbNet probNet = new ProbNet();
-        Variable vA = new Variable("A", "0", "1");
-        probNet.addNode(vA, NodeType.CHANCE);
-        CaseDatabase db = new CaseDatabase(List.of(vA), new int[][]{{0}});
-
-        LearningAlgorithm instance = LearningAlgorithmManager.INSTANCE
-                .instantiateByClass(DummyLearningAlgorithm.class, List.of(probNet, db));
-
-        assertThat(instance).isInstanceOf(DummyLearningAlgorithm.class);
-    }
-
-    @Test
-    void instantiateByClassThrowsForWrongParameterCount() {
-        assertThatThrownBy(() ->
-                LearningAlgorithmManager.INSTANCE.instantiateByClass(
-                        DummyLearningAlgorithm.class, List.of("wrong")))
-                .isInstanceOf(InvalidArgumentException.class);
-    }
-
-    @Test
-    void instantiateByClassThrowsForNoParameters() {
-        assertThatThrownBy(() ->
-                LearningAlgorithmManager.INSTANCE.instantiateByClass(
-                        DummyLearningAlgorithm.class, List.of()))
-                .isInstanceOf(InvalidArgumentException.class);
-    }
-
 }

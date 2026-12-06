@@ -1,10 +1,8 @@
 package org.openmarkov.learning.algorithm.nbderived.snb.gui;
 
-import org.openmarkov.core.model.database.CaseDatabase;
-import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.learning.algorithm.nbderived.snb.SelectiveNBParameters;
+import org.openmarkov.learning.algorithm.nbderived.snb.SelectiveNBDescription;
 import org.openmarkov.learning.algorithm.nbderived.snb.SelectiveNBAlgorithm;
-import org.openmarkov.learning.metric.annotation.MetricManager;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 
@@ -19,18 +17,16 @@ import static org.openmarkov.learning.algorithm.nbderived.common.util.CommonUtil
  * @author Manuel Arias
  */
 @AlgorithmConfiguration(algorithm = SelectiveNBAlgorithm.class)
-public class SelectiveNBParametersDialog extends AlgorithmParametersDialog {
+public class SelectiveNBParametersDialog extends AlgorithmParametersDialog<SelectiveNBParameters> {
 
-    private final MetricManager metricManager;
     private final JCheckBox forwardCheckbox;
 
     public SelectiveNBParametersDialog(JFrame parent, boolean modal) {
-        super(parent, modal);
-        metricManager = new MetricManager();
+        super(parent, modal, new SelectiveNBDescription());
 
         JLabel forwardLabel = new JLabel(stringDatabase.getString("Learning.SelectiveNaiveBayes.Forward") + ":");
         forwardCheckbox = new JCheckBox();
-        forwardCheckbox.setSelected(true);
+        forwardCheckbox.setSelected(parameters().forward());
 
         initStandardLayout("Learning.SelectiveNaiveBayes.Title",
                 new FieldRow(forwardLabel, forwardCheckbox));
@@ -40,14 +36,10 @@ public class SelectiveNBParametersDialog extends AlgorithmParametersDialog {
     public String getDescription() {
         return stringDatabase.getString("Learning.SelectiveNaiveBayes.Metric") + ": "
                 + getStringFromCamelCaseExpression(algorithmMetrics()[0]) + System.lineSeparator()
-                + stringDatabase.getString("Learning.Alpha") + ": " + alphaParameter;
+                + stringDatabase.getString("Learning.Alpha") + ": " + parameters().alpha();
     }
 
-    @Override
-    public LearningAlgorithm getInstance(ProbNet probNet, CaseDatabase database) {
-        return new SelectiveNBAlgorithm(probNet, database,
-                metricManager.createInstance(algorithmMetrics()[0]),
-                Double.parseDouble(alphaParameter),
-                forwardCheckbox.isSelected());
+    @Override protected SelectiveNBParameters readParameters(double alpha) {
+        return new SelectiveNBParameters(alpha, forwardCheckbox.isSelected());
     }
 }

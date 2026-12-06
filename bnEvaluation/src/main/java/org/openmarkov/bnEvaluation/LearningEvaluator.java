@@ -12,6 +12,7 @@ import org.openmarkov.core.exception.*;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.learning.core.LearningManager;
+import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
@@ -46,20 +47,7 @@ public class LearningEvaluator {
         void onProgress(int completedIterations, int totalIterations);
     }
 
-    /**
-     * Builds the (configured) learning algorithm for one fold, given the initial network skeleton
-     * and that fold's training database.
-     *
-     * <p>In the cross-validation dialog this is {@code optionsGUI::getInstance}, so the parameters
-     * the user set in the algorithm's options dialog are honoured.
-     */
-    @FunctionalInterface
-    public interface LearningAlgorithmFactory {
-        LearningAlgorithm create(ProbNet skeletonNet, CaseDatabase trainDatabase);
-    }
-
-    private final Class<? extends LearningAlgorithm> algorithmClass;
-    private final LearningAlgorithmFactory algorithmFactory;
+    private final ConfiguredLearningAlgorithm<?> algorithm;
     private final SplitSet[] sets;
     private final MeasuresSet[] measuresSet;
     private final MeasuresSet measureSetToCalculate;
@@ -69,19 +57,13 @@ public class LearningEvaluator {
     /**
      * Creates an evaluator that runs one iteration per element of {@code sets}.
      *
-     * @param algorithmClass        the learning algorithm class (used to build the network
-     *                              skeleton and, when {@code algorithmFactory} is {@code null}, to
-     *                              instantiate the algorithm with its default parameters)
-     * @param algorithmFactory      builds the configured algorithm for each fold, or {@code null}
-     *                              to use the algorithm's default parameters
+     * @param algorithm             the algorithm learned in each iteration, with its parameters
      * @param sets                  the train/test split sets, one per iteration
      * @param measureSetToCalculate template defining which measures to compute
      */
-    public LearningEvaluator(Class<? extends LearningAlgorithm> algorithmClass,
-                             LearningAlgorithmFactory algorithmFactory,
+    public LearningEvaluator(ConfiguredLearningAlgorithm<?> algorithm,
                              SplitSet[] sets, MeasuresSet measureSetToCalculate) {
-        this.algorithmClass = algorithmClass;
-        this.algorithmFactory = algorithmFactory;
+        this.algorithm = algorithm;
         this.sets = sets;
         this.measureSetToCalculate = measureSetToCalculate;
         this.numIterations = sets.length;
@@ -145,14 +127,11 @@ public class LearningEvaluator {
     private ProbNet learnTrainNet(CaseDatabase trainDatabase) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         LearningManager learningManager;
         try {
-            learningManager = new LearningManager(trainDatabase, algorithmClass, null, null);
+            learningManager = new LearningManager(trainDatabase, algorithm.description(), null, null);
         } catch (EmptyModelNetException | UnobservedVariablesException | NodesWithoutProbabilityException e) {
             throw new UnreachableException(e);
         }
-        // Build the algorithm honouring the user's options; fall back to defaults when none.
-        LearningAlgorithm learningAlgorithm = (algorithmFactory != null)
-                ? algorithmFactory.create(learningManager.getLearnedNet(), trainDatabase)
-                : learningManager.instantiate(algorithmClass);
+        LearningAlgorithm learningAlgorithm = algorithm.create(learningManager.getLearnedNet(), trainDatabase);
         if (classVariableName != null) {
             learningAlgorithm.setClassVariableName(classVariableName);
         }

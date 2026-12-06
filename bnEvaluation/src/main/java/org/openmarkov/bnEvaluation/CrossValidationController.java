@@ -10,7 +10,7 @@ package org.openmarkov.bnEvaluation;
 import org.openmarkov.bnEvaluation.measures.MeasuresSet;
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.model.database.CaseDatabase;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
+import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 
 /**
  * Controller that runs a cross-validation (or repeated-sampling) evaluation from parameters already
@@ -34,9 +34,7 @@ public final class CrossValidationController {
      * Everything the controller needs, already read from the view.
      *
      * @param database          the case database to split and evaluate against
-     * @param algorithmType     the learning-algorithm class
-     * @param algorithmFactory  builds the configured algorithm per fold (skeleton, training data);
-     *                          {@code null} falls back to the algorithm's default parameters
+     * @param algorithm         the algorithm learned in each iteration, with its parameters
      * @param splitMode         cross-validation or repeated sampling
      * @param folds             number of folds (cross-validation)
      * @param numberOfSamples   number of samples (repeated sampling)
@@ -47,8 +45,7 @@ public final class CrossValidationController {
      * @param classVariableName class variable for a discriminative algorithm, or {@code null}
      */
     public record Request(CaseDatabase database,
-                          Class<? extends LearningAlgorithm> algorithmType,
-                          LearningEvaluator.LearningAlgorithmFactory algorithmFactory,
+                          ConfiguredLearningAlgorithm<?> algorithm,
                           SplitMode splitMode,
                           int folds,
                           int numberOfSamples,
@@ -94,7 +91,7 @@ public final class CrossValidationController {
             case MULTIPLE_SAMPLES -> splitSetManager.multipleSamples(request.numberOfSamples(), request.sampleSize());
         };
         LearningEvaluator evaluator = new LearningEvaluator(
-                request.algorithmType(), request.algorithmFactory(), sets, request.measuresSet());
+                request.algorithm(), sets, request.measuresSet());
         if (request.classVariableName() != null) {
             evaluator.setVariable(request.classVariableName());
         }

@@ -8,6 +8,7 @@ package org.openmarkov.learning.algorithm.nbderived.kdb;
 
 import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.learning.core.algorithm.AlphaParameters;
+import org.openmarkov.learning.core.algorithm.LearningParameters;
 
 /**
  * The parameters of the k-dependence Bayesian classifier.
@@ -16,7 +17,7 @@ import org.openmarkov.learning.core.algorithm.AlphaParameters;
  * @param kDependence  the largest number of features that can be parents of a feature
  * @author Manuel Arias
  */
-public record KDBParameters(double alpha, int kDependence) {
+public record KDBParameters(double alpha, int kDependence) implements LearningParameters {
 
     public static final KDBParameters DEFAULT = new KDBParameters(AlphaParameters.DEFAULT_ALPHA, 0);
 

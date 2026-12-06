@@ -7,6 +7,7 @@
 package org.openmarkov.learning.algorithm.nbderived.snb;
 
 import org.openmarkov.learning.core.algorithm.AlphaParameters;
+import org.openmarkov.learning.core.algorithm.LearningParameters;
 
 /**
  * The parameters of the selective naive Bayes classifier.
@@ -15,7 +16,7 @@ import org.openmarkov.learning.core.algorithm.AlphaParameters;
  * @param forward  whether the search adds features, starting from none, rather than removing them, starting from all
  * @author Manuel Arias
  */
-public record SelectiveNBParameters(double alpha, boolean forward) {
+public record SelectiveNBParameters(double alpha, boolean forward) implements LearningParameters {
 
     public static final SelectiveNBParameters DEFAULT = new SelectiveNBParameters(AlphaParameters.DEFAULT_ALPHA, true);
 

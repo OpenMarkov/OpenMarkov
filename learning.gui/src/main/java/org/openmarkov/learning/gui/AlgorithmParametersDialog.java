@@ -7,24 +7,18 @@
 
 package org.openmarkov.learning.gui;
 
-import org.jetbrains.annotations.Nullable;
-import org.openmarkov.core.developmentStaticAnalysis.requirements.ImplementationRequirements;
-import org.openmarkov.core.developmentStaticAnalysis.requirements.RequiredConstructor;
 import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.localize.StringDatabase;
-import org.openmarkov.core.model.database.CaseDatabase;
-import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
+import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmManager;
+import org.openmarkov.learning.core.algorithm.LearningParameters;
 
 import javax.swing.BorderFactory;
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JDialog;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
@@ -35,9 +29,9 @@ import java.awt.GridBagLayout;
 import java.awt.Insets;
 
 /**
- * Base class for dialogs that configure learning algorithm parameters.
- * Provides a standard layout with an alpha (Laplace correction) field, an Accept button,
- * and a hook for subclasses to add algorithm-specific fields.
+ * Base class for the dialogs that edit the parameters of a learning algorithm. It starts with the default parameters
+ * of the algorithm and keeps those the user accepts; {@link #configured()} gives the algorithm with them. It provides
+ * a standard layout with an alpha (Laplace correction) field and an Accept button, and subclasses add their own fields.
  * <p>
  * A new dialog is annotated with {@link AlgorithmConfiguration} and added to the list
  * {@link AlgorithmConfigurationManager#DIALOG_CLASSES}: the program does not search for dialogs, it knows only those in
@@ -47,16 +41,12 @@ import java.awt.Insets;
  * @author ibermejo
  * @author Manuel Arias
  */
-@ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({JFrame.class, boolean.class}))
-public abstract class AlgorithmParametersDialog extends JDialog {
+public abstract class AlgorithmParametersDialog<P extends LearningParameters> extends JDialog {
 
 	protected final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
 
-	/**
-	 * Alpha (Laplace-like correction) parameter, shared by all algorithm dialogs.
-	 * Default value is 0.5.
-	 */
-	protected String alphaParameter = "0.5";
+	/** The algorithm with the parameters accepted last. */
+	private ConfiguredLearningAlgorithm<P> configured;
 
 	/**
 	 * Text field for the alpha parameter, created by {@link #initStandardLayout}.
@@ -74,13 +64,15 @@ public abstract class AlgorithmParametersDialog extends JDialog {
 	 * Creates the dialog with the alpha label and field, without laying them out: the subclass
 	 * constructor must call {@link #initStandardLayout}.
 	 *
-	 * @param parent the parent frame
-	 * @param modal  whether the dialog is modal
+	 * @param parent      the parent frame
+	 * @param modal       whether the dialog is modal
+	 * @param description the algorithm whose parameters the dialog edits
 	 */
-	public AlgorithmParametersDialog(Frame parent, boolean modal) {
+	protected AlgorithmParametersDialog(Frame parent, boolean modal, LearningAlgorithmDescription<P> description) {
 		super(parent, modal);
+        this.configured = ConfiguredLearningAlgorithm.withDefaults(description);
         alphaText = new JTextField(5);
-        alphaText.setText(alphaParameter);
+        alphaText.setText(Double.toString(parameters().alpha()));
         alphaLabel = new JLabel(stringDatabase.getString("Learning.Alpha") + ":");
         alphaLabel.setToolTipText(stringDatabase.getString("Learning.Alpha.Tooltip"));
 	}
@@ -111,8 +103,7 @@ public abstract class AlgorithmParametersDialog extends JDialog {
         JButton acceptButton = new JButton(stringDatabase.getString("Learning.Ok"));
 		acceptButton.addActionListener(evt -> {
 			try {
-				applyAlpha();
-				acceptCustomFields();
+				this.configured = this.configured.with(readParameters(readAlpha()));
 				setVisible(false);
 			} catch (InvalidArgumentException e) {
 				throw new UnrecoverableException(e);
@@ -170,42 +161,37 @@ public abstract class AlgorithmParametersDialog extends JDialog {
 	}
 
 	/**
-	 * Hook for subclasses to validate and store the values of their own fields when Accept is clicked.
-	 * Called after {@link #applyAlpha()} succeeds; if it throws {@link InvalidArgumentException}, the
-	 * dialog stays open.
+	 * Returns the parameters written in the fields, with {@code alpha}; called when Accept is clicked. If it throws
+	 * {@link InvalidArgumentException}, the parameters accepted before are kept.
 	 */
-	protected void acceptCustomFields() {
-		// Default: no extra validation
-	}
+	protected abstract P readParameters(double alpha);
 
 	/**
-	 * Validates the content of {@code alphaText}, and if valid, stores the
-	 * value in {@code alphaParameter}. Throws {@link InvalidArgumentException}
-     * if the value cannot be parsed as a number in [0, 1].
+	 * Returns the alpha written in its field.
+	 *
+	 * @throws InvalidArgumentException if it is not a number
 	 */
-	protected void applyAlpha() {
-		@Nullable Double alpha;
+	private double readAlpha() {
 		try {
-			alpha = Double.parseDouble(alphaText.getText());
+			return Double.parseDouble(alphaText.getText());
 		} catch (NumberFormatException e) {
-			alpha = null;
+			throw new InvalidArgumentException(null, "alpha", "must be between 0 and 1");
 		}
-		if (alpha == null || alpha < 0 || alpha > 1) {
-			throw new InvalidArgumentException(alpha, "alpha", "must be between 0 and 1");
-		}
-		alphaParameter = alphaText.getText();
 	}
 
-	public String getAlphaParameter() {
-		return alphaParameter;
+	/** The parameters accepted last, or the default ones. */
+	protected P parameters() {
+		return this.configured.parameters();
 	}
 
-	/**
-	 * Returns the metric names declared in the algorithm's {@link LearningAlgorithmDescription#metrics()}.
-	 */
+	/** The algorithm with the parameters accepted last, or with the default ones. */
+	public ConfiguredLearningAlgorithm<P> configured() {
+		return this.configured;
+	}
+
+	/** Returns the names of the metrics of the algorithm, as its description gives them. */
 	protected String[] algorithmMetrics() {
-		AlgorithmConfiguration config = getClass().getAnnotation(AlgorithmConfiguration.class);
-		return LearningAlgorithmManager.info(config.algorithm()).metrics().toArray(String[]::new);
+		return this.configured.description().metrics().toArray(String[]::new);
 	}
 
 	/**
@@ -213,14 +199,4 @@ public abstract class AlgorithmParametersDialog extends JDialog {
 	 * algorithm.
 	 */
 	public abstract String getDescription();
-
-	/**
-	 * Creates the learning algorithm with the parameters set in this dialog.
-	 *
-	 * @param probNet  the network the algorithm will learn
-	 * @param database the cases to learn from
-	 */
-	public abstract LearningAlgorithm getInstance(ProbNet probNet, CaseDatabase database);
- 
- 
 }

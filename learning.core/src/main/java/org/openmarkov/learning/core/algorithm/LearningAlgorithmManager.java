@@ -10,16 +10,11 @@ package org.openmarkov.learning.core.algorithm;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.Nullable;
-import org.openmarkov.core.exception.InvalidArgumentException;
 
-import java.lang.reflect.InvocationTargetException;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
-import java.util.List;
 import java.util.Map;
-import java.util.Objects;
 import java.util.ServiceLoader;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
@@ -107,65 +102,5 @@ public class LearningAlgorithmManager {
     private Stream<Class<? extends LearningAlgorithm>> algorithmsWhere(
             Predicate<LearningAlgorithmDescription<?>> condition) {
         return this.descriptions.values().stream().filter(condition).map(LearningAlgorithmDescription::algorithm);
-    }
-
-    /**
-     * Instantiates a learning algorithm by its class, using reflection to find a public constructor
-     * whose parameters match the given ones in number and type; a {@code null} parameter matches any type.
-     *
-     * @param algorithmClass the class of the learning algorithm to instantiate
-     * @param parameters     the constructor arguments
-     * @return the instantiated learning algorithm
-     * @throws InvalidArgumentException if no matching constructor is found, or every matching constructor fails
-     */
-    public final LearningAlgorithm instantiateByClass(Class<? extends LearningAlgorithm> algorithmClass, List<Object> parameters) {
-        LearningAlgorithm instance = Arrays
-                .stream(algorithmClass.getConstructors())
-                .filter(constructor -> isTypeCompatible(constructor.getParameterTypes(), parameters))
-                .map(constructor -> {
-                    try {
-                        return (LearningAlgorithm) constructor.newInstance(parameters.toArray());
-                    } catch (InstantiationException | IllegalAccessException |
-                             InvocationTargetException e) {
-                        logger.warn("Failed to instantiate {} via constructor with {} parameters: {}",
-                                algorithmClass.getSimpleName(), parameters.size(), e.getMessage(), e);
-                        return null;
-                    }
-                })
-                .filter(Objects::nonNull)
-                .findFirst()
-                .orElse(null);
-        if (instance == null) {
-            throw new InvalidArgumentException("there is no Learning Algorithm that can be constructed with these arguments: " + parameters);
-        }
-        return instance;
-    }
-
-    private static boolean isTypeCompatible(Class<?>[] paramTypes, List<Object> parameters) {
-        if (paramTypes.length != parameters.size()) return false;
-        for (int i = 0; i < paramTypes.length; i++) {
-            Object param = parameters.get(i);
-            if (param == null) continue;
-            Class<?> expected = wrap(paramTypes[i]);
-            if (!expected.isAssignableFrom(param.getClass())) {
-                return false;
-            }
-        }
-        return true;
-    }
-
-    private static final Map<Class<?>, Class<?>> PRIMITIVE_TO_WRAPPER = Map.of(
-            boolean.class, Boolean.class,
-            int.class, Integer.class,
-            long.class, Long.class,
-            double.class, Double.class,
-            float.class, Float.class,
-            byte.class, Byte.class,
-            short.class, Short.class,
-            char.class, Character.class
-    );
-
-    private static Class<?> wrap(Class<?> type) {
-        return type.isPrimitive() ? PRIMITIVE_TO_WRAPPER.get(type) : type;
     }
 }

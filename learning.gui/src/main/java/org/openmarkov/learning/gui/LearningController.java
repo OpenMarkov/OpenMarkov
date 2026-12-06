@@ -6,6 +6,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.learning.core.LearningManager;
+import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
@@ -54,35 +55,27 @@ public class LearningController {
     }
 
     /**
-     * Instantiates the learning algorithm and initialises the
-     * {@link LearningManager} so it is ready to call {@code learn()}.
+     * Creates the learning algorithm with its parameters and initialises the {@link LearningManager} so it is ready
+     * to call {@code learn()}.
      *
      * @param preprocessedDb preprocessed case database (from {@link #preprocessDatabase})
-     * @param algorithm      algorithm class to use
+     * @param algorithm      the algorithm, with the parameters chosen by the user
      * @param modelNet       optional model network (may be null)
      * @param modelNetUse    how the model network should be used (may be null)
-     * @param optionsGUI     optional parameters dialog already configured by the user; if null, the
-     *                       algorithm is created by {@link LearningManager#instantiate}
-     * @param classVariable  class variable name for discriminative algorithms (may be null or empty);
-     *                       used only when {@code optionsGUI} is not null
+     * @param classVariable  class variable name for discriminative algorithms (may be null or empty)
      * @return initialised {@link LearningManager}, ready to run
      */
     public static LearningManager initLearning(
             CaseDatabase preprocessedDb,
-            Class<? extends LearningAlgorithm> algorithm,
+            ConfiguredLearningAlgorithm<?> algorithm,
             ProbNet modelNet,
             ModelNetUse modelNetUse,
-            AlgorithmParametersDialog optionsGUI,
             String classVariable) throws EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException {
-        LearningManager learningManager = new LearningManager(preprocessedDb, algorithm, modelNet, modelNetUse);
-        LearningAlgorithm learningAlgorithm;
-        if (optionsGUI != null) {
-            learningAlgorithm = optionsGUI.getInstance(learningManager.getLearnedNet(), preprocessedDb);
-            if (classVariable != null && !classVariable.isEmpty()) {
-                learningAlgorithm.setClassVariableName(classVariable);
-            }
-        } else {
-            learningAlgorithm = learningManager.instantiate(algorithm);
+        LearningManager learningManager = new LearningManager(preprocessedDb, algorithm.description(), modelNet,
+                                                              modelNetUse);
+        LearningAlgorithm learningAlgorithm = algorithm.create(learningManager.getLearnedNet(), preprocessedDb);
+        if (classVariable != null && !classVariable.isEmpty()) {
+            learningAlgorithm.setClassVariableName(classVariable);
         }
         learningManager.init(learningAlgorithm);
         return learningManager;

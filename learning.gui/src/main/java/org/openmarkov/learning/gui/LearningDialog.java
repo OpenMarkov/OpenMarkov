@@ -49,6 +49,7 @@ import org.openmarkov.learning.algorithm.nbderived.snb.SelectiveNBAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.spnb.SuperParentNBAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.treeaugmentednb.TreeAugmentedNBAlgorithm;
 import org.openmarkov.learning.core.LearningManager;
+import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmManager;
 import org.openmarkov.learning.core.exception.EmptyModelNetException;
@@ -118,7 +119,7 @@ public class LearningDialog extends JDialog {
     private CaseDatabase database;
     private boolean[] isNumeric;
     private ProbNet modelNet;
-    private AlgorithmParametersDialog optionsGUI;
+    private AlgorithmParametersDialog<?> optionsGUI;
     private Class<? extends LearningAlgorithm> selectedAlgorithm;
     private String selectedClassVariable;
 
@@ -900,7 +901,10 @@ public class LearningDialog extends JDialog {
 
         try {
             LearningManager learningManager = LearningController.initLearning(
-                    preprocessedDb, algorithm, modelNet, modelNetUse, optionsGUI, classVariable);
+                    preprocessedDb,
+                    (optionsGUI != null) ? optionsGUI.configured()
+                                         : ConfiguredLearningAlgorithm.withDefaults(LearningAlgorithmManager.info(algorithm)),
+                    modelNet, modelNetUse, classVariable);
             selectedClassVariable = classVariable;
 
             long start = System.currentTimeMillis();

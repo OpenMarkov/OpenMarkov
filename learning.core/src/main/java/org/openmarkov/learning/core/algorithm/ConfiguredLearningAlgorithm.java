@@ -17,7 +17,7 @@ import java.util.Objects;
  * @param <P> the type of the parameters of the algorithm
  * @author Manuel Arias
  */
-public record ConfiguredLearningAlgorithm<P>(LearningAlgorithmDescription<P> description, P parameters) {
+public record ConfiguredLearningAlgorithm<P extends LearningParameters>(LearningAlgorithmDescription<P> description, P parameters) {
 
     public ConfiguredLearningAlgorithm {
         Objects.requireNonNull(description, "description");
@@ -25,7 +25,7 @@ public record ConfiguredLearningAlgorithm<P>(LearningAlgorithmDescription<P> des
     }
 
     /** The algorithm with its default parameters. */
-    public static <P> ConfiguredLearningAlgorithm<P> withDefaults(LearningAlgorithmDescription<P> description) {
+    public static <P extends LearningParameters> ConfiguredLearningAlgorithm<P> withDefaults(LearningAlgorithmDescription<P> description) {
         return new ConfiguredLearningAlgorithm<>(description, description.defaultParameters());
     }
 

@@ -8,11 +8,10 @@
 package org.openmarkov.learning.algorithm.hillclimbing.gui;
 
 import org.openmarkov.core.exception.InvalidArgumentException;
-import org.openmarkov.core.model.database.CaseDatabase;
-import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.learning.algorithm.hillclimbing.HillClimbingAlgorithm;
+import org.openmarkov.learning.algorithm.hillclimbing.HillClimbingDescription;
+import org.openmarkov.learning.algorithm.hillclimbing.HillClimbingParameters;
 import org.openmarkov.learning.metric.annotation.MetricManager;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 
@@ -27,71 +26,44 @@ import java.util.Set;
  * @author Manuel Arias
  */
 @AlgorithmConfiguration(algorithm = HillClimbingAlgorithm.class)
-public class HillClimbingParametersDialog extends AlgorithmParametersDialog {
+public class HillClimbingParametersDialog extends AlgorithmParametersDialog<HillClimbingParameters> {
 
-    private final MetricManager metricManager;
-    private String metric;
-    private int maxNumParents = 5;
     private final JComboBox<String> metricComboBox;
     private final JTextField maxNumParentsField;
 
     public HillClimbingParametersDialog(JFrame parent, boolean modal) {
-        super(parent, modal);
-        metricManager = new MetricManager();
-
+        super(parent, modal, new HillClimbingDescription());
         JLabel metricLabel = new JLabel(stringDatabase.getString("Learning.HillClimbing.Metric"));
         metricComboBox = new JComboBox<>();
-        Set<String> metricNames = metricManager.getAllMetricNames();
+        Set<String> metricNames = new MetricManager().getAllMetricNames();
         metricComboBox.setModel(new DefaultComboBoxModel<>(metricNames.toArray(new String[0])));
-        if (metricNames.contains("K2")) metricComboBox.setSelectedItem("K2");
-        metric = metricComboBox.getSelectedItem().toString();
-
+        if (metricNames.contains(parameters().metric())) metricComboBox.setSelectedItem(parameters().metric());
         JLabel maxNumParentsLabel = new JLabel(
                 stringDatabase.getString("Learning.HillClimbing.MaxNumParents") + ":");
         maxNumParentsLabel.setToolTipText(
                 stringDatabase.getString("Learning.HillClimbing.MaxNumParents.Tooltip"));
-        maxNumParentsField = new JTextField(String.valueOf(maxNumParents), 5);
-
+        maxNumParentsField = new JTextField(String.valueOf(parameters().maxNumParents()), 5);
         initStandardLayout("Learning.HillClimbing.Title",
                 new FieldRow(metricLabel, metricComboBox),
                 new FieldRow(maxNumParentsLabel, maxNumParentsField));
     }
 
-    @Override
-    protected void acceptCustomFields() {
-        metric = (String) metricComboBox.getSelectedItem();
-        Integer parsed;
+    @Override protected HillClimbingParameters readParameters(double alpha) {
+        int maxNumParents;
         try {
-            parsed = Integer.parseInt(maxNumParentsField.getText().trim());
+            maxNumParents = Integer.parseInt(maxNumParentsField.getText().trim());
         } catch (NumberFormatException e) {
-            parsed = null;
-        }
-        if (parsed == null || parsed < 0) {
-            throw new InvalidArgumentException(parsed, "maxNumParents",
+            throw new InvalidArgumentException(null, "maxNumParents",
                     "must be an integer greater or equal to 0 (0 = unlimited)");
         }
-        maxNumParents = parsed;
+        return new HillClimbingParameters(alpha, (String) metricComboBox.getSelectedItem(), maxNumParents);
     }
 
     @Override public String getDescription() {
-        return stringDatabase.getString("Learning.HillClimbing.Metric") + ": " + metric + "\r\n"
-                + stringDatabase.getString("Learning.Alpha") + ": " + alphaParameter + "\r\n"
+        HillClimbingParameters parameters = parameters();
+        return stringDatabase.getString("Learning.HillClimbing.Metric") + ": " + parameters.metric() + "\r\n"
+                + stringDatabase.getString("Learning.Alpha") + ": " + parameters.alpha() + "\r\n"
                 + stringDatabase.getString("Learning.HillClimbing.MaxNumParents") + ": "
-                + (maxNumParents == 0 ? "∞" : maxNumParents);
-    }
-
-    public String getMetric() {
-        return metric;
-    }
-
-    /** Returns the maximum number of parents of each node accepted by the user; 0 means no limit. */
-    public int getMaxNumParents() {
-        return maxNumParents;
-    }
-
-    @Override public LearningAlgorithm getInstance(ProbNet probNet, CaseDatabase database) {
-        double alpha = Double.parseDouble(alphaParameter);
-        return new HillClimbingAlgorithm(probNet, database, alpha,
-                metricManager.createInstance(metric, alpha), maxNumParents);
+                + (parameters.maxNumParents() == 0 ? "∞" : parameters.maxNumParents());
     }
 }

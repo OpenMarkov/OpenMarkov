@@ -7,17 +7,10 @@
 
 package org.openmarkov.learning.algorithm.pc.gui;
 
+import org.openmarkov.learning.algorithm.pc.PCDescription;
+import org.openmarkov.learning.algorithm.pc.PCParameters;
 import org.openmarkov.core.exception.InvalidArgumentException;
-import org.openmarkov.core.model.database.CaseDatabase;
-import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.learning.algorithm.pc.PCAlgorithm;
-import org.openmarkov.learning.algorithm.pc.independencetester.ANMCausalDirectionTester;
-import org.openmarkov.learning.algorithm.pc.independencetester.AdaptativeTester;
-import org.openmarkov.learning.algorithm.pc.independencetester.CausalDirectionTester;
-import org.openmarkov.learning.algorithm.pc.independencetester.CrossEntropyIndependenceTester;
-import org.openmarkov.learning.algorithm.pc.independencetester.G2IndependenceTester;
-import org.openmarkov.learning.algorithm.pc.independencetester.IndependenceTester;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 
@@ -36,19 +29,16 @@ import javax.swing.JTextField;
  * @author Manuel Arias
  */
 @AlgorithmConfiguration(algorithm = PCAlgorithm.class)
-public class PCParametersDialog extends AlgorithmParametersDialog {
+public class PCParametersDialog extends AlgorithmParametersDialog<PCParameters> {
 
-    /** Localization key suffixes for each tester, in display order (first = default). */
+    /** Localization key suffixes of the independence tests, in the order of {@link PCParameters.IndependenceTest}. */
     public static final String[] independenceTesters = {"CrossEntropy", "G2", "Adaptive"};
-    private String independenceTester = independenceTesters[0];
-    private String significanceLevel = "0.05";
-    private boolean useANM = true;
     private final JTextField significanceLevelText;
     private final JComboBox<String> independenceTesterComboBox;
     private final JCheckBox useANMCheckBox;
 
     public PCParametersDialog(JFrame parent, boolean modal) {
-        super(parent, modal);
+        super(parent, modal, new PCDescription());
 
         JLabel testerLabel = new JLabel(stringDatabase.getString("Learning.PC.IndependenceTest"));
         independenceTesterComboBox = new JComboBox<>();
@@ -56,12 +46,14 @@ public class PCParametersDialog extends AlgorithmParametersDialog {
             independenceTesterComboBox.addItem(stringDatabase.getString("Learning.PC." + testerKey));
         }
 
+        independenceTesterComboBox.setSelectedIndex(parameters().independenceTest().ordinal());
+
         JLabel sigLabel = new JLabel(stringDatabase.getString("Learning.PC.SignificanceLevel") + ":");
         sigLabel.setToolTipText(stringDatabase.getString("Learning.PC.SignificanceLevel.Tooltip"));
-        significanceLevelText = new JTextField(significanceLevel, 5);
+        significanceLevelText = new JTextField(Double.toString(parameters().significanceLevel()), 5);
         
         useANMCheckBox = new JCheckBox("");
-        useANMCheckBox.setSelected(true);
+        useANMCheckBox.setSelected(parameters().orientWithANM());
         useANMCheckBox.setToolTipText("");
         
         JLabel anmLabel = new JLabel("Use ANM causal direction test (phase 3)");
@@ -75,8 +67,7 @@ public class PCParametersDialog extends AlgorithmParametersDialog {
         pack();
     }
 
-    @Override
-    protected void acceptCustomFields() {
+    @Override protected PCParameters readParameters(double alpha) {
         Double degreeAcc;
         try {
             degreeAcc = Double.parseDouble(significanceLevelText.getText());
@@ -86,38 +77,17 @@ public class PCParametersDialog extends AlgorithmParametersDialog {
         if (degreeAcc == null || degreeAcc < 0 || degreeAcc > 1) {
             throw new InvalidArgumentException(degreeAcc, "degreeAcc", "must between 0 and 1");
         }
-        independenceTester = independenceTesterComboBox.getSelectedItem().toString();
-        significanceLevel = significanceLevelText.getText();
-        useANM = useANMCheckBox.isSelected();
+        return new PCParameters(alpha,
+                                PCParameters.IndependenceTest.values()[independenceTesterComboBox.getSelectedIndex()],
+                                degreeAcc, useANMCheckBox.isSelected());
     }
 
     @Override public String getDescription() {
-        return stringDatabase.getString("Learning.PC.IndependenceTest.Short") + ": " + independenceTesterComboBox
-                .getSelectedItem() + "\r\n" + stringDatabase.getString("Learning.PC.SignificanceLevel") + ": "
-                + significanceLevel + "\r\n" + stringDatabase.getString("Learning.Alpha") + ": " + alphaParameter
-                + "\r\nANM causal direction: " + useANM;
-    }
-
-    public String getIndependenceTester() {
-        return independenceTester;
-    }
-
-    /** Returns the significance level of the independence tests accepted by the user, as typed. */
-    public String getDegreeOfAccuracy() {
-        return significanceLevel;
-    }
-
-    @Override public LearningAlgorithm getInstance(ProbNet probNet, CaseDatabase database) {
-        CausalDirectionTester directionTester = useANM ? new ANMCausalDirectionTester() : null;
-        return new PCAlgorithm(probNet, database, Double.parseDouble(alphaParameter),
-                               buildSelectedTester(), Double.parseDouble(significanceLevel), directionTester);
-    }
-
-    private IndependenceTester buildSelectedTester() {
-        return switch (independenceTesterComboBox.getSelectedIndex()) {
-            case 1 -> new G2IndependenceTester();
-            case 2 -> new AdaptativeTester();
-            default -> new CrossEntropyIndependenceTester();
-        };
+        PCParameters parameters = parameters();
+        return stringDatabase.getString("Learning.PC.IndependenceTest.Short") + ": "
+                + stringDatabase.getString("Learning.PC." + independenceTesters[parameters.independenceTest().ordinal()])
+                + "\r\n" + stringDatabase.getString("Learning.PC.SignificanceLevel") + ": "
+                + parameters.significanceLevel() + "\r\n" + stringDatabase.getString("Learning.Alpha") + ": "
+                + parameters.alpha() + "\r\nANM causal direction: " + parameters.orientWithANM();
     }
 }

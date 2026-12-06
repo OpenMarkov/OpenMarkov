@@ -8,6 +8,7 @@ package org.openmarkov.learning.algorithm.hillclimbing;
 
 import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.learning.core.algorithm.AlphaParameters;
+import org.openmarkov.learning.core.algorithm.LearningParameters;
 
 import java.util.Objects;
 
@@ -19,7 +20,7 @@ import java.util.Objects;
  * @param maxNumParents  the largest number of parents of a node; 0 means no limit
  * @author Manuel Arias
  */
-public record HillClimbingParameters(double alpha, String metric, int maxNumParents) {
+public record HillClimbingParameters(double alpha, String metric, int maxNumParents) implements LearningParameters {
 
     public static final HillClimbingParameters DEFAULT =
             new HillClimbingParameters(AlphaParameters.DEFAULT_ALPHA, "K2", 5);
