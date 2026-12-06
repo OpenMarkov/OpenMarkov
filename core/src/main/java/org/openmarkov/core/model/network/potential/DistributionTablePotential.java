@@ -16,6 +16,7 @@ import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction.ParametrizedFunctionManager;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionWithKnownInverseCDF;
 import org.openmarkov.core.model.network.potential.plugin.PotentialType;
+import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
@@ -163,12 +164,15 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
 
 
     /**
-     * Returns true if the node is an event node or the first of {@code variables} is numeric.
+     * Returns whether {@code node} belongs to a discrete-event simulation network and is an event node or the first of
+     * {@code variables} is numeric.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
+        if (!(node.getProbNet().getNetworkType() instanceof DESNetworkType)) {
+            return false;
+        }
         VariableType variableType = variables.getFirst().getVariableType();
         return ((node.getNodeType() == NodeType.EVENT) || (variableType == VariableType.NUMERIC));
-
     }
 
 

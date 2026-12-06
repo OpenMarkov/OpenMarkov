@@ -43,8 +43,7 @@ class ARelationGetsTheRoleOfItsNodeTest {
 
     /** The types that the dialog offers for a utility with parents that is not a super-value node. */
     private static final Set<String> TYPES_OF_A_UTILITY = Set.of(
-            "DistributionTable", "Exact", "Exponential", "Function", "Linear combination", "Tree/ADD", "Uniform",
-            "UnivariateDistr");
+            "Exact", "Exponential", "Function", "Linear combination", "Tree/ADD", "Uniform", "UnivariateDistr");
 
     private static ProbNet read(URL url) throws Exception {
         return new PGMXReader().read(url).probNet();
