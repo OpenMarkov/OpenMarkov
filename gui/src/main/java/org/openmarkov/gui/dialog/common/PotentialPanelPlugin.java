@@ -15,8 +15,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Annotation that marks a {@link PotentialPanel} subclass as a plugin for editing one or more
- * {@link Potential} types. Discovered at runtime by {@link PotentialPanelManager}.
+ * Gives the {@link Potential} types that a {@link PotentialPanel} subclass edits. The annotation does not make the panel
+ * known: its class must also be added to the list {@link PotentialPanelManager#PANEL_CLASSES}, the only place where
+ * the program looks.
  */
 @Retention(RetentionPolicy.RUNTIME) @Target(ElementType.TYPE) public @interface PotentialPanelPlugin {
     /**

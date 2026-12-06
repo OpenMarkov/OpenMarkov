@@ -27,6 +27,9 @@ import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
 import org.openmarkov.core.testTags.TestSpeed;
+import org.openmarkov.gui.dialog.common.PotentialPanel;
+import org.openmarkov.gui.dialog.common.PotentialPanelManager;
+import org.openmarkov.gui.dialog.common.PotentialPanelPlugin;
 import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmConfigurationManager;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
@@ -111,5 +114,10 @@ class EveryAnnotatedClassIsInTheListOfItsRegistryTest {
     @Test void dialogsOfTheLearningAlgorithms() {
         assertEquals(annotated(AlgorithmConfiguration.class, AlgorithmParametersDialog.class),
                      listed(AlgorithmConfigurationManager.DIALOG_CLASSES));
+    }
+
+    @Test void panelsOfThePotentials() {
+        assertEquals(annotated(PotentialPanelPlugin.class, PotentialPanel.class),
+                     listed(PotentialPanelManager.PANEL_CLASSES));
     }
 }

@@ -7,29 +7,53 @@
 
 package org.openmarkov.gui.dialog.common;
 
-import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.exception.ThereIsNoPotentialInNodeException;
 import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.potential.Potential;
-import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.gui.dialog.node.PotentialEditPanel;
 import org.openmarkov.java.classUtils.ClassUtils;
-import org.openmarkov.plugin.ExtensionTree;
-import org.openmarkov.plugin.PluginSearch;
+import org.openmarkov.gui.dialog.treeadd.TreeADDPanel;
+import org.openmarkov.gui.dialog.treeadd.TreeWithEventsPanel;
+import org.openmarkov.gui.dialog.treeadd.TreeWithExcludedEventsPanel;
 
 import javax.swing.JComponent;
 import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
-import java.util.stream.Stream;
+import java.util.List;
 
 /**
- * Singleton manager that discovers {@link PotentialPanel} plugins at startup and creates
- * the appropriate panel instance for editing a given node's potential. A potential class with no panel of its own
- * gets the panel of one of its superclasses, if any has one.
+ * Singleton manager of the {@link PotentialPanel} plugins, which creates the appropriate panel instance for editing a
+ * given node's potential. A potential class with no panel of its own gets the panel of one of its superclasses, if any
+ * has one. A new panel is added to {@link #PANEL_CLASSES}: the program does not search for panels, it knows only those
+ * in that list. A test fails if an annotated class is missing from it.
  */
 public class PotentialPanelManager {
+    /** The classes of all the panels, each one annotated with {@link PotentialPanelPlugin}. */
+    public static final List<Class<? extends PotentialPanel>> PANEL_CLASSES = List.of(
+            AugmentedProbTablePotentialPanel.class,
+            BinomialPotentialPanel.class,
+            ConditionalGaussianPotentialPanel.class,
+            DeltaPotentialPanel.class,
+            DiscretizedCauchyPotentialPanel.class,
+            DistributionTablePotentialPanel.class,
+            EmptyPotentialPanel.class,
+            FunctionPotentialPanel.class,
+            GLMPotentialPanel.class,
+            GTablePotentialPanel.class,
+            ICIPotentialsTablePanel.class,
+            IndicatorPotentialPanel.class,
+            PiecewiseExponentialPanel.class,
+            TablePotentialPanel.class,
+            TransitionTablePotentialPanel.class,
+            TreeADDPanel.class,
+            TreeWithEventsPanel.class,
+            TreeWithExcludedEventsPanel.class,
+            UnivariateDistrPotentialPanel.class,
+            WeibullPotentialPanel.class
+    );
+    
     /**
      * Singleton instance
      */
@@ -43,43 +67,30 @@ public class PotentialPanelManager {
      */
     private PotentialPanelManager() {
         this.potentialPanelClassesByClass = new HashMap<>();
-        PotentialPanelManager.findAllPotentialPanels().forEach(plugin -> {
+        PotentialPanelManager.PANEL_CLASSES.forEach(plugin -> {
             PotentialPanelPlugin lAnnotation = plugin.getAnnotation(PotentialPanelPlugin.class);
             for (var potentialClass : lAnnotation.potentialClasses()) {
                 potentialPanelClassesByClass.put(potentialClass, plugin);
             }
         });
-        
-        PluginSearch.init()
-                    .childrenOf(Potential.class)
-                    .filter(ClassUtils::isConcrete)
-                    .filter(potentialClass -> !this.potentialPanelClassesByClass.containsKey(potentialClass))
-                    .extensionTree()
-                    .breathFirstLevelOrderQueue()
-                    .reversed()
-                    .stream().map(ExtensionTree::getCurrentClass)
-                    .filter(potentialClass -> !this.potentialPanelClassesByClass.containsKey(potentialClass))
-                    .forEach(potentialClass -> {
-                        for (Class<?> superClass : ClassUtils.superClassesOf(potentialClass).reversed()) {
-                            var potentialPanelClass = this.potentialPanelClassesByClass.get(superClass);
-                            if (potentialPanelClass != null) {
-                                this.potentialPanelClassesByClass.put(potentialClass, potentialPanelClass);
-                                return;
-                            }
-                        }
-                    });
-        
     }
     
     /**
-     * Returns the panel class registered for the given potential type.
-     *
-     * @param potentialClass the potential class to look up
-     *
-     * @return the corresponding panel class, or {@code null} if none is registered
+     * Returns the panel of {@code potentialClass} or, when it has none of its own, that of its most distant superclass
+     * that has one; {@code null} if none has one.
      */
     public Class<? extends PotentialPanel> getPotentialPanelClassOf(Class<? extends Potential> potentialClass) {
-        return this.potentialPanelClassesByClass.get(potentialClass);
+        Class<? extends PotentialPanel> ownPanel = this.potentialPanelClassesByClass.get(potentialClass);
+        if (ownPanel != null) {
+            return ownPanel;
+        }
+        for (Class<?> superClass : ClassUtils.superClassesOf(potentialClass).reversed()) {
+            Class<? extends PotentialPanel> panel = this.potentialPanelClassesByClass.get(superClass);
+            if (panel != null) {
+                return panel;
+            }
+        }
+        return null;
     }
     
     /**
@@ -97,10 +108,7 @@ public class PotentialPanelManager {
      * the one that takes only the node if that fails.
      */
     public final PotentialPanel createPotentialPanel(Node node, PotentialEditPanel potentialEditPanel) {
-        Object potentialClass = node.getPotential().getClass();
-
-        Class<? extends PotentialPanel> potentialPanelClass =
-                potentialPanelClassesByClass.get(potentialClass);
+        Class<? extends PotentialPanel> potentialPanelClass = getPotentialPanelClassOf(node.getPotential().getClass());
         if (potentialPanelClass == null) {
             return new NotEditablePotentialPanel(node);
         }
@@ -118,16 +126,4 @@ public class PotentialPanelManager {
             }
         }
     }
-    
-    /**
-     * Finds all the subclasses of {@link PotentialPanel} annotated with {@link PotentialPanelPlugin}.
-     */
-    private static @NotNull Stream<Class<? extends PotentialPanel>> findAllPotentialPanels() {
-        return PluginSearch.init()
-                           .annotatedWith(PotentialPanelPlugin.class)
-                           .childrenOf(PotentialPanel.class)
-                           .stream();
-    }
-    
-    
 }

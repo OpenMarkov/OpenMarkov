@@ -20,9 +20,12 @@ import java.util.List;
 
 /**
  * Abstract base class for panels that edit a node's {@link org.openmarkov.core.model.network.potential.Potential}.
- * Concrete implementations are discovered at runtime via the {@link PotentialPanelPlugin} annotation
- * and instantiated by {@link PotentialPanelManager}; each must have a constructor that takes the {@link Node}, alone
- * or followed by the owner component.
+ * Concrete implementations are instantiated by {@link PotentialPanelManager}; each must have a constructor that takes
+ * the {@link Node}, alone or followed by the owner component.
+ * <p>
+ * A new panel is annotated with {@link PotentialPanelPlugin} and added to the list
+ * {@link PotentialPanelManager#PANEL_CLASSES}: the program does not search for panels, it knows only those in that
+ * list. A test fails if an annotated class is missing from it.
  */
 @ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor(Node.class))
 @SuppressWarnings("serial") public abstract class PotentialPanel extends JPanel {
