@@ -1,0 +1,81 @@
+/*
+ * Copyright (c) CISIAD, UNED, Spain, 2026. Licensed under the GPLv3 licence
+ * Unless required by applicable law or agreed to in writing,
+ * this code is distributed on an "AS IS" basis,
+ * WITHOUT WARRANTIES OF ANY KIND.
+ */
+package org.openmarkov.integrationTests.plugins;
+
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
+import org.openmarkov.core.model.network.constraint.ConstraintManager;
+import org.openmarkov.core.model.network.constraint.PNConstraint;
+import org.openmarkov.core.model.network.constraint.annotation.Constraint;
+import org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction.ParametrizedFunctionManager;
+import org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction.ParametrizedFunctionType;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
+import org.openmarkov.core.model.network.type.NetworkType;
+import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
+import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
+import org.openmarkov.core.testTags.TestSpeed;
+import org.openmarkov.plugin.PluginSearch;
+
+import java.security.CodeSource;
+import java.util.Collection;
+import java.util.Set;
+import java.util.TreeSet;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+/**
+ * Every class of the program that carries the annotation of a registry is in the list of that registry, and the list
+ * holds nothing else.
+ *
+ * @author Manuel Arias
+ */
+@Tag(TestSpeed.FAST)
+class EveryAnnotatedClassIsInTheListOfItsRegistryTest {
+
+    /** Whether {@code aClass} comes from the compiled tests of a module rather than from the program. */
+    static boolean isATestClass(Class<?> aClass) {
+        CodeSource source = aClass.getProtectionDomain().getCodeSource();
+        return source != null && source.getLocation().getPath().replace('\\', '/').contains("/test-classes");
+    }
+
+    private static Set<String> namesOf(Stream<? extends Class<?>> classes) {
+        return classes.filter(aClass -> !isATestClass(aClass)).map(Class::getName)
+                      .collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    private static Set<String> annotated(Class<?> annotation, Class<?> base) {
+        return namesOf(PluginSearch.init().annotatedWith(annotation).childrenOf(base).stream());
+    }
+
+    private static Set<String> listed(Collection<? extends Class<?>> list) {
+        return namesOf(list.stream());
+    }
+
+    @Test void constraints() {
+        assertEquals(annotated(Constraint.class, PNConstraint.class),
+                     namesOf(ConstraintManager.findAllConstraints()));
+    }
+
+    @Test void networkTypes() {
+        assertEquals(annotated(NetworkTypeInfo.class, NetworkType.class),
+                     listed(NetworkTypeUtils.NETWORK_TYPE_CLASSES));
+    }
+
+    @Test void probabilityDensityFunctions() {
+        assertEquals(annotated(ProbDensFunctionType.class, ProbDensFunction.class),
+                     listed(ProbDensFunctionManager.PROB_DENS_FUNCTION_CLASSES));
+    }
+
+    @Test void parametrizedFunctions() {
+        assertEquals(annotated(ParametrizedFunctionType.class, Object.class),
+                     listed(ParametrizedFunctionManager.PARAMETRIZED_FUNCTION_CLASSES));
+    }
+}

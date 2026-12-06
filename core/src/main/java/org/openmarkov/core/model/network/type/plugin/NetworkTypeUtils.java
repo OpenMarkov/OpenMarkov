@@ -10,8 +10,21 @@ package org.openmarkov.core.model.network.type.plugin;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.UnreachableException;
+import org.openmarkov.core.model.network.type.BayesianNetworkType;
+import org.openmarkov.core.model.network.type.DECPOMDPType;
+import org.openmarkov.core.model.network.type.DESNetworkType;
+import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
+import org.openmarkov.core.model.network.type.DynamicBayesianNetwork;
+import org.openmarkov.core.model.network.type.DynamicLimidType;
+import org.openmarkov.core.model.network.type.InfluenceDiagramType;
+import org.openmarkov.core.model.network.type.LIMIDType;
+import org.openmarkov.core.model.network.type.MDPType;
+import org.openmarkov.core.model.network.type.MIDType;
+import org.openmarkov.core.model.network.type.MarkovDANType;
+import org.openmarkov.core.model.network.type.MarkovNetworkType;
 import org.openmarkov.core.model.network.type.NetworkType;
-import org.openmarkov.plugin.PluginSearch;
+import org.openmarkov.core.model.network.type.POMDPType;
+import org.openmarkov.core.model.network.type.TuningNetworkType;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
@@ -26,11 +39,24 @@ import java.util.stream.Stream;
 public class NetworkTypeUtils {
     
     /**
-     * The classes of all the network types: the subclasses of {@link NetworkType} annotated with
-     * {@link NetworkTypeInfo}.
+     * The classes of all the network types, each one annotated with {@link NetworkTypeInfo}.
      */
-    public static final List<Class<? extends NetworkType>> NETWORK_TYPE_CLASSES
-            = NetworkTypeUtils.findAllNetworkTypes().toList();
+    public static final List<Class<? extends NetworkType>> NETWORK_TYPE_CLASSES = List.of(
+            BayesianNetworkType.class,
+            DECPOMDPType.class,
+            DESNetworkType.class,
+            DecisionAnalysisNetworkType.class,
+            DynamicBayesianNetwork.class,
+            DynamicLimidType.class,
+            InfluenceDiagramType.class,
+            LIMIDType.class,
+            MDPType.class,
+            MIDType.class,
+            MarkovDANType.class,
+            MarkovNetworkType.class,
+            POMDPType.class,
+            TuningNetworkType.class
+    );
     
     public static NetworkTypeInfo getInfo(Class<? extends NetworkType> networkClass) {
         return networkClass.getAnnotation(NetworkTypeInfo.class);
@@ -66,15 +92,5 @@ public class NetworkTypeUtils {
                     .orElse(null);
         }
         return networkClass;
-    }
-    
-    /**
-     * Returns the subclasses of {@link NetworkType} annotated with {@link NetworkTypeInfo}.
-     */
-    private static @NotNull Stream<Class<? extends NetworkType>> findAllNetworkTypes() {
-        return PluginSearch.init()
-                           .annotatedWith(NetworkTypeInfo.class)
-                           .childrenOf(NetworkType.class)
-                           .stream();
     }
 }

@@ -8,7 +8,6 @@ package org.openmarkov.core.model.network.modelUncertainty;
 
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.exception.UnrecoverableException;
-import org.openmarkov.plugin.PluginSearch;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
@@ -18,13 +17,27 @@ import java.util.Map;
 import java.util.stream.Stream;
 
 /**
- * Singleton registry of {@link ProbDensFunction} implementations. At startup
- * it scans the classpath for classes annotated with
- * {@link ProbDensFunctionType} and indexes them by name (and by univariate
- * name) so that uncertain values can be created from the textual descriptors
- * stored in network files.
+ * Singleton registry of {@link ProbDensFunction} implementations. It indexes the classes annotated with
+ * {@link ProbDensFunctionType} by name (and by univariate name) so that uncertain values can be created from the
+ * textual descriptors stored in network files.
  */
 public class ProbDensFunctionManager {
+    
+    /** The classes of all the functions, each one annotated with {@link ProbDensFunctionType}. */
+    public static final List<Class<? extends ProbDensFunction>> PROB_DENS_FUNCTION_CLASSES = List.of(
+            BetaAlphaNFunction.class,
+            BetaFunction.class,
+            ComplementFunction.class,
+            DirichletFunction.class,
+            ExactFunction.class,
+            GammaFunction.class,
+            GammamvFunction.class,
+            LogNormalFunction.class,
+            NormalFunction.class,
+            NormalMuStandard.class,
+            RangeFunction.class,
+            TriangularFunction.class
+    );
     
     private static final ProbDensFunctionManager INSTANCE = new ProbDensFunctionManager();
     private final Map<String, Class<? extends ProbDensFunction>> probDensFunctions;
@@ -215,10 +228,7 @@ public class ProbDensFunctionManager {
     }
     
     private static @NotNull Stream<Class<? extends ProbDensFunction>> findAllProbDensFunctions() {
-        return PluginSearch.init()
-                           .annotatedWith(ProbDensFunctionType.class)
-                           .childrenOf(ProbDensFunction.class)
-                           .stream();
+        return ProbDensFunctionManager.PROB_DENS_FUNCTION_CLASSES.stream();
     }
     
 }

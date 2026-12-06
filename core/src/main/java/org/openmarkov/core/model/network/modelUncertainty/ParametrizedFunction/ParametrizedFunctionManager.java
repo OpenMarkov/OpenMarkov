@@ -4,7 +4,6 @@ package org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction;
 import org.apache.commons.collections4.map.MultiKeyMap;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionWithKnownInverseCDF;
-import org.openmarkov.plugin.PluginSearch;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.ArrayList;
@@ -21,6 +20,20 @@ import java.util.Map;
  * @version 1
  */
 public class ParametrizedFunctionManager {
+
+    /** The classes of all the parametrized functions, each one annotated with {@link ParametrizedFunctionType}. */
+    public static final List<Class<?>> PARAMETRIZED_FUNCTION_CLASSES = List.of(
+            ExactFunctionNu.class,
+            ExponentialFunctionLambda.class,
+            ExponentialFunctionProbability.class,
+            GompertzFunctionShapeRate.class,
+            IndicatorProbTte.class,
+            NormalFunctionMeanSd.class,
+            TruncNormalFunctionMeanSd.class,
+            UniformFunctionMinMax.class,
+            WeibullFunctionBShape.class,
+            WeibullFunctionScaleShape.class
+    );
 
     /**
      * Singleton
@@ -138,7 +151,7 @@ public class ParametrizedFunctionManager {
      * @return all the classes annotated with ParametrizedFunctionType class
      */
     private List<Class<?>> findAllParametrizedFunctions() {
-        return  PluginSearch.init().annotatedWith(ParametrizedFunctionType.class).stream().toList();
+        return ParametrizedFunctionManager.PARAMETRIZED_FUNCTION_CLASSES;
     }
 
 
