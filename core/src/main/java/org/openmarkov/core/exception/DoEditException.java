@@ -95,5 +95,17 @@ public abstract class DoEditException extends OpenMarkovException {
         public final ProbNet probNet;
         public final List<PNConstraint> unsatisfiedConstraint;
     }
+
+    /** A link with restrictions or revelation conditions cannot be inverted with its potentials updated: it would lose them. */
+    public static final class LinkWithRestrictionsCannotBeInverted extends DoEditException {
+        public LinkWithRestrictionsCannotBeInverted(Node from, Node to, PNEdit failedEdit) {
+            super(failedEdit);
+            this.from = from;
+            this.to = to;
+        }
+
+        public final Node from;
+        public final Node to;
+    }
     
 }

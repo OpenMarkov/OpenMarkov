@@ -8,6 +8,7 @@
 package org.openmarkov.gui.menutoolbar.menu;
 
 import org.openmarkov.core.exception.ConstraintViolatedException;
+import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.gui.exception.CannotInvertUndirectedLinks;
@@ -103,7 +104,7 @@ class LinkContextualMenu extends ContextualMenu {
                     setOptionEnabled(ActionCommands.INVERT_LINK_AND_UPDATE_POTENTIALS, true);
                     getInvertLinkAndUpdatePotentialsMenuItem().setToolTipText(null);
                 } catch (LinkInversionRequiresChanceVariablesWithPotential | ConstraintViolatedException |
-                         CannotInvertUndirectedLinks e) {
+                         CannotInvertUndirectedLinks | DoEditException.LinkWithRestrictionsCannotBeInverted e) {
                     setOptionEnabled(ActionCommands.INVERT_LINK_AND_UPDATE_POTENTIALS, false);
                     getInvertLinkAndUpdatePotentialsMenuItem().setToolTipText(e.toString());
                 }

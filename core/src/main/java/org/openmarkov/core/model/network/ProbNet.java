@@ -1295,6 +1295,21 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
     public void removeLink(Link<Node> link) {
         graph.removeLink(link);
     }
+
+    /**
+     * @return the order that the links, children and parents of {@code nodes} have now
+     */
+    public Graph.Order<Node> linkOrderOf(Collection<Node> nodes) {
+        return graph.orderOf(nodes);
+    }
+
+    /**
+     * Puts the links, children and parents of some nodes back in the order {@link #linkOrderOf} took, as
+     * {@link Graph#restoreOrder} does.
+     */
+    public void restoreLinkOrder(Graph.Order<Node> order) {
+        graph.restoreOrder(order);
+    }
     
     public void removeLinks(Node node) {
         graph.removeLinks(node);

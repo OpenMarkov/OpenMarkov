@@ -163,6 +163,12 @@ final class EditUndoCases {
             ProbNet net = bayesianNetwork();
             return new InvertLinkAndUpdatePotentialsEdit(net, net.getVariable("A"), net.getVariable("C"));
         }));
+        cases.add(passes(InvertLinkAndUpdatePotentialsEdit.class, "inverting the first of two links that leave a node", () -> {
+            ProbNet net = bayesianNetwork();
+            new RemoveLinkEdit(net, net.getVariable("B"), net.getVariable("C"), true).executeEdit();
+            new AddLinkEdit(net, net.getVariable("A"), net.getVariable("B"), true).executeEdit();
+            return new InvertLinkAndUpdatePotentialsEdit(net, net.getVariable("A"), net.getVariable("C"));
+        }));
         cases.add(passes(OrientLinkEdit.class, "orienting an undirected link", () -> {
             ProbNet net = bayesianNetwork();
             net.addLink(net.getVariable("A"), net.getVariable("B"), false);

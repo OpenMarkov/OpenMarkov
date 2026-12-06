@@ -7,8 +7,9 @@
 
 package org.openmarkov.gui.validator;
 
-import org.openmarkov.core.action.base.linkEdits.InvertLinkEdit;
+import org.openmarkov.core.action.base.linkEdits.InvertLinkAndUpdatePotentialsEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
+import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
@@ -34,16 +35,19 @@ public class LinkInversionWithPotentialsUpdateValidator {
     
     /**
      * Checks that a directed link joins two chance nodes whose first potentials are of a type the inversion accepts,
-     * and that inverting it would not break any constraint of the network.
+     * that it has no restrictions or revelation conditions, and that inverting it would not break any constraint of
+     * the network.
      *
      * @throws CannotInvertUndirectedLinks if the link is undirected
      * @throws LinkInversionRequiresChanceVariablesWithPotential if a node is not a chance node, has no potential, or
      *         its first potential is an augmented table, a binomial, a function, a same-as-previous or a univariate
      *         distribution
-     * @throws ConstraintViolatedException if the inverted link would break a constraint of the network, such as
-     *         creating a cycle
+     * @throws DoEditException.LinkWithRestrictionsCannotBeInverted if the link has restrictions or revelation
+     *         conditions
+     * @throws ConstraintViolatedException if the inversion, with the links the two nodes get when they share their
+     *         parents, would break a constraint of the network, such as creating a cycle
      */
-    public static void validate(Link<Node> link) throws LinkInversionRequiresChanceVariablesWithPotential, ConstraintViolatedException, CannotInvertUndirectedLinks {
+    public static void validate(Link<Node> link) throws LinkInversionRequiresChanceVariablesWithPotential, ConstraintViolatedException, CannotInvertUndirectedLinks, DoEditException.LinkWithRestrictionsCannotBeInverted {
         if (!link.isDirected()) {
             throw new CannotInvertUndirectedLinks(link);
         }
@@ -71,8 +75,12 @@ public class LinkInversionWithPotentialsUpdateValidator {
          */
     }
     
-    private static void validNewLinks(Node node1, Node node2) throws ConstraintViolatedException {
-        new InvertLinkEdit(node1.getProbNet(), node1.getVariable(), node2.getVariable(), true).tryConstraintsWillBeMet();
+    private static void validNewLinks(Node node1, Node node2) throws ConstraintViolatedException, DoEditException.LinkWithRestrictionsCannotBeInverted {
+        InvertLinkAndUpdatePotentialsEdit edit = new InvertLinkAndUpdatePotentialsEdit(node1.getProbNet(),
+                                                                                        node1.getVariable(),
+                                                                                        node2.getVariable());
+        edit.checkTheLinkKeepsNothingToLose();
+        edit.tryConstraintsWillBeMet();
     }
     
     /**

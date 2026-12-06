@@ -205,6 +205,8 @@
                   value="{originException}"/>
     <Localization class="org.openmarkov.core.exception.DoEditException$CannotInvertLink"
                   value="Cannot invert link from {from} to {to} of {probNet} due to {unsatisfiedConstraint}"/>
+    <Localization class="org.openmarkov.core.exception.DoEditException$LinkWithRestrictionsCannotBeInverted"
+                  value="The link from {from.getName} to {to.getName} has restrictions or revelation conditions, which inverting it would lose. Remove them first."/>
     <Localization class="org.openmarkov.core.exception.DoEditException$CannotRemovePotential"
                   value="Can not remove potential: {oldPotential} of {probNet}"/>
     <Localization class="org.openmarkov.core.exception.DoEditException$NodeIsNull"
