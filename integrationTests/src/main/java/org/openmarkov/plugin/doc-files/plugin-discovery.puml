@@ -4,7 +4,7 @@ skinparam defaultFontSize 11
 skinparam sequenceMessageAlign left
 hide footbox
 
-participant "ConstraintManager\n(a caller)" as C
+participant "EveryAnnotatedClassIsIn\nTheListOfItsRegistryTest\n(a caller)" as C
 participant PluginSearch as S
 participant PluginLoader as L
 participant "ClassGraph\n(library)" as G
@@ -31,7 +31,7 @@ C -> S : childrenOf(PNConstraint.class)
 S --> C : search that keeps the subclasses of PNConstraint
 C -> S : stream()
 S --> C : Stream<Class<? extends PNConstraint>>
-C -> C : getAnnotation(Constraint.class)\nfor each class, to read its defaultBehavior
+C -> C : compares the names of the classes\nwith the list of ConstraintManager
 
 note over C, S
   Each filter returns a new PluginSearch over the same lazy stream: the classes are filtered

@@ -1,6 +1,6 @@
 /**
  * The domain model of OpenMarkov: probabilistic networks with their nodes, variables and potentials, the edits
- * that change them, the inference tasks, the plugin framework and the localization of texts. Every other module
+ * that change them, the inference tasks and the localization of texts. Every other module
  * builds on it.
  */
 open module org.openmarkov.core {
@@ -14,7 +14,6 @@ open module org.openmarkov.core {
     requires java.xml;
 
     requires java.instrument;
-    requires io.github.classgraph;
     requires org.jdom2;
     requires org.apache.commons.lang3;
     requires org.apache.commons.collections4;
@@ -48,7 +47,6 @@ open module org.openmarkov.core {
     exports org.openmarkov.core.inference.annotation;
     exports org.openmarkov.core.stringformat;
     exports org.openmarkov.core.testTags;
-    exports org.openmarkov.plugin;
     exports org.openmarkov.core.localize.spi;
     exports org.openmarkov.core.localize;
     exports org.openmarkov.core.logging;

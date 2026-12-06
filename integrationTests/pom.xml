@@ -17,6 +17,10 @@
 
     <dependencies>
         <dependency>
+            <groupId>io.github.classgraph</groupId>
+            <artifactId>classgraph</artifactId>
+        </dependency>
+        <dependency>
             <groupId>org.openmarkov</groupId>
             <artifactId>bnEvaluation</artifactId>
             <version>${openmarkov.common.version}</version>

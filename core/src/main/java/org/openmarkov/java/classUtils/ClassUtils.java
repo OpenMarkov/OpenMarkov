@@ -78,7 +78,7 @@ public class ClassUtils {
                     "the class " + sourceClass.getName() + " has no resource with that name");
         }
         // The URL carries the path written the web way, where a space arrives as %20; it is
-        // translated back here, as PluginLoader already does with the classpath.
+        // translated back here.
         var is = URLDecoder.decode(resourceUrl.getFile(), StandardCharsets.UTF_8);
         // On Windows, resource URLs start with /C:/ — strip only the leading slash before a drive letter
         if (is.length() > 2 && is.charAt(0) == '/' && is.charAt(2) == ':') {
