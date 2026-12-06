@@ -10,7 +10,7 @@ import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.exception.IBundledOpenMarkovException;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
+import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -24,12 +24,12 @@ public class UnobservedVariablesException extends OpenMarkovException {
     /**
      * Constructs an UnobservedVariablesException.
      *
-     * @param algorithmClass  the learning algorithm class that cannot handle unobserved variables
+     * @param algorithm       the learning algorithm that cannot handle unobserved variables
      * @param latentVariables the list of variables present in the model net but absent from the database
      */
-    public UnobservedVariablesException(Class<? extends LearningAlgorithm> algorithmClass, List<Variable> latentVariables) {
-        this.algorithmType = algorithmClass.getAnnotation(LearningAlgorithmType.class);
-        this.algorithmClass = algorithmClass;
+    public UnobservedVariablesException(LearningAlgorithmDescription algorithm, List<Variable> latentVariables) {
+        this.algorithmName = algorithm.name();
+        this.algorithmClass = algorithm.algorithm();
         this.unobservedVariables = latentVariables;
         this.unobservedVariableNames = latentVariables.stream().map(Variable::getName).collect(Collectors.joining(", "));
     }
@@ -38,7 +38,8 @@ public class UnobservedVariablesException extends OpenMarkovException {
     public final List<Variable> unobservedVariables;
     /** The names of the unobserved variables, separated by commas. */
     public final String unobservedVariableNames;
-    public final LearningAlgorithmType algorithmType;
+    /** The name of the algorithm. */
+    public final String algorithmName;
     
     @Override public String toString() {
         return IBundledOpenMarkovException.toString(this);

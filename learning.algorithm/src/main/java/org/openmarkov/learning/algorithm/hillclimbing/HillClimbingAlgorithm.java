@@ -20,7 +20,6 @@ import org.openmarkov.core.model.network.constraint.MaxNumParents;
 import org.openmarkov.learning.algorithm.nbderived.common.EditHistorySupport;
 import org.openmarkov.learning.algorithm.scoreAndSearch.ScoreAndSearchAlgorithm;
 import org.openmarkov.learning.metric.Metric;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
 import org.openmarkov.learning.core.util.LearningEditMotivation;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
@@ -36,7 +35,6 @@ import org.openmarkov.learning.core.util.ScoreEditMotivation;
  * @author ibermejo
  * @version 1.1
  */
-@LearningAlgorithmType(name = "Hill climbing", discriminative = false, supportsUnobservedVariables = false)
 public class HillClimbingAlgorithm extends ScoreAndSearchAlgorithm {
 
 	/**

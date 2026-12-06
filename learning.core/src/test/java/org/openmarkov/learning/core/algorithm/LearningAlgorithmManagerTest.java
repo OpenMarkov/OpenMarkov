@@ -18,9 +18,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
- * Tests for {@link LearningAlgorithmManager}: verifies singleton initialization,
- * plugin discovery of annotated algorithms, annotation retrieval via {@code info()},
- * reflection-based instantiation, and error handling for invalid parameters.
+ * Tests for {@link LearningAlgorithmManager}: singleton initialization, registration of described algorithms,
+ * refusal of duplicates, reflection-based instantiation, and error handling for invalid parameters.
  *
  * @author Manuel Arias
  */
@@ -32,21 +31,20 @@ class LearningAlgorithmManagerTest {
     }
 
     @Test
-    void findsDummyAlgorithmViaPluginDiscovery() {
-        boolean found = LearningAlgorithmManager.INSTANCE.getLearningAlgorithms()
-                .anyMatch(clazz -> clazz.equals(DummyLearningAlgorithm.class));
+    void registersTheAlgorithmsItIsGiven() {
+        LearningAlgorithmManager manager = new LearningAlgorithmManager(List.of(DummyLearningAlgorithm.DESCRIPTION));
 
-        assertThat(found).isTrue();
+        assertThat(manager.getLearningAlgorithms()).containsExactly(DummyLearningAlgorithm.class);
+        assertThat(manager.descriptionOf(DummyLearningAlgorithm.class)).isSameAs(DummyLearningAlgorithm.DESCRIPTION);
+        assertThat(manager.getGenerativeAlgorithms()).containsExactly(DummyLearningAlgorithm.class);
+        assertThat(manager.getDiscriminativeAlgorithms()).isEmpty();
     }
 
     @Test
-    void infoReturnAnnotationForDummy() {
-        LearningAlgorithmType info = LearningAlgorithmManager.info(DummyLearningAlgorithm.class);
-
-        assertThat(info).isNotNull();
-        assertThat(info.name()).isEqualTo("Dummy");
-        assertThat(info.discriminative()).isFalse();
-        assertThat(info.supportsUnobservedVariables()).isFalse();
+    void twoDescriptionsOfTheSameAlgorithmAreRefused() {
+        assertThatThrownBy(() -> new LearningAlgorithmManager(List.of(DummyLearningAlgorithm.DESCRIPTION,
+                                                                      DummyLearningAlgorithm.DESCRIPTION)))
+                .isInstanceOf(IllegalStateException.class);
     }
 
     @Test
@@ -78,20 +76,4 @@ class LearningAlgorithmManagerTest {
                 .isInstanceOf(InvalidArgumentException.class);
     }
 
-    @Test
-    void getLearningAlgorithmsReturnsNonEmptyStream() {
-        long count = LearningAlgorithmManager.INSTANCE.getLearningAlgorithms().count();
-
-        assertThat(count).isGreaterThanOrEqualTo(1);
-    }
-
-    @Test
-    void allDiscoveredAlgorithmsHaveAnnotation() {
-        LearningAlgorithmManager.INSTANCE.getLearningAlgorithms().forEach(clazz -> {
-            LearningAlgorithmType annotation = clazz.getAnnotation(LearningAlgorithmType.class);
-            assertThat(annotation)
-                    .as("Algorithm %s should have @LearningAlgorithmType", clazz.getSimpleName())
-                    .isNotNull();
-        });
-    }
 }

@@ -14,4 +14,5 @@ open module org.openmarkov.learning.core {
 	exports org.openmarkov.learning.core.exception;
 	exports org.openmarkov.learning.core.preprocess;
 
+    uses org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 }

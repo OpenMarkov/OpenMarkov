@@ -10,7 +10,6 @@ import org.openmarkov.core.model.network.constraint.MaxNumParents;
 import org.openmarkov.core.model.network.constraint.NoCycle;
 import org.openmarkov.learning.algorithm.nbderived.common.DiscriminativeAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.common.MaximumWeightSpanningTree;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
 import org.openmarkov.learning.core.util.LearningEditMotivation;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
@@ -27,8 +26,6 @@ import java.util.List;
  * above the average score of the pairs of features; the tree is directed away from the feature that
  * {@code unconditionedMetric} relates most to the class.
  */
-@LearningAlgorithmType(name = "Forest augmented naive Bayes", discriminative = true, supportsUnobservedVariables = false,
-		metrics = {"ConditionalMutualInformation", "MutualInformation"})
 public class ForestAugmentedNBAlgorithm extends DiscriminativeAlgorithm {
 
     protected final MaximumWeightSpanningTree mwst = new MaximumWeightSpanningTree();

@@ -8,7 +8,7 @@ import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
+import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 import org.openmarkov.learning.core.util.LearningEditMotivation;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
@@ -16,8 +16,26 @@ import org.openmarkov.learning.core.util.ModelNetUse;
 /**
  * Dummy algorithm for testing LearningManager.
  */
-@LearningAlgorithmType(name = "Dummy", discriminative = false, supportsUnobservedVariables = false)
 public class DummyLearningAlgorithm extends LearningAlgorithm {
+
+    /** Describes this algorithm, which is not registered: it does not support unobserved variables. */
+    public static final LearningAlgorithmDescription DESCRIPTION = new LearningAlgorithmDescription() {
+        @Override public Class<? extends LearningAlgorithm> algorithm() {
+            return DummyLearningAlgorithm.class;
+        }
+
+        @Override public String name() {
+            return "Dummy";
+        }
+
+        @Override public boolean discriminative() {
+            return false;
+        }
+
+        @Override public boolean supportsUnobservedVariables() {
+            return false;
+        }
+    };
 
     public boolean initCalled = false;
     public boolean runCalled = false;

@@ -9,7 +9,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.constraint.MaxNumParents;
 import org.openmarkov.core.model.network.constraint.NoCycle;
 import org.openmarkov.learning.algorithm.nbderived.common.DiscriminativeAlgorithm;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
 import org.openmarkov.learning.core.util.LearningEditMotivation;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
@@ -25,8 +24,6 @@ import java.util.LinkedList;
  * class gets the highest score of {@code unconditionedMetric}, and each feature gets as parents the class and up
  * to k of the features taken before it, those whose link to it gets the highest score of {@code metric}.
  */
-@LearningAlgorithmType(name = "K-Dependence Bayesian classifier", discriminative = true, supportsUnobservedVariables = false,
-		metrics = {"ConditionalMutualInformation", "MutualInformation"})
 public class KDBAlgorithm extends DiscriminativeAlgorithm {
     
     

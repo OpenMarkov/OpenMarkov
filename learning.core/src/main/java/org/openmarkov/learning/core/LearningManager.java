@@ -7,6 +7,7 @@
 
 package org.openmarkov.learning.core;
 
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.model.database.CaseDatabase;
@@ -18,7 +19,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmManager;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
+import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
 import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
@@ -79,6 +80,17 @@ public class LearningManager {
      */
     public LearningManager(CaseDatabase caseDatabase, Class<? extends LearningAlgorithm> algorithmName, ProbNet modelNet, ModelNetUse modelNetUse)
             throws EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException {
+        this(caseDatabase, LearningAlgorithmManager.info(algorithmName), modelNet, modelNetUse);
+    }
+
+    /**
+     * Builds the network to be learned by the algorithm described, as
+     * {@link #LearningManager(CaseDatabase, Class, ProbNet, ModelNetUse)} does. With no description, the network is not
+     * checked against what the algorithm can do, and a model network cannot be used.
+     */
+    public LearningManager(CaseDatabase caseDatabase, @Nullable LearningAlgorithmDescription algorithm, ProbNet modelNet,
+                           ModelNetUse modelNetUse)
+            throws EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException {
         
         this.caseDatabase = caseDatabase;
         /* Check ModelNet is not null */
@@ -86,28 +98,27 @@ public class LearningManager {
             if (modelNet == null) {
                 throw new EmptyModelNetException();
             }
-            this.learnedNet = applyModelNet(algorithmName, caseDatabase, modelNet,                                            modelNetUse);
+            this.learnedNet = applyModelNet(algorithm, caseDatabase, modelNet,                                            modelNetUse);
         } else {
             this.learnedNet = new ProbNet();
             for (Variable variable : caseDatabase.getVariables()) {
                 learnedNet.addNode(variable, NodeType.CHANCE);
             }
         }
-        checkEachNodeHasATable(algorithmName, learnedNet);
+        checkEachNodeHasATable(algorithm, learnedNet);
         
         this.modelNetUse = modelNetUse;
     }
     
     /** Refuses an algorithm that does not learn links when a node of the network it starts from has no table. */
-    private static void checkEachNodeHasATable(Class<? extends LearningAlgorithm> algorithmClass, ProbNet probNet)
+    private static void checkEachNodeHasATable(@Nullable LearningAlgorithmDescription algorithm, ProbNet probNet)
             throws NodesWithoutProbabilityException {
-        LearningAlgorithmType type = algorithmClass.getAnnotation(LearningAlgorithmType.class);
-        if (type == null || type.learnsStructure()) {
+        if (algorithm == null || algorithm.learnsStructure()) {
             return;
         }
         List<Node> nodesWithoutTable = probNet.getNodes().stream().filter(node -> node.getNumPotentials() == 0).toList();
         if (!nodesWithoutTable.isEmpty()) {
-            throw new NodesWithoutProbabilityException(algorithmClass, nodesWithoutTable);
+            throw new NodesWithoutProbabilityException(algorithm, nodesWithoutTable);
         }
     }
     
@@ -182,7 +193,7 @@ public class LearningManager {
      * {@link ModelNetworkConstraint} that limits the link changes; the database is then adapted to the variables of
      * the model network.
      *
-     * @param algorithmClass the learning algorithm class
+     * @param algorithm      the learning algorithm
      * @param database       the case database
      * @param modelNetUse    use of the model net selected by the user.
      * @param modelNet       the model network
@@ -192,17 +203,19 @@ public class LearningManager {
      *
      * @return the network to be learned
      */
-    private ProbNet applyModelNet(Class<? extends LearningAlgorithm> algorithmClass, CaseDatabase database,
+    private ProbNet applyModelNet(@Nullable LearningAlgorithmDescription algorithm, CaseDatabase database,
                                   ProbNet modelNet, ModelNetUse modelNetUse) throws UnobservedVariablesException {
         
         ProbNet probNet = null;
         List<Variable> missingVariables = getMissingVariables(database.getVariables(), modelNet.getVariables());
-        if (!algorithmClass.getAnnotation(LearningAlgorithmType.class)
-                           .supportsUnobservedVariables() && !missingVariables.isEmpty()) {
+        if (algorithm == null) {
+            throw new IllegalArgumentException("A model network can only be used with a registered learning algorithm");
+        }
+        if (!algorithm.supportsUnobservedVariables() && !missingVariables.isEmpty()) {
             // missingVariables is already the model-net variables absent from the database,
             // computed by name (Variable has no equals, so a removeAll here would compare by
             // identity and, with distinct instances, remove nothing and report every variable).
-            throw new UnobservedVariablesException(algorithmClass, missingVariables);
+            throw new UnobservedVariablesException(algorithm, missingVariables);
         }
         
         if (modelNetUse.isUseNodePositions()) {

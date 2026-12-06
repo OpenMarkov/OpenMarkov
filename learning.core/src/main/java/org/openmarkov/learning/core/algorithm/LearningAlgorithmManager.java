@@ -9,80 +9,105 @@ package org.openmarkov.learning.core.algorithm;
 
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.InvalidArgumentException;
-import org.openmarkov.java.classUtils.ClassUtils;
-import org.openmarkov.plugin.PluginSearch;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.Arrays;
+import java.util.Collection;
+import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.ServiceLoader;
+import java.util.function.Predicate;
 import java.util.stream.Stream;
 
 /**
- * Registry of the learning algorithms found on the classpath: the subclasses of {@link LearningAlgorithm} annotated
- * with {@link LearningAlgorithmType}.
+ * Registry of the learning algorithms that the modules declare as services implementing
+ * {@link LearningAlgorithmDescription}.
  */
 public class LearningAlgorithmManager {
 
     private static final Logger logger = LogManager.getLogger(LearningAlgorithmManager.class);
 
     public static final LearningAlgorithmManager INSTANCE = new LearningAlgorithmManager();
-    
-    // Attributes
-    private final List<Class<? extends LearningAlgorithm>> learningAlgorithms;
-    
-    public Stream<Class<? extends LearningAlgorithm>> getLearningAlgorithms() {
-        return this.learningAlgorithms.stream();
-    }
-    
-    // Constructor
-    
-    /**
-     * Finds all learning algorithms using the plugin architecture, which means all those with the annotation
-     * corresponding to {@code LearningAlgorithmType} and stores them in a list.
-     */
+
+    /** The descriptions, by the class of their algorithm, in the order they were declared. */
+    private final Map<Class<? extends LearningAlgorithm>, LearningAlgorithmDescription> descriptions =
+            new LinkedHashMap<>();
+
+    /** Registers the algorithms declared by the modules. */
     private LearningAlgorithmManager() {
-        this.learningAlgorithms = LearningAlgorithmManager.findAllLearningAlgorithms().toList();
-    }
-    
-    /**
-     * Returns the {@code LearningAlgorithmType} annotation for the given algorithm class.
-     *
-     * @param plugin the algorithm class to inspect
-     * @return the {@code LearningAlgorithmType} annotation, or null if not present
-     */
-    public static LearningAlgorithmType info(Class<? extends LearningAlgorithm> plugin) {
-        return plugin.getAnnotation(LearningAlgorithmType.class);
+        this(ServiceLoader.load(LearningAlgorithmDescription.class).stream().map(ServiceLoader.Provider::get).toList());
     }
 
     /**
-     * Returns all registered generative (non-discriminative) learning algorithms, leaving out test classes.
+     * Registers the given algorithms.
+     *
+     * @throws IllegalStateException if two descriptions are of the same class of algorithm or have the same name
+     */
+    public LearningAlgorithmManager(Collection<? extends LearningAlgorithmDescription> descriptions) {
+        Map<String, LearningAlgorithmDescription> byName = new HashMap<>();
+        for (LearningAlgorithmDescription description : descriptions) {
+            LearningAlgorithmDescription sameClass = this.descriptions.putIfAbsent(description.algorithm(), description);
+            LearningAlgorithmDescription sameName = byName.putIfAbsent(description.name(), description);
+            LearningAlgorithmDescription other = (sameClass != null) ? sameClass : sameName;
+            if (other != null) {
+                throw new IllegalStateException("The learning algorithm descriptions " + other.getClass().getName()
+                                                + " and " + description.getClass().getName()
+                                                + " have the same class of algorithm or the same name");
+            }
+        }
+    }
+
+    /** Returns the classes of the registered algorithms. */
+    public Stream<Class<? extends LearningAlgorithm>> getLearningAlgorithms() {
+        return this.descriptions.keySet().stream();
+    }
+
+    /**
+     * Returns the description of a registered algorithm, or {@code null} if it is not registered.
+     */
+    public @Nullable LearningAlgorithmDescription descriptionOf(Class<? extends LearningAlgorithm> algorithm) {
+        return this.descriptions.get(algorithm);
+    }
+
+    /**
+     * Returns the description of an algorithm registered in {@link #INSTANCE}, or {@code null} if it is not
+     * registered.
+     */
+    public static @Nullable LearningAlgorithmDescription info(Class<? extends LearningAlgorithm> algorithm) {
+        return INSTANCE.descriptionOf(algorithm);
+    }
+
+    /**
+     * Returns the registered generative (non-discriminative) learning algorithms.
      */
     public Stream<Class<? extends LearningAlgorithm>> getGenerativeAlgorithms() {
-        return learningAlgorithms.stream()
-                                 .filter(ClassUtils::isProductionClass)
-                .filter(a -> !info(a).discriminative());
+        return algorithmsWhere(description -> !description.discriminative());
     }
 
     /**
      * Returns the registered generative learning algorithms that learn the links, so they need no model network.
      */
     public Stream<Class<? extends LearningAlgorithm>> getGenerativeAlgorithmsThatLearnTheStructure() {
-        return getGenerativeAlgorithms().filter(a -> info(a).learnsStructure());
+        return algorithmsWhere(description -> !description.discriminative() && description.learnsStructure());
     }
 
     /**
-     * Returns all registered discriminative learning algorithms, leaving out test classes.
+     * Returns the registered discriminative learning algorithms.
      */
     public Stream<Class<? extends LearningAlgorithm>> getDiscriminativeAlgorithms() {
-        return learningAlgorithms.stream()
-                                 .filter(ClassUtils::isProductionClass)
-                .filter(a -> info(a).discriminative());
+        return algorithmsWhere(LearningAlgorithmDescription::discriminative);
     }
-    
+
+    private Stream<Class<? extends LearningAlgorithm>> algorithmsWhere(
+            Predicate<LearningAlgorithmDescription> condition) {
+        return this.descriptions.values().stream().filter(condition).map(LearningAlgorithmDescription::algorithm);
+    }
+
     /**
      * Instantiates a learning algorithm by its class, using reflection to find a public constructor
      * whose parameters match the given ones in number and type; a {@code null} parameter matches any type.
@@ -142,19 +167,4 @@ public class LearningAlgorithmManager {
     private static Class<?> wrap(Class<?> type) {
         return type.isPrimitive() ? PRIMITIVE_TO_WRAPPER.get(type) : type;
     }
-    
-    
-    /**
-     * Finds all learning algorithms.
-     *
-     * @return the subclasses of {@code LearningAlgorithm} annotated with {@code LearningAlgorithmType}
-     */
-    private static @NotNull Stream<Class<? extends LearningAlgorithm>> findAllLearningAlgorithms() {
-        return PluginSearch.init()
-                           .annotatedWith(LearningAlgorithmType.class)
-                           .childrenOf(LearningAlgorithm.class)
-                           .stream();
-    }
-    
 }
-

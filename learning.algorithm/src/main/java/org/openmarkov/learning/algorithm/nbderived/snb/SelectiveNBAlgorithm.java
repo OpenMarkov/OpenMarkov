@@ -9,7 +9,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.constraint.MaxNumParents;
 import org.openmarkov.core.model.network.constraint.NoCycle;
 import org.openmarkov.learning.algorithm.nbderived.common.DiscriminativeAlgorithm;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
 import org.openmarkov.learning.metric.Metric;
@@ -23,8 +22,6 @@ import java.util.Collection;
  * classification accuracy that the metric computes. Searching forward, it starts with no feature linked to the
  * class and adds links; searching backward, it starts from naive Bayes and removes them.
  */
-@LearningAlgorithmType(name = "Selective naive Bayes", discriminative = true, supportsUnobservedVariables = false,
-		metrics = "Accuracy")
 public class SelectiveNBAlgorithm extends DiscriminativeAlgorithm {
     
     private double currentAccuracy = 0.0;

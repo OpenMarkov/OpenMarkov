@@ -7,6 +7,7 @@
 package org.openmarkov.integrationTests.plugins;
 
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.openmarkov.core.inference.InferenceAlgorithmFactory;
@@ -14,6 +15,9 @@ import org.openmarkov.core.localize.spi.LocalizeResourcesProvider;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.productTour.tour.ToursProvider;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
+import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
+import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
+import org.openmarkov.learning.core.algorithm.LearningAlgorithmManager;
 import org.openmarkov.plugin.PluginSearch;
 
 import java.io.IOException;
@@ -43,7 +47,7 @@ class EveryServiceProviderIsDeclaredInBothPlacesTest {
 
     static Stream<Class<?>> services() {
         return Stream.of(LocalizeResourcesProvider.class, ToolPlugin.class, ToursProvider.class,
-                         InferenceAlgorithmFactory.class);
+                         InferenceAlgorithmFactory.class, LearningAlgorithmDescription.class);
     }
 
     private static boolean fromTheTests(URL url) {
@@ -97,5 +101,12 @@ class EveryServiceProviderIsDeclaredInBothPlacesTest {
     @ParameterizedTest @MethodSource("services")
     void everyImplementationIsInTheModuleInfoOfItsModule(Class<?> service) throws IOException {
         assertEquals(implementations(service), inModuleDescriptors(service));
+    }
+
+    @Test
+    void everyLearningAlgorithmIsDescribed() {
+        assertEquals(implementations(LearningAlgorithm.class),
+                     LearningAlgorithmManager.INSTANCE.getLearningAlgorithms().map(Class::getName)
+                                                      .collect(Collectors.toCollection(TreeSet::new)));
     }
 }

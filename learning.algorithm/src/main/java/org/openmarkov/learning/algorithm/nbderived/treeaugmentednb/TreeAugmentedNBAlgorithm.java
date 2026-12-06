@@ -10,7 +10,6 @@ import org.openmarkov.core.model.network.constraint.MaxNumParents;
 import org.openmarkov.core.model.network.constraint.NoCycle;
 import org.openmarkov.learning.algorithm.nbderived.common.DiscriminativeAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.common.MaximumWeightSpanningTree;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
 import org.openmarkov.learning.metric.Metric;
@@ -24,8 +23,6 @@ import java.util.List;
  * spanning tree of the features, scored by the metric and directed away from the first feature of the network.
  * Each feature has at most two parents: the class and its parent in the tree.
  */
-@LearningAlgorithmType(name = "Tree augmented naive Bayes", discriminative = true, supportsUnobservedVariables = false,
-		metrics = "ConditionalMutualInformation")
 public class TreeAugmentedNBAlgorithm extends DiscriminativeAlgorithm {
 
     protected final MaximumWeightSpanningTree mwst = new MaximumWeightSpanningTree();

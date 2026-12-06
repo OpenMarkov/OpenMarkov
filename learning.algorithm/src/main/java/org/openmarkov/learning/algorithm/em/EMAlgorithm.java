@@ -28,7 +28,6 @@ import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.inference.algorithm.huginPropagation.ClusterPropagation.StorageLevel;
 import org.openmarkov.inference.algorithm.huginPropagation.HuginPropagation;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
 import org.openmarkov.learning.core.util.LearningEditMotivation;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
@@ -65,8 +64,6 @@ import java.util.concurrent.Callable;
  * "https://en.wikipedia.org/wiki/Expectation%E2%80%93maximization_algorithm">EM
  * Algorithm on Wikipedia</a>
  */
-@LearningAlgorithmType(name = "Expectation maximization (EM)", discriminative = false, supportsUnobservedVariables = true,
-        learnsStructure = false)
 public class EMAlgorithm extends LearningAlgorithm {
     
     private static final Logger logger = LogManager.getLogger(EMAlgorithm.class);

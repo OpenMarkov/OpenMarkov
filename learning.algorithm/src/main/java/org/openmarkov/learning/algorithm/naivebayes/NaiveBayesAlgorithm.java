@@ -5,7 +5,6 @@ import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
 import org.openmarkov.learning.core.util.LearningEditMotivation;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
@@ -17,7 +16,6 @@ import java.util.stream.Collectors;
  * Naive Bayes learning algorithm. Creates a star-shaped network structure where
  * the class variable is the parent of all feature variables with no inter-feature links.
  */
-@LearningAlgorithmType(name = "Naive Bayes", discriminative = true, supportsUnobservedVariables = false)
 public class NaiveBayesAlgorithm extends LearningAlgorithm implements IDiscriminativeBayes {
     
     

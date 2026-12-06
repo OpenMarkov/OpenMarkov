@@ -10,8 +10,7 @@ package org.openmarkov.learning.core.exception;
 import org.openmarkov.core.exception.IBundledOpenMarkovException;
 import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.model.network.Node;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
+import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -23,12 +22,13 @@ import java.util.stream.Collectors;
  */
 public class NodesWithoutProbabilityException extends OpenMarkovException {
 
-    public NodesWithoutProbabilityException(Class<? extends LearningAlgorithm> algorithmClass, List<Node> nodes) {
-        this.algorithmType = algorithmClass.getAnnotation(LearningAlgorithmType.class);
+    public NodesWithoutProbabilityException(LearningAlgorithmDescription algorithm, List<Node> nodes) {
+        this.algorithmName = algorithm.name();
         this.nodeNames = nodes.stream().map(Node::getName).collect(Collectors.joining(", "));
     }
 
-    public final LearningAlgorithmType algorithmType;
+    /** The name of the algorithm. */
+    public final String algorithmName;
     /** The names of the nodes without a table, separated by commas. */
     public final String nodeNames;
 

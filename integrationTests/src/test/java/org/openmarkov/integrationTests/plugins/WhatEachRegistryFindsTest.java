@@ -184,8 +184,13 @@ class WhatEachRegistryFindsTest {
             add("MetricManager", "class-conditioned " + metric, metrics.getMetricByName(metric).getName());
         }
         LearningAlgorithmManager algorithms = LearningAlgorithmManager.INSTANCE;
-        algorithms.getLearningAlgorithms().forEach(algorithm -> add("LearningAlgorithmManager", algorithm.getName(),
-                                                                    LearningAlgorithmManager.info(algorithm)));
+        algorithms.getLearningAlgorithms().forEach(algorithm -> {
+            var info = LearningAlgorithmManager.info(algorithm);
+            add("LearningAlgorithmManager", algorithm.getName(),
+                "name=" + info.name() + ", discriminative=" + info.discriminative() + ", supportsUnobservedVariables="
+                + info.supportsUnobservedVariables() + ", learnsStructure=" + info.learnsStructure() + ", metrics="
+                + info.metrics());
+        });
         add("LearningAlgorithmManager", "generative", names(algorithms.getGenerativeAlgorithms().toList()));
         add("LearningAlgorithmManager", "generative that learn the structure",
             names(algorithms.getGenerativeAlgorithmsThatLearnTheStructure().toList()));

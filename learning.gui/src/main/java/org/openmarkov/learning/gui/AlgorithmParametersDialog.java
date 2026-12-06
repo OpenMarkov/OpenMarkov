@@ -16,7 +16,8 @@ import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
+import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
+import org.openmarkov.learning.core.algorithm.LearningAlgorithmManager;
 
 import javax.swing.BorderFactory;
 import javax.swing.GroupLayout;
@@ -200,11 +201,11 @@ public abstract class AlgorithmParametersDialog extends JDialog {
 	}
 
 	/**
-	 * Returns the metric names declared in the algorithm's {@link LearningAlgorithmType#metrics()}.
+	 * Returns the metric names declared in the algorithm's {@link LearningAlgorithmDescription#metrics()}.
 	 */
 	protected String[] algorithmMetrics() {
 		AlgorithmConfiguration config = getClass().getAnnotation(AlgorithmConfiguration.class);
-		return config.algorithm().getAnnotation(LearningAlgorithmType.class).metrics();
+		return LearningAlgorithmManager.info(config.algorithm()).metrics().toArray(String[]::new);
 	}
 
 	/**

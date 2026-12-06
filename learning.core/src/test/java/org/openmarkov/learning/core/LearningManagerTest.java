@@ -36,7 +36,7 @@ public class LearningManagerTest {
 
         // We use algorithmName "Dummy" but since modelNetUse is null, it won't resolve
         // the class yet.
-        learningManager = new LearningManager(caseDatabase, DummyLearningAlgorithm.class, null, null);
+        learningManager = new LearningManager(caseDatabase, DummyLearningAlgorithm.DESCRIPTION, null, null);
     }
 
     @Test
@@ -91,7 +91,7 @@ public class LearningManagerTest {
         ModelNetUse use = new ModelNetUse(true, true, false, false, false, false);
 
         UnobservedVariablesException thrown = assertThrows(UnobservedVariablesException.class,
-                () -> new LearningManager(db, DummyLearningAlgorithm.class, modelNet, use));
+                () -> new LearningManager(db, DummyLearningAlgorithm.DESCRIPTION, modelNet, use));
 
         List<String> names = thrown.unobservedVariables.stream().map(Variable::getName).toList();
         assertEquals(List.of("C"), names);
@@ -108,7 +108,7 @@ public class LearningManagerTest {
         ModelNetUse use = new ModelNetUse(true, true, false, false, false, false);
 
         UnobservedVariablesException thrown = assertThrows(UnobservedVariablesException.class,
-                () -> new LearningManager(db, DummyLearningAlgorithm.class, modelNet, use));
+                () -> new LearningManager(db, DummyLearningAlgorithm.DESCRIPTION, modelNet, use));
 
         assertEquals("Algorithm Dummy does not support unobserved variables, which are: B, C",
                 thrown.getExceptionMessage());

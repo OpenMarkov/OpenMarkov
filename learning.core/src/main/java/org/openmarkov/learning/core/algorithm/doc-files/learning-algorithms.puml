@@ -5,12 +5,13 @@ skinparam classAttributeIconSize 0
 hide empty members
 
 package "learning.core" <<Rectangle>> {
-  class "@LearningAlgorithmType" as LearningAlgorithmType <<annotation>> {
-    name : String
-    discriminative : boolean
-    supportsUnobservedVariables : boolean
-    learnsStructure : boolean
-    metrics : String[]
+  interface LearningAlgorithmDescription {
+    algorithm() : Class
+    name() : String
+    discriminative() : boolean
+    supportsUnobservedVariables() : boolean
+    learnsStructure() : boolean
+    metrics() : List<String>
   }
   class LearningAlgorithmManager {
     {static} INSTANCE : LearningAlgorithmManager
@@ -59,7 +60,7 @@ package "learning.metric" <<Rectangle>> {
   }
 }
 
-LearningAlgorithmManager ..> LearningAlgorithmType : finds the subclasses of\nLearningAlgorithm that carry it
+LearningAlgorithmManager ..> LearningAlgorithmDescription : loads the ones the\nmodules declare as services
 LearningAlgorithmManager ..> LearningAlgorithm : instantiates
 
 LearningAlgorithm <|-- ScoreAndSearchAlgorithm
@@ -81,10 +82,10 @@ PCAlgorithm --> IndependenceTester
 ScoreAndSearchAlgorithm --> Metric : scores each\ncandidate edit
 MetricManager ..> Metric : creates by the name\nof its @MetricType
 
-note bottom of LearningAlgorithmType
-  Carried by the nine classes of
-  learning.algorithm that are neither
-  abstract nor interfaces.
+note bottom of LearningAlgorithmDescription
+  learning.algorithm has one for each
+  of its nine algorithms, declared in its
+  module-info and in META-INF/services.
 end note
 note top of MetricManager
   The parameter dialogs of learning.gui create

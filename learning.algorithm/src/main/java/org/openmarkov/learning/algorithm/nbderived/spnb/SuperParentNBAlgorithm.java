@@ -11,7 +11,6 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.DistinctLinks;
 import org.openmarkov.core.model.network.constraint.MaxNumParents;
 import org.openmarkov.learning.algorithm.nbderived.common.DiscriminativeAlgorithm;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
 import org.openmarkov.learning.core.util.ScoreEditMotivation;
@@ -34,8 +33,6 @@ import java.util.stream.Collectors;
  * whose only parent is the class) that most improves the accuracy. When created with {@code sp} true, a single
  * superparent is linked to all the orphans in one step.
  */
-@LearningAlgorithmType(name = "Superparent naive Bayes", discriminative = true, supportsUnobservedVariables = false,
-		metrics = "Accuracy")
 public class SuperParentNBAlgorithm extends DiscriminativeAlgorithm {
     
     

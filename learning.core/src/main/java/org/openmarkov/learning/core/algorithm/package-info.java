@@ -9,8 +9,9 @@
  * The learning algorithms and how they are found.
  *
  * <p>A {@link LearningAlgorithm} may change the structure of a network one edit at a time, choosing each edit from the
- * case database, and then learns its probability tables. {@link LearningAlgorithmManager} finds on the classpath the
- * subclasses that carry the annotation {@link LearningAlgorithmType}, which also says what each one can do. The
+ * case database, and then learns its probability tables. {@link LearningAlgorithmManager} knows the algorithms that
+ * the modules declare as services implementing {@link LearningAlgorithmDescription}, which also says what each one can
+ * do. The
  * first diagram shows the algorithms of the module {@code learning.algorithm} and how the score-and-search ones use
  * a {@code Metric} of the module {@code learning.metric}.
  *

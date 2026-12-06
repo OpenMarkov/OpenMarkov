@@ -23,7 +23,6 @@ import org.openmarkov.core.action.base.linkEdits.OrientLinkEdit;
 import org.openmarkov.core.action.base.linkEdits.RemoveLinkEdit;
 import org.openmarkov.learning.algorithm.pc.independencetester.CausalDirectionTester;
 import org.openmarkov.learning.algorithm.pc.independencetester.IndependenceTester;
-import org.openmarkov.learning.core.algorithm.LearningAlgorithmType;
 import org.openmarkov.learning.core.util.LearningEditMotivation;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
@@ -54,7 +53,6 @@ import java.util.*;
  *
  * @author Manuel Arias
  */
-@LearningAlgorithmType(name = "PC", discriminative = false, supportsUnobservedVariables = false)
 public class PCAlgorithm extends IndependenceRelationsAlgorithm
         implements PNEditListener {
 
