@@ -41,6 +41,7 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.constraint.ConstraintManager;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.constraint.OnlyContinuousVariables;
 import org.openmarkov.core.model.network.constraint.OnlyDiscreteVariables;
@@ -658,11 +659,12 @@ public class PGMXReader_0_2 {
     
     /**
      * Adds to {@code probNet} the constraints of {@code <AdditionalConstraints>}, each one named by the full name of
-     * its class.
+     * its class, which must be one of the constraints of {@link ConstraintManager}.
      *
      * @return {@code probNet}
      *
-     * @throws PGMXParserException.ConstraintNotFound if the class of a constraint does not exist or cannot be created
+     * @throws PGMXParserException.ConstraintNotFound if a name is not that of a known constraint, or the constraint
+     *                                                cannot be created
      */
     @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
     protected ProbNet getConstraints(Element root, ProbNet probNet)
@@ -673,9 +675,13 @@ public class PGMXReader_0_2 {
             List<Element> xmlConstraints = getXMLChildren(xmlConstraintsRoot);
             for (Element constraintElement : xmlConstraints) {
                 String constraintName = getElementName(constraintElement);
+                Class<? extends PNConstraint> constraintClass = ConstraintManager.findAllConstraints()
+                        .filter(known -> known.getName().equals(constraintName))
+                        .findFirst()
+                        .orElseThrow(() -> new PGMXParserException.ConstraintNotFound(constraintName, root));
                 try {
-                    probNet.addConstraint((PNConstraint) Class.forName(constraintName).getConstructor().newInstance());
-                } catch (InstantiationException | ClassNotFoundException | NoSuchMethodException |
+                    probNet.addConstraint(constraintClass.getConstructor().newInstance());
+                } catch (InstantiationException | NoSuchMethodException |
                          IllegalAccessException | java.lang.reflect.InvocationTargetException e) {
                     throw new PGMXParserException.ConstraintNotFound(constraintName, root);
                 }
