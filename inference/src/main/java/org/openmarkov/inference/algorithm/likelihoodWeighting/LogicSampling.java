@@ -7,7 +7,6 @@
 package org.openmarkov.inference.algorithm.likelihoodWeighting;
 
 import org.openmarkov.core.exception.*;
-import org.openmarkov.core.inference.annotation.InferenceAnnotation;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -25,7 +24,6 @@ import java.util.*;
  */
 
 
-@InferenceAnnotation(name = "LogicSampling")
 public class LogicSampling extends StochasticPropagation {
     
     public LogicSampling(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {

@@ -32,4 +32,10 @@ open module org.openmarkov.inference {
 	exports org.openmarkov.inference.heuristic.weightedMinFill;
 	exports org.openmarkov.inference.heuristic.minimalCliqueSize;
 	exports org.openmarkov.inference.heuristic.rollout;
+
+    provides org.openmarkov.core.inference.InferenceAlgorithmFactory with
+            org.openmarkov.inference.algorithm.huginPropagation.HuginPropagationFactory,
+            org.openmarkov.inference.algorithm.likelihoodWeighting.LikelihoodWeightingFactory,
+            org.openmarkov.inference.algorithm.likelihoodWeighting.LogicSamplingFactory,
+            org.openmarkov.inference.algorithm.variableElimination.tasks.VariableEliminationFactory;
 }

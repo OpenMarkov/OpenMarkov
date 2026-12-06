@@ -1,0 +1,4 @@
+org.openmarkov.inference.algorithm.huginPropagation.HuginPropagationFactory
+org.openmarkov.inference.algorithm.likelihoodWeighting.LikelihoodWeightingFactory
+org.openmarkov.inference.algorithm.likelihoodWeighting.LogicSamplingFactory
+org.openmarkov.inference.algorithm.variableElimination.tasks.VariableEliminationFactory

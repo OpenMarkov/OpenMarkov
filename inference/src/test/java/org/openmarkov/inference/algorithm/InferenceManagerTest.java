@@ -10,7 +10,9 @@ package org.openmarkov.inference.algorithm;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.inference.InferenceAlgorithm;
+import org.openmarkov.core.inference.InferenceAlgorithmFactory;
 import org.openmarkov.core.inference.annotation.InferenceManager;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
@@ -155,5 +157,26 @@ public class InferenceManagerTest {
         assertThrows(Exception.class,
                 () -> inferenceManager.getInferenceAlgorithmByName("HuginPropagation", influenceDiagram));
         assertEquals(0, influenceDiagram.copies);
+    }
+
+    /** An algorithm that refuses every network, under a given name and default role. */
+    private record Refusing(String name, boolean isTheDefault) implements InferenceAlgorithmFactory {
+        @Override public InferenceAlgorithm create(ProbNet probNet) throws NotEvaluableNetworkException {
+            throw new NotEvaluableNetworkException.NotApplicableNetwork(probNet, List.of());
+        }
+    }
+
+    @Tag(TestSpeed.FAST)
+    @Test
+    public void twoAlgorithmsWithTheSameNameAreRefused() {
+        assertThrows(IllegalStateException.class,
+                     () -> new InferenceManager(List.of(new Refusing("Same", false), new Refusing("Same", false))));
+    }
+
+    @Tag(TestSpeed.FAST)
+    @Test
+    public void twoDefaultAlgorithmsAreRefused() {
+        assertThrows(IllegalStateException.class,
+                     () -> new InferenceManager(List.of(new Refusing("One", true), new Refusing("Other", true))));
     }
 }

@@ -76,5 +76,6 @@ open module org.openmarkov.core {
     exports org.openmarkov.java.staticAnalysis;
 
     uses org.openmarkov.core.localize.spi.LocalizeResourcesProvider;
+    uses org.openmarkov.core.inference.InferenceAlgorithmFactory;
     provides org.openmarkov.core.localize.spi.LocalizeResourcesProvider with org.openmarkov.core.localize.CoreResourceBundleProvider;
 }

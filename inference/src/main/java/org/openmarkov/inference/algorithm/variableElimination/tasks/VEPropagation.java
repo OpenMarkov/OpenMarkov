@@ -11,7 +11,6 @@ import org.apache.logging.log4j.LogManager;
 import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.inference.MulticriteriaOptions;
-import org.openmarkov.core.inference.annotation.InferenceAnnotation;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.tasks.Propagation;
 import org.openmarkov.core.inference.tasks.TaskUtilities;
@@ -50,8 +49,7 @@ import java.util.stream.Collectors;
  * <p>
  * Output: a table for each utility or chance node
  * <p>
- * It registers itself under the name "VariableElimination" so that the inference manager can
- * offer it, and hand it out as the default algorithm wherever it applies.
+ * {@link VariableEliminationFactory} offers it to the inference manager.
  *
  * @author mluque
  * @author fjdiez
@@ -60,7 +58,6 @@ import java.util.stream.Collectors;
  * @author artasom
  */
 
-@InferenceAnnotation(name = "VariableElimination")
 public class VEPropagation extends VariableElimination implements Propagation {
     
     // Attributes

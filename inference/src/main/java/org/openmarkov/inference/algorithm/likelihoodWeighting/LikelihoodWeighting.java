@@ -11,7 +11,6 @@ import java.util.HashMap;
 import java.util.List;
 
 import org.openmarkov.core.exception.*;
-import org.openmarkov.core.inference.annotation.InferenceAnnotation;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -30,7 +29,6 @@ import org.openmarkov.core.model.network.potential.Potential;
  */
 
 
-@InferenceAnnotation(name = "LikelihoodWeighting")
 public class LikelihoodWeighting extends StochasticPropagation {
     
     public LikelihoodWeighting(ProbNet probNet) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {

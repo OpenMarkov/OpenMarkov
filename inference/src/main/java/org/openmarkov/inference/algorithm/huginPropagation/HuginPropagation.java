@@ -8,7 +8,6 @@
 package org.openmarkov.inference.algorithm.huginPropagation;
 
 import org.openmarkov.core.exception.*;
-import org.openmarkov.core.inference.annotation.InferenceAnnotation;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -30,7 +29,7 @@ import java.util.List;
  * @author fjdiez
  * @version 1.0
  */
-@InferenceAnnotation(name = "HuginPropagation") public class HuginPropagation extends ClusterPropagation {
+public class HuginPropagation extends ClusterPropagation {
 	// Constructor
 
 	/**

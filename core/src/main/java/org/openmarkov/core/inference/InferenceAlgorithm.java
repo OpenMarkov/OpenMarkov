@@ -28,6 +28,8 @@ import java.util.List;
 /**
  * Base class of the inference algorithms. It accepts a network only if the algorithm can evaluate its type and the
  * network meets its constraints and those the algorithm adds, and then works on a copy of it.
+ * <p>
+ * An algorithm is offered in the inference manager through an {@link InferenceAlgorithmFactory}.
  *
  * @author mluque
  * @author Manuel Arias

@@ -9,6 +9,7 @@ package org.openmarkov.integrationTests.plugins;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.openmarkov.core.inference.InferenceAlgorithmFactory;
 import org.openmarkov.core.localize.spi.LocalizeResourcesProvider;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.productTour.tour.ToursProvider;
@@ -41,7 +42,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class EveryServiceProviderIsDeclaredInBothPlacesTest {
 
     static Stream<Class<?>> services() {
-        return Stream.of(LocalizeResourcesProvider.class, ToolPlugin.class, ToursProvider.class);
+        return Stream.of(LocalizeResourcesProvider.class, ToolPlugin.class, ToursProvider.class,
+                         InferenceAlgorithmFactory.class);
     }
 
     private static boolean fromTheTests(URL url) {
