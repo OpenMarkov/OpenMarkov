@@ -322,6 +322,9 @@ El \hyperref[err:603]{error~603} sale de comprobar dos apuntes vistos de paso al
 \paragraph{Error añadido al analizar el sistema de plugins, el 6 de diciembre}
 El \hyperref[err:604]{error~604} se vio al estudiar cómo se descubren las clases en tiempo de ejecución (informe \path{OpenMarkov-Auxiliar/doc/Plugins/plugins-2026-12-06.pdf}).
 
+\paragraph{Errores añadidos al revisar la inversión de enlaces, el 6 de diciembre}
+Los \hyperref[err:605]{errores~605} a \hyperref[err:609]{609} salen de poner al día el punto F1-n del plan de cambios, que aplazaba la comprobación de restricciones de «Invert link» porque el menú la cubría. Se invirtió, en la ventana y sin ella, cada enlace que el menú deja invertir en las 308 redes distintas del repositorio, con deshacer y rehacer detrás; la \hyperref[nota:79]{nota~79}, el ciclo, sigue bloqueada por el menú.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -375,9 +378,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{602 errores}; 458 de ellos son defectos nuevos: 109 encontrados al
-comprobar o corregir los demás, 137 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión y 1 al analizar el sistema de plugins. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 546 pequeños, 55 medios y 1 grandes.
-De los 602, 450 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{607 errores}; 463 de ellos son defectos nuevos: 109 encontrados al
+comprobar o corregir los demás, 137 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins y 5 al revisar la inversión de enlaces del plan de cambios. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 551 pequeños, 55 medios y 1 grandes.
+De los 607, 450 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 202 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -388,7 +391,7 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:potenciales}. Operaciones con potenciales & 3 \\
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 26 \\
-\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 47 \\
+\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 52 \\
 \ref{sec:restricciones}. Restricciones de red & 4 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 30 \\
@@ -504,6 +507,11 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:483]{483} & Quitar el enlace de un padre y pegar el nodo sin él dejan relaciones distintas, y una de las dos impide evaluar & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:594]{594} & Tras cambiar el tipo de relación y hacer otra edición, «Cancel» no devuelve la relación original & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:601]{601} & Deshacer una sub-historia avisa de que sus ediciones se han deshecho antes de deshacerlas & \texttt{core} & S \hfill No\\
+\hyperref[err:605]{605} & Invertir un enlace entre dos instantes lo deja apuntando hacia atrás en el tiempo & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:606]{606} & Invertir un enlace puede hacer que una variable siempre observada dependa de una decisión & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:607]{607} & Si no puede recalcular las tablas, «Invert link» deja la red a medias y sin poder deshacer & \texttt{core} & S \hfill No\\
+\hyperref[err:608]{608} & Invertir un enlace borra sus restricciones y sus condiciones de revelación, y deshacer no las devuelve & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:609]{609} & Deshacer «Invert link» devuelve los enlaces en otro orden & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:restricciones}.\ Restricciones de red}}\\
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -5563,6 +5571,154 @@ Se vio al dibujar en la versión en C++ y Qt el diagrama del diálogo de propied
 Deshacer primero (\texttt{stack\allowbreak{}As\allowbreak{}Edit.\allowbreak{}undo()}) y avisar después, como \texttt{PNE\allowbreak{}Support.\allowbreak{}undo}.
 
 Prueba: un oyente que en \texttt{after\allowbreak{}Undoing\allowbreak{}Edit} mire si existe el enlace que una \texttt{Add\allowbreak{}Link\allowbreak{}Edit} de la sub-historia añadió lo encuentra ya quitado.
+
+% ══════════════════════════════════════════════════════════════════
+\setcounter{subsection}{604}
+\subsection[Invertir un enlace entre dos instantes lo deja apuntando hacia atrás en el tiempo]{«Invert link» sobre un enlace que va de un instante a otro posterior deja un enlace hacia atrás en el tiempo, que el tipo de red prohíbe, y la red se guarda y se abre así}\label{err:605}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, gui
+\fichakey{Paquete}org.openmarkov.core.action.base.linkEdits
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/InvertLinkAndUpdatePotentialsEdit.java:83-174} \newline \path{gui/src/main/java/org/openmarkov/gui/validator/LinkInversionWithPotentialsUpdateValidator.java:74-76}
+\fichakey{Comprobado}Ejecutándolo el 6-12-2026 con el jar compilado de \texttt{292574d0}, que solo se diferencia del código de hoy en comentarios: en la ventana, en una pantalla virtual, y sin ventana sobre todos los enlaces de las 308 redes distintas del repositorio
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:606]{error~606}, \hyperref[err:607]{error~607}, \hyperref[nota:79]{nota~79}
+\end{ficha}
+\paragraph{Qué pasa}
+El menú de un enlace ofrece «Invert link», que invierte la flecha y recalcula las dos tablas (\texttt{Invert\allowbreak{}Link\allowbreak{}And\allowbreak{}Update\allowbreak{}Potentials\allowbreak{}Edit}). La edición no comprueba ninguna restricción de la red; el menú la activa tras pedir a otra edición, \texttt{Invert\allowbreak{}Link\allowbreak{}Edit}, su comprobación previa, y esa comprobación no mira \texttt{No\allowbreak{}Backward\allowbreak{}Link}. En una red temporal, invertir \texttt{X~[0] → Y~[1]} deja \texttt{Y~[1] → X~[0]}: una variable de un instante influye en otra de un instante anterior. La ventana lo dibuja sin aviso, se puede guardar, y el fichero se vuelve a abrir con la red incumpliendo la restricción.
+
+En el repositorio, el menú lo permite en 74 enlaces, de diagramas de influencia de Markov como \texttt{MID-\allowbreak{}Cochlear} y \texttt{MID-\allowbreak{}CHD-\allowbreak{}Walker}.
+
+Medido en la ventana, con una red bayesiana dinámica de dos nodos:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+antes:   X [0]->Y [1]                incumple []
+menú:    «Invert link» activada
+después: Y [1]->X [0] (y así dibujado) incumple [NoBackwardLink]
+guardar y abrir: Y [1]->X [0]        incumple [NoBackwardLink]
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que la propia edición compruebe, antes de tocar nada, que la red que va a quedar no incumple ninguna restricción que la de ahora cumpla, y que el menú use esa comprobación en vez de la de \texttt{Invert\allowbreak{}Link\allowbreak{}Edit}. Así la regla vive en las restricciones y no en una lista escrita a mano.
+
+Prueba: en una red bayesiana dinámica, «Invert link» sobre \texttt{X~[0] → Y~[1]} sale desactivado, nombrando la restricción, y la edición ejecutada directamente se rechaza sin cambiar la red.
+
+% ══════════════════════════════════════════════════════════════════
+\setcounter{subsection}{605}
+\subsection[Invertir un enlace puede hacer que una variable siempre observada dependa de una decisión]{«Invert link» puede hacer que una variable marcada como siempre observada pase a descender de una decisión, que la red prohíbe: lo provocan la flecha invertida y los enlaces que la edición añade al repartir los padres}\label{err:606}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, gui
+\fichakey{Paquete}org.openmarkov.core.action.base.linkEdits
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/InvertLinkAndUpdatePotentialsEdit.java:83-174} \newline \path{gui/src/main/java/org/openmarkov/gui/validator/LinkInversionWithPotentialsUpdateValidator.java:74-76}
+\fichakey{Comprobado}Ejecutándolo el 6-12-2026 con el jar compilado de \texttt{292574d0}, que solo se diferencia del código de hoy en comentarios: en la ventana, en una pantalla virtual, y sin ventana sobre todos los enlaces de las 308 redes distintas del repositorio
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:605]{error~605}
+\end{ficha}
+\paragraph{Qué pasa}
+Invertir \texttt{X → Y} recalculando las tablas obliga a que X e Y compartan padres: cada padre de Y pasa a serlo también de X, y al revés. La comprobación que el menú pide prestada a \texttt{Invert\allowbreak{}Link\allowbreak{}Edit} solo mira la flecha invertida, no esos enlaces nuevos, y tampoco mira \texttt{No\allowbreak{}Always\allowbreak{}Observed\allowbreak{}Descendant\allowbreak{}Of\allowbreak{}Decision}. Si X está marcada como siempre observada y Y tiene un antecesor que es una decisión, X queda descendiendo de la decisión: la red dice a la vez que X se conoce siempre y que depende de lo que se decida.
+
+En el repositorio, el menú lo permite en 100 enlaces, de \texttt{DAN-\allowbreak{}3-\allowbreak{}test-\allowbreak{}problem} y \texttt{DAN-\allowbreak{}4-\allowbreak{}test-\allowbreak{}problem}.
+
+Medido en la ventana, con un diagrama de influencia \texttt{D → C → Y}, \texttt{X → Y} y X siempre observada:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+antes:   C->Y, D->C, X->Y              incumple []
+menú:    «Invert link» sobre X->Y activada
+después: C->X, C->Y, D->C, Y->X        incumple [NoAlwaysObservedDescendantOfDecision]
+guardar y abrir: la misma red, incumpliendo la misma restricción
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+El mismo arreglo que el \hyperref[err:605]{error~605}: comprobar la red que va a quedar, con la flecha invertida y los enlaces nuevos, contra todas las restricciones.
+
+Prueba: en ese diagrama, «Invert link» sobre \texttt{X → Y} sale desactivado nombrando la restricción, y la edición se rechaza sin cambiar la red.
+
+% ══════════════════════════════════════════════════════════════════
+\setcounter{subsection}{606}
+\subsection[Si no puede recalcular las tablas, «Invert link» deja la red a medias y sin poder deshacer]{Si una de las dos relaciones no se puede pasar a tabla, «Invert link» avisa del error pero deja la flecha invertida con las tablas viejas; el dibujo sigue mostrando la flecha original, no se puede deshacer, y al guardar la red se abre con las dos flechas, formando un ciclo}\label{err:607}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.action.base.linkEdits
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/InvertLinkAndUpdatePotentialsEdit.java:83-174}
+\fichakey{Comprobado}Ejecutándolo el 6-12-2026 con el jar compilado de \texttt{292574d0}, que solo se diferencia del código de hoy en comentarios: en la ventana, en una pantalla virtual, y sin ventana sobre todos los enlaces de las 308 redes distintas del repositorio
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[nota:142]{nota~142}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{do\allowbreak{}Edit} quita \texttt{X → Y} y pone \texttt{Y → X} (líneas 92 y 94) antes de pasar a tabla las relaciones de X e Y (líneas 126 y 135). Si una no se puede pasar a tabla ---un árbol que depende de una variable numérica sin hallazgo, una variable numérica con relación uniforme, una tabla demasiado grande---, la edición falla, pero la flecha ya está invertida y \texttt{PNEdit.\allowbreak{}execute\allowbreak{}Edit} no deshace lo hecho. La ventana muestra el error y sigue dibujando \texttt{X → Y}, porque solo se redibuja cuando la edición termina bien; la red, en cambio, tiene \texttt{Y → X} y la tabla de Y sigue condicionada a X, que ya no es su padre. La edición no entra en el historial, así que «Undo» no la deshace, y la red no figura como modificada. Si el usuario guarda, el fichero tiene las dos flechas y se abre con un ciclo.
+
+En el repositorio pasa en 291 de los 4\,104 enlaces que el menú deja invertir, de 35 redes distintas, entre ellas \texttt{MID-\allowbreak{}Cochlear}, \texttt{MID-\allowbreak{}HPV}, \texttt{MID-\allowbreak{}mammography}, \texttt{DAN-\allowbreak{}king} y \texttt{POMDP-\allowbreak{}coffee-\allowbreak{}robot}.
+
+Medido en la ventana, con una red bayesiana \texttt{X → Y}, Y numérica y relación uniforme:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+diálogo:   «Numeric variable needs a finding»
+red:       Y->X        dibujado: X->Y
+tablas:    X: [X]      Y: [Y, X]
+¿se puede deshacer? no   ¿modificada? no
+Undo, Redo, Undo: la red sigue con Y->X
+guardar y abrir:  X->Y y Y->X    incumple [NoCycle]
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Calcular las dos tablas nuevas antes de tocar los enlaces: si el cálculo falla, la red queda como estaba.
+
+Prueba: con Y numérica y relación uniforme, la edición falla con \texttt{Numeric\allowbreak{}Variable\allowbreak{}Needs\allowbreak{}A\allowbreak{}Finding} y la red, enlaces y tablas, es la de antes.
+
+% ══════════════════════════════════════════════════════════════════
+\setcounter{subsection}{607}
+\subsection[Invertir un enlace borra sus restricciones y sus condiciones de revelación, y deshacer no las devuelve]{«Invert link» sobre un enlace con restricciones o con condiciones de revelación las borra sin avisar, y deshacer devuelve el enlace sin ellas}\label{err:608}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, gui
+\fichakey{Paquete}org.openmarkov.core.action.base.linkEdits
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/InvertLinkAndUpdatePotentialsEdit.java:92, 176-191}
+\fichakey{Comprobado}Ejecutándolo sin ventana el 6-12-2026 con el jar compilado de \texttt{292574d0}, que solo se diferencia del código de hoy en comentarios sobre todos los enlaces de las 308 redes distintas del repositorio
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:27]{error~27}
+\end{ficha}
+\paragraph{Qué pasa}
+Un enlace puede llevar restricciones (combinaciones de estados del padre y del hijo que no pueden darse) y, en un análisis de decisiones, condiciones de revelación (los estados del padre con los que se llega a conocer el hijo). Ambas cosas viven en el objeto del enlace. La edición borra ese objeto y crea uno nuevo en sentido contrario, así que se pierden; las tablas nuevas se calculan además sin tener en cuenta las restricciones. Al deshacer, la edición crea otra vez \texttt{X → Y} desde cero, sin restricciones ni condiciones, de modo que tampoco «Undo» las devuelve. \texttt{Remove\allowbreak{}Link\allowbreak{}Edit} sí las repone al deshacer.
+
+En el repositorio, el menú lo permite en 22 enlaces, de \texttt{DAN-\allowbreak{}dating}, \texttt{DAN-\allowbreak{}king} y \texttt{DAN-\allowbreak{}used-\allowbreak{}car-\allowbreak{}buyer}.
+
+Medido en \texttt{DAN-\allowbreak{}king-\allowbreak{}1-\allowbreak{}0.pgmx}, invirtiendo \texttt{Wedding → Offspring} y deshaciendo:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+antes:            Wedding->Offspring restricciones [1, 1, 0, 1], revelación [yes, no]
+tras deshacer:    Wedding->Offspring   (sin restricciones ni revelación)
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+No ofrecer la inversión de un enlace con restricciones o condiciones de revelación, y rechazarla en la edición, diciendo por qué. Llevarlas al enlace invertido no sirve: las condiciones de revelación solo tienen sentido en un sentido, y las restricciones cambiarían las tablas recalculadas.
+
+Prueba: «Invert link» sobre \texttt{Wedding → Offspring} sale desactivado diciendo por qué, y la edición se rechaza sin cambiar la red.
+
+% ══════════════════════════════════════════════════════════════════
+\setcounter{subsection}{608}
+\subsection[Deshacer «Invert link» devuelve los enlaces en otro orden]{Deshacer «Invert link» vuelve a poner la flecha original al final de las listas de enlaces, de padres y de hijos, así que la red guardada no es la de antes}\label{err:609}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.action.base.linkEdits
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/InvertLinkAndUpdatePotentialsEdit.java:176-191}
+\fichakey{Comprobado}Ejecutándolo sin ventana el 6-12-2026 con el jar compilado de \texttt{292574d0}, que solo se diferencia del código de hoy en comentarios sobre todos los enlaces de las 308 redes distintas del repositorio
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:608]{error~608}
+\end{ficha}
+\paragraph{Qué pasa}
+Al deshacer, la edición borra \texttt{Y → X} y añade \texttt{X → Y}, que el grafo pone al final de cada lista. La red tiene los mismos enlaces y las mismas tablas, pero en otro orden: Y lista sus padres en otro orden y el fichero guardado escribe los enlaces en otro orden. Es lo que \texttt{Undo\allowbreak{}Restores\allowbreak{}The\allowbreak{}Network\allowbreak{}Test} considera un deshacer que no devuelve la red; su caso de esta edición pasa porque invierte el último enlace de la red.
+
+En el repositorio pasa en 2\,816 de los 4\,104 enlaces que el menú deja invertir (22 de ellos son los del \hyperref[err:608]{error~608}, que además pierden las restricciones).
+
+Medido en \texttt{BN-\allowbreak{}alarm-\allowbreak{}1-\allowbreak{}0.pgmx}, invirtiendo \texttt{HYPOVOLEMIA → LVEDVOLUME} y deshaciendo: el fichero solo difiere en que ese enlace pasa del primer lugar al último.
+\paragraph{Cómo arreglarlo}
+Guardar, antes de invertir, las listas de enlaces, padres e hijos de los nodos que la edición toca, y reponerlas al deshacer; lo mismo al rehacer con las de después.
+
+Prueba: en una red con varios enlaces, invertir uno que no sea el último, deshacer, y el fichero escrito es idéntico al de antes; rehacer da el mismo fichero que tras invertir.
 
 \section{Restricciones de red}\label{sec:restricciones}
 
@@ -32759,6 +32915,11 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:602]{Error 602} & hallazgo nuevo, al portar OpenMarkov a C++/Qt \\
 \hyperref[err:603]{Error 603} & hallazgo nuevo, visto al comprobar los errores 596 a 598 el 5-12-2026 \\
 \hyperref[err:604]{Error 604} & hallazgo nuevo, visto al analizar el sistema de plugins el 6-12-2026 \\
+\hyperref[err:605]{Error 605} & plan de cambios, F1-n; hallazgo nuevo, visto al revisar la inversión de enlaces el 6-12-2026 \\
+\hyperref[err:606]{Error 606} & plan de cambios, F1-n; hallazgo nuevo, visto al revisar la inversión de enlaces el 6-12-2026 \\
+\hyperref[err:607]{Error 607} & plan de cambios, F1-n; hallazgo nuevo, visto al revisar la inversión de enlaces el 6-12-2026 \\
+\hyperref[err:608]{Error 608} & plan de cambios, F1-n; hallazgo nuevo, visto al revisar la inversión de enlaces el 6-12-2026 \\
+\hyperref[err:609]{Error 609} & plan de cambios, F1-n; hallazgo nuevo, visto al revisar la inversión de enlaces el 6-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
