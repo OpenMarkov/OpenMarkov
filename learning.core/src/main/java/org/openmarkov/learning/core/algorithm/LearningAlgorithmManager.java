@@ -35,12 +35,13 @@ public class LearningAlgorithmManager {
     public static final LearningAlgorithmManager INSTANCE = new LearningAlgorithmManager();
 
     /** The descriptions, by the class of their algorithm, in the order they were declared. */
-    private final Map<Class<? extends LearningAlgorithm>, LearningAlgorithmDescription> descriptions =
+    private final Map<Class<? extends LearningAlgorithm>, LearningAlgorithmDescription<?>> descriptions =
             new LinkedHashMap<>();
 
     /** Registers the algorithms declared by the modules. */
     private LearningAlgorithmManager() {
-        this(ServiceLoader.load(LearningAlgorithmDescription.class).stream().map(ServiceLoader.Provider::get).toList());
+        this(ServiceLoader.load(LearningAlgorithmDescription.class).stream()
+                          .<LearningAlgorithmDescription<?>>map(ServiceLoader.Provider::get).toList());
     }
 
     /**
@@ -48,12 +49,12 @@ public class LearningAlgorithmManager {
      *
      * @throws IllegalStateException if two descriptions are of the same class of algorithm or have the same name
      */
-    public LearningAlgorithmManager(Collection<? extends LearningAlgorithmDescription> descriptions) {
-        Map<String, LearningAlgorithmDescription> byName = new HashMap<>();
-        for (LearningAlgorithmDescription description : descriptions) {
-            LearningAlgorithmDescription sameClass = this.descriptions.putIfAbsent(description.algorithm(), description);
-            LearningAlgorithmDescription sameName = byName.putIfAbsent(description.name(), description);
-            LearningAlgorithmDescription other = (sameClass != null) ? sameClass : sameName;
+    public LearningAlgorithmManager(Collection<? extends LearningAlgorithmDescription<?>> descriptions) {
+        Map<String, LearningAlgorithmDescription<?>> byName = new HashMap<>();
+        for (LearningAlgorithmDescription<?> description : descriptions) {
+            LearningAlgorithmDescription<?> sameClass = this.descriptions.putIfAbsent(description.algorithm(), description);
+            LearningAlgorithmDescription<?> sameName = byName.putIfAbsent(description.name(), description);
+            LearningAlgorithmDescription<?> other = (sameClass != null) ? sameClass : sameName;
             if (other != null) {
                 throw new IllegalStateException("The learning algorithm descriptions " + other.getClass().getName()
                                                 + " and " + description.getClass().getName()
@@ -70,7 +71,7 @@ public class LearningAlgorithmManager {
     /**
      * Returns the description of a registered algorithm, or {@code null} if it is not registered.
      */
-    public @Nullable LearningAlgorithmDescription descriptionOf(Class<? extends LearningAlgorithm> algorithm) {
+    public @Nullable LearningAlgorithmDescription<?> descriptionOf(Class<? extends LearningAlgorithm> algorithm) {
         return this.descriptions.get(algorithm);
     }
 
@@ -78,7 +79,7 @@ public class LearningAlgorithmManager {
      * Returns the description of an algorithm registered in {@link #INSTANCE}, or {@code null} if it is not
      * registered.
      */
-    public static @Nullable LearningAlgorithmDescription info(Class<? extends LearningAlgorithm> algorithm) {
+    public static @Nullable LearningAlgorithmDescription<?> info(Class<? extends LearningAlgorithm> algorithm) {
         return INSTANCE.descriptionOf(algorithm);
     }
 
@@ -104,7 +105,7 @@ public class LearningAlgorithmManager {
     }
 
     private Stream<Class<? extends LearningAlgorithm>> algorithmsWhere(
-            Predicate<LearningAlgorithmDescription> condition) {
+            Predicate<LearningAlgorithmDescription<?>> condition) {
         return this.descriptions.values().stream().filter(condition).map(LearningAlgorithmDescription::algorithm);
     }
 

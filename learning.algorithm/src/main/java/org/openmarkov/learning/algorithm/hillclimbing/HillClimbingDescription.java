@@ -6,6 +6,9 @@
  */
 package org.openmarkov.learning.algorithm.hillclimbing;
 
+import org.openmarkov.core.model.database.CaseDatabase;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.learning.metric.annotation.MetricManager;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 
@@ -14,7 +17,7 @@ import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
  *
  * @author Manuel Arias
  */
-public class HillClimbingDescription implements LearningAlgorithmDescription {
+public class HillClimbingDescription implements LearningAlgorithmDescription<HillClimbingParameters> {
 
     @Override public Class<? extends LearningAlgorithm> algorithm() {
         return HillClimbingAlgorithm.class;
@@ -30,5 +33,14 @@ public class HillClimbingDescription implements LearningAlgorithmDescription {
 
     @Override public boolean supportsUnobservedVariables() {
         return false;
+    }
+
+    @Override public HillClimbingParameters defaultParameters() {
+        return HillClimbingParameters.DEFAULT;
+    }
+
+    @Override public LearningAlgorithm create(ProbNet probNet, CaseDatabase caseDatabase, HillClimbingParameters parameters) {
+        return new HillClimbingAlgorithm(probNet, caseDatabase, parameters.alpha(),
+                new MetricManager().createInstance(parameters.metric(), parameters.alpha()), parameters.maxNumParents());
     }
 }

@@ -22,7 +22,7 @@ import java.util.stream.Collectors;
  */
 public class NodesWithoutProbabilityException extends OpenMarkovException {
 
-    public NodesWithoutProbabilityException(LearningAlgorithmDescription algorithm, List<Node> nodes) {
+    public NodesWithoutProbabilityException(LearningAlgorithmDescription<?> algorithm, List<Node> nodes) {
         this.algorithmName = algorithm.name();
         this.nodeNames = nodes.stream().map(Node::getName).collect(Collectors.joining(", "));
     }

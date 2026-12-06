@@ -6,6 +6,9 @@
  */
 package org.openmarkov.learning.algorithm.nbderived.kdb;
 
+import org.openmarkov.core.model.database.CaseDatabase;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.learning.metric.annotation.MetricManager;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 
@@ -16,7 +19,7 @@ import java.util.List;
  *
  * @author Manuel Arias
  */
-public class KDBDescription implements LearningAlgorithmDescription {
+public class KDBDescription implements LearningAlgorithmDescription<KDBParameters> {
 
     @Override public Class<? extends LearningAlgorithm> algorithm() {
         return KDBAlgorithm.class;
@@ -36,5 +39,15 @@ public class KDBDescription implements LearningAlgorithmDescription {
 
     @Override public List<String> metrics() {
         return List.of("ConditionalMutualInformation", "MutualInformation");
+    }
+
+    @Override public KDBParameters defaultParameters() {
+        return KDBParameters.DEFAULT;
+    }
+
+    @Override public LearningAlgorithm create(ProbNet probNet, CaseDatabase caseDatabase, KDBParameters parameters) {
+        return new KDBAlgorithm(probNet, caseDatabase,
+                new MetricManager().createInstance(metrics().get(0)), new MetricManager().createInstance(metrics().get(1)),
+                parameters.alpha(), parameters.kDependence());
     }
 }

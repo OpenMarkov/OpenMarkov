@@ -6,11 +6,15 @@
  */
 package org.openmarkov.learning.core.algorithm;
 
+import org.openmarkov.core.model.database.CaseDatabase;
+import org.openmarkov.core.model.network.ProbNet;
+
 import java.util.List;
 
 /**
- * Describes a learning algorithm for {@link LearningAlgorithmManager}: its class, its name and what it can do. It is
- * created with its public constructor without arguments.
+ * Describes a learning algorithm for {@link LearningAlgorithmManager}: its class, its name, what it can do, its
+ * parameters, of type {@code P}, and how to create it with them. It is created with its public constructor without
+ * arguments.
  * <p>
  * A new algorithm is offered by a class implementing this interface, declared in two places of its module: in
  * {@code module-info.java}, with
@@ -21,7 +25,7 @@ import java.util.List;
  *
  * @author Manuel Arias
  */
-public interface LearningAlgorithmDescription {
+public interface LearningAlgorithmDescription<P> {
 
     /** The class of the algorithm described. */
     Class<? extends LearningAlgorithm> algorithm();
@@ -49,4 +53,10 @@ public interface LearningAlgorithmDescription {
     default List<String> metrics() {
         return List.of();
     }
+
+    /** The parameters used when nobody has chosen others. */
+    P defaultParameters();
+
+    /** Creates the algorithm that learns {@code probNet} from {@code caseDatabase} with {@code parameters}. */
+    LearningAlgorithm create(ProbNet probNet, CaseDatabase caseDatabase, P parameters);
 }

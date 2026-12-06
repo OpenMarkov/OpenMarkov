@@ -88,7 +88,7 @@ public class LearningManager {
      * {@link #LearningManager(CaseDatabase, Class, ProbNet, ModelNetUse)} does. With no description, the network is not
      * checked against what the algorithm can do, and a model network cannot be used.
      */
-    public LearningManager(CaseDatabase caseDatabase, @Nullable LearningAlgorithmDescription algorithm, ProbNet modelNet,
+    public LearningManager(CaseDatabase caseDatabase, @Nullable LearningAlgorithmDescription<?> algorithm, ProbNet modelNet,
                            ModelNetUse modelNetUse)
             throws EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException {
         
@@ -111,7 +111,7 @@ public class LearningManager {
     }
     
     /** Refuses an algorithm that does not learn links when a node of the network it starts from has no table. */
-    private static void checkEachNodeHasATable(@Nullable LearningAlgorithmDescription algorithm, ProbNet probNet)
+    private static void checkEachNodeHasATable(@Nullable LearningAlgorithmDescription<?> algorithm, ProbNet probNet)
             throws NodesWithoutProbabilityException {
         if (algorithm == null || algorithm.learnsStructure()) {
             return;
@@ -203,7 +203,7 @@ public class LearningManager {
      *
      * @return the network to be learned
      */
-    private ProbNet applyModelNet(@Nullable LearningAlgorithmDescription algorithm, CaseDatabase database,
+    private ProbNet applyModelNet(@Nullable LearningAlgorithmDescription<?> algorithm, CaseDatabase database,
                                   ProbNet modelNet, ModelNetUse modelNetUse) throws UnobservedVariablesException {
         
         ProbNet probNet = null;

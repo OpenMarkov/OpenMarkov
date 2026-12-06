@@ -6,6 +6,9 @@
  */
 package org.openmarkov.learning.algorithm.naivebayes;
 
+import org.openmarkov.core.model.database.CaseDatabase;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.learning.core.algorithm.AlphaParameters;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 
@@ -14,7 +17,7 @@ import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
  *
  * @author Manuel Arias
  */
-public class NaiveBayesDescription implements LearningAlgorithmDescription {
+public class NaiveBayesDescription implements LearningAlgorithmDescription<AlphaParameters> {
 
     @Override public Class<? extends LearningAlgorithm> algorithm() {
         return NaiveBayesAlgorithm.class;
@@ -30,5 +33,13 @@ public class NaiveBayesDescription implements LearningAlgorithmDescription {
 
     @Override public boolean supportsUnobservedVariables() {
         return false;
+    }
+
+    @Override public AlphaParameters defaultParameters() {
+        return AlphaParameters.DEFAULT;
+    }
+
+    @Override public LearningAlgorithm create(ProbNet probNet, CaseDatabase caseDatabase, AlphaParameters parameters) {
+        return new NaiveBayesAlgorithm(probNet, caseDatabase, parameters.alpha());
     }
 }

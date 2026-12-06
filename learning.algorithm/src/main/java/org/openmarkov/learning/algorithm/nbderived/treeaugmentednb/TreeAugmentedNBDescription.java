@@ -6,6 +6,10 @@
  */
 package org.openmarkov.learning.algorithm.nbderived.treeaugmentednb;
 
+import org.openmarkov.core.model.database.CaseDatabase;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.learning.core.algorithm.AlphaParameters;
+import org.openmarkov.learning.metric.annotation.MetricManager;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 
@@ -16,7 +20,7 @@ import java.util.List;
  *
  * @author Manuel Arias
  */
-public class TreeAugmentedNBDescription implements LearningAlgorithmDescription {
+public class TreeAugmentedNBDescription implements LearningAlgorithmDescription<AlphaParameters> {
 
     @Override public Class<? extends LearningAlgorithm> algorithm() {
         return TreeAugmentedNBAlgorithm.class;
@@ -36,5 +40,14 @@ public class TreeAugmentedNBDescription implements LearningAlgorithmDescription 
 
     @Override public List<String> metrics() {
         return List.of("ConditionalMutualInformation");
+    }
+
+    @Override public AlphaParameters defaultParameters() {
+        return AlphaParameters.DEFAULT;
+    }
+
+    @Override public LearningAlgorithm create(ProbNet probNet, CaseDatabase caseDatabase, AlphaParameters parameters) {
+        return new TreeAugmentedNBAlgorithm(probNet, caseDatabase,
+                new MetricManager().createInstance(metrics().get(0)), parameters.alpha());
     }
 }

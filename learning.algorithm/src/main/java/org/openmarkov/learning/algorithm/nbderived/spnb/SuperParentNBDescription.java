@@ -6,6 +6,9 @@
  */
 package org.openmarkov.learning.algorithm.nbderived.spnb;
 
+import org.openmarkov.core.model.database.CaseDatabase;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.learning.metric.annotation.MetricManager;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 
@@ -16,7 +19,7 @@ import java.util.List;
  *
  * @author Manuel Arias
  */
-public class SuperParentNBDescription implements LearningAlgorithmDescription {
+public class SuperParentNBDescription implements LearningAlgorithmDescription<SuperParentNBParameters> {
 
     @Override public Class<? extends LearningAlgorithm> algorithm() {
         return SuperParentNBAlgorithm.class;
@@ -36,5 +39,14 @@ public class SuperParentNBDescription implements LearningAlgorithmDescription {
 
     @Override public List<String> metrics() {
         return List.of("Accuracy");
+    }
+
+    @Override public SuperParentNBParameters defaultParameters() {
+        return SuperParentNBParameters.DEFAULT;
+    }
+
+    @Override public LearningAlgorithm create(ProbNet probNet, CaseDatabase caseDatabase, SuperParentNBParameters parameters) {
+        return new SuperParentNBAlgorithm(probNet, caseDatabase,
+                new MetricManager().createInstance(metrics().get(0)), parameters.alpha(), parameters.sameSuperParent());
     }
 }

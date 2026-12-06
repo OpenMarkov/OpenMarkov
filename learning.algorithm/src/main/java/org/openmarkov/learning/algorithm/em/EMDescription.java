@@ -6,6 +6,9 @@
  */
 package org.openmarkov.learning.algorithm.em;
 
+import org.openmarkov.core.model.database.CaseDatabase;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.learning.core.algorithm.AlphaParameters;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 
@@ -14,7 +17,7 @@ import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
  *
  * @author Manuel Arias
  */
-public class EMDescription implements LearningAlgorithmDescription {
+public class EMDescription implements LearningAlgorithmDescription<AlphaParameters> {
 
     @Override public Class<? extends LearningAlgorithm> algorithm() {
         return EMAlgorithm.class;
@@ -34,5 +37,13 @@ public class EMDescription implements LearningAlgorithmDescription {
 
     @Override public boolean learnsStructure() {
         return false;
+    }
+
+    @Override public AlphaParameters defaultParameters() {
+        return AlphaParameters.DEFAULT;
+    }
+
+    @Override public LearningAlgorithm create(ProbNet probNet, CaseDatabase caseDatabase, AlphaParameters parameters) {
+        return new EMAlgorithm(probNet, caseDatabase, parameters.alpha());
     }
 }

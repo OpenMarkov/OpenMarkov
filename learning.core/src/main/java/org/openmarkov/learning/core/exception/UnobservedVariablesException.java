@@ -27,7 +27,7 @@ public class UnobservedVariablesException extends OpenMarkovException {
      * @param algorithm       the learning algorithm that cannot handle unobserved variables
      * @param latentVariables the list of variables present in the model net but absent from the database
      */
-    public UnobservedVariablesException(LearningAlgorithmDescription algorithm, List<Variable> latentVariables) {
+    public UnobservedVariablesException(LearningAlgorithmDescription<?> algorithm, List<Variable> latentVariables) {
         this.algorithmName = algorithm.name();
         this.algorithmClass = algorithm.algorithm();
         this.unobservedVariables = latentVariables;
