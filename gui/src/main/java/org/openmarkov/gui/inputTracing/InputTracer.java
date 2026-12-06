@@ -7,7 +7,6 @@ import org.openmarkov.gui.bindings.Input;
 
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
-import java.lang.invoke.MethodHandles;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -18,16 +17,12 @@ import java.util.stream.Collectors;
 /**
  * The keys, mouse buttons and wheel direction held after the last input event and before it, which the input
  * bindings compare to tell whether an input has just been gained or lost. {@link GlobalInputTracker} updates it;
- * loading this class installs that tracker.
+ * loading this class starts that tracker.
  */
 public class InputTracer {
 
     static {
-        try {
-            MethodHandles.lookup().ensureInitialized(GlobalInputTracker.class);
-        } catch (IllegalAccessException _) {
-            OpenMarkovLogger.LOGGER.error("Could not force to initialize the Global Input Tracker, meaning global inputs might not be read.");
-        }
+        GlobalInputTracker.start();
     }
 
     public static final InputTracer INSTANCE = new InputTracer();

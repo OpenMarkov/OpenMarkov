@@ -10,9 +10,9 @@ package org.openmarkov.gui.dialog;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.logging.OpenMarkovLogger;
 import org.openmarkov.gui.configuration.GUIColors;
+import org.openmarkov.gui.inputTracing.GlobalInputTracker;
 import org.openmarkov.gui.loader.element.ImageLoader;
 import org.openmarkov.gui.window.MainGUI;
-import org.openmarkov.plugin.PluginSearch;
 
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -32,8 +32,8 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Splash screen shown while OpenMarkov loads its texts, its preferences and the classes of its plugins, with a
- * progress bar and a message for each step.
+ * Splash screen shown while OpenMarkov loads its texts and its preferences, with a progress bar and a message for
+ * each step.
  *
  * @author jlgozalo
  * @version 1.1
@@ -64,15 +64,7 @@ public class SplashScreenLoader {
     private static List<Operation> LOADING_OPERATIONS = Arrays.asList(
             new Operation("Loading texts", 0, StringDatabase::getUniqueInstance),
             new Operation("Loading preferences", 30, MainGUI::doReadPreferences),
-            new Operation("Loading resources", 50, () -> PluginSearch.init().stream().forEach(openmarkovClass -> {
-                try {
-                    Class.forName(openmarkovClass.getName(), true, openmarkovClass.getClassLoader());
-                } catch (ClassNotFoundException e) {
-                    OpenMarkovLogger.LOGGER.error(e);
-                }
-            })),
-            new Operation("Starting OpenMarkov", 100, () -> {
-            })
+            new Operation("Starting OpenMarkov", 100, GlobalInputTracker::start)
     );
 
 

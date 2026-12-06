@@ -27,8 +27,8 @@ import java.util.Set;
 
 /**
  * Follows, for the whole application, the keys and mouse buttons held down and the direction in which the mouse
- * wheel turns, and passes the new state to {@link InputTracer} after each key, mouse or wheel event. Loading the
- * class installs its listeners; when no component has the focus, it lets go of every key and button.
+ * wheel turns, and passes the new state to {@link InputTracer} after each key, mouse or wheel event, from the call
+ * to {@link #start()} on. When no component has the focus, it lets go of every key and button.
  */
 public class GlobalInputTracker {
     
@@ -59,7 +59,14 @@ public class GlobalInputTracker {
     // Timer to reset wheel state to NONE
     private static Timer wheelReleaseTimer;
     
-    static {
+    private static boolean started;
+    
+    /** Installs the listeners that follow the input of the whole application; later calls do nothing. */
+    public static synchronized void start() {
+        if (GlobalInputTracker.started) {
+            return;
+        }
+        GlobalInputTracker.started = true;
         // Initialize timer on EDT
         SwingUtilities.invokeLater(() -> {
             GlobalInputTracker.wheelReleaseTimer = new Timer(GlobalInputTracker.WHEEL_RELEASE_DELAY_MS, e -> GlobalInputTracker.resetWheelState());
