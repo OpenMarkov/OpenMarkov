@@ -37,6 +37,10 @@ import java.awt.Insets;
  * Base class for dialogs that configure learning algorithm parameters.
  * Provides a standard layout with an alpha (Laplace correction) field, an Accept button,
  * and a hook for subclasses to add algorithm-specific fields.
+ * <p>
+ * A new dialog is annotated with {@link AlgorithmConfiguration} and added to the list
+ * {@link AlgorithmConfigurationManager#DIALOG_CLASSES}: the program does not search for dialogs, it knows only those in
+ * that list. A test fails if an annotated class is missing from it.
  *
  * @author joliva
  * @author ibermejo

@@ -31,6 +31,10 @@ import java.util.Map;
  * A metric: a score that measures how well the structure of a network fits a case database. It listens to the edits
  * of the network and keeps up to date the score of each node and the cached score of each link that could be added or
  * removed. Subclasses need a constructor with no arguments or one that takes a {@code double}.
+ * <p>
+ * A new metric is annotated with {@link org.openmarkov.learning.metric.annotation.MetricType} and added to the list
+ * {@link org.openmarkov.learning.metric.annotation.MetricManager#METRIC_CLASSES}: the program does not search for
+ * metrics, it knows only those in that list. A test fails if an annotated class is missing from it.
  *
  * @author joliva
  * @author manuel

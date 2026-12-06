@@ -10,24 +10,48 @@ package org.openmarkov.learning.metric.annotation;
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.learning.metric.Metric;
-import org.openmarkov.plugin.PluginSearch;
+import org.openmarkov.learning.metric.aic.AICMetric;
+import org.openmarkov.learning.metric.bayesian.BayesianMetric;
+import org.openmarkov.learning.metric.bde.BDeMetric;
+import org.openmarkov.learning.metric.cmi.accuracy.Accuracy;
+import org.openmarkov.learning.metric.cmi.conditional.ConditionalMutualInformationMetric;
+import org.openmarkov.learning.metric.cmi.mutualInformation.MutualInformationMetric;
+import org.openmarkov.learning.metric.entropy.EntropyMetric;
+import org.openmarkov.learning.metric.k2.K2Metric;
+import org.openmarkov.learning.metric.mdl.MDLMetric;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Stream;
 
 /**
- * Registry of the metrics found on the classpath, indexed by the name in their {@link MetricType} annotation.
+ * Registry of the metrics, indexed by the name in their {@link MetricType} annotation. A new metric is added to
+ * {@link #METRIC_CLASSES}: the program does not search for metrics, it knows only those in that list. A test fails if
+ * an annotated class is missing from it.
  */
 public class MetricManager {
+    /** The classes of all the metrics, each one annotated with {@link MetricType}. */
+    public static final List<Class<? extends Metric>> METRIC_CLASSES = List.of(
+            AICMetric.class,
+            Accuracy.class,
+            BDeMetric.class,
+            BayesianMetric.class,
+            ConditionalMutualInformationMetric.class,
+            EntropyMetric.class,
+            K2Metric.class,
+            MDLMetric.class,
+            MutualInformationMetric.class
+    );
+    
     private HashMap<String, Class<? extends Metric>> metrics;
     private HashMap<String, Class<? extends Metric>> classConditionedMetrics;
     
     /**
-     * Finds every subclass of {@link Metric} annotated with {@link MetricType}, keeping apart the metrics conditioned
-     * on a class variable.
+     * Indexes the metrics of {@link #METRIC_CLASSES} by name, keeping apart the metrics conditioned on a class
+     * variable.
      */
     @SuppressWarnings("unchecked") public MetricManager() {
         metrics = new HashMap<>();
@@ -65,10 +89,7 @@ public class MetricManager {
      * @return the subclasses of {@code Metric} annotated with {@code MetricType}.
      */
     private static @NotNull Stream<Class<? extends Metric>> findAllMetrics() {
-        return PluginSearch.init()
-                           .annotatedWith(MetricType.class)
-                           .childrenOf(Metric.class)
-                           .stream();
+        return MetricManager.METRIC_CLASSES.stream();
     }
     
     /**

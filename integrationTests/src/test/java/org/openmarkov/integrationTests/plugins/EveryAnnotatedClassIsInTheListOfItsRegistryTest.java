@@ -27,6 +27,12 @@ import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeInfo;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
 import org.openmarkov.core.testTags.TestSpeed;
+import org.openmarkov.learning.gui.AlgorithmConfiguration;
+import org.openmarkov.learning.gui.AlgorithmConfigurationManager;
+import org.openmarkov.learning.gui.AlgorithmParametersDialog;
+import org.openmarkov.learning.metric.Metric;
+import org.openmarkov.learning.metric.annotation.MetricManager;
+import org.openmarkov.learning.metric.annotation.MetricType;
 import org.openmarkov.plugin.PluginSearch;
 
 import java.security.CodeSource;
@@ -96,5 +102,14 @@ class EveryAnnotatedClassIsInTheListOfItsRegistryTest {
 
     @Test void formatsOfCaseDatabases() {
         assertEquals(annotated(CaseDatabaseFormat.class, Object.class), listed(CaseDatabaseManager.CASE_DATABASE_CLASSES));
+    }
+
+    @Test void metrics() {
+        assertEquals(annotated(MetricType.class, Metric.class), listed(MetricManager.METRIC_CLASSES));
+    }
+
+    @Test void dialogsOfTheLearningAlgorithms() {
+        assertEquals(annotated(AlgorithmConfiguration.class, AlgorithmParametersDialog.class),
+                     listed(AlgorithmConfigurationManager.DIALOG_CLASSES));
     }
 }

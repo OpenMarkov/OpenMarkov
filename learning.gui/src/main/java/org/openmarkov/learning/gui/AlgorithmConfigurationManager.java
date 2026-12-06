@@ -10,7 +10,15 @@ package org.openmarkov.learning.gui;
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
-import org.openmarkov.plugin.PluginSearch;
+import org.openmarkov.learning.algorithm.em.gui.EMParametersDialog;
+import org.openmarkov.learning.algorithm.hillclimbing.gui.HillClimbingParametersDialog;
+import org.openmarkov.learning.algorithm.naivebayes.gui.NaiveBayesParametersDialog;
+import org.openmarkov.learning.algorithm.nbderived.fanb.gui.ForestAugmentedNBParametersDialog;
+import org.openmarkov.learning.algorithm.nbderived.kdb.gui.KDBParametersDialog;
+import org.openmarkov.learning.algorithm.nbderived.snb.gui.SelectiveNBParametersDialog;
+import org.openmarkov.learning.algorithm.nbderived.spnb.gui.SuperParentNaiveBayesParametersDialog;
+import org.openmarkov.learning.algorithm.nbderived.treeaugmentednb.gui.TreeAugmentedNBParametersDialog;
+import org.openmarkov.learning.algorithm.pc.gui.PCParametersDialog;
 
 import javax.swing.*;
 import java.lang.reflect.InvocationTargetException;
@@ -18,11 +26,25 @@ import java.util.List;
 import java.util.stream.Stream;
 
 /**
- * Registry that discovers {@link AlgorithmParametersDialog} classes annotated with
- * {@link AlgorithmConfiguration} and provides factory methods to instantiate
- * the appropriate dialog for a given learning algorithm.
+ * Registry of the {@link AlgorithmParametersDialog} classes annotated with {@link AlgorithmConfiguration}, with
+ * factory methods to instantiate the dialog of a learning algorithm. A new dialog is added to
+ * {@link #DIALOG_CLASSES}: the program does not search for dialogs, it knows only those in that list. A test fails if
+ * an annotated class is missing from it.
  */
 public class AlgorithmConfigurationManager {
+    /** The classes of all the dialogs, each one annotated with {@link AlgorithmConfiguration}. */
+    public static final List<Class<? extends AlgorithmParametersDialog>> DIALOG_CLASSES = List.of(
+            EMParametersDialog.class,
+            ForestAugmentedNBParametersDialog.class,
+            HillClimbingParametersDialog.class,
+            KDBParametersDialog.class,
+            NaiveBayesParametersDialog.class,
+            PCParametersDialog.class,
+            SelectiveNBParametersDialog.class,
+            SuperParentNaiveBayesParametersDialog.class,
+            TreeAugmentedNBParametersDialog.class
+    );
+    
     private final List<Class<? extends AlgorithmParametersDialog>> algorithmConfigurations;
     private final JFrame parent;
     
@@ -72,10 +94,7 @@ public class AlgorithmConfigurationManager {
      * Finds the subclasses of {@link AlgorithmParametersDialog} annotated with {@link AlgorithmConfiguration}.
      */
     private static @NotNull Stream<Class<? extends AlgorithmParametersDialog>> findAllAlgorithmsConfigurations() {
-        return PluginSearch.init()
-                           .annotatedWith(AlgorithmConfiguration.class)
-                           .childrenOf(AlgorithmParametersDialog.class)
-                           .stream();
+        return AlgorithmConfigurationManager.DIALOG_CLASSES.stream();
     }
     
 }

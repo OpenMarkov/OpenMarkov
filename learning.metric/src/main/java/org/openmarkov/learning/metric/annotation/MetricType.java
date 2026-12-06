@@ -13,8 +13,9 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * Marks a subclass of {@link org.openmarkov.learning.metric.Metric} as a metric that {@link MetricManager} finds,
- * under the given name.
+ * Gives the name of a subclass of {@link org.openmarkov.learning.metric.Metric}. The annotation does not make the metric
+ * known: its class must also be added to the list {@link MetricManager#METRIC_CLASSES}, the only place where the
+ * program looks.
  *
  * @author Inigo
  */
