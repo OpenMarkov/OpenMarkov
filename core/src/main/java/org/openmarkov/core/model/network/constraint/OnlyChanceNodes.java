@@ -12,14 +12,13 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 
 /**
  * Constraint that allows only chance nodes.
  */
-@Constraint(name = "OnlyChanceNodes", defaultBehavior = ConstraintBehavior.NO) public class OnlyChanceNodes
+public class OnlyChanceNodes
 		extends PNConstraint {
     
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

@@ -666,7 +666,6 @@ public class PGMXReader_0_2 {
      * @throws PGMXParserException.ConstraintNotFound if a name is not that of a known constraint, or the constraint
      *                                                cannot be created
      */
-    @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
     protected ProbNet getConstraints(Element root, ProbNet probNet)
             throws PGMXParserException.ConstraintNotFound {
         // ProbNet network = null;
@@ -675,17 +674,8 @@ public class PGMXReader_0_2 {
             List<Element> xmlConstraints = getXMLChildren(xmlConstraintsRoot);
             for (Element constraintElement : xmlConstraints) {
                 String constraintName = getElementName(constraintElement);
-                Class<? extends PNConstraint> constraintClass = ConstraintManager.findAllConstraints()
-                        .filter(known -> known.getName().equals(constraintName))
-                        .findFirst()
-                        .orElseThrow(() -> new PGMXParserException.ConstraintNotFound(constraintName, root));
-                try {
-                    probNet.addConstraint(constraintClass.getConstructor().newInstance());
-                } catch (InstantiationException | NoSuchMethodException |
-                         IllegalAccessException | java.lang.reflect.InvocationTargetException e) {
-                    throw new PGMXParserException.ConstraintNotFound(constraintName, root);
-                }
-                
+                probNet.addConstraint(ConstraintManager.getUniqueInstance().create(constraintName).orElseThrow(
+                        () -> new PGMXParserException.ConstraintNotFound(constraintName, root)));
             }
         }
         return probNet;

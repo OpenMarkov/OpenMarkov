@@ -12,14 +12,13 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 
 /**
  * Constraint that forbids a utility node to be a parent of a node that is not a utility node.
  */
-@Constraint(name = "NoUtilityParent", defaultBehavior = ConstraintBehavior.YES) public class NoUtilityParent
+public class NoUtilityParent
         extends PNConstraint {
     
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

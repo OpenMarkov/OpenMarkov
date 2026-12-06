@@ -34,7 +34,6 @@ open module org.openmarkov.core {
     exports org.openmarkov.core.model.graph;
     exports org.openmarkov.core.model.network;
     exports org.openmarkov.core.model.network.constraint;
-    exports org.openmarkov.core.model.network.constraint.annotation;
     exports org.openmarkov.core.model.network.factory;
     exports org.openmarkov.core.model.network.modelUncertainty;
     exports org.openmarkov.core.model.network.potential;

@@ -14,7 +14,6 @@ import org.openmarkov.core.io.format.annotation.FormatManager;
 import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.network.constraint.ConstraintManager;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 import org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction.ParametrizedFunctionManager;
 import org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction.ParametrizedFunctionType;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
@@ -38,6 +37,7 @@ import org.openmarkov.learning.metric.annotation.MetricManager;
 import org.openmarkov.learning.metric.annotation.MetricType;
 import org.openmarkov.plugin.PluginSearch;
 
+import java.lang.reflect.Modifier;
 import java.security.CodeSource;
 import java.util.Collection;
 import java.util.Set;
@@ -48,8 +48,9 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Every class of the program that carries the annotation of a registry is in the list of that registry, and the list
- * holds nothing else.
+ * Every class of the program that a registry should hold is in the list of that registry, and the list holds nothing
+ * else: the classes that carry the annotation of the registry or, for a registry without annotation, the classes that
+ * extend its base type.
  *
  * @author Manuel Arias
  */
@@ -71,13 +72,25 @@ class EveryAnnotatedClassIsInTheListOfItsRegistryTest {
         return namesOf(PluginSearch.init().annotatedWith(annotation).childrenOf(base).stream());
     }
 
+    /** The classes of the program that extend {@code base} and can be created. */
+    private static Set<String> concrete(Class<?> base) {
+        return namesOf(PluginSearch.init().childrenOf(base).stream()
+                                   .filter(aClass -> !aClass.isInterface() && !aClass.isAnonymousClass()
+                                                     && !Modifier.isAbstract(aClass.getModifiers())));
+    }
+
     private static Set<String> listed(Collection<? extends Class<?>> list) {
         return namesOf(list.stream());
     }
 
+    /**
+     * {@code ValidName} is left out: no network carries it, and {@code NoEmptyName} and {@code DistinctVariableNames}
+     * make its checks.
+     */
     @Test void constraints() {
-        assertEquals(annotated(Constraint.class, PNConstraint.class),
-                     namesOf(ConstraintManager.findAllConstraints()));
+        Set<String> expected = concrete(PNConstraint.class);
+        expected.remove("org.openmarkov.core.model.network.constraint.ValidName");
+        assertEquals(expected, namesOf(ConstraintManager.findAllConstraints()));
     }
 
     @Test void networkTypes() {

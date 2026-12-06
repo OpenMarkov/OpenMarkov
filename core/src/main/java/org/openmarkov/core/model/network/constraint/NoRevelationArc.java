@@ -13,7 +13,6 @@ import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.LinkOperations;
 import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 /**
  * No link of the network may carry revealing conditions. Revelation arcs
@@ -22,7 +21,7 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
  * {@code NO} — and mean nothing to the algorithms of the other types, which
  * would silently ignore them.
  */
-@Constraint(name = "NoRevelationArc", defaultBehavior = ConstraintBehavior.YES) public class NoRevelationArc
+public class NoRevelationArc
 		extends PNConstraint {
 
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

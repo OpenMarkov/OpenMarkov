@@ -15,14 +15,12 @@ import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 
 /**
  *  This class implements the constraint of not allowing event nodes in the network. It is set by default.
  */
-@Constraint(name = "NoEventNodes", defaultBehavior = ConstraintBehavior.YES)
 public class NoEventNodes extends PNConstraint {
 	
 	@Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

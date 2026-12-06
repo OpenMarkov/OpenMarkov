@@ -13,7 +13,6 @@ import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 import org.openmarkov.core.model.network.potential.Potential;
 
 import java.util.List;
@@ -21,7 +20,6 @@ import java.util.List;
 /**
  * Constraint that requires every chance node to have a potential whose first variable is the variable of the node.
  */
-@Constraint(name = "AllChanceVariablesHaveChancePotentials", defaultBehavior = ConstraintBehavior.NO)
 public class AllChanceVariablesHaveChancePotentials extends PNConstraint {
     
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

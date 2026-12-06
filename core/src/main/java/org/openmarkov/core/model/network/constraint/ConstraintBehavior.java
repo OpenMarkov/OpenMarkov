@@ -10,9 +10,8 @@ package org.openmarkov.core.model.network.constraint;
 import java.io.Serializable;
 
 /**
- * How a network type treats a constraint. Each constraint declares a default in its
- * {@link org.openmarkov.core.model.network.constraint.annotation.Constraint} annotation, and a network type can
- * override it.
+ * How a network type treats a constraint. Each constraint has a default in {@link ConstraintManager}, and a network
+ * type can override it.
  *
  * @author manuel
  */

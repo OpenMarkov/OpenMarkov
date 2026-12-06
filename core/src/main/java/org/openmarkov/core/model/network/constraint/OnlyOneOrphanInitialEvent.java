@@ -6,7 +6,6 @@ import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.PurposeType;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -16,7 +15,6 @@ import java.util.stream.Collectors;
  * no parents.
  * @author cmyago - cmyago adapted it from NoSelfLoop - 26/01/2020 - this constraint is only used in DESNets
  */
-@Constraint(name = "InitialNodeConstrain", defaultBehavior = ConstraintBehavior.NO)
 public class OnlyOneOrphanInitialEvent extends PNConstraint {
 	
 	@Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

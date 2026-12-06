@@ -14,13 +14,12 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 /**
  * Only discrete variables constraint: the one the user switches on with «Only discrete» in the
  * properties of a network. It accepts the variables for which {@link #isDiscrete} holds.
  */
-@Constraint(name = "OnlyDiscreteVariables", defaultBehavior = ConstraintBehavior.ADDED_BY_CALLER) public class OnlyDiscreteVariables
+public class OnlyDiscreteVariables
 		extends PNConstraint {
 
 	@Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

@@ -12,7 +12,6 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.ArrayDeque;
 import java.util.Deque;
@@ -24,7 +23,6 @@ import java.util.Set;
  *
  * @author Manuel Arias
  */
-@Constraint(name = "EveryCycleHasAnEvent", defaultBehavior = ConstraintBehavior.NO)
 public class EveryCycleHasAnEvent extends PNConstraint {
 
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

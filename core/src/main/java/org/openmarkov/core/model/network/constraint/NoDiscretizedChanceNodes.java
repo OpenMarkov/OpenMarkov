@@ -13,7 +13,6 @@ import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 /**
  * The chance nodes of a network of events have finite states or are numeric, not divided into intervals: the
@@ -22,7 +21,6 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
  *
  * @author Manuel Arias
  */
-@Constraint(name = "NoDiscretizedChanceNodes", defaultBehavior = ConstraintBehavior.NO)
 public class NoDiscretizedChanceNodes extends PNConstraint {
 
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

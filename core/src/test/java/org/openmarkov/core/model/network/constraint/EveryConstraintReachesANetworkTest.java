@@ -23,8 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A constraint that no network carries defends nobody. For each class annotated with
- * {@code @Constraint}, either some type of network puts it in its list, or it is named below as
+ * A constraint that no network carries defends nobody. For each constraint of {@link ConstraintManager},
+ * either some type of network puts it in its list, or it is named below as
  * one of those that somebody adds by hand.
  *
  * @author Manuel Arias

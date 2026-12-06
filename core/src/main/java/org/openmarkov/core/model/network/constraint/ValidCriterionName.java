@@ -12,7 +12,6 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.HashSet;
 import java.util.List;
@@ -24,7 +23,7 @@ import java.util.Set;
  * by name wherever a utility potential declares which criterion it
  * contributes to.
  */
-@Constraint(name = "ValidCriterionName", defaultBehavior = ConstraintBehavior.YES) public class ValidCriterionName
+public class ValidCriterionName
 		extends PNConstraint {
 
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

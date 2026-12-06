@@ -5,7 +5,6 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 /**
  * Constraint that allows a directed link from a node to itself only in event and chance nodes.
@@ -14,7 +13,6 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
  * 04/10/2023 FI
  * @version 1.1
  */
-@Constraint(name = "OnySelfLoopsWithEventAndChanceNodes", defaultBehavior = ConstraintBehavior.NO)
 public class OnlySelfLoopsWithEventAndChanceNodes extends PNConstraint {
     
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

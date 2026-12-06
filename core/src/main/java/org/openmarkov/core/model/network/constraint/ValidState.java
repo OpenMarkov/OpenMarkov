@@ -16,7 +16,6 @@ import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.HashSet;
 import java.util.Set;
@@ -25,7 +24,6 @@ import java.util.Set;
  * The states of a variable of finite states or divided into intervals have names, and no two of them share one,
  * as {@link State#sameName} compares names. The only state of a numeric variable has no name.
  */
-@Constraint(name = "ValidState", defaultBehavior = ConstraintBehavior.YES)
 public class ValidState extends PNConstraint {
     
     /**

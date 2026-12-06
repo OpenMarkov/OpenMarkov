@@ -12,7 +12,6 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 
@@ -22,7 +21,6 @@ import java.util.List;
  *
  * @author ckonig
  */
-@Constraint(name = "NoMultipleLinks", defaultBehavior = ConstraintBehavior.YES)
 public class NoMultipleLinks extends PNConstraint {
     
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

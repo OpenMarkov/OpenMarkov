@@ -11,7 +11,6 @@ import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -19,7 +18,6 @@ import java.util.List;
 /**
  * Constraint that forbids two variables with the same name.
  */
-@Constraint(name = "DistinctVariableNames", defaultBehavior = ConstraintBehavior.YES)
 public class DistinctVariableNames extends PNConstraint {
     
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

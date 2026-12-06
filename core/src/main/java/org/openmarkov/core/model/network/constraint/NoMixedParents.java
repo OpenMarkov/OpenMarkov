@@ -12,7 +12,6 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.*;
 
@@ -24,7 +23,6 @@ import static java.util.stream.Collectors.groupingBy;
  *
  * @author ckonig
  */
-@Constraint(name = "NoMixedParents", defaultBehavior = ConstraintBehavior.NO)
 public class NoMixedParents extends PNConstraint {
     
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

@@ -10,8 +10,6 @@ package org.openmarkov.core.model.network.constraint;
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.action.base.PNEditListener;
-import org.openmarkov.core.developmentStaticAnalysis.requirements.ImplementationRequirements;
-import org.openmarkov.core.developmentStaticAnalysis.requirements.RequiredConstructor;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.localize.ClassLocalizable;
 import org.openmarkov.core.model.network.GraphNetwork;
@@ -25,11 +23,10 @@ import org.openmarkov.core.developmentStaticAnalysis.mutability.Immutable;
  * added to a network is registered as a listener of its edits. Two constraints are equal when {@link #compareTo}
  * returns 0, which by default happens when they are of the same class.
  * <p>
- * A new constraint is annotated with {@link org.openmarkov.core.model.network.constraint.annotation.Constraint} and
- * its class is added to the list {@code CONSTRAINTS} of {@link ConstraintManager}: the program does not search for
- * constraints, it knows only those in that list. A test fails if an annotated class is missing from it.
+ * A new constraint is added, with its default behavior and its constructor, to the list {@code CONSTRAINTS} of
+ * {@link ConstraintManager}: the program does not search for constraints, it knows only those in that list. A test
+ * fails if a constraint of the program is missing from it.
  */
-@ImplementationRequirements(requiresOneOfTheseConstructors = @RequiredConstructor({}))
 public abstract class PNConstraint implements PNEditListener, ClassLocalizable, Comparable<PNConstraint>, Immutable {
     
     /**

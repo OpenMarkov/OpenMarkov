@@ -12,7 +12,6 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 
@@ -23,7 +22,7 @@ import java.util.List;
  * @version 1.0
  */
 
-@Constraint(name = "OnlyContinuousVariables", defaultBehavior = ConstraintBehavior.ADDED_BY_CALLER) public class OnlyContinuousVariables
+public class OnlyContinuousVariables
 		extends PNConstraint {
     
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

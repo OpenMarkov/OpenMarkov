@@ -10,7 +10,7 @@ package org.openmarkov.core.model.network.constraint;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
+import org.openmarkov.core.model.network.type.MDPType;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
 
@@ -20,9 +20,8 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * {@link ConstraintManager} builds the constraints of a network type by reflection, through the
- * no-argument constructor of every class annotated with {@link Constraint}. These tests pin what
- * the list must contain: no repeated constraint and nothing the network type forbids.
+ * {@link ConstraintManager} builds the constraints of a network type. These tests pin what the list must contain: no
+ * repeated constraint and nothing the network type forbids; and the registry refuses what it cannot honour.
  *
  * @author Manuel Arias
  */
@@ -66,6 +65,29 @@ public class ConstraintManagerTest {
 	 * but the removal walked the list by position and deleted without stepping back, so it would have kept
 	 * one copy of any repeated constraint.
 	 */
+	@Test public void aConstraintRegisteredTwiceIsRefused() {
+		Assertions.assertThrows(IllegalStateException.class, () -> new ConstraintManager(List.of(
+				ConstraintManager.kind(NoCycle.class, ConstraintBehavior.YES, NoCycle::new),
+				ConstraintManager.kind(NoCycle.class, ConstraintBehavior.NO, NoCycle::new))));
+	}
+
+	/**
+	 * A network type that asks for a constraint the registry cannot create gets an error instead of a network without
+	 * it. MDP asks for NoCycle, which this registry holds as a constraint that keeps data.
+	 */
+	@Test public void aNetworkTypeCannotAskForAConstraintThatKeepsData() {
+		ConstraintManager manager = new ConstraintManager(List.of(ConstraintManager.builtByItsCaller(NoCycle.class)));
+		Assertions.assertThrows(IllegalStateException.class,
+				() -> manager.buildConstraintList(MDPType.getUniqueInstance()));
+	}
+
+	@Test public void aConstraintIsCreatedByTheNameOfItsClass() {
+		Assertions.assertInstanceOf(NoCycle.class,
+				ConstraintManager.getUniqueInstance().create(NoCycle.class.getName()).orElseThrow());
+		Assertions.assertTrue(ConstraintManager.getUniqueInstance().create(MaxNumParents.class.getName()).isEmpty());
+		Assertions.assertTrue(ConstraintManager.getUniqueInstance().create("NoCycle").isEmpty());
+	}
+
 	@Test public void aConstraintForbiddenByTheNetworkTypeIsNotInItsList() {
 		for (NetworkType type : allNetworkTypes()) {
 			List<String> forbidden = type.getOverwrittenConstraints()

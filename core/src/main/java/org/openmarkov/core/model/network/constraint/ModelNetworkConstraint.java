@@ -13,7 +13,6 @@ import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.action.base.linkEdits.BaseLinkEdit;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -29,7 +28,6 @@ import java.util.Set;
  * <p>It needs the model network and the three permissions, so {@code LearningManager} creates it
  * explicitly and not {@link ConstraintManager}.
  */
-@Constraint(name = "ModelNetworkConstraint", defaultBehavior = ConstraintBehavior.ADDED_BY_CALLER)
 public class ModelNetworkConstraint extends PNConstraint {
     
     private final Set<Tuple2Record<String, String>> forbiddenLinksToModify;

@@ -12,7 +12,6 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 /**
  * No link of the network may carry a restrictions potential. Link restrictions
@@ -22,7 +21,7 @@ import org.openmarkov.core.model.network.constraint.annotation.Constraint;
  * evaluation that does not read restrictions explores branches the restriction
  * says are impossible.
  */
-@Constraint(name = "NoLinkRestriction", defaultBehavior = ConstraintBehavior.YES) public class NoLinkRestriction
+public class NoLinkRestriction
 		extends PNConstraint {
 
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

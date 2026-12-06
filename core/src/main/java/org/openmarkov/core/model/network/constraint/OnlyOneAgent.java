@@ -12,7 +12,6 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 
@@ -22,7 +21,7 @@ import java.util.List;
  *
  * @author myebra
  */
-@Constraint(name = "OnlyOneAgent", defaultBehavior = ConstraintBehavior.YES) public class OnlyOneAgent
+public class OnlyOneAgent
 		extends PNConstraint {
     
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {

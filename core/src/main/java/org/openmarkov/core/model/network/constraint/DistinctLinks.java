@@ -11,7 +11,6 @@ import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.constraint.annotation.Constraint;
 
 import java.util.List;
 
@@ -23,7 +22,6 @@ import java.util.List;
  * @author manuel arias
  *
  */
-@Constraint(name = "DistinctLinks", defaultBehavior = ConstraintBehavior.YES)
 public class DistinctLinks extends PNConstraint {
     
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {
