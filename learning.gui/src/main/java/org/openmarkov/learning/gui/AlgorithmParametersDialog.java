@@ -33,9 +33,9 @@ import java.awt.Insets;
  * of the algorithm and keeps those the user accepts; {@link #configured()} gives the algorithm with them. It provides
  * a standard layout with an alpha (Laplace correction) field and an Accept button, and subclasses add their own fields.
  * <p>
- * A new dialog is annotated with {@link AlgorithmConfiguration} and added to the list
- * {@link AlgorithmConfigurationManager#DIALOG_CLASSES}: the program does not search for dialogs, it knows only those in
- * that list. A test fails if an annotated class is missing from it.
+ * A new dialog is added, with its algorithm and its constructor, to the list
+ * {@link AlgorithmConfigurationManager#DIALOGS}: the program does not search for dialogs, it knows only those in that
+ * list. A test fails if a dialog of the program is missing from it.
  *
  * @author joliva
  * @author ibermejo

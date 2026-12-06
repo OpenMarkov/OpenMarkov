@@ -10,8 +10,8 @@
  * of each learning algorithm.
  *
  * <p>{@link LearningPlugin} adds the entry to the Tools menu that opens the {@link LearningDialog}, whose work is
- * done by {@link LearningController}. Each algorithm has a subclass of {@link AlgorithmParametersDialog} annotated
- * with {@link AlgorithmConfiguration}, which {@link AlgorithmConfigurationManager} finds and opens. Interactive
+ * done by {@link LearningController}. Each algorithm has a subclass of {@link AlgorithmParametersDialog}, listed in
+ * {@link AlgorithmConfigurationManager}, which edits its parameters. Interactive
  * learning continues in {@link org.openmarkov.learning.gui.interactive}.
  */
 package org.openmarkov.learning.gui;

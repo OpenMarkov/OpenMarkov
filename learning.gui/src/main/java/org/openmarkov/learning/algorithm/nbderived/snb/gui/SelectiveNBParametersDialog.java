@@ -2,8 +2,6 @@ package org.openmarkov.learning.algorithm.nbderived.snb.gui;
 
 import org.openmarkov.learning.algorithm.nbderived.snb.SelectiveNBParameters;
 import org.openmarkov.learning.algorithm.nbderived.snb.SelectiveNBDescription;
-import org.openmarkov.learning.algorithm.nbderived.snb.SelectiveNBAlgorithm;
-import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 
 import javax.swing.*;
@@ -16,7 +14,6 @@ import static org.openmarkov.learning.algorithm.nbderived.common.util.CommonUtil
  *
  * @author Manuel Arias
  */
-@AlgorithmConfiguration(algorithm = SelectiveNBAlgorithm.class)
 public class SelectiveNBParametersDialog extends AlgorithmParametersDialog<SelectiveNBParameters> {
 
     private final JCheckBox forwardCheckbox;

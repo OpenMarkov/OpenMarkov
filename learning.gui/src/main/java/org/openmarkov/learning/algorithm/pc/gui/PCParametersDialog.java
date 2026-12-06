@@ -10,8 +10,6 @@ package org.openmarkov.learning.algorithm.pc.gui;
 import org.openmarkov.learning.algorithm.pc.PCDescription;
 import org.openmarkov.learning.algorithm.pc.PCParameters;
 import org.openmarkov.core.exception.InvalidArgumentException;
-import org.openmarkov.learning.algorithm.pc.PCAlgorithm;
-import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 
 import javax.swing.JCheckBox;
@@ -28,7 +26,6 @@ import javax.swing.JTextField;
  * @author joliva
  * @author Manuel Arias
  */
-@AlgorithmConfiguration(algorithm = PCAlgorithm.class)
 public class PCParametersDialog extends AlgorithmParametersDialog<PCParameters> {
 
     /** Localization key suffixes of the independence tests, in the order of {@link PCParameters.IndependenceTest}. */

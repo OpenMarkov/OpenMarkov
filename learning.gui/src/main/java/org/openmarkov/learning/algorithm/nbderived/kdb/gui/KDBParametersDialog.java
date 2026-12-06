@@ -3,9 +3,7 @@ package org.openmarkov.learning.algorithm.nbderived.kdb.gui;
 import org.openmarkov.learning.algorithm.nbderived.kdb.KDBParameters;
 import org.openmarkov.learning.algorithm.nbderived.kdb.KDBDescription;
 import org.openmarkov.core.exception.InvalidArgumentException;
-import org.openmarkov.learning.algorithm.nbderived.kdb.KDBAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.common.util.CommonUtils;
-import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 
 import javax.swing.*;
@@ -17,7 +15,6 @@ import javax.swing.*;
  *
  * @author Manuel Arias
  */
-@AlgorithmConfiguration(algorithm = KDBAlgorithm.class)
 public class KDBParametersDialog extends AlgorithmParametersDialog<KDBParameters> {
 
     private final JTextField kValueField;

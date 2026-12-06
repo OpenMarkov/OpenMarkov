@@ -26,7 +26,6 @@ import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.dialog.common.PotentialPanel;
 import org.openmarkov.gui.dialog.common.PotentialPanelManager;
-import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmConfigurationManager;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 import org.openmarkov.learning.metric.Metric;
@@ -133,8 +132,9 @@ class EveryAnnotatedClassIsInTheListOfItsRegistryTest {
     }
 
     @Test void dialogsOfTheLearningAlgorithms() {
-        assertEquals(annotated(AlgorithmConfiguration.class, AlgorithmParametersDialog.class),
-                     listed(AlgorithmConfigurationManager.DIALOG_CLASSES));
+        assertEquals(concrete(AlgorithmParametersDialog.class),
+                     namesOf(AlgorithmConfigurationManager.DIALOGS.stream()
+                                     .map(AlgorithmConfigurationManager.DialogKind::type)));
     }
 
     /**

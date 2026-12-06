@@ -2,8 +2,6 @@ package org.openmarkov.learning.algorithm.nbderived.spnb.gui;
 
 import org.openmarkov.learning.algorithm.nbderived.spnb.SuperParentNBParameters;
 import org.openmarkov.learning.algorithm.nbderived.spnb.SuperParentNBDescription;
-import org.openmarkov.learning.algorithm.nbderived.spnb.SuperParentNBAlgorithm;
-import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 
 import javax.swing.*;
@@ -16,7 +14,6 @@ import static org.openmarkov.learning.algorithm.nbderived.common.util.CommonUtil
  *
  * @author Manuel Arias
  */
-@AlgorithmConfiguration(algorithm = SuperParentNBAlgorithm.class)
 public class SuperParentNaiveBayesParametersDialog extends AlgorithmParametersDialog<SuperParentNBParameters> {
 
     private final JCheckBox sameSPCheckbox;

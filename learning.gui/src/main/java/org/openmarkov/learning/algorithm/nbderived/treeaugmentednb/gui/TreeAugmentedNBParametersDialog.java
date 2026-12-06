@@ -2,8 +2,6 @@ package org.openmarkov.learning.algorithm.nbderived.treeaugmentednb.gui;
 
 import org.openmarkov.learning.core.algorithm.AlphaParameters;
 import org.openmarkov.learning.algorithm.nbderived.treeaugmentednb.TreeAugmentedNBDescription;
-import org.openmarkov.learning.algorithm.nbderived.treeaugmentednb.TreeAugmentedNBAlgorithm;
-import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 
 import javax.swing.*;
@@ -16,7 +14,6 @@ import static org.openmarkov.learning.algorithm.nbderived.common.util.CommonUtil
  *
  * @author Manuel Arias
  */
-@AlgorithmConfiguration(algorithm = TreeAugmentedNBAlgorithm.class)
 public class TreeAugmentedNBParametersDialog extends AlgorithmParametersDialog<AlphaParameters> {
 
     public TreeAugmentedNBParametersDialog(JFrame parent, boolean modal) {

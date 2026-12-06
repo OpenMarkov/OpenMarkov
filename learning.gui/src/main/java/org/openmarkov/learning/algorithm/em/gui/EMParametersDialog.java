@@ -9,8 +9,6 @@ package org.openmarkov.learning.algorithm.em.gui;
 
 import org.openmarkov.learning.core.algorithm.AlphaParameters;
 import org.openmarkov.learning.algorithm.em.EMDescription;
-import org.openmarkov.learning.algorithm.em.EMAlgorithm;
-import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 
 import javax.swing.*;
@@ -21,7 +19,6 @@ import javax.swing.*;
  * @author ibermejo
  */
 @SuppressWarnings("serial")
-@AlgorithmConfiguration(algorithm = EMAlgorithm.class)
 public class EMParametersDialog extends AlgorithmParametersDialog<AlphaParameters> {
 
     public EMParametersDialog(JFrame parent, boolean modal) {

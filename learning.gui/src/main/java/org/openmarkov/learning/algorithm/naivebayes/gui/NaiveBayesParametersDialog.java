@@ -2,8 +2,6 @@ package org.openmarkov.learning.algorithm.naivebayes.gui;
 
 import org.openmarkov.learning.core.algorithm.AlphaParameters;
 import org.openmarkov.learning.algorithm.naivebayes.NaiveBayesDescription;
-import org.openmarkov.learning.algorithm.naivebayes.NaiveBayesAlgorithm;
-import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 
 import javax.swing.*;
@@ -14,7 +12,6 @@ import javax.swing.*;
  * @author Manuel Arias
  */
 @SuppressWarnings("serial")
-@AlgorithmConfiguration(algorithm = NaiveBayesAlgorithm.class)
 public class NaiveBayesParametersDialog extends AlgorithmParametersDialog<AlphaParameters> {
 
     public NaiveBayesParametersDialog(JFrame parent, boolean modal) {

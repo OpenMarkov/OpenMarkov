@@ -37,7 +37,6 @@ import org.openmarkov.learning.metric.annotation.MetricManager;
 
 import java.io.IOException;
 import java.io.InputStream;
-import java.lang.reflect.Field;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -196,11 +195,9 @@ class WhatEachRegistryFindsTest {
         add("LearningAlgorithmManager", "generative that learn the structure",
             names(algorithms.getGenerativeAlgorithmsThatLearnTheStructure().toList()));
         add("LearningAlgorithmManager", "discriminative", names(algorithms.getDiscriminativeAlgorithms().toList()));
-        Field dialogs = AlgorithmConfigurationManager.class.getDeclaredField("algorithmConfigurations");
-        dialogs.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        List<Class<?>> dialogClasses = (List<Class<?>>) dialogs.get(new AlgorithmConfigurationManager(null));
-        add("AlgorithmConfigurationManager", "dialogs", names(dialogClasses));
+        add("AlgorithmConfigurationManager", "dialogs",
+            names(AlgorithmConfigurationManager.DIALOGS.stream()
+                          .<Class<?>>map(AlgorithmConfigurationManager.DialogKind::type).toList()));
     }
 
     private void inference() {

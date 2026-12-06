@@ -8,11 +8,9 @@
 package org.openmarkov.learning.algorithm.hillclimbing.gui;
 
 import org.openmarkov.core.exception.InvalidArgumentException;
-import org.openmarkov.learning.algorithm.hillclimbing.HillClimbingAlgorithm;
 import org.openmarkov.learning.algorithm.hillclimbing.HillClimbingDescription;
 import org.openmarkov.learning.algorithm.hillclimbing.HillClimbingParameters;
 import org.openmarkov.learning.metric.annotation.MetricManager;
-import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 
 import javax.swing.*;
@@ -25,7 +23,6 @@ import java.util.Set;
  * @author joliva
  * @author Manuel Arias
  */
-@AlgorithmConfiguration(algorithm = HillClimbingAlgorithm.class)
 public class HillClimbingParametersDialog extends AlgorithmParametersDialog<HillClimbingParameters> {
 
     private final JComboBox<String> metricComboBox;

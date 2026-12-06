@@ -2,8 +2,6 @@ package org.openmarkov.learning.algorithm.nbderived.fanb.gui;
 
 import org.openmarkov.learning.core.algorithm.AlphaParameters;
 import org.openmarkov.learning.algorithm.nbderived.fanb.ForestAugmentedNBDescription;
-import org.openmarkov.learning.algorithm.nbderived.fanb.ForestAugmentedNBAlgorithm;
-import org.openmarkov.learning.gui.AlgorithmConfiguration;
 import org.openmarkov.learning.gui.AlgorithmParametersDialog;
 
 import javax.swing.*;
@@ -16,7 +14,6 @@ import static org.openmarkov.learning.algorithm.nbderived.common.util.CommonUtil
  *
  * @author Manuel Arias
  */
-@AlgorithmConfiguration(algorithm = ForestAugmentedNBAlgorithm.class)
 public class ForestAugmentedNBParametersDialog extends AlgorithmParametersDialog<AlphaParameters> {
 
     public ForestAugmentedNBParametersDialog(JFrame parent, boolean modal) {
