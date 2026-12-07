@@ -46,7 +46,7 @@ public record Commit(
         try {
             resourceResolver = Class.forName("org.openmarkov.full.OpenMarkov");
         } catch (ClassNotFoundException e) {
-            OpenMarkovLogger.LOGGER.debug("The default commit resolver is not set to OpenMarkov's full module", e);
+            OpenMarkovLogger.LOGGER.debug("The default commit resolver is not set to OpenMarkov's full module");
         }
         RESOURCE_RESOLVER = resourceResolver;
     }
