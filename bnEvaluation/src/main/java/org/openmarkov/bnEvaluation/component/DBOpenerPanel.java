@@ -22,6 +22,8 @@ import java.util.Optional;
  * Notifies registered listeners when a database is successfully loaded.
  */
 public class DBOpenerPanel extends JPanel {
+    /** Width, in pixels, the field with the name of the file asks for. */
+    private static final int PREFERRED_WIDTH = 600;
     
     private @Nullable CaseDatabase database;
     private @Nullable File databaseFile;
@@ -46,7 +48,6 @@ public class DBOpenerPanel extends JPanel {
         this.onOpen = new ArrayList<>();
         
         this.setBorder(BorderFactory.createTitledBorder("Dataset"));
-        this.setPreferredSize(new Dimension(700, 60));
         
         // create components
         caseFileTextPane = new JTextPane();
@@ -65,13 +66,13 @@ public class DBOpenerPanel extends JPanel {
         this.setLayout(layout);
         layout.setHorizontalGroup(layout.createSequentialGroup()
                                         .addGap(10)
-                                        .addComponent(jScrollCaseFileTextPane)
+                                        .addComponent(jScrollCaseFileTextPane, GroupLayout.DEFAULT_SIZE, PREFERRED_WIDTH, Short.MAX_VALUE)
                                         .addGap(10)
                                         .addComponent(loadCaseFileButton)
                                         .addGap(10));
         layout.setVerticalGroup(layout.createParallelGroup()
                                       .addGap(5)
-                                      .addComponent(jScrollCaseFileTextPane, GroupLayout.PREFERRED_SIZE, 26, GroupLayout.PREFERRED_SIZE)
+                                      .addComponent(jScrollCaseFileTextPane, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                       .addGap(5)
                                       .addComponent(loadCaseFileButton)
                                       .addGap(5));
