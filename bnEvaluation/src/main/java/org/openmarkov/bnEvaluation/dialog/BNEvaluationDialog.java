@@ -98,7 +98,6 @@ public final class BNEvaluationDialog extends OkCancelDialog {
         
         JPanel mainPanel = new JPanel();
         mainPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
-        mainPanel.setPreferredSize(new Dimension(840, 520));
         // add components with a BoxLayout
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.PAGE_AXIS));
         mainPanel.add(this.getProbNetPanel());
@@ -114,7 +113,6 @@ public final class BNEvaluationDialog extends OkCancelDialog {
         JRadioButton buttonToClick = currentlyOpenNetIsElegible ? this.fromOpenMarkovRadioButton : this.fromFileRadioButton;
         buttonToClick.setSelected(true);
         this.pack();
-        setSize(new Dimension(864, 585));
     }
     
     /**
@@ -151,7 +149,6 @@ public final class BNEvaluationDialog extends OkCancelDialog {
     private JPanel getProbNetPanel() {
         JPanel probNetPanel = new JPanel();
         probNetPanel.setBorder(BorderFactory.createTitledBorder("Choose Net"));
-        probNetPanel.setPreferredSize(new Dimension(840, 100));
         //create the components
         this.fromFileRadioButton = new JRadioButton();
         this.fromOpenMarkovRadioButton = new JRadioButton();
@@ -200,8 +197,7 @@ public final class BNEvaluationDialog extends OkCancelDialog {
                                                         .addGap(10)
                                                         .addComponent(this.fromFileRadioButton)
                                                         .addGap(10)
-                                                        .addComponent(this.loadModelNetButton,
-                                                                      GroupLayout.PREFERRED_SIZE, 90, GroupLayout.PREFERRED_SIZE))
+                                                        .addComponent(this.loadModelNetButton))
                                         .addGroup(layout.createSequentialGroup()
                                                         .addGap(10)
                                                         .addComponent(jScrollProbNetTextPane)
@@ -213,7 +209,7 @@ public final class BNEvaluationDialog extends OkCancelDialog {
                                                       .addComponent(this.fromFileRadioButton)
                                                       .addComponent(this.loadModelNetButton))
                                       .addGap(5)
-                                      .addComponent(jScrollProbNetTextPane, GroupLayout.PREFERRED_SIZE, 22, GroupLayout.PREFERRED_SIZE)
+                                      .addComponent(jScrollProbNetTextPane, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                       .addGap(5));
         return probNetPanel;
     }

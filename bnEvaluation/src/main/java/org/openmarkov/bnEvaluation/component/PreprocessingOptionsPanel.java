@@ -196,17 +196,17 @@ public final class PreprocessingOptionsPanel extends JPanel {
                                                                                                                .add(variablesPanelLayout
                                                                                                                             .createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                                                                                                                             .add(allVariablesRadioButton,
-                                                                                                                                 org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 140,
+                                                                                                                                 org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                                                                  org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                                                                                                                             .add(variablesPanelLayout.createSequentialGroup()
                                                                                                                                                      .add(selectedVariablesRadioButton,
                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                          192,
+                                                                                                                                                          org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                                                                                                                                                      .add(28, 28, 28)
                                                                                                                                                      .add(selectDeselectCheckBox,
                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                          251,
+                                                                                                                                                          org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
                                                                                                                             .add(variablesPanelLayout.createParallelGroup(
                                                                                                                                                              org.jdesktop.layout.GroupLayout.LEADING)
@@ -221,12 +221,13 @@ public final class PreprocessingOptionsPanel extends JPanel {
                                                                                                                                                                                                    org.jdesktop.layout.GroupLayout.LEADING)
                                                                                                                                                                                            .add(discretizeComboBox,
                                                                                                                                                                                                 org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                278,
-                                                                                                                                                                                                org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                                                                                                                                                                                                org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
+                                                                                                                                                                                                Short.MAX_VALUE)
                                                                                                                                                                                            .add(missingValuesComboBox,
                                                                                                                                                                                                 org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                                                                278,
-                                                                                                                                                                                                org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
+                                                                                                                                                                                                org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
+                                                                                                                                                                                                Short.MAX_VALUE)
+                                                                                                                                                                                           .add(278, 278, 278))
                                                                                                                                                                               .add(50, 50, 50)
                                                                                                                                                                               .add(variablesPanelLayout
                                                                                                                                                                                            .createParallelGroup(
@@ -485,6 +486,7 @@ public final class PreprocessingOptionsPanel extends JPanel {
         int i = 0;
         allVariablesRadioButton.setEnabled(true);
         selectedVariablesRadioButton.setEnabled(true);
+        int rowHeight = new JComboBox<String>().getPreferredSize().height;
         isNumeric = new boolean[database.getVariables().size()];
         for (Variable variable : database.getVariables()) {
             JComboBox<String> preprocessOptions = new JComboBox<String>();
@@ -495,9 +497,9 @@ public final class PreprocessingOptionsPanel extends JPanel {
             preprocessOptions.addItem("Impute missing values with the median (numeric variables)");
             preprocessOptions.addItem("Impute missing values with k-Nearest Neighbours (k=5)");
             preprocessOptions.setSelectedIndex(0);
-            preprocessOptions.setPreferredSize(new Dimension(225, 18));
+            preprocessOptions.setPreferredSize(new Dimension(225, rowHeight));
             JCheckBox varSelect = new JCheckBox(variable.getName());
-            varSelect.setPreferredSize(new Dimension(175, 18));
+            varSelect.setPreferredSize(new Dimension(175, rowHeight));
             varSelect.setEnabled(selectedVariablesRadioButton.isSelected());
             boolean select = true;
             varSelect.setSelected(select);
@@ -511,7 +513,7 @@ public final class PreprocessingOptionsPanel extends JPanel {
             discretizeOptions.addItem(Discretization.Option.KMEANS);
 
             discretizeOptions.setSelectedIndex(0);
-            discretizeOptions.setPreferredSize(new Dimension(175, 18));
+            discretizeOptions.setPreferredSize(new Dimension(175, rowHeight));
             discretizeOptions.addItemListener(new ItemListener() {
                 @SuppressWarnings("unchecked") @Override public void itemStateChanged(ItemEvent arg0) {
                     int i = 0;
@@ -526,7 +528,7 @@ public final class PreprocessingOptionsPanel extends JPanel {
                 }
             });
             JSpinner numIntervals = new JSpinner(new SpinnerNumberModel(2, 2, 20, 1));
-            numIntervals.setPreferredSize(new Dimension(50, 18));
+            numIntervals.setPreferredSize(new Dimension(50, rowHeight));
             isNumeric[i] = Discretization.isNumeric(variable);
             discretizeOptions.setEnabled(isNumeric[i] && ((GeneralMode<Discretization.Option>) discretizeComboBox.getSelectedItem()).isSpecifyEach());
 

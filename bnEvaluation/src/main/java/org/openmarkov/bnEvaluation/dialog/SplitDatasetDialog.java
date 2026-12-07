@@ -103,7 +103,6 @@ public final class SplitDatasetDialog extends OkCancelDialog {
         
         mainPanel = new JPanel();
         mainPanel.setBorder(new EmptyBorder(10, 10, 10, 10));
-        mainPanel.setPreferredSize(new Dimension(700, 400));
         // add components with a BoxLayout
         mainPanel.setLayout(new BoxLayout(mainPanel, BoxLayout.PAGE_AXIS));
         this.dbOpenerPanel = new DBOpenerPanel(this);
@@ -191,16 +190,16 @@ public final class SplitDatasetDialog extends OkCancelDialog {
                                                       .addGap(5)
                                                       .addGroup(layout.createParallelGroup()
                                                                       .addComponent(totalTextLabel)
-                                                                      .addComponent(totalNumberText, GroupLayout.PREFERRED_SIZE, 22, GroupLayout.PREFERRED_SIZE)
+                                                                      .addComponent(totalNumberText, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                                                       .addComponent(testComboLabel)
-                                                                      .addComponent(testFractionSpinner, GroupLayout.PREFERRED_SIZE, 22, GroupLayout.PREFERRED_SIZE))
+                                                                      .addComponent(testFractionSpinner, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
                                                       //.add(layout.createSequentialGroup().addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED))
                                                       .addGap(5)
                                                       .addGroup(layout.createParallelGroup()
                                                                       .addComponent(testTextLabel)
-                                                                      .addComponent(testNumberSpinner, GroupLayout.PREFERRED_SIZE, 22, GroupLayout.PREFERRED_SIZE)
+                                                                      .addComponent(testNumberSpinner, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                                                       .addComponent(trainTextLabel)
-                                                                      .addComponent(trainNumberSpinner, GroupLayout.PREFERRED_SIZE, 22, GroupLayout.PREFERRED_SIZE))
+                                                                      .addComponent(trainNumberSpinner, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
                                                       .addGap(5)
                                                       .addGroup(layout.createSequentialGroup()
                                                                       .addComponent(typeSelectionLabel)
@@ -214,7 +213,7 @@ public final class SplitDatasetDialog extends OkCancelDialog {
         this.add(mainPanel);
         // ok_button disactived. To be enable its necesary select the database
         getOKButton().setEnabled(false);
-        setSize(new Dimension(560, 330));
+        pack();
     }
     
     /**
