@@ -133,7 +133,7 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
                                                                            .addGroup(
                                                                                    groupLayout.createSequentialGroup()
                                                                                               .addComponent(getJComboBoxNetworkTypes(),
-                                                                                                            GroupLayout.PREFERRED_SIZE, 255,
+                                                                                                            GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
                                                                                                             GroupLayout.PREFERRED_SIZE)
                                                                                               .addContainerGap())))
                                    .addGroup(groupLayout.createParallelGroup()
@@ -142,7 +142,7 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
         groupLayout.setVerticalGroup(groupLayout.createParallelGroup(GroupLayout.Alignment.LEADING).addGroup(
                 groupLayout.createSequentialGroup().addContainerGap().addGroup(
                                    groupLayout.createParallelGroup(GroupLayout.Alignment.BASELINE)
-                                              .addComponent(getJLabelNetworkTypes(), GroupLayout.DEFAULT_SIZE, 25, Short.MAX_VALUE)
+                                              .addComponent(getJLabelNetworkTypes())
                                               .addComponent(getJComboBoxNetworkTypes(), GroupLayout.PREFERRED_SIZE,
                                                             GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
                            .addPreferredGap(LayoutStyle.ComponentPlacement.RELATED).addGroup(

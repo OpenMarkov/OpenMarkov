@@ -28,6 +28,7 @@ import javax.swing.JLabel;
 import javax.swing.JList;
 import javax.swing.JPanel;
 import javax.swing.LayoutStyle.ComponentPlacement;
+import javax.swing.SwingConstants;
 import java.awt.Component;
 import java.util.Arrays;
 import java.util.List;
@@ -101,16 +102,16 @@ public class NetworkVariablesPanel extends JPanel {
                            .addGroup(
                                    groupLayout.createParallelGroup(Alignment.LEADING)
                                               .addGroup(groupLayout.createSequentialGroup()
-                                                                   .addComponent(getJLabelVariablesType(), GroupLayout.PREFERRED_SIZE, 125,
+                                                                   .addComponent(getJLabelVariablesType(), GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
                                                                                  GroupLayout.PREFERRED_SIZE)
                                                                    .addPreferredGap(ComponentPlacement.RELATED)
                                                                    .addComponent(getJComboBoxVariableType(), GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
                                                                                  GroupLayout.PREFERRED_SIZE))
                                               .addGroup(groupLayout.createSequentialGroup()
-                                                                   .addComponent(getJLabelDefaultStates(), GroupLayout.PREFERRED_SIZE, 125,
+                                                                   .addComponent(getJLabelDefaultStates(), GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
                                                                                  GroupLayout.PREFERRED_SIZE)
                                                                    .addPreferredGap(ComponentPlacement.RELATED)
-                                                                   .addComponent(getJComboBoxDefaultStates(), GroupLayout.PREFERRED_SIZE, 194,
+                                                                   .addComponent(getJComboBoxDefaultStates(), GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
                                                                                  GroupLayout.PREFERRED_SIZE)))
                            .addContainerGap(17, Short.MAX_VALUE)));
         groupLayout.setVerticalGroup(groupLayout.createParallelGroup(Alignment.LEADING).addGroup(
@@ -129,6 +130,7 @@ public class NetworkVariablesPanel extends JPanel {
                                               .addComponent(getJComboBoxDefaultStates(), GroupLayout.PREFERRED_SIZE,
                                                             GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE))
                            .addContainerGap(224, Short.MAX_VALUE)));
+        groupLayout.linkSize(SwingConstants.HORIZONTAL, getJLabelVariablesType(), getJLabelDefaultStates());
         setLayout(groupLayout);
     }
     
