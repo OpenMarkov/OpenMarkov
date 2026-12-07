@@ -582,8 +582,7 @@ public class LearningDialog extends JDialog {
                                                                         .add(14, 14, 14)
                                                                         .add(resetButton)
                                                                         .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED, 12, Short.MAX_VALUE)
-                                                                        .add(cancelButton, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 90,
-                                                                             org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                                                                        .add(cancelButton)
                                                                         .addContainerGap()));
         jPanel5Layout.setVerticalGroup(jPanel5Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                                                     .add(org.jdesktop.layout.GroupLayout.TRAILING, jPanel5Layout.createSequentialGroup()
@@ -1185,6 +1184,7 @@ public class LearningDialog extends JDialog {
 
         isNumeric = new boolean[database.getVariables().size()];
 
+        int rowHeight = new JComboBox<String>().getPreferredSize().height;
         int variableIndex = 0;
         for (Variable variable : database.getVariables()) {
             /*JComboBox preprocessOptions = new JComboBox(new javax.swing.
@@ -1193,9 +1193,9 @@ public class LearningDialog extends JDialog {
             preprocessOptions.addItem(stringDatabase.getString("Learning.MissingValues.KeepMissing"));
             preprocessOptions.addItem(stringDatabase.getString("Learning.MissingValues.Eliminate"));
             preprocessOptions.setSelectedItem(0);
-            preprocessOptions.setPreferredSize(new Dimension(225, 18));
+            preprocessOptions.setPreferredSize(new Dimension(225, rowHeight));
             JCheckBox varSelect = new JCheckBox(variable.getName());
-            varSelect.setPreferredSize(new Dimension(175, 18));
+            varSelect.setPreferredSize(new Dimension(175, rowHeight));
             varSelect.setEnabled(false);
             boolean select = true;
             if (modelNetVariablesRadioButton.isSelected()) {
@@ -1213,7 +1213,7 @@ public class LearningDialog extends JDialog {
                 discretizeOptions.addItem(stringDatabase.getString("Learning.Discretize.ModelNet"));
             }
             discretizeOptions.setSelectedItem(0);
-            discretizeOptions.setPreferredSize(new Dimension(175, 18));
+            discretizeOptions.setPreferredSize(new Dimension(175, rowHeight));
             discretizeOptions.addItemListener(e -> {
                 for (int i = 0; i < discretizeComboBoxes.size(); i++) {
                     if (discretizeComboBoxes.get(i).equals(e.getSource())) {
@@ -1225,7 +1225,7 @@ public class LearningDialog extends JDialog {
                 }
             });
             JSpinner numIntervals = new JSpinner(new SpinnerNumberModel(2, 2, 20, 1));
-            numIntervals.setPreferredSize(new Dimension(50, 18));
+            numIntervals.setPreferredSize(new Dimension(50, rowHeight));
             isNumeric[variableIndex] = Discretization.isNumeric(variable);
             discretizeOptions.setEnabled(isNumeric[variableIndex] && discretizeComboBox.getSelectedIndex() == 0);
             /* If there is a model net and the variable is in the model net

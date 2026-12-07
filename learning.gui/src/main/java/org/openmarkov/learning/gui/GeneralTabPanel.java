@@ -81,14 +81,13 @@ class GeneralTabPanel extends JPanel {
                                                                         .add(jScrollPane2, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 400,
                                                                              org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                                                                         .add(25, 25, 25)
-                                                                        .add(loadCaseFileButton, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 90,
-                                                                             org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                                                                        .add(loadCaseFileButton)
                                                                         .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)));
         jPanel1Layout.setVerticalGroup(jPanel1Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                                                     .add(jPanel1Layout.createSequentialGroup().addContainerGap()
                                                                       .add(jPanel1Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                                                                                         .add(jLabel1)
-                                                                                        .add(jScrollPane2, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 22,
+                                                                                        .add(jScrollPane2, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                              org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                                                                                         .add(25, 25, 25)
                                                                                         .add(loadCaseFileButton))

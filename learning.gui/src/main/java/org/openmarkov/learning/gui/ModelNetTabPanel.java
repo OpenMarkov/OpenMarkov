@@ -79,9 +79,7 @@ class ModelNetTabPanel extends JPanel {
                                                                                                                               .add(jPanel2Layout.createSequentialGroup()
                                                                                                                                                 .add(fromFileRadioButton)
                                                                                                                                                 .add(50, 50, 50)
-                                                                                                                                                .add(loadModelNetButton,
-                                                                                                                                                     org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 88,
-                                                                                                                                                     org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
+                                                                                                                                                .add(loadModelNetButton))
                                                                                                                               .add(noModelNetRadioButton)
                                                                                                                               .add(fromOpenMarkovRadioButton))
                                                                                                             .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
@@ -99,7 +97,7 @@ class ModelNetTabPanel extends JPanel {
                                                                       .addPreferredGap(org.jdesktop.layout.LayoutStyle.UNRELATED)
                                                                       .add(jPanel2Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.TRAILING)
                                                                                         .add(jLabel2)
-                                                                                        .add(jScrollPane3, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 22,
+                                                                                        .add(jScrollPane3, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                              org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
                                                                       .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)));
 
