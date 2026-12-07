@@ -248,8 +248,8 @@ public class ScopePanel extends JPanel {
     }
     
     /**
-     * Builds the decision scenario panel, each selector starting from its first possible state; it is empty unless the
-     * scope is a decision
+     * Builds the decision scenario panel, each selector starting from its first possible state; it is hidden unless
+     * the scope is a decision with something to choose
      */
     public JPanel getDecisionScenarioPanel() {
         return getDecisionScenarioPanel(List.of());
@@ -274,13 +274,13 @@ public class ScopePanel extends JPanel {
                 if (!variable.equals(decisionSelected)) {
                     informationalPredecessorPanel.add(new JLabel(variable.getName()));
                     informationalPredecessorPanel.add(selectedScenario.selector(variable, this::updateSelectedScenario));
+                    decisionScenarioPanel.add(informationalPredecessorPanel);
                 }
-                decisionScenarioPanel.add(informationalPredecessorPanel);
             }
             selectedScenario.offerPossibleStates();
             updateSelectedScenario();
         }
-        
+        decisionScenarioPanel.setVisible(decisionScenarioPanel.getComponentCount() > 0);
         return decisionScenarioPanel;
     }
     

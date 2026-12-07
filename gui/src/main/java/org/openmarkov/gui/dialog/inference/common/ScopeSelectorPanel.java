@@ -61,7 +61,12 @@ public class ScopeSelectorPanel extends JPanel {
         this.setBorder(new TitledBorder(stringDatabase.getString("ScopeSelector.Title")));
         this.add(getMainPanel());
         this.setVisible(true);
-        setMaximumSize(new Dimension(300, 300));
+    }
+    
+    /** At most 300 by 300 pixels, unless the content needs more. */
+    @Override public Dimension getMaximumSize() {
+        Dimension preferred = getPreferredSize();
+        return new Dimension(Math.max(preferred.width, 300), Math.max(preferred.height, 300));
     }
     
     
@@ -96,7 +101,7 @@ public class ScopeSelectorPanel extends JPanel {
             }
         }
         
-        decisionScenarioScroll = new JScrollPane(getDecisionScenarioPanel());
+        decisionScenarioScroll = scenarioScroll();
         mainPanel.add(decisionScenarioScroll);
         return mainPanel;
     }
@@ -258,13 +263,20 @@ public class ScopeSelectorPanel extends JPanel {
                 if (!variable.equals(decisionSelected)) {
                     informationalPredecessorPanel.add(new JLabel(variable.getName()));
                     informationalPredecessorPanel.add(selectedScenario.selector(variable, this::updateSelectedScenario));
+                    decisionScenarioPanel.add(informationalPredecessorPanel);
                 }
-                decisionScenarioPanel.add(informationalPredecessorPanel);
             }
             selectedScenario.offerPossibleStates();
             updateSelectedScenario();
         }
         return decisionScenarioPanel;
+    }
+    
+    /** Puts the scenario panel in a scroll pane, hidden when it offers nothing to choose. */
+    private JScrollPane scenarioScroll() {
+        JScrollPane scroll = new JScrollPane(getDecisionScenarioPanel());
+        scroll.setVisible(decisionScenarioPanel.getComponentCount() > 0);
+        return scroll;
     }
     
     private void updateSelectedScenario() {
@@ -275,7 +287,7 @@ public class ScopeSelectorPanel extends JPanel {
         mainPanel.setVisible(false);
         if (decisionScenarioScroll != null) {
             mainPanel.remove(decisionScenarioScroll);
-            decisionScenarioScroll = new JScrollPane(getDecisionScenarioPanel());
+            decisionScenarioScroll = scenarioScroll();
             mainPanel.add(decisionScenarioScroll);
         }
         mainPanel.setVisible(true);

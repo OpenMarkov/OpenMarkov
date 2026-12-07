@@ -109,7 +109,11 @@ public class TemporalEvolutionDialog extends OkCancelDialog {
     }
     
     public JPanel getSlicesPanel() {
-        JPanel slicesPanel = new JPanel();
+        JPanel slicesPanel = new JPanel() {
+            @Override public Dimension getMaximumSize() {
+                return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
+            }
+        };
         slicesPanel.add(getJLabelNumSlices());
         slicesPanel.add(getNumSlicesTextField());
         slicesPanel.setBorder(new TitledBorder(stringDatabase.getString("Inference.TemporalOptions")));
