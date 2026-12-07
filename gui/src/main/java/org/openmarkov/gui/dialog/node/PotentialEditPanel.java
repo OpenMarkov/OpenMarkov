@@ -36,6 +36,7 @@ import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.gui.action.AugmentedPotentialValueEdit;
 import org.openmarkov.gui.commonComponents.JComboBoxFunctionRender;
+import org.openmarkov.gui.component.WrapFlowLayout;
 import org.openmarkov.gui.dialog.common.CommentHTMLScrollPane;
 import org.openmarkov.gui.dialog.common.ICIPotentialsTablePanel;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
@@ -59,7 +60,6 @@ import javax.swing.UIManager;
 import javax.swing.border.LineBorder;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
-import java.awt.FlowLayout;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
@@ -331,8 +331,7 @@ public class PotentialEditPanel extends JPanel {
     private JPanel getPotentialTypePanel() throws ThereIsNoPotentialInNodeException {
         if (this.potentialTypePanel == null) {
             this.potentialTypePanel = new JPanel();
-            this.potentialTypePanel.setLayout(new FlowLayout());
-            this.potentialTypePanel.setSize(294, 29);
+            this.potentialTypePanel.setLayout(new WrapFlowLayout());
             this.potentialTypePanel.setName("potentialTypePanel");
             this.potentialTypePanel.add(this.getPotentialTypeJLabel());
             this.potentialTypePanel.add(this.getPotentialTypeJCombobox());
