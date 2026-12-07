@@ -196,8 +196,7 @@ public class DBGeneratorGUI extends JDialog {
                                 .add(jPanel8Layout.createSequentialGroup()
                                         .add(fromFileRadioButton)
                                         .add(18, 18, 18)
-                                        .add(loadNetButton, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 88,
-                                                org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                                        .add(loadNetButton)
                                         .addPreferredGap(org.jdesktop.layout.LayoutStyle.UNRELATED)
                                         .add(jScrollPane5, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 297,
                                                 org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
@@ -209,7 +208,7 @@ public class DBGeneratorGUI extends JDialog {
                         .add(fromOpenMarkovRadioButton)
                         .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
                         .add(jPanel8Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
-                                .add(jScrollPane5, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 22,
+                                .add(jScrollPane5, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                         org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                                 .add(jPanel8Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.BASELINE)
                                         .add(fromFileRadioButton)
@@ -264,7 +263,6 @@ public class DBGeneratorGUI extends JDialog {
             }
         });
         cancelButton.setText(stringDatabase.getString("DBGenerator.Cancel"));
-        cancelButton.setPreferredSize(new java.awt.Dimension(99, 23));
         cancelButton.addActionListener(new java.awt.event.ActionListener() {
             @Override
             public void actionPerformed(java.awt.event.ActionEvent evt) {
