@@ -38,6 +38,15 @@ import java.util.List;
  * @author ckonig
  */
 @SuppressWarnings("serial") public class RevelationArcPanel extends JPanel implements ItemListener {
+    /** Smallest size the panel prefers; it grows when its content needs more. */
+    private static final Dimension SMALLEST_PREFERRED_SIZE = new Dimension(600, 375);
+
+    @Override public Dimension getPreferredSize() {
+        Dimension preferred = super.getPreferredSize();
+        return new Dimension(Math.max(preferred.width, SMALLEST_PREFERRED_SIZE.width),
+                             Math.max(preferred.height, SMALLEST_PREFERRED_SIZE.height));
+    }
+
     /**
      * String database
      */
@@ -77,7 +86,6 @@ import java.util.List;
      * calls it.
      */
     public void initialize() {
-        setPreferredSize(new Dimension(600, 375));
         this.setLayout(new BoxLayout(this, BoxLayout.PAGE_AXIS));
         this.add(Box.createRigidArea(new Dimension(5, 10)));
         JLabel label = this.getJLabelValuesPanel();

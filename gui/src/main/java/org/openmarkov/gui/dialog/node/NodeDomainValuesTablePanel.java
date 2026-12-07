@@ -76,6 +76,15 @@ import java.util.Locale;
  * @version 1.2
  */
 public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, ActionListener {
+    /** Smallest size the panel prefers; it grows when its content needs more. */
+    private static final Dimension SMALLEST_PREFERRED_SIZE = new Dimension(600, 375);
+
+    @Override public Dimension getPreferredSize() {
+        Dimension preferred = super.getPreferredSize();
+        return new Dimension(Math.max(preferred.width, SMALLEST_PREFERRED_SIZE.width),
+                             Math.max(preferred.height, SMALLEST_PREFERRED_SIZE.height));
+    }
+
     
     /**
      * serial uid
@@ -203,7 +212,6 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
             // getJFormattedTextFieldUnit().setValue(value);
             setUploadingData(false);
         }
-        setPreferredSize(new Dimension(600, 375));
         GroupLayout groupLayout = new GroupLayout(this);
         groupLayout.setHorizontalGroup(groupLayout.createParallelGroup(Alignment.LEADING).addGroup(
                 groupLayout.createSequentialGroup().addContainerGap().addGroup(
@@ -266,8 +274,7 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
                                                 .addComponent(getJTextFieldUnit()))
                            .addGap(21)
                            .addGroup(groupLayout.createParallelGroup(Alignment.BASELINE)
-                                                .addComponent(getJLabelValuesPanel(), GroupLayout.PREFERRED_SIZE, 24,
-                                                              GroupLayout.PREFERRED_SIZE)
+                                                .addComponent(getJLabelValuesPanel())
                                                 .addComponent(getDiscretizedStatesPanel(), GroupLayout.PREFERRED_SIZE,/* 24 */
                                                               GroupLayout.PREFERRED_SIZE, Short.MAX_VALUE))
                            .addContainerGap(77, Short.MAX_VALUE)));

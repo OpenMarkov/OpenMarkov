@@ -44,6 +44,15 @@ import java.util.List;
  */
 public final class NodeDefinitionPanel extends JPanel
         implements FocusListener, ItemListener, CommentListener, ActionListener {
+    /** Smallest size the panel prefers; it grows when its content needs more. */
+    private static final Dimension SMALLEST_PREFERRED_SIZE = new Dimension(500, 245);
+
+    @Override public Dimension getPreferredSize() {
+        Dimension preferred = super.getPreferredSize();
+        return new Dimension(Math.max(preferred.width, SMALLEST_PREFERRED_SIZE.width),
+                             Math.max(preferred.height, SMALLEST_PREFERRED_SIZE.height));
+    }
+
     /**
      * serial uid
      */
@@ -205,7 +214,6 @@ public final class NodeDefinitionPanel extends JPanel
         setDoubleBuffered(false);
         setMinimumSize(new Dimension(500, 245));
         setMaximumSize(new Dimension(500, 245));
-        setPreferredSize(new Dimension(500, 245));
         setFocusCycleRoot(true);
         GroupLayout groupLayout = new GroupLayout(this);
         groupLayout.setHorizontalGroup(groupLayout.createParallelGroup(Alignment.LEADING).addGroup(

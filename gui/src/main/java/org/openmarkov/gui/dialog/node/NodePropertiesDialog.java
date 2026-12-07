@@ -30,6 +30,7 @@ import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.Dimension;
 import java.awt.Window;
 import java.awt.event.ContainerEvent;
 import java.awt.event.ContainerListener;
@@ -301,9 +302,20 @@ public class NodePropertiesDialog extends OkCancelDialog {
                 + " " + goal.toLowerCase();
         this.editOrViewPotentialButton.setText(tabTitle);
         this.cancelEditPotentialButton.setText(stringDatabase.getString("NodePropertiesDialog.EditPotentialTab.Action.Reset") + " " + goal);
+        sizeAsTheLarger(this.editOrViewPotentialButton, this.cancelEditPotentialButton);
         this.tabbedPane.setTitleAt(this.tabbedPane.indexOfComponent(this.panelForPotentialEdit), goal);
     }
     
+    
+    /** Gives both buttons, which take turns in the same place, the size of the larger one. */
+    private static void sizeAsTheLarger(JButton one, JButton other) {
+        one.setPreferredSize(null);
+        other.setPreferredSize(null);
+        Dimension size = new Dimension(Math.max(one.getPreferredSize().width, other.getPreferredSize().width),
+                                       Math.max(one.getPreferredSize().height, other.getPreferredSize().height));
+        one.setPreferredSize(size);
+        other.setPreferredSize(size);
+    }
     
     private void acceptPotentialEditChanges(boolean canIgnoreException) throws ThereIsNoPotentialInNodeException {
         if (this.panelForPotentialEdit == null || this.panelForPotentialEdit.getComponents().length == 0) {

@@ -205,7 +205,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
                                                  GroupLayout.DEFAULT_SIZE,
                                            /* 131 */200, Short.MAX_VALUE)
                                    .addComponent(getButtonPanel(), GroupLayout.PREFERRED_SIZE,
-                                           /* 131 */200, Short.MAX_VALUE)).addGap(24, 24, 24)));
+                                                 GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)).addGap(24, 24, 24)));
         setLayout(groupLayout);
     }
     

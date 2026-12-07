@@ -24,6 +24,15 @@ import java.util.List;
  * @version 1.0
  */
 public class NodeParentsPanel extends JPanel implements ItemListener {
+	/** Smallest size the panel prefers; it grows when its content needs more. */
+	private static final Dimension SMALLEST_PREFERRED_SIZE = new Dimension(700, 300);
+
+	@Override public Dimension getPreferredSize() {
+		Dimension preferred = super.getPreferredSize();
+		return new Dimension(Math.max(preferred.width, SMALLEST_PREFERRED_SIZE.width),
+		                     Math.max(preferred.height, SMALLEST_PREFERRED_SIZE.height));
+	}
+
 	/**
 	 * serial uid
 	 */
@@ -98,7 +107,6 @@ public class NodeParentsPanel extends JPanel implements ItemListener {
 	 * initialize the layout for this panel
 	 */
 	private void initialize() {
-		setPreferredSize(new Dimension(700, 300));
         final GroupLayout groupLayout = new GroupLayout(this);
 		groupLayout.setHorizontalGroup(groupLayout.createParallelGroup(GroupLayout.Alignment.LEADING).addGroup(
 				groupLayout.createSequentialGroup().addContainerGap()
