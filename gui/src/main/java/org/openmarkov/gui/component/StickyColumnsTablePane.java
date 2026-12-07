@@ -13,6 +13,7 @@ import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
 import javax.swing.table.TableColumn;
 import java.awt.Component;
+import java.awt.Dimension;
 import java.awt.GraphicsEnvironment;
 import java.awt.Point;
 import java.util.Objects;
@@ -69,6 +70,10 @@ public class StickyColumnsTablePane extends JScrollPane {
             @Override public void setValueAt(Object newValue, int row, int col) {
                 StickyColumnsTablePane.this.setValueAt(newValue, row, col, StickyColumnsTablePane.this.model);
             }
+            
+            @Override public Dimension getPreferredScrollableViewportSize() {
+                return this.getPreferredSize();
+            }
         };
         this.scrollableTable = new OMJTable(OMTableModel.emptyModel()) {
             @Override public void setValueAt(Object newValue, int row, int col) {
@@ -81,8 +86,6 @@ public class StickyColumnsTablePane extends JScrollPane {
         
         this.stickyTable.setSelectionModel(this.scrollableTable.getSelectionModel());
         this.stickyTable.setRowHeight(this.scrollableTable.getRowHeight());
-        
-        this.stickyTable.setPreferredScrollableViewportSize(this.stickyTable.getPreferredSize());
         
         this.setViewportView(this.scrollableTable);
         this.setRowHeaderView(this.stickyTable);

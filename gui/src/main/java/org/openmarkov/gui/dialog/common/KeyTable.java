@@ -35,10 +35,6 @@ import java.util.Arrays;
  */
 public class KeyTable extends StickyColumnsTablePane {
     /**
-     * Height of the rows, in pixels.
-     */
-    private static final int ROW_HEIGHT = 20;
-    /**
      * Static field for serializable class.
      */
     @Serial
@@ -132,7 +128,6 @@ public class KeyTable extends StickyColumnsTablePane {
             omjTable.setSelectionBackground(GUIColors.Tables.KeyTable.SELECTION_BACKGROUND_COLOR.getColor());// Color for cell
             // renderers
             omjTable.setSelectionForeground(GUIColors.Tables.KeyTable.SELECTION_FOREGROUND_COLOR.getColor());
-            omjTable.setRowHeight(KeyTable.ROW_HEIGHT);
             omjTable.setShowGrid(true);
             omjTable.setGridColor(GUIColors.Tables.KeyTable.GRID_COLOR.getColor());
             omjTable.setShowVerticalLines(false);

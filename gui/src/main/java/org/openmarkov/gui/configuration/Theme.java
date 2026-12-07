@@ -1,12 +1,16 @@
 package org.openmarkov.gui.configuration;
 
 import com.formdev.flatlaf.FlatDarculaLaf;
+import com.formdev.flatlaf.FlatLaf;
 import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.util.UIScale;
 import org.openmarkov.core.exception.UnreachableException;
 
+import javax.swing.JLabel;
 import javax.swing.SwingUtilities;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import java.awt.Font;
 import java.awt.Window;
 import java.util.Arrays;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -19,6 +23,9 @@ public enum Theme {
     LIGHT,
     DARK,
     SYSTEM_LF;
+    
+    /** Pixels a table row has beyond the height of its text. */
+    private static final int ROW_PADDING = 4;
     
     public String toUIString() {
         return switch (this) {
@@ -36,15 +43,33 @@ public enum Theme {
     public void setlookAndFeel() throws UnsupportedLookAndFeelException, ClassNotFoundException, InstantiationException, IllegalAccessException {
         if (this == Theme.SYSTEM_LF) {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName());
+        } else {
+            UIManager.setLookAndFeel(switch (this) {
+                case DARK -> new FlatDarculaLaf();
+                case SYNC_OS -> OSisDark() ?
+                        new FlatDarculaLaf() : new FlatLightLaf();
+                case LIGHT -> new FlatLightLaf();
+                case SYSTEM_LF -> null;
+            });
+        }
+        fitTableRowsToFont();
+    }
+    
+    /**
+     * Makes the rows of the tables at least as tall as the text of the look and feel needs. FlatLaf scales the value
+     * itself, so it is given unscaled.
+     */
+    private static void fitTableRowsToFont() {
+        UIManager.put("Table.rowHeight", null);
+        Font font = UIManager.getFont("Table.font");
+        if (font == null) {
             return;
         }
-        UIManager.setLookAndFeel(switch (this) {
-            case DARK -> new FlatDarculaLaf();
-            case SYNC_OS -> OSisDark() ?
-                    new FlatDarculaLaf() : new FlatLightLaf();
-            case LIGHT -> new FlatLightLaf();
-            case SYSTEM_LF -> null;
-        });
+        int needed = new JLabel().getFontMetrics(font).getHeight() + ROW_PADDING;
+        if (UIManager.getLookAndFeel() instanceof FlatLaf) {
+            needed = (int) Math.ceil(needed / UIScale.getUserScaleFactor());
+        }
+        UIManager.put("Table.rowHeight", Math.max(UIManager.getInt("Table.rowHeight"), needed));
     }
     
     public static boolean OSisDark() {
