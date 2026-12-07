@@ -303,8 +303,7 @@ public class DBGeneratorGUI extends JDialog {
                         .add(182, 182, 182)
                         .add(generateButton)
                         .add(18, 18, 18)
-                        .add(cancelButton, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 90,
-                                org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                        .add(cancelButton)
                         .add(0, 0, Short.MAX_VALUE)));
         layout.linkSize(new java.awt.Component[] { cancelButton, generateButton },
                 org.jdesktop.layout.GroupLayout.HORIZONTAL);

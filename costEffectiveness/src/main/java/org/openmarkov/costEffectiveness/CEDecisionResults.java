@@ -35,6 +35,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.gui.commonComponents.JComboBoxFunctionRender;
+import org.openmarkov.gui.component.TitledPanel;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.dialog.costeffectiveness.InterventionDialog;
 import org.openmarkov.gui.loader.element.OpenMarkovLogoIcon;
@@ -777,9 +778,7 @@ public class CEDecisionResults extends JDialog {
 	 * impossible with the evidence are unchecked and disabled.
 	 */
 	public JScrollPane getShowHidePanel(final AnalysisTab analysisTab) {
-		JPanel showHidePanel = new JPanel();
-		showHidePanel
-				.setBorder(new TitledBorder(stringDatabase.getString("CostEffectivenessResults.Controls.ShowHide")));
+		JPanel showHidePanel = new TitledPanel(stringDatabase.getString("CostEffectivenessResults.Controls.ShowHide"));
 		showHidePanel.setLayout(new BoxLayout(showHidePanel, BoxLayout.PAGE_AXIS));
 
 		ArrayList<JCheckBox> checkBoxesList = new ArrayList();
@@ -810,7 +809,6 @@ public class CEDecisionResults extends JDialog {
 
 		JScrollPane scrollPane = new JScrollPane(showHidePanel);
 		scrollPane.setBorder(new EmptyBorder(5, 5, 5, 5));
-		scrollPane.setPreferredSize(new Dimension(150, 0));
 		return scrollPane;
 	}
 

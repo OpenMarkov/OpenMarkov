@@ -139,7 +139,7 @@ class ModelNetTabPanel extends JPanel {
                                                                                                             .add(jPanel4Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                                                                                                                               .add(useNodePositionsCheckBox)
                                                                                                                               .add(startFromModelNetCheckBox,
-                                                                                                                                   org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 244,
+                                                                                                                                   org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                                                                    org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)))
                                                                                           .add(jPanel4Layout.createSequentialGroup()
                                                                                                             .add(59, 59, 59)

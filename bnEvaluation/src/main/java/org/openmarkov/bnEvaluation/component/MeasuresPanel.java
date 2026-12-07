@@ -161,7 +161,7 @@ public class MeasuresPanel extends JPanel {
                                       .addComponent(CMMeasuresCheck)
                                       .addGroup(layout.createParallelGroup(GroupLayout.Alignment.BASELINE)
                                                       .addComponent(clasVariableLabel)
-                                                      .addComponent(existingVariablesComboBox, 20, 20, 20)
+                                                      .addComponent(existingVariablesComboBox)
                                                       .addComponent(showIndProbCheckBox))
                                       .addGap(5)
                                       .addComponent(logLikelihoodMeasureCheck)

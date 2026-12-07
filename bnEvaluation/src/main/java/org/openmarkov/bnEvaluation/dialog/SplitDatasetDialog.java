@@ -28,6 +28,7 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 import java.awt.Dimension;
@@ -160,21 +161,21 @@ public final class SplitDatasetDialog extends OkCancelDialog {
                                         .addGroup(layout.createParallelGroup()
                                                         .addGroup(layout.createSequentialGroup()
                                                                         .addContainerGap()
-                                                                        .addComponent(trainTextLabel, 100, 100, 100)
+                                                                        .addComponent(trainTextLabel)
                                                                         .addGap(10)
                                                                         .addComponent(trainNumberSpinner, GroupLayout.PREFERRED_SIZE, 125, GroupLayout.PREFERRED_SIZE)
                                                                         .addGap(25, 25, 25)
-                                                                        .addComponent(testTextLabel, 100, 100, 100)
+                                                                        .addComponent(testTextLabel)
                                                                         .addGap(10)
                                                                         .addComponent(testNumberSpinner, GroupLayout.PREFERRED_SIZE, 125, GroupLayout.PREFERRED_SIZE)
                                                                         .addContainerGap())
                                                         .addGroup(layout.createSequentialGroup()
                                                                         .addContainerGap()
-                                                                        .addComponent(totalTextLabel, 100, 100, 100)
+                                                                        .addComponent(totalTextLabel)
                                                                         .addGap(10)
                                                                         .addComponent(totalNumberText, GroupLayout.PREFERRED_SIZE, 125, GroupLayout.PREFERRED_SIZE)
                                                                         .addGap(25, 25, 25)
-                                                                        .addComponent(testComboLabel, 100, 100, 100)
+                                                                        .addComponent(testComboLabel)
                                                                         .addGap(10)
                                                                         .addComponent(testFractionSpinner, GroupLayout.PREFERRED_SIZE, 125, GroupLayout.PREFERRED_SIZE)
                                                                         .addContainerGap())
@@ -203,9 +204,11 @@ public final class SplitDatasetDialog extends OkCancelDialog {
                                                       .addGap(5)
                                                       .addGroup(layout.createSequentialGroup()
                                                                       .addComponent(typeSelectionLabel)
-                                                                      .addComponent(firstCasesButton, GroupLayout.PREFERRED_SIZE, 22, GroupLayout.PREFERRED_SIZE)
-                                                                      .addComponent(randomCasesButton, GroupLayout.PREFERRED_SIZE, 22, GroupLayout.PREFERRED_SIZE)
-                                                                      .addComponent(lastCasesButton, GroupLayout.PREFERRED_SIZE, 22, GroupLayout.PREFERRED_SIZE))));
+                                                                      .addComponent(firstCasesButton)
+                                                                      .addComponent(randomCasesButton)
+                                                                      .addComponent(lastCasesButton))));
+        layout.linkSize(SwingConstants.HORIZONTAL, trainTextLabel, totalTextLabel);
+        layout.linkSize(SwingConstants.HORIZONTAL, testTextLabel, testComboLabel);
         mainPanel.add(splitSetPanel);
         
         this.add(mainPanel);

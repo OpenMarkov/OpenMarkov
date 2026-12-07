@@ -26,10 +26,10 @@ import org.jfree.data.xy.XYSeriesCollection;
 import org.openmarkov.core.inference.CEPSAResults;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.CEP;
+import org.openmarkov.gui.component.TitledPanel;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.window.OMTabbedPane;
 
-import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JCheckBox;
@@ -44,7 +44,6 @@ import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.ChangeListener;
 import java.awt.BorderLayout;
-import java.awt.Dimension;
 import java.awt.FlowLayout;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
@@ -140,9 +139,7 @@ public class CEProbabilisticPanel extends JPanel {
         ceacPanel = new JPanel();
         ceacPanel.setLayout(new BorderLayout());
         ceacPanel.add(getCEACChartPanel(), BorderLayout.CENTER);
-        JScrollPane showHideScrollPane = getShowHidePanel();
-        showHideScrollPane.setPreferredSize(new Dimension(150, 0));
-        ceacPanel.add(showHideScrollPane, BorderLayout.EAST);
+        ceacPanel.add(getShowHidePanel(), BorderLayout.EAST);
         ceacPanel.add(getIntervalsPanel(AnalysisTab.ACCEPTABILITY_CURVE), BorderLayout.WEST);
         return ceacPanel;
     }
@@ -153,15 +150,9 @@ public class CEProbabilisticPanel extends JPanel {
      * reference WTP, which the chart marks and whose double is the end of the curve.
      */
     private JPanel getIntervalsPanel(final AnalysisTab analysisTab) {
-        JPanel intervalsPanel = new JPanel();
-        intervalsPanel.setPreferredSize(new Dimension(120, 0));
-
         // TODO - Localize
-        if (analysisTab == AnalysisTab.CEPLANE) {
-            intervalsPanel.setBorder(BorderFactory.createTitledBorder("WTP for evaluation"));
-        } else {
-            intervalsPanel.setBorder(BorderFactory.createTitledBorder("WTP of reference"));
-        }
+        JPanel intervalsPanel = new TitledPanel(
+                analysisTab == AnalysisTab.CEPLANE ? "WTP for evaluation" : "WTP of reference");
 
         final ChangeListener sliderChangeLister = e -> {
             JSlider source = (JSlider) e.getSource();
@@ -251,7 +242,6 @@ public class CEProbabilisticPanel extends JPanel {
     /** Builds the right column with both panels: the display options and the show/hide check boxes */
     private JPanel getAbsRelShowHidePanel() {
         JPanel absRelShowHidePanel = new JPanel();
-        absRelShowHidePanel.setPreferredSize(new Dimension(150, 0));
         absRelShowHidePanel.setLayout(new BorderLayout());
         absRelShowHidePanel.add(getAbsoluteRelativePanel(), BorderLayout.NORTH);
         absRelShowHidePanel.add(getShowHidePanel(), BorderLayout.SOUTH);
@@ -312,9 +302,8 @@ public class CEProbabilisticPanel extends JPanel {
      * both tabs.
      */
     private JScrollPane getShowHidePanel() {
-        JPanel showHidePanel = new JPanel();
         // TODO - LOCALIZE
-        showHidePanel.setBorder(new TitledBorder("Show/hide interventions"));
+        JPanel showHidePanel = new TitledPanel("Show/hide interventions");
         showHidePanel.setLayout(new BoxLayout(showHidePanel, BoxLayout.PAGE_AXIS));
 
         List<JCheckBox> showHideCheckBoxes = new ArrayList<>();

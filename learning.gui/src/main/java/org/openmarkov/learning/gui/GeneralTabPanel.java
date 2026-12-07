@@ -158,7 +158,7 @@ class GeneralTabPanel extends JPanel {
                                                .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                              )
                              .add(jPanel3Layout.createSequentialGroup().add(33, 33, 33)
-                                               .add(algorithmComboBox, GroupLayout.PREFERRED_SIZE, 200, GroupLayout.PREFERRED_SIZE)
+                                               .add(algorithmComboBox, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)
                                                .addPreferredGap(org.jdesktop.layout.LayoutStyle.UNRELATED)
                              )
                              .add(jPanel3Layout.createSequentialGroup().add(33, 33, 33)

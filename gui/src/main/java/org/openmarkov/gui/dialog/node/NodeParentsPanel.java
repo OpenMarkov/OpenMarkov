@@ -102,7 +102,7 @@ public class NodeParentsPanel extends JPanel implements ItemListener {
         final GroupLayout groupLayout = new GroupLayout(this);
 		groupLayout.setHorizontalGroup(groupLayout.createParallelGroup(GroupLayout.Alignment.LEADING).addGroup(
 				groupLayout.createSequentialGroup().addContainerGap()
-						.addComponent(getJLabelNodeParentsTable(), GroupLayout.PREFERRED_SIZE, 80,
+						.addComponent(getJLabelNodeParentsTable(), GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
 								GroupLayout.PREFERRED_SIZE).addPreferredGap(LayoutStyle.ComponentPlacement.RELATED)
 						.addComponent(getPrefixedDataTablePanelParentsTable(), GroupLayout.DEFAULT_SIZE, 484,
 								Short.MAX_VALUE).addContainerGap()));

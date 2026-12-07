@@ -244,24 +244,16 @@ public final class PreprocessingOptionsPanel extends JPanel {
                                                                                                                                                                                                              org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)))))
                                                                                                                             .add(variablesPanelLayout.createSequentialGroup()
                                                                                                                                                      .add(20, 20, 20)
-                                                                                                                                                     .add(preprocessVariablesLabel,
-                                                                                                                                                          org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                          102,
-                                                                                                                                                          org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                                                                                                                                                     .add(120, 120, 120)
-                                                                                                                                                     .add(missingValuesVariableLabel,
-                                                                                                                                                          org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                          90,
-                                                                                                                                                          org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                                                                                                                                                     .add(120, 120, 120)
-                                                                                                                                                     .add(discretizeVariablesLabel,
-                                                                                                                                                          org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                          99,
-                                                                                                                                                          org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                                                                                                                                                     .add(20, 20, 20)
-                                                                                                                                                     .add(intervalVariablesLabel,
-                                                                                                                                                          org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
-                                                                                                                                                          121,
+                                                                                                                                                     .add(variablesPanelLayout.createParallelGroup()
+                                                                                                                                                         .add(preprocessVariablesLabel, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                                                                                                                                                         .add(222, 222, 222))
+                                                                                                                                                     .add(variablesPanelLayout.createParallelGroup()
+                                                                                                                                                         .add(missingValuesVariableLabel, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                                                                                                                                                         .add(210, 210, 210))
+                                                                                                                                                     .add(variablesPanelLayout.createParallelGroup()
+                                                                                                                                                         .add(discretizeVariablesLabel, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
+                                                                                                                                                         .add(119, 119, 119))
+                                                                                                                                                     .add(intervalVariablesLabel, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                                                                                                                                                      .add(21, 21, 21))
                                                                                                                             .add(22, 22, 22)))

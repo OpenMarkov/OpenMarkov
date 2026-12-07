@@ -1058,7 +1058,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         if ((!isByCriterion) && (variableOfInterest.getNumStates() <= 1 || isUtility)) {
             getCheckBoxesPanel().setVisible(false);
         }
-        panel.setPreferredSize(new Dimension(150, 450));
         return panel;
     }
     
@@ -1096,7 +1095,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
             checkBoxPanel = new JScrollPane(panel);
             checkBoxPanel.setHorizontalScrollBarPolicy(ScrollPaneConstants.HORIZONTAL_SCROLLBAR_AS_NEEDED);
             checkBoxPanel.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_AS_NEEDED);
-            checkBoxPanel.setPreferredSize(new Dimension(150, 250));
             checkBoxPanel.setBorder(null);
         }
         return checkBoxPanel;
@@ -1111,7 +1109,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         JPanel displayType = new JPanel();
         displayType
                 .setBorder(new TitledBorder(stringDatabase.getString("TemporalEvolutionResultDialog.Display")));
-        displayType.setPreferredSize(new Dimension(150, 150));
         displayType.setLayout(new BoxLayout(displayType, BoxLayout.PAGE_AXIS));
         
         // Create the custom radio button group. If we have an utility node

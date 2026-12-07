@@ -104,7 +104,7 @@ public class NetworkVariablesPanel extends JPanel {
                                                                    .addComponent(getJLabelVariablesType(), GroupLayout.PREFERRED_SIZE, 125,
                                                                                  GroupLayout.PREFERRED_SIZE)
                                                                    .addPreferredGap(ComponentPlacement.RELATED)
-                                                                   .addComponent(getJComboBoxVariableType(), GroupLayout.PREFERRED_SIZE, 194,
+                                                                   .addComponent(getJComboBoxVariableType(), GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
                                                                                  GroupLayout.PREFERRED_SIZE))
                                               .addGroup(groupLayout.createSequentialGroup()
                                                                    .addComponent(getJLabelDefaultStates(), GroupLayout.PREFERRED_SIZE, 125,

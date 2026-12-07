@@ -138,7 +138,7 @@ public class NetworkDefinitionPanel extends JPanel implements CommentListener {
                                                                                               .addContainerGap())))
                                    .addGroup(groupLayout.createParallelGroup()
                                                         .addComponent(getCheckBoxShowCommentOnOpening(), GroupLayout.PREFERRED_SIZE,
-                                                                      280, GroupLayout.PREFERRED_SIZE)))));
+                                                                      GroupLayout.DEFAULT_SIZE, GroupLayout.PREFERRED_SIZE)))));
         groupLayout.setVerticalGroup(groupLayout.createParallelGroup(GroupLayout.Alignment.LEADING).addGroup(
                 groupLayout.createSequentialGroup().addContainerGap().addGroup(
                                    groupLayout.createParallelGroup(GroupLayout.Alignment.BASELINE)
