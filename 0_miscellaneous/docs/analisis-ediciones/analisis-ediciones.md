@@ -405,35 +405,33 @@ impide ninguno de ellos.
 
 ![El diseño propuesto](propuesta.png)
 
-> **8 de diciembre de 2026, por la tarde — la libreta queda a su vez sustituida por el patrón Memento.**
-> La libreta cambiaba de sitio el trabajo a mano: de 57 ediciones a unas cien operaciones básicas, y
-> una operación nueva que olvidara apuntarse fallaba igual que hoy. Con Memento se guarda el estado de
-> la red antes y después de cada edición (`NetworkSnapshot`, en `core.model.network`): deshacer repone
-> el de antes sobre los mismos objetos, rehacer el de después, y dos estados seguidos comparten lo que
-> no ha cambiado. Las ediciones dejan de escribir su deshacer, y un dato nuevo del modelo entra solo en
-> la foto. La nota y los diagramas de la libreta que siguen se conservan hasta que estén los del
-> diseño nuevo.
+> **8 de diciembre de 2026 — P1, P2 y P5 quedan sustituidas por el patrón Memento («la foto»).** En
+> vez de que cada edición devuelva su reversión (P1), construida con las que devuelve la red (P2), el
+> soporte de ediciones guarda el estado de la red antes y después de cada edición (`NetworkSnapshot`,
+> en `core.model.network`) y el historial se queda con la diferencia. Deshacer repone el estado de
+> antes sobre los mismos objetos y en el mismo sitio de cada lista; rehacer, el de después, sin
+> recalcular; y si `doEdit()` falla, se repone el de antes. El historial ya no llama al `undo()` ni al
+> `redo()` de las ediciones, y un dato nuevo del modelo entra solo en la foto. Cierra además D4, y P5
+> deja de hacer falta: una edición ejecutada dentro de otra es un paso suyo y no entra sola en el
+> historial. P3 y P4 siguen igual. Es la fase 4 del plan de cambios.
 >
-> **8 de diciembre de 2026 — P1 y P2 quedan sustituidas por la libreta de cambios.** En vez de que
-> cada edición devuelva su reversión (P1), construida con las que devuelve la red (P2), la red apunta
-> en una libreta, mientras corre una edición, cómo volver atrás de cada operación básica, con los
-> mismos objetos y en el mismo sitio de cada lista. Deshacer lee esos apuntes hacia atrás, rehacer
-> hacia delante sin recalcular, y si `doEdit()` falla, `executeEdit()` vuelve a la marca donde
-> empezó. Las ediciones dejan de escribir `undo()` y `redo()`. Cierra además D4, y P5 deja de hacer
-> falta: una edición ejecutada dentro de otra escribe en la misma libreta y no entra sola en el
-> historial. P3 y P4 siguen igual. Es la fase 4 del plan de cambios, en ocho pasos
-> ([libreta-pasos](../plan-de-cambios/libreta-pasos.png)).
+> Ese mismo día se había propuesto una «libreta de cambios»: que cada operación básica de la red
+> apuntase cómo volver atrás. Se descartó sin programarla, porque cambiaba de sitio el trabajo a mano
+> (de 57 ediciones a unas cien operaciones básicas) y una operación nueva que olvidara apuntarse
+> fallaba igual.
 >
-> ![La libreta](../plan-de-cambios/libreta-clases.png)
+> ![La foto](../plan-de-cambios/foto-clases.png)
 >
 > Cómo se hace una edición, y qué pasa si falla:
-> [libreta-hacer](../plan-de-cambios/libreta-hacer.png). Deshacer y rehacer:
-> [libreta-deshacer-rehacer](../plan-de-cambios/libreta-deshacer-rehacer.png). Ediciones dentro de
-> otras: [libreta-estados](../plan-de-cambios/libreta-estados.png),
-> [libreta-compuesta](../plan-de-cambios/libreta-compuesta.png) y
-> [libreta-dialogo](../plan-de-cambios/libreta-dialogo.png). Por qué el diseño de ahora da
-> tantos errores: [causas-hoy](../plan-de-cambios/causas-hoy.png) y
-> [deshacer-hoy](../plan-de-cambios/deshacer-hoy.png).
+> [foto-hacer](../plan-de-cambios/foto-hacer.png). Deshacer y rehacer:
+> [foto-deshacer-rehacer](../plan-de-cambios/foto-deshacer-rehacer.png). Ediciones dentro de otras y
+> diálogos: [foto-compuesta](../plan-de-cambios/foto-compuesta.png) y
+> [foto-dialogo](../plan-de-cambios/foto-dialogo.png). Un cambio hecho sin una edición:
+> [foto-sin-edicion](../plan-de-cambios/foto-sin-edicion.png). Lo que comparten dos fotos seguidas:
+> [foto-compartir](../plan-de-cambios/foto-compartir.png). Por qué el diseño de antes daba tantos
+> errores: [causas-hoy](../plan-de-cambios/causas-hoy.png) y
+> [deshacer-hoy](../plan-de-cambios/deshacer-hoy.png). Lo que tiene que saber quien escriba una
+> edición está en la documentación del paquete `org.openmarkov.core.action.base`.
 
 ### P1 — Que `doEdit()` devuelva cómo deshacerse
 

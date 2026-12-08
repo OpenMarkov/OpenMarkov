@@ -1,0 +1,52 @@
+@startuml foto-deshacer-rehacer
+title Deshacer y rehacer: se repone el estado, no se recalcula nada
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam sequence {
+  ArrowColor #444444
+  LifeLineBorderColor #888888
+  ParticipantBorderColor #666666
+  ParticipantBackgroundColor #FAFAFA
+  ActorBorderColor #666666
+  ActorBackgroundColor #FAFAFA
+}
+skinparam noteBackgroundColor #FFFDF0
+skinparam noteBorderColor #C8AF3C
+hide footbox
+
+actor "Usuario" as U
+participant "Soporte\n(PNESupport)" as S
+participant "Historial\n(EditsHistory)" as H
+participant "Cambio de la entrada\n(NetworkSnapshot.Change)" as C
+participant "Red y sus partes" as R
+collections "Oyentes\n(el dibujo…)" as L
+
+== Deshacer ==
+U -> S : undo()
+S -> H : undo()
+H -> C : undo()
+C -> R : cada objeto que cambió\nrecibe lo que tenía <b>antes</b>
+note right of R #E8F5E9
+  Los mismos objetos, en los
+  mismos sitios y en el mismo orden.
+end note
+H --> S : la entrada deshecha
+S -> L : afterUndoingEdit(edición)
+note right of L #E8F5E9
+  Se avisa <b>después</b> de reponer:
+  quien mira la red la ve ya deshecha.
+end note
+
+== Rehacer ==
+U -> S : redo()
+S -> H : redo()
+H -> C : redo()
+C -> R : cada objeto que cambió\nrecibe lo que tenía <b>después</b>
+note right of R #E8F5E9
+  No se vuelve a ejecutar la edición:
+  se repone lo que dejó la primera vez.
+end note
+H --> S : la entrada rehecha
+S -> L : afterRedoingEdit(edición)
+@enduml

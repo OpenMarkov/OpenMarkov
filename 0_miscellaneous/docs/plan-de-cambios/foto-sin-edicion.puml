@@ -1,0 +1,30 @@
+@startuml foto-sin-edicion
+title Un cambio hecho a la red sin una edición se une a la entrada anterior
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam ArrowColor #444444
+skinparam state {
+  BorderColor #666666
+  BackgroundColor #FAFAFA
+}
+skinparam noteBackgroundColor #FFFDF0
+skinparam noteBorderColor #C8AF3C
+hide empty description
+
+state "Red al abrirla" as S0
+state "Con el enlace A → B" as S1
+state "Con el enlace\ny el cambio sin edición" as S1b #FFE0E0
+state "Con el comentario de C" as S2
+
+S0 -right-> S1 : entrada 1\n«añadir enlace»
+S1 -right-> S1b : alguien escribe en la red\nsin una edición
+S1b -right-> S2 : entrada 2\n«cambiar comentario»
+
+note bottom of S1b
+  Al empezar la entrada 2, el soporte compara la red con su última foto,
+  ve la diferencia y la une a la entrada 1.
+  Deshacer la entrada 1 vuelve a «Red al abrirla»; rehacerla, a este estado.
+  Ningún salto deja la red en un estado que no haya tenido.
+end note
+@enduml

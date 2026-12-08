@@ -1,0 +1,41 @@
+@startuml foto-compartir
+title Dos fotos seguidas comparten lo que no ha cambiado
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam ArrowColor #444444
+skinparam rectangle {
+  BorderColor #666666
+  BackgroundColor #FAFAFA
+}
+skinparam noteBackgroundColor #FFFDF0
+skinparam noteBorderColor #C8AF3C
+
+rectangle "Foto de antes" as F1
+rectangle "Foto de después" as F2
+
+rectangle "lo que tiene el nodo A" as A
+rectangle "lo que tiene el nodo B\ncomentario: (vacío)" as B1
+rectangle "lo que tiene el nodo B\ncomentario: «revisar»" as B2 #E8F5E9
+rectangle "lista de enlaces" as E
+rectangle "… el resto de la red" as X
+
+F1 --> A
+F1 --> B1
+F1 --> E
+F1 --> X
+F2 --> A
+F2 --> B2
+F2 --> E
+F2 --> X
+
+rectangle "Entrada del historial\n«cambiar el comentario de B»" as H #FFFDF0
+H -up-> B1 : antes
+H -up-> B2 : después
+
+note bottom of X
+  Lo que no cambia se guarda una sola vez.
+  La entrada del historial solo retiene
+  lo que la edición cambió.
+end note
+@enduml

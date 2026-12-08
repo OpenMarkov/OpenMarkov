@@ -1,0 +1,96 @@
+@startuml foto-clases
+title Deshacer con fotos: quién hace qué\n(patrones Orden, Recuerdo y Compuesto)
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 12
+skinparam ArrowColor #444444
+skinparam class {
+  BorderColor #666666
+  BackgroundColor #FAFAFA
+}
+skinparam noteBackgroundColor #FFFDF0
+skinparam noteBorderColor #C8AF3C
+hide circle
+hide empty members
+
+abstract class "Edición\n(PNEdit)" as PNEdit <<Orden · Command>> {
+  + executeEdit()
+  + checkConstraintsWillBeMet()
+  # doEdit()
+  # undoOutsideNetwork()
+  # redoOutsideNetwork()
+}
+note left of PNEdit
+  Dice <b>qué hacer</b>, comprueba las reglas
+  de la red y da nombre a la entrada
+  del historial.
+  <b>Nadie le pide ya que se deshaga.</b>
+end note
+
+abstract class "Edición compuesta\n(MultiEdit)" as MultiEdit <<Compuesto · Composite>> {
+  + getEdits()
+}
+
+class "Soporte de ediciones de la red\n(PNESupport)" as PNESupport {
+  ~ execute(edición)
+  + undo()
+  + redo()
+  + openNewSubEditHistory()
+  + closeSubEditHistory()
+  + closeSubEditHistoryWith(edición)
+  + cancelLastSubEditHistory()
+}
+note right of PNESupport
+  El <b>único</b> camino para hacer,
+  deshacer, rehacer y cancelar.
+  Toma la foto antes y después
+  de cada edición.
+end note
+
+class "Historial\n(EditsHistory)" as EditsHistory <<Guardián · Caretaker>> {
+  hechas
+  deshechas
+}
+
+class "Entrada\n(EditsHistory.Entry)" as Entry {
+  edición
+  cambio
+  ediciones ejecutadas dentro
+  ~ undo()
+  ~ redo()
+}
+
+class "Foto de la red\n(NetworkSnapshot)" as Snapshot <<Recuerdo · Memento>> {
+  + {static} of(red)
+  + takeAgain()
+  + restore()
+  + changeSince(foto anterior)
+}
+
+class "Cambio\n(NetworkSnapshot.Change)" as Change <<Recuerdo · Memento>> {
+  + undo()
+  + redo()
+  + then(cambio posterior)
+  + reversed()
+}
+note bottom of Change
+  La diferencia entre dos fotos:
+  lo que tenía antes y lo que tiene
+  después cada objeto que ha cambiado.
+end note
+
+class "Red\n(ProbNet)" as ProbNet <<Autor · Originator>>
+
+PNEdit <|-- MultiEdit
+MultiEdit o--> "varias" PNEdit : pasos
+PNEdit --> PNESupport : executeEdit()\nle pide que la haga
+PNESupport --> "1" Snapshot : última foto
+PNESupport --> "1..*" EditsHistory : el principal y\nlos de los diálogos
+EditsHistory *--> "*" Entry
+Entry --> "1" PNEdit
+Entry --> "1" Change
+Snapshot ..> Change : changeSince()
+Snapshot ..> ProbNet : lee y repone\nsu estado
+PNESupport --> "1" ProbNet
+@enduml

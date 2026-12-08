@@ -1,0 +1,59 @@
+@startuml foto-hacer
+title Hacer una edición, y qué pasa si falla a mitad
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam sequence {
+  ArrowColor #444444
+  LifeLineBorderColor #888888
+  ParticipantBorderColor #666666
+  ParticipantBackgroundColor #FAFAFA
+  ActorBorderColor #666666
+  ActorBackgroundColor #FAFAFA
+  GroupBackgroundColor #EEEEEE
+}
+skinparam noteBackgroundColor #FFFDF0
+skinparam noteBorderColor #C8AF3C
+hide footbox
+
+actor "Usuario" as U
+participant "Edición\n(PNEdit)" as E
+participant "Soporte\n(PNESupport)" as S
+participant "Foto\n(NetworkSnapshot)" as F
+participant "Red y sus partes" as R
+participant "Historial\n(EditsHistory)" as H
+collections "Oyentes\n(el dibujo…)" as L
+
+U -> E : executeEdit()
+E -> E : ¿lo permiten las reglas de la red?
+E -> L : beforeEditExecutes(edición)
+E -> S : execute(edición)
+S -> F : foto de <b>antes</b>
+F -> R : lee el estado
+S -> E : doEdit()
+E -> R : cambia la red como quiera
+note right of R
+  La edición no guarda nada
+  «para deshacer».
+end note
+alt doEdit() termina bien
+  S -> F : foto de <b>después</b>\n(comparte lo que no ha cambiado)
+  F -> R : lee el estado
+  S -> F : diferencia entre las dos fotos
+  F --> S : cambio
+  S -> H : añade la entrada\n(edición + cambio)
+  S -> L : afterEditExecutes(edición)
+else doEdit() falla a mitad
+  S -> F : repone la foto de antes
+  F -> R : escribe el estado de antes
+  note right of R #E8F5E9
+    La red queda exactamente
+    como estaba antes de empezar.
+  end note
+  S -> L : onEditFailed(edición)
+  S --> U : mensaje de error
+  note right of S #E8F5E9
+    Nada entra en el historial.
+  end note
+end
+@enduml

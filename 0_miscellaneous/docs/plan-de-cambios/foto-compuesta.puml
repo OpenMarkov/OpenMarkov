@@ -1,0 +1,52 @@
+@startuml foto-compuesta
+title Una edición compuesta: una sola foto de antes y una sola de después
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam sequence {
+  ArrowColor #444444
+  LifeLineBorderColor #888888
+  ParticipantBorderColor #666666
+  ParticipantBackgroundColor #FAFAFA
+  ActorBorderColor #666666
+  ActorBackgroundColor #FAFAFA
+  GroupBackgroundColor #EEEEEE
+}
+skinparam noteBackgroundColor #FFFDF0
+skinparam noteBorderColor #C8AF3C
+hide footbox
+
+actor "Usuario" as U
+participant "Borrar un nodo\n(CRemoveNodeEdit)" as C
+participant "Soporte\n(PNESupport)" as S
+participant "Pasos:\nquitar enlaces,\nquitar relaciones,\nquitar el nodo" as P
+participant "Red y sus partes" as R
+participant "Historial" as H
+
+U -> C : executeEdit()
+C -> S : execute(compuesta)
+S -> S : foto de <b>antes</b>
+S -> C : doEdit()
+loop cada paso
+  C -> P : executeEdit()
+  P -> S : execute(paso)
+  note right of S
+    Hay una edición en marcha:
+    el paso <b>no</b> toma foto
+    <b>ni</b> entra en el historial.
+  end note
+  S -> P : doEdit()
+  P -> R : cambia la red
+end
+alt todos los pasos terminan bien
+  S -> S : foto de <b>después</b>
+  S -> H : <b>una</b> entrada: la compuesta,\ncon el cambio entre las dos fotos
+else un paso falla
+  S -> R : repone la foto de antes
+  note right of R #E8F5E9
+    Los pasos ya hechos desaparecen
+    con ella. Ningún paso tiene que
+    saber deshacerse.
+  end note
+end
+@enduml

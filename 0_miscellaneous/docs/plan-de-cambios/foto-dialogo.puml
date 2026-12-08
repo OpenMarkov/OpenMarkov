@@ -1,0 +1,51 @@
+@startuml foto-dialogo
+title Un diálogo con «OK» y «Cancel»
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam sequence {
+  ArrowColor #444444
+  LifeLineBorderColor #888888
+  ParticipantBorderColor #666666
+  ParticipantBackgroundColor #FAFAFA
+  ActorBorderColor #666666
+  ActorBackgroundColor #FAFAFA
+  GroupBackgroundColor #EEEEEE
+}
+skinparam noteBackgroundColor #FFFDF0
+skinparam noteBorderColor #C8AF3C
+hide footbox
+
+actor "Usuario" as U
+participant "Diálogo\n(propiedades del nodo…)" as D
+participant "Soporte\n(PNESupport)" as S
+participant "Red y sus partes" as R
+participant "Historial\nprincipal" as H
+collections "Oyentes" as L
+
+U -> D : abre el diálogo
+D -> S : openNewSubEditHistory()
+S -> S : foto <b>al abrir</b>
+loop mientras el usuario trabaja en el diálogo
+  U -> D : cambia algo
+  D -> R : con una edición\no escribiendo directamente
+end
+alt «OK»
+  D -> S : closeSubEditHistory()
+  S -> S : diferencia entre la red de ahora\ny la foto al abrir
+  S -> H : <b>una</b> entrada con todo\nlo que cambió en el diálogo
+  S -> L : afterEditExecutes(…)
+else «Cancel»
+  D -> S : cancelLastSubEditHistory()
+  S -> R : repone la foto al abrir
+  note right of R #E8F5E9
+    También lo que el diálogo
+    escribió sin una edición.
+  end note
+  S -> L : afterUndoingEdit(…)
+  note right of L #E8F5E9
+    Después de reponer:
+    el dibujo ya ve la red como estaba.
+  end note
+end
+@enduml
