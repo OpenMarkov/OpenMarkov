@@ -66,6 +66,9 @@ import java.util.ArrayList;
                                          probNet.getVariable(node.getName()), true));
         }
 		for (Node child : children) {
+			if (child == node) {
+				continue; // the link to itself is removed with the links from the parents
+			}
             edits.add(new RemoveLinkEdit(node.getProbNet(), probNet.getVariable(node.getName()),
                     probNet.getVariable(child.getName()), true));
         }
