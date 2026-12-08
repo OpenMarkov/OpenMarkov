@@ -167,9 +167,18 @@ public class TuningPotential extends ICIPotential {
         return new TuningPotential(this);
     }
     
+    /**
+     * Returns the model with {@code newVariable} as a new parent, or a uniform potential with the comment, the criterion
+     * and the properties of this one when {@code newVariable} does not have three states.
+     */
     @Override public Potential addVariable(Variable newVariable) {
         List<Variable> newVariables = new ArrayList<>(variables);
         newVariables.add(newVariable);
+        if (newVariable.getNumStates() != NUM_STATES) {
+            Potential uniform = new UniformPotential(newVariables, role);
+            uniform.copyAttributesFrom(this);
+            return uniform;
+        }
         TuningPotential newICIPotential = new TuningPotential(newVariables);
         
         for (int i = 1; i < variables.size(); i++) {

@@ -59,10 +59,6 @@ public class TheTuningModelRefusesVariablesThatAreNotOfThreeStatesTest {
         assertThrows(UnrecoverableException.class,
                 () -> new TuningPotential(new Variable("C", 2), new Variable("P", 2)),
                 "the constructor taking the variables one by one");
-
-        TuningPotential good = new TuningPotential(List.of(new Variable("C", 3), new Variable("P", 3)));
-        assertThrows(UnrecoverableException.class, () -> good.addVariable(new Variable("Q", 5)),
-                "adding a parent of five states");
     }
 
     @Tag(TestSpeed.FAST)
