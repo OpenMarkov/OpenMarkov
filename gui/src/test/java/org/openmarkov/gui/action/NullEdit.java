@@ -26,11 +26,6 @@ public class NullEdit extends PNEdit {
     @Override protected void doEdit() {
     }
     
-    @Override public void undo() {
-        super.undo();
-        
-    }
-    
     public int getNumEdit() {
         return numEdit;
     }

@@ -55,13 +55,15 @@ public class MoveNodeEdit extends PNEdit {
         }
     }
     
-    @Override public void undo() {
-        super.undo();
-        probNet.moveNode(this.movements.stream().map(Movement::nodeName).toList()
-                , this.movements.stream().map(Movement::previousPosition).toList());
+    @Override protected void undoOutsideNetwork() {
         for (Movement movement : this.movements) {
             movement.visualNode.setTemporalPosition(movement.previousPosition);
         }
-        
+    }
+
+    @Override protected void redoOutsideNetwork() {
+        for (Movement movement : this.movements) {
+            movement.visualNode.setTemporalPosition(movement.newPosition);
+        }
     }
 }

@@ -119,8 +119,9 @@ class AddLinkEditPropertyTest {
             @ForAll @IntRange(min = 2, max = 5) int sB) throws DoEditException {
         var g = twoNodeBN(sA, sB);
         AddLinkEdit edit = new AddLinkEdit(g.net(), g.vA(), g.vB(), true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
         assertThat(g.nodeB().getParents()).doesNotContain(g.nodeA());
     }
 
@@ -138,8 +139,9 @@ class AddLinkEditPropertyTest {
         Potential potentialBeforeEdit = g.nodeB().getPotential();
 
         AddLinkEdit edit = new AddLinkEdit(g.net(), g.vA(), g.vB(), true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         assertThat(g.nodeB().getPotentials().getFirst()).isSameAs(potentialBeforeEdit);
     }
@@ -159,8 +161,9 @@ class AddLinkEditPropertyTest {
                 new ArrayList<>(g.nodeB().getPotential().getVariables());
 
         AddLinkEdit edit = new AddLinkEdit(g.net(), g.vA(), g.vB(), true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         List<Variable> varsAfterUndo = g.nodeB().getPotential().getVariables();
         assertThat(varsAfterUndo)
@@ -182,9 +185,10 @@ class AddLinkEditPropertyTest {
             @ForAll @IntRange(min = 2, max = 5) int sB) throws DoEditException {
         var g = twoNodeBN(sA, sB);
         AddLinkEdit edit = new AddLinkEdit(g.net(), g.vA(), g.vB(), true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
         assertThat(g.nodeB().getParents()).contains(g.nodeA());
     }
 
@@ -198,9 +202,10 @@ class AddLinkEditPropertyTest {
         var g = twoNodeBN(sA, sB);
         new SetPotentialEdit(g.nodeB(), PotentialUtils.generateDefaultPotential(g.nodeB())).executeEdit();
         AddLinkEdit edit = new AddLinkEdit(g.net(), g.vA(), g.vB(), true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
         List<Variable> potVars = g.nodeB().getPotential().getVariables();
         assertThat(potVars).contains(g.vA());
     }
@@ -219,9 +224,10 @@ class AddLinkEditPropertyTest {
         var g = twoNodeBN(sA, sB);
         new SetPotentialEdit(g.nodeB(), PotentialUtils.generateDefaultPotential(g.nodeB())).executeEdit();
         AddLinkEdit edit = new AddLinkEdit(g.net(), g.vA(), g.vB(), true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
         assertThat(g.nodeB().getPotentials()).hasSize(1);
     }
 
@@ -302,8 +308,9 @@ class AddLinkEditPropertyTest {
         List<Variable> varsBefore = new ArrayList<>(nodeU.getPotential().getVariables());
 
         AddLinkEdit edit = new AddLinkEdit(net, vC, vU, true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         // After undo the old potential object is restored.
         // Its variable list must not have been mutated to include vC.

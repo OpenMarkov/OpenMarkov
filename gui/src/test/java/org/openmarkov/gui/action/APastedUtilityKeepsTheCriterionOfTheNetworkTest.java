@@ -96,6 +96,7 @@ class APastedUtilityKeepsTheCriterionOfTheNetworkTest {
         SelectedContent copied = copyAll();
 
         PasteEdit paste = new PasteEdit(other, copied, null);
+        paste.getProbNet().getPNESupport().setWithUndo(true);
         paste.executeEdit();
 
         Criterion pasted = other.getVariable("Cost").getDecisionCriterion();
@@ -103,7 +104,7 @@ class APastedUtilityKeepsTheCriterionOfTheNetworkTest {
         assertEquals(List.of("Effectiveness", "Cost"), criteria(other));
         assertEquals("€", pasted.getCriterionUnit());
         assertEquals("Cost", savedAndOpened(other).getVariable("Cost").getDecisionCriterion().getCriterionName());
-        paste.undo();
+        paste.getProbNet().getPNESupport().undo();
         assertEquals(List.of("Effectiveness"), criteria(other));
     }
 

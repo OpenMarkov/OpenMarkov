@@ -1,0 +1,31 @@
+@startuml sub-history
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+hide footbox
+
+participant "dialog" as D
+participant "PNESupport\n(of the ProbNet)" as S
+participant "NetworkSnapshot" as N
+participant "sub-history" as U
+participant "history below" as H
+collections "PNEditListener" as L
+
+D -> S : openNewSubEditHistory()
+S -> N : snapshot when opened
+S -> U : new
+loop while the dialog is open
+  D -> S : edits, recorded in the sub-history
+end
+alt OK
+  D -> S : closeSubEditHistory()
+  S -> N : change since the snapshot when opened
+  S -> H : add(ListPNEdit of the edits, change)
+  S -> L : afterEditExecutes(the ListPNEdit)
+else Cancel
+  D -> S : cancelLastSubEditHistory()
+  S -> N : change since the snapshot when opened
+  S -> N : change.undo()\nthe network is as it was when the dialog opened
+  S -> L : afterUndoingEdit(e)\nfor the ListPNEdit and each edit of the sub-history
+end
+@enduml

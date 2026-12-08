@@ -6,6 +6,7 @@
  */
 package org.openmarkov.integrationTests.action;
 
+import networks.Networks;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.StateAction;
 import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
@@ -61,6 +62,7 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.OnlyDiscreteVariables;
+import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
@@ -69,7 +71,9 @@ import org.openmarkov.core.model.network.type.DECPOMDPType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MIDType;
+import org.openmarkov.io.probmodel.reader.PGMXReader;
 
+import java.net.URL;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -78,10 +82,6 @@ import java.util.Map;
 /**
  * The cases of {@link UndoRestoresTheNetworkTest}: for each edit of the core module, a small
  * network and one edit built on it.
- *
- * <p>A case whose fourth field is not null names an edit that does not restore the network
- * today, with the identifier of the finding that describes it. The test checks that those
- * still fail; fixing one means removing its identifier here.
  *
  * @author Manuel Arias
  */
@@ -112,23 +112,18 @@ final class EditUndoCases {
     }
 
     /**
-     * @param edit        the class of the edit, so that the census can find it
-     * @param what        what this case does, to name the test
-     * @param build       builds the network and the edit on it
-     * @param knownDefect identifier of the finding, or null when undo must work
+     * @param edit  the class of the edit, so that the census can find it
+     * @param what  what this case does, to name the test
+     * @param build builds the network and the edit on it
      */
-    record Case(Class<? extends PNEdit> edit, String what, EditBuilder build, String knownDefect) {
+    record Case(Class<? extends PNEdit> edit, String what, EditBuilder build) {
         @Override public String toString() {
             return edit.getSimpleName() + " — " + what;
         }
     }
 
     private static Case passes(Class<? extends PNEdit> edit, String what, EditBuilder build) {
-        return new Case(edit, what, build, null);
-    }
-
-    private static Case fails(Class<? extends PNEdit> edit, String what, String finding, EditBuilder build) {
-        return new Case(edit, what, build, finding);
+        return new Case(edit, what, build);
     }
 
     static List<Case> all() {
@@ -137,9 +132,7 @@ final class EditUndoCases {
         // Nodes and links
         cases.add(passes(AddNodeEdit.class, "adding a chance node",
                 () -> new AddNodeEdit(bayesianNetwork(), new Variable("D", 2), NodeType.CHANCE, null)));
-        cases.add(fails(RemoveNodeEdit.class, "removing a node with parents",
-                "undo() puts the node back without its links; the only caller, CRemoveNodeEdit, "
-                + "removes and restores them in separate steps", () -> {
+        cases.add(passes(RemoveNodeEdit.class, "removing a node with parents", () -> {
             ProbNet net = bayesianNetwork();
             return new RemoveNodeEdit(net, net.getNode("C"));
         }));
@@ -150,6 +143,27 @@ final class EditUndoCases {
         cases.add(passes(AddLinkEdit.class, "adding a directed link", () -> {
             ProbNet net = bayesianNetwork();
             return new AddLinkEdit(net, net.getVariable("A"), net.getVariable("B"), true);
+        }));
+        cases.add(passes(AddLinkEdit.class, "adding a numeric parent to a utility with an exact value", () -> {
+            ProbNet net = new ProbNet(InfluenceDiagramType.getUniqueInstance());
+            net.setName("undo");
+            new AddNodeEdit(net, new Variable("X"), NodeType.CHANCE, null).executeEdit();
+            new AddNodeEdit(net, new Variable("U"), NodeType.UTILITY, null).executeEdit();
+            Node utility = net.getNode("U");
+            utility.setPotential(new ExactDistrPotential(List.of(utility.getVariable()), PotentialRole.UNSPECIFIED,
+                                                         new double[] { 5 }));
+            return new AddLinkEdit(net, net.getVariable("X"), net.getVariable("U"), true);
+        }));
+        cases.add(passes(AddLinkEdit.class, "adding a parent to a node whose relation is a tree", () -> {
+            URL url = Networks.getNetworks()
+                              .filter(network -> network.getPath().endsWith("/MID-Chancellor.pgmx"))
+                              .findFirst()
+                              .orElseThrow();
+            ProbNet net = new PGMXReader().read(url).probNet();
+            new AddNodeEdit(net, new Variable("Z", 2), NodeType.CHANCE, null).executeEdit();
+            Node withATree = net.getNodes().stream().filter(node -> node.getName().equals("State [1]")).findFirst()
+                                .orElseThrow();
+            return new AddLinkEdit(net, net.getVariable("Z"), withATree.getVariable(), true);
         }));
         cases.add(passes(RemoveLinkEdit.class, "removing a directed link", () -> {
             ProbNet net = bayesianNetwork();
@@ -178,10 +192,7 @@ final class EditUndoCases {
             ProbNet net = bayesianNetwork();
             return new MultiAddLinkEdit(net, List.of(net.getNode("A")), List.of(net.getNode("B")), true);
         }));
-        cases.add(fails(AbsorbNodeEdit.class, "absorbing a parent into its child",
-                "undo() puts the absorbed node back at the end of the network, so the file lists the "
-                + "variables in another order. Its potentials and links are restored: see "
-                + "AbsorbNodeEditTest", () -> {
+        cases.add(passes(AbsorbNodeEdit.class, "absorbing a parent into its child", () -> {
             ProbNet net = bayesianNetwork();
             return new AbsorbNodeEdit(net, net.getVariable("A"));
         }));

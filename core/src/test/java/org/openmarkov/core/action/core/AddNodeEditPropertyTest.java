@@ -102,8 +102,9 @@ class AddNodeEditPropertyTest {
     void afterUndo_nodeIsAbsent(@ForAll("chanceVariables") Variable v) throws DoEditException {
         ProbNet net = freshBayesianNet();
         AddNodeEdit edit = new AddNodeEdit(net, v, NodeType.CHANCE, null);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
         assertThat(net.getNode(v)).isNull();
     }
 
@@ -115,8 +116,9 @@ class AddNodeEditPropertyTest {
         ProbNet net = freshBayesianNet();
         int original = net.getNumNodes(NodeType.CHANCE);
         AddNodeEdit edit = new AddNodeEdit(net, v, NodeType.CHANCE, null);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
         assertThat(net.getNumNodes(NodeType.CHANCE)).isEqualTo(original);
     }
 
@@ -131,9 +133,10 @@ class AddNodeEditPropertyTest {
     void afterUndoRedo_nodeIsInNetwork(@ForAll("chanceVariables") Variable v) throws DoEditException {
         ProbNet net = freshBayesianNet();
         AddNodeEdit edit = new AddNodeEdit(net, v, NodeType.CHANCE, null);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
         assertThat(net.getNode(v)).isNotNull();
     }
 
@@ -146,10 +149,11 @@ class AddNodeEditPropertyTest {
             throws DoEditException {
         ProbNet net = freshBayesianNet();
         AddNodeEdit edit = new AddNodeEdit(net, v, NodeType.CHANCE, null);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
         int afterDo = net.getNumNodes(NodeType.CHANCE);
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
         assertThat(net.getNumNodes(NodeType.CHANCE)).isEqualTo(afterDo);
     }
 

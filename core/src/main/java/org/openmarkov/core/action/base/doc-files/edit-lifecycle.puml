@@ -6,8 +6,8 @@ hide footbox
 
 participant "caller" as C
 participant "edit : PNEdit" as E
-participant ConstraintChecker as CC
 participant "PNESupport\n(of the ProbNet)" as S
+participant "NetworkSnapshot" as N
 participant "current\nEditsHistory" as H
 collections "PNEditListener" as L
 
@@ -15,29 +15,42 @@ collections "PNEditListener" as L
 C -> E : executeEdit()
 activate E
 E -> E : checkConstraintsWillBeMet(checker)
-E -> CC : buildAndThrow()
 alt a constraint would be violated
   E -> L : onEditViolatesConstraints(edit, ex)
   E --> C : throws CannotDoEditException
 end
 E -> L : beforeEditExecutes(edit)
-E -> E : doEdit()
+E -> S : execute(edit)
+activate S
+opt no other edit is being done, and the network\nkeeps a history or the edit is a MultiEdit
+  S -> N : snapshot before
+end
+S -> E : doEdit()
+note right of E
+  An edit executed from here
+  is a step of this one: it takes
+  no snapshot and is not recorded.
+end note
 alt doEdit fails
-  E -> L : onEditFailed(edit, ex)
-  E --> C : throws DoEditException
+  S -> N : restore the snapshot before,\nif one was taken
+  S -> L : onEditFailed(edit, ex)
+  S --> C : throws DoEditException
 end
-opt not part of a compound edit
-  E -> H : addEdit(edit)\n[only if PNESupport.isWithUndo()]
-  E -> L : afterEditExecutes(e)\nfor the edit and each of its sub-edits
+opt no other edit is being done
+  S -> N : snapshot after, sharing\nwhat has not changed
+  S -> H : add(edit, change between the snapshots)\n[only if PNESupport.isWithUndo()]
+  S -> L : afterEditExecutes(e)\nfor the edit and each edit executed inside it
 end
+deactivate S
 deactivate E
 
 == Undoing (redo is symmetric) ==
 C -> S : undo()
 activate S
 S -> H : undo()
-H -> E : undo()
-H --> S : the undone edit
-S -> L : afterUndoingEdit(e)\nfor the edit and each of its sub-edits
+H -> N : change.undo()\neach object gets back what it had before
+H -> E : undoOutsideNetwork()\nfor the edit and each edit executed inside it
+H --> S : the undone entry
+S -> L : afterUndoingEdit(e)\nfor the edit and each edit executed inside it
 deactivate S
 @enduml

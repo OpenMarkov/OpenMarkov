@@ -1,0 +1,72 @@
+@startuml undo-with-snapshots
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+hide circle
+hide empty members
+
+abstract class PNEdit <<Command>> {
+  + executeEdit()
+  + checkConstraintsWillBeMet(checker)
+  # doEdit()
+  # undoOutsideNetwork()
+  # redoOutsideNetwork()
+}
+abstract class MultiEdit <<Composite>> {
+  + getEdits()
+}
+class PNESupport {
+  ~ execute(edit)
+  + undo()
+  + redo()
+  + openNewSubEditHistory()
+  + closeSubEditHistory()
+  + closeSubEditHistoryWith(edit)
+  + cancelLastSubEditHistory()
+}
+class EditsHistoryStacker
+class EditsHistory <<Caretaker>> {
+  done entries
+  undone entries
+}
+class "EditsHistory.Entry" as Entry {
+  edit
+  change
+  edits executed inside
+}
+class NetworkSnapshot <<Memento>> {
+  + {static} of(probNet)
+  + takeAgain()
+  + restore()
+  + changeSince(earlier)
+}
+class "NetworkSnapshot.Change" as Change <<Memento>> {
+  + undo()
+  + redo()
+  + then(later)
+  + reversed()
+}
+class ProbNet <<Originator>>
+
+PNEdit <|-- MultiEdit
+MultiEdit o--> "*" PNEdit : steps
+PNEdit ..> PNESupport : executeEdit()\nasks it to do the edit
+ProbNet *--> "1" PNESupport
+PNESupport *--> "1" EditsHistoryStacker
+EditsHistoryStacker *--> "1..*" EditsHistory : main history and\nopen sub-histories
+EditsHistory *--> "*" Entry
+Entry --> "1" PNEdit
+Entry --> "1" Change
+PNESupport --> "0..1" NetworkSnapshot : last state known
+NetworkSnapshot ..> Change : changeSince()
+NetworkSnapshot ..> ProbNet : reads and puts back\nits state
+
+note bottom of PNEdit
+  Says what to do and checks the constraints.
+  It has no code to undo itself.
+end note
+note bottom of Change
+  For each object whose state changed:
+  what it had before and what it had after.
+end note
+@enduml

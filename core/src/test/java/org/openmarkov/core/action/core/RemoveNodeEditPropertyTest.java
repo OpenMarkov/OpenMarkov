@@ -113,8 +113,9 @@ class RemoveNodeEditPropertyTest {
         ProbNet net = freshBayesianNet();
         new AddNodeEdit(net, v, NodeType.CHANCE, null).executeEdit();
         RemoveNodeEdit edit = new RemoveNodeEdit(net, v);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
         assertThat(net.getNode(v)).isNotNull();
     }
 
@@ -127,8 +128,9 @@ class RemoveNodeEditPropertyTest {
         new AddNodeEdit(net, v, NodeType.CHANCE, null).executeEdit();
         int countBefore = net.getNumNodes(NodeType.CHANCE);
         RemoveNodeEdit edit = new RemoveNodeEdit(net, v);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
         assertThat(net.getNumNodes(NodeType.CHANCE)).isEqualTo(countBefore);
     }
 
@@ -145,8 +147,9 @@ class RemoveNodeEditPropertyTest {
         var potentialsBefore = new ArrayList<>(node.getPotentials());
 
         RemoveNodeEdit edit = new RemoveNodeEdit(net, v);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         assertThat(net.getNode(v).getPotentials())
                 .containsExactlyElementsOf(potentialsBefore);
@@ -164,9 +167,10 @@ class RemoveNodeEditPropertyTest {
         ProbNet net = freshBayesianNet();
         new AddNodeEdit(net, v, NodeType.CHANCE, null).executeEdit();
         RemoveNodeEdit edit = new RemoveNodeEdit(net, v);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
         assertThat(net.getNode(v)).isNull();
     }
 
@@ -178,10 +182,11 @@ class RemoveNodeEditPropertyTest {
         ProbNet net = freshBayesianNet();
         new AddNodeEdit(net, v, NodeType.CHANCE, null).executeEdit();
         RemoveNodeEdit edit = new RemoveNodeEdit(net, v);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
         int afterDo = net.getNumNodes(NodeType.CHANCE);
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
         assertThat(net.getNumNodes(NodeType.CHANCE)).isEqualTo(afterDo);
     }
 

@@ -37,33 +37,24 @@ import java.util.stream.Stream;
     
     @Override protected final void doEdit() throws DoEditException {
         StepExecuter stepExecuter = new StepExecuter();
+        this.edits.clear();
         try {
-            this.edits.clear();
             this.doMultiStepEdit(stepExecuter);
-            this.edits.addAll(stepExecuter.executedEdits);
-        } catch (DoEditException | RuntimeException e) {
-            // Also for an unexpected error (error 28 of the pending list)
-            for (PNEdit editToUndo : stepExecuter.executedEdits.reversed()) {
-                editToUndo.undo();
-            }
-            throw e;
         } catch (ThereIsNoPotentialInNodeException e) {
-            for (PNEdit editToUndo : stepExecuter.executedEdits.reversed()) {
-                editToUndo.undo();
-            }
             throw new UnrecoverableException(e);
         }
+        this.edits.addAll(stepExecuter.executedEdits);
     }
     
     /**
-     * Decides the steps of this edit and executes each one with {@code stepExecuter}. If this method throws, the
-     * steps already executed are undone in reverse order; a {@link ThereIsNoPotentialInNodeException} is then
-     * rethrown wrapped in an {@link UnrecoverableException}.
+     * Decides the steps of this edit and executes each one with {@code stepExecuter}. A
+     * {@link ThereIsNoPotentialInNodeException} that this method throws is rethrown wrapped in an
+     * {@link UnrecoverableException}.
      */
     protected abstract void doMultiStepEdit(StepExecuter stepExecuter) throws DoEditException, ThereIsNoPotentialInNodeException;
     
     /**
-     * Executes the steps of a {@link MultiStepEdit} and keeps them, so that they are undone and redone with it.
+     * Executes the steps of a {@link MultiStepEdit} and keeps them.
      */
     public static class StepExecuter {
         
@@ -74,8 +65,7 @@ import java.util.stream.Stream;
         }
         
         /**
-         * Executes {@code edit} at once and, if it succeeds, keeps it as a step; it is not recorded on its own in
-         * the undo history.
+         * Executes {@code edit} at once and, if it succeeds, keeps it as a step.
          */
         public void execute(PNEdit edit) throws DoEditException {
             edit.markItBelongsToACompoundEdit();

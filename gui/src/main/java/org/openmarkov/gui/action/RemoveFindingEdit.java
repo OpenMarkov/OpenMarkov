@@ -35,22 +35,18 @@ public class RemoveFindingEdit extends PNEdit {
         visualNode.setPreResolutionFinding(false);
     }
     
-    @Override public void undo() {
-        super.undo();
+    @Override protected void undoOutsideNetwork() {
         try {
             evidenceCase.addFinding(finding);
             visualNode.setPreResolutionFinding(true);
         } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther e) {
             throw new UnreachableException(e);
         }
-
     }
-    
-    @Override
-    public void redo() {
-        super.redo();
+
+    @Override protected void redoOutsideNetwork() {
         evidenceCase.removeFinding(variable);
         visualNode.setPreResolutionFinding(false);
     }
-    
+
 }

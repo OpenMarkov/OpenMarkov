@@ -50,10 +50,11 @@ class MakingAVariableAtemporalDoesNotRepeatANameTest {
         probNet.addNode(new Variable("Age", "young", "old"), NodeType.CHANCE);
         TimeSliceEdit edit = new TimeSliceEdit(therapy, Variable.noTemporalTimeSlice);
 
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
         assertEquals(List.of("Therapy", "Age"), probNet.getVariablesNames());
 
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
         assertEquals(List.of("Therapy [0]", "Age"), probNet.getVariablesNames());
     }
 

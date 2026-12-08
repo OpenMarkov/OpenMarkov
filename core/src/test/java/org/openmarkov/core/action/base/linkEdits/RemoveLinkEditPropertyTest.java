@@ -152,8 +152,9 @@ class RemoveLinkEditPropertyTest {
             @ForAll @IntRange(min = 2, max = 5) int sB) throws DoEditException {
         var g = linkedBN(sA, sB);
         RemoveLinkEdit edit = new RemoveLinkEdit(g.net(), g.vA(), g.vB(), true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
         assertThat(g.nodeB().getParents()).contains(g.nodeA());
     }
 
@@ -170,8 +171,9 @@ class RemoveLinkEditPropertyTest {
         Potential potBeforeRemove = g.nodeB().getPotential();
 
         RemoveLinkEdit edit = new RemoveLinkEdit(g.net(), g.vA(), g.vB(), true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         assertThat(g.nodeB().getPotentials().getFirst()).isSameAs(potBeforeRemove);
     }
@@ -192,8 +194,9 @@ class RemoveLinkEditPropertyTest {
                 new ArrayList<>(g.nodeB().getPotentials().getFirst().getVariables());
 
         RemoveLinkEdit edit = new RemoveLinkEdit(g.net(), g.vA(), g.vB(), true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         List<Variable> varsAfterUndo = g.nodeB().getPotentials().getFirst().getVariables();
         assertThat(varsAfterUndo).containsExactlyElementsOf(varsBefore);
@@ -212,9 +215,10 @@ class RemoveLinkEditPropertyTest {
             @ForAll @IntRange(min = 2, max = 5) int sB) throws DoEditException {
         var g = linkedBN(sA, sB);
         RemoveLinkEdit edit = new RemoveLinkEdit(g.net(), g.vA(), g.vB(), true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
         assertThat(g.nodeB().getParents()).doesNotContain(g.nodeA());
     }
 
@@ -228,9 +232,10 @@ class RemoveLinkEditPropertyTest {
         var g = linkedBN(sA, sB);
         new SetPotentialEdit(g.nodeB(), PotentialUtils.generateDefaultPotential(g.nodeB())).executeEdit();
         RemoveLinkEdit edit = new RemoveLinkEdit(g.net(), g.vA(), g.vB(), true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
         List<Variable> potVars = g.nodeB().getPotential().getVariables();
         assertThat(potVars).doesNotContain(g.vA());
     }
@@ -248,9 +253,10 @@ class RemoveLinkEditPropertyTest {
         var g = linkedBN(sA, sB);
         new SetPotentialEdit(g.nodeB(), PotentialUtils.generateDefaultPotential(g.nodeB())).executeEdit();
         RemoveLinkEdit edit = new RemoveLinkEdit(g.net(), g.vA(), g.vB(), true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
         assertThat(g.nodeB().getPotentials()).hasSize(1);
     }
 
@@ -388,8 +394,9 @@ class RemoveLinkEditPropertyTest {
         Potential potBefore = nodeU.getPotential();
 
         RemoveLinkEdit edit = new RemoveLinkEdit(net, vNum, vU, true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         assertThat(nodeU.getPotentials().getFirst()).isSameAs(potBefore);
     }
@@ -436,8 +443,9 @@ class RemoveLinkEditPropertyTest {
 
         // Remove and undo
         RemoveLinkEdit edit = new RemoveLinkEdit(net, vA, vB, true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         // Verify all link properties are restored
         Link<Node> restoredLink = net.getLink(net.getNode(vA), net.getNode(vB), true);

@@ -23,7 +23,6 @@ import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.format.annotation.NoReaderForFileException;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.graph.Link;
-import org.openmarkov.core.model.network.LinkOperations;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.Point2D;
 import org.openmarkov.core.model.network.ProbNet;
@@ -259,11 +258,7 @@ public class MainPanelListenerAssistant extends WindowAdapter
                 List<VisualLink> links = networkPanel.getEditorPanel().getVisualNetwork().getSelectedLinks();
                 if (!links.isEmpty()) {
                     Link<Node> link = links.getFirst().getLink();
-                    if (!link.hasRestrictions()) {
-                        LinkOperations.initializesRestrictionsPotential(link);
-                    }
                     new LinkRestrictionEditDialog(ComponentUtilities.getOwner(networkPanel.getEditorPanel()), link).requestValues();
-                    link.tryResetRestrictionsPotential();
                     networkPanel.getEditorPanel().repaint();
                 }
             }

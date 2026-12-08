@@ -8,6 +8,7 @@
 package org.openmarkov.gui.dialog.link;
 
 import org.openmarkov.core.model.graph.Link;
+import org.openmarkov.core.model.network.LinkOperations;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
@@ -37,13 +38,17 @@ import java.text.MessageFormat;
     private LinkRestrictionPanel linkRestrictionPanel;
     
     /**
-     * Creates the dialog for {@code link} and opens a sub-history of edits in its network.
+     * Creates the dialog for {@code link} and opens a sub-history of edits in its network. A link without
+     * restrictions gets, inside that sub-history, a table in which everything is compatible.
      */
     public LinkRestrictionEditDialog(Window owner, Link<Node> link) {
         super(owner);
         this.link = link;
         probNet = link.getFrom().getProbNet();
         probNet.getPNESupport().openNewSubEditHistory();
+        if (!link.hasRestrictions()) {
+            LinkOperations.initializesRestrictionsPotential(link);
+        }
         initialize();
         setLocationRelativeTo(owner);
         setMinimumSize(new Dimension(750, 450));
@@ -93,13 +98,15 @@ import java.text.MessageFormat;
     }
     
     /**
-     * Closes the sub-history of edits, keeping the changes made in the table.
+     * Closes the sub-history of edits, keeping the changes made in the table. A table in which everything is
+     * compatible is removed from the link first.
      *
      * @return always true, so the dialog closes
      */
     @Override protected boolean doOkClickBeforeHide() {
         ProbabilityTablePanel linkRestrictionPanel = getLinkRestrictionPanel();
         linkRestrictionPanel.close();
+        link.tryResetRestrictionsPotential();
         link.getFrom().getProbNet().getPNESupport().closeSubEditHistory();
         return true;
     }

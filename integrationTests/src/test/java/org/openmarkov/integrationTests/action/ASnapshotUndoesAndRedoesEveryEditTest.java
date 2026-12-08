@@ -13,10 +13,11 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.openmarkov.core.action.base.PNESupport;
 import org.openmarkov.core.action.base.PNEdit;
+import org.openmarkov.core.expression.VariableExpression;
 import org.openmarkov.core.model.network.NetworkSnapshot;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
-import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.io.probmodel.reader.PGMXReader;
@@ -34,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * For every case of {@link EditUndoCases}, those with a known defect included, the difference between the
+ * For every case of {@link EditUndoCases} and of {@link GuiEditUndoCases}, the difference between the
  * snapshots taken before and after the edit undoes and redoes it: the file written from the network is the same
  * as before the edit, or as after it. Nothing of the edit is used but its {@code executeEdit()}.
  *
@@ -44,8 +45,8 @@ class ASnapshotUndoesAndRedoesEveryEditTest {
 
     /** The kinds of object a snapshot may keep by reference: those that nothing changes inside. */
     private static final List<Class<?>> KEPT_BY_REFERENCE = List.of(String.class, Number.class, Boolean.class,
-            Character.class, Enum.class, Record.class, Potential.class, PNConstraint.class, NetworkType.class,
-            PNESupport.class, ProbNet.class);
+            Character.class, Enum.class, Record.class, Class.class, VariableExpression.class, PNConstraint.class,
+            NetworkType.class, ProbDensFunctionManager.class, PNESupport.class, ProbNet.class);
 
     @TempDir Path directory;
 
@@ -88,7 +89,7 @@ class ASnapshotUndoesAndRedoesEveryEditTest {
     @Tag(TestSpeed.FAST)
     @Test void theCasesKeepByReferenceOnlyObjectsThatNothingChangesInside() throws Exception {
         Set<String> unknown = new TreeSet<>();
-        for (EditUndoCases.Case testCase : EditUndoCases.all()) {
+        for (EditUndoCases.Case testCase : cases()) {
             PNEdit edit = testCase.build().create();
             addUnknownClasses(NetworkSnapshot.of(edit.getProbNet()), unknown);
             edit.executeEdit();
@@ -147,6 +148,6 @@ class ASnapshotUndoesAndRedoesEveryEditTest {
     }
 
     private static List<EditUndoCases.Case> cases() {
-        return new ArrayList<>(EditUndoCases.all());
+        return Stream.concat(EditUndoCases.all().stream(), GuiEditUndoCases.all().stream()).toList();
     }
 }

@@ -108,9 +108,10 @@ public class RemovingAParentKeepsAFormulaOrARegressionTest {
     @Test public void undoingBringsTheFormulaBack() throws Exception {
         FunctionPotential original = formula("{A} + 1");
         RemoveLinkEdit removal = new RemoveLinkEdit(network, b, n, true);
+        removal.getProbNet().getPNESupport().setWithUndo(true);
         removal.executeEdit();
 
-        removal.undo();
+        removal.getProbNet().getPNESupport().undo();
 
         assertSame(original, relationOfN());
     }

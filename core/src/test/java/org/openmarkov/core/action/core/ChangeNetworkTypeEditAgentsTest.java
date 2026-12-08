@@ -58,9 +58,10 @@ class ChangeNetworkTypeEditAgentsTest {
 	@Test
 	void undoingLeavesTheNetworkWithTheTypeAndTheAgentsItHad() throws Exception {
 		ChangeNetworkTypeEdit edit = new ChangeNetworkTypeEdit(probNet, DECPOMDPType.getUniqueInstance());
+		probNet.getPNESupport().setWithUndo(true);
 		edit.executeEdit();
 
-		assertDoesNotThrow(edit::undo, "Undoing could not restore the type of the network");
+		assertDoesNotThrow(probNet.getPNESupport()::undo, "Undoing could not restore the type of the network");
 
 		assertAll(() -> assertEquals(typeBefore, probNet.getNetworkType(), "The type was not restored"),
 				() -> assertNull(probNet.getAgents(), "The network kept the agents that becoming multiagent added"));

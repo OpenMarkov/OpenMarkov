@@ -58,10 +58,11 @@ class RedoingAChangeOfFindingPutsTheNewFindingBackTest {
 	@Test
 	void redoingPutsTheNewFindingBack() throws Exception {
 		AddFindingEdit edit = changeOfFinding();
+		edit.getProbNet().getPNESupport().setWithUndo(true);
 		edit.executeEdit();
-		edit.undo();
+		edit.getProbNet().getPNESupport().undo();
 
-		assertDoesNotThrow(edit::redo, "Redoing ran against the finding that undo had restored");
+		assertDoesNotThrow(probNet.getPNESupport()::redo, "Redoing ran against the finding that undo had restored");
 
 		assertEquals(1, evidence.getFinding(probNet.getVariable("A")).getStateIndex(),
 				"Redoing did not leave the new finding");
@@ -70,9 +71,10 @@ class RedoingAChangeOfFindingPutsTheNewFindingBackTest {
 	@Test
 	void undoingRestoresTheFindingThatWasThere() throws Exception {
 		AddFindingEdit edit = changeOfFinding();
+		edit.getProbNet().getPNESupport().setWithUndo(true);
 		edit.executeEdit();
 
-		edit.undo();
+		edit.getProbNet().getPNESupport().undo();
 
 		assertEquals(0, evidence.getFinding(probNet.getVariable("A")).getStateIndex(),
 				"Undoing did not restore the finding the node had");

@@ -53,16 +53,17 @@ public abstract class PNEdit implements ClassLocalizable {
     }
     
     /**
-     * Applies this edit to the network. {@link #executeEdit()} calls it once the constraints have been checked,
-     * and the default {@link #redo()} calls it again.
+     * Applies this edit to the network. {@link #executeEdit()} calls it once the constraints have been checked.
      *
      * @throws DoEditException if the edit cannot be done
      */
     protected abstract void doEdit() throws DoEditException;
     
     /**
-     * Validates constraints, executes the edit, records it in the current undo history
-     * (when undo is enabled and the edit is not part of a compound edit), and notifies listeners.
+     * Checks the constraints, does this edit and notifies the listeners. An edit executed while another one is being
+     * done is a step of that one. Any other edit, in a network that keeps a history, is recorded in it with what it
+     * has changed in the network. If the edit fails in a network that keeps a history, or it is a {@link MultiEdit},
+     * the network is put back as it was.
      *
      * @throws DoEditException if the edit would violate a constraint (as a
      *                         {@link DoEditException.CannotDoEditException}) or fails during execution
@@ -82,26 +83,22 @@ public abstract class PNEdit implements ClassLocalizable {
         for (PNEditListener listener : pneSupport.getListeners()) {
             listener.beforeEditExecutes(this);
         }
-        try {
-            this.doEdit();
-        } catch (DoEditException e) {
-            for (PNEditListener listener : pneSupport.getListeners()) {
-                listener.onEditFailed(this, e);
-            }
-            throw e;
-        }
-        if (pneSupport.isWithUndo() && !belongsToACompoundEdit) {
-            pneSupport.getCurrentEditHistory().addEdit(this);
-        }
-        if (!belongsToACompoundEdit) {
-            for (PNEdit flatEdit : PNESupport.flattenEdit(this)) {
-                for (PNEditListener listener : pneSupport.getListeners()) {
-                    listener.afterEditExecutes(flatEdit);
-                }
-            }
-        }
+        pneSupport.execute(this);
     }
-    
+
+    /**
+     * Undoes what this edit changed outside the network, which the history does not keep. This default does
+     * nothing.
+     */
+    protected void undoOutsideNetwork() {
+    }
+
+    /**
+     * Does again what this edit changed outside the network. This default does nothing.
+     */
+    protected void redoOutsideNetwork() {
+    }
+
     //End interface
     
     
@@ -141,8 +138,8 @@ public abstract class PNEdit implements ClassLocalizable {
     }
     
     /**
-     * Applies this edit again after an undo. This default calls {@link #doEdit()} (see
-     * {@link #setTypicalRedo(boolean)}) and turns a {@link DoEditException} into an {@link UnreachableException}.
+     * Applies this edit again. This default calls {@link #doEdit()} (see {@link #setTypicalRedo(boolean)}) and
+     * turns a {@link DoEditException} into an {@link UnreachableException}. The history does not call it.
      */
     public void redo() {
         if (typicalRedo) {
@@ -157,7 +154,7 @@ public abstract class PNEdit implements ClassLocalizable {
     }
     
     /**
-     * Reverts the changes this edit made to the network. This default does nothing.
+     * Reverts the changes this edit made to the network. This default does nothing. The history does not call it.
      */
     public void undo() {
     }
@@ -168,10 +165,7 @@ public abstract class PNEdit implements ClassLocalizable {
         return this.belongsToACompoundEdit;
     }
     
-    /**
-     * Marks this edit as belonging to a compound edit, so it will not be
-     * independently recorded in the undo history.
-     */
+    /** Marks this edit as belonging to a compound edit. */
     public final void markItBelongsToACompoundEdit() {
         this.belongsToACompoundEdit = true;
     }

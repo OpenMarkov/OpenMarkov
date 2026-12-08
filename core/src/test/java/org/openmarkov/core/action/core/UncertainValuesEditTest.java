@@ -117,8 +117,9 @@ class UncertainValuesEditTest {
     @Test
     void undoRestoresTheOriginalPlainPotential() throws DoEditException {
         UncertainValuesEdit edit = editColumnB1();
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
         assertFalse(nodeA.getPotentials().get(0) instanceof UncertainTablePotential,
                 "Undo must restore the original plain TablePotential");
     }
@@ -126,8 +127,9 @@ class UncertainValuesEditTest {
     @Test
     void undoRestoresTheOriginalValuesWithoutCorruptingTheTable() throws DoEditException {
         UncertainValuesEdit edit = editColumnB1();
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
         TablePotential p = (TablePotential) nodeA.getPotentials().get(0);
         assertEquals(originalValues.length, p.getValues().length, "Values table must keep its length");
         assertArrayEquals(originalValues, p.getValues(), DELTA);
@@ -136,9 +138,10 @@ class UncertainValuesEditTest {
     @Test
     void redoAfterUndoReappliesTheUpgradeAndEdit() throws DoEditException {
         UncertainValuesEdit edit = editColumnB1();
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
         assertInstanceOf(UncertainTablePotential.class, nodeA.getPotentials().get(0));
         TablePotential p = (TablePotential) nodeA.getPotentials().get(0);
         assertEquals(0.25, p.getValues()[2], DELTA);

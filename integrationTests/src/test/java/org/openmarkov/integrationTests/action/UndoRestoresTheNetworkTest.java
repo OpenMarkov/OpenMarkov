@@ -23,22 +23,17 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Undoing an edit must leave the network as it was. Each case builds a small network, creates
- * one edit on it, writes the network, executes the edit, undoes it, writes the network again,
- * and compares the two texts. The written file is the yardstick because it already knows how to
- * put a whole network into words; what it does not write, this test cannot see.
- *
- * <p>The edits that do not restore the network today are declared in {@link EditUndoCases} with
- * the identifier of the finding that describes them. Those are checked the other way round: they
- * must still fail. When one is fixed, this test asks for its entry to be removed.
+ * Undoing an edit must leave the network as it was, and redoing it, as the edit left it. Each case builds a small
+ * network, creates one edit on it, writes the network, executes the edit, and then undoes, redoes and undoes again
+ * through the history of the network, comparing the text written each time. The written file is the yardstick
+ * because it already knows how to put a whole network into words; what it does not write, this test cannot see.
  *
  * @author Manuel Arias
  */
@@ -48,36 +43,27 @@ public class UndoRestoresTheNetworkTest {
 
     @Tag(TestSpeed.FAST)
     @ParameterizedTest(name = "{0}")
-    @MethodSource("casesThatMustPass")
-    public void undoLeavesTheNetworkAsItWas(EditUndoCases.Case testCase) throws Exception {
+    @MethodSource("cases")
+    public void undoAndRedoLeaveTheNetworkAsItWasBeforeAndAfterTheEdit(EditUndoCases.Case testCase) throws Exception {
         PNEdit edit = testCase.build().create();
         ProbNet net = edit.getProbNet();
+        net.getPNESupport().setWithUndo(true);
 
         String before = write(net, "before");
         edit.executeEdit();
-        edit.undo();
         String after = write(net, "after");
 
-        List<String> differences = differences(before, after);
-        assertTrue(differences.isEmpty(), testCase + ": undo() did not restore the network\n"
-                                          + String.join("\n", differences));
+        net.getPNESupport().undo();
+        assertSameNetwork(before, write(net, "undone"), testCase + ": undoing did not restore the network");
+        net.getPNESupport().redo();
+        assertSameNetwork(after, write(net, "redone"), testCase + ": redoing did not leave what the edit left");
+        net.getPNESupport().undo();
+        assertSameNetwork(before, write(net, "undone again"), testCase + ": undoing again did not restore the network");
     }
 
-    @Tag(TestSpeed.FAST)
-    @ParameterizedTest(name = "{0}")
-    @MethodSource("casesWithAKnownDefect")
-    public void theKnownDefectsAreStillThere(EditUndoCases.Case testCase) throws Exception {
-        PNEdit edit = testCase.build().create();
-        ProbNet net = edit.getProbNet();
-
-        String before = write(net, "before");
-        edit.executeEdit();
-        edit.undo();
-        String after = write(net, "after");
-
-        assertNotEquals(before, after, testCase + ": this edit now restores the network. Remove its entry "
-                                       + "from the list of known defects in EditUndoCases so that it is "
-                                       + "checked from now on.");
+    private static void assertSameNetwork(String expected, String actual, String message) {
+        List<String> differences = differences(expected, actual);
+        assertTrue(differences.isEmpty(), message + "\n" + String.join("\n", differences));
     }
 
     /**
@@ -91,24 +77,24 @@ public class UndoRestoresTheNetworkTest {
             String oneLine = line < linesBefore.size() ? linesBefore.get(line).strip() : "(no line)";
             String otherLine = line < linesAfter.size() ? linesAfter.get(line).strip() : "(no line)";
             if (!oneLine.equals(otherLine)) {
-                differences.add("line " + (line + 1) + "   before: " + oneLine + "   after: " + otherLine);
+                differences.add("line " + (line + 1) + "   expected: " + oneLine + "   actual: " + otherLine);
             }
         }
         return differences;
     }
 
     /**
-     * Every concrete edit of the core module has a case here, or is named in the list of the ones
-     * still without one. A new edit class with neither makes this test fail.
+     * Every concrete edit of the core and gui modules has a case here, or is named in the list of the ones
+     * without one. A new edit class with neither makes this test fail.
      */
     @Tag(TestSpeed.FAST)
-    @Test public void everyEditOfTheCoreModuleIsAccountedFor() {
-        Set<String> named = EditUndoCases.all().stream()
-                                        .map(testCase -> testCase.edit().getSimpleName())
-                                        .collect(Collectors.toSet());
-        named.addAll(EditUndoCases.WITHOUT_A_CASE.keySet());
+    @Test public void everyEditOfTheCoreAndGuiModulesIsAccountedFor() {
+        Set<String> named = cases().stream()
+                                   .map(testCase -> testCase.edit().getSimpleName())
+                                   .collect(Collectors.toSet());
+        named.addAll(withoutACase());
 
-        List<String> unaccounted = concreteEditsOfTheCoreModule().stream()
+        List<String> unaccounted = concreteEdits().stream()
                                                                  .filter(name -> !named.contains(name))
                                                                  .sorted()
                                                                  .toList();
@@ -122,27 +108,34 @@ public class UndoRestoresTheNetworkTest {
      */
     @Tag(TestSpeed.FAST)
     @Test public void theDeclarationsMatchTheEditsThatExist() {
-        List<String> cased = EditUndoCases.all().stream()
-                                          .map(testCase -> testCase.edit().getSimpleName())
-                                          .toList();
+        List<String> cased = cases().stream()
+                                     .map(testCase -> testCase.edit().getSimpleName())
+                                     .toList();
         List<String> declaredTwice = cased.stream()
-                                          .filter(EditUndoCases.WITHOUT_A_CASE::containsKey)
+                                          .filter(withoutACase()::contains)
                                           .toList();
         assertTrue(declaredTwice.isEmpty(),
                 "These edits have a case and are also listed as having none: " + declaredTwice);
 
-        Set<String> existing = concreteEditsOfTheCoreModule();
-        List<String> gone = Stream.concat(EditUndoCases.WITHOUT_A_CASE.keySet().stream(), cased.stream())
+        Set<String> existing = concreteEdits();
+        List<String> gone = Stream.concat(withoutACase().stream(), cased.stream())
                                   .distinct()
                                   .filter(name -> !existing.contains(name))
                                   .sorted()
                                   .toList();
-        assertTrue(gone.isEmpty(), "These edits are named here but the core module no longer has them: " + gone);
+        assertTrue(gone.isEmpty(), "These edits are named here but the program no longer has them: " + gone);
     }
 
-    private static Set<String> concreteEditsOfTheCoreModule() {
+    private static Set<String> withoutACase() {
+        Set<String> names = new TreeSet<>(EditUndoCases.WITHOUT_A_CASE.keySet());
+        names.addAll(GuiEditUndoCases.WITHOUT_A_CASE.keySet());
+        return names;
+    }
+
+    private static Set<String> concreteEdits() {
         return PluginSearch.init().childrenOf(PNEdit.class).stream()
-                           .filter(edit -> edit.getPackageName().startsWith("org.openmarkov.core.action"))
+                           .filter(edit -> edit.getPackageName().startsWith("org.openmarkov.core.action")
+                                           || edit.getPackageName().startsWith("org.openmarkov.gui.action"))
                            .filter(edit -> !Modifier.isAbstract(edit.getModifiers()))
                            .filter(edit -> edit.getEnclosingClass() == null)
                            .map(Class::getSimpleName)
@@ -155,11 +148,7 @@ public class UndoRestoresTheNetworkTest {
         return Files.readString(file);
     }
 
-    private static List<EditUndoCases.Case> casesThatMustPass() {
-        return EditUndoCases.all().stream().filter(testCase -> testCase.knownDefect() == null).toList();
-    }
-
-    private static List<EditUndoCases.Case> casesWithAKnownDefect() {
-        return EditUndoCases.all().stream().filter(testCase -> testCase.knownDefect() != null).toList();
+    private static List<EditUndoCases.Case> cases() {
+        return Stream.concat(EditUndoCases.all().stream(), GuiEditUndoCases.all().stream()).toList();
     }
 }

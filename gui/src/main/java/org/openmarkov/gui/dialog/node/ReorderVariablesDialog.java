@@ -8,7 +8,6 @@
 
 package org.openmarkov.gui.dialog.node;
 
-import org.openmarkov.core.action.base.CloseEditStackOptions;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 
@@ -92,13 +91,6 @@ import java.awt.*;
 	 * before hide the dialog.
 	 */
 	@Override protected void doCancelClickBeforeHide() {
-        node.getProbNet().getPNESupport().closeSubEditHistory(CloseEditStackOptions.FORGET);
-		// TODO PNESupport must support more depth levels parenthesis
-		// As current performance edits from ReorderVariablesPanel only be
-		// undone when cancel
-		// NodesPropertiesDialog
-		for (int i = getReorderVariablesPanel().getEdits().size() - 1; i >= 0; i--) {
-			getReorderVariablesPanel().getEdits().get(i).undo();
-		}
+        node.getProbNet().getPNESupport().cancelLastSubEditHistory();
 	}
 }

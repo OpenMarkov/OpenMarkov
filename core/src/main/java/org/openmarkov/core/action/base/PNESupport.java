@@ -8,6 +8,8 @@
 package org.openmarkov.core.action.base;
 
 import org.jetbrains.annotations.Nullable;
+import org.openmarkov.core.exception.DoEditException;
+import org.openmarkov.core.model.network.NetworkSnapshot;
 import org.openmarkov.core.model.network.ProbNet;
 
 import java.util.*;
@@ -16,6 +18,9 @@ import java.util.concurrent.ConcurrentHashMap;
 /**
  * The edit support of a {@link ProbNet}: its undo and redo history, the listeners notified of its edits, and
  * whether it has been modified since it was last saved.
+ * <p>
+ * It does the edits of the network and is the only one that undoes them, redoes them or cancels a sub-history.
+ * It does so with snapshots of the network ({@link NetworkSnapshot}), not with code of each edit.
  *
  * @author Manuel Arias
  */
@@ -32,6 +37,18 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
      * The main undo history and the stack of open sub-histories.
      */
     public final EditsHistoryStacker editsHistoryStacker;
+
+    /**
+     * The state of the network after the last edit, undo, redo or sub-history that this support knows of;
+     * {@code null} until the first one.
+     */
+    private @Nullable NetworkSnapshot lastSnapshot;
+
+    /** The edits being done now, the outermost first; {@code null} when none is being done. */
+    private @Nullable ArrayList<PNEdit> editsBeingDone;
+
+    /** Whether an edit being done has taken a snapshot, with which the network is put back if it fails. */
+    private boolean snapshotIsHeld;
 
     /*
     private boolean              significantEdits = true;
@@ -85,60 +102,120 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     }
     
     /**
-     * Redoes the most recently undone edit of the current history and notifies
-     * listeners with that edit and with each of its sub-edits.
+     * Does an edit that has passed the constraints of the network. See {@link PNEdit#executeEdit()}.
+     */
+    void execute(PNEdit edit) throws DoEditException {
+        boolean outermost = this.editsBeingDone == null;
+        ArrayList<PNEdit> edits = outermost ? new ArrayList<>() : this.editsBeingDone;
+        this.editsBeingDone = edits;
+        int position = edits.size();
+        edits.add(edit);
+        NetworkSnapshot before = null;
+        if (!this.snapshotIsHeld && (this.withUndo || edit instanceof MultiEdit)) {
+            before = this.withUndo ? stateNow() : NetworkSnapshot.of(this.probNet);
+            this.snapshotIsHeld = true;
+        }
+        try {
+            edit.doEdit();
+        } catch (DoEditException | RuntimeException | Error failure) {
+            List<PNEdit> notDone = edits.subList(position, edits.size());
+            if (this.snapshotIsHeld) {
+                notDone.subList(1, notDone.size()).reversed().forEach(PNEdit::undoOutsideNetwork);
+            }
+            notDone.clear();
+            if (before != null) {
+                before.restore();
+                this.snapshotIsHeld = false;
+            }
+            if (outermost) {
+                this.editsBeingDone = null;
+            }
+            if (failure instanceof DoEditException doEditException) {
+                for (PNEditListener listener : this.listeners) {
+                    listener.onEditFailed(edit, doEditException);
+                }
+            }
+            throw failure;
+        }
+        if (before != null) {
+            this.snapshotIsHeld = false;
+        }
+        if (!outermost) {
+            return;
+        }
+        this.editsBeingDone = null;
+        if (this.withUndo && before != null) {
+            NetworkSnapshot after = before.takeAgain();
+            getCurrentEditHistory().add(new EditsHistory.Entry(edit, after.changeSince(before), List.copyOf(edits)));
+            this.lastSnapshot = after;
+        }
+        for (PNEdit done : edits) {
+            for (PNEditListener listener : this.listeners) {
+                listener.afterEditExecutes(done);
+            }
+        }
+    }
+
+    /**
+     * Returns the state the network has now. If the network has changed without an edit since the last state
+     * known, the current history takes that change in ({@link EditsHistory#join}).
+     */
+    private NetworkSnapshot stateNow() {
+        if (this.lastSnapshot == null) {
+            this.lastSnapshot = NetworkSnapshot.of(this.probNet);
+            return this.lastSnapshot;
+        }
+        NetworkSnapshot now = this.lastSnapshot.takeAgain();
+        NetworkSnapshot.Change unrecorded = now.changeSince(this.lastSnapshot);
+        if (!unrecorded.isEmpty()) {
+            getCurrentEditHistory().join(unrecorded);
+            this.lastSnapshot = now;
+        }
+        return this.lastSnapshot;
+    }
+
+    /**
+     * Redoes the most recently undone edit of the current history and then notifies the listeners with that edit
+     * and with each edit executed inside it.
      *
-     * @return the redone edit followed by its sub-edits, or an empty list if there was nothing to redo
+     * @return the redone edit followed by the edits executed inside it, or an empty list if there was nothing to
+     * redo
      */
     public ArrayList<PNEdit> redo() {
-        var redoneEdit = this.editsHistoryStacker.getCurrentUndoManager().redo();
-        if (redoneEdit == null) {
+        if (!getCurrentEditHistory().canRedo()) {
             return new ArrayList<>();
         }
-        ArrayList<PNEdit> redoneEdits = PNESupport.flattenEdit(redoneEdit);
-        for (PNEdit subRedoneEdit : redoneEdits) {
+        stateNow();
+        EditsHistory.Entry redone = getCurrentEditHistory().redo();
+        this.lastSnapshot = this.lastSnapshot.takeAgain();
+        for (PNEdit redoneEdit : redone.edits()) {
             for (PNEditListener listener : this.listeners) {
-                listener.afterRedoingEdit(subRedoneEdit);
+                listener.afterRedoingEdit(redoneEdit);
             }
         }
-        return redoneEdits;
-    }
-    
-    static ArrayList<PNEdit> flattenEdit(@Nullable PNEdit redoneEdit) {
-        if (redoneEdit == null) {
-            return new ArrayList<>();
-        }
-        var editsToVisit = new ArrayDeque<PNEdit>();
-        editsToVisit.addFirst(redoneEdit);
-        var flattenedEdits = new ArrayList<PNEdit>();
-        while (!editsToVisit.isEmpty()) {
-            var edit = editsToVisit.removeFirst();
-            flattenedEdits.add(edit);
-            if (edit instanceof MultiEdit multiEdit) {
-                multiEdit.getEdits().forEach(editsToVisit::addLast);
-            }
-        }
-        return flattenedEdits;
+        return new ArrayList<>(redone.edits());
     }
     
     /**
-     * Undoes the most recent edit of the current history and notifies
-     * listeners with that edit and with each of its sub-edits.
+     * Undoes the most recent edit of the current history and then notifies the listeners with that edit and with
+     * each edit executed inside it.
      *
-     * @return the undone edit followed by its sub-edits, or an empty list if there was nothing to undo
+     * @return the undone edit followed by the edits executed inside it, or an empty list if there was nothing to
+     * undo
      */
     public ArrayList<PNEdit> undo() {
-        var undoneEdit = this.editsHistoryStacker.getCurrentUndoManager().undo();
-        if (undoneEdit == null) {
+        if (!getCurrentEditHistory().canUndo()) {
             return new ArrayList<>();
         }
-        ArrayList<PNEdit> undoneEdits = PNESupport.flattenEdit(undoneEdit);
-        for (PNEdit subUndoneEdit : undoneEdits) {
+        stateNow();
+        EditsHistory.Entry undone = getCurrentEditHistory().undo();
+        this.lastSnapshot = this.lastSnapshot.takeAgain();
+        for (PNEdit undoneEdit : undone.edits()) {
             for (PNEditListener listener : this.listeners) {
-                listener.afterUndoingEdit(subUndoneEdit);
+                listener.afterUndoingEdit(undoneEdit);
             }
         }
-        return undoneEdits;
+        return new ArrayList<>(undone.edits());
     }
     
     /**
@@ -179,30 +256,94 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     }
     
     /**
-     * Opens a new sub-history, where the following edits are recorded until
-     * {@link #closeSubEditHistory} is called. Does nothing if undo is disabled.
+     * Opens a new sub-history, where the following edits are recorded until {@link #closeSubEditHistory()},
+     * {@link #closeSubEditHistoryWith(PNEdit)} or {@link #cancelLastSubEditHistory()} is called. Does nothing if
+     * undo is disabled.
      */
     public void openNewSubEditHistory() {
         if (this.withUndo) {
-            this.editsHistoryStacker.openNewSubEditHistory();
+            this.editsHistoryStacker.openNewSubEditHistory(stateNow());
         }
     }
     
     /**
-     * Closes the most recently opened sub-history as
-     * {@link EditsHistoryStacker#closeSubEditHistory(List)} does. Does nothing if undo is disabled.
+     * Closes the most recently opened sub-history. Its edits become one {@link ListPNEdit} of the history below,
+     * with everything that has changed in the network since the sub-history was opened, and the listeners are
+     * notified of that edit. Does nothing if undo is disabled or no sub-history is open.
      */
-    public void closeSubEditHistory(CloseEditStackOptions... closeOperations) {
-        if (this.withUndo) {
-            this.editsHistoryStacker.closeSubEditHistory(List.of(closeOperations));
+    public void closeSubEditHistory() {
+        if (!this.withUndo || !this.editsHistoryStacker.isSubEditHistoryOpen()) {
+            return;
+        }
+        NetworkSnapshot now = stateNow();
+        EditsHistory closed = this.editsHistoryStacker.closeSubEditHistory();
+        NetworkSnapshot.Change change = now.changeSince(closed.stateWhenOpened());
+        List<EditsHistory.Entry> entries = closed.doneEntries();
+        if (entries.isEmpty()) {
+            if (!change.isEmpty()) {
+                getCurrentEditHistory().join(change);
+            }
+            return;
+        }
+        ListPNEdit list = new ListPNEdit(this.probNet, entries.stream().map(EditsHistory.Entry::edit).toList());
+        getCurrentEditHistory().add(new EditsHistory.Entry(list, change, withTheEditsOf(list, entries)));
+        for (PNEditListener listener : this.listeners) {
+            listener.afterEditExecutes(list);
         }
     }
-    
+
     /**
-     * Cancels the current sub-edit history by undoing all its edits and discarding them.
+     * Executes {@code edit} and closes the most recently opened sub-history. Everything that has changed in the
+     * network since the sub-history was opened becomes one entry of the history below, with {@code edit} as its
+     * edit. If {@code edit} fails, the sub-history stays open. With undo disabled or no sub-history open, it only
+     * executes {@code edit}.
+     */
+    public void closeSubEditHistoryWith(PNEdit edit) throws DoEditException {
+        edit.executeEdit();
+        if (!this.withUndo || !this.editsHistoryStacker.isSubEditHistoryOpen()) {
+            return;
+        }
+        NetworkSnapshot now = stateNow();
+        EditsHistory closed = this.editsHistoryStacker.closeSubEditHistory();
+        NetworkSnapshot.Change change = now.changeSince(closed.stateWhenOpened());
+        List<PNEdit> edits = withTheEditsOf(edit, closed.doneEntries());
+        edits.remove(edits.lastIndexOf(edit));
+        getCurrentEditHistory().add(new EditsHistory.Entry(edit, change, edits));
+    }
+
+    /**
+     * Cancels the most recently opened sub-history: puts the network back as it was when the sub-history was
+     * opened, discards its edits and then notifies the listeners that they have been undone. Does nothing if undo
+     * is disabled or no sub-history is open.
      */
     public void cancelLastSubEditHistory() {
-        this.closeSubEditHistory(CloseEditStackOptions.FORGET, CloseEditStackOptions.UNDO);
+        if (!this.withUndo || !this.editsHistoryStacker.isSubEditHistoryOpen()) {
+            return;
+        }
+        NetworkSnapshot now = stateNow();
+        EditsHistory closed = this.editsHistoryStacker.closeSubEditHistory();
+        NetworkSnapshot.Change change = now.changeSince(closed.stateWhenOpened());
+        List<EditsHistory.Entry> entries = closed.doneEntries();
+        if (entries.isEmpty() && change.isEmpty()) {
+            return;
+        }
+        ListPNEdit list = new ListPNEdit(this.probNet, entries.stream().map(EditsHistory.Entry::edit).toList());
+        List<PNEdit> edits = withTheEditsOf(list, entries);
+        new EditsHistory.Entry(list, change, edits).undo();
+        this.lastSnapshot = this.lastSnapshot.takeAgain();
+        for (PNEdit undoneEdit : edits) {
+            for (PNEditListener listener : this.listeners) {
+                listener.afterUndoingEdit(undoneEdit);
+            }
+        }
+    }
+
+    /** Returns {@code first} followed by the edits of the entries, in order. */
+    private static List<PNEdit> withTheEditsOf(PNEdit first, List<EditsHistory.Entry> entries) {
+        List<PNEdit> edits = new ArrayList<>();
+        edits.add(first);
+        entries.forEach(entry -> edits.addAll(entry.edits()));
+        return edits;
     }
     
     public boolean isWithUndo() {

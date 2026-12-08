@@ -55,10 +55,11 @@ class NodeStateEditRenameTest {
         variable.setStateAdditionalProperty("s2", "color", "red");
         // stateIndex is inverted: 0 → the last state, "s2".
         NodeStateEdit rename = new NodeStateEdit(node, StateAction.RENAME, 0, "renamed");
+        rename.getProbNet().getPNESupport().setWithUndo(true);
         rename.executeEdit();
         assertEquals("red", variable.getStateAdditionalProperty("renamed", "color"));
 
-        rename.undo();
+        rename.getProbNet().getPNESupport().undo();
         assertArrayEquals(new String[]{"s0", "s1", "s2"}, stateNames());
         assertEquals("red", variable.getStateAdditionalProperty("s2", "color"));
         assertNull(variable.getStateAdditionalProperty("renamed", "color"));

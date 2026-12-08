@@ -53,8 +53,9 @@ class InvertLinkEditTest {
         assertThat(nodeC.getPotentials()).hasSize(1);
 
         InvertLinkEdit edit = new InvertLinkEdit(net, c, d, true);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         assertThat(nodeC.getPotentials())
                 .as("undoing an inversion whose child is a decision node must not wipe the parent's potentials")

@@ -10,7 +10,6 @@ package org.openmarkov.core.action.base;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.model.network.ProbNet;
 
-import java.util.ArrayList;
 import java.util.Iterator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -31,24 +30,13 @@ public abstract sealed class MultiEdit extends PNEdit permits CompoundPNEdit, Li
     public abstract Stream<PNEdit> getEdits();
     
     /**
-     * Executes the sub-edits in order. If one of them fails, undoes those already done, in reverse order, and
-     * rethrows the exception.
+     * Executes the sub-edits in order.
      *
      * @throws DoEditException if a sub-edit cannot be done
      */
     @Override protected void doEdit() throws DoEditException {
-        ArrayList<PNEdit> doneEdits = new ArrayList<>((int) this.getEdits().count());
-        try {
-            for (PNEdit edit : this.getEdits().toList()) {
-                edit.executeEdit();
-                doneEdits.add(edit);
-            }
-        } catch (DoEditException | RuntimeException e) {
-            // Also for an unexpected error (error 28)
-            for (PNEdit editToUndo : doneEdits.reversed()) {
-                editToUndo.undo();
-            }
-            throw e;
+        for (PNEdit edit : this.getEdits().toList()) {
+            edit.executeEdit();
         }
     }
     

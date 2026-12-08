@@ -94,6 +94,7 @@ class SetPotentialVariablesEditTest {
     void reorderingVariablesPreservesConditionalProbabilities() throws DoEditException {
         // [C, A, B] → [C, B, A]
         SetPotentialVariablesEdit edit = new SetPotentialVariablesEdit(nodeC, List.of(c, b, a));
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
 
         TablePotential reordered = (TablePotential) nodeC.getPotentials().getFirst();
@@ -120,6 +121,7 @@ class SetPotentialVariablesEditTest {
     @Test
     void reorderingCreatesNewPotential() throws DoEditException {
         SetPotentialVariablesEdit edit = new SetPotentialVariablesEdit(nodeC, List.of(c, b, a));
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
 
         Potential result = nodeC.getPotentials().getFirst();
@@ -129,6 +131,7 @@ class SetPotentialVariablesEditTest {
     @Test
     void reorderedPotentialHasNewVariableOrder() throws DoEditException {
         SetPotentialVariablesEdit edit = new SetPotentialVariablesEdit(nodeC, List.of(c, b, a));
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
 
         assertEquals(List.of(c, b, a), nodeC.getPotentials().getFirst().getVariables());
@@ -141,8 +144,9 @@ class SetPotentialVariablesEditTest {
     @Test
     void undoRestoresOriginalPotential() throws DoEditException {
         SetPotentialVariablesEdit edit = new SetPotentialVariablesEdit(nodeC, List.of(c, b, a));
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         assertSame(cpt, nodeC.getPotentials().getFirst(),
                 "undo() must restore the original potential object");
@@ -152,8 +156,9 @@ class SetPotentialVariablesEditTest {
     void undoRestoresOriginalValues() throws DoEditException {
         double[] origValues = cpt.getValues().clone();
         SetPotentialVariablesEdit edit = new SetPotentialVariablesEdit(nodeC, List.of(c, b, a));
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         TablePotential restored = (TablePotential) nodeC.getPotentials().getFirst();
         assertArrayEquals(origValues, restored.getValues(), 1e-12,
@@ -163,8 +168,9 @@ class SetPotentialVariablesEditTest {
     @Test
     void undoRestoresOriginalVariableOrder() throws DoEditException {
         SetPotentialVariablesEdit edit = new SetPotentialVariablesEdit(nodeC, List.of(c, b, a));
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         assertEquals(List.of(c, a, b), nodeC.getPotentials().getFirst().getVariables(),
                 "undo() must restore the original variable order");

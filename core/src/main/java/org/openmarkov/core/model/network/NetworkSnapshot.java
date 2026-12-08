@@ -13,6 +13,10 @@ import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.TemporalOptions;
 import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.Link;
+import org.openmarkov.core.model.network.modelUncertainty.FamilyDistribution;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
+import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
+import org.openmarkov.core.model.network.potential.Potential;
 
 import java.lang.reflect.Array;
 import java.lang.reflect.Field;
@@ -31,22 +35,27 @@ import java.util.Set;
 
 /**
  * The state of a network at one moment: its nodes and links, their order, and the value of every field of the
- * network and of its graph, nodes, variables, states, links, criteria and options. It puts the network back in
- * that state, on the same objects.
+ * network and of its graph, nodes, variables, states, links, criteria, options and relations. It puts the network
+ * back in that state, on the same objects.
  * <p>
- * Every other object, such as a relation or a constraint, is kept by reference: the snapshot knows which ones
- * the network had, not what was inside them. A relation that hangs from a network must therefore be replaced by
- * another one, never changed inside.
+ * Every other object, such as a constraint, is kept by reference: the snapshot knows which ones the network had,
+ * not what was inside them.
  *
  * @author Manuel Arias
  */
 public final class NetworkSnapshot {
 
-    /** The classes whose fields are the state of a network, with their subclasses and nested classes. */
+    /**
+     * The classes whose fields are the state of a network, with their subclasses and nested classes. Every class
+     * of the package of the relations, or of a package inside it, is one of them too.
+     */
     private static final List<Class<?>> STATE_CLASSES = List.of(ProbNet.class, Graph.class, Link.class, Node.class,
             Variable.class, State.class, NodeTypeDepot.class, NetworkMetadata.class, Criterion.class,
             CycleLength.class, Properties.class, StringWithProperties.class, PartitionedInterval.class,
-            InferenceOptions.class, MonteCarloOptions.class, MulticriteriaOptions.class, TemporalOptions.class);
+            InferenceOptions.class, MonteCarloOptions.class, MulticriteriaOptions.class, TemporalOptions.class,
+            Potential.class, UncertainValue.class, ProbDensFunction.class, FamilyDistribution.class);
+
+    private static final String PACKAGE_OF_THE_RELATIONS = Potential.class.getPackageName();
 
     private static final Field[] NOT_STATE = new Field[0];
 
@@ -198,6 +207,11 @@ public final class NetworkSnapshot {
             return new Change(joinedBefore, joinedAfter);
         }
 
+        /** This change the other way round: from the later snapshot to the earlier one. */
+        public Change reversed() {
+            return new Change(after, before);
+        }
+
         /** How many objects have a state to put back, in either direction. */
         int numberOfRecords() {
             return before.size() + after.size();
@@ -207,6 +221,10 @@ public final class NetworkSnapshot {
     private static boolean isStateClass(Class<?> type) {
         if (type.isEnum() || type.isRecord() || type.isArray()) {
             return false;
+        }
+        String packageName = type.getPackageName();
+        if (packageName.equals(PACKAGE_OF_THE_RELATIONS) || packageName.startsWith(PACKAGE_OF_THE_RELATIONS + ".")) {
+            return true;
         }
         for (Class<?> each = type; each != null; each = each.getEnclosingClass()) {
             for (Class<?> stateClass : STATE_CLASSES) {

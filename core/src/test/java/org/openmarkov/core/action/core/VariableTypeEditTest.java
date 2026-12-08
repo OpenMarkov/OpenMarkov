@@ -54,8 +54,9 @@ class VariableTypeEditTest {
 	void undoingGivesTheNodeItsOwnPotentialBack() throws Exception {
 		VariableTypeEdit edit = new VariableTypeEdit(node, VariableType.FINITE_STATES, true);
 
+		edit.getProbNet().getPNESupport().setWithUndo(true);
 		edit.executeEdit();
-		edit.undo();
+		edit.getProbNet().getPNESupport().undo();
 
 		assertSame(potentialBefore, node.getPotentials().getFirst(),
 				"Undoing did not give the node the potential it had");
@@ -69,8 +70,9 @@ class VariableTypeEditTest {
 	void undoingGivesThePotentialBackWhenTheEditWasAskedNotToUpdateIt() throws Exception {
 		VariableTypeEdit edit = new VariableTypeEdit(node, VariableType.FINITE_STATES, false);
 
+		edit.getProbNet().getPNESupport().setWithUndo(true);
 		edit.executeEdit();
-		edit.undo();
+		edit.getProbNet().getPNESupport().undo();
 
 		assertSame(potentialBefore, node.getPotentials().getFirst(),
 				"Undoing did not give the node the potential it had");

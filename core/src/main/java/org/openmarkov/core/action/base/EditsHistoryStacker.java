@@ -7,74 +7,47 @@
 
 package org.openmarkov.core.action.base;
 
-import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.NetworkSnapshot;
 
 import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.List;
 
 /**
- * Manages a stack of {@link EditsHistory} instances to support nested
- * (transactional) edit groups. Sub-histories can be committed into the
- * parent or discarded/undone via {@link CloseEditStackOptions}.
+ * The main {@link EditsHistory} of a network and the sub-histories opened on top of it, one inside another. While
+ * a sub-history is open, the edits are recorded in the most recent one.
  *
  * @author jrico
  */
 public class EditsHistoryStacker {
-    
+
     private final EditsHistory mainEditsHistory;
-    
+
     private final ArrayDeque<EditsHistory> uncommitedHistories;
-    
+
     public EditsHistoryStacker() {
         this.mainEditsHistory = new EditsHistory();
         this.uncommitedHistories = new ArrayDeque<>();
     }
-    
+
     /**
-     * Pushes a new empty {@link EditsHistory} onto the stack, starting a nested edit group.
-     */
-    public void openNewSubEditHistory() {
-        this.uncommitedHistories.addLast(new EditsHistory());
-    }
-    
-    /**
-     * Pops the topmost sub-history and applies the given close operations
-     * (e.g., forget, undo). If not forgotten, the edits are merged into
-     * the parent history as a single {@link ListPNEdit}. Does nothing if no
-     * sub-history is open.
+     * Opens a new empty sub-history, which becomes the current one.
      *
-     * @param closeOperations options controlling how the sub-history is closed
+     * @param stateNow the state the network has now
      */
-    public void closeSubEditHistory(List<CloseEditStackOptions> closeOperations) {
-        if (this.uncommitedHistories.isEmpty()) {
-            return;
-        }
-        var lastUsedStack = this.uncommitedHistories.removeLast();
-        ArrayList<PNEdit> doneEdits = lastUsedStack.getDoneEdits();
-        if (doneEdits.isEmpty()) {
-            return;
-        }
-        ProbNet probNet = doneEdits.getFirst().getProbNet();
-        ListPNEdit stackAsEdit = new ListPNEdit(probNet, doneEdits);
-        if (!closeOperations.contains(CloseEditStackOptions.FORGET)) {
-            var nextLastStack = this.uncommitedHistories.isEmpty() ? this.mainEditsHistory : this.uncommitedHistories.getLast();
-            nextLastStack.addEdit(stackAsEdit);
-            for (PNEditListener listener : probNet.getPNESupport().getListeners()) {
-                listener.afterEditExecutes(stackAsEdit);
-            }
-        }
-        if (closeOperations.contains(CloseEditStackOptions.UNDO)) {
-            ArrayList<PNEdit> undoneEdits = PNESupport.flattenEdit(stackAsEdit);
-            for (PNEdit subUndoneEdit : undoneEdits) {
-                for (PNEditListener listener : probNet.getPNESupport().getListeners()) {
-                    listener.afterUndoingEdit(subUndoneEdit);
-                }
-            }
-            stackAsEdit.undo();
-        }
+    void openNewSubEditHistory(NetworkSnapshot stateNow) {
+        this.uncommitedHistories.addLast(new EditsHistory(stateNow));
     }
-    
+
+    boolean isSubEditHistoryOpen() {
+        return !this.uncommitedHistories.isEmpty();
+    }
+
+    /**
+     * Takes the most recently opened sub-history off the stack and returns it. One must be open.
+     */
+    EditsHistory closeSubEditHistory() {
+        return this.uncommitedHistories.removeLast();
+    }
+
     /**
      * Returns the currently active {@link EditsHistory}: the topmost sub-history
      * if any are open, otherwise the main history.
@@ -87,9 +60,9 @@ public class EditsHistoryStacker {
         }
         return this.mainEditsHistory;
     }
-    
+
     public EditsHistory getMainEditsHistory() {
         return this.mainEditsHistory;
     }
-    
+
 }

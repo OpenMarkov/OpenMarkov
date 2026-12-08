@@ -70,13 +70,14 @@ class NetworkAgentEditKeepsDecisionsAndAgentsInStepTest {
     @Test
     void undoingTheRemovalOfAnAgentGivesItsDecisionsBack() throws Exception {
         NetworkAgentEdit edit = new NetworkAgentEdit(net, StateAction.REMOVE, "Agent 1", null);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
 
         assertEquals(List.of("Agent 2"), agents());
         assertNull(first.getAgent());
         assertEquals("Agent 2", second.getAgent().getString());
 
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
         assertAsAtTheBeginning();
     }
 
@@ -84,6 +85,7 @@ class NetworkAgentEditKeepsDecisionsAndAgentsInStepTest {
     void renamingAnAgentRenamesItInItsDecisionsAndKeepsItsProperties() throws Exception {
         NetworkAgentEdit edit = new NetworkAgentEdit(net, StateAction.RENAME, "Agent 1",
                                                      new Object[][]{{"Doctor"}, {"Agent 2"}});
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
 
         assertEquals(List.of("Doctor", "Agent 2"), agents());
@@ -91,13 +93,14 @@ class NetworkAgentEditKeepsDecisionsAndAgentsInStepTest {
         assertEquals("Doctor", first.getAgent().getString());
         assertEquals("Agent 2", second.getAgent().getString());
 
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
         assertAsAtTheBeginning();
     }
 
     @Test
     void movingAnAgentKeepsThePropertiesAndTheDecisions() throws Exception {
         NetworkAgentEdit edit = new NetworkAgentEdit(net, StateAction.UP, "", new Object[][]{{"Agent 2"}, {"Agent 1"}});
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
 
         assertEquals(List.of("Agent 2", "Agent 1"), agents());
@@ -105,7 +108,7 @@ class NetworkAgentEditKeepsDecisionsAndAgentsInStepTest {
         assertEquals("Agent 1", first.getAgent().getString());
         assertEquals("Agent 2", second.getAgent().getString());
 
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
         assertAsAtTheBeginning();
 
         NetworkAgentEdit down = new NetworkAgentEdit(net, StateAction.DOWN, "", new Object[][]{{"Agent 2"}, {"Agent 1"}});

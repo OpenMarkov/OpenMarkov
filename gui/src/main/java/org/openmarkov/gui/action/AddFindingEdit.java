@@ -42,9 +42,7 @@ public class AddFindingEdit extends PNEdit {
         visualNode.setPreResolutionFinding(true);
     }
     
-    @Override
-    public void undo() {
-        super.undo();
+    @Override protected void undoOutsideNetwork() {
         if (previousFinding == null) {
             evidenceCase.removeFinding(finding.getVariable());
             visualNode.setPreResolutionFinding(false);
@@ -56,14 +54,11 @@ public class AddFindingEdit extends PNEdit {
                 throw new UnreachableException(e);
             }
         }
-        
     }
-    
-    
-    @Override
-    public void redo() {
-        super.redo();
+
+    @Override protected void redoOutsideNetwork() {
+        evidenceCase.changeFinding(finding);
+        visualNode.setPreResolutionFinding(true);
     }
-    
-    
+
 }

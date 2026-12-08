@@ -62,8 +62,9 @@ class AbsorbNodeEditTest {
 	void undoingAnAbsorptionPutsTheChildPotentialBack() throws Exception {
 		AbsorbNodeEdit edit = new AbsorbNodeEdit(probNet, probNet.getVariable("A"));
 
+		edit.getProbNet().getPNESupport().setWithUndo(true);
 		edit.executeEdit();
-		edit.undo();
+		edit.getProbNet().getPNESupport().undo();
 
 		List<Potential> potentialsAfter = probNet.getNode("C").getPotentials();
 		assertFalse(potentialsAfter.isEmpty(), "Undoing left the child without any potential");
@@ -75,6 +76,7 @@ class AbsorbNodeEditTest {
 	void theAbsorptionItselfChangesTheChildPotential() throws Exception {
 		AbsorbNodeEdit edit = new AbsorbNodeEdit(probNet, probNet.getVariable("A"));
 
+		edit.getProbNet().getPNESupport().setWithUndo(true);
 		edit.executeEdit();
 
 		List<Variable> variablesAfter = probNet.getNode("C").getPotentials().getFirst().getVariables();
@@ -91,8 +93,9 @@ class AbsorbNodeEditTest {
 		int linksBefore = probNet.getLinks().size();
 
 		AbsorbNodeEdit edit = new AbsorbNodeEdit(probNet, probNet.getVariable("A"));
+		edit.getProbNet().getPNESupport().setWithUndo(true);
 		edit.executeEdit();
-		edit.undo();
+		edit.getProbNet().getPNESupport().undo();
 
 		assertEquals(linksBefore, probNet.getLinks().size(),
 				"Undoing left behind the links the absorption created");

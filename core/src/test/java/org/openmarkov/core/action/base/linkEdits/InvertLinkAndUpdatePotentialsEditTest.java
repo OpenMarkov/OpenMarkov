@@ -79,6 +79,7 @@ class InvertLinkAndUpdatePotentialsEditTest {
     void afterDoEdit_bothNodesHaveOnePotential() throws DoEditException {
         InvertLinkAndUpdatePotentialsEdit edit =
                 new InvertLinkAndUpdatePotentialsEdit(net, x, y);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
 
         assertEquals(1, nodeX.getPotentials().size(), "X must have exactly one potential after inversion");
@@ -92,8 +93,9 @@ class InvertLinkAndUpdatePotentialsEditTest {
 
         InvertLinkAndUpdatePotentialsEdit edit =
                 new InvertLinkAndUpdatePotentialsEdit(net, x, y);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         assertSame(origPx,      nodeX.getPotentials().getFirst(), "X's potential must be the original after undo");
         assertSame(origPyGivenX, nodeY.getPotentials().getFirst(), "Y's potential must be the original after undo");
@@ -109,9 +111,10 @@ class InvertLinkAndUpdatePotentialsEditTest {
     void afterUndoRedo_bothNodesHaveOnePotential() throws DoEditException {
         InvertLinkAndUpdatePotentialsEdit edit =
                 new InvertLinkAndUpdatePotentialsEdit(net, x, y);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
 
         assertEquals(1, nodeX.getPotentials().size(),
                 "X must have exactly one potential after undo+redo");
@@ -123,10 +126,11 @@ class InvertLinkAndUpdatePotentialsEditTest {
     void afterUndoRedo_parentPotentialIsRestoredOnParent() throws DoEditException {
         InvertLinkAndUpdatePotentialsEdit edit =
                 new InvertLinkAndUpdatePotentialsEdit(net, x, y);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
         TablePotential afterDo_X = (TablePotential) nodeX.getPotentials().getFirst();
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
 
         assertSame(afterDo_X, nodeX.getPotentials().getFirst(),
                 "X's potential after redo must be the one computed by doEdit()");
@@ -136,10 +140,11 @@ class InvertLinkAndUpdatePotentialsEditTest {
     void afterUndoRedo_childPotentialIsRestoredOnChild() throws DoEditException {
         InvertLinkAndUpdatePotentialsEdit edit =
                 new InvertLinkAndUpdatePotentialsEdit(net, x, y);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
         TablePotential afterDo_Y = (TablePotential) nodeY.getPotentials().getFirst();
-        edit.undo();
-        edit.redo();
+        edit.getProbNet().getPNESupport().undo();
+        edit.getProbNet().getPNESupport().redo();
 
         assertSame(afterDo_Y, nodeY.getPotentials().getFirst(),
                 "Y's potential after redo must be the one computed by doEdit()");
@@ -171,6 +176,7 @@ class InvertLinkAndUpdatePotentialsEditTest {
                 new double[]{0.9, 0.1, 0.7, 0.3, 0.6, 0.4, 0.2, 0.8})));
 
         InvertLinkAndUpdatePotentialsEdit edit = new InvertLinkAndUpdatePotentialsEdit(net, x, y);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
 
         assertTrue(nodeX.getParents().contains(nodeA),
@@ -193,8 +199,9 @@ class InvertLinkAndUpdatePotentialsEditTest {
                 new double[]{0.9, 0.1, 0.7, 0.3, 0.6, 0.4, 0.2, 0.8})));
 
         InvertLinkAndUpdatePotentialsEdit edit = new InvertLinkAndUpdatePotentialsEdit(net, x, y);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         // Before the aliasing fix, undo() deleted the pre-existing A→X link
         assertTrue(nodeX.getParents().contains(nodeA),
@@ -349,6 +356,7 @@ class InvertLinkAndUpdatePotentialsEditTest {
         List<Node> childrenOfXBefore = nodeX.getChildren();
 
         InvertLinkAndUpdatePotentialsEdit edit = new InvertLinkAndUpdatePotentialsEdit(net, x, y);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
         List<String> linksAfter = links(net);
         net.getPNESupport().undo();

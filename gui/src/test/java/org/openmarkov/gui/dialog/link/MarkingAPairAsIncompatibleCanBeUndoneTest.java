@@ -58,7 +58,6 @@ class MarkingAPairAsIncompatibleCanBeUndoneTest {
                                                      TUBERCULOSIS.clone()));
         probNet.getPNESupport().setWithUndo(true);
         link = probNet.getLink(visitToAsia, tuberculosis, true);
-        LinkOperations.initializesRestrictionsPotential(link);
     }
 
     private static double[] values(Node node) {
@@ -68,6 +67,7 @@ class MarkingAPairAsIncompatibleCanBeUndoneTest {
     /** Opens the window, as «Edit restrictions» does, and marks the pair; returns the table of the window. */
     private ValuesTable markTheVisitWithoutTuberculosis() {
         probNet.getPNESupport().openNewSubEditHistory();
+        LinkOperations.initializesRestrictionsPotential(link);
         boolean ignoreStorage = UserPreference.IGNORE_STORAGE;
         UserPreference.IGNORE_STORAGE = true;
         try {

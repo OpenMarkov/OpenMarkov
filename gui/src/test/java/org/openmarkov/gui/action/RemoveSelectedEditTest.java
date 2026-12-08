@@ -49,8 +49,9 @@ class RemoveSelectedEditTest {
     void undoingTheRemovalOfANodeLeavesOneLinkWhereThereWasOne() throws Exception {
         RemoveSelectedEdit edit = new RemoveSelectedEdit(visualNetwork);
 
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         assertEquals(1, probNet.getLinks().size(),
                 "Undoing left the network with a different number of links");
@@ -60,6 +61,7 @@ class RemoveSelectedEditTest {
     void removingTheNodeTakesItsLinkAway() throws Exception {
         RemoveSelectedEdit edit = new RemoveSelectedEdit(visualNetwork);
 
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
 
         assertEquals(0, probNet.getLinks().size(), "The link of the removed node stayed");
@@ -76,11 +78,12 @@ class RemoveSelectedEditTest {
         network.setSelectedLink(probNet.getLink(probNet.getNode("B"), probNet.getNode("C"), true), true);
 
         RemoveSelectedEdit edit = new RemoveSelectedEdit(network);
+        edit.getProbNet().getPNESupport().setWithUndo(true);
         edit.executeEdit();
 
         assertEquals(1, probNet.getLinks().size(), "The selected link was not removed");
 
-        edit.undo();
+        edit.getProbNet().getPNESupport().undo();
 
         assertEquals(2, probNet.getLinks().size(), "Undoing did not bring the selected link back");
     }

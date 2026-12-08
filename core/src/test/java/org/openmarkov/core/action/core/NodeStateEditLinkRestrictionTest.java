@@ -52,8 +52,9 @@ class NodeStateEditLinkRestrictionTest {
 	void undoingTheAdditionOfAStatePutsTheLinkRestrictionBack() throws Exception {
 		NodeStateEdit edit = new NodeStateEdit(node, StateAction.ADD, 0, "a2");
 
+		edit.getProbNet().getPNESupport().setWithUndo(true);
 		edit.executeEdit();
-		edit.undo();
+		edit.getProbNet().getPNESupport().undo();
 
 		assertTrue(link().hasRestrictions(), "Undoing left the link without its restriction");
 		assertArrayEquals(restrictionBefore, link().getRestrictionsPotential().getValues(),
@@ -64,8 +65,9 @@ class NodeStateEditLinkRestrictionTest {
 	void undoingTheRemovalOfAStatePutsTheLinkRestrictionBack() throws Exception {
 		NodeStateEdit edit = new NodeStateEdit(node, StateAction.REMOVE, 0, "");
 
+		edit.getProbNet().getPNESupport().setWithUndo(true);
 		edit.executeEdit();
-		edit.undo();
+		edit.getProbNet().getPNESupport().undo();
 
 		assertTrue(link().hasRestrictions(), "Undoing left the link without its restriction");
 		assertArrayEquals(restrictionBefore, link().getRestrictionsPotential().getValues(),

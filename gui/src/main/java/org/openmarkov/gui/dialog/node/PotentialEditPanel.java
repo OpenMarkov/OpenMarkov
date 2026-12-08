@@ -9,7 +9,6 @@ package org.openmarkov.gui.dialog.node;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.openmarkov.core.action.base.CloseEditStackOptions;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.core.SetPotentialEdit;
 import org.openmarkov.core.action.core.SetPotentialVariablesEdit;
@@ -611,9 +610,10 @@ public class PotentialEditPanel extends JPanel {
         }
         boolean potentialHasChanged = potentialHasChanged();
         PNEdit setPotentialEdit = this.generateSetPotentialEdit(this.originalPotential, this.node.getPotential());
-        this.node.getProbNet().getPNESupport().closeSubEditHistory(CloseEditStackOptions.FORGET);
         if (potentialHasChanged || !this.relationsNotShown.isEmpty()) {
-            setPotentialEdit.executeEdit();
+            this.node.getProbNet().getPNESupport().closeSubEditHistoryWith(setPotentialEdit);
+        } else {
+            this.node.getProbNet().getPNESupport().cancelLastSubEditHistory();
         }
         return true;
     }
@@ -640,9 +640,7 @@ public class PotentialEditPanel extends JPanel {
         this.removePotentialOnClose(this.originalPotential);
         this.relationsNotShown.forEach(this.node::addPotential);
         this.getPotentialPanel().close();
-        this.node.getProbNet()
-                 .getPNESupport()
-                 .closeSubEditHistory(CloseEditStackOptions.FORGET, CloseEditStackOptions.UNDO);
+        this.node.getProbNet().getPNESupport().cancelLastSubEditHistory();
     }
     
     /**
