@@ -331,6 +331,9 @@ Los \hyperref[err:610]{errores~610} a \hyperref[err:615]{615} salen de pasar la 
 \paragraph{Errores de la versión en C++ y Qt añadidos el 8 de diciembre}
 Los \hyperref[err:617]{errores~617} a \hyperref[err:623]{623} se encontraron al llevar a la versión en C++ y Qt los commits del 5 al 8 de diciembre: el \hyperref[err:617]{617}, al traer \texttt{e8853177}, los arreglos de los \hyperref[err:605]{errores~605} y \hyperref[err:606]{606}; el \hyperref[err:618]{618} y el \hyperref[err:619]{619}, al traer \texttt{e14c485e}, el del \hyperref[err:604]{604}; y los \hyperref[err:620]{620} a \hyperref[err:623]{623}, al dibujar allí, con sus clases, los diagramas que el Javadoc trajo el 5 de diciembre. El 617, el 618, el 619 y el 623 se han comprobado ejecutándolos con el código de \texttt{295e8c9b}, y el 620, el 621 y el 622 leyendo el de \texttt{61a9425f}; las líneas citadas son las de \texttt{61a9425f}. Un octavo fallo visto allí, que «Finish» del aprendizaje interactivo cierre sin aprender si se deshizo después de vaciarse la tabla, ya estaba en la lista: es el \hyperref[err:525]{error~525}.
 
+\paragraph{Errores añadidos el 8 de diciembre al cambiar el deshacer}
+Los \hyperref[err:624]{errores~624} a \hyperref[err:626]{626} y la \hyperref[nota:203]{nota~203} se vieron de paso al hacer que el historial deshaga con fotos de la red (\texttt{4217e812}): el \hyperref[err:624]{624}, al contar qué casos de la prueba de las ediciones cambian el fichero guardado; el \hyperref[err:625]{625} y la nota, al comprobar el cambio en la ventana; y el \hyperref[err:626]{626}, al pedir a Maven una prueba que no ejecuta por su nombre. Ninguno lo causa ese cambio.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -384,10 +387,10 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{621 errores}; 477 de ellos son defectos nuevos: 109 encontrados al
-comprobar o corregir los demás, 144 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces y 1 al medir qué clases se cargan al arrancar. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 563 pequeños, 57 medios y 1 grandes.
-De los 621, 474 están ya corregidos y 2 están cerrados sin arreglo.
-El apéndice recoge además 202 notas con lo que se comprobó y no entra en la lista.
+La lista tiene \textbf{624 errores}; 480 de ellos son defectos nuevos: 112 encontrados al
+comprobar o corregir los demás, 144 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces y 1 al medir qué clases se cargan al arrancar. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 566 pequeños, 57 medios y 1 grandes.
+De los 624, 474 están ya corregidos y 2 están cerrados sin arreglo.
+El apéndice recoge además 203 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
 \begin{tabular}{@{}lr@{}}
@@ -397,7 +400,7 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:potenciales}. Operaciones con potenciales & 3 \\
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 26 \\
-\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 59 \\
+\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 60 \\
 \ref{sec:restricciones}. Restricciones de red & 4 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 30 \\
@@ -408,11 +411,11 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 62 \\
 \ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 82 \\
-\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 42 \\
+\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 43 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 34 \\
 \ref{sec:rendimiento}. Rendimiento & 5 \\
 \ref{sec:amua}. Exportación a Amua & 11 \\
-\ref{sec:construccion}. Construcción del programa & 6 \\
+\ref{sec:construccion}. Construcción del programa & 7 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -525,6 +528,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:614]{614} & \textcolor{corregidoverde}{\textbf{Corregido}} · Borrar un nodo enlazado a sí mismo falla con un error no previsto y deja la red a medias & \texttt{core} & S \hfill No\\
 \hyperref[err:615]{615} & \textcolor{corregidoverde}{\textbf{Corregido en parte}} · La inversión de enlaces del aprendizaje deja la red cambiada al fallar, pierde restricciones y repite variables & \texttt{core}, \texttt{learning} & M \hfill No\\
 \hyperref[err:617]{617} & Desde e8853177, abrir el menú de un enlace deja las utilidades de la red sin su intervalo & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:624]{624} & Siete casos de la prueba que deshace cada edición no comprueban nada: el fichero guardado no refleja su edición & \texttt{integration\allowbreak{}Tests} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:restricciones}.\ Restricciones de red}}\\
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -1009,6 +1013,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:598]{598} & En Windows, «Cancel» al guardar antes de actualizar no para la actualización y se pierden los cambios & \texttt{gui} & S \hfill No\\
 \hyperref[err:603]{603} & «Temporal evolution» se ofrece en redes que no puede evaluar y acaba en un error & \texttt{gui}, \texttt{inference}, \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:616]{616} & \textcolor{corregidoverde}{\textbf{Corregido}} · El orden de las herramientas con la misma prioridad en «Tools» cambia de una compilación a otra & \texttt{gui} & S \hfill No\\
+\hyperref[err:625]{625} & Tras deshacer hasta el estado guardado, «Save» sigue ofrecido hasta que se cambia de pestaña & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:textos}.\ Textos y títulos que se ven mal}}\\
 \hyperref[err:177]{177} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ayuda de atajos da dos teclas equivocadas, y una cierra el programa & \texttt{gui} & S \hfill No\\
 \hyperref[err:178]{178} & \textcolor{corregidoverde}{\textbf{Corregido}} · Pegar un nodo de sucesos donde no se admite da «\texttt{\textgreater\textgreater\textgreater{}\ eventNode\ is\ null\ \textless\textless\textless}» & \texttt{core} & S \hfill No\\
@@ -1069,6 +1074,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:602]{602} & El diagrama del modelo del dominio dibuja ProbNet como hija de Graph & \texttt{core} & S \hfill No\\
 \hyperref[err:620]{620} & La documentación de las excepciones llama error de programación a la que el programa usa para avisar de un error previsto & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:621]{621} & El diagrama de la búsqueda de plugins pide una anotación que ya no existe & \texttt{integration\allowbreak{}Tests} & S \hfill No\\
+\hyperref[err:626]{626} & Desde 9fbaa478, la prueba SubstitutionsAreMet acaba en error: el análisis no sabe tratar un registro declarado dentro de un método & \texttt{integration\allowbreak{}Tests}, \texttt{gui} & S \hfill No\\
 \bottomrule
 \end{longtable}
 }
@@ -5955,6 +5961,49 @@ Se vio al llevar \texttt{e8853177} a la versión en C++ y Qt: la comprobación n
 El del \hyperref[err:599]{error~599}: que la copia superficial no le vuelva a imponer el tipo a una variable que comparte con el original. Mientras no esté, que la comprobación de la inversión no copie la red con \texttt{copy}.
 
 Prueba: en \texttt{ID-\allowbreak{}decide-\allowbreak{}test.\allowbreak{}pgmx}, con el intervalo de las tres utilidades puesto a {[}$-7$, 13{]}, \texttt{validate} sobre \texttt{Disease → Result of test} las deja con ese intervalo y con el mismo objeto como estado.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{623}
+\subsection[Siete casos de la prueba que deshace cada edición no comprueban nada: el fichero guardado no refleja su edición]{Las dos pruebas que pasan un caso por cada tipo de edición comparan el fichero guardado antes de la edición con el de después de deshacerla; en siete de los 77 casos la edición no cambia ese fichero, así que el caso pasa haga lo que haga el deshacer}\label{err:624}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}integrationTests
+\fichakey{Paquete}org.openmarkov.integrationTests.action
+\fichakey{Ficheros}\path{integrationTests/src/test/java/org/openmarkov/integrationTests/action/EditUndoCases.java:213-216, 294-302, 317-321} \newline \path{integrationTests/src/test/java/org/openmarkov/integrationTests/action/UndoRestoresTheNetworkTest.java:52-61} \newline \path{integrationTests/src/test/java/org/openmarkov/integrationTests/action/ASnapshotUndoesAndRedoesEveryEditTest.java:59-71} \newline \path{io/src/main/java/org/openmarkov/io/probmodel/writer/PGMXWriter_0_2.java:267, 375-386, 455-466} \newline \path{io/src/main/java/org/openmarkov/io/probmodel/writer/PGMXWriter_1_0.java:452-462}
+\fichakey{Comprobado}Ejecutándolo el 8-12-2026, sin ventana, con el código de \texttt{44119f5a}: cada uno de los 77 casos, guardando la red con \texttt{PGMXWriter\_1\_0} y con \texttt{PGMXWriter\_0\_2} antes y después de la edición; y, para los siete, el dato que cambia la edición, leído de la red antes, después, tras deshacer y tras rehacer por el historial. Por qué el fichero no cambia se ha leído en los escritores
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:618]{error~618}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Undo\allowbreak{}Restores\allowbreak{}The\allowbreak{}Network\allowbreak{}Test} y \texttt{ASnapshot\allowbreak{}Undoes\allowbreak{}And\allowbreak{}Redoes\allowbreak{}Every\allowbreak{}Edit\allowbreak{}Test} recorren 77 casos, uno por cada tipo de edición del núcleo y de la ventana, y una edición nueva sin su caso las hace fallar. Cada caso guarda la red en un fichero, hace la edición y la vuelve a guardar; después compara el fichero tras deshacer con el primero, y el fichero tras rehacer con el segundo. En siete casos los dos ficheros son iguales, porque el formato no guarda ese dato para la red que usa el caso. La comparación se cumple entonces aunque deshacer no hiciese nada.
+
+\begin{itemize}
+\item \texttt{Unit\allowbreak{}Edit} y \texttt{Precision\allowbreak{}Edit}: el caso cambia la unidad y la precisión de una variable de estados finitos, y el escritor solo las guarda en las demás variables (\texttt{PGMXWriter\_0\_2}, líneas 455-466).
+\item \texttt{Cycle\allowbreak{}Length\allowbreak{}Edit} y \texttt{Temporal\allowbreak{}Options\allowbreak{}Edit}: el caso usa una red bayesiana, que solo admite variables atemporales, y el escritor guarda la duración del ciclo y las opciones temporales solo en las redes sin esa regla (\texttt{PGMXWriter\_0\_2}, línea 267; \texttt{PGMXWriter\_1\_0}, líneas 456-458).
+\item \texttt{Monte\allowbreak{}Carlo\allowbreak{}Options\allowbreak{}Edit}: el caso usa una red bayesiana, y las opciones de la simulación solo se guardan en una red de simulación de sucesos (\texttt{PGMXWriter\_1\_0}, líneas 460-462).
+\item \texttt{Multicriteria\allowbreak{}Edit}: el caso pone unas opciones recién creadas, que el fichero guarda igual que las que había.
+\item \texttt{Remove\allowbreak{}Constraint\allowbreak{}Edit}: el caso añade a una red bayesiana la regla \texttt{Only\allowbreak{}Discrete\allowbreak{}Variables} y la quita, y el escritor no guarda las reglas que el tipo de la red admite (\texttt{PGMXWriter\_0\_2}, líneas 375-386).
+\end{itemize}
+
+Medido, con los dos formatos:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+UnitEdit                 the file is the same after the edit
+PrecisionEdit            the file is the same after the edit
+CycleLengthEdit          the file is the same after the edit
+TemporalOptionsEdit      the file is the same after the edit
+MonteCarloOptionsEdit    the file is the same after the edit
+MulticriteriaEdit        the file is the same after the edit
+RemoveConstraintEdit     the file is the same after the edit
+77 cases; the file is the same after the edit in 7
+\end{Verbatim}
+El deshacer de las siete funciona. Medido a mano el mismo día, por el historial, el dato que cambia cada una vuelve a su valor al deshacer y al nuevo al rehacer: la unidad, de vacía a «kilogram»; la precisión, de 0,01 a 0,5; el ciclo, de un año a tres meses; las tres opciones, de un objeto a otro; y las reglas, de 20 a 19. Lo que falta es que una prueba lo compruebe.
+\paragraph{Cómo arreglarlo}
+Dar a cada uno de los siete casos una red en la que el fichero refleje la edición: una variable numérica para la unidad y la precisión, una red temporal para la duración del ciclo y las opciones temporales, una red de simulación de sucesos para las opciones de la simulación, y unas opciones con otros valores para las de varios criterios. Para quitar una regla hace falta una que el escritor guarde, contando con que se salta la primera (\hyperref[err:618]{error~618}). Y que las dos pruebas fallen cuando el fichero de después de la edición sea igual al de antes, para que un caso nuevo no pueda quedarse sin comprobar nada.
+
+Prueba: con esa comprobación añadida, los 77 casos pasan.
+
 
 \section{Restricciones de red}\label{sec:restricciones}
 
@@ -19213,7 +19262,7 @@ Prueba: un .pgmx que nombra en \texttt{<AdditionalConstraints>} una clase de pru
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{295e8c9b} (8-12-2026): una red bayesiana de un nodo a la que se añaden dos restricciones que su tipo no admite, \texttt{All\allowbreak{}Chance\allowbreak{}Variables\allowbreak{}Have\allowbreak{}Chance\allowbreak{}Potentials} y \texttt{Every\allowbreak{}Cycle\allowbreak{}Has\allowbreak{}An\allowbreak{}Event}, guardada y abierta otra vez. Que ninguna vía de la ventana lleve a una red así se ha leído en los que llaman a \texttt{add\allowbreak{}Constraint}. Las líneas citadas son las de \texttt{61a9425f}, que no cambia nada de esto
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:604]{error~604}, \hyperref[err:579]{error~579}, \hyperref[err:619]{error~619}, \hyperref[err:622]{error~622}
+\fichakey{Relacionados}\hyperref[err:604]{error~604}, \hyperref[err:579]{error~579}, \hyperref[err:619]{error~619}, \hyperref[err:622]{error~622}, \hyperref[err:624]{error~624}
 \end{ficha}
 \paragraph{Qué pasa}
 El lector (\texttt{PGMXReader\_\allowbreak{}0\_\allowbreak{}2.\allowbreak{}get\allowbreak{}Constraints}, líneas 669-682) busca cada \texttt{<Constraint name="…">} de \texttt{<AdditionalConstraints>} por el nombre completo de su clase, y desde \texttt{e14c485e}, el arreglo del \hyperref[err:604]{error~604}, solo entre las que conoce el registro de restricciones. El escritor (\texttt{PGMXWriter\_\allowbreak{}0\_\allowbreak{}2.\allowbreak{}get\allowbreak{}Additional\allowbreak{}Constraints}, líneas 372-395) no escribe eso: pone en \texttt{name} el \texttt{to\allowbreak{}String()} de la restricción, que es su descripción en inglés, como «Every cycle of more than one node must contain an event node». Además, solo escribe si la red tiene más de una restricción añadida, empieza por la segunda (\texttt{for (int i = 1; …)}), así que la primera no se guarda nunca, y de las demás solo guarda las que el tipo de la red no admite. Una red así se guarda sin ningún aviso, y al abrirla otra vez se rechaza con \texttt{Constraint\allowbreak{}Not\allowbreak{}Found}.
@@ -28624,7 +28673,7 @@ Los menús, los diálogos generales y las herramientas del menú Tools.
 \fichakey{Comprobado}Leyendo el código
 \fichakey{Esfuerzo}Medio (días)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[nota:177]{nota~177}
+\fichakey{Relacionados}\hyperref[nota:177]{nota~177}, \hyperref[err:625]{error~625}
 \end{ficha}
 \paragraph{Qué pasa}
 Menú Archivo → «Open network from URL\ldots» (\texttt{Action\allowbreak{}Commands.\allowbreak{}OPEN\_\allowbreak{}NETWORK\_\allowbreak{}URL}, atajo Ctrl+Alt+O) abre una red escribiendo su dirección de internet (URL), por ejemplo \texttt{https:/\allowbreak{}/\allowbreak{}www.\allowbreak{}cisiad.\allowbreak{}uned.\allowbreak{}es/\allowbreak{}redes/\allowbreak{}asia.\allowbreak{}pgmx}. El código está en \texttt{Network\allowbreak{}File\allowbreak{}Handler.\allowbreak{}open\allowbreak{}Network\allowbreak{}Source} (módulo \texttt{gui}). Hay dos defectos enlazados.
@@ -30339,12 +30388,43 @@ Prueba: con una red bayesiana dinámica de dos ciclos, la opción del menú de u
 \fichakey{Comprobado}Ejecutándolo el 6-12-2026 en una pantalla virtual con dos jars compilados ese día: se abrió \texttt{ID-\allowbreak{}decide-\allowbreak{}test.\allowbreak{}pgmx} y se leyó el menú entero, tres veces con cada jar; el orden fue siempre el mismo dentro de cada jar y distinto entre ellos. Sin ventana, la lista de \texttt{Tool\allowbreak{}Plugin\allowbreak{}Manager} sigue el orden de las clases en cada jar (\texttt{unzip -l})
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:604]{error~604}
+\fichakey{Relacionados}\hyperref[err:604]{error~604}, \hyperref[err:626]{error~626}
 \end{ficha}
 \paragraph{Qué pasa}
 \texttt{Main\allowbreak{}Menu.\allowbreak{}fill\allowbreak{}Tools\allowbreak{}Menu} agrupa las herramientas por grupo y las ordena por \texttt{priority\allowbreak{}In\allowbreak{}Group}. Cuando dos tienen la misma prioridad, quedan en el orden en que las encontró \texttt{Tool\allowbreak{}Plugin\allowbreak{}Manager}, que es el de sus clases dentro del jar, y ese orden cambia al volver a compilar. Hoy empatan \texttt{BNEvaluation\allowbreak{}Plugin} y \texttt{Cross\allowbreak{}Validation\allowbreak{}Plugin} (prioridad 4 en \texttt{PROCESSING}), y las herramientas sin categoría (prioridad 0 en \texttt{UNCATEGORIZED}). El usuario ve las opciones cambiar de sitio entre una versión y la siguiente sin que nadie lo haya decidido.
 \paragraph{Cómo arreglarlo}
 Desempatar por el texto del menú después de la prioridad, para que el orden no dependa de la compilación. Prueba: con dos herramientas del mismo grupo y la misma prioridad, el menú las pone en orden alfabético sea cual sea el orden en que se le dan.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{624}
+\subsection[Tras deshacer hasta el estado guardado, «Save» sigue ofrecido hasta que se cambia de pestaña]{Después de hacer un cambio y deshacerlo, la pestaña deja de marcar la red como cambiada, pero «Save» sigue ofrecido en el menú y en la barra de botones; al pasar a otra pestaña y volver, se apaga}\label{err:625}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.window
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/MainPanelMenuAssistant.java:328-334, 461, 782-804} \newline \path{gui/src/main/java/org/openmarkov/gui/window/MainPanel.java:155-159}
+\fichakey{Comprobado}Ejecutándolo el 8-12-2026 con el código de \texttt{44119f5a}, en la ventana principal abierta en una pantalla aparte, con \texttt{BN-\allowbreak{}asia.\allowbreak{}pgmx} y \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx} en dos pestañas. El borrado del nodo, «Undo» y el cambio de pestaña se enviaron desde un programa, sin ratón; lo que se ofrece se leyó de las entradas del menú
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:171]{error~171}
+\end{ficha}
+\paragraph{Qué pasa}
+El menú atiende cada edición, cada deshacer y cada rehacer con \texttt{Main\allowbreak{}Panel\allowbreak{}Menu\allowbreak{}Assistant.\allowbreak{}update\allowbreak{}Options\allowbreak{}Network\allowbreak{}Modified} (líneas 328-334), que enciende «Save» siempre. Solo al cambiar de pestaña (\texttt{Main\allowbreak{}Panel}, líneas 155-159) se pone según la marca de cambiada de la pestaña (\texttt{update\allowbreak{}Options\allowbreak{}Network\allowbreak{}Dependent}, línea 461). Así, tras un cambio y su «Undo», la red está como se guardó y la pestaña quita su marca de cambiada, con la que el título vuelve a su color (\texttt{Main\allowbreak{}Panel}, líneas 425-430), pero «Save» sigue encendido. Guardar entonces escribe otra vez el mismo fichero: no se pierde nada, pero la barra de botones y la pestaña dicen cosas distintas.
+
+Medido («tab modified» es la marca de cambiada de la primera pestaña):
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+two networks opened, the first one selected   Save offered: no  | tab modified: false
+Delete on the node Smoker                     Save offered: yes | tab modified: true
+Undo                                          Save offered: yes | tab modified: false
+the other tab selected                        Save offered: no  | tab modified: false
+the first tab selected again                  Save offered: no  | tab modified: false
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que «Save» siga a la marca de la pestaña: ponerlo según esa marca cada vez que cambia (\texttt{Network\allowbreak{}Editor\allowbreak{}Panel.\allowbreak{}add\allowbreak{}On\allowbreak{}Modification} ya avisa de ello), en vez de encenderlo siempre tras una edición, un deshacer o un rehacer.
+
+Prueba: tras un cambio y «Undo», «Save» queda apagado sin cambiar de pestaña; tras «Redo», encendido.
+
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Textos y títulos que se ven mal}\label{sec:textos}
@@ -32477,6 +32557,43 @@ Quitar las líneas 28 y 29, o cambiarlas por lo que hace hoy la prueba (las subc
 
 Prueba: la imagen del Javadoc enseña los mismos pasos que \texttt{Every\allowbreak{}Annotated\allowbreak{}Class\allowbreak{}Is\allowbreak{}In\allowbreak{}The\allowbreak{}List\allowbreak{}Of\allowbreak{}Its\allowbreak{}Registry\allowbreak{}Test.\allowbreak{}constraints}.
 
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{625}
+\subsection[Desde 9fbaa478, la prueba SubstitutionsAreMet acaba en error: el análisis no sabe tratar un registro declarado dentro de un método]{Desde \texttt{9fbaa478}, \texttt{Substitutions\allowbreak{}Are\allowbreak{}Met} acaba en \texttt{No\allowbreak{}Such\allowbreak{}Element\allowbreak{}Exception}: \texttt{Object\allowbreak{}Creations} pide el nombre completo de la clase de cada objeto que el código crea, y el registro \texttt{Entry} que \texttt{Main\allowbreak{}Menu.\allowbreak{}items\allowbreak{}In\allowbreak{}Menu\allowbreak{}Order} declara dentro del método no lo tiene. Maven no ejecuta esa prueba, por su nombre, así que el juego de pruebas no lo enseña}\label{err:626}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}integrationTests, gui
+\fichakey{Paquete}org.openmarkov.staticAnalysis.utils; org.openmarkov.gui.menutoolbar.menu
+\fichakey{Ficheros}\path{integrationTests/src/main/java/org/openmarkov/staticAnalysis/utils/ObjectCreations.java:52-59} \newline \path{gui/src/main/java/org/openmarkov/gui/menutoolbar/menu/MainMenu.java:419-422} \newline \path{integrationTests/src/test/java/org/openmarkov/integrationTests/staticAnalysis/SubstitutionsAreMet.java:46}
+\fichakey{Comprobado}Ejecutándolo el 8-12-2026 con el código de \texttt{44119f5a}: la prueba, pedida a Maven por su nombre, y un programa que recorre los mismos \texttt{new} que el análisis y apunta los de un tipo sin nombre completo. Que antes pasaba consta de la revisión del 18-10-2026 de las pruebas que Maven no ejecuta; no se ha vuelto a ejecutar con el código anterior a \texttt{9fbaa478}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:616]{error~616}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Substitutions\allowbreak{}Are\allowbreak{}Met} comprueba que el código no crea objetos de una clase que otra declara sustituir (\texttt{@Substitutes\allowbreak{}Class}). Para eso \texttt{Object\allowbreak{}Creations} lee el código fuente de todos los módulos menos \texttt{integrationTests} y busca la clase de cada \texttt{new}. Cuando esa clase es un registro o una interfaz leídos del código fuente, pide su nombre completo con \texttt{get\allowbreak{}Fully\allowbreak{}Qualified\allowbreak{}Name().\allowbreak{}get()} (líneas 52-59). Un tipo declarado dentro de un método no tiene nombre completo: el \texttt{get()} lanza \texttt{No\allowbreak{}Such\allowbreak{}Element\allowbreak{}Exception} y la prueba acaba en error sin haber comprobado nada.
+
+El commit \texttt{9fbaa478} (6-12-2026), el arreglo del \hyperref[err:616]{error~616}, añadió en \texttt{Main\allowbreak{}Menu.\allowbreak{}items\allowbreak{}In\allowbreak{}Menu\allowbreak{}Order} el registro \texttt{Entry}, declarado dentro del método (líneas 419-422). De los 9\,169 \texttt{new} que lee el análisis, es el único de un tipo sin nombre completo.
+
+El juego de pruebas no lo enseña: el nombre de la clase no acaba en \texttt{Test}, y Maven no la ejecuta. Sale al pedirla por su nombre; es de esperar que salga también al lanzar todas las pruebas desde IntelliJ, que las busca por sus anotaciones y no por el nombre (no comprobado). En la revisión del 18-10-2026, pedida del mismo modo, pasaba.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+mvn test -pl integrationTests -am -Dtest=SubstitutionsAreMet
+Tests run: 1, Failures: 0, Errors: 1, Skipped: 0
+java.util.NoSuchElementException: No value present
+   at ObjectCreations.lambda$static$2(ObjectCreations.java:59)
+
+the only object creation of a type without a qualified name, of 9169 read:
+MainMenu, line 422: new Entry(plugin.priorityInGroup(), plugin.toMenuItem())
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+En \texttt{Object\allowbreak{}Creations}, dar por no encontrada la clase de un tipo sin nombre completo, en la rama de los registros y en la de las interfaces: un tipo declarado dentro de un método no puede ser ni el sustituto ni el sustituido, y los \texttt{new} sin clase ya se descartan después.
+
+Prueba: \texttt{Substitutions\allowbreak{}Are\allowbreak{}Met}, pedida por su nombre, pasa con el \texttt{Main\allowbreak{}Menu} de hoy.
+
+
 % ═════════════════════════════════════════════════════════════════════════════
 \appendix
 \renewcommand{\thesection}{\Alph{section}}
@@ -32665,6 +32782,7 @@ cambia algo (por ejemplo, un código que hoy no llama nadie empieza a usarse), s
 \textbf{140}\phantomsection\label{nota:140} & \textbf{Los textos de las herramientas de evaluación de redes y de casos están en el código}\newline Las cuatro entradas del menú Herramientas del módulo \texttt{bn\allowbreak{}Evaluation} y los textos de sus ventanas, como \texttt{set\allowbreak{}Title(\allowbreak{}"Bayesian\ network\ evaluation")}, están escritos en inglés en el código, sin fichero de textos. En inglés se leen bien, y la aplicación es solo en inglés; la única diferencia visible es de estilo, las mayúsculas de «Split Dataset» frente a las otras tres entradas. \\[3pt]
 \textbf{141}\phantomsection\label{nota:141} & \textbf{Guardar en \texttt{.\allowbreak{}pgmx} un OR ruidoso o un MAX causal lo reabre como MAX general}\newline \texttt{PGMXWriter\_\allowbreak{}0\_\allowbreak{}2.\allowbreak{}get\allowbreak{}ICIPotential} no escribe el tipo de modelo y \texttt{PGMXPotential\allowbreak{}Parsers.\allowbreak{}get\allowbreak{}ICIPotential} construye siempre el tipo general, aunque la tabla de probabilidad es idéntica antes y después (medido). Solo lo alcanzan modelos importados de Elvira y solo se nota al volver a exportar a Elvira, formato congelado por decisión de equipo; el índice de parámetros por padre y el \texttt{equals} de \texttt{ICIPotential} ya se corrigieron en el commit \texttt{6260a4c}. \\[3pt]
 \textbf{202}\phantomsection\label{nota:202} & \textbf{Una copia de los ajustes hecha tras «Restore default configuration» guarda «null» y, al restaurarla, no repone el valor por omisión}\newline En Edit → «Settings\ldots» → «Settings backup», «Restore default configuration» llama a \texttt{clear} de cada preferencia puesta, y \texttt{User\allowbreak{}Preference.\allowbreak{}clear} (líneas 212-217) la deja sin leer. \texttt{get\allowbreak{}Serialized} (líneas 188-194) no la lee antes, así que «Create config backup file\ldots» escribe «null» para esa preferencia, y «Restore config backup file\ldots» descarta el valor nulo (\texttt{set\allowbreak{}Serialized}, líneas 200-206) y deja la preferencia como esté. Medido el 5-12-2026 sin ventana con el código de \texttt{ec14e630} y «Currency of new networks»: puesta en GBP y devuelta a los valores por omisión, la copia guarda «null»; con USD puesto después, restaurar la copia deja USD en vez del valor vacío por omisión. Solo llega quien marca a mano en la copia una preferencia que no está puesta (solo salen marcadas las puestas, \texttt{Settings\allowbreak{}Dialog}, líneas 850-851) y que no ha vuelto a usar desde la restauración; el tema no cae, porque al restaurar los valores por omisión se vuelve a leer para aplicarlo. Se deja como nota por decisión de Manuel Arias, por lo estrecho del camino. Si se corrige, basta con que \texttt{get\allowbreak{}Serialized} llame antes a \texttt{initialize}, como hace \texttt{get}. \\[3pt]
+\textbf{203}\phantomsection\label{nota:203} & \textbf{El bucle que deshace hasta la creación del nodo no sabría parar con el historial vacío, pero no se llega a él}\newline Al cancelar las propiedades de un nodo recién creado con doble clic, \texttt{Editor\allowbreak{}Input\allowbreak{}Handler} (líneas 203-215) deshace en un bucle hasta dar con una \texttt{Add\allowbreak{}Node\allowbreak{}Edit}. El bucle solo para, además, si \texttt{undo()} devuelve \texttt{null}, y \texttt{PNESupport.\allowbreak{}undo} devuelve una lista vacía cuando no hay nada que deshacer: si el historial se vaciase sin encontrarla, no terminaría. No se llega: el nodo se acaba de crear por el historial (\texttt{create\allowbreak{}Node}, líneas 698-715, lo enciende y deja una entrada), así que el primer deshacer la encuentra. Medido el 8-12-2026 en la ventana, en una pantalla aparte, con el código de \texttt{44119f5a}: tras \texttt{create\allowbreak{}Node}, \texttt{undo()} devuelve {[}\texttt{List\allowbreak{}PNEdit}, \texttt{Add\allowbreak{}Node\allowbreak{}Edit}, \texttt{Move\allowbreak{}Node\allowbreak{}Edit}{]}; con el historial ya vacío, devuelve una lista vacía. \\[3pt]
 \end{longtable}
 
 \subsection*{Propuestas de diseño y limpieza}\addcontentsline{toc}{subsection}{Propuestas de diseño y limpieza}
