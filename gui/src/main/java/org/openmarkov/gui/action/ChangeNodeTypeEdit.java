@@ -8,6 +8,7 @@ import org.openmarkov.core.action.core.VariableTypeEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.ThereIsNoPotentialInNodeException;
+import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.VariableType;
@@ -21,9 +22,10 @@ import java.util.List;
 
 /**
  * Edit that changes the type of a node (chance, decision, utility...) and, as further steps, gives its variable the
- * first variable type the new node type admits when the current one is not admitted, and gives the node a default
- * potential when it has none, when its potential does not suit the new type, or when it becomes a decision. Changing
- * the type fails if it breaks a constraint that the network met before.
+ * first variable type the new node type admits when the current one is not admitted, gives a node that becomes a
+ * utility without criterion the first criterion of the network, and gives the node a default potential when it has
+ * none, when its potential does not suit the new type, or when it becomes a decision. Changing the type fails if it
+ * breaks a constraint that the network met before.
  */
 public class ChangeNodeTypeEdit extends MultiStepEdit {
     
@@ -50,6 +52,11 @@ public class ChangeNodeTypeEdit extends MultiStepEdit {
         boolean variableTypeIsValid = Arrays.stream(availableVariableTypes).toList().contains(oldVariableType);
         if (!variableTypeIsValid && availableVariableTypes.length>0){
             stepExecuter.execute(new VariableTypeEdit(this.node, availableVariableTypes[0], false));
+        }
+        List<Criterion> criteria = this.probNet.getDecisionCriteria();
+        if (this.newNodeType == NodeType.UTILITY && this.node.getVariable().getDecisionCriterion() == null
+                && criteria != null && !criteria.isEmpty()) {
+            stepExecuter.execute(new NodeDecisionCriteriaEdit(this.node, criteria.getFirst()));
         }
         Potential oldPotential = this.node.getPotential();
         List<Class<? extends Potential>> availablePotentials = PotentialUtils.getFilteredPotentialClasses(this.node);
