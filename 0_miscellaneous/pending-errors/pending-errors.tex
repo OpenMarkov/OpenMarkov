@@ -328,6 +328,9 @@ Los \hyperref[err:605]{errores~605} a \hyperref[err:609]{609} salen de poner al 
 \paragraph{Errores añadidos al revisar las demás ediciones de enlaces, el 6 de diciembre}
 Los \hyperref[err:610]{errores~610} a \hyperref[err:615]{615} salen de pasar la misma sonda a las demás ediciones de enlaces y a las de nodos que los tocan: dibujar uno o varios enlaces, quitarlos, borrar y absorber nodos, y las dos ediciones que usa el aprendizaje, con deshacer, rehacer y deshacer detrás, en las 308 redes distintas del repositorio. La sonda volvió a encontrar los \hyperref[err:476]{errores~476}, \hyperref[err:478]{478} y \hyperref[err:480]{480}, ya apuntados; la ficha del 478 cuenta ahora otro camino, el de un nodo enlazado a sí mismo.
 
+\paragraph{Errores de la versión en C++ y Qt añadidos el 8 de diciembre}
+Los \hyperref[err:617]{errores~617} a \hyperref[err:623]{623} se encontraron al llevar a la versión en C++ y Qt los commits del 5 al 8 de diciembre: el \hyperref[err:617]{617}, al traer \texttt{e8853177}, los arreglos de los \hyperref[err:605]{errores~605} y \hyperref[err:606]{606}; el \hyperref[err:618]{618} y el \hyperref[err:619]{619}, al traer \texttt{e14c485e}, el del \hyperref[err:604]{604}; y los \hyperref[err:620]{620} a \hyperref[err:623]{623}, al dibujar allí, con sus clases, los diagramas que el Javadoc trajo el 5 de diciembre. El 617, el 618, el 619 y el 623 se han comprobado ejecutándolos con el código de \texttt{295e8c9b}, y el 620, el 621 y el 622 leyendo el de \texttt{61a9425f}; las líneas citadas son las de \texttt{61a9425f}. Un octavo fallo visto allí, que «Finish» del aprendizaje interactivo cierre sin aprender si se deshizo después de vaciarse la tabla, ya estaba en la lista: es el \hyperref[err:525]{error~525}.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -381,9 +384,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{614 errores}; 470 de ellos son defectos nuevos: 109 encontrados al
-comprobar o corregir los demás, 137 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces y 1 al medir qué clases se cargan al arrancar. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 556 pequeños, 57 medios y 1 grandes.
-De los 614, 467 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{621 errores}; 477 de ellos son defectos nuevos: 109 encontrados al
+comprobar o corregir los demás, 144 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces y 1 al medir qué clases se cargan al arrancar. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 563 pequeños, 57 medios y 1 grandes.
+De los 621, 467 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 202 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -394,22 +397,22 @@ El apéndice recoge además 202 notas con lo que se comprobó y no entra en la l
 \ref{sec:potenciales}. Operaciones con potenciales & 3 \\
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 26 \\
-\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 58 \\
+\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 59 \\
 \ref{sec:restricciones}. Restricciones de red & 4 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 30 \\
 \ref{sec:temporal}. Modelos temporales y evolución temporal & 23 \\
 \ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 46 \\
 \ref{sec:des}. Simulación de sucesos discretos & 38 \\
-\ref{sec:ficheros}. Abrir y guardar redes & 70 \\
+\ref{sec:ficheros}. Abrir y guardar redes & 72 \\
 \ref{sec:casos}. Bases de casos & 41 \\
-\ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 61 \\
+\ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 62 \\
 \ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 82 \\
 \ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 42 \\
-\ref{sec:textos}. Textos y títulos que se ven mal & 33 \\
+\ref{sec:textos}. Textos y títulos que se ven mal & 34 \\
 \ref{sec:rendimiento}. Rendimiento & 5 \\
 \ref{sec:amua}. Exportación a Amua & 11 \\
-\ref{sec:construccion}. Construcción del programa & 4 \\
+\ref{sec:construccion}. Construcción del programa & 6 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -521,6 +524,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:613]{613} & \textcolor{corregidoverde}{\textbf{Corregido}} · Deshacer «Absorb node» devuelve los enlaces sin sus restricciones ni su revelación & \texttt{core} & S \hfill No\\
 \hyperref[err:614]{614} & \textcolor{corregidoverde}{\textbf{Corregido}} · Borrar un nodo enlazado a sí mismo falla con un error no previsto y deja la red a medias & \texttt{core} & S \hfill No\\
 \hyperref[err:615]{615} & La inversión de enlaces del aprendizaje deja la red cambiada al fallar, pierde restricciones y repite variables & \texttt{core}, \texttt{learning} & M \hfill No\\
+\hyperref[err:617]{617} & Desde e8853177, abrir el menú de un enlace deja las utilidades de la red sin su intervalo & \texttt{core}, \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:restricciones}.\ Restricciones de red}}\\
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -772,6 +776,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:516]{516} & Una dirección sin «https://» en «Open network from URL» sale como error no previsto & \texttt{gui} & S \hfill No\\
 \hyperref[err:517]{517} & En Windows, una red guardada con el nombre entre comillas va a la carpeta de arranque & \texttt{gui} & S \hfill No\\
 \hyperref[err:604]{604} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un .pgmx ejecuta el constructor de cualquier clase que nombre en sus restricciones adicionales & \texttt{io} & S \hfill No\\
+\hyperref[err:618]{618} & Una red con restricciones añadidas que su tipo no admite se guarda, pero no se vuelve a abrir & \texttt{io} & S \hfill No\\
+\hyperref[err:622]{622} & La restricción del tipo de las variables se guarda con el texto que la ventana enseña para ella & \texttt{io}, \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:casos}.\ Bases de casos}}\\
 \hyperref[err:118]{118} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un «?» en una base de Weka descuadra las filas e inventa casos sin avisar & \texttt{io} & M \hfill No\\
 \hyperref[err:119]{119} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un fichero de Weka en UTF-8 con tildes o «ñ» pierde estados y lee ceros & \texttt{io} & M \hfill No\\
@@ -876,6 +882,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:580]{580} & Aprendizaje interactivo: tras deshacer y rehacer, la tabla y «Finish» no siguen a la red & \texttt{learning.\allowbreak{}algorithm}, \texttt{learning.\allowbreak{}metric} & S \hfill No\\
 \hyperref[err:591]{591} & Aprendizaje interactivo: crear o quitar un nodo en el editor da un error no previsto, y tras crear uno el aprendizaje no avanza & \texttt{learning.\allowbreak{}gui}, \texttt{learning.\allowbreak{}metric}, \texttt{learning.\allowbreak{}algorithm}, \texttt{learning.\allowbreak{}core}, \texttt{gui} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:596]{596} & El ascenso de colinas con un máximo de padres puede no terminar nunca, y OpenMarkov se queda bloqueado & \texttt{core}, \texttt{learning.\allowbreak{}core}, \texttt{learning.\allowbreak{}algorithm}, \texttt{learning.\allowbreak{}gui}, \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
+\hyperref[err:623]{623} & Desde c9794b51, la ventana de aprender ofrece primero el EM, ya elegido, que sin red modelo no aprende & \texttt{learning.\allowbreak{}gui}, \texttt{learning.\allowbreak{}core}, \texttt{learning.\allowbreak{}algorithm}, \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:editor}.\ Interfaz: editor de red y paneles de las relaciones}}\\
 \hyperref[err:150]{150} & \textcolor{corregidoverde}{\textbf{Corregido}} · Volver a elegir la clase de relación que ya tiene un nodo borra sus números & \texttt{gui} & S \hfill No\\
 \hyperref[err:151]{151} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una regresión, lo escrito como Cholesky se pierde al guardar la red & \texttt{gui} & S \hfill No\\
@@ -1036,6 +1043,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:586]{586} & El aviso de añadir padres sin elegir ninguno está mal escrito & \texttt{gui} & S \hfill No\\
 \hyperref[err:587]{587} & La hoja de «Export stochastic propagation data» dice «Ocurrences» & \texttt{stochastic\allowbreak{}Propagation\allowbreak{}Output} & S \hfill No\\
 \hyperref[err:588]{588} & El aviso de un ProbModelXML con una versión no admitida acaba en dos puntos & \texttt{core}, \texttt{io} & S \hfill No\\
+\hyperref[err:619]{619} & Una restricción sin nombre en un .pgmx se rechaza con «\texttt{\textgreater\textgreater\textgreater{}\ constraintName\ is\ null\ \textless\textless\textless}» & \texttt{io} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:rendimiento}.\ Rendimiento}}\\
 \hyperref[err:189]{189} & \textcolor{corregidoverde}{\textbf{Corregido}} · Entrar en modo inferencia con una red grande congela la ventana & \texttt{gui} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:190]{190} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cada resultado de una operación sobre tablas reserva una tabla que tira & \texttt{core} & S \hfill No\\
@@ -1059,6 +1067,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:453]{453} & \textcolor{corregidoverde}{\textbf{Corregido}} · \texttt{gui} declara dos veces la dependencia de \texttt{sensitivity\allowbreak{}Analysis}, y Maven avisa en cada construcción & \texttt{gui} & S \hfill No\\
 \hyperref[err:454]{454} & \textcolor{corregidoverde}{\textbf{Corregido}} · La wiki de construcción dice mal dónde salen los instaladores, no habla de IntelliJ ni de qué hacer tras instalar WiX, y achaca a Linux un mensaje de Windows & wiki & S \hfill No\\
 \hyperref[err:602]{602} & El diagrama del modelo del dominio dibuja ProbNet como hija de Graph & \texttt{core} & S \hfill No\\
+\hyperref[err:620]{620} & La documentación de las excepciones llama error de programación a la que el programa usa para avisar de un error previsto & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:621]{621} & El diagrama de la búsqueda de plugins pide una anotación que ya no existe & \texttt{integration\allowbreak{}Tests} & S \hfill No\\
 \bottomrule
 \end{longtable}
 }
@@ -5919,6 +5929,32 @@ En el repositorio, sobre 7\,581 enlaces: 438 inversiones rechazadas dejan la red
 Lo mismo que se hizo con \texttt{Invert\allowbreak{}Link\allowbreak{}And\allowbreak{}Update\allowbreak{}Potentials\allowbreak{}Edit} en \texttt{e8853177}: comprobar todas las reglas antes de tocar la red; calcular las relaciones nuevas sobre copias, sin cambiar el árbol del padre; rechazar los enlaces con restricciones o revelación; y que rehacer vuelva a poner lo calculado en vez de repetir la edición, y el orden de antes.
 
 Prueba: en \texttt{ID-\allowbreak{}Monty-\allowbreak{}Hall-\allowbreak{}spanish-\allowbreak{}1-\allowbreak{}0.\allowbreak{}pgmx}, la inversión de \texttt{Puerta escogida 2 → Premio} se rechaza y el árbol no cambia; en \texttt{MID-\allowbreak{}CHAP-\allowbreak{}Ryan-\allowbreak{}Griffin}, invertir, deshacer, rehacer y deshacer da el fichero de antes.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{616}
+\subsection[Desde e8853177, abrir el menú de un enlace deja las utilidades de la red sin su intervalo]{Desde \texttt{e8853177}, abrir el menú contextual de un enlace entre dos nodos de azar, sin escoger nada, deja todas las utilidades de la red con el intervalo $(-\infty, +\infty)$: para saber si puede ofrecer «Invert link», la edición copia la red, y la copia rehace las variables que comparte con el original}\label{err:617}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, gui
+\fichakey{Paquete}org.openmarkov.core.action.base.linkEdits; org.openmarkov.gui.validator; org.openmarkov.core.model.network
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/InvertLinkAndUpdatePotentialsEdit.java:99-116} \newline \path{gui/src/main/java/org/openmarkov/gui/validator/LinkInversionWithPotentialsUpdateValidator.java:50-58, 78-84} \newline \path{gui/src/main/java/org/openmarkov/gui/menutoolbar/menu/LinkContextualMenu.java:102-110} \newline \path{core/src/main/java/org/openmarkov/core/model/network/ProbNetCopier.java:47} \newline \path{core/src/main/java/org/openmarkov/core/model/network/Node.java:119-127}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{295e8c9b} (8-12-2026): en \path{0_miscellaneous/networks/id/ID-decide-test.pgmx}, con el intervalo de sus tres utilidades puesto a {[}$-7$, 13{]}, una llamada a \texttt{Link\allowbreak{}Inversion\allowbreak{}With\allowbreak{}Potentials\allowbreak{}Update\allowbreak{}Validator.\allowbreak{}validate}, la que hace el menú al abrirse, sobre \texttt{Disease → Result of test}, el único enlace de la red entre dos nodos de azar. Las líneas citadas son las de \texttt{61a9425f}, que no cambia nada de esto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:599]{error~599}, \hyperref[err:605]{error~605}, \hyperref[err:606]{error~606}
+\end{ficha}
+\paragraph{Qué pasa}
+Desde \texttt{e8853177}, el arreglo de los \hyperref[err:605]{errores~605} y \hyperref[err:606]{606}, el menú de un enlace pregunta a la edición si la red que dejaría la inversión cumple las restricciones antes de ofrecer «Invert link» (\texttt{Link\allowbreak{}Contextual\allowbreak{}Menu}, línea 103, que llama a \texttt{Link\allowbreak{}Inversion\allowbreak{}With\allowbreak{}Potentials\allowbreak{}Update\allowbreak{}Validator.\allowbreak{}valid\allowbreak{}New\allowbreak{}Links}, líneas 78-84). La edición lo averigua sobre una copia de la red: \texttt{Invert\allowbreak{}Link\allowbreak{}And\allowbreak{}Update\allowbreak{}Potentials\allowbreak{}Edit.\allowbreak{}check\allowbreak{}Constraints\allowbreak{}Will\allowbreak{}Be\allowbreak{}Met} hace \texttt{probNet.\allowbreak{}copy()} (línea 116). Es la copia superficial, la del \hyperref[err:599]{error~599}: crea cada nodo sobre la misma variable del original, y el constructor de \texttt{Node} le vuelve a imponer el tipo a la variable de cada utilidad y de cada suceso, lo que le rehace los estados y el intervalo.
+
+Así, basta con abrir con el botón derecho el menú de un enlace entre dos nodos de azar con tabla, sin escoger nada, para que todas las utilidades de la red se queden con $(-\infty, +\infty)$ y con otro objeto como estado. Lo mismo pasa al invertir el enlace, porque la edición hace la misma comprobación antes de hacerse. Es el error~599 llegando desde un clic: hasta \texttt{e8853177} solo copiaban la red algunos análisis. El intervalo de una utilidad no se guarda en el fichero, así que lo que se pierde es lo puesto en la sesión.
+
+Medido en \texttt{ID-\allowbreak{}decide-\allowbreak{}test.\allowbreak{}pgmx}: con el intervalo de \texttt{Health state}, \texttt{Cost of test} y \texttt{Cost of therapy} puesto a {[}$-7$, 13{]}, una sola llamada a \texttt{validate} sobre \texttt{Disease → Result of test} las deja las tres en $(-\infty, +\infty)$.
+
+Se vio al llevar \texttt{e8853177} a la versión en C++ y Qt: la comprobación nueva copia la red, y allí ya se sabía lo que hace esa copia en el Java.
+\paragraph{Cómo arreglarlo}
+El del \hyperref[err:599]{error~599}: que la copia superficial no le vuelva a imponer el tipo a una variable que comparte con el original. Mientras no esté, que la comprobación de la inversión no copie la red con \texttt{copy}.
+
+Prueba: en \texttt{ID-\allowbreak{}decide-\allowbreak{}test.\allowbreak{}pgmx}, con el intervalo de las tres utilidades puesto a {[}$-7$, 13{]}, \texttt{validate} sobre \texttt{Disease → Result of test} las deja con ese intervalo y con el mismo objeto como estado.
 
 \section{Restricciones de red}\label{sec:restricciones}
 
@@ -13119,7 +13155,7 @@ Prueba: en \texttt{ID-\allowbreak{}decide-\allowbreak{}test.\allowbreak{}pgmx} c
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{4c5263b1} (5-12-2026): una red con una utilidad cuyo intervalo es {[}$-10$, 50{]}, copiada con \texttt{Prob\allowbreak{}Net.\allowbreak{}copy}. Las líneas citadas son las de \texttt{7c49e2e2}, que no cambia nada de esto
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:470]{error~470}, \hyperref[err:600]{error~600}
+\fichakey{Relacionados}\hyperref[err:470]{error~470}, \hyperref[err:600]{error~600}, \hyperref[err:617]{error~617}
 \end{ficha}
 \paragraph{Qué pasa}
 \texttt{Prob\allowbreak{}Net\allowbreak{}Copier.\allowbreak{}shallow\allowbreak{}Copy} crea cada nodo de la copia con \texttt{dest.\allowbreak{}addNode(\allowbreak{}variable, node.\allowbreak{}getNodeType())}, sobre la misma variable del original. El constructor de \texttt{Node}, para un nodo de utilidad o de suceso, le impone el tipo a la variable (\texttt{set\allowbreak{}Variable\allowbreak{}Type}), y eso le rehace los estados y el intervalo. Así, copiar una red cambia la red copiada: el intervalo que el usuario dio a una utilidad se pierde.
@@ -19143,7 +19179,7 @@ Prueba: con \texttt{os.\allowbreak{}name} de Windows, el diálogo en una carpeta
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el jar de \texttt{eaa56619} (6-12-2026): \texttt{Nets\allowbreak{}IO.\allowbreak{}open\allowbreak{}Network\allowbreak{}URL}, la llamada de «Open network», sobre \path{0_miscellaneous/networks/bn/BN-asia.pgmx} (formato 0.2) y \path{0_miscellaneous/networks/id/1-0/ID-CEA-minimal-1-0.pgmx} (formato 1.0), cada una con \texttt{<AdditionalConstraints><Constraint name="com.example.Marker" /></AdditionalConstraints>} añadido, y \texttt{com.example.Marker} una clase de prueba en el classpath cuyo constructor escribe un fichero
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:406]{error~406}, \hyperref[err:579]{error~579}
+\fichakey{Relacionados}\hyperref[err:406]{error~406}, \hyperref[err:579]{error~579}, \hyperref[err:618]{error~618}, \hyperref[err:619]{error~619}
 \end{ficha}
 \paragraph{Qué pasa}
 Un .pgmx puede listar restricciones adicionales, cada una con el nombre completo de su clase. Al leerlo, \texttt{PGMXReader\_\allowbreak{}0\_\allowbreak{}2.\allowbreak{}get\allowbreak{}Constraints} (línea 677) hace \texttt{(PNConstraint) Class.\allowbreak{}forName(nombre).\allowbreak{}getConstructor().\allowbreak{}newInstance()}: carga la clase que diga el fichero, ejecuta su constructor sin argumentos y solo entonces la convierte en restricción. Si no lo es, la apertura falla, pero el constructor ya se ha ejecutado. Lo mismo pasa con el formato 1.0, que hereda ese método.
@@ -19165,6 +19201,73 @@ ID-CEA-minimal-1-0.pgmx (1.0) con la misma línea
 Buscar el nombre entre las restricciones que el programa conoce (las que da \texttt{Constraint\allowbreak{}Manager.\allowbreak{}find\allowbreak{}All\allowbreak{}Constraints}, por nombre de clase) y crear solo una de esas; un nombre que no esté ahí da \texttt{Constraint\allowbreak{}Not\allowbreak{}Found}, como hoy una clase que no existe. Los ficheros guardados siguen leyéndose igual, porque guardan el nombre de clase de una restricción real.
 
 Prueba: un .pgmx que nombra en \texttt{<AdditionalConstraints>} una clase de prueba que no es una restricción no se abre, da \texttt{Constraint\allowbreak{}Not\allowbreak{}Found} y el constructor de esa clase no se ejecuta; uno que nombra una restricción real se abre como hoy.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{617}
+\subsection[Una red con restricciones añadidas que su tipo no admite se guarda, pero no se vuelve a abrir]{El escritor de ProbModelXML guarda cada restricción añadida que el tipo de la red no admite con su descripción en inglés, y no con el nombre de su clase, que es lo que busca el lector; además se salta la primera. La red se guarda sin ningún aviso, y al abrirla otra vez se rechaza con \texttt{Constraint\allowbreak{}Not\allowbreak{}Found}}\label{err:618}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}io
+\fichakey{Paquete}org.openmarkov.io.probmodel.writer; org.openmarkov.io.probmodel.reader
+\fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/probmodel/writer/PGMXWriter_0_2.java:368-395} \newline \path{io/src/main/java/org/openmarkov/io/probmodel/reader/PGMXReader_0_2.java:669-682} \newline \path{core/src/main/java/org/openmarkov/core/model/network/ProbNet.java:302-311}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{295e8c9b} (8-12-2026): una red bayesiana de un nodo a la que se añaden dos restricciones que su tipo no admite, \texttt{All\allowbreak{}Chance\allowbreak{}Variables\allowbreak{}Have\allowbreak{}Chance\allowbreak{}Potentials} y \texttt{Every\allowbreak{}Cycle\allowbreak{}Has\allowbreak{}An\allowbreak{}Event}, guardada y abierta otra vez. Que ninguna vía de la ventana lleve a una red así se ha leído en los que llaman a \texttt{add\allowbreak{}Constraint}. Las líneas citadas son las de \texttt{61a9425f}, que no cambia nada de esto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:604]{error~604}, \hyperref[err:579]{error~579}, \hyperref[err:619]{error~619}, \hyperref[err:622]{error~622}
+\end{ficha}
+\paragraph{Qué pasa}
+El lector (\texttt{PGMXReader\_\allowbreak{}0\_\allowbreak{}2.\allowbreak{}get\allowbreak{}Constraints}, líneas 669-682) busca cada \texttt{<Constraint name="…">} de \texttt{<AdditionalConstraints>} por el nombre completo de su clase, y desde \texttt{e14c485e}, el arreglo del \hyperref[err:604]{error~604}, solo entre las que conoce el registro de restricciones. El escritor (\texttt{PGMXWriter\_\allowbreak{}0\_\allowbreak{}2.\allowbreak{}get\allowbreak{}Additional\allowbreak{}Constraints}, líneas 372-395) no escribe eso: pone en \texttt{name} el \texttt{to\allowbreak{}String()} de la restricción, que es su descripción en inglés, como «Every cycle of more than one node must contain an event node». Además, solo escribe si la red tiene más de una restricción añadida, empieza por la segunda (\texttt{for (int i = 1; …)}), así que la primera no se guarda nunca, y de las demás solo guarda las que el tipo de la red no admite. Una red así se guarda sin ningún aviso, y al abrirla otra vez se rechaza con \texttt{Constraint\allowbreak{}Not\allowbreak{}Found}.
+
+Medido: la red bayesiana de un nodo con \texttt{All\allowbreak{}Chance\allowbreak{}Variables\allowbreak{}Have\allowbreak{}Chance\allowbreak{}Potentials} y \texttt{Every\allowbreak{}Cycle\allowbreak{}Has\allowbreak{}An\allowbreak{}Event} añadidas se escribe con una sola de las dos,
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+<Constraint name="Every cycle of more than one node must contain an event node" />
+\end{Verbatim}
+
+y al leerla se rechaza.
+
+No se ha encontrado cómo llega un usuario a esto: lo que añade restricciones desde la ventana ---el aprendizaje y el tipo de variable de las propiedades de la red--- añade unas que todos los tipos admiten, y esas no se escriben (el \hyperref[err:579]{error~579} cuenta lo que eso supone para las del aprendizaje). Pero lo que el escritor escribe, el lector no lo puede leer. El \emph{Cómo arreglarlo} del error~604 da por hecho que los ficheros guardados llevan el nombre de la clase de una restricción real; no es así, y antes de ese arreglo tampoco se leían, porque \texttt{Class.\allowbreak{}forName} de una frase falla igual.
+
+Se vio al llevar \texttt{e14c485e} a la versión en C++ y Qt: allí no se leía \texttt{<AdditionalConstraints>}, y para leerlo se miró qué escribe el Java.
+\paragraph{Cómo arreglarlo}
+Que el escritor ponga en \texttt{name} el nombre de la clase (\texttt{constraint.\allowbreak{}getClass().\allowbreak{}getName()}), que es lo que el lector busca, y que empiece por la primera restricción añadida. Las que guardan datos, como \texttt{Max\allowbreak{}Num\allowbreak{}Parents} y \texttt{Model\allowbreak{}Network\allowbreak{}Constraint}, el registro no las sabe crear: si algún día se escriben, hará falta guardar también sus datos, como dice el error~579.
+
+Prueba: la red de arriba, guardada y abierta otra vez, tiene las dos restricciones añadidas.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{621}
+\subsection[La restricción del tipo de las variables se guarda con el texto que la ventana enseña para ella]{Una red que solo admite variables discretas, o solo continuas, lo guarda en \texttt{<VariableType>} con el texto que la ventana de propiedades enseña para esa opción, y el lector lo compara con ese mismo texto: el formato depende de una frase de la interfaz, y si la frase cambia, las redes guardadas pierden la restricción sin aviso}\label{err:622}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}io, gui
+\fichakey{Paquete}org.openmarkov.io.probmodel.writer; org.openmarkov.io.probmodel.reader
+\fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/probmodel/writer/PGMXWriter_0_2.java:1356-1382} \newline \path{io/src/main/java/org/openmarkov/io/probmodel/reader/PGMXReader_0_2.java:1975-2001} \newline \path{gui/src/main/resources/gui/localize/Dialogs_en.xml:239-240} \newline \path{gui/src/main/resources/gui/localize/Dialogs_es.xml:227-228} \newline \path{core/src/main/java/org/openmarkov/core/localize/StringDatabase.java:51, 226-233}
+\fichakey{Comprobado}Leyendo el código de \texttt{61a9425f} (8-12-2026); no se ha ejecutado
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:618]{error~618}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{PGMXWriter\_\allowbreak{}0\_\allowbreak{}2.\allowbreak{}write\allowbreak{}Variable\allowbreak{}Type} (líneas 1360-1382) escribe en \texttt{<VariableType>} lo que la base de cadenas da para \texttt{Network\allowbreak{}Variables\allowbreak{}Panel.\allowbreak{}Constraint\allowbreak{}Variable\allowbreak{}Type.\allowbreak{}Items.\allowbreak{}onlydiscrete} (o \texttt{onlycontinuous}), que es el texto de la opción en la ventana de propiedades de la red: «Only discrete» u «Only continuous» (\texttt{Dialogs\_\allowbreak{}en.\allowbreak{}xml}, líneas 239-240). \texttt{PGMXReader\_\allowbreak{}0\_\allowbreak{}2.\allowbreak{}set\allowbreak{}Variable\allowbreak{}Type} (líneas 1979-2001) compara lo leído con lo que la base de cadenas le dé en ese momento, y un texto que no coincide se ignora sin aviso.
+
+Así, el formato del fichero lleva dentro una frase de la interfaz:
+\begin{itemize}
+\tightlist
+\item
+  Si se cambia el texto de esa opción en \texttt{Dialogs\_\allowbreak{}en.\allowbreak{}xml} ---por ejemplo, para escribirlo mejor---, todas las redes guardadas antes pierden la restricción al abrirse, sin ningún aviso.
+\item
+  Esos textos son del módulo \texttt{gui}. Quien use el escritor sin él, como biblioteca, no los tiene, y la base de cadenas devuelve la clave entre marcas (\texttt{String\allowbreak{}Database.\allowbreak{}get\allowbreak{}String}, líneas 226-233): escribiría \texttt{\textgreater\textgreater\textgreater{}\ NetworkVariablesPanel.\allowbreak{}ConstraintVariableType.\allowbreak{}Items.\allowbreak{}onlydiscrete\ \textless\textless\textless}, que OpenMarkov no reconoce al abrir. Deducido leyendo, sin ejecutarlo.
+\item
+  Cualquier otro programa que lea el fichero tiene que saberse las palabras de la ventana.
+\item
+  Con otro idioma, una red guardada en uno y abierta en otro perdería la restricción: en castellano el texto es «Sólo Discretas» o «Sólo Continuas» (\texttt{Dialogs\_\allowbreak{}es.\allowbreak{}xml}, líneas 227-228). Hoy no se da, porque la aplicación es solo en inglés (\texttt{String\allowbreak{}Database.\allowbreak{}SUPPORTED\_\allowbreak{}LANGUAGES}, línea 51).
+\end{itemize}
+
+Se vio al dibujar en la versión en C++ y Qt el diagrama de cómo se abre un fichero, que el Javadoc trajo en \texttt{805be7fc}.
+\paragraph{Cómo arreglarlo}
+Que el escritor y el lector no pidan el texto a la base de cadenas, sino que escriban y busquen unas palabras fijas en \texttt{io}. Lo más sencillo es fijar las inglesas de hoy, «Only discrete» y «Only continuous», con lo que los ficheros guardados no cambian. Si se prefiere un nombre que no sea de la ventana (el de la clase de la restricción, o \texttt{onlydiscrete} y \texttt{onlycontinuous}), el lector tiene que aceptar también los textos de hoy, para no perder lo ya guardado.
+
+Prueba: con el texto de la opción cambiado en \texttt{Dialogs\_\allowbreak{}en.\allowbreak{}xml}, una red guardada con «Only discrete» se abre con \texttt{Only\allowbreak{}Discrete\allowbreak{}Variables}; y una red con esa restricción escrita sin el módulo \texttt{gui} lleva «Only discrete».
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Bases de casos}\label{sec:casos}
@@ -24541,7 +24644,7 @@ Prueba: tras evaluar \texttt{BN-\allowbreak{}asia.\allowbreak{}pgmx} con las sei
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): \texttt{Learning\allowbreak{}Manager.\allowbreak{}learn}, como «Learn» con el aprendizaje automático, con el superpadre (con y sin «Unique superparent»), el TAN y el selectivo hacia delante con la clase Bronchitis, y el ascenso de colinas con K2, sobre \path{learning.algorithm/src/test/resources/network/BN-asia10k.csv}; y el ascenso de colinas partiendo de \path{learning.algorithm/src/test/resources/network/BN-asia.pgmx} como red modelo, sin permitir añadir, quitar ni invertir enlaces. En cada red aprendida, las ediciones del editor (\texttt{Multi\allowbreak{}Add\allowbreak{}Link\allowbreak{}Edit} para trazar un enlace, \texttt{Remove\allowbreak{}Link\allowbreak{}Edit} para quitarlo); después, la red guardada con \texttt{PGMXWriter\_\allowbreak{}1\_\allowbreak{}0} y vuelta a abrir con \texttt{NetsIO.\allowbreak{}open\allowbreak{}Network\allowbreak{}File}. KDB y FAN no se han ejecutado: que ponen su máximo de padres se ha leído. Que «Remove» del editor compruebe las reglas de cada \texttt{Remove\allowbreak{}Link\allowbreak{}Edit} se ha leído en \texttt{Multi\allowbreak{}Edit}. Lo que mira el escritor, ejecutándolo con las restricciones que deja cada aprendizaje, y que \texttt{Max\allowbreak{}Num\allowbreak{}Parents} y \texttt{Model\allowbreak{}Network\allowbreak{}Constraint} no tienen constructor sin argumentos, buscándolo en sus clases
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}Sí: si la red aprendida conserva alguna de las reglas del aprendizaje (por ejemplo, el máximo de padres que eligió el usuario en el ascenso de colinas) y, si la conserva, guardarla en el fichero
-\fichakey{Relacionados}\hyperref[err:39]{error~39}, \hyperref[nota:38]{nota~38}
+\fichakey{Relacionados}\hyperref[err:39]{error~39}, \hyperref[nota:38]{nota~38}, \hyperref[err:618]{error~618}
 \end{ficha}
 \paragraph{Qué pasa}
 Los algoritmos ponen reglas a la red mientras aprenden: el superpadre y el TAN, como mucho dos padres por nodo; KDB y FAN, k + 1; el selectivo, uno; el ascenso de colinas, el número que el usuario elige en sus opciones (5 por omisión); y «Start learning from model network», una regla que impide quitar, añadir o invertir los enlaces de la red modelo si no se marcan «Allow link removal», «Allow link addition» o «Allow link inversion». Nadie las quita al terminar.
@@ -24730,6 +24833,30 @@ Interactivo, HeadToHead2 K2 1: tras 4 propuestas aplicadas, tabla de 1 fila «In
 Que \texttt{Invert\allowbreak{}Link\allowbreak{}Edit.\allowbreak{}check\allowbreak{}Constraints\allowbreak{}Will\allowbreak{}Be\allowbreak{}Met} mire \texttt{Max\allowbreak{}Num\allowbreak{}Parents} como ya hace \texttt{Add\allowbreak{}Link\allowbreak{}Edit}: tras invertir, el nodo de origen gana un padre. Así la inversión deja de proponerse. Conviene, además, que los dos bucles de \texttt{Learning\allowbreak{}Algorithm} no puedan repetir para siempre una edición rechazada (por ejemplo, bloqueándola), porque cualquier otra regla que una edición compruebe al ejecutarse y no al proponerse daría lo mismo.
 
 Prueba: el ascenso de colinas con K2 y máximo 1 sobre \texttt{Head\allowbreak{}To\allowbreak{}Head2.\allowbreak{}csv}, y con Entropy y máximo 5 sobre \texttt{BN-\allowbreak{}asia10k.\allowbreak{}csv}, termina, y ningún nodo de la red aprendida tiene más padres que el máximo.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{622}
+\subsection[Desde c9794b51, la ventana de aprender ofrece primero el EM, ya elegido, que sin red modelo no aprende]{Desde \texttt{c9794b51}, la ventana «Learning» ofrece los algoritmos generativos en el orden en que su módulo los declara como servicios ---EM, «Hill climbing» y PC--- y deja elegido el EM, que no aprende enlaces: con una base de casos y sin red modelo, «Learn» se rechaza con un aviso donde antes salía una red}\label{err:623}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}learning.gui, learning.core, learning.algorithm, bnEvaluation
+\fichakey{Paquete}org.openmarkov.learning.gui; org.openmarkov.learning.core.algorithm; org.openmarkov.bnEvaluation.dialog
+\fichakey{Ficheros}\path{learning.gui/src/main/java/org/openmarkov/learning/gui/LearningDialog.java:1125-1139, 1145} \newline \path{learning.core/src/main/java/org/openmarkov/learning/core/algorithm/LearningAlgorithmManager.java:33-39, 84-86} \newline \path{learning.algorithm/src/main/java/module-info.java:30-39} \newline \path{learning.algorithm/src/main/resources/META-INF/services/org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription} \newline \path{bnEvaluation/src/main/java/org/openmarkov/bnEvaluation/dialog/CrossValidationDialog.java:147}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{295e8c9b} (8-12-2026): \texttt{Learning\allowbreak{}Algorithm\allowbreak{}Manager.\allowbreak{}get\allowbreak{}Generative\allowbreak{}Algorithms()} da \texttt{EMAlgorithm}, \texttt{Hill\allowbreak{}Climbing\allowbreak{}Algorithm} y \texttt{PCAlgorithm}, en ese orden. Que la ventana deje elegido el primero, y que el EM sin red modelo se rechace (el arreglo del \hyperref[err:345]{error~345}), se ha leído. Las líneas citadas son las de \texttt{61a9425f}, que no cambia nada de esto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:345]{error~345}, \hyperref[err:616]{error~616}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Learning\allowbreak{}Dialog.\allowbreak{}set\allowbreak{}Default\allowbreak{}Algorithm\allowbreak{}Configuration} llena el desplegable de algoritmos y se queda con el primero (líneas 1125-1145). Los discriminativos los ordena con un \texttt{Priority\allowbreak{}Comparator} (línea 1128); los generativos no (línea 1137): salen en el orden de \texttt{Learning\allowbreak{}Algorithm\allowbreak{}Manager.\allowbreak{}get\allowbreak{}Generative\allowbreak{}Algorithms()}. Desde \texttt{c9794b51} (6-12-2026), que cambió la búsqueda de clases por una lista de servicios, ese es el orden en que \texttt{learning.\allowbreak{}algorithm} los declara (\texttt{module-\allowbreak{}info.\allowbreak{}java}, líneas 30-39, y su fichero de \texttt{META-\allowbreak{}INF/\allowbreak{}services}), que va por el nombre de los paquetes: \texttt{em}, \texttt{hillclimbing}, …, \texttt{pc}. Así que la ventana ofrece EM, «Hill climbing» y PC, con el EM elegido al abrirse. Antes ofrecía PC, «Hill climbing» y EM, con el PC elegido, que era el orden en que la búsqueda encontraba las clases en la aplicación.
+
+El EM no aprende enlaces. Desde el arreglo del \hyperref[err:345]{error~345}, con una base de casos y sin red modelo ---lo que hay al abrir la ventana---, «Learn» se rechaza con \texttt{Nodes\allowbreak{}Without\allowbreak{}Probability\allowbreak{}Exception} («Expectation maximization (EM) does not learn links…»). Quien abra la ventana y aprenda con lo que viene puesto se encuentra un aviso donde antes salía una red. En la validación cruzada (\texttt{Cross\allowbreak{}Validation\allowbreak{}Dialog}, línea 147), que solo ofrece los que aprenden la estructura, el primero pasa a ser «Hill climbing» en lugar del PC.
+
+Se vio al dibujar en la versión en C++ y Qt el diagrama de los algoritmos de aprendizaje, que el Javadoc trajo en \texttt{7922f18d}.
+\paragraph{Cómo arreglarlo}
+Ordenar los generativos como los discriminativos, con un \texttt{Priority\allowbreak{}Comparator} que ponga primero el PC (\texttt{PCAlgorithm}, \texttt{Hill\allowbreak{}Climbing\allowbreak{}Algorithm}, \texttt{EMAlgorithm}), en la ventana de aprender y en la de validación cruzada; o guardar el orden en la descripción de cada algoritmo, para que no dependa de cómo se declaran los servicios.
+
+Prueba: al abrir «Learning» con una base de casos, el desplegable ofrece PC, «Hill climbing» y EM, con el PC elegido, y «Learn» aprende una red; la validación cruzada ofrece PC y «Hill climbing», en ese orden.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: editor de red y paneles de las relaciones}\label{sec:editor}
@@ -29633,7 +29760,7 @@ Prueba: con la pestaña del árbol de \texttt{ID-CEA-minimal.\allowbreak{}pgmx} 
 \fichakey{Comprobado}Ejecutándolo, sin pantalla: la excepción que lanzan los diálogos de los parámetros del aprendizaje, envuelta como ellos la envuelven, pasada a \texttt{OMException\allowbreak{}Handler.\allowbreak{}uncaught\allowbreak{}Exception}, que se pone a construir \texttt{Unexpected\allowbreak{}Throwable\allowbreak{}Dialog}; que \texttt{Invalid\allowbreak{}Argument\allowbreak{}Exception} es de tiempo de ejecución, con el generador \texttt{Exception\allowbreak{}Titles.\allowbreak{}java} de la versión en C++ y Qt. Los caminos desde cada diálogo, leídos en el código
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:163]{error~163}, \hyperref[err:182]{error~182}, \hyperref[err:161]{error~161}, \hyperref[nota:17]{nota~17}
+\fichakey{Relacionados}\hyperref[err:163]{error~163}, \hyperref[err:182]{error~182}, \hyperref[err:161]{error~161}, \hyperref[nota:17]{nota~17}, \hyperref[err:620]{error~620}
 \end{ficha}
 \paragraph{Qué pasa}
 Varios diálogos rechazan un valor escrito lanzando una \texttt{Invalid\allowbreak{}Argument\allowbreak{}Exception} envuelta en \texttt{Unrecoverable\allowbreak{}Exception}, que es como el programa marca una excepción prevista, de las que se explican al usuario:
@@ -31457,6 +31584,34 @@ Quitar el punto final de la frase de la línea 322, como se hizo en el \hyperref
 Prueba: abrir BN-asia con la versión «0.2.1» da un aviso que acaba en «enumeration.», con un solo punto.
 
 % ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{618}
+\subsection[Una restricción sin nombre en un .pgmx se rechaza con «\texttt{\textgreater\textgreater\textgreater{}\ constraintName\ is\ null\ \textless\textless\textless}»]{Al abrir un .pgmx que tiene en \texttt{<AdditionalConstraints>} un \texttt{<Constraint/>} sin atributo \texttt{name}, el aviso dice «Constraint \texttt{\textgreater\textgreater\textgreater{}\ constraintName\ is\ null\ \textless\textless\textless} does not exist or cannot be instantiated.», en lugar de decir que a la restricción le falta el nombre}\label{err:619}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}io
+\fichakey{Paquete}org.openmarkov.io.probmodel.reader; org.openmarkov.io.probmodel.exception
+\fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/probmodel/reader/PGMXReader_0_2.java:676-678, 994-996} \newline \path{io/src/main/java/org/openmarkov/io/probmodel/exception/PGMXParserException.java:54-61} \newline \path{io/src/main/resources/io/localize/io_class_localizations_en.xml:5}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{295e8c9b} (8-12-2026): el lector sobre un .pgmx con \texttt{<AdditionalConstraints><Constraint /></AdditionalConstraints>}. Las líneas citadas son las de \texttt{61a9425f}, que no cambia nada de esto
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:604]{error~604}, \hyperref[err:178]{error~178}, \hyperref[err:618]{error~618}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{PGMXReader\_\allowbreak{}0\_\allowbreak{}2.\allowbreak{}get\allowbreak{}Constraints} toma el nombre de la restricción con \texttt{get\allowbreak{}Element\allowbreak{}Name} (línea 676), que da \texttt{null} si falta el atributo, y lo pasa así a \texttt{PGMXParser\allowbreak{}Exception.\allowbreak{}Constraint\allowbreak{}Not\allowbreak{}Found} (línea 678). El texto de esa excepción tiene un hueco, \texttt{\{constraintName\}}, y el formateador de los mensajes rellena así el de un valor nulo, como en el \hyperref[err:178]{error~178}. El usuario ve una marca interna en lugar de lo que le pasa al fichero: que a una restricción le falta el nombre.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+Constraint >>> constraintName is null <<< does not exist or cannot be instantiated.
+\end{Verbatim}
+
+Se vio al medir con el Java lo que contesta su lector a cada caso de \texttt{<AdditionalConstraints>}, para las pruebas de la versión en C++ y Qt, que contesta igual.
+\paragraph{Cómo arreglarlo}
+Mirar el nombre antes de buscarlo y, si falta, lanzar la excepción de un dato que falta, que el lector ya usa (por ejemplo, \texttt{PGMXParser\allowbreak{}Exception.\allowbreak{}Data\allowbreak{}Missing} con la etiqueta \texttt{Constraint} y el dato \texttt{name}), u otra propia que diga que la restricción no tiene nombre.
+
+Prueba: el .pgmx de arriba se rechaza con un aviso que dice que a \texttt{Constraint} le falta el nombre, sin \texttt{\textgreater\textgreater\textgreater}.
+
+% ══════════════════════════════════════════════════════════════════════
 \section{Rendimiento}\label{sec:rendimiento}
 
 Trabajo de más en el camino que más se recorre, y operaciones largas que bloquean la ventana.
@@ -32275,6 +32430,52 @@ Se vio al dibujar los diagramas en la versión en C++ y Qt, donde el de la red d
 Cambiar la línea por \texttt{ProbNet *-- Graph}, la composición.
 
 Prueba: la imagen del diagrama en el Javadoc enseña un rombo lleno en \texttt{Prob\allowbreak{}Net} y no una flecha de herencia hacia \texttt{Graph}.
+
+\setcounter{subsection}{619}
+\subsection[La documentación de las excepciones llama error de programación a la que el programa usa para avisar de un error previsto]{El diagrama \texttt{exception-\allowbreak{}overview.\allowbreak{}puml} y el Javadoc de \texttt{Open\allowbreak{}Markov\allowbreak{}Exception} ponen \texttt{Unrecoverable\allowbreak{}Exception} entre los errores de programación, pero el programa la usa para marcar como prevista la excepción de OpenMarkov que envuelve, y el núcleo envuelve en ella errores del dominio}\label{err:620}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, gui
+\fichakey{Paquete}org.openmarkov.core.exception (documentación); org.openmarkov.gui.dialog
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/exception/doc-files/exception-overview.puml:38-42} \newline \path{core/src/main/java/org/openmarkov/core/exception/OpenMarkovException.java:21-23} \newline \path{core/src/main/java/org/openmarkov/core/exception/UnrecoverableException.java:5-8} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/OMExceptionHandler.java:59-77}
+\fichakey{Comprobado}Leyendo el código de \texttt{61a9425f} (8-12-2026)
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:347]{error~347}, \hyperref[err:602]{error~602}
+\end{ficha}
+\paragraph{Qué pasa}
+El diagrama de las excepciones del Javadoc, añadido en \texttt{f01f53e2}, mete \texttt{Unrecoverable\allowbreak{}Exception} en la caja «Programming errors (extend RuntimeException only)» (líneas 38-42), junto a \texttt{Unreachable\allowbreak{}Exception}; y el Javadoc de \texttt{Open\allowbreak{}Markov\allowbreak{}Exception} dice que las dos «represent programming errors or fatal system conditions, not domain errors» (líneas 21-23).
+
+El programa la usa de otro modo. Desde \texttt{1060d66}, el arreglo del \hyperref[err:347]{error~347}, \texttt{OMException\allowbreak{}Handler.\allowbreak{}type\allowbreak{}Of} (líneas 59-77) dice y hace que «a runtime exception is unexpected, unless it is an OpenMarkov exception wrapped in an \texttt{Unrecoverable\allowbreak{}Exception}, which marks it as expected»: envolver en ella una excepción de OpenMarkov es la manera de que un valor mal escrito en un diálogo se enseñe como un aviso y no en la ventana de los fallos imprevistos. Y el núcleo envuelve en ella errores del dominio: \texttt{Prob\allowbreak{}Net\allowbreak{}Operations}, línea 444 (\texttt{There\allowbreak{}Is\allowbreak{}No\allowbreak{}Potential\allowbreak{}In\allowbreak{}Node\allowbreak{}Exception}); \texttt{Temporal\allowbreak{}Net\allowbreak{}Operations}, línea 62 (\texttt{Nothing\allowbreak{}To\allowbreak{}Copy}); los parámetros de los modelos canónicos (\texttt{ICIPotential}, líneas 267, 304, 366 y 385; \texttt{Tuning\allowbreak{}Potential}, líneas 55 y 121); y, en \texttt{gui}, el valor de una casilla de sus tablas (\texttt{ICIValues\allowbreak{}Table}, línea 83).
+
+Quien lea la documentación creerá que verla es un fallo del programa, y la cambiará por otra o la dejará llegar a la ventana de lo imprevisto; quien lea el código, que es la manera de decir «esto es previsto, aunque no se pueda declarar». No cambia nada de lo que ve el usuario.
+
+Se vio al dibujar en la versión en C++ y Qt, con sus clases, el diagrama de las excepciones.
+\paragraph{Cómo arreglarlo}
+Sacar \texttt{Unrecoverable\allowbreak{}Exception} de la caja de los errores de programación, o llamar a la caja «excepciones sin declarar», y volver a generar \texttt{exception-\allowbreak{}overview.\allowbreak{}png}; y decir en el Javadoc de \texttt{Open\allowbreak{}Markov\allowbreak{}Exception}, y en el de la propia \texttt{Unrecoverable\allowbreak{}Exception} (líneas 5-8), que envolver en ella una excepción de OpenMarkov la marca como prevista.
+
+Prueba: la imagen del Javadoc no pone \texttt{Unrecoverable\allowbreak{}Exception} entre los errores de programación, y el Javadoc de las dos clases dice lo mismo que \texttt{type\allowbreak{}Of}.
+
+\setcounter{subsection}{620}
+\subsection[El diagrama de la búsqueda de plugins pide una anotación que ya no existe]{El diagrama \texttt{plugin-\allowbreak{}discovery.\allowbreak{}puml} del Javadoc dibuja la búsqueda que comprueba la lista de restricciones pidiendo las clases con la anotación \texttt{@Constraint}, que se borró en \texttt{1ad4760f}; la prueba que hace esa búsqueda ya no la usa}\label{err:621}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}integrationTests
+\fichakey{Paquete}org.openmarkov.plugin (documentación)
+\fichakey{Ficheros}\path{integrationTests/src/main/java/org/openmarkov/plugin/doc-files/plugin-discovery.puml:28-29} \newline \path{integrationTests/src/main/java/org/openmarkov/plugin/package-info.java:14-16} \newline \path{integrationTests/src/test/java/org/openmarkov/integrationTests/plugins/EveryAnnotatedClassIsInTheListOfItsRegistryTest.java:72-76, 86-90}
+\fichakey{Comprobado}Leyendo el código de \texttt{61a9425f} (8-12-2026) y la historia de los ficheros: el último cambio del diagrama es \texttt{1b5530cb} y la anotación se borró en \texttt{1ad4760f}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:602]{error~602}, \hyperref[err:620]{error~620}
+\end{ficha}
+\paragraph{Qué pasa}
+Según el \texttt{package-\allowbreak{}info.\allowbreak{}java} de su paquete (líneas 14-16), el diagrama enseña «the one [search] that checks the list of network constraints». La dibuja pidiendo primero las clases con la anotación \texttt{@Constraint} (línea 28, \texttt{annotatedWith(\allowbreak{}Constraint.\allowbreak{}class)}) y después las subclases de \texttt{PNConstraint}. Esa anotación se borró en \texttt{1ad4760f} (6-12-2026, 21:27), ocho minutos después del último cambio del diagrama (\texttt{1b5530cb}, 21:19), y la prueba que hace esa búsqueda busca ya sin anotación: \texttt{concrete(\allowbreak{}PNConstraint.\allowbreak{}class)} (\texttt{Every\allowbreak{}Annotated\allowbreak{}Class\allowbreak{}Is\allowbreak{}In\allowbreak{}The\allowbreak{}List\allowbreak{}Of\allowbreak{}Its\allowbreak{}Registry\allowbreak{}Test}, línea 87), que toma las subclases de \texttt{PNConstraint} que se pueden crear. Quien siga el dibujo buscará una anotación que no está.
+
+Se vio al dibujar en la versión en C++ y Qt la contrapartida de ese diagrama, que allí es el registro explícito de cada clase.
+\paragraph{Cómo arreglarlo}
+Quitar las líneas 28 y 29, o cambiarlas por lo que hace hoy la prueba (las subclases de \texttt{PNConstraint} que no son abstractas), y volver a generar \texttt{plugin-\allowbreak{}discovery.\allowbreak{}png}.
+
+Prueba: la imagen del Javadoc enseña los mismos pasos que \texttt{Every\allowbreak{}Annotated\allowbreak{}Class\allowbreak{}Is\allowbreak{}In\allowbreak{}The\allowbreak{}List\allowbreak{}Of\allowbreak{}Its\allowbreak{}Registry\allowbreak{}Test.\allowbreak{}constraints}.
 
 % ═════════════════════════════════════════════════════════════════════════════
 \appendix
@@ -33144,6 +33345,13 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:614]{Error 614} & hallazgo nuevo, visto al revisar con sondas las demás ediciones de enlaces el 6-12-2026 \\
 \hyperref[err:615]{Error 615} & hallazgo nuevo, visto al revisar con sondas las demás ediciones de enlaces el 6-12-2026 \\
 \hyperref[err:616]{Error 616} & hallazgo nuevo, visto al medir qué clases se cargan al arrancar (paso S6 de los plugins) el 6-12-2026 \\
+\hyperref[err:617]{Error 617} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 8-12-2026 \\
+\hyperref[err:618]{Error 618} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 8-12-2026 \\
+\hyperref[err:619]{Error 619} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 8-12-2026 \\
+\hyperref[err:620]{Error 620} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 8-12-2026 \\
+\hyperref[err:621]{Error 621} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 8-12-2026 \\
+\hyperref[err:622]{Error 622} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 8-12-2026 \\
+\hyperref[err:623]{Error 623} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 8-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
