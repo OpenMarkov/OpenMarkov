@@ -30,17 +30,6 @@ public final class NodeAbsorptionHandler {
     }
 
     /**
-     * What the absorption changed, so that it can be undone.
-     *
-     * @param oldPotentials  the potentials the child had before
-     * @param newPotentials  the potentials the child has now
-     * @param newParentLinks the links created towards the child
-     */
-    public record Absorption(List<Potential> oldPotentials, List<Potential> newPotentials,
-                             List<Link<Node>> newParentLinks) {
-    }
-
-    /**
      * Absorbs {@code absorbedVariable}'s node into its first child, which is expected to be its only child and a
      * utility node. For a chance node, each potential of the child is multiplied by the node's probability table and
      * the variable is summed out, and the parents of the node become parents of the child. For a decision node, the
@@ -48,14 +37,12 @@ public final class NodeAbsorptionHandler {
      *
      * @param node             a node of the network that contains {@code absorbedVariable}; only its network is used
      * @param absorbedVariable the variable whose node is being absorbed
-     * @return what changed, for the edit that has to undo it
      * @throws NonProjectablePotentialException if a potential involved cannot be converted to a table
      */
-    public static Absorption absorbNodeConsistently(Node node, Variable absorbedVariable) throws NonProjectablePotentialException {
+    public static void absorbNodeConsistently(Node node, Variable absorbedVariable) throws NonProjectablePotentialException {
         ProbNet probNet = node.getProbNet();
         Node absorbedNode = probNet.getNode(absorbedVariable);
         Node child = absorbedNode.getChildren().getFirst();
-        List<Link<Node>> newParentLinks = new ArrayList<>();
         List<Potential> oldUtilityPotentials = child.getPotentials();
         List<Potential> newPotentials = new ArrayList<>();
 
@@ -94,7 +81,7 @@ public final class NodeAbsorptionHandler {
                 Link<Node> link = probNet.getLink(parent, child, true);
                 if (link == null) {
                     // creating the Link saves it in the graph
-                    newParentLinks.add(probNet.addLink(parent, child, true));
+                    probNet.addLink(parent, child, true);
                 }
             }
 
@@ -125,6 +112,5 @@ public final class NodeAbsorptionHandler {
             // Parents of decision node don't turn into parents of utility node
         }
         child.setPotentials(newPotentials);
-        return new Absorption(oldUtilityPotentials, newPotentials, newParentLinks);
     }
 }

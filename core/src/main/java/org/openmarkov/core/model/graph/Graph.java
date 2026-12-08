@@ -486,61 +486,6 @@ public class Graph<T> {
     }
     
     /**
-     * The order of the links, children and parents of some nodes, as {@link #orderOf} took it.
-     */
-    public record Order<T>(Map<T, List<Link<T>>> links, Map<T, List<T>> children, Map<T, List<T>> parents) {
-    }
-
-    /**
-     * @return the order that the links, children and parents of {@code nodes} have now
-     */
-    public Order<T> orderOf(Collection<T> nodes) {
-        Map<T, List<Link<T>>> links = new HashMap<>();
-        Map<T, List<T>> children = new HashMap<>();
-        Map<T, List<T>> parents = new HashMap<>();
-        for (T node : nodes) {
-            links.put(node, List.copyOf(nodeLinks.getOrDefault(node, List.of())));
-            children.put(node, List.copyOf(nodeChildren.getOrDefault(node, List.of())));
-            parents.put(node, List.copyOf(nodeParents.getOrDefault(node, List.of())));
-        }
-        return new Order<>(links, children, parents);
-    }
-
-    /**
-     * Puts the links, children and parents of the nodes of {@code order} in the order they had there. A link is
-     * recognised by its two ends and its direction. Nothing is added or removed: what was not there goes last.
-     */
-    public void restoreOrder(Order<T> order) {
-        order.links().forEach((node, before) -> sortLike(nodeLinks.get(node), before,
-                                                         link -> List.of(link.getFrom(), link.getTo(), link.isDirected())));
-        order.children().forEach((node, before) -> sortLike(nodeChildren.get(node), before, child -> child));
-        order.parents().forEach((node, before) -> sortLike(nodeParents.get(node), before, parent -> parent));
-    }
-
-    private static <E> void sortLike(List<E> list, List<E> model, java.util.function.Function<E, Object> key) {
-        if (list == null) {
-            return;
-        }
-        Map<Object, Deque<Integer>> places = new HashMap<>();
-        for (int i = 0; i < model.size(); i++) {
-            places.computeIfAbsent(key.apply(model.get(i)), k -> new ArrayDeque<>()).add(i);
-        }
-        List<E> elements = new ArrayList<>(list);
-        int[] place = new int[elements.size()];
-        for (int i = 0; i < elements.size(); i++) {
-            Deque<Integer> free = places.get(key.apply(elements.get(i)));
-            place[i] = free == null || free.isEmpty() ? Integer.MAX_VALUE : free.poll();
-        }
-        Integer[] positions = new Integer[elements.size()];
-        Arrays.setAll(positions, i -> i);
-        Arrays.sort(positions, Comparator.comparingInt(i -> place[i]));
-        list.clear();
-        for (int position : positions) {
-            list.add(elements.get(position));
-        }
-    }
-
-    /**
      * Adds {@code node} to the graph, without links. The node must not be in the graph already.
      */
     public void addNode(T node) {
