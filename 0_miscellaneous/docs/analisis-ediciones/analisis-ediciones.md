@@ -405,6 +405,15 @@ impide ninguno de ellos.
 
 ![El diseño propuesto](propuesta.png)
 
+> **8 de diciembre de 2026, por la tarde — la libreta queda a su vez sustituida por el patrón Memento.**
+> La libreta cambiaba de sitio el trabajo a mano: de 57 ediciones a unas cien operaciones básicas, y
+> una operación nueva que olvidara apuntarse fallaba igual que hoy. Con Memento se guarda el estado de
+> la red antes y después de cada edición (`NetworkSnapshot`, en `core.model.network`): deshacer repone
+> el de antes sobre los mismos objetos, rehacer el de después, y dos estados seguidos comparten lo que
+> no ha cambiado. Las ediciones dejan de escribir su deshacer, y un dato nuevo del modelo entra solo en
+> la foto. La nota y los diagramas de la libreta que siguen se conservan hasta que estén los del
+> diseño nuevo.
+>
 > **8 de diciembre de 2026 — P1 y P2 quedan sustituidas por la libreta de cambios.** En vez de que
 > cada edición devuelva su reversión (P1), construida con las que devuelve la red (P2), la red apunta
 > en una libreta, mientras corre una edición, cómo volver atrás de cada operación básica, con los
