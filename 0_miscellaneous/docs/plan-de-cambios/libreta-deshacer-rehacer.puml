@@ -1,0 +1,47 @@
+@startuml libreta-deshacer-rehacer
+title Deshacer y rehacer: leer la libreta hacia atrás y hacia delante
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam sequence {
+  ArrowColor #444444
+  LifeLineBorderColor #888888
+  ParticipantBorderColor #666666
+  ParticipantBackgroundColor #FAFAFA
+  ActorBorderColor #666666
+  ActorBackgroundColor #FAFAFA
+}
+skinparam noteBackgroundColor #FFFDF0
+skinparam noteBorderColor #C8AF3C
+
+actor "Usuario" as U
+participant "Historial" as H
+participant "Edición\n(PNEdit)" as E
+participant "Apuntes\nde la edición" as A
+participant "Red y sus partes" as R
+participant "Quien escucha\n(dibujo, aprendizaje)" as O
+
+== Deshacer ==
+U -> H : Deshacer
+H -> E : undo()
+loop del último apunte al primero
+  E -> A : undo()
+  A -> R : vuelve a poner el mismo enlace,\nen el mismo sitio de cada lista
+end
+E -> O : aviso: edición deshecha
+
+== Rehacer ==
+U -> H : Rehacer
+H -> E : redo()
+loop del primer apunte al último
+  E -> A : redo()
+  A -> R : vuelve a quitar ese mismo enlace
+end
+E -> O : aviso: edición rehecha
+
+note over E, R
+  Rehacer <b>no vuelve a calcular</b> la edición: repite lo que quedó apuntado.
+  Usa los mismos objetos, así que la red queda igual que tras hacerla.
+  Hacer, deshacer y rehacer salen por el mismo sitio y avisan del mismo modo.
+end note
+@enduml

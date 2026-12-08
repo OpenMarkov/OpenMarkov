@@ -26,7 +26,7 @@ rectangle "**F0** Red de seguridad\n(pruebas que destapan y protegen)" as F0 #FF
 rectangle "**F1** Corrección: lo que hoy\npierde o corrompe datos" as F1 #FFFFFF
 rectangle "**F2** Rendimiento del camino\ncaliente y reproducibilidad" as F2 #FFFFFF
 rectangle "**F3** Un dueño por regla:\ncheckEdit + comprobar al leer" as F3 #FFFFFF
-rectangle "**F4** El ciclo de edición\nse vuelve obligatorio" as F4 #FFFFFF
+rectangle "**F4** Deshacer con la libreta:\nla red apunta sus cambios" as F4 #FFFFFF
 rectangle "**F5** Propiedad de la red\nen la inferencia" as F5 #FFFFFF
 rectangle "**F6** Lo declarado vuelve a ser\nlo efectivo (módulos y plugins)" as F6 #FFFFFF
 rectangle "**F7** La interfaz usa\nla arquitectura" as F7 #FFFFFF

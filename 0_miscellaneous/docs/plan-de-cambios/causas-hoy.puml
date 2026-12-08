@@ -1,0 +1,78 @@
+@startuml causas-hoy
+title Hoy: dónde nacen los errores de deshacer
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontSize 12
+skinparam ArrowColor #444444
+skinparam class {
+  BorderColor #666666
+  BackgroundColor #FAFAFA
+}
+skinparam noteBackgroundColor #FFE0E0
+skinparam noteBorderColor #C06060
+hide circle
+hide empty members
+
+abstract class "Edición\n(PNEdit)" as PNEdit {
+  + executeEdit()
+  # doEdit()
+  + undo()
+  + redo()
+}
+
+class "Cada una de las 69 ediciones\n(AddLinkEdit, AbsorbNodeEdit…)" as Concreta {
+  campos «para deshacer», elegidos a mano
+  undo() y redo() escritos a mano
+  (57 clases, 580 líneas)
+}
+
+class "Red y sus partes\n(ProbNet, Graph, Node, Link, Variable…)" as Red {
+  + removeLink(enlace)
+  + addLink(origen, destino)
+  + removeNode(nodo)
+  + … (unas cien operaciones)
+}
+
+class "Relación de un nodo\n(Potential)" as Rel {
+  + addVariable(padre)
+  + getValues()
+  + getVariables()
+}
+
+class "Ventanas de edición" as Ventana
+
+PNEdit <|-- Concreta
+Concreta --> Red : cambia
+Concreta --> Rel : guarda la de antes
+Ventana --> Red : algunas cambian\nsin pasar por una edición
+
+note right of Red
+  <b>1.</b> Quitar un enlace o un nodo lo suelta
+  con todo lo que llevaba; volver a ponerlo
+  crea uno nuevo, vacío y al final.
+  Cada edición tiene que acordarse de guardar
+  lo que se pierde. (13 errores)
+end note
+
+note right of Rel
+  <b>2.</b> Algunas relaciones se cambian a sí
+  mismas o dejan escribir dentro: la copia
+  «de antes» cambia con ellas. (6 errores)
+end note
+
+note left of Ventana
+  <b>3.</b> Lo que no pasa por una
+  edición no se puede deshacer.
+  (8 errores)
+end note
+
+note left of PNEdit
+  <b>4.</b> Si doEdit() falla a mitad,
+  nadie deshace lo ya hecho. (4 errores)
+  <b>5.</b> redo() vuelve a calcularlo todo,
+  y los avisos al dibujo y al aprendizaje
+  salen distinto al hacer, deshacer y
+  rehacer. (3 errores)
+end note
+@enduml

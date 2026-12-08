@@ -16,7 +16,7 @@ rectangle "**F2 — Rendimiento** (días)\nConstructor sin derroche, sum sin equ
 
 rectangle "**F3 — Un dueño por regla** (semanas)\ncheckEdit en PNConstraint\ncomprobar la red al leerla\ndecidir OPTIONAL" as F3 #FFF3D9
 
-rectangle "**F4 — Contrato de edición obligatorio** (semanas)\ndoEdit devuelve su reversión\n(decisión de equipo)" as F4 #FFF3D9
+rectangle "**F4 — Deshacer con la libreta** (semanas)\nla red apunta sus propios cambios;\ndeshacer, rehacer y el fallo a mitad la leen\n(decidida el 8-12-2026)" as F4 #FFF3D9
 
 rectangle "**F5 — Propiedad en inferencia** (días-semanas)\nla copia copia opciones y no transfiere oyentes\nuna red por hilo; progreso en el contrato" as F5 #E9F1FF
 
@@ -29,7 +29,7 @@ rectangle "**F8 — Decisiones y limpieza** (independiente)\ninterfaces de capac
 F0 -down-> F1 : destapa G1-G4 y G6\ny los protege
 F0 -down-> F2 : el banco vigila que la\nvelocidad no retroceda
 F1 -down-> F3 : con los datos a salvo,\nel cambio de fondo
-F3 -down-> F4 : las ediciones ya adelgazadas\nse migran una sola vez
+F1 -down-> F4 : no depende de F3: pasar una edición\na la libreta no toca sus comprobaciones
 F0 -right-> F4 : sin la prueba genérica,\nF4 no es viable
 F5 -down-> F7 : el progreso/cancelación\nlo usa la tarea larga
 F6 -down-> F7 : la fábrica de tareas usa el\nregistro ya saneado

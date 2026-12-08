@@ -1,0 +1,55 @@
+@startuml deshacer-hoy
+title Hoy: cada edición escribe su propio deshacer\n(caso real: «Absorb node» y el error 613)
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam sequence {
+  ArrowColor #444444
+  LifeLineBorderColor #888888
+  ParticipantBorderColor #666666
+  ParticipantBackgroundColor #FAFAFA
+  ActorBorderColor #666666
+  ActorBackgroundColor #FAFAFA
+}
+skinparam noteBackgroundColor #FFFDF0
+skinparam noteBorderColor #C8AF3C
+
+actor "Usuario" as U
+participant "Edición Absorb node\n(AbsorbNodeEdit)" as E
+participant "Red\n(ProbNet)" as R
+participant "Grafo de la red\n(Graph)" as G
+
+== Hacer ==
+U -> E : absorber el nodo mExp
+E -> E : guarda los enlaces de mExp
+note right
+  Qué se guarda, y qué se hará
+  con ello al deshacer, lo decide
+  quien escribió esta edición.
+end note
+E -> R : quitar el nodo mExp
+R -> G : quitar el enlace Movie → mExp
+note right of G #FFE0E0
+  El grafo suelta el enlace
+  y su sitio en las listas.
+  El enlace llevaba su revelación:
+  Movie = «action» o «romantic».
+end note
+
+== Deshacer ==
+U -> E : deshacer
+E -> R : volver a poner el nodo mExp
+E -> R : volver a poner un enlace\nentre Movie y mExp
+R -> G : crear un enlace nuevo
+note right of G #FFE0E0
+  La red no sabe volver a poner
+  <b>el mismo</b> enlace: solo sabe crear
+  uno nuevo, vacío y al final de las listas.
+end note
+note over E, G #FFE0E0
+  La edición tenía guardado el enlace viejo, pero no le copiaba la revelación al nuevo:
+  <b>error 613</b>, en 30 de las 123 absorciones posibles en las redes del proyecto.
+  Y lo pone al final de las listas, así que la red guardada no es la de antes: <b>error 612</b>.
+  «Remove link» sí se acordaba de copiarla; «Absorb node», no.
+end note
+@enduml

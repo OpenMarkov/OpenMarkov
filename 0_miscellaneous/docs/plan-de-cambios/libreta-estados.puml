@@ -1,0 +1,38 @@
+@startuml libreta-estados
+title Los estados de la libreta, con ediciones dentro de otras
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam ArrowColor #444444
+skinparam state {
+  BorderColor #666666
+  BackgroundColor #FAFAFA
+}
+skinparam noteBackgroundColor #FFFDF0
+skinparam noteBorderColor #C8AF3C
+
+[*] --> Cerrada
+Cerrada : operación básica sobre una red con deshacer
+Cerrada : / avisa: cambio fuera de una edición
+Abierta : operación básica / la apunta
+Abierta : empieza una edición de dentro / pone una marca
+Abierta : la de dentro termina / sus apuntes se quedan
+Abierta : la de dentro falla / vuelve a su marca
+Cerrada -down-> Abierta : empieza una edición\n/ open()
+Abierta -up-> Cerrada : la edición de fuera termina\n/ todo entra en el historial\ncomo una sola entrada
+Abierta -up-> Cerrada : la edición de fuera falla\n/ vuelve al principio
+
+note right of Abierta
+  Una edición compuesta, como «borrar un nodo»
+  (quitar sus enlaces y luego el nodo), ejecuta otras
+  dentro. Todas escriben en la misma libreta:
+  una acción del usuario es una sola entrada en
+  el historial, y si un paso falla se deshace todo,
+  también lo que dejó a medias el paso que falló.
+end note
+
+note right of Cerrada
+  Dentro de cada estado, «suceso / respuesta»:
+  lo que la libreta hace sin cambiar de estado.
+end note
+@enduml

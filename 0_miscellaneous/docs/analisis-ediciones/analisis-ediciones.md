@@ -405,6 +405,25 @@ impide ninguno de ellos.
 
 ![El diseño propuesto](propuesta.png)
 
+> **8 de diciembre de 2026 — P1 y P2 quedan sustituidas por la libreta de cambios.** En vez de que
+> cada edición devuelva su reversión (P1), construida con las que devuelve la red (P2), la red apunta
+> en una libreta, mientras corre una edición, cómo volver atrás de cada operación básica, con los
+> mismos objetos y en el mismo sitio de cada lista. Deshacer lee esos apuntes hacia atrás, rehacer
+> hacia delante sin recalcular, y si `doEdit()` falla, `executeEdit()` vuelve a la marca donde
+> empezó. Las ediciones dejan de escribir `undo()` y `redo()`. Cierra además D4, y P5 deja de hacer
+> falta: una edición ejecutada dentro de otra escribe en la misma libreta y no entra sola en el
+> historial. P3 y P4 siguen igual. Es la fase 4 del plan de cambios, en ocho pasos
+> ([libreta-pasos](../plan-de-cambios/libreta-pasos.png)).
+>
+> ![La libreta](../plan-de-cambios/libreta-clases.png)
+>
+> Cómo se hace una edición, y qué pasa si falla:
+> [libreta-hacer](../plan-de-cambios/libreta-hacer.png). Deshacer y rehacer:
+> [libreta-deshacer-rehacer](../plan-de-cambios/libreta-deshacer-rehacer.png). Ediciones dentro de
+> otras: [libreta-estados](../plan-de-cambios/libreta-estados.png). Por qué el diseño de ahora da
+> tantos errores: [causas-hoy](../plan-de-cambios/causas-hoy.png) y
+> [deshacer-hoy](../plan-de-cambios/deshacer-hoy.png).
+
 ### P1 — Que `doEdit()` devuelva cómo deshacerse
 
 ```java

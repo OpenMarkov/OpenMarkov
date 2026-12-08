@@ -1,5 +1,5 @@
 @startuml
-title Diseño objetivo del ciclo de edición: F3 devuelve la regla a la restricción; F4 hace obligatoria la reversión
+title Diseño objetivo del ciclo de edición: F3 devuelve la regla a la restricción; F4 lleva la reversión a la libreta de la red
 
 skinparam shadowing false
 skinparam classAttributeIconSize 0
@@ -22,10 +22,13 @@ abstract class PNEdit {
   --
   1. para cada restricción de la red:\n   restricción.checkEdit(this, comprobador)
   2. si hay violaciones: excepción, sin tocar la red
-  3. deshacer = doEdit() devuelve la reversión (F4)
-  4. si doEdit() lanza a medias: se revierte lo aplicado
-  5. entra en el historial
+  3. abre la libreta de la red y pone una marca (F4)
+  4. doEdit(): cada operación básica apunta su vuelta atrás
+  5. si doEdit() lanza a medias: la libreta vuelve a la marca
+  6. cierra la libreta: los apuntes, con la edición, al historial
   --
+  +undo() <<final>> lee los apuntes hacia atrás (F4)
+  +redo() <<final>> los lee hacia delante (F4)
   -typicalRedo {desaparece con F4}
 }
 
@@ -40,10 +43,11 @@ class AddLinkEdit {
 }
 
 class StepExecuter {
-  execute(edicion):
-  <b>apunta antes de ejecutar</b> (F3.4)
-  así la reversión del padre
-  alcanza al paso que falla
+  +execute(edicion)
+  --
+  con la libreta, F4, el paso que
+  falla escribe en la libreta del padre,
+  y la vuelta atrás del padre lo alcanza
 }
 
 PNConstraint <|-- Reglas
@@ -62,11 +66,12 @@ note right of PNConstraint
 end note
 
 note right of PNEdit
-  El paso 3 (F4) es la decisión de equipo:
-  elimina de raíz D1 (undo vacío heredado),
-  D5 (dónde se fotografía el estado),
-  D6 (typicalRedo) y la familia de G1-G2:
-  una edición sin reversión no compila.
-  Requiere la prueba genérica de F0.1 en verde.
+  F4, decidida el 8-12-2026: la libreta
+  (libreta-clases, libreta-hacer). Elimina de raíz
+  D1 (undo vacío heredado), D4 (doEdit no atómico),
+  D5 (dónde se fotografía el estado), D6 (typicalRedo)
+  y D7 (una acción, dos entradas), y la familia de
+  G1-G2: las ediciones no escriben deshacer ni rehacer.
+  Requiere la prueba genérica de F0-a en verde.
 end note
 @enduml

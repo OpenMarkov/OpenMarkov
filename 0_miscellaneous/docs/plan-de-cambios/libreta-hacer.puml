@@ -1,0 +1,54 @@
+@startuml libreta-hacer
+title Hacer una edición con la libreta, y qué pasa si falla a mitad
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam sequence {
+  ArrowColor #444444
+  LifeLineBorderColor #888888
+  ParticipantBorderColor #666666
+  ParticipantBackgroundColor #FAFAFA
+  ActorBorderColor #666666
+  ActorBackgroundColor #FAFAFA
+  GroupBackgroundColor #EEEEEE
+}
+skinparam noteBackgroundColor #FFFDF0
+skinparam noteBorderColor #C8AF3C
+
+actor "Usuario" as U
+participant "Edición\n(PNEdit)" as E
+participant "Libreta\n(ChangeJournal)" as L
+participant "Red y sus partes" as R
+participant "Historial" as H
+
+U -> E : executeEdit()
+E -> E : ¿lo permiten las reglas de la red?
+note right
+  Como hoy. Cambiar cómo se
+  comprueban las reglas es
+  otra fase del plan.
+end note
+E -> L : open()
+L --> E : marca
+E -> E : doEdit()
+loop cada operación básica que hace la edición
+  E -> R : por ejemplo, removeLink(Movie → mExp)
+  R -> L : record(«enlace quitado:\neste objeto, en estas posiciones»)
+end
+alt doEdit() termina bien
+  E -> L : close(marca)
+  L --> E : los apuntes de esta edición
+  E -> H : add(edición)
+else doEdit() falla a mitad
+  E -> L : rollBackTo(marca)
+  L -> R : deshace los apuntes,\ndel último al primero
+  note right of R #E8F5E9
+    La red queda exactamente
+    como estaba antes de empezar.
+  end note
+  E --> U : mensaje de error
+  note right of E #E8F5E9
+    Nada entra en el historial.
+  end note
+end
+@enduml
