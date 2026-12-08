@@ -365,6 +365,11 @@
                                     <includes><include>**/doc-files/**</include></includes>
                                 </resource>
                                 <resource>
+                                    <directory>integrationTests/src/main/java</directory>
+                                    <targetPath>org.openmarkov.integrationTests</targetPath>
+                                    <includes><include>**/doc-files/**</include></includes>
+                                </resource>
+                                <resource>
                                     <directory>io/src/main/java</directory>
                                     <targetPath>org.openmarkov.io</targetPath>
                                     <includes><include>**/doc-files/**</include></includes>
