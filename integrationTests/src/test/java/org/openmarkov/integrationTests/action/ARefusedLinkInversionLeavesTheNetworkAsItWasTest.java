@@ -6,6 +6,7 @@
  */
 package org.openmarkov.integrationTests.action;
 
+import networks.Networks;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.action.base.linkEdits.InvertLinkEdit;
@@ -17,6 +18,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.io.probmodel.reader.PGMXReader;
 
+import java.net.URL;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -34,8 +36,10 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class ARefusedLinkInversionLeavesTheNetworkAsItWasTest {
 
     @Test void inANetworkWithoutHistory() throws Exception {
-        ProbNet network = new PGMXReader().read(getClass().getClassLoader().getResource(
-                "clone_of_probmodelxml_networks/id/1-0/ID-Monty-Hall-spanish-1-0.pgmx")).probNet();
+        URL file = Networks.getNetworks()
+                           .filter(network -> network.getPath().endsWith("/id/1-0/ID-Monty-Hall-spanish-1-0.pgmx"))
+                           .findFirst().orElseThrow();
+        ProbNet network = new PGMXReader().read(file).probNet();
         Node door = network.getNode("Puerta escogida 2");
         Node prize = network.getNode("Premio");
         List<Variable> variablesOfTheTree = List.copyOf(door.getPotential().getVariables());
