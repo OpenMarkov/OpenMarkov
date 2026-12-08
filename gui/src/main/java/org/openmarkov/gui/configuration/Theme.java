@@ -27,6 +27,10 @@ public enum Theme {
     /** Pixels a table row has beyond the height of its text. */
     private static final int ROW_PADDING = 4;
     
+    /** Whether the system was dark when it was asked at the start or, after that, in its last notice of a change. */
+    static final AtomicBoolean systemIsDark =
+            new AtomicBoolean(com.jthemedetecor.OsThemeDetector.getDetector().isDark());
+    
     public String toUIString() {
         return switch (this) {
             case SYNC_OS -> "Sync with OS";
@@ -72,8 +76,9 @@ public enum Theme {
         UIManager.put("Table.rowHeight", Math.max(UIManager.getInt("Table.rowHeight"), needed));
     }
     
+    /** Returns whether the system is dark. The system is asked once; after that, its notices keep the answer. */
     public static boolean OSisDark() {
-        return com.jthemedetecor.OsThemeDetector.getDetector().isDark();
+        return systemIsDark.get();
     }
     
     /** Applies the theme the user prefers and redraws all open windows with it. */
@@ -83,9 +88,8 @@ public enum Theme {
     }
     
     static {
-        AtomicBoolean lastWasDark = new AtomicBoolean(Theme.OSisDark());
         com.jthemedetecor.OsThemeDetector.getDetector().registerListener(newIsDark -> {
-            if (!mustFollowTheSystem(lastWasDark, UserPreferences.PREFERRED_THEME.get(), newIsDark)) {
+            if (!mustFollowTheSystem(systemIsDark, UserPreferences.PREFERRED_THEME.get(), newIsDark)) {
                 return;
             }
             SwingUtilities.invokeLater(() -> {

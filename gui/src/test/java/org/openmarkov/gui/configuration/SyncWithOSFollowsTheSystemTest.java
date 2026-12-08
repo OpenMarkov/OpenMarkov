@@ -31,7 +31,7 @@ class SyncWithOSFollowsTheSystemTest {
         // The system turns dark: nothing to repaint under «Light»
         assertFalse(Theme.mustFollowTheSystem(lastWasDark, Theme.LIGHT, true));
 
-        // The user chooses «Sync with OS», which asks the system directly; then the system turns light again
+        // The user chooses «Sync with OS»; then the system turns light again
         assertTrue(Theme.mustFollowTheSystem(lastWasDark, Theme.SYNC_OS, false));
     }
 
