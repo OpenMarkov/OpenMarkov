@@ -175,7 +175,7 @@ import java.util.stream.Collectors;
         // Restore deleted links
         if (!linksDeleted.isEmpty()) {
             for (Link<Node> link : linksDeleted) {
-                probNet.addLink(link.getFrom(), link.getTo(), true);
+                addLinkBack(link);
             }
         }
 
@@ -198,7 +198,7 @@ import java.util.stream.Collectors;
             }
             // Restore their links
             for (Link<Node> link : oldChildrenLinks) {
-                probNet.addLink(link.getFrom(), link.getTo(), true);
+                addLinkBack(link);
             }
 
         }
@@ -236,6 +236,16 @@ import java.util.stream.Collectors;
     /*
      * Returns all the incoming and outcoming links of a given node.
      */
+    /**
+     * Adds again a link that was removed, with its restrictions and its revelation conditions.
+     */
+    private void addLinkBack(Link<Node> removed) {
+        Link<Node> link = probNet.addLink(removed.getFrom(), removed.getTo(), true);
+        link.setRestrictionsPotential(removed.getRestrictionsPotential());
+        link.setRevealingStates(removed.getRevealingStates());
+        link.setRevealingIntervals(removed.getRevealingIntervals());
+    }
+    
     private ArrayList<Link<Node>> getLinksWithNode(Node node) {
         ArrayList<Link<Node>> links = new ArrayList<>();
         for (Link<Node> link : probNet.getLinks() ) {
