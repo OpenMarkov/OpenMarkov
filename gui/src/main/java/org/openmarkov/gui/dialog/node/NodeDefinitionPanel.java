@@ -345,6 +345,7 @@ public final class NodeDefinitionPanel extends JPanel
                     try {
                         new ChangeNodeTypeEdit(this.node, nodeTypeInfo.nodeType).executeEdit();
                     } catch (DoEditException e) {
+                        nodeTypeButton.setSelected(false);
                         throw new UnrecoverableException(e);
                     }
                     try {
