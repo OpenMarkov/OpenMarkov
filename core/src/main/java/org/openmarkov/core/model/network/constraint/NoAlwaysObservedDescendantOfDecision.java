@@ -40,10 +40,23 @@ public class NoAlwaysObservedDescendantOfDecision
     }
     
     /**
-     * Returns the nodes of {@code nodes} to which there is a directed path from {@code node}.
+     * Adds to {@code constraintChecker} each always observed node that a directed link from {@code from} to
+     * {@code to} would put below a decision it is not below now.
      */
-    public static List<Node> descendantInList(GraphNetwork network, Node node, List<Node> nodes) {
-        return nodes.stream().filter(networkNode -> isReachable(network, node, networkNode)).toList();
+    public void checkLink(GraphNetwork network, ConstraintChecker constraintChecker, Node from, Node to) {
+        List<Node> decisions = ancestorInList(network, from, network.getNodes(NodeType.DECISION));
+        if (decisions.isEmpty()) {
+            return;
+        }
+        for (Node node : network.getNodes()) {
+            if (node.isAlwaysObserved() && isReachable(network, to, node)) {
+                for (Node decision : decisions) {
+                    if (!isReachable(network, decision, node)) {
+                        constraintChecker.addException(new ConstraintViolatedException.AlwaysObservedVariableIsDescendantOfDecisionNode(this, node, decision));
+                    }
+                }
+            }
+        }
     }
     
     private static boolean isReachable(GraphNetwork network, Node node1, Node node2) {

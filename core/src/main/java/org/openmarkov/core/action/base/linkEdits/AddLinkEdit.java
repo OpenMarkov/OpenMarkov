@@ -161,23 +161,10 @@ public final class AddLinkEdit extends BaseLinkEdit {
                 && !constraint.isLinkAdditionAllowed() && !constraint.canEditBeDone(this)) {
             constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowAddingLink(constraint, this.getVariableFrom(), this.getVariableTo()));
         }
-        if (probNet.getConstraintOfClass(NoAlwaysObservedDescendantOfDecision.class) instanceof NoAlwaysObservedDescendantOfDecision constraint) {
-            List<Node> decisionNodes = probNet.getNodes(NodeType.DECISION);
-            List<Node> alwaysObservedNodes = probNet.getNodes().stream().filter(Node::isAlwaysObserved).toList();
-            AddLinkEdit addLinkEdit = this;
-            if (addLinkEdit.isDirected()) { // checks constraint
-                Node node1 = probNet.getNode(addLinkEdit.getVariableFrom());
-                Node node2 = probNet.getNode(addLinkEdit.getVariableTo());
-                boolean isAlwaysObserved = node1.isAlwaysObserved();
-                if (isAlwaysObserved) {
-                    for (Node ancestor : NoAlwaysObservedDescendantOfDecision.ancestorInList(probNet, node1, decisionNodes)) {
-                        constraintChecker.addException(new ConstraintViolatedException.AlwaysObservedVariableIsDescendantOfDecisionNode(constraint, node1, ancestor));
-                    }
-                    for (Node descendant : NoAlwaysObservedDescendantOfDecision.descendantInList(probNet, node2, alwaysObservedNodes)) {
-                        constraintChecker.addException(new ConstraintViolatedException.AlwaysObservedVariableIsDescendantOfDecisionNode(constraint, node1, descendant));
-                    }
-                }
-            }
+        if (this.isDirected()
+                && probNet.getConstraintOfClass(NoAlwaysObservedDescendantOfDecision.class) instanceof NoAlwaysObservedDescendantOfDecision constraint) {
+            constraint.checkLink(probNet, constraintChecker, probNet.getNode(this.getVariableFrom()),
+                                 probNet.getNode(this.getVariableTo()));
         }
     }
     
