@@ -630,15 +630,13 @@ public class PotentialEditPanel extends JPanel {
     }
     
     /**
-     * Puts back the original potential and the other relations of the node, closes the editing panel and undoes the
-     * edits of the sub-history opened by the constructor. Does nothing if the panel is read-only.
+     * Closes the editing panel and cancels the sub-history opened by the constructor, which leaves the node with
+     * the relations it had. Does nothing if the panel is read-only.
      */
     public void uncommitChanges() {
         if (this.readOnly) {
             return;
         }
-        this.removePotentialOnClose(this.originalPotential);
-        this.relationsNotShown.forEach(this.node::addPotential);
         this.getPotentialPanel().close();
         this.node.getProbNet().getPNESupport().cancelLastSubEditHistory();
     }
@@ -765,18 +763,6 @@ public class PotentialEditPanel extends JPanel {
      */
     protected @NotNull PNEdit generateSetPotentialEdit(@Nullable Potential originalPotential, @NotNull Potential newPotential) {
         return new SetPotentialEdit(this.node, originalPotential, newPotential);
-    }
-    
-    /**
-     * Specifies how to remove the potential currently used while the dialog is in use: this method sets
-     * {@code originalPotential} in the node, or removes every potential of the node when it is {@code null}.
-     */
-    protected void removePotentialOnClose(@Nullable Potential originalPotential) {
-        if (originalPotential != null) {
-            LinkRestrictionPotentialOperations.setPotentialWithRestrictions(this.node, originalPotential);
-        }else{
-            node.clearPotentials();
-        }
     }
     
 }

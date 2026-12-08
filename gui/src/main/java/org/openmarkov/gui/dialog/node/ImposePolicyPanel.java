@@ -49,12 +49,4 @@ public class ImposePolicyPanel extends PotentialEditPanel {
         return new ImposePolicyEdit(this.getNode(), originalPotential, newPotential);
     }
     
-    @Override protected void removePotentialOnClose(@Nullable Potential originalPotential) {
-        if (originalPotential != null) {
-            this.getNode().setPotential(originalPotential);
-        } else {
-            this.getNode().clearPotentials();
-        }
-    }
-    
 }
