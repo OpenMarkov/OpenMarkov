@@ -12,10 +12,7 @@ import org.openmarkov.core.action.base.PNEdit;
 
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.Potential;
-
-import java.util.List;
 
 /**
  * An edit of a network that could not be done.
@@ -78,22 +75,6 @@ public abstract class DoEditException extends OpenMarkovException {
         
         public final ProbNet probNet;
         public final Potential oldPotential;
-    }
-	
-	/** A link inversion that was undone because it broke constraints that the network met before. */
-	public static final class CannotInvertLink extends DoEditException {
-		public CannotInvertLink(Node from, Node to, ProbNet probNet, PNEdit failedEdit, List<PNConstraint> unsatisfiedConstraint) {
-            super(failedEdit);
-            this.from = from;
-            this.to = to;
-            this.probNet = probNet;
-            this.unsatisfiedConstraint = unsatisfiedConstraint;
-        }
-        
-        public final Node from;
-        public final Node to;
-        public final ProbNet probNet;
-        public final List<PNConstraint> unsatisfiedConstraint;
     }
 
     /** A link with restrictions or revelation conditions cannot be inverted with its potentials updated: it would lose them. */

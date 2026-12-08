@@ -53,6 +53,9 @@
  * <li>Write {@code doEdit()} only. It may change the network in any way and execute other edits with
  *     {@code executeEdit()}; it keeps nothing in order to undo.</li>
  * <li>If {@code doEdit()} cannot finish, it throws. The network is put back; the edit cleans up nothing.</li>
+ * <li>What a constraint of the network may refuse is checked in
+ *     {@link PNEdit#checkConstraintsWillBeMet(ConstraintChecker)}, which {@code executeEdit()} runs before
+ *     {@code doEdit()}: an edit that fails after it has changed a network without history leaves it changed.</li>
  * <li>An edit that also changes something that is not in the network, such as the evidence or what a window
  *     shows, overrides {@link PNEdit#undoOutsideNetwork()} and {@link PNEdit#redoOutsideNetwork()} for that part
  *     only.</li>

@@ -203,8 +203,6 @@
                   value="There are {costs.size} costs and {thresholds.size} thresholds, while there should be one threshold less than costs"/>
     <Localization class="org.openmarkov.core.exception.DoEditException$CannotDoEditException"
                   value="{originException}"/>
-    <Localization class="org.openmarkov.core.exception.DoEditException$CannotInvertLink"
-                  value="Cannot invert link from {from} to {to} of {probNet} due to {unsatisfiedConstraint}"/>
     <Localization class="org.openmarkov.core.exception.DoEditException$LinkWithRestrictionsCannotBeInverted"
                   value="The link from {from.getName} to {to.getName} has restrictions or revelation conditions, which inverting it would lose. Remove them first."/>
     <Localization class="org.openmarkov.core.exception.DoEditException$CannotRemovePotential"

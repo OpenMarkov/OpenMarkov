@@ -9,7 +9,6 @@ package org.openmarkov.core.action.base.linkEdits;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.exception.ConstraintViolatedException;
-import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
@@ -38,15 +37,6 @@ import java.util.List;
      */
     private final Node child;
     
-    /**
-     * Parent node's old potentials
-     */
-    private List<Potential> parentOldPotentials;
-    /**
-     * Child node's old potentials
-     */
-    private List<Potential> childOldPotentials;
-    
     // Constructor
     
     /**
@@ -62,8 +52,14 @@ import java.util.List;
     }
     
     
+    /**
+     * Refuses the inversion that breaks one of the constraints checked here. If none of them refuses it, the
+     * inversion is tried on a copy of the network, and it is refused if it breaks there any other constraint that
+     * the network meets.
+     */
     @Override
     public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
+        int violationsBefore = constraintChecker.getViolations().size();
         if (probNet.getConstraintOfClass(DistinctLinks.class) instanceof DistinctLinks constraint) {
             Node node1 = probNet.getNode(this.getVariableFrom());
             Node node2 = probNet.getNode(this.getVariableTo());
@@ -104,55 +100,38 @@ import java.util.List;
                 && !constraint.isLinkInversionAllowed() && !constraint.canEditBeDone(this)) {
             constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowInvertingLink(constraint, this.getVariableFrom(), this.getVariableTo()));
         }
+        if (constraintChecker.getViolations().size() == violationsBefore) {
+            ProbNet copy = probNet.deepCopy();
+            invert(copy, copy.getNode(parent.getName()), copy.getNode(child.getName()), isDirected);
+            copy.checkConstraintsIn(constraintChecker, probNet.getUnsatisfiedConstraints());
+        }
     }
     
-    @Override protected void doEdit() throws DoEditException.CannotInvertLink {
-        // What the network already broke does not count against the inversion (error 31 of the pending list)
-        List<PNConstraint> unmetBefore = probNet.getUnsatisfiedConstraints();
-        // Remove links first
-        probNet.removeLink(parent, child, isDirected);
+    @Override protected void doEdit() {
+        invert(probNet, parent, child, isDirected);
+    }
+    
+    /**
+     * Inverts the link from {@code parent} to {@code child} in {@code network}. Unless the child is a decision
+     * node, the parent's variable is removed from the child's potentials and the child's variable is added to the
+     * parent's.
+     */
+    private static void invert(ProbNet network, Node parent, Node child, boolean directed) {
+        network.removeLink(parent, child, directed);
         if (child.getNodeType() != NodeType.DECISION) {
-            // Update potentials
             List<Potential> newPotentials = new ArrayList<>();
-            this.childOldPotentials = child.getPotentials();
-            for (Potential oldPotential : childOldPotentials) {
-                Potential newPotential = oldPotential.removeVariable(parent.getVariable());
-                newPotentials.add(newPotential);
+            for (Potential oldPotential : child.getPotentials()) {
+                newPotentials.add(oldPotential.removeVariable(parent.getVariable()));
             }
             child.setPotentials(newPotentials);
         }
-        
-        // Add inverse link
-        probNet.addLink(child, parent, isDirected);
+        network.addLink(child, parent, directed);
         if (child.getNodeType() != NodeType.DECISION) {
-            this.parentOldPotentials = parent.getPotentials();
             List<Potential> newPotentials = new ArrayList<>();
-            for (Potential oldPotential : parentOldPotentials) {
-                // Update potential
-                Potential newPotential = oldPotential.addVariable(child.getVariable());
-                newPotentials.add(newPotential);
+            for (Potential oldPotential : parent.getPotentials()) {
+                newPotentials.add(oldPotential.addVariable(child.getVariable()));
             }
             parent.setPotentials(newPotentials);
-        }
-        
-        // Undoes the inversion if it breaks a constraint of the network that was met before.
-        List<PNConstraint> broken = new ArrayList<>(probNet.getUnsatisfiedConstraints());
-        broken.removeAll(unmetBefore);
-        if (!broken.isEmpty()) {
-            undo();
-            throw new DoEditException.CannotInvertLink(parent, child, probNet, this, broken);
-        }
-    }
-    
-    @Override public void undo() {
-        super.undo();
-        probNet.removeLink(variableTo, variableFrom, isDirected);
-        probNet.addLink(variableFrom, variableTo, isDirected);
-        // doEdit only updates (and therefore only saves) the potentials when the child is not a
-        // decision node.
-        if (child.getNodeType() != NodeType.DECISION) {
-            parent.setPotentials(parentOldPotentials);
-            child.setPotentials(childOldPotentials);
         }
     }
     
