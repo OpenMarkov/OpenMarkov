@@ -30,13 +30,15 @@ import java.awt.Container;
 import java.awt.event.ActionEvent;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * With the tab of a decision tree in front, «Select all», the cost-effectiveness analysis and the sensitivity
- * analysis are disabled, as with no network open, and reaching them does nothing.
+ * With the tab of a decision tree in front, what acts on a network is disabled, as with no network open: «Select all»,
+ * the analyses, «Auto-arrange network» and the options of the selected node. Reaching «Select all» or the
+ * cost-effectiveness analysis does nothing.
  *
  * @author Manuel Arias
  */
@@ -71,12 +73,70 @@ class ADecisionTreeTabDisablesWhatActsOnANetworkTest {
     }
 
     /**
+     * The options of the selected node and «Auto-arrange network» go off with the tab of the decision tree in front,
+     * and come back on, with the node still selected, when the tab of the network is in front again.
+     */
+    @Test void theOptionsOfTheSelectedNodeAndAutoArrange() throws Exception {
+        ProbNet net = read("/networks/id/ID-CEA-minimal.pgmx");
+        MainPanel mainPanel = MainGUI.INSTANCE.mainPanel;
+        NetworkEditorPanel[] tab = new NetworkEditorPanel[1];
+        DecisionTreeEditor[] tree = new DecisionTreeEditor[1];
+        try {
+            SwingUtilities.invokeAndWait(() -> {
+                tab[0] = mainPanel.getMainPanelListenerAssistant().createNewFrame(net);
+                tab[0].getVisualNetwork().setSelectedNode("Cost", true);
+            });
+            SwingUtilities.invokeAndWait(() -> assertTheOptionsOfTheNodeAndAutoArrangeAre(true));
+            SwingUtilities.invokeAndWait(() -> {
+                try {
+                    tree[0] = new DecisionTreeEditor(tab[0]);
+                } catch (Exception e) {
+                    throw new IllegalStateException(e);
+                }
+                mainPanel.addCloseableTab("Decision tree", tree[0]);
+                mainPanel.getTabPanels().setSelectedComponent(tree[0]);
+            });
+            SwingUtilities.invokeAndWait(() -> assertTheOptionsOfTheNodeAndAutoArrangeAre(false));
+            SwingUtilities.invokeAndWait(() -> mainPanel.getTabPanels().setSelectedComponent(tab[0]));
+            SwingUtilities.invokeAndWait(() -> assertTheOptionsOfTheNodeAndAutoArrangeAre(true));
+        } finally {
+            SwingUtilities.invokeAndWait(() -> {
+                if (tree[0] != null) {
+                    mainPanel.getTabPanels().remove(tree[0]);
+                }
+                if (tab[0] != null) {
+                    mainPanel.forceClose(tab[0]);
+                }
+            });
+        }
+    }
+
+    /** With no network open, as when OpenMarkov starts or its last network is closed, «Auto-arrange network» is off. */
+    @Test void autoArrangeWithNoNetworkOpen() throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            MainGUI.INSTANCE.mainPanel.getMainPanelMenuAssistant().updateOptionsAllNetworkClosed();
+            assertFalse(item(ActionCommands.AUTO_ARRANGE).isEnabled());
+        });
+    }
+
+    private static void assertTheOptionsOfTheNodeAndAutoArrangeAre(boolean enabled) {
+        for (ActionCommands command : new ActionCommands[]{ActionCommands.NODE_PROPERTIES, ActionCommands.EDIT_POTENTIAL,
+                ActionCommands.AUTO_ARRANGE}) {
+            assertEquals(enabled, item(command).isEnabled(), command.getCommandName());
+        }
+    }
+
+    private static ProbNet read(String resource) throws Exception {
+        return new PGMXReader().read(ADecisionTreeTabDisablesWhatActsOnANetworkTest.class.getResource(resource))
+                               .probNet();
+    }
+
+    /**
      * Opens {@code resource}, checks that {@code enabled} is enabled on its tab, and runs {@code check} with the tab
      * of its decision tree in front.
      */
     private static void withTheTreeOf(String resource, ActionCommands enabled, Runnable check) throws Exception {
-        ProbNet net = new PGMXReader().read(ADecisionTreeTabDisablesWhatActsOnANetworkTest.class.getResource(resource))
-                                      .probNet();
+        ProbNet net = read(resource);
         MainPanel mainPanel = MainGUI.INSTANCE.mainPanel;
         SwingUtilities.invokeAndWait(() -> {
             NetworkEditorPanel tab = mainPanel.getMainPanelListenerAssistant().createNewFrame(net);
@@ -100,14 +160,18 @@ class ADecisionTreeTabDisablesWhatActsOnANetworkTest {
     }
 
     private static JMenuItem selectAll() {
+        return item(ActionCommands.SELECT_ALL);
+    }
+
+    /** The item of the Edit menu for {@code command}. */
+    private static JMenuItem item(ActionCommands command) {
         JMenu edit = MainGUI.INSTANCE.mainPanel.getMainMenu().getMenu(1);
         for (Component component : edit.getMenuComponents()) {
-            if (component instanceof JMenuItem item
-                    && ActionCommands.SELECT_ALL.getCommandName().equals(item.getActionCommand())) {
+            if (component instanceof JMenuItem item && command.getCommandName().equals(item.getActionCommand())) {
                 return item;
             }
         }
-        throw new AssertionError("The Edit menu has no «Select all»");
+        throw new AssertionError("The Edit menu has no " + command.getCommandName());
     }
 
     private static AbstractButton button(ActionCommands command) {

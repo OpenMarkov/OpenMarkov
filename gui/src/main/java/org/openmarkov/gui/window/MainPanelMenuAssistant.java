@@ -158,6 +158,7 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
         setOptionEnabled(ActionCommands.OBJECT_REMOVAL, false);
         setOptionEnabled(ActionCommands.NODE_PROPERTIES, false);
         setOptionEnabled(ActionCommands.EDIT_POTENTIAL, false);
+        setOptionEnabled(ActionCommands.AUTO_ARRANGE, false);
         setOptionEnabled(ActionCommands.COST_EFFECTIVENESS_DETERMINISTIC, false);
         setOptionEnabled(ActionCommands.COST_EFFECTIVENESS_SENSITIVITY, false);
         setOptionEnabled(ActionCommands.SENSITIVITY_ANALYSIS, false);
@@ -402,6 +403,7 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
         setOptionEnabled(ActionCommands.CHANGE_WORKING_MODE, isInferenceEnabled);
         // In both modes: in inference mode the selected nodes can have their findings removed
         setOptionEnabled(ActionCommands.SELECT_ALL, true);
+        setOptionEnabled(ActionCommands.AUTO_ARRANGE, true);
         setOptionEnabled(ActionCommands.CHANGE_TO_INFERENCE_MODE, isInferenceEnabled);
         setOptionEnabled(ActionCommands.CHANGE_TO_EDITION_MODE, isInferenceEnabled);
         setOptionEnabled(ActionCommands.OBJECT_SELECTION, false);
@@ -881,8 +883,8 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
     }
     
     /**
-     * Disables the options that act on a network, for when the tab of {@code decisionTreeEditor} is selected, shows its
-     * zoom and leaves only the standard toolbar.
+     * Disables the options that act on a network, those of the selected objects included, for when the tab of
+     * {@code decisionTreeEditor} is selected, shows its zoom and leaves only the standard toolbar.
      */
     public void updateOptionsDecisionTree(DecisionTreeEditor decisionTreeEditor) {
         setOptionEnabled(EDITING_ACTION_COMMANDS, false);
@@ -909,8 +911,10 @@ public class MainPanelMenuAssistant extends MenuAssistant implements PNEditListe
         setOptionEnabled(ActionCommands.UTILITY_CREATION, false);
         setOptionEnabled(ActionCommands.LINK_CREATION, false);
         setOptionEnabled(ActionCommands.SELECT_ALL, false);
+        setOptionEnabled(ActionCommands.AUTO_ARRANGE, false);
         setOptionEnabled(ActionCommands.COST_EFFECTIVENESS_DETERMINISTIC, false);
         setOptionEnabled(ActionCommands.SENSITIVITY_ANALYSIS, false);
+        objectsSelected();
         
         //mainPanel.getStandardToolBar().getDecisionTreeButton().setSelected(true);
         setZoom(decisionTreeEditor.getZoom());
