@@ -28,13 +28,7 @@ public class RemovePolicyEdit extends PNEdit {
         oldPotentials = new ArrayList<>(node.getPotentials());
 	}
 
-	
 	@Override protected void doEdit() {
         node.clearPotentials();
-	}
-    
-    @Override public void undo() {
-		super.undo();
-        node.setPotentials(new ArrayList<>(oldPotentials));
 	}
 }

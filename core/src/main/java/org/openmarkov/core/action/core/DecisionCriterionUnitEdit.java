@@ -18,7 +18,6 @@ import org.openmarkov.core.model.network.ProbNet;
  */
 public class DecisionCriterionUnitEdit extends PNEdit {
 
-
 	private static final long serialVersionUID = 1L;
     
     private final String oldUnit;
@@ -39,18 +38,13 @@ public class DecisionCriterionUnitEdit extends PNEdit {
 				break;
 			}
 		}
-
 		this.oldUnit = this.criterion.getCriterionUnit();
+
 	}
 	
 	@Override protected void doEdit() {
 		this.criterion.setCriterionUnit(newUnit);
 	}
     
-    @Override public void undo() {
-		super.undo();
-		this.criterion.setCriterionUnit(oldUnit);
-	}
 }
-
 

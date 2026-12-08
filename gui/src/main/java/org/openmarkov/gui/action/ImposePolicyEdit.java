@@ -6,7 +6,7 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.potential.Potential;
 
 /**
- * Edit that imposes or replaces a policy on a decision node, supporting undo and redo.
+ * Edit that imposes or replaces a policy on a decision node.
  */
 public class ImposePolicyEdit extends PNEdit {
 
@@ -18,7 +18,7 @@ public class ImposePolicyEdit extends PNEdit {
      * Creates a new edit that imposes a policy on a decision node.
      *
      * @param decisionNode the decision node to modify
-     * @param lastPolicy         the policy that undo gives back, or {@code null} to leave the node without potentials
+     * @param lastPolicy         the policy that the node had, or {@code null} if it had none
      * @param newPolicy          the new policy to impose
      */
     public ImposePolicyEdit(Node decisionNode,Potential lastPolicy, Potential newPolicy) {
@@ -28,8 +28,7 @@ public class ImposePolicyEdit extends PNEdit {
         this.newPolicy = newPolicy;
     }
     /**
-     * Creates a new edit that imposes a policy, using the node's current potential as the previous policy; if the node
-     * has none, undo leaves it without potentials.
+     * Creates a new edit that imposes a policy, using the node's current potential as the previous policy.
      *
      * @param decisionNode the decision node to modify
      * @param newPolicy          the new policy to impose
@@ -43,21 +42,6 @@ public class ImposePolicyEdit extends PNEdit {
 
     @Override
     protected void doEdit() {
-        decisionNode.setPotential(newPolicy);
-    }
-
-
-    @Override
-    public void undo() {
-        if(lastPolicy != null) {
-            decisionNode.setPotential(lastPolicy);
-        }else{
-            decisionNode.clearPotentials();
-        }
-    }
-
-    @Override
-    public void redo() {
         decisionNode.setPotential(newPolicy);
     }
 }

@@ -18,15 +18,12 @@ import org.openmarkov.core.model.network.potential.UncertainTablePotential;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.network.potential.TransitionTablePotential;
 
-import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
  * Edit that modifies the uncertain values and numeric values of a single column in a
  * node's potential table. Used for sensitivity analysis parameters. If the potential of the node is a plain
- * {@link TablePotential}, it is replaced with an {@link UncertainTablePotential} with the same values; undoing
- * puts the original back.
+ * {@link TablePotential}, it is replaced with an {@link UncertainTablePotential} with the same values.
  *
  * @author mluque
  * @version 1
@@ -34,25 +31,13 @@ import java.util.List;
 @SuppressWarnings("serial") public class UncertainValuesEdit extends PNEdit {
     private final List<Double> newValuesColumn;
     private final List<UncertainValue> newUncertainColumn;
-    private final List<Double> oldValuesColumn;
-    private final List<UncertainValue> oldUncertainColumn;
     private final int basePosition;
     private final Node node;
     private final boolean isChanceVariable;
-    private final boolean wasNullOldUncertainValues;
     /**
      * Selected column in the values table
      */
     private final int selectedColumn;
-    /**
-     * True when {@link #doEdit()} replaced the node's plain {@link TablePotential} with an
-     * {@link UncertainTablePotential}; {@link #undo()} then restores {@link #originalRawPotential}.
-     */
-    private boolean potentialWasUpgraded;
-    /**
-     * The node's original potential, kept so {@link #undo()} can restore it after an upgrade.
-     */
-    private Potential originalRawPotential;
     
     /**
      * @param basePosition     the position in the table of the first cell of the column
@@ -65,14 +50,9 @@ import java.util.List;
         super(node.getProbNet());
         this.node = node;
         this.isChanceVariable = isChanceVariable;
-        Variable variable = node.getVariable();
         newUncertainColumn = uncertainColumn;
         newValuesColumn = valuesColumn;
         this.basePosition = basePosition;
-        UncertainValue[] oldUncertainValues = getPotential().getUncertainValues();
-        wasNullOldUncertainValues = oldUncertainValues == null;
-        oldUncertainColumn = wasNullOldUncertainValues ? null : getColumn(oldUncertainValues, variable, basePosition);
-        oldValuesColumn = getColumn(getPotential().getValues(), variable, basePosition);
         this.selectedColumn = selectedColumn;
     }
     
@@ -86,22 +66,6 @@ import java.util.List;
     
     public Node getNode() {
         return node;
-    }
-    
-    private List<Double> getColumn(double[] values, Variable variable, int basePosition) {
-        List<Double> column = new ArrayList<>();
-        int numElements = (isChanceVariable) ? variable.getNumStates() : 1;
-        for (int i = 0; i < numElements; i++) {
-            column.add(values[basePosition + i]);
-        }
-        return column;
-    }
-    
-    private List<UncertainValue> getColumn(UncertainValue[] uncertainValues, Variable variable, int basePosition) {
-        int numElements = (isChanceVariable) ? variable.getNumStates() : 1;
-        List<UncertainValue> column = new ArrayList<>(Arrays.asList(uncertainValues)
-                                                            .subList(basePosition, numElements + basePosition));
-        return column;
     }
     
     public int getSelectedColumn() {
@@ -166,14 +130,12 @@ import java.util.List;
         }
         UncertainTablePotential upgraded = upgradeToUncertain(working);
         node.setPotential(upgraded);
-        originalRawPotential = working;
-        potentialWasUpgraded = true;
         return upgraded;
     }
 
     /**
      * Builds an {@link UncertainTablePotential} equivalent to {@code source}: same variables, role,
-     * numeric values (cloned, so the original is left intact for undo) and metadata.
+     * numeric values (cloned) and metadata.
      */
     private static UncertainTablePotential upgradeToUncertain(TablePotential source) {
         UncertainTablePotential upgraded = new UncertainTablePotential(
@@ -184,25 +146,4 @@ import java.util.List;
         }
         return upgraded;
     }
-
-    @Override public void undo() {
-        super.undo();
-        if (potentialWasUpgraded) {
-            // The node had no uncertainty before this edit; restore the original plain potential, which
-            // still holds the original values (they were cloned into the upgraded copy, not moved).
-            node.setPotential(originalRawPotential);
-            potentialWasUpgraded = false;
-            return;
-        }
-        TablePotential potential = getPotential();
-        if (wasNullOldUncertainValues) {
-            potential.setUncertainValues(null);
-            // Restore only the edited column in place. Using setValues() here would replace the whole
-            // values table with a single column's worth of data, corrupting every other column.
-            potential.placeValuesColumn(oldValuesColumn, basePosition);
-        } else {
-            potential.setUncertainValuesConsistently(oldUncertainColumn, oldValuesColumn, basePosition);
-        }
-    }
-
 }

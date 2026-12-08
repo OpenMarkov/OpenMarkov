@@ -118,11 +118,6 @@ public class AddNodeEdit extends PNEdit {
         newNode = probNet.getNode(variable);
     }
     
-    @Override public void undo() {
-        super.undo();
-        probNet.removeNode(newNode);
-    }
-    
     /**
      * Returns the node added, or {@code null} before the edit has been done.
      */
@@ -140,11 +135,5 @@ public class AddNodeEdit extends PNEdit {
     
     public Point2D.Double getCursorPosition() {
         return cursorPosition;
-    }
-    
-    @Override public void redo() {
-        setTypicalRedo(false);
-        super.redo();
-        probNet.addNode(newNode);
     }
 }

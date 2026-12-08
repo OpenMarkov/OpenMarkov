@@ -54,11 +54,6 @@ public final class AddLinkEdit extends BaseLinkEdit {
         this.updatePotentials = updatePotentials;
     }
     
-    /**
-     * The last {@code Potential} of the second node before the edition
-     */
-    private List<Potential> oldPotentials;
-    
     // Constructor
     public AddLinkEdit(ProbNet probNet, Variable variable1, Variable variable2, boolean isDirected) {
         super(probNet, variable1, variable2, isDirected);
@@ -191,7 +186,6 @@ public final class AddLinkEdit extends BaseLinkEdit {
         probNet.addLink(nodeFrom, nodeTo, isDirected);
         this.link = probNet.getLink(nodeFrom, nodeTo, isDirected);
         if (updatePotentials) {
-            this.oldPotentials = nodeTo.getPotentials();
             newPotentials.clear();
             newPotentials.addAll(potentials);
             nodeTo.setPotentials(newPotentials);
@@ -247,33 +241,6 @@ public final class AddLinkEdit extends BaseLinkEdit {
             }
         }
         return newPotentials;
-    }
-    
-    @Override public void undo() {
-        super.undo();
-
-        nodeTo = probNet.getNode(variableTo.getName());
-
-        if (updatePotentials) {
-            nodeTo.setPotentials(oldPotentials);
-        }
-        probNet.removeLink(variableFrom, variableTo, isDirected);
-    }
-
-    /**
-     * Adds the link again and, when potentials are updated, gives the child the potentials computed when the
-     * edit was done, without calling {@code doEdit()}.
-     */
-    @Override public void redo() {
-        setTypicalRedo(false);
-        super.redo();
-
-        nodeTo = probNet.getNode(variableTo.getName());
-        probNet.addLink(nodeFrom, nodeTo, isDirected);
-        this.link = probNet.getLink(nodeFrom, nodeTo, isDirected);
-        if (updatePotentials) {
-            nodeTo.setPotentials(newPotentials);
-        }
     }
     
     /**

@@ -65,11 +65,6 @@ public class PurposeEdit extends PNEdit {
 		node.setPurpose(newPurpose);
 	}
     
-    @Override public void undo() {
-		super.undo();
-		node.setPurpose(lastPurpose);
-	}
-
 	/**
 	 * Gets the new purpose after the edition
 	 *

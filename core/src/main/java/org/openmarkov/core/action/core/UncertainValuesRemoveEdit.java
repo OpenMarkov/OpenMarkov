@@ -17,8 +17,6 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.action.base.PNEdit;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -31,8 +29,6 @@ import java.util.List;
  */
 
 @SuppressWarnings("serial") public class UncertainValuesRemoveEdit extends PNEdit {
-
-	private final List<UncertainValue> oldUncertainColumn;
 
 	private final int basePosition;
 
@@ -57,10 +53,6 @@ import java.util.List;
 
 		wasNullOldUncertainColumn = !hasUncertainValues(auxUncertainTable);
 
-		UncertainValue[] oldUncertainColumnArray = (wasNullOldUncertainColumn ? null : auxUncertainTable);
-
-		oldUncertainColumn = new ArrayList<>();
-        Collections.addAll(oldUncertainColumn, oldUncertainColumnArray);
 		TablePotential auxPotential = getTablePotential(potential);
 		this.basePosition = getBasePosition(auxPotential,configuration,potential instanceof ExactDistrPotential);
 
@@ -126,18 +118,6 @@ import java.util.List;
 		return getTablePotential(getPotential());
 	}
 	
-	@Override public void undo() {
-		super.undo();
-
-		TablePotential potential = getTablePotential();
-
-		UncertainValue[] table = potential.getUncertainValues();
-		if (table == null) {
-        }
-		//Restore the elements of the uncertain column
-		potential.placeUncertainColumn(oldUncertainColumn,getVariable(),basePosition);
-	}
-    
     private static boolean hasUncertainValues(UncertainValue[] auxUncertainTable) {
 		boolean hasUncertainValues;
 		if ((auxUncertainTable == null) || (auxUncertainTable.length == 0)) {
@@ -150,5 +130,4 @@ import java.util.List;
 		}
 		return hasUncertainValues;
 	}
-
 }

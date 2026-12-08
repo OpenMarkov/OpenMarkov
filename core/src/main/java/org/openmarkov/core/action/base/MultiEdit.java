@@ -11,12 +11,11 @@ import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.model.network.ProbNet;
 
 import java.util.Iterator;
-import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /**
- * An edit made of several sub-edits, which are done and redone in order and undone in reverse order.
+ * An edit made of several sub-edits, which are done in order.
  */
 public abstract sealed class MultiEdit extends PNEdit permits CompoundPNEdit, ListPNEdit, MultiStepEdit {
     
@@ -44,19 +43,6 @@ public abstract sealed class MultiEdit extends PNEdit permits CompoundPNEdit, Li
         for (PNEdit pnEdit : this.getEdits().toList()) {
             pnEdit.checkConstraintsWillBeMet(constraintChecker);
         }
-    }
-    
-    
-    @Override public final void redo() {
-        this.getEdits().forEach(PNEdit::redo);
-        this.setTypicalRedo(false);
-        super.redo();
-    }
-    
-    @Override public final void undo() {
-        List<PNEdit> edits = this.getEdits().toList();
-        edits.reversed().forEach(PNEdit::undo);
-        super.undo();
     }
     
 }

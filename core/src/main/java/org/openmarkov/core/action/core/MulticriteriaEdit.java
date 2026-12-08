@@ -7,7 +7,6 @@
 
 package org.openmarkov.core.action.core;
 
-import org.openmarkov.core.developmentStaticAnalysis.ToCheck;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.ProbNet;
@@ -57,26 +56,4 @@ public class MulticriteriaEdit extends PNEdit {
 		probNet.getInferenceOptions().setMultiCriteriaOptions(this.newMulticriteriaOptions);
 
 	}
-    
-    @Override public void undo() {
-		super.undo();
-		//probNet.setDecisionCriteria(oldDecisionCriteria);
-		for (Criterion oldCriterion : probNet.getDecisionCriteria()) {
-			for (Criterion newCriterion : this.oldDecisionCriteria) {
-				if (oldCriterion.isNamed(newCriterion.getCriterionName())) {
-					oldCriterion.copy(newCriterion);
-				}
-			}
-		}
-		probNet.getInferenceOptions().setMultiCriteriaOptions(this.oldMulticriteriaOptions);
-	}
-	
-	@ToCheck(reasonKind = ToCheck.ReasonKind.PROBABLE_BUG,
-			reasonDescription = "This calls super.redo, which will call doEdit if this edit is 'typicalRedo', and then " +
-					"it calls doEdit. This looks like it is redoing the edit 2 times, which might lead to inconsistencies")
-	@Override public void redo() {
-		super.redo();
-		doEdit();
-	}
-
 }

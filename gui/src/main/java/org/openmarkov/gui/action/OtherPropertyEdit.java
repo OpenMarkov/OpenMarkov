@@ -23,8 +23,7 @@ import java.util.Objects;
 import java.util.stream.IntStream;
 
 /**
- * Edit that adds, removes, renames or moves up or down one of the additional properties of a node or of a network,
- * supporting undo.
+ * Edit that adds, removes, renames or moves up or down one of the additional properties of a node or of a network.
  *
  * @author agoni
  * @version 1.1
@@ -139,14 +138,6 @@ public class OtherPropertyEdit extends PNEdit {
         }
     }
     
-    @Override public void redo() {
-        this.setProperties(this.newProperties);
-    }
-    
-    @Override public void undo() {
-        this.setProperties(this.oldProperties);
-    }
-    
     private void setProperties(Map<String, String> newProperties) {
         if (this.node != null) {
             this.node.setAdditionalProperties(newProperties);
@@ -154,5 +145,4 @@ public class OtherPropertyEdit extends PNEdit {
             this.probNet.setAdditionalProperties(newProperties);
         }
     }
-    
 }

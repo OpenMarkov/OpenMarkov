@@ -5,8 +5,6 @@ import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.inference.MonteCarloOptions;
 import org.openmarkov.core.model.network.ProbNet;
 
-import javax.swing.undo.CannotUndoException;
-
 /**
  * Edit that replaces the Monte Carlo options of the network's inference options.
  * @author cmyago
@@ -14,12 +12,10 @@ import javax.swing.undo.CannotUndoException;
  */
 public class MonteCarloOptionsEdit extends PNEdit {
 
-    private MonteCarloOptions oldMonteCarloOptions;
 	private MonteCarloOptions newMonteCarloOptions;
 
 	public MonteCarloOptionsEdit(ProbNet probNet, MonteCarloOptions options) {
 		super(probNet);
-		this.oldMonteCarloOptions = probNet.getInferenceOptions().getMonteCarloOptions().clone();
 		this.newMonteCarloOptions = options;
 	}
 
@@ -27,19 +23,4 @@ public class MonteCarloOptionsEdit extends PNEdit {
 		probNet.getInferenceOptions().setMonteCarloOptions(this.newMonteCarloOptions);
 
 	}
-
-	@Override public void undo() throws CannotUndoException {
-		super.undo();
-		probNet.getInferenceOptions().setMonteCarloOptions(this.oldMonteCarloOptions);
-	}
-
-	@Override public void redo() {
-		super.redo();
-		try {
-			doEdit();
-		} catch (DoEditException e) {
-			e.printStackTrace();
-		}
-	}
-
 }

@@ -62,10 +62,6 @@ class CompoundEditIsRedoneOnFailTest {
             this.probNet.addNode(new Variable(this.name), NodeType.CHANCE);
         }
         
-        @Override public void undo() {
-            this.probNet.removeNode(this.probNet.getNode(this.name));
-        }
-        
         final String name;
         final boolean fails;
         

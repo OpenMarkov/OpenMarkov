@@ -11,7 +11,7 @@ import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.Node;
 
 /**
- * Edit that changes the decision criterion assigned to a node's variable, supporting undo.
+ * Edit that changes the decision criterion assigned to a node's variable.
  */
 @SuppressWarnings("serial") public class NodeDecisionCriteriaEdit extends PNEdit {
 
@@ -35,11 +35,5 @@ import org.openmarkov.core.model.network.Node;
 	@Override protected void doEdit() {
 		node.getVariable().setDecisionCriterion(newDecisionCriteria);
 	}
-    
-    @Override public void undo() {
-		super.undo();
-		node.getVariable().setDecisionCriterion(currentDecisionCriteria);
-	}
-
 }
 

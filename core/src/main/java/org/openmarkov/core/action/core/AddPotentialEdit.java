@@ -18,8 +18,7 @@ import java.util.stream.Collectors;
  * Edit that adds a potential to the node of its first variable (a potential with no variables becomes a
  * constant potential of the network). It also adds a chance node for each variable of the potential that is
  * not in the network, and the missing links between its variables: from each other variable to the first one,
- * or undirected between every pair if the network allows only undirected links. Undoing removes only the
- * potential.
+ * or undirected between every pair if the network allows only undirected links.
  */
 @SuppressWarnings("serial") public class AddPotentialEdit extends PNEdit {
 
@@ -37,11 +36,6 @@ import java.util.stream.Collectors;
 		probNet.addPotential(potential);
 	}
     
-    @Override public void undo() {
-		super.undo();
-		probNet.removePotential(potential);
-	}
-
 	public Potential getPotential() {
 		return potential;
 	}
@@ -55,5 +49,4 @@ import java.util.stream.Collectors;
 		}
 		return "null !!!!";
 	}
-
 }

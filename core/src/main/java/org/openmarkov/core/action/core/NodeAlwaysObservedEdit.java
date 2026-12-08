@@ -50,11 +50,6 @@ import static org.openmarkov.core.model.network.constraint.NoAlwaysObservedDesce
         node.setAlwaysObserved(newAlwaysObserved);
     }
     
-    @Override public void undo() {
-        super.undo();
-        node.setAlwaysObserved(lastAlwaysObserved);
-    }
-    
     public boolean getNewAlwaysObserved() {
         return newAlwaysObserved;
     }
@@ -66,5 +61,4 @@ import static org.openmarkov.core.model.network.constraint.NoAlwaysObservedDesce
     public Node getNode() {
         return node;
     }
-    
 }

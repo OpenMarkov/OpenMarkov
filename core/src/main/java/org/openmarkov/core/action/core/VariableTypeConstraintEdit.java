@@ -82,18 +82,4 @@ import java.util.List;
         }
         
     }
-    
-    @Override public void undo() {
-        super.undo();
-        
-        if (newVariableTypeConstraint != null) {
-            probNet.removeConstraint(newVariableTypeConstraint);
-        }
-        
-        if (lastConstraint != null) {
-            probNet.addConstraint(lastConstraint);
-        }
-        
-    }
-    
 }

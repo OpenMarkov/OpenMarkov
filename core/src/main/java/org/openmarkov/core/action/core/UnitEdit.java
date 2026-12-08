@@ -32,9 +32,4 @@ import org.openmarkov.core.action.base.PNEdit;
 	@Override protected void doEdit() {
 		node.getVariable().setUnit(newUnit);
 	}
-    
-    @Override public void undo() {
-		super.undo();
-		node.getVariable().setUnit(lastUnit);
-	}
 }

@@ -26,7 +26,6 @@ import org.openmarkov.core.model.network.constraint.NoDiscretizedChanceNodes;
 import org.openmarkov.core.model.network.constraint.OnlyDiscreteVariables;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
-import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.operation.PotentialOperations;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
@@ -78,9 +77,8 @@ public class VariableTypeEdit extends MultiStepEdit {
         // Save the current states and interval
         var originalStates = node.getVariable().getStates();
         var originalVariableType = node.getVariable().getVariableType();
-        var originalPartitionedInterval = node.getVariable().getPartitionedInterval();
         
-        stepExecuter.execute(new RawSetType(originalStates, originalVariableType, originalPartitionedInterval));
+        stepExecuter.execute(new RawSetType(originalStates, originalVariableType));
         
         if (originalVariableType != newType) {
             switch (originalVariableType) {
@@ -99,7 +97,7 @@ public class VariableTypeEdit extends MultiStepEdit {
                                 node.getVariable().getDefaultInterval(node.getVariable().getNumStates()),
                                 Variable.getDefaultBelongs(node.getVariable().getNumStates())
                         );
-                        stepExecuter.execute(new RawSetPartitionedInterval(interval, originalPartitionedInterval));
+                        stepExecuter.execute(new RawSetPartitionedInterval(interval));
                     }
                 }
                 case EVENT -> {
@@ -139,11 +137,9 @@ public class VariableTypeEdit extends MultiStepEdit {
             for (Node child : probNet.getChildren(node)) {
                 Link<Node> link = probNet.getLink(node, child, true);
                 if (LinkOperations.hasRevealingConditions(link)) {
-                    var originalRevealingIntervals = link.getRevealingIntervals();
-                    var originalRevealingStates = link.getRevealingStates();
                     var newRevealingIntervals = new ArrayList<PartitionedInterval>();
                     var newRevealingStates = new ArrayList<State>();
-                    stepExecuter.execute(new RawSetRevelation(link, newRevealingIntervals, newRevealingStates, originalRevealingIntervals, originalRevealingStates));
+                    stepExecuter.execute(new RawSetRevelation(link, newRevealingIntervals, newRevealingStates));
                 }
             }
 
@@ -213,13 +209,11 @@ public class VariableTypeEdit extends MultiStepEdit {
     private class RawSetType extends PNEdit {
         private final State[] originalStates;
         private final VariableType originalVariableType;
-        private final PartitionedInterval originalPartitionedInterval;
         
-        public RawSetType(State[] originalStates, VariableType originalVariableType, PartitionedInterval originalPartitionedInterval) {
+        public RawSetType(State[] originalStates, VariableType originalVariableType) {
             super(VariableTypeEdit.this.probNet);
             this.originalStates = originalStates;
             this.originalVariableType = originalVariableType;
-            this.originalPartitionedInterval = originalPartitionedInterval;
         }
         
         @Override protected void doEdit() {
@@ -229,32 +223,19 @@ public class VariableTypeEdit extends MultiStepEdit {
             node.getVariable().setVariableType(newType);
         }
         
-        @Override public void undo() {
-            node.getVariable().setVariableType(originalVariableType);
-            node.getVariable().setStates(originalStates);
-            node.getVariable().setPartitionedInterval(originalPartitionedInterval);
-        }
-        
-        
     }
     
     private class RawSetPartitionedInterval extends PNEdit {
         
         private final PartitionedInterval interval;
-        private final PartitionedInterval originalPartitionedInterval;
         
-        public RawSetPartitionedInterval(PartitionedInterval interval, PartitionedInterval originalPartitionedInterval) {
+        public RawSetPartitionedInterval(PartitionedInterval interval) {
             super(VariableTypeEdit.this.probNet);
             this.interval = interval;
-            this.originalPartitionedInterval = originalPartitionedInterval;
         }
         
         @Override protected void doEdit() {
             node.getVariable().setPartitionedInterval(interval);
-        }
-        
-        @Override public void undo() {
-            node.getVariable().setPartitionedInterval(originalPartitionedInterval);
         }
         
     }
@@ -262,25 +243,18 @@ public class VariableTypeEdit extends MultiStepEdit {
     private static class RawSetPotentialEdit extends PNEdit {
         
         private final @NotNull Node node;
-        private final @NotNull List<Potential> oldPotentials;
         private ArrayList<Potential> newPotentials;
         
         RawSetPotentialEdit(Node node, Potential potential) {
             super(node.getProbNet());
             this.node = node;
-            this.oldPotentials = node.getPotentials();
             this.newPotentials = new ArrayList<>(List.of(potential));
         }
         
         RawSetPotentialEdit(Node node, List<Potential> potentials) {
             super(node.getProbNet());
             this.node = node;
-            this.oldPotentials = node.getPotentials();
             this.newPotentials = new ArrayList<>(potentials);
-        }
-        
-        @Override public void undo() {
-            node.setPotentials(oldPotentials);
         }
         
         @Override protected void doEdit() {
@@ -295,39 +269,26 @@ public class VariableTypeEdit extends MultiStepEdit {
         private final Node to;
         private final boolean directed;
 
-        /**
-         * Returns the link of the network, looked up each time because undoing and redoing the drawing of the link
-         * replaces it by another object (error 27 of the pending list).
-         */
+        /** Returns the link of the network between the two nodes. */
         private Link<Node> link() {
             return probNet.getLink(from, to, directed);
         }
         private final ArrayList<PartitionedInterval> newRevealingIntervals;
         private final ArrayList<State> newRevealingStates;
-        private final List<PartitionedInterval> originalRevealingIntervals;
-        private final List<State> originalRevealingStates;
         
-        public RawSetRevelation(Link<Node> link, ArrayList<PartitionedInterval> newRevealingIntervals, ArrayList<State> newRevealingStates, List<PartitionedInterval> originalRevealingIntervals, List<State> originalRevealingStates) {
+        public RawSetRevelation(Link<Node> link, ArrayList<PartitionedInterval> newRevealingIntervals, ArrayList<State> newRevealingStates) {
             super(VariableTypeEdit.this.probNet);
             this.from = link.getFrom();
             this.to = link.getTo();
             this.directed = link.isDirected();
             this.newRevealingIntervals = newRevealingIntervals;
             this.newRevealingStates = newRevealingStates;
-            this.originalRevealingIntervals = originalRevealingIntervals;
-            this.originalRevealingStates = originalRevealingStates;
         }
         
         @Override protected void doEdit() {
             link().setRevealingIntervals(newRevealingIntervals);
             link().setRevealingStates(newRevealingStates);
         }
-        
-        @Override public void undo() {
-            link().setRevealingIntervals(originalRevealingIntervals);
-            link().setRevealingStates(originalRevealingStates);
-        }
-        
         
     }
     
@@ -337,10 +298,7 @@ public class VariableTypeEdit extends MultiStepEdit {
         private final Node to;
         private final boolean directed;
 
-        /**
-         * Returns the link of the network, looked up each time because undoing and redoing the drawing of the link
-         * replaces it by another object (error 27 of the pending list).
-         */
+        /** Returns the link of the network between the two nodes. */
         private Link<Node> link() {
             return probNet.getLink(from, to, directed);
         }
@@ -352,19 +310,9 @@ public class VariableTypeEdit extends MultiStepEdit {
             this.directed = link.isDirected();
         }
         
-        TablePotential newRestrictionPotential;
-        TablePotential oldRestrictionPotential;
-        
         @Override protected void doEdit() {
-            oldRestrictionPotential = link().getRestrictionsPotential();
-            link().setRestrictionsPotential(newRestrictionPotential);
+            link().setRestrictionsPotential(null);
         }
-        
-        @Override public void undo() {
-            newRestrictionPotential = link().getRestrictionsPotential();
-            link().setRestrictionsPotential(oldRestrictionPotential);
-        }
-        
         
     }
 }

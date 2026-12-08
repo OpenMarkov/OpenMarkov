@@ -13,8 +13,8 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Edit that moves the nodes of a {@link ProbNet} to the positions given in a map from node name to position,
- * supporting undo. It does not need any {@code VisualNode}, so it can be used on a network that is not drawn yet, such
+ * Edit that moves the nodes of a {@link ProbNet} to the positions given in a map from node name to position.
+ * It does not need any {@code VisualNode}, so it can be used on a network that is not drawn yet, such
  * as one just produced by a learning algorithm.
  */
 public class AutoArrangeEdit extends PNEdit {
@@ -22,7 +22,6 @@ public class AutoArrangeEdit extends PNEdit {
     private static final long serialVersionUID = 1L;
 
     private final List<String> namesNode = new ArrayList<>();
-    private final List<Point2D.Double> lastPositions = new ArrayList<>();
     private final List<Point2D.Double> newPositions  = new ArrayList<>();
 
     /**
@@ -35,18 +34,11 @@ public class AutoArrangeEdit extends PNEdit {
             Point2D.Double target = targetPositions.get(node.getName());
             if (target == null) continue;
             namesNode.add(node.getName());
-            lastPositions.add(new Point2D.Double(node.getCoordinateX(),
-                                                 node.getCoordinateY()));
             newPositions.add(target.clone());
         }
     }
 
     @Override protected void doEdit() {
         probNet.moveNode(namesNode, newPositions);
-    }
-
-    @Override public void undo() {
-        super.undo();
-        probNet.moveNode(namesNode, lastPositions);
     }
 }

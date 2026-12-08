@@ -74,17 +74,6 @@ import java.util.List;
         }
     }
     
-    @Override public void undo() {
-        super.undo();
-        //onlyTemporal
-        variable.setTimeSlice(lastTimeSlice);
-        //not only temporaL && not only atemporal but also set name and base name
-        if (lastTimeSlice == Integer.MIN_VALUE) {
-            variable.setBaseName(lastBaseName);
-            variable.setName(lastName);
-        }
-    }
-    
     /**
      * Gets the new name of the node
      *

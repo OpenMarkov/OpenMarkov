@@ -26,13 +26,4 @@ public class RemoveConstraintEdit extends PNEdit {
         }
 
     }
-
-    @Override public void undo() {
-        super.undo();
-
-        if (constraint != null) {
-            probNet.addConstraint(constraint);
-        }
-
-    }
 }

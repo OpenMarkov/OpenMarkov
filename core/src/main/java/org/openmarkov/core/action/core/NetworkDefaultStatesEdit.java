@@ -37,11 +37,4 @@ import org.openmarkov.core.action.base.PNEdit;
 			probNet.setDefaultStates(newDefaultStates);
 		}
 	}
-    
-    @Override public void undo() {
-		super.undo();
-		if (currentDefaultStates != null) {
-			probNet.setDefaultStates(currentDefaultStates);
-		}
-	}
 }

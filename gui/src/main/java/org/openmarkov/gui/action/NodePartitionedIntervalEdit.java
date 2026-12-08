@@ -55,11 +55,6 @@ public class NodePartitionedIntervalEdit extends PNEdit {
 	private double newValue;
 
 	/**
-	 * The last value contained in PartitionedInterval
-	 */
-	private double lastValue;
-
-	/**
      * Creates the edit for the lower or upper limit of one subinterval.
 	 *
 	 * @param node        The node whose variable has the partitioned interval to be edited.
@@ -108,32 +103,6 @@ public class NodePartitionedIntervalEdit extends PNEdit {
 
 	}
     
-    @Override public void undo() {
-		super.undo();
-		switch (stateAction) {
-		case MODIFY_DELIMITER_INTERVAL:
-			if (lower) {
-				currentPartitionedInterval.changeLimit(indexState, currentPartitionedInterval.getLimit(indexState),
-						!currentPartitionedInterval.getBelongsToLeftSide(indexState));
-			} else {
-				currentPartitionedInterval
-						.changeLimit(indexState + 1, currentPartitionedInterval.getLimit(indexState + 1),
-								!currentPartitionedInterval.getBelongsToLeftSide(indexState + 1));
-			}
-			break;
-		case MODIFY_VALUE_INTERVAL:
-			if (lower)
-				currentPartitionedInterval.changeLimit(indexState, lastValue,
-						currentPartitionedInterval.getBelongsToLeftSide(indexState));
-			else
-				currentPartitionedInterval.changeLimit(indexState + 1, lastValue, currentPartitionedInterval.
-						getBelongsToLeftSide(indexState + 1));
-			break;
-
-		}
-
-	}
-
 	public Node getNode() {
 		return node;
 	}
@@ -151,5 +120,4 @@ public class NodePartitionedIntervalEdit extends PNEdit {
 	public Double getNewValue() {
 		return newValue;
 	}
-
 }

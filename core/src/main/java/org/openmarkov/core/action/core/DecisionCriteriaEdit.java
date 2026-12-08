@@ -29,7 +29,6 @@ import java.util.List;
     private final List<Criterion> lastCriteria;
     private final Criterion modifiedCriterion;
     private final @Nullable String newName;
-    private final String lastName;
     
     /**
      * @param newName the new name of the criterion; used only with {@link StateAction#RENAME}
@@ -37,7 +36,6 @@ import java.util.List;
     public DecisionCriteriaEdit(ProbNet probnet, StateAction stateAction, Criterion modifiedCriterion, String newName) {
         super(probnet);
         this.modifiedCriterion = modifiedCriterion;
-        this.lastName = modifiedCriterion.getCriterionName();
         
         if (stateAction == StateAction.ADD) {
             this.newName = modifiedCriterion.getCriterionName();
@@ -98,13 +96,5 @@ import java.util.List;
     
     public List<Criterion> getLastCriteria() {
         return lastCriteria;
-    }
-    
-    @Override public void undo() {
-        super.undo();
-        if (stateAction == StateAction.RENAME) {
-            modifiedCriterion.setCriterionName(lastName);
-        }
-        probNet.setDecisionCriteria(new ArrayList<>(lastCriteria));
     }
 }

@@ -9,7 +9,6 @@ package org.openmarkov.core.action.base;
 
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
-import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.localize.ClassLocalizable;
 import org.openmarkov.core.model.network.ProbNet;
 
@@ -107,8 +106,6 @@ public abstract class PNEdit implements ClassLocalizable {
      * {@code ProbNet} over which the operations are defined.
      */
     protected ProbNet probNet;
-    
-    private boolean typicalRedo = true;
 
     // Constructor
     
@@ -127,36 +124,6 @@ public abstract class PNEdit implements ClassLocalizable {
     
     public final void setProbNet(ProbNet probNet) {
         this.probNet = probNet;
-    }
-    
-    /**
-     * With {@code false}, the next call to the default {@link #redo()} does not call {@link #doEdit()}; for
-     * subclasses that redo the edit themselves.
-     */
-    protected final void setTypicalRedo(boolean redo) {
-        typicalRedo = redo;
-    }
-    
-    /**
-     * Applies this edit again. This default calls {@link #doEdit()} (see {@link #setTypicalRedo(boolean)}) and
-     * turns a {@link DoEditException} into an {@link UnreachableException}. The history does not call it.
-     */
-    public void redo() {
-        if (typicalRedo) {
-            try {
-                doEdit();
-            } catch (DoEditException e) {
-                throw new UnreachableException(e);
-            }
-        } else {
-            typicalRedo = true;
-        }
-    }
-    
-    /**
-     * Reverts the changes this edit made to the network. This default does nothing. The history does not call it.
-     */
-    public void undo() {
     }
     
     private boolean belongsToACompoundEdit = false;

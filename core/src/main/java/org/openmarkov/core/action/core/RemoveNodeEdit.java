@@ -16,8 +16,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.action.base.UsesVariable;
 
 /**
- * Edit that removes a node, and every link that touches it, from a {@code ProbNet}. Undoing re-adds the node
- * but not its links, so the links must be removed first by edits of their own, as {@link CRemoveNodeEdit} does.
+ * Edit that removes a node, and every link that touches it, from a {@code ProbNet}.
  */
 @SuppressWarnings("serial") public class RemoveNodeEdit extends PNEdit implements UsesVariable {
     
@@ -55,11 +54,6 @@ import org.openmarkov.core.action.base.UsesVariable;
         
     }
     
-    @Override public void undo() {
-        super.undo();
-        probNet.addNode(node);
-    }
-    
     public NodeType getNodeType() {
         return node.getNodeType();
     }
@@ -74,5 +68,4 @@ import org.openmarkov.core.action.base.UsesVariable;
         }
         return "RemoveNodeEdit: " + variable.getName();
     }
-    
 }

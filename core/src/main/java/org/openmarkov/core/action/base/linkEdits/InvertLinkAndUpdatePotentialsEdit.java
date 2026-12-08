@@ -11,7 +11,6 @@ import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -63,19 +62,6 @@ public final class InvertLinkAndUpdatePotentialsEdit extends BaseLinkEdit {
     private final Node parent;
 	// y (child) node
     private final Node child;
-	// Parent node's old potentials
-	private List<Potential> parentsOldPotentials;
-	// Child node's old potentials
-	private List<Potential> childsOldPotentials;
-    // Parent node's new potentials
-    private TablePotential parentNewPotential;
-    // Child node's new potentials
-    private TablePotential childNewPotential;
-    // The links the nodes get when they share their parents
-    private List<Link<Node>> sharedParentLinks;
-    // The order of the links of the nodes involved, before and after the edit
-    private Graph.Order<Node> orderBefore;
-    private Graph.Order<Node> orderAfter;
 
 	// Constructor
 
@@ -240,58 +226,15 @@ public final class InvertLinkAndUpdatePotentialsEdit extends BaseLinkEdit {
         newPotentialOfParent.setPotentialRole(PotentialRole.CONDITIONAL_PROBABILITY);
 
         // Nothing has been changed so far
-        sharedParentLinks = newLinks;
-        parentsOldPotentials = oldPotentialsOfParent;
-        childsOldPotentials = oldPotentialsOfChild;
-        childNewPotential = newPotentialOfChild;
-        parentNewPotential = newPotentialOfParent;
-        orderBefore = probNet.linkOrderOf(nodesInvolved());
-
         probNet.removeLink(parent, child, true);
         probNet.addLink(child, parent, true);
-		for (Link<Node> link : sharedParentLinks) {
+		for (Link<Node> link : newLinks) {
             probNet.addLink(link.getFrom(), link.getTo(), true);
 		}
-        child.setPotential(childNewPotential);
-        parent.setPotential(parentNewPotential);
-        orderAfter = probNet.linkOrderOf(nodesInvolved());
+        child.setPotential(newPotentialOfChild);
+        parent.setPotential(newPotentialOfParent);
 	}
-
-    /** @return the two nodes of the link and the parents that get a new link */
-    private Set<Node> nodesInvolved() {
-        Set<Node> nodes = new LinkedHashSet<>(List.of(parent, child));
-        for (Link<Node> link : sharedParentLinks) {
-            nodes.add(link.getFrom());
-        }
-        return nodes;
-    }
 	
-	@Override public void undo() {
-		super.undo();
-        probNet.removeLink(child, parent, true);
-        probNet.addLink(parent, child, true);
-        for (Link<Node> link : sharedParentLinks) {
-            probNet.removeLink(link.getFrom(), link.getTo(), true);
-        }
-        probNet.restoreLinkOrder(orderBefore);
-        parent.setPotentials(parentsOldPotentials);
-        child.setPotentials(childsOldPotentials);
-    }
-
-
-    @Override public void redo() {
-	    setTypicalRedo(false);
-        super.redo();
-        probNet.removeLink(parent, child, true);
-        probNet.addLink(child, parent, true);
-        for (Link<Node> link : sharedParentLinks) {
-            probNet.addLink(link.getFrom(), link.getTo(), true);
-        }
-        probNet.restoreLinkOrder(orderAfter);
-        parent.setPotential(parentNewPotential);
-        child.setPotential(childNewPotential);
-    }
-
 	/**
 	 * Method to compare two InvertLinkAndUpdatePotentialsEdits comparing the names of
 	 * the source and destination variable alphabetically.
@@ -327,5 +270,4 @@ public final class InvertLinkAndUpdatePotentialsEdit extends BaseLinkEdit {
         return new InvertLinkAndUpdatePotentialsEdit(getProbNet(), getVariableTo(),
                                                      getVariableFrom());
 	}
-
 }

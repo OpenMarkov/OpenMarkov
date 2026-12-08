@@ -12,7 +12,7 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.PartitionedInterval;
 
 /**
- * Edit that replaces the partitioned interval of a node's variable, supporting undo.
+ * Edit that replaces the partitioned interval of a node's variable.
  */
 @SuppressWarnings("serial") public class PartitionedIntervalEdit extends PNEdit {
 
@@ -39,9 +39,4 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 		node.getVariable().setPartitionedInterval(newPartitionedInterval);
 
 	}
-	@Override public void undo() {
-		super.undo();
-		node.getVariable().setPartitionedInterval(currentPartitionedInterval);
-	}
-
 }

@@ -14,10 +14,6 @@ import org.openmarkov.core.model.network.Node;
 @SuppressWarnings("serial") public class EventNodeAlwaysAppendEdit extends PNEdit {
 
 	/**
-	 * The last 'alwaysAppend' before the edition
-	 */
-	private boolean lastAlwaysAppend;
-	/**
 	 * The new 'alwaysAppend' after the edition
 	 */
 	private boolean newAlwaysAppend;
@@ -28,7 +24,6 @@ import org.openmarkov.core.model.network.Node;
 
 	public EventNodeAlwaysAppendEdit(Node node, boolean newAlwaysAppend) {
 		super(node.getProbNet());
-		this.lastAlwaysAppend = node.isAlwaysAppend();
 		this.newAlwaysAppend = newAlwaysAppend;
 		this.node = node;
 	}
@@ -36,11 +31,4 @@ import org.openmarkov.core.model.network.Node;
 	@Override public void doEdit() throws DoEditException {
 		node.setAlwaysAppend(newAlwaysAppend);
 	}
-
-	@Override public void undo() {
-		super.undo();
-		node.setAlwaysAppend(lastAlwaysAppend);
-	}
-
-
 }

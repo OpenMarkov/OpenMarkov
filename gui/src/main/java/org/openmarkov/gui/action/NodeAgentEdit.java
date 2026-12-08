@@ -11,7 +11,7 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.StringWithProperties;
 
 /**
- * Edit that changes the agent assigned to a node's variable, supporting undo.
+ * Edit that changes the agent assigned to a node's variable.
  *
  * @author myebra
  */
@@ -37,10 +37,4 @@ import org.openmarkov.core.model.network.StringWithProperties;
 	@Override protected void doEdit() {
 		node.getVariable().setAgent(newAgent);
 	}
-    
-    @Override public void undo() {
-		super.undo();
-		node.getVariable().setAgent(currentAgent);
-	}
-
 }

@@ -240,12 +240,7 @@ class RemoveLinkEditPropertyTest {
         assertThat(potVars).doesNotContain(g.vA());
     }
 
-    /**
-     * After removeLink + undo + redo, node B must still have exactly ONE potential.
-     * Without a proper redo(), the default {@code PNEdit.redo()} re-runs {@code doEdit()},
-     * appending a second batch to the persistent {@code newPotentials} list and leaving B
-     * with two potentials. The existing redo tests only inspect {@code getFirst()}.
-     */
+    /** After removeLink + undo + redo, node B must still have exactly ONE potential. */
     @Property
     void afterUndoRedo_childHasExactlyOnePotential(
             @ForAll @IntRange(min = 2, max = 5) int sA,

@@ -34,9 +34,4 @@ import org.openmarkov.core.model.network.Node;
     @Override protected void doEdit() {
         node.setComment(newComment);
     }
-    
-    @Override public void undo() {
-        super.undo();
-        node.setComment(currentComment);
-    }
 }

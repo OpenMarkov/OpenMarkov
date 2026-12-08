@@ -87,16 +87,5 @@ public class ChangeNodeTypeEdit extends MultiStepEdit {
             }
         }
         
-        @Override public void undo() {
-            this.node.setNodeType(this.oldNodeType);
-        }
-        
-        @Override public void redo() {
-            this.node.setNodeType(this.newNodeType);
-        }
-        
-        
-
     }
-    
 }

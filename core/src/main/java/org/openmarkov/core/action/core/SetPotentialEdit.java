@@ -54,7 +54,8 @@ public class SetPotentialEdit extends PNEdit {
     
     
     /**
-     * Creates an edit whose undo sets {@code lastPotential}, whatever potentials the node has now.
+     * Creates an edit with {@code lastPotential} as the potential that the node had, whatever potentials it has
+     * now.
      */
     public SetPotentialEdit(Node node,
                             Potential lastPotential,
@@ -73,16 +74,4 @@ public class SetPotentialEdit extends PNEdit {
     @Override protected void doEdit() {
          LinkRestrictionPotentialOperations.setPotentialWithRestrictions(node,newPotential);
     }
-    
-    @Override public void undo() {
-        super.undo();
-        LinkRestrictionPotentialOperations.setPotentialWithRestrictions(node,lastPotential);
-    }
-    
-    
-    @Override public void redo() {
-        super.redo();
-        LinkRestrictionPotentialOperations.setPotentialWithRestrictions(node,newPotential);
-    }
-    
 }

@@ -11,17 +11,13 @@ import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
-import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.Potential;
-import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.operation.PotentialOperations;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
@@ -39,10 +35,6 @@ import java.util.List;
  */
 public final class RemoveLinkEdit extends BaseLinkEdit {
     
-    /**
-     * The removed link, kept to restore its restrictions, revealing states and revealing intervals on undo.
-     */
-    private Link<Node> link;
     /**
      * parent node
      */
@@ -74,7 +66,6 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
         node2 = probNet.getNode(variable2);
         
         this.updatePotentials = updatePotentials;
-        this.link = null;
     }
     
     public RemoveLinkEdit(ProbNet probNet, Variable variable1, Variable variable2, boolean isDirected) {
@@ -89,7 +80,6 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
     }
     
     @Override protected void doEdit() throws DoEditException.CannotDoEditException {
-        this.link = probNet.getLink(node1, node2, isDirected);
         probNet.removeLink(node1, node2, isDirected);
         if (updatePotentials) {
             this.oldPotentials = node2.getPotentials();
@@ -185,39 +175,6 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
         return newPotential;
     }
 
-    @Override public void undo() {
-        super.undo();
-
-        if (updatePotentials) {
-            node2.setPotentials(oldPotentials);
-        }
-        probNet.addLink(variableFrom, variableTo, isDirected);
-        Link<Node> newLink = probNet.getLink(node1, node2, isDirected);
-        if (link != null && newLink != null) {
-            TablePotential restrictionsPotential = link.getRestrictionsPotential();
-            newLink.setRestrictionsPotential(restrictionsPotential);
-            List<State> revealingStates = link.getRevealingStates();
-            newLink.setRevealingStates(revealingStates);
-            List<PartitionedInterval> revealingIntervals = link.getRevealingIntervals();
-            newLink.setRevealingIntervals(revealingIntervals);
-        }
-    }
-
-    /**
-     * Removes the link again and, when potentials are updated, gives the child the potentials computed when
-     * the edit was done, without calling {@code doEdit()}.
-     */
-    @Override public void redo() {
-        setTypicalRedo(false);
-        super.redo();
-
-        this.link = probNet.getLink(node1, node2, isDirected);
-        probNet.removeLink(node1, node2, isDirected);
-        if (updatePotentials) {
-            node2.setPotentials(newPotentials);
-        }
-    }
-    
     /**
      * Method to compare two RemoveLinkEdits comparing the names of
      * the source and destination variable alphabetically.
@@ -252,5 +209,4 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
     public String toString() {
         return "Remove link between " + variableFrom.getName() + (isDirected ? " -> " : " -- ") + variableTo.getName();
     }
-    
 }

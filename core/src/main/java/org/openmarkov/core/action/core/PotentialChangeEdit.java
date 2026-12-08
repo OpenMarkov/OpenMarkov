@@ -41,15 +41,6 @@ public class PotentialChangeEdit extends PNEdit {
         node.addPotential(newPotential);
     }
 
-    @Override public void undo() {
-        super.undo();
-        node.removePotential(newPotential);
-        if (oldPotential != null) {
-            node.addPotential(oldPotential);
-        }
-    }
-    
-    
     /**
      * @return A {@code String} with the variables of both potentials.
      */
@@ -64,5 +55,4 @@ public class PotentialChangeEdit extends PNEdit {
     public Potential getOldPotential() {
         return oldPotential;
     }
-    
 }

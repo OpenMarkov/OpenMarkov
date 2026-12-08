@@ -45,16 +45,6 @@ import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
     }
     
 	/**
-	 * Undo the edition by removing the existing link and adding
-	 * a new undirected link between the same two variables.
-	 */
-	@Override public void undo() {
-		super.undo();
-        probNet.removeLink(variableFrom, variableTo, true);
-        probNet.addLink(variableFrom, variableTo, false);
-    }
-
-	/**
 	 * Method to compare two OrientLinkEdits comparing the names of
 	 * the source and destination variables alphabetically.
 	 * @param obj the edit to compare with

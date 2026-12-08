@@ -21,10 +21,7 @@ import org.openmarkov.core.model.network.State;
 	private final Node to;
 	private final boolean directed;
 
-	/**
-	 * Returns the link of the network, looked up each time because undoing and redoing the drawing of the link
-	 * replaces it by another object (error 27 of the pending list).
-	 */
+	/** Returns the link of the network between the two nodes. */
 	private Link<Node> link() {
 		return probNet.getLink(from, to, directed);
 	}
@@ -54,15 +51,4 @@ import org.openmarkov.core.model.network.State;
 			link().removeRevealingState(newState);
 		}
 	}
-    
-    @Override public void undo() {
-		super.undo();
-		if (selected) {
-			link().removeRevealingState(newState);
-		} else {
-			link().addRevealingState(newState);
-
-		}
-	}
-
 }

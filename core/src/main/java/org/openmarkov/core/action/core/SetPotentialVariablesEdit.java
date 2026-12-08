@@ -23,7 +23,7 @@ public class SetPotentialVariablesEdit extends PNEdit {
 	private final List<Variable> oldVariables;
 	private final List<Variable> newVariables;
 	private final Node node;
-	/** Reference to the potential that existed before doEdit(); used for undo. */
+	/** The first potential of the node when the edit is created. */
 	private final Potential oldPotential;
 
 	public SetPotentialVariablesEdit(Node node, List<Variable> newVariables) {
@@ -46,18 +46,6 @@ public class SetPotentialVariablesEdit extends PNEdit {
 			node.setPotential(reordered);
 		} else {
 			oldPotential.setVariables(newVariables); // fallback: broken but doesn't crash
-		}
-	}
-
-	@Override public void undo() {
-		super.undo();
-		Potential current = node.getPotentials().getFirst();
-		if (current == oldPotential) {
-			// doEdit() used the fallback setVariables() path — restore old variable list
-			oldPotential.setVariables(oldVariables);
-		} else {
-			// doEdit() created a new reordered potential — restore the original
-			node.setPotential(oldPotential);
 		}
 	}
 }

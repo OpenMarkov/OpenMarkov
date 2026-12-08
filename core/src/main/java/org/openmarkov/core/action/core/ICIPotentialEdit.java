@@ -21,16 +21,13 @@ import org.openmarkov.core.action.base.PNEdit;
     private final ICIPotential potential;
 	private Variable variable = null;
 	private double[] noisyParameters = null;
-	private double[] oldNoisyParameters = null;
 	private double[] leakyParameters = null;
-	private double[] oldLeakyParameters = null;
 	private final boolean isNoisyParameter;
 
 	public ICIPotentialEdit(ProbNet probNet, ICIPotential potential, Variable variable, double[] noisyParameters) {
 		super(probNet);
 		this.potential = potential;
 		this.variable = variable;
-		this.oldNoisyParameters = potential.getNoisyParameters(variable);
 		this.noisyParameters = noisyParameters;
 		this.isNoisyParameter = true;
 	}
@@ -38,7 +35,6 @@ import org.openmarkov.core.action.base.PNEdit;
 	public ICIPotentialEdit(ProbNet probNet, ICIPotential potential, double[] leakyParameters) {
 		super(probNet);
 		this.potential = potential;
-		this.oldLeakyParameters = potential.getLeakyParameters();
 		this.leakyParameters = leakyParameters;
 		this.isNoisyParameter = false;
 	}
@@ -51,15 +47,6 @@ import org.openmarkov.core.action.base.PNEdit;
 		}
 	}
     
-    @Override public void undo() {
-		super.undo();
-		if (isNoisyParameter) {
-			potential.setNoisyParameters(variable, oldNoisyParameters);
-		} else {
-			potential.setLeakyParameters(oldLeakyParameters);
-		}
-	}
-
 	public ICIPotential getPotential() {
 		return potential;
 	}
@@ -79,5 +66,4 @@ import org.openmarkov.core.action.base.PNEdit;
 	public boolean isNoisyParameter() {
 		return isNoisyParameter;
 	}
-
 }

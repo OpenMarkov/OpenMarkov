@@ -14,7 +14,7 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.PartitionedInterval;
 
 /*****
- * Edit that adds, removes or changes the revealing intervals of a link, supporting undo. ADD appends an interval that
+ * Edit that adds, removes or changes the revealing intervals of a link. ADD appends an interval that
  * starts where the last one ends, REMOVE deletes one, MODIFY_VALUE_INTERVAL sets the lower or upper limit of one, and
  * MODIFY_DELIMITER_INTERVAL switches whether that limit belongs to the interval.
  *
@@ -30,10 +30,7 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 	private final Node to;
 	private final boolean directed;
 
-	/**
-	 * Returns the link of the network, looked up each time because undoing and redoing the drawing of the link replaces
-	 * it by another object (error 27 of the pending list).
-	 */
+	/** Returns the link of the network between the two nodes. */
 	private Link<Node> link() {
 		return probNet.getLink(from, to, directed);
 	}
@@ -48,10 +45,6 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 	 */
 	private final double newValue;
 
-	/***
-	 * The old value of the limit
-	 */
-	private double oldValue;
 	/**
 	 * index of the row selected
 	 */
@@ -60,10 +53,6 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 	 * Indicates whether the lower limit or upper limit is modified
 	 */
 	private final boolean isLower;
-	/*****
-	 * The interval added by ADD or removed by REMOVE, which undo removes or puts back
-	 */
-	private PartitionedInterval lastInterval;
 
 	/**
 	 * Creates an edit that adds, removes or modifies a revealing interval of the link.
@@ -90,21 +79,17 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 
 		switch (stateAction) {
 		case ADD:
-			PartitionedInterval newPartitionedInterval = getNewPartitionedInterval();
-			lastInterval = newPartitionedInterval;
-			link().addRevealingInterval(newPartitionedInterval);
+			link().addRevealingInterval(getNewPartitionedInterval());
 
 			break;
 
 		case REMOVE: {
-			lastInterval = link().getRevealingIntervals().get(rowSelected);
 			link().getRevealingIntervals().remove(rowSelected);
 		}
 		break;
 		case MODIFY_VALUE_INTERVAL: {
 			PartitionedInterval currentPartitionedInterval = link().getRevealingIntervals().get(rowSelected);
 			int intervalIndex = isLower ? 0 : 1;
-			oldValue = currentPartitionedInterval.getLimits()[intervalIndex];
 			currentPartitionedInterval.getLimits()[intervalIndex] = newValue;
 
 		}
@@ -122,31 +107,6 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 
 	}
     
-    @Override public void undo() {
-		super.undo();
-		switch (stateAction) {
-		case ADD:
-			link().getRevealingIntervals().remove(lastInterval);
-			break;
-		case REMOVE:
-			link().getRevealingIntervals().add(rowSelected, lastInterval);
-			break;
-		case MODIFY_VALUE_INTERVAL: {
-			PartitionedInterval interval = link().getRevealingIntervals().get(rowSelected);
-			int intervalIndex = isLower ? 0 : 1;
-			interval.getLimits()[intervalIndex] = oldValue;
-		}
-		break;
-		case MODIFY_DELIMITER_INTERVAL: {
-			PartitionedInterval interval = link().getRevealingIntervals().get(rowSelected);
-			int intervalIndex = isLower ? 0 : 1;
-			interval.getBelongsToLeftSide()[intervalIndex] = !interval.getBelongsToLeftSide(intervalIndex);
-		}
-		break;
-		}
-
-	}
-
 	/**
 	 * Returns a new interval that starts where the last revealing interval of the link ends and goes up to plus
 	 * infinity, or from minus to plus infinity when the link has none. It does not add it to the link.
@@ -163,5 +123,4 @@ import org.openmarkov.core.model.network.PartitionedInterval;
         return new PartitionedInterval(!interval.getBelongsToLeftSide(1), interval.getLimit(1),
                                        Double.POSITIVE_INFINITY, false);
     }
-
 }

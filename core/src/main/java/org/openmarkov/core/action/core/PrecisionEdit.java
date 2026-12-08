@@ -18,9 +18,6 @@ import org.openmarkov.core.model.network.Node;
  */
 @SuppressWarnings("serial")
 public class PrecisionEdit extends PNEdit {
-	/**
-	 * The precision before the edit
-	 */
 	private final Double lastPrecision;
 	/**
 	 * The precision after the edit
@@ -41,11 +38,5 @@ public class PrecisionEdit extends PNEdit {
 	@Override protected void doEdit() {
 		node.getVariable().setPrecision(newPrecision);
 	}
-    
-    @Override public void undo() {
-		super.undo();
-		node.getVariable().setPrecision(lastPrecision);
-	}
-
 }
 

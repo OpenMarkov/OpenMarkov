@@ -41,11 +41,6 @@ import org.openmarkov.core.action.base.PNEdit;
 		node.setRelevance(newRelevance);
 	}
     
-    @Override public void undo() {
-		super.undo();
-		node.setRelevance(lastRelevance);
-	}
-
 	public double getNewRelevance() {
 		return newRelevance;
 	}

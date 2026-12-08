@@ -23,7 +23,7 @@ import java.util.List;
  * Edit that modifies a single cell value in the table of an ICI potential (independence of causal interactions, such
  * as noisy-OR or noisy-MAX), automatically redistributing probabilities across the column to ensure they sum to 1.
  * Supports both noisy parameters and leaky parameters. The potential is changed by an {@link ICIPotentialEdit} that
- * this edit executes; undoing this edit itself changes nothing.
+ * this edit executes.
  */
 @SuppressWarnings("serial") public class ICITablePotentialValueEdit extends PNEdit {
     
@@ -203,10 +203,6 @@ import java.util.List;
         iciPotentialEdit.executeEdit();
     }
     
-    @Override public void undo() {
-        super.undo();
-    }
-    
     /**
      * Fills the priority list, which must be empty, with the positions of the column of the edited cell.
      * The edited cell is placed last so it has the lowest priority during redistribution.
@@ -335,5 +331,4 @@ import java.util.List;
 		double positions = Math.pow( 10, (double) decimalPositions );
 		return Math.round( number * positions ) / positions;
 	}*/
- 
 }
