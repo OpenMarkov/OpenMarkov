@@ -1,0 +1,66 @@
+@startuml libreta-compuesta
+title Una edición compuesta con la libreta: «borrar un nodo»
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam defaultFontSize 12
+skinparam sequence {
+  ArrowColor #444444
+  LifeLineBorderColor #888888
+  ParticipantBorderColor #666666
+  ParticipantBackgroundColor #FAFAFA
+  ActorBorderColor #666666
+  ActorBackgroundColor #FAFAFA
+  GroupBackgroundColor #EEEEEE
+}
+skinparam noteBackgroundColor #FFFDF0
+skinparam noteBorderColor #C8AF3C
+
+actor "Usuario" as U
+participant "Borrar nodo\n(CRemoveNodeEdit)" as C
+participant "Quitar enlace\n(RemoveLinkEdit)" as L
+participant "Quitar nodo\n(RemoveNodeEdit)" as N
+participant "Libreta\n(ChangeJournal)" as J
+participant "Historial\n(PNESupport)" as H
+
+== Hacer ==
+U -> C : executeEdit()
+C -> J : open()
+J --> C : marca 0
+loop cada enlace del nodo
+  C -> L : executeEdit()
+  L -> J : open()
+  J --> L : marca k
+  L -> J : record(«enlace quitado»)
+  L -> J : close(marca k)
+  J --> L : sus apuntes
+end
+C -> N : executeEdit()
+N -> J : open(), record(«nodo quitado»), close(…)
+C -> J : close(marca 0)
+J --> C : todos los apuntes, también los de sus pasos
+C -> H : add(borrar nodo)
+note right of H
+  Una sola entrada. Los pasos
+  no entran solos en el historial.
+end note
+note over C, J
+  Si quitar el nodo falla, la vuelta atrás a la marca 0
+  devuelve también los enlaces ya quitados.
+end note
+
+== Deshacer ==
+U -> H : Deshacer
+alt la compuesta y todos sus pasos están pasados a la libreta
+  H -> C : undo()
+  C -> C : lee todos sus apuntes,\ndel último al primero
+else durante la migración, si algún paso no lo está
+  H -> C : undo()
+  C -> N : undo()
+  C -> L : undo(), un enlace tras otro
+end
+H -> H : avisa: deshecha la edición,\ny cada uno de sus pasos
+note over C, J #FFE0E0
+  <b>Nunca las dos cosas a la vez.</b> Si la compuesta lee todos sus apuntes y además
+  pide a cada paso que se deshaga, la red se deshace dos veces.
+end note
+@enduml

@@ -18,7 +18,10 @@ Abierta : operación básica / la apunta
 Abierta : empieza una edición de dentro / pone una marca
 Abierta : la de dentro termina / sus apuntes se quedan
 Abierta : la de dentro falla / vuelve a su marca
+Reproduciendo : operación básica / ni la apunta ni avisa
 Cerrada -down-> Abierta : empieza una edición\n/ open()
+Cerrada -down-> Reproduciendo : deshacer, rehacer\no cancelar
+Reproduciendo -up-> Cerrada : termina\n/ avisa de la edición\ny de cada paso
 Abierta -up-> Cerrada : la edición de fuera termina\n/ todo entra en el historial\ncomo una sola entrada
 Abierta -up-> Cerrada : la edición de fuera falla\n/ vuelve al principio
 

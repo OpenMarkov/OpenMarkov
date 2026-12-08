@@ -15,7 +15,8 @@ skinparam noteBackgroundColor #FFFDF0
 skinparam noteBorderColor #C8AF3C
 
 actor "Usuario" as U
-participant "Historial" as H
+participant "Historial\n(PNESupport)" as H
+participant "Libreta\n(ChangeJournal)" as J
 participant "Edición\n(PNEdit)" as E
 participant "Apuntes\nde la edición" as A
 participant "Red y sus partes" as R
@@ -23,25 +24,30 @@ participant "Quien escucha\n(dibujo, aprendizaje)" as O
 
 == Deshacer ==
 U -> H : Deshacer
+H -> J : empieza a reproducir
 H -> E : undo()
 loop del último apunte al primero
   E -> A : undo()
   A -> R : vuelve a poner el mismo enlace,\nen el mismo sitio de cada lista
 end
-E -> O : aviso: edición deshecha
+H -> J : termina de reproducir
+H -> O : aviso: edición deshecha,\ny cada uno de sus pasos
 
 == Rehacer ==
 U -> H : Rehacer
+H -> J : empieza a reproducir
 H -> E : redo()
 loop del primer apunte al último
   E -> A : redo()
   A -> R : vuelve a quitar ese mismo enlace
 end
-E -> O : aviso: edición rehecha
+H -> J : termina de reproducir
+H -> O : aviso: edición rehecha,\ny cada uno de sus pasos
 
-note over E, R
+note over J, R
   Rehacer <b>no vuelve a calcular</b> la edición: repite lo que quedó apuntado.
   Usa los mismos objetos, así que la red queda igual que tras hacerla.
-  Hacer, deshacer y rehacer salen por el mismo sitio y avisan del mismo modo.
+  Mientras reproduce, la libreta no apunta nada. Deshacer, rehacer y cancelar
+  entran por el historial y avisan siempre <b>después</b> de cambiar la red.
 end note
 @enduml

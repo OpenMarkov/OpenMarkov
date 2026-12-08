@@ -420,7 +420,9 @@ impide ninguno de ellos.
 > Cómo se hace una edición, y qué pasa si falla:
 > [libreta-hacer](../plan-de-cambios/libreta-hacer.png). Deshacer y rehacer:
 > [libreta-deshacer-rehacer](../plan-de-cambios/libreta-deshacer-rehacer.png). Ediciones dentro de
-> otras: [libreta-estados](../plan-de-cambios/libreta-estados.png). Por qué el diseño de ahora da
+> otras: [libreta-estados](../plan-de-cambios/libreta-estados.png),
+> [libreta-compuesta](../plan-de-cambios/libreta-compuesta.png) y
+> [libreta-dialogo](../plan-de-cambios/libreta-dialogo.png). Por qué el diseño de ahora da
 > tantos errores: [causas-hoy](../plan-de-cambios/causas-hoy.png) y
 > [deshacer-hoy](../plan-de-cambios/deshacer-hoy.png).
 

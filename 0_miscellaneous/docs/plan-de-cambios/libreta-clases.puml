@@ -50,6 +50,10 @@ class "Nombre cambiado,\nnodo quitado, …" as Others {
   operación básica
 }
 
+abstract class "Edición compuesta\n(MultiEdit)" as Multi {
+  - pasos : lista de PNEdit
+}
+
 class "Red y sus partes\n(ProbNet, Graph, Node, Link, Variable…)" as Red {
   + removeLink(enlace)
   + setPotentials(nodo, relaciones)
@@ -64,6 +68,15 @@ PNEdit --> Libreta : abre y cierra
 Red --> Libreta : cada operación básica\napunta cómo volver atrás
 Libreta o-- "*" Change
 PNEdit o-- "*" Change : se queda con los suyos\nal terminar
+PNEdit <|-- Multi
+Multi o-- "*" PNEdit : pasos
+
+note bottom of Multi
+  Guarda sus pasos para avisar de cada uno.
+  Sus apuntes incluyen los de sus pasos;
+  la lista empaquetada de un diálogo toma
+  los de sus pasos, uno tras otro.
+end note
 
 note right of Red
   Cada operación básica escribe su vuelta atrás
