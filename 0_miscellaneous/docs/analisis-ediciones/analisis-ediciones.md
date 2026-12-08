@@ -410,8 +410,8 @@ impide ninguno de ellos.
 > soporte de ediciones guarda el estado de la red antes y después de cada edición (`NetworkSnapshot`,
 > en `core.model.network`) y el historial se queda con la diferencia. Deshacer repone el estado de
 > antes sobre los mismos objetos y en el mismo sitio de cada lista; rehacer, el de después, sin
-> recalcular; y si `doEdit()` falla, se repone el de antes. El historial ya no llama al `undo()` ni al
-> `redo()` de las ediciones, y un dato nuevo del modelo entra solo en la foto. Cierra además D4, y P5
+> recalcular; y si `doEdit()` falla, se repone el de antes. Las ediciones ya no tienen `undo()` ni
+> `redo()` propios, y un dato nuevo del modelo entra solo en la foto. Cierra además D4, y P5
 > deja de hacer falta: una edición ejecutada dentro de otra es un paso suyo y no entra sola en el
 > historial. P3 y P4 siguen igual. Es la fase 4 del plan de cambios.
 >
