@@ -425,7 +425,6 @@
             <Title value="Domain"/>
         </DiscreteValuesTab>
         <EditPotentialTab>
-            <EditPotentialTitle value="Edit probability"/>
             <ImposePolicyTitle value="Impose policy"/>
             <EditPolicyTitle value="Edit policy"/>
             <Goal>

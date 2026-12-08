@@ -84,10 +84,15 @@ public class PotentialEditDialog extends OkCancelDialog {
     }
     
     /**
-     * Returns the beginning of the title, which is followed by the name of the node.
+     * Returns the beginning of the title, which is followed by the name of the node: as the menu entry that opens the
+     * dialog, «Edit» or «View», and «utility» for a utility node or «probability» for the others.
      */
     protected String getBaseTitle() {
-        return StringDatabase.getUniqueInstance().getString("NodePropertiesDialog.EditPotentialTab.EditPotentialTitle");
+        StringDatabase strings = StringDatabase.getUniqueInstance();
+        String action = strings.getString("NodePropertiesDialog.EditPotentialTab.Action." + (this.readOnly ? "View" : "Edit"));
+        String goal = strings.getString("NodePropertiesDialog.EditPotentialTab.Goal."
+                                                + (this.node.getNodeType() == NodeType.UTILITY ? "Utility" : "Probability"));
+        return action + " " + goal.toLowerCase();
     }
     
     public PotentialEditPanel getPotentialEditPanel() {
