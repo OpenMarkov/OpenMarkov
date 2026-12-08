@@ -117,12 +117,24 @@ public class Node implements Cloneable, ClassLocalizable {
      * utility node becomes numeric, and that of an event node becomes of type event.
      */
     public Node(ProbNet probNet, Variable variable, NodeType nodeType) {
+        this(probNet, variable, nodeType, true);
+    }
+    
+    /**
+     * Creates a node of {@code probNet} for a variable that a node of another network uses, and leaves the variable
+     * as it is. The node is not added to the network.
+     */
+    static Node sharingVariable(ProbNet probNet, Variable variable, NodeType nodeType) {
+        return new Node(probNet, variable, nodeType, false);
+    }
+    
+    private Node(ProbNet probNet, Variable variable, NodeType nodeType, boolean givesItsTypeToTheVariable) {
         this.probNet = probNet;
         this.variable = variable;
-        if (nodeType == NodeType.UTILITY) {
+        if (givesItsTypeToTheVariable && nodeType == NodeType.UTILITY) {
             this.variable.setVariableType(NUMERIC);
         }
-        if (nodeType == NodeType.EVENT) {
+        if (givesItsTypeToTheVariable && nodeType == NodeType.EVENT) {
             this.variable.setVariableType(EVENT);
         }
         this.nodeType = nodeType;

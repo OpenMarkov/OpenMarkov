@@ -43,8 +43,8 @@ final class ProbNetCopier {
             dest.addConstraint(constraint);
         }
         for (Node node : source.getNodes()) {
-            Variable variable = node.getVariable();
-            Node newNode = dest.addNode(variable, node.getNodeType());
+            Node newNode = Node.sharingVariable(dest, node.getVariable(), node.getNodeType());
+            dest.addNode(newNode);
             newNode.setPotentials(node.getPotentials());
             // The properties come from Node itself. Node.clone is not usable here because it
             // clones the variable, and a shallow copy shares it.
