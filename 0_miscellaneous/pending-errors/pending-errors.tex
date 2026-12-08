@@ -332,7 +332,7 @@ Los \hyperref[err:610]{errores~610} a \hyperref[err:615]{615} salen de pasar la 
 Los \hyperref[err:617]{errores~617} a \hyperref[err:623]{623} se encontraron al llevar a la versión en C++ y Qt los commits del 5 al 8 de diciembre: el \hyperref[err:617]{617}, al traer \texttt{e8853177}, los arreglos de los \hyperref[err:605]{errores~605} y \hyperref[err:606]{606}; el \hyperref[err:618]{618} y el \hyperref[err:619]{619}, al traer \texttt{e14c485e}, el del \hyperref[err:604]{604}; y los \hyperref[err:620]{620} a \hyperref[err:623]{623}, al dibujar allí, con sus clases, los diagramas que el Javadoc trajo el 5 de diciembre. El 617, el 618, el 619 y el 623 se han comprobado ejecutándolos con el código de \texttt{295e8c9b}, y el 620, el 621 y el 622 leyendo el de \texttt{61a9425f}; las líneas citadas son las de \texttt{61a9425f}. Un octavo fallo visto allí, que «Finish» del aprendizaje interactivo cierre sin aprender si se deshizo después de vaciarse la tabla, ya estaba en la lista: es el \hyperref[err:525]{error~525}.
 
 \paragraph{Errores añadidos el 8 de diciembre al cambiar el deshacer}
-Los \hyperref[err:624]{errores~624} a \hyperref[err:626]{626} y la \hyperref[nota:203]{nota~203} se vieron de paso al hacer que el historial deshaga con fotos de la red (\texttt{4217e812}): el \hyperref[err:624]{624}, al contar qué casos de la prueba de las ediciones cambian el fichero guardado; el \hyperref[err:625]{625} y la nota, al comprobar el cambio en la ventana; y el \hyperref[err:626]{626}, al pedir a Maven una prueba que no ejecuta por su nombre. Ninguno lo causa ese cambio.
+Los \hyperref[err:624]{errores~624} a \hyperref[err:626]{626} y la \hyperref[nota:203]{nota~203} se vieron de paso al hacer que el historial deshaga con fotos de la red (\texttt{4217e812}): el \hyperref[err:624]{624}, al contar qué casos de la prueba de las ediciones cambian el fichero guardado; el \hyperref[err:625]{625} y la nota, al comprobar el cambio en la ventana; y el \hyperref[err:626]{626}, al pedir a Maven una prueba que no ejecuta por su nombre. Ninguno lo causa ese cambio. El \hyperref[err:627]{627} y el \hyperref[err:628]{628} se vieron el mismo día, después de borrar el deshacer escrito en las ediciones (\texttt{3ae0341d}): el 627, al buscar si un usuario llega al fallo de la copia de una red con una utilidad sin criterio; el 628, porque la sonda que abre el editor de cada nodo tardaba cuatro segundos por nodo. Tampoco los causa ese cambio.
 
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
@@ -387,9 +387,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{624 errores}; 480 de ellos son defectos nuevos: 112 encontrados al
+La lista tiene \textbf{626 errores}; 482 de ellos son defectos nuevos: 114 encontrados al
 comprobar o corregir los demás, 144 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces y 1 al medir qué clases se cargan al arrancar. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 566 pequeños, 57 medios y 1 grandes.
-De los 624, 475 están ya corregidos y 2 están cerrados sin arreglo.
+De los 626, 475 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 203 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -400,7 +400,7 @@ El apéndice recoge además 203 notas con lo que se comprobó y no entra en la l
 \ref{sec:potenciales}. Operaciones con potenciales & 3 \\
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 26 \\
-\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 60 \\
+\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 61 \\
 \ref{sec:restricciones}. Restricciones de red & 4 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 30 \\
@@ -411,7 +411,7 @@ El apéndice recoge además 203 notas con lo que se comprobó y no entra en la l
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 62 \\
 \ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 82 \\
-\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 43 \\
+\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 44 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 34 \\
 \ref{sec:rendimiento}. Rendimiento & 5 \\
 \ref{sec:amua}. Exportación a Amua & 11 \\
@@ -529,6 +529,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:615]{615} & \textcolor{corregidoverde}{\textbf{Corregido}} · La inversión de enlaces del aprendizaje deja la red cambiada al fallar, pierde restricciones y repite variables & \texttt{core}, \texttt{learning} & M \hfill No\\
 \hyperref[err:617]{617} & Desde e8853177, abrir el menú de un enlace deja las utilidades de la red sin su intervalo & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:624]{624} & Siete casos de la prueba que deshace cada edición no comprueban nada: el fichero guardado no refleja su edición & \texttt{integration\allowbreak{}Tests} & S \hfill No\\
+\hyperref[err:627]{627} & Cambiar un nodo de azar a utilidad en sus propiedades lo deja sin criterio, y «Copy» da un error inesperado & \texttt{gui}, \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:restricciones}.\ Restricciones de red}}\\
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -1014,6 +1015,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:603]{603} & «Temporal evolution» se ofrece en redes que no puede evaluar y acaba en un error & \texttt{gui}, \texttt{inference}, \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:616]{616} & \textcolor{corregidoverde}{\textbf{Corregido}} · El orden de las herramientas con la misma prioridad en «Tools» cambia de una compilación a otra & \texttt{gui} & S \hfill No\\
 \hyperref[err:625]{625} & Tras deshacer hasta el estado guardado, «Save» sigue ofrecido hasta que se cambia de pestaña & \texttt{gui} & S \hfill No\\
+\hyperref[err:628]{628} & Con el tema «Sync with OS», en Linux, cada color se pregunta al escritorio con un programa aparte: pintar una tabla tarda cientos de veces más & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:textos}.\ Textos y títulos que se ven mal}}\\
 \hyperref[err:177]{177} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ayuda de atajos da dos teclas equivocadas, y una cierra el programa & \texttt{gui} & S \hfill No\\
 \hyperref[err:178]{178} & \textcolor{corregidoverde}{\textbf{Corregido}} · Pegar un nodo de sucesos donde no se admite da «\texttt{\textgreater\textgreater\textgreater{}\ eventNode\ is\ null\ \textless\textless\textless}» & \texttt{core} & S \hfill No\\
@@ -6003,6 +6005,58 @@ El deshacer de las siete funciona. Medido a mano el mismo día, por el historial
 Dar a cada uno de los siete casos una red en la que el fichero refleje la edición: una variable numérica para la unidad y la precisión, una red temporal para la duración del ciclo y las opciones temporales, una red de simulación de sucesos para las opciones de la simulación, y unas opciones con otros valores para las de varios criterios. Para quitar una regla hace falta una que el escritor guarde, contando con que se salta la primera (\hyperref[err:618]{error~618}). Y que las dos pruebas fallen cuando el fichero de después de la edición sea igual al de antes, para que un caso nuevo no pueda quedarse sin comprobar nada.
 
 Prueba: con esa comprobación añadida, los 77 casos pasan.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{626}
+\subsection[Cambiar un nodo de azar a utilidad en sus propiedades lo deja sin criterio, y «Copy» da un error inesperado]{En las propiedades de un nodo de azar de una red con criterios, pulsar el botón del tipo utilidad deja el nodo como utilidad sin criterio; después, «Copy» sobre cualquier selección de esa red enseña «Unexpected error», porque copiar hace una copia de la red y esa copia no admite una utilidad sin criterio}\label{err:627}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui, core
+\fichakey{Paquete}org.openmarkov.gui.action; org.openmarkov.core.model.network
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/action/ChangeNodeTypeEdit.java:80} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:346} \newline \path{core/src/main/java/org/openmarkov/core/model/network/Node.java:677-686} \newline \path{gui/src/main/java/org/openmarkov/gui/graphic/VisualNetwork.java:1204-1205} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/EditorInputHandler.java:694-697}
+\fichakey{Comprobado}Ejecutándolo el 8-12-2026 con el código de \texttt{a4593b38}: en la ventana principal abierta en una pantalla aparte, con \texttt{DAN-\allowbreak{}3-\allowbreak{}test-\allowbreak{}problem-\allowbreak{}1-\allowbreak{}0.\allowbreak{}pgmx} y el nodo \texttt{Symptom} (propiedades, botón del tipo utilidad, «OK», seleccionar todo y «Copy»); y, sin ventana, el mismo cambio de tipo en cada nodo de azar de las 148 redes .pgmx del repositorio que se leen
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:615]{error~615}
+\end{ficha}
+\paragraph{Qué pasa}
+Al crear un nodo de utilidad en una red con criterios, la ventana le da el primer criterio de la red (\texttt{Editor\allowbreak{}Input\allowbreak{}Handler}, línea 696). Al convertir en utilidad un nodo que ya existe, no: \texttt{Change\allowbreak{}Node\allowbreak{}Type\allowbreak{}Edit} cambia el tipo (línea 80) y deja la variable sin criterio, y el diálogo de propiedades tampoco se lo da al aceptar.
+
+Con una utilidad sin criterio en una red con criterios, la copia profunda de la red falla: \texttt{Node.\allowbreak{}clone} busca entre los criterios de la red el que se llama como el del nodo, y le pide el nombre a un criterio que no hay (línea 681). «Copy» y «Cut» hacen esa copia (\texttt{Visual\allowbreak{}Network}, línea 1205), así que copiar cualquier selección de esa red enseña «Unexpected error».
+
+Medido en la ventana, con \texttt{DAN-\allowbreak{}3-\allowbreak{}test-\allowbreak{}problem-\allowbreak{}1-\allowbreak{}0.\allowbreak{}pgmx}, que tiene un criterio:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+node Symptom: chance
+after button 2: utility
+in the dialog, criterion of the node: null
+after OK: utility, criterion: null
+after «Copy», a dialog is open: «Unexpected error»
+    label: An unexpected error has occurred.
+    label: Please, send this to the developers of OpenMarkov.
+java.lang.NullPointerException: Cannot invoke "org.openmarkov.core.model.network.Criterion.getCriterionName()" because the return value of "org.openmarkov.core.model.network.Variable.getDecisionCriterion()" is null
+	at org.openmarkov.core.model.network.Node.clone(Node.java:681)
+	at org.openmarkov.core.model.network.ProbNetCopier.deepCopy(ProbNetCopier.java:96)
+	at org.openmarkov.core.model.network.ProbNet.deepCopy(ProbNet.java:1158)
+	at org.openmarkov.gui.graphic.VisualNetwork.takenFromACopyOfTheNetwork(VisualNetwork.java:1205)
+saved and opened again: criterion of the node: Cost criterion named ---
+\end{Verbatim}
+Al guardar la red y abrirla de nuevo, el lector le da a la utilidad el primer criterio de la red, y el fallo desaparece.
+
+Sin ventana, en las 148 redes: 294 nodos de azar admiten el cambio a utilidad en una red con criterios (a los otros 1\,327 los rechaza alguna regla de la red). En los 294 la utilidad queda sin criterio y la copia profunda falla. Tal como se leen del fichero, las 128 redes con utilidades tienen criterio en todas.
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+   128  as read: network with utilities, with criteria, every utility has one
+   294  chance to utility: done, network with criteria, the utility has none, deepCopy fails with NullPointerException
+  1327  chance to utility: refused
+\end{Verbatim}
+Hacen esa misma copia la expansión de una red temporal (\texttt{Temporal\allowbreak{}Net\allowbreak{}Operations}, línea 475) y, desde \texttt{c203e3c9}, la comprobación de la inversión de un enlace del aprendizaje, que trabaja con redes sin utilidades. No se ha medido si un usuario llega a ellas con una red así.
+
+Se vio al buscar si un usuario podía llegar al fallo de esa copia, que había aparecido con una red hecha a mano para una prueba.
+\paragraph{Cómo arreglarlo}
+Que \texttt{Change\allowbreak{}Node\allowbreak{}Type\allowbreak{}Edit}, al convertir un nodo en utilidad en una red con criterios, le dé el primero, como hace la ventana al crear una utilidad.
+
+Prueba: en \texttt{DAN-\allowbreak{}3-\allowbreak{}test-\allowbreak{}problem-\allowbreak{}1-\allowbreak{}0.\allowbreak{}pgmx}, tras cambiar \texttt{Symptom} a utilidad, el nodo tiene el criterio de la red y la copia profunda de la red no falla; al deshacer, vuelve a ser de azar y sin criterio.
 
 
 \section{Restricciones de red}\label{sec:restricciones}
@@ -30424,6 +30478,44 @@ the first tab selected again                  Save offered: no  | tab modified: 
 Que «Save» siga a la marca de la pestaña: ponerlo según esa marca cada vez que cambia (\texttt{Network\allowbreak{}Editor\allowbreak{}Panel.\allowbreak{}add\allowbreak{}On\allowbreak{}Modification} ya avisa de ello), en vez de encenderlo siempre tras una edición, un deshacer o un rehacer.
 
 Prueba: tras un cambio y «Undo», «Save» queda apagado sin cambiar de pestaña; tras «Redo», encendido.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{627}
+\subsection[Con el tema «Sync with OS», en Linux, cada color se pregunta al escritorio con un programa aparte: pintar una tabla tarda cientos de veces más]{Con el tema «Sync with OS», que es el de una instalación nueva, el programa pregunta al escritorio si está en oscuro cada vez que resuelve un color; en Linux con un escritorio GNOME o derivado, cada pregunta lanza un programa aparte, unos 4 milisegundos, y volver a pintar el editor de una tabla de 108 números pasa de 1 milisegundo a más de 250}\label{err:628}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.configuration
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/configuration/Theme.java:75-77} \newline \path{gui/src/main/java/org/openmarkov/gui/configuration/ThemedItem.java:93-99} \newline \path{gui/src/main/java/org/openmarkov/gui/configuration/UserPreferences.java:121-122} \newline \path{gui/src/main/java/org/openmarkov/gui/component/ValuesTableCellRenderer.java:171}
+\fichakey{Comprobado}Ejecutándolo el 8-12-2026 con el código de \texttt{a4593b38}, en una pantalla aparte de un equipo con Linux y escritorio Cinnamon: el editor de la tabla de \texttt{Dyspnea} (\texttt{BN-\allowbreak{}asia.\allowbreak{}pgmx}, 8 números) y el de \texttt{CATECHOL} (\texttt{BN-\allowbreak{}alarm.\allowbreak{}pgmx}, 108 números), abierto y pintado sobre una imagen de 1200 por 700 puntos, con el tema «Sync with OS» y con el claro, dos veces cada uno. En Windows y en macOS no se ha medido
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:221]{error~221}
+\end{ficha}
+\paragraph{Qué pasa}
+El tema de partida es «Sync with OS», el que sigue al escritorio (\texttt{User\allowbreak{}Preferences}, línea 122). Con él, un color sin valor propio para ese tema se resuelve preguntando si el escritorio está en oscuro (\texttt{Themed\allowbreak{}Item}, línea 96, que llama a \texttt{Theme.\allowbreak{}OSis\allowbreak{}Dark}). En un escritorio GNOME o derivado, la biblioteca que lo averigua lanza cada vez el programa \texttt{gsettings} y lee su respuesta: unos 4 milisegundos por pregunta en el equipo de la medida. El programa no guarda la respuesta, y pintar cada casilla de una tabla pide varios colores (\texttt{Values\allowbreak{}Table\allowbreak{}Cell\allowbreak{}Renderer.\allowbreak{}get\allowbreak{}Cell\allowbreak{}Colors}).
+
+Medido, en milisegundos:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+== bn/BN-asia.pgmx Dyspnea
+SYNC_OS   asking the desktop: 3,9 ms per call   open and paint the editor: 962 ms   paint it again: 110 ms
+LIGHT     asking the desktop: 4,4 ms per call   open and paint the editor: 79 ms   paint it again: 1 ms
+SYNC_OS   asking the desktop: 3,6 ms per call   open and paint the editor: 617 ms   paint it again: 81 ms
+LIGHT     asking the desktop: 3,8 ms per call   open and paint the editor: 39 ms   paint it again: 1 ms
+== bn/BN-alarm.pgmx CATECHOL
+SYNC_OS   asking the desktop: 4,5 ms per call   open and paint the editor: 3660 ms   paint it again: 282 ms
+LIGHT     asking the desktop: 3,2 ms per call   open and paint the editor: 73 ms   paint it again: 1 ms
+SYNC_OS   asking the desktop: 3,1 ms per call   open and paint the editor: 1665 ms   paint it again: 266 ms
+LIGHT     asking the desktop: 3,6 ms per call   open and paint the editor: 42 ms   paint it again: 1 ms
+\end{Verbatim}
+Con «Sync with OS», abrir el editor de una tabla de 108 números tarda entre 1,7 y 3,7 segundos, y cada vez que se vuelve a pintar, más de un cuarto de segundo. Con el tema claro, entre 40 y 70 milisegundos, y 1. Quien tiene escogido el tema claro o el oscuro no lo nota.
+
+Se vio porque una sonda que abre y cancela el editor de cada nodo de las redes del repositorio tardó 677 segundos en 153 nodos con el tema de partida, y 166 segundos en 2\,832 con el claro.
+\paragraph{Cómo arreglarlo}
+Preguntar al escritorio una vez y guardar la respuesta. \texttt{Theme} ya se apunta para que la biblioteca le avise cuando el escritorio cambia de tema, así que basta con que \texttt{OSis\allowbreak{}Dark} devuelva el último valor conocido.
+
+Prueba: con «Sync with OS», pedir mil colores no lanza ningún programa; y cuando la biblioteca avisa de un cambio de tema, \texttt{OSis\allowbreak{}Dark} da el valor nuevo.
 
 
 % ══════════════════════════════════════════════════════════════════════
