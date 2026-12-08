@@ -585,10 +585,17 @@ public class Node implements Cloneable, ClassLocalizable {
      * @return True if the node has at least one numerical parent and no finite-states or discretized parent
      */
     public boolean onlyNumericalParents() {
+        return onlyNumerical(getParents());
+    }
+
+    /**
+     * @return True if {@code parents} has at least one numerical node and no finite-states or discretized node
+     */
+    public static boolean onlyNumerical(List<Node> parents) {
         List<Node> numericalParents = new ArrayList<>();
         List<Node> finiteStatesOrDiscretizedParents = new ArrayList<>();
-        
-        for (Node parent : getParents()) {
+
+        for (Node parent : parents) {
             if (parent.getVariable().getVariableType() == NUMERIC) {
                 numericalParents.add(parent);
             } else if (parent.getVariable().getVariableType() == FINITE_STATES

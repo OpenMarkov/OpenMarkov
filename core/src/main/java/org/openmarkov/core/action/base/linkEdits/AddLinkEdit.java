@@ -187,50 +187,66 @@ public final class AddLinkEdit extends BaseLinkEdit {
     }
     
     @Override protected void doEdit() {
+        List<Potential> potentials = updatePotentials ? potentialsWithTheNewParent() : List.of();
         probNet.addLink(nodeFrom, nodeTo, isDirected);
         this.link = probNet.getLink(nodeFrom, nodeTo, isDirected);
         if (updatePotentials) {
             this.oldPotentials = nodeTo.getPotentials();
-            // TODO Check if this UTILITY label is outdated
-            if (nodeTo.getNodeType() == NodeType.UTILITY && nodeTo.onlyNumericalParents()) {
-                // Add a default Sum potential to utility supervalue nodes
-                for (Potential oldPotential : oldPotentials) {
-                    // Update potential
-                    List<Variable> variables = oldPotential.getVariables();
-                    if (!variables.contains(nodeFrom.getVariable())) {
-                        variables.add(nodeFrom.getVariable());
-                    }
-                    Potential newPotential = PotentialOperations.superValuePotential(oldPotential, variables);
-                    newPotentials.add(newPotential);
-                }
-                
-                // There may be self-loops in DESNets for EVENT and CHANCE nodes.
-                //Currently networks with OnlySelfLoopsWithEventAndChanceNodes only have one potential
-            } else if ((nodeFrom == nodeTo ) && ( (nodeFrom.getNodeType() ==NodeType.EVENT) || (nodeFrom.getNodeType() ==NodeType.CHANCE))
-                    && nodeFrom.getProbNet().getNetworkType().isApplicableConstraint(new OnlySelfLoopsWithEventAndChanceNodes())){
-                for (Potential oldPotential : oldPotentials) {
-                    // Update potential, keeping its values when it can (error 99)
-                    if (oldPotential.keepsItsValuesWithALinkToItself()) {
-                        newPotentials.add(oldPotential.addVariable(nodeFrom.getVariable()));
-                        continue;
-                    }
-                    List<Variable> variables = oldPotential.getVariables();
-                    variables.add(nodeFrom.getVariable());
-                    Potential newPotential = new UniformPotential(variables, oldPotential.getPotentialRole());
-                    newPotentials.add(newPotential);
-                }
-                //
-                
-                
-            } else {
-                for (Potential oldPotential : oldPotentials) {
-                    // Update potential
-                    Potential newPotential = oldPotential.addVariable(nodeFrom.getVariable());
-                    newPotentials.add(newPotential);
-                }
-            }
+            newPotentials.clear();
+            newPotentials.addAll(potentials);
             nodeTo.setPotentials(newPotentials);
         }
+    }
+    
+    /**
+     * The potentials of the destination node with the origin as one more parent. It does not change the network.
+     */
+    private List<Potential> potentialsWithTheNewParent() {
+        List<Potential> oldPotentials = nodeTo.getPotentials();
+        List<Potential> newPotentials = new ArrayList<>();
+        List<Node> parents = new ArrayList<>(probNet.getParents(nodeTo));
+        if (isDirected) {
+            parents.add(nodeFrom);
+        }
+        // TODO Check if this UTILITY label is outdated
+        if (nodeTo.getNodeType() == NodeType.UTILITY && Node.onlyNumerical(parents)) {
+            // Add a default Sum potential to utility supervalue nodes
+            for (Potential oldPotential : oldPotentials) {
+                // Update potential
+                List<Variable> variables = oldPotential.getVariables();
+                if (!variables.contains(nodeFrom.getVariable())) {
+                    variables.add(nodeFrom.getVariable());
+                }
+                Potential newPotential = PotentialOperations.superValuePotential(oldPotential, variables);
+                newPotentials.add(newPotential);
+            }
+            
+            // There may be self-loops in DESNets for EVENT and CHANCE nodes.
+            //Currently networks with OnlySelfLoopsWithEventAndChanceNodes only have one potential
+        } else if ((nodeFrom == nodeTo ) && ( (nodeFrom.getNodeType() ==NodeType.EVENT) || (nodeFrom.getNodeType() ==NodeType.CHANCE))
+                && nodeFrom.getProbNet().getNetworkType().isApplicableConstraint(new OnlySelfLoopsWithEventAndChanceNodes())){
+            for (Potential oldPotential : oldPotentials) {
+                // Update potential, keeping its values when it can (error 99)
+                if (oldPotential.keepsItsValuesWithALinkToItself()) {
+                    newPotentials.add(oldPotential.addVariable(nodeFrom.getVariable()));
+                    continue;
+                }
+                List<Variable> variables = oldPotential.getVariables();
+                variables.add(nodeFrom.getVariable());
+                Potential newPotential = new UniformPotential(variables, oldPotential.getPotentialRole());
+                newPotentials.add(newPotential);
+            }
+            //
+            
+            
+        } else {
+            for (Potential oldPotential : oldPotentials) {
+                // Update potential
+                Potential newPotential = oldPotential.addVariable(nodeFrom.getVariable());
+                newPotentials.add(newPotential);
+            }
+        }
+        return newPotentials;
     }
     
     @Override public void undo() {
