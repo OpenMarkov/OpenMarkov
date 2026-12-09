@@ -1865,7 +1865,7 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @return the numbers in {@code string}, which must be separated by single blanks; empty if it is blank
+     * @return the numbers in {@code string}, separated by any number of blanks or line breaks; empty if it is blank
      *
      * @throws InvalidArgumentException if one of them is NaN or infinite
      */
@@ -1873,7 +1873,7 @@ public class PGMXReader_0_2 {
         if (string.isBlank()) {
             return new double[0];
         }
-        String[] sValues = string.split(" ");
+        String[] sValues = string.strip().split("\\s+");
         double[] table = new double[sValues.length];
         int i = 0;
         for (String sValue : sValues) {

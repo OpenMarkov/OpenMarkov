@@ -150,21 +150,22 @@ public class PGMXPotentialParsers {
             throws PGMXParserException.DataMissing, PGMXParserException.UnknownVariable,
                    PGMXParserException.WrongNumberOfValues, PGMXParserException.UnknownCanonicalModel {
         Element xmlModel = xmlPotential.getChild(XMLTags.MODEL.toString());
+        // The name may come with blanks or line breaks around it, or with more than one blank between its words
+        String model = xmlModel.getTextNormalize();
         ICIPotential iciPotential;
-        if (xmlModel.getText().equals(PotentialUtils.getPotentialName(MaxPotential.class))
-                || xmlModel.getText().equals("GeneralizedMax")) {
+        if (model.equals(PotentialUtils.getPotentialName(MaxPotential.class)) || model.equals("GeneralizedMax")) {
             iciPotential = new MaxPotential(variables);
-        } else if (xmlModel.getText().equals(PotentialUtils.getPotentialName(MinPotential.class))
-                || xmlModel.getText().equals("GeneralizedMin")) {
+        } else if (model.equals(PotentialUtils.getPotentialName(MinPotential.class))
+                || model.equals("GeneralizedMin")) {
             iciPotential = new MinPotential(variables);
-        } else if (xmlModel.getText().equals(PotentialUtils.getPotentialName(TuningPotential.class))) {
+        } else if (model.equals(PotentialUtils.getPotentialName(TuningPotential.class))) {
             iciPotential = new TuningPotential(variables);
         } else {
             String knownModels = PotentialUtils.getPotentialName(MaxPotential.class) + ", "
                     + PotentialUtils.getPotentialName(MinPotential.class) + " and "
                     + PotentialUtils.getPotentialName(TuningPotential.class);
-            throw new PGMXParserException.UnknownCanonicalModel(variables.getFirst().getName(), xmlModel.getText(),
-                                                                knownModels, xmlModel);
+            throw new PGMXParserException.UnknownCanonicalModel(variables.getFirst().getName(), model, knownModels,
+                                                                xmlModel);
         }
         for (Element subpotential : xmlPotential.getChild(XMLTags.SUBPOTENTIALS.toString()).getChildren()) {
             List<Element> subpotentialVariables = subpotential.getChild(XMLTags.VARIABLES.toString()).getChildren();

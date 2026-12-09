@@ -575,11 +575,11 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
     protected Potential getPiecewiseExponentialPotential(Element xmlPotential, ProbNet probNet, PotentialRole xmlRole,
                                                          List<Variable> variables) throws PGMXParserException {
         FunctionPotential initTimeFunction = (FunctionPotential) PGMXPotentialParsers.getFunctionPotential(xmlPotential, probNet, xmlRole, variables);
-        String lifeTableIntervalsStr = xmlPotential.getChildText(XMLTags.SLICES.toString());
+        String lifeTableIntervalsStr = xmlPotential.getChildTextTrim(XMLTags.SLICES.toString());
         String[] timesString = lifeTableIntervalsStr.split("\\s+");
         double[] lifeTableIntervals = Arrays.stream(timesString).mapToDouble(PGMXReader_0_2::finiteNumber).toArray();
         Element xmlValues = xmlPotential.getChild(XMLTags.VALUES.toString());
-        String[] valuesString = xmlValues.getText().split("\\s+");
+        String[] valuesString = xmlValues.getTextTrim().split("\\s+");
         boolean useRates = Boolean.parseBoolean(xmlPotential.getChildText(XMLTags.RATES.toString()));
         TreeMap<Double, Double> lifeTableValues = new TreeMap<>();
         for (int i = 0; i < lifeTableIntervals.length; i++) {
