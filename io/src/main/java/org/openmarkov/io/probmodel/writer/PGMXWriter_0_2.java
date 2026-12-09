@@ -366,28 +366,20 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * Adds to {@code probNetElement}, when the network has more than one additional constraint, those from the second
-     * on that its network type does not apply.
+     * Adds to {@code probNetElement} the additional constraints of the network that its network type does not apply,
+     * if it has any, each one named by the full name of its class, which is what the reader looks for. The data of a
+     * constraint, such as the maximum number of parents, is not written.
      */
     protected static void getAdditionalConstraints(ProbNet probNet, Element probNetElement, Element constraintsElement) {
-        List<PNConstraint> constraints = probNet.getAdditionalConstraints();
         NetworkType networkType = probNet.getNetworkType();
-        if (constraints.size() > 1) {
-            for (int i = 1; i < constraints.size(); i++) {
-                // TODO To implement the getArguments method in constraints
-                /*
-                 * if (constraints.get(i).getArguments() != null){ close =
-                 * false; }
-                 */
-                PNConstraint constraint = constraints.get(i);
-                if (!networkType.isApplicableConstraint(constraint)) {
-                    constraintsElement.addContent(new Element(XMLTags.CONSTRAINT.toString())
-                                                          .setAttribute(XMLAttributes.NAME.toString(), constraint.toString()));
-                }
-                // To be extended here when the arguments of the restrictions
-                // are available
-                // TODO revisar que el toString de cada constraint sea correcto
+        for (PNConstraint constraint : probNet.getAdditionalConstraints()) {
+            if (!networkType.isApplicableConstraint(constraint)) {
+                constraintsElement.addContent(new Element(XMLTags.CONSTRAINT.toString())
+                                                      .setAttribute(XMLAttributes.NAME.toString(),
+                                                                    constraint.getClass().getName()));
             }
+        }
+        if (!constraintsElement.getChildren().isEmpty()) {
             probNetElement.addContent(constraintsElement);
         }
     }
