@@ -63,6 +63,7 @@ Policy
 Potential
 Potentials
 Precision
+ProbModelXML
 ProbNet
 ProbabilityOccurrence
 Properties
@@ -139,3 +140,9 @@ right
 table
 true
 utility
+
+[versions]
+0.2
+0.2.0
+1.0
+1.0.0

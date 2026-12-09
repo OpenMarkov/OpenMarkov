@@ -37,6 +37,7 @@ import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
 import org.openmarkov.io.probmodel.reader.PGMXReader_0_2;
+import org.openmarkov.io.probmodel.strings.Version;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
@@ -63,7 +64,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     protected String formatVersion;
     
     public PGMXWriter_0_2() {
-        formatVersion = "0.2.0";
+        formatVersion = Version.V02.written();
     }
     
     // Methods
@@ -97,7 +98,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
             }
         }
         // PrintWriter out = new PrintWriter(new FileOutputStream(netName));
-        Element root = new Element("ProbModelXML");
+        Element root = new Element(XMLTags.PROB_MODEL_XML.toString());
         root.setAttribute(XMLAttributes.FORMAT_VERSION.toString(), formatVersion);
         try {
             writeXMLProbNet(probNet, root);

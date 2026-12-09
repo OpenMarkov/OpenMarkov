@@ -9,6 +9,7 @@ package org.openmarkov.io.probmodel;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.testTags.TestSpeed;
+import org.openmarkov.io.probmodel.strings.Version;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
@@ -23,6 +24,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -43,6 +45,9 @@ class TheWordsOfTheFormatAreThoseOfTheListTest {
         words.put("elements", inOrder(XMLTags.values()));
         words.put("attributes", inOrder(XMLAttributes.values()));
         words.put("values", inOrder(XMLValues.values()));
+        words.put("versions", Arrays.stream(Version.values())
+                                    .flatMap(version -> Stream.of(version.start(), version.written()))
+                                    .sorted().toList());
         return words;
     }
 

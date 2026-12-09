@@ -22,6 +22,7 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeWithExcludedEvent
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.io.probmodel.reader.PGMXReader_0_2;
 import org.openmarkov.io.probmodel.reader.PGMXReader_1_0;
+import org.openmarkov.io.probmodel.strings.Version;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 
@@ -49,7 +50,7 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
      */
     @Override
     public void write(String netName, ProbNet probNet, List<EvidenceCase> evidences) throws WriterException.CannotCreateFile, WriterException.TryingToWriteAProbNetWithoutName, WriterException.TryingToWriteANullProbNet, WriterException.NetworkTypeNotSupportedByFormat, WriterException.RelationNotSupportedByFormat, WriterException.PotentialWithoutRole, WriterException.CharacterAFileCannotKeep {
-        formatVersion = "1.0.0";
+        formatVersion = Version.V10.written();
         super.write(netName, probNet, evidences);
     }
     
