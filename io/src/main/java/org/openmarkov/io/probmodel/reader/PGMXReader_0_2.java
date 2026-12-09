@@ -1186,7 +1186,7 @@ public class PGMXReader_0_2 {
      * @param precision the precision of the variable, already read
      *
      * @return a numeric variable whose interval is given by the first two thresholds of {@code <Thresholds>}; without
-     * two thresholds, the interval is the whole real line
+     * two thresholds, the interval is the whole real line. The side that an infinite limit belongs to is not read.
      */
     protected static Variable getXMLContinuousVariable(
             Element variableElement,
@@ -1209,7 +1209,8 @@ public class PGMXReader_0_2 {
             if (!leftClosedDefined) {
                 min = Double.parseDouble(minString);
                 String leftClosedString = leftThreshold.getAttributeValue(XMLAttributes.BELONGS_TO.toString());
-                lowerBelongsToLeft = leftClosedString != null && leftClosedString.contentEquals(XMLValues.LEFT.toString());
+                lowerBelongsToLeft = !Double.isInfinite(min) && leftClosedString != null
+                                     && leftClosedString.contentEquals(XMLValues.LEFT.toString());
             }
             
             // Right
@@ -1219,7 +1220,8 @@ public class PGMXReader_0_2 {
             if (!rightClosedDefined) {
                 max = Double.parseDouble(maxString);
                 String rightClosedString = rightThreshold.getAttributeValue(XMLAttributes.BELONGS_TO.toString());
-                rightClosed = rightClosedString != null && rightClosedString.contentEquals(XMLValues.LEFT.toString());
+                rightClosed = !Double.isInfinite(max) && rightClosedString != null
+                              && rightClosedString.contentEquals(XMLValues.LEFT.toString());
             }
         }
         
