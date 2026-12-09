@@ -662,18 +662,18 @@ public class PGMXReader_0_2 {
      * its class, which must be one of the constraints of {@link ConstraintManager}.
      *
      * @return {@code probNet}
-     *
+     * @throws PGMXParserException.DataMissing if a constraint has no name
      * @throws PGMXParserException.ConstraintNotFound if a name is not that of a known constraint, or the constraint
      *                                                cannot be created
      */
     protected ProbNet getConstraints(Element root, ProbNet probNet)
-            throws PGMXParserException.ConstraintNotFound {
+            throws PGMXParserException.ConstraintNotFound, PGMXParserException.DataMissing {
         // ProbNet network = null;
         Element xmlConstraintsRoot = root.getChild(XMLTags.ADDITIONAL_CONSTRAINTS.toString());
         if (xmlConstraintsRoot != null) {
             List<Element> xmlConstraints = getXMLChildren(xmlConstraintsRoot);
             for (Element constraintElement : xmlConstraints) {
-                String constraintName = getElementName(constraintElement);
+                String constraintName = requiredName(constraintElement, "a constraint");
                 probNet.addConstraint(ConstraintManager.getUniqueInstance().create(constraintName).orElseThrow(
                         () -> new PGMXParserException.ConstraintNotFound(constraintName, root)));
             }
