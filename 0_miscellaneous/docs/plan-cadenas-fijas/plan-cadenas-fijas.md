@@ -4,7 +4,7 @@
 
 **Origen:** el error 622 de la [lista de errores pendientes](../../pending-errors/pending-errors.pdf), corregido en `cebf48cd`. El formato .pgmx guardaba la regla «solo variables discretas» con el texto que la ventana muestra para esa opción. Si alguien cambiaba ese texto, las redes guardadas antes perdían la regla. Manuel pidió una solución general: «no tener hardcodeada ninguna cadena».
 
-**Estado:** propuesta. No se ha tocado código y no se ha apuntado en la lista de errores pendientes; quedan pendientes las decisiones de la sección 6.
+**Estado:** las cuatro decisiones de la sección 6 se tomaron el 9 de diciembre de 2026. Los errores 634 y 635 de la lista de errores pendientes salieron del censo de la sección 2.
 
 **Relación con otros documentos:** completa el plan de mejora de ProbModelXML, que está en las notas de trabajo de Manuel, fuera del repositorio (`~/openmarkov/doc/ProbModelXML/03-plan-de-mejora.md`). La lista fijada de la regla C es la parte de palabras del censo de su fase 1 (punto 4). Las palabras antiguas de la regla A son la tabla de alias de su fase 3 (punto 1). La comprobación contra el esquema es su fase 4 (punto 2).
 
@@ -119,10 +119,10 @@ Las relaciones, las distribuciones de los parámetros inciertos y los tipos de r
   - Cada formato tiene un vocabulario en `io`, con cada palabra escrita entera, como ya hace `XMLTags` con sus 101 etiquetas. Desaparecen el paso automático a minúscula inicial, `name()` y `getClass().getName()`.
   - Los conceptos cerrados de `core` que se guardan pasan por una tabla de traducción en `io`, una por formato: tipo de nodo y de variable, papel de la relación, unidades, momento de la transición, criterios.
   - El mismo concepto tiene palabras distintas en cada formato: el tipo de nodo «chance» de .pgmx y de Elvira es «nature» en XMLBIF. La palabra es del formato, no del concepto.
-- **Lo que se descubre por anotación** (relaciones, distribuciones, reglas adicionales): se aplica el modelo de los tipos de red.
+- **Lo que se descubre por anotación** (relaciones y distribuciones): se aplica el modelo de los tipos de red.
   - La anotación lleva la palabra del fichero, sus nombres antiguos y nada más.
   - Lo que ve el usuario viene de los ficheros de textos; la ventana nunca muestra la palabra del fichero.
-  - Las reglas adicionales pasan a tener un nombre propio en su anotación, como ya proponía la fase 2 del plan de mejora. El nombre de la clase se sigue leyendo como nombre antiguo.
+- **Reglas adicionales.** No llevan anotación: son una lista cerrada en el registro de reglas de `core` (`ConstraintManager`). Cada una declara ahí su nombre propio y sus nombres antiguos, como ya proponía la fase 2 del plan de mejora. El nombre de la clase se sigue leyendo como nombre antiguo (decisión D3).
 - **Palabras antiguas.** Una palabra que se deja de escribir se sigue leyendo, y está junto a la nueva, no suelta en el lector. Ejemplos: `utility`, `GeneralizedMax` y, si se decide el 237, «Tree with Exclued Events».
 - **Textos para el usuario.** Solo en los ficheros de textos, incluidos los trozos de mensaje del lector.
 - **Claves de textos.** El fichero de textos es el único sitio donde están; el código usa las constantes que crea el generador.
@@ -148,7 +148,7 @@ Las relaciones, las distribuciones de los parámetros inciertos y los tipos de r
 
 ## 5. Fases
 
-Cada fase va en commits independientes, cada uno con su prueba y la batería completa, como en la campaña de errores. **Ningún fichero guardado cambia:** el objetivo es cambiar dónde está escrita cada palabra, no la palabra. La lista fijada de la regla C y las pruebas de ida y vuelta lo garantizan. La única excepción es la decisión D3.
+Cada fase va en commits independientes, cada uno con su prueba y la batería completa, como en la campaña de errores. **Ningún fichero guardado cambia:** el objetivo es cambiar dónde está escrita cada palabra, no la palabra. La lista fijada de la regla C y las pruebas de ida y vuelta lo garantizan. La única excepción son las reglas adicionales (decisión D3).
 
 | Fase | Qué | Tamaño |
 |---|---|---|
@@ -159,14 +159,22 @@ Cada fase va en commits independientes, cada uno con su prueba y la batería com
 | 5 | **Textos para el usuario en el código.** Primero los unos 30 trozos del lector del .pgmx; después el censo de las ventanas y su traslado, módulo a módulo. | Semanas, repartidas |
 | 6 | **Claves de las ventanas.** Primero comprobar que el generador funciona con Java 25 y los módulos de Java. Después, módulo a módulo: cambiar las claves escritas a mano por las constantes y deshacer las 55 que se forman uniendo trozos. Es mecánico, pero largo: unas 690 claves, 438 de ellas en `gui`. | Semanas, repartidas |
 
-Las fases 1 a 4 no dependen de ninguna decisión, salvo la parte de las reglas adicionales. Las fases 5 y 6 dependen de D1.
+Las fases 1 a 4 están decididas. Las fases 5 y 6 se exponen caso por caso antes de empezarlas (decisión D1).
 
-## 6. Decisiones pendientes
+## 6. Decisiones
 
-- **D1. Alcance.** ¿El plan abarca también los textos para el usuario y las claves de las ventanas (fases 5 y 6), o de momento solo los formatos de fichero (fases 1 a 4)?
-- **D2. Dónde viven las palabras de los conceptos de `core`.** Recomiendo tablas en `io`, una por formato, porque cada formato tiene sus palabras. La alternativa es una palabra explícita en el propio tipo de `core`, como hace `XMLTags`. Es más sencilla, pero solo vale para un formato y mete el .pgmx en `core`.
-- **D3. Nombre de las reglas adicionales en el fichero.** ¿Pasar del nombre de la clase de Java a un nombre propio? Los ficheros guardados después del cambio no los abrirían las versiones anteriores de OpenMarkov. La alternativa es fijar el nombre de la clase como palabra del formato, de modo que mover la clase obligue a declarar el nombre antiguo.
-- **D4. Lista de errores pendientes.** ¿Se apunta como error nuevo, o como dos (formatos y ventanas), con este plan en «Cómo arreglarlo»? De momento, no.
+Tomadas por Manuel Arias el 9 de diciembre de 2026.
+
+- **D1. Alcance.** Se empieza por los formatos de fichero (fases 1 a 4). Para los textos para el usuario y las claves de las ventanas (fases 5 y 6) la respuesta es en principio que sí, pero cada caso se expone y se decide cuando llegue.
+- **D2. Dónde viven las palabras de los conceptos de `core`.** En tablas de `io`, junto al vocabulario de cada formato, con una condición: no crear dependencias nuevas.
+  - Cada tabla da la palabra de cada valor de un tipo de `core` con un `switch` sin caso por defecto. Así, un valor nuevo sin palabra impide compilar `io`.
+  - No hay dependencias nuevas: `io` ya depende de `core`, y el lector y el escritor ya usan los ocho tipos (tipo de nodo, tipo de variable, papel de la relación, unidad del ciclo, unidad del descuento, tipo de análisis con varios criterios, momento de la transición y criterio de coste-efectividad).
+  - Se descartó poner la palabra en el propio tipo de `core`: `core` pasaría a conocer un formato de fichero, y solo serviría para uno.
+- **D3. Nombre de las reglas adicionales en el fichero.** Cada regla se guarda con un nombre propio (`NoCycle`), y el nombre de la clase de Java se sigue leyendo como nombre antiguo.
+  - El nombre se declara en el registro de reglas de `core`, no en una tabla de `io`: `io` solo nombra 5 de las 32 clases de reglas, y una tabla le obligaría a nombrarlas todas.
+  - Es el momento más barato: el escritor guarda el nombre de la clase solo desde `9a87d8c9` (9-12-2026); antes guardaba una descripción que el lector no leía.
+  - Coste: una versión anterior de OpenMarkov no abre un fichero con reglas adicionales guardado después del cambio.
+- **D4. Lista de errores pendientes.** El plan no se apunta como error. Lo que puede fallar ya está en los errores 634 y 635; un defecto concreto que aparezca al hacer una fase se apunta entonces.
 
 ## 7. Lo que no conviene hacer
 
