@@ -132,6 +132,8 @@ x
 y
 
 [values]
++Infinity
+-Infinity
 Only continuous
 Only discrete
 Policy

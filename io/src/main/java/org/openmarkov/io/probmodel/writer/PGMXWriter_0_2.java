@@ -504,7 +504,9 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     protected static void getThresholdElement(double limit, Element thresholdsElement, PartitionedInterval partitionedInterval, int i) {
         Element thresholdElement = new Element(XMLTags.THRESHOLD.toString());
         thresholdElement.setAttribute(XMLAttributes.VALUE.toString(), String.valueOf(limit));
-        thresholdElement.setAttribute(XMLAttributes.BELONGS_TO.toString(), partitionedInterval.getBelongsTo(i));
+        thresholdElement.setAttribute(XMLAttributes.BELONGS_TO.toString(),
+                                      (partitionedInterval.getBelongsToLeftSide(i) ? XMLValues.LEFT : XMLValues.RIGHT)
+                                              .toString());
         thresholdsElement.addContent(thresholdElement);
     }
     

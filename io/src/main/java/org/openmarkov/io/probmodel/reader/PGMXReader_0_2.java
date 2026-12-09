@@ -1207,7 +1207,7 @@ public class PGMXReader_0_2 {
             // Left
             Element leftThreshold = thresholds.getFirst();
             String minString = leftThreshold.getAttributeValue(XMLAttributes.VALUE.toString());
-            leftClosedDefined = minString.equalsIgnoreCase("-Infinity");
+            leftClosedDefined = minString.equalsIgnoreCase(XMLValues.MINUS_INFINITY.toString());
             if (!leftClosedDefined) {
                 min = Double.parseDouble(minString);
                 String leftClosedString = leftThreshold.getAttributeValue(XMLAttributes.BELONGS_TO.toString());
@@ -1218,7 +1218,7 @@ public class PGMXReader_0_2 {
             // Right
             Element rightThreshold = thresholds.get(1);
             String maxString = rightThreshold.getAttributeValue(XMLAttributes.VALUE.toString());
-            rightClosedDefined = maxString.equalsIgnoreCase("+Infinity");
+            rightClosedDefined = maxString.equalsIgnoreCase(XMLValues.PLUS_INFINITY.toString());
             if (!rightClosedDefined) {
                 max = Double.parseDouble(maxString);
                 String rightClosedString = rightThreshold.getAttributeValue(XMLAttributes.BELONGS_TO.toString());
@@ -1255,7 +1255,7 @@ public class PGMXReader_0_2 {
                     limits[numInterval] = Double.parseDouble(subInterval.getAttributeValue(
                             XMLAttributes.VALUE.toString()));
                     belongsToLeftSide[numInterval] = subInterval.getAttributeValue(
-                            XMLAttributes.BELONGS_TO.toString()).equalsIgnoreCase("left");
+                            XMLAttributes.BELONGS_TO.toString()).equalsIgnoreCase(XMLValues.LEFT.toString());
                     numInterval++;
                 }
                 PartitionedInterval partitionedInterval = new PartitionedInterval(limits, belongsToLeftSide);
@@ -1350,7 +1350,8 @@ public class PGMXReader_0_2 {
                     Element subInterval = xmlThresholds.get(i + index);
                     limits[index] = Double.parseDouble(subInterval.getAttributeValue(XMLAttributes.VALUE.toString()));
                     belongsToLeftSide[index] =
-                            subInterval.getAttributeValue(XMLAttributes.BELONGS_TO.toString()).contentEquals("left");
+                            subInterval.getAttributeValue(XMLAttributes.BELONGS_TO.toString())
+                                       .contentEquals(XMLValues.LEFT.toString());
                 }
                 PartitionedInterval partitionedInterval = new PartitionedInterval(limits, belongsToLeftSide);
                 link.addRevealingInterval(partitionedInterval);
@@ -1532,9 +1533,9 @@ public class PGMXReader_0_2 {
                 double value = Double.parseDouble(xmlThreshold.getAttributeValue(XMLAttributes.VALUE.toString()));
                 String belongsTo = xmlThreshold.getAttributeValue(XMLAttributes.BELONGS_TO.toString());
                 boolean belongsToLeft = false;
-                if (belongsTo.equals("left")) {
+                if (belongsTo.equals(XMLValues.LEFT.toString())) {
                     belongsToLeft = true;
-                } else if (belongsTo.equals("right")) {
+                } else if (belongsTo.equals(XMLValues.RIGHT.toString())) {
                     belongsToLeft = false;
                 }
                 Threshold threshold = new Threshold(value, belongsToLeft);
