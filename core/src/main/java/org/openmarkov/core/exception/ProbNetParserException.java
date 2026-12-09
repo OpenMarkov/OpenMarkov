@@ -173,10 +173,16 @@ public abstract class ProbNetParserException extends UserInputException {
     
     /** A ProbModelXML file whose version or structure does not pass the checks of its format. */
     public static final class PGMXInvalid extends ProbNetParserException {
+        /**
+         * @param message why the file does not pass the checks; a period at its end is left out, because the sentence
+         *                that shows it puts its own
+         */
         public PGMXInvalid(String message) {
-            this.message = message;
+            this.message = message != null && message.endsWith(".") ? message.substring(0, message.length() - 1)
+                                                                     : message;
         }
-        
+
+        /** Why the file does not pass the checks, without a period at its end */
         public final String message;
     }
     
