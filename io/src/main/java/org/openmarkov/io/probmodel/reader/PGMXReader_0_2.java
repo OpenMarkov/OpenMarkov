@@ -848,9 +848,16 @@ public class PGMXReader_0_2 {
                     variable = getXMLContinuousVariable(variableElement, variableName, precision == null ? 0.0 : precision);
                 } else { // DISCRETIZED variable. Read sub-intervals
                     Element thresholdsElement = variableElement.getChild(XMLTags.THRESHOLDS.toString());
-                    if (thresholdsElement != null && variableType == VariableType.DISCRETIZED) {
-                        checkNumberOfValues(getXMLChildren(thresholdsElement).size(), states.length + 1,
-                                            "the variable " + nameWithTimeSlice, thresholdsElement);
+                    if (variableType == VariableType.DISCRETIZED) {
+                        String place = "the variable " + nameWithTimeSlice;
+                        if (thresholdsElement == null) {
+                            // Refused as an empty <Thresholds> is: else it would be read as of finite states
+                            throw new PGMXParserException.WrongNumberOfValues(place, XMLTags.THRESHOLDS.toString(),
+                                                                              String.valueOf(states.length + 1), 0,
+                                                                              variableElement);
+                        }
+                        checkNumberOfValues(getXMLChildren(thresholdsElement).size(), states.length + 1, place,
+                                            thresholdsElement);
                     }
                     variable = getXMLDiscretizedVariable(thresholdsElement, states, variableName);
                 }
