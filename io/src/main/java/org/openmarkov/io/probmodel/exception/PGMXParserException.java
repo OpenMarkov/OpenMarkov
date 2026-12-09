@@ -550,9 +550,24 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
         }
     }
 
-    /** A variable whose role is not the name of a node type, such as «chance» or «svSum». */
+    /** A variable whose role is not the name of a node type, such as «chance» or «decision». */
     public static final class UnknownNodeRole extends PGMXParserException {
         public UnknownNodeRole(String role, String nodeName, Element element) {
+            super(element);
+            this.role = role;
+            this.nodeName = nodeName;
+        }
+
+        public final String role;
+        public final String nodeName;
+    }
+
+    /**
+     * A variable whose role is that of a supervalue node, «svSum» or «svProduct»: no network type offers those nodes,
+     * and the editor cannot draw them.
+     */
+    public static final class SupervalueNode extends PGMXParserException {
+        public SupervalueNode(String role, String nodeName, Element element) {
             super(element);
             this.role = role;
             this.nodeName = nodeName;

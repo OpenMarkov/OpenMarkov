@@ -15,6 +15,7 @@
     <Localization class="org.openmarkov.io.probmodel.exception.PGMXParserException$UnknownPotentialRole" value="The relation of {nodeName} has the role {role}, which does not exist."/>
     <Localization class="org.openmarkov.io.probmodel.exception.PGMXParserException$UnknownNodeRole" value="The node {nodeName} has the role {role}, which does not exist."/>
     <Localization class="org.openmarkov.io.probmodel.exception.PGMXParserException$NodeWithoutRole" value="The node {nodeName} has no role."/>
+    <Localization class="org.openmarkov.io.probmodel.exception.PGMXParserException$SupervalueNode" value="The node {nodeName} has the role {role}, of a supervalue node, which the program cannot open."/>
     <Localization class="org.openmarkov.io.probmodel.exception.PGMXParserException$UnknownVariableType" value="The node {nodeName} has the variable type {type}, which does not exist: it must be {validTypes}."/>
     <Localization class="org.openmarkov.io.probmodel.exception.PGMXParserException$NodeWithoutVariableType" value="The node {nodeName} has no variable type."/>
     <Localization class="org.openmarkov.io.probmodel.exception.PGMXParserException$TreeADDWithoutPotentialOrReference" value="TreeADD branch should specify either a potential or a reference."/>

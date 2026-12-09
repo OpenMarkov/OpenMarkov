@@ -712,7 +712,7 @@ public class PGMXReader_0_2 {
     /**
      * Adds to {@code probNet} a node for each variable of {@code <Variables>}; without that element it adds none.
      */
-    protected void getVariables(Element root, ProbNet probNet) throws PGMXParserException.WrongNumberOfValues, PGMXParserException.VariableHasNoStates, PGMXParserException.UnknownAgent, PGMXParserException.PrecisionOutOfRange, PGMXParserException.NodeWithoutRole, PGMXParserException.UnknownNodeRole, PGMXParserException.NodeWithoutVariableType, PGMXParserException.UnknownVariableType, PGMXParserException.DataMissing, PGMXParserException.UnknownCriterion, PGMXParserException.PartCannotBeRead {
+    protected void getVariables(Element root, ProbNet probNet) throws PGMXParserException.WrongNumberOfValues, PGMXParserException.VariableHasNoStates, PGMXParserException.UnknownAgent, PGMXParserException.PrecisionOutOfRange, PGMXParserException.NodeWithoutRole, PGMXParserException.UnknownNodeRole, PGMXParserException.SupervalueNode, PGMXParserException.NodeWithoutVariableType, PGMXParserException.UnknownVariableType, PGMXParserException.DataMissing, PGMXParserException.UnknownCriterion, PGMXParserException.PartCannotBeRead {
         Element xmlVariablesRoot = getXMLVariables(root);
         if (xmlVariablesRoot == null) {
             return;
@@ -727,7 +727,7 @@ public class PGMXReader_0_2 {
     
     protected void loadVariables(List<Element> xmlVariables, ProbNet probNet)
             throws PGMXParserException.VariableHasNoStates, PGMXParserException.UnknownAgent, PGMXParserException.PrecisionOutOfRange,
-                   PGMXParserException.NodeWithoutRole, PGMXParserException.UnknownNodeRole,
+                   PGMXParserException.NodeWithoutRole, PGMXParserException.UnknownNodeRole, PGMXParserException.SupervalueNode,
                    PGMXParserException.NodeWithoutVariableType, PGMXParserException.UnknownVariableType,
                    PGMXParserException.DataMissing, PGMXParserException.UnknownCriterion,
                    PGMXParserException.WrongNumberOfValues, PGMXParserException.PartCannotBeRead {
@@ -742,7 +742,7 @@ public class PGMXReader_0_2 {
     
     protected void loadVariable(Element variableElement, ProbNet probNet)
             throws PGMXParserException.VariableHasNoStates, PGMXParserException.UnknownAgent, PGMXParserException.PrecisionOutOfRange,
-                   PGMXParserException.NodeWithoutRole, PGMXParserException.UnknownNodeRole,
+                   PGMXParserException.NodeWithoutRole, PGMXParserException.UnknownNodeRole, PGMXParserException.SupervalueNode,
                    PGMXParserException.NodeWithoutVariableType, PGMXParserException.UnknownVariableType,
                    PGMXParserException.DataMissing, PGMXParserException.UnknownCriterion,
                    PGMXParserException.WrongNumberOfValues {
@@ -1117,13 +1117,17 @@ public class PGMXReader_0_2 {
     
     /** @return the node type written in the role of {@code variableElement}, which must match it exactly */
     protected NodeType getXMLNodeType(Element variableElement)
-            throws PGMXParserException.NodeWithoutRole, PGMXParserException.UnknownNodeRole {
+            throws PGMXParserException.NodeWithoutRole, PGMXParserException.UnknownNodeRole, PGMXParserException.SupervalueNode {
         String role = variableElement.getAttributeValue(XMLAttributes.ROLE.toString());
         if (role == null) {
             throw new PGMXParserException.NodeWithoutRole(nodeNameOf(variableElement), variableElement);
         }
         for (NodeType nodeType : NodeType.values()) {
             if (role.equals(nodeType.toString())) {
+                // No network type offers a supervalue node, and the editor cannot draw it
+                if (nodeType == NodeType.SV_SUM || nodeType == NodeType.SV_PRODUCT) {
+                    throw new PGMXParserException.SupervalueNode(role, nodeNameOf(variableElement), variableElement);
+                }
                 return nodeType;
             }
         }

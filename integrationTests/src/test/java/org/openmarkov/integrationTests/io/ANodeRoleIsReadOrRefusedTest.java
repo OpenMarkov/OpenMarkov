@@ -9,6 +9,7 @@ package org.openmarkov.integrationTests.io;
 import networks.Networks;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.openmarkov.io.probmodel.exception.PGMXParserException;
 import org.openmarkov.io.probmodel.reader.PGMXReader;
@@ -22,10 +23,13 @@ import java.util.regex.Pattern;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The reader of .pgmx files refuses a variable whose role is not a node type, or that has no role, naming the node,
- * in formats 0.2 and 1.0.
+ * in formats 0.2 and 1.0. It also refuses the role of a supervalue node, svSum or svProduct: no network type offers
+ * those nodes, and the editor fell with a NullPointerException when it tried to draw one (error 515 of the pending
+ * list).
  *
  * @author Manuel Arias
  */
@@ -76,8 +80,23 @@ class ANodeRoleIsReadOrRefusedTest {
         assertEquals("Age [0]", refusedWithRole("MID-CHAP-Ryan-Griffin.pgmx", "Age", "invented").nodeName);
     }
 
+    @ParameterizedTest(name = "{1} in {0}")
+    @CsvSource({ "ID-decide-test.pgmx, svSum", "ID-decide-test.pgmx, svProduct",
+                 "ID-decide-test-1-0.pgmx, svSum", "ID-decide-test-1-0.pgmx, svProduct" })
+    void aSupervalueNodeIsRefusedNamingTheNodeAndTheRole(String fileName, String role) throws Exception {
+        URL file = withRole(fileName, "Health state", role);
+
+        var refused = assertThrows(PGMXParserException.SupervalueNode.class, () -> new PGMXReader().read(file));
+        assertEquals("Health state", refused.nodeName);
+        assertEquals(role, refused.role);
+        assertTrue(refused.getExceptionMessage().endsWith(
+                "The node Health state has the role " + role + ", of a supervalue node, which the program cannot open."),
+                   refused.getExceptionMessage());
+    }
+
     @ParameterizedTest
-    @ValueSource(strings = { "BN-asia.pgmx", "ID-decide-test-1-0.pgmx", "MID-CHAP-Ryan-Griffin.pgmx" })
+    @ValueSource(strings = { "BN-asia.pgmx", "ID-decide-test.pgmx", "ID-decide-test-1-0.pgmx",
+                             "MID-CHAP-Ryan-Griffin.pgmx" })
     void theUnchangedNetworkIsRead(String fileName) throws Exception {
         new PGMXReader().read(network(fileName));
     }
