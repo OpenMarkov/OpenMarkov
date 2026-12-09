@@ -180,8 +180,6 @@ public class VariableExpressionAutoCompleter {
             String text = this.textComponent.getText();
             int caretPos = this.textComponent.getCaretPosition();
             this.listModel.clear();
-            System.out.println(caretPos);
-            System.out.println(text);
             
             // Extract the word/token currently being typed before the caret
             String input = getInputBeforeCaret(text, caretPos);
@@ -189,8 +187,6 @@ public class VariableExpressionAutoCompleter {
                 this.autocompletePopupMenu.setVisible(false);
                 return;
             }
-            
-            System.out.println("Is use autocomplete");
             
             AutoCompleteContext context = AutoCompleteContext.of(input);
             if (context == null) {
@@ -221,8 +217,6 @@ public class VariableExpressionAutoCompleter {
                 return s;
             }));
             
-            System.out.println("Matches are " + matches);
-            
             if (!matches.isEmpty()) {
                 for (String match : matches) {
                     this.listModel.addElement(match);
@@ -239,7 +233,6 @@ public class VariableExpressionAutoCompleter {
                     e.printStackTrace();
                 }
             } else {
-                System.out.println("Hiding auto complete");
                 this.autocompletePopupMenu.setVisible(false);
             }
         });

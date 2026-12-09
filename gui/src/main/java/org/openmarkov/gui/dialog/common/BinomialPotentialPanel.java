@@ -66,9 +66,6 @@ public class BinomialPotentialPanel
             namelessPanel.add(thetaLabel);
             namelessPanel.add(thetaTextField);
             
-        } else {
-            //UNCLEAR
-            System.out.println("Not numeric");
         }
         namelessPanel.setPreferredSize(new Dimension(200, 50));
         add(namelessPanel);

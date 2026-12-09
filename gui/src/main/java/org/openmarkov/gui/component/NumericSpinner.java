@@ -43,7 +43,6 @@ public class NumericSpinner<N extends Number & Comparable<N>> extends JSpinner {
         while(this.getChangeListeners().length>0){
             this.removeChangeListener(this.getChangeListeners()[0]);
         }
-        var listeners = this.getChangeListeners();
         
         while (this.getFocusListeners().length > 0) {
             this.removeFocusListener(this.getFocusListeners()[0]);
@@ -58,7 +57,6 @@ public class NumericSpinner<N extends Number & Comparable<N>> extends JSpinner {
                 NumericSpinner.this.model.setValue(rawValue);
             }
         });
-        System.out.println(listeners);
     }
     
     /**

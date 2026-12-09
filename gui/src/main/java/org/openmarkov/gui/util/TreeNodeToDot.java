@@ -146,9 +146,8 @@ public class TreeNodeToDot {
     }
     
     /**
-     * Generates a DOT graph from the given decision tree root node, prints it to the
-     * standard output and prompts the user to save it; {@code .gv} is appended to the
-     * name of the file chosen.
+     * Generates a DOT graph from the given decision tree root node and prompts the user
+     * to save it; {@code .gv} is appended to the name of the file chosen.
      *
      * @param treeNode the root node of the decision tree
      * @throws IOException if writing the file fails
@@ -174,8 +173,6 @@ public class TreeNodeToDot {
             graph += "\t" + dotLink + "\n";
         }
         graph += "}";
-        
-        System.out.println(graph.toString());
         
         OMFileChooser chooser = new OMFileChooser();
         int retrival = chooser.showSaveDialog(null);

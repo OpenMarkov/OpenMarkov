@@ -100,7 +100,6 @@ public final class BindingPanel extends JPanel {
                                                                     int key
                                                             ) && key == e.getKeyCode());
                 BindingPanel.this.markInput(new Input.Key(e.getKeyCode()), !keyIsPresent, true);
-                System.out.println("Pressed");
             }
             
             @Override public void keyReleased(KeyEvent e) {

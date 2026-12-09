@@ -284,7 +284,6 @@ public class StickyColumnsTablePane extends JScrollPane {
                         }
                     });
                 }
-                default -> System.out.println("Unknown event type.");
             }
         } finally {
             this.tableModelListenersAreEnabled = true;

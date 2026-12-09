@@ -109,7 +109,6 @@ public class OMJTable extends JTable {
         if (currentEditor != null) {
             currentEditor.stopCellEditing();
         }
-        System.out.println();
     }
     
     /**

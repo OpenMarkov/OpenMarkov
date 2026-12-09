@@ -158,7 +158,6 @@ public class NodeDomainValuesTablePanelListener
     
     @Override public void focusGained(FocusEvent e) {
         if (e.getSource().equals(getPanel().getJFormattedTextFieldPrecision())) {
-            System.out.println("precision focus gained");
             getPanel().getJFormattedTextFieldPrecision().selectAll();
         } else if (e.getSource().equals(getPanel().getJTextFieldUnit())) {
             getPanel().getJTextFieldUnit().selectAll();
@@ -175,8 +174,6 @@ public class NodeDomainValuesTablePanelListener
             } catch (DoEditException e) {
                 throw new UnrecoverableException(e);
             }
-            System.out.println("precision set to " + ((Double) getPanel().getJFormattedTextFieldPrecision().getValue())
-                    .toString());
         } else if (evt.getSource().equals(getPanel().getJTextFieldUnit())) {
             UnitEdit unitEdit = new UnitEdit(getPanel().getNode(), getPanel().getJTextFieldUnit().getText());
             try {

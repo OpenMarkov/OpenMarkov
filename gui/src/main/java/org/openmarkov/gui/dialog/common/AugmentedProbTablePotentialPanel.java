@@ -345,8 +345,6 @@ public class AugmentedProbTablePotentialPanel extends TablePotentialPanel {
                 
                 var bounds = editorComponent.getBounds();
                 editorComponent.setBounds(bounds.x, bounds.y, 500, bounds.height);
-                
-                System.out.println(editorComponent);
             });
             
         });

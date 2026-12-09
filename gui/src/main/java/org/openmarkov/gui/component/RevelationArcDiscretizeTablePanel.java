@@ -180,10 +180,7 @@ public class RevelationArcDiscretizeTablePanel extends DiscretizeTablePanel {
     private void changeIntervalDiscretize(int row, int column, MouseEvent e) throws DoEditException {
         switch (column) {
             case LOWER_BOUND_VALUE_COLUMN_INDEX, UPPER_BOUND_VALUE_COLUMN_INDEX -> {
-                double j = (Double) valuesTable.getValueAt(row, column, e.getSource());
-                System.out.println(j);
-                System.out.println("DiscretizeTablePanel.changeIntervalDiscretize");
-                System.out.println(">> check here the values of the interval with the other intervals");
+                // A click on a limit changes nothing.
             }
             case LOWER_BOUND_SYMBOL_COLUMN_INDEX, UPPER_BOUND_SYMBOL_COLUMN_INDEX -> {
                 boolean lower = column == LOWER_BOUND_SYMBOL_COLUMN_INDEX;

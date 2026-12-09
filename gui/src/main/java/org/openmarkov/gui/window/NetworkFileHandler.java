@@ -257,7 +257,7 @@ public class NetworkFileHandler {
             case NetworkEditorPanel.NetworkSource.NoSource noSource -> {
             }
         }
-        System.out.println(stringDatabase.getString("NetworkLoaded.Text"));
+        OpenMarkovLogger.LOGGER.debug(stringDatabase.getString("NetworkLoaded.Text"));
         mainPanel.getMainMenu().rechargeFileMenu();
         
         if (source.isSpecific()) {
@@ -417,7 +417,7 @@ public class NetworkFileHandler {
      * file the source of the editor and the most recent network; {@code fileFormat} is not used.
      */
     private boolean saveNetworkActions(NetworkEditorPanel networkPanel, String fileName, String fileFormat) throws WriterException {
-        System.out.println(stringDatabase.getString("SavingNetwork.Text") + " " + fileName);
+        OpenMarkovLogger.LOGGER.debug(stringDatabase.getString("SavingNetwork.Text") + " " + fileName);
         NetsIO.saveNetworkFile(networkPanel, fileName);
         networkPanel.onSave();
         NetworkEditorPanel.NetworkSource.SourceFile sourceFile = new NetworkEditorPanel.NetworkSource.SourceFile(new File(fileName));
@@ -427,7 +427,7 @@ public class NetworkFileHandler {
         mainPanel.getMainPanelMenuAssistant().updateOptionsNetworkSaved();
         LastOpenFiles.setLastSource(sourceFile);
         UserPreferences.LATEST_SAVED_DIRECTORY.set(new File(fileName).getAbsoluteFile());
-        System.out.println(stringDatabase.getString("NetworkSaved.Text"));
+        OpenMarkovLogger.LOGGER.debug(stringDatabase.getString("NetworkSaved.Text"));
         mainPanel.getMainMenu().rechargeFileMenu();
         return true;
     }
@@ -564,7 +564,7 @@ public class NetworkFileHandler {
         String lastFileFilter = UserPreferences.LATEST_LOADED_EVIDENCE_FORMAT.get();
         evidenceOMFileChooser.setFileFilter(lastFileFilter);
         if ((evidenceOMFileChooser.showOpenDialog(ComponentUtilities.getOwner(mainPanel)) == JFileChooser.APPROVE_OPTION)) {
-            System.out.println("Load evidence file " + evidenceOMFileChooser.getSelectedFile().getAbsolutePath());
+            OpenMarkovLogger.LOGGER.debug("Load evidence file " + evidenceOMFileChooser.getSelectedFile().getAbsolutePath());
             CaseDatabaseManager caseDbManager = new CaseDatabaseManager();
             CaseDatabaseReader caseDbReader;
             try {
@@ -608,7 +608,7 @@ public class NetworkFileHandler {
         omFileChooser.setSelectedFile(new File(suggestedFileName));
         omFileChooser.setAcceptAllFileFilterUsed(false);
         if (omFileChooser.showSaveDialog(ComponentUtilities.getOwner(mainPanel)) == JFileChooser.APPROVE_OPTION) {
-            System.out.println("Save evidence file " + omFileChooser.getSelectedFile().getAbsolutePath());
+            OpenMarkovLogger.LOGGER.debug("Save evidence file " + omFileChooser.getSelectedFile().getAbsolutePath());
         }
     }
     

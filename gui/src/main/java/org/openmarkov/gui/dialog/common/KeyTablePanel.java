@@ -363,7 +363,6 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
      * Invoked when the button 'add' is pressed. This implementation adds no row.
      */
     protected void actionPerformedAddValue(ActionEvent e) throws DoEditException, ThereIsNoNodeInDataException {
-        System.out.println();
     }
     
     /**

@@ -745,7 +745,6 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         stateNameField.requestFocus();
         stateNameField.selectAll();
         stateNameField.setText(newStateName);
-        System.out.println();
     }
     
     /**
@@ -952,7 +951,6 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
             throw new UnrecoverableException(e);
         }
         setDataFromPartitionedInterval(variable.getPartitionedInterval(), variable.getStates());
-        System.out.println();
     }
     
     private sealed interface ModifiedValue {

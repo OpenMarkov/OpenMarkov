@@ -744,7 +744,6 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         
         HashMap<Variable, JTable> datasheet = new HashMap<>();
         for (Variable temporalVariable : temporalVariables) {
-            System.out.println(temporalVariable.getBaseName());
             TemporalEvolution veTemporalEvolution = new VETemporalEvolution(probNet, temporalVariable);
             veTemporalEvolution.setPreResolutionEvidence(evidence);
             veTemporalEvolution.setDecisionVariable(decisionSelected);
