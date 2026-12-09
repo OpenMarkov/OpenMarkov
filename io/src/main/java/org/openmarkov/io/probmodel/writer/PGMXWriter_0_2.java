@@ -18,7 +18,6 @@ import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.expression.VariableExpression;
 import org.openmarkov.core.io.ProbNetWriter;
 import org.openmarkov.core.io.format.annotation.FormatType;
-import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.Properties;
@@ -1347,30 +1346,15 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     /**
      * Adds to {@code root}, when the network has the constraint of only discrete or of only continuous variables, the
-     * text that the string database gives for that constraint.
+     * words that the format has for that constraint. They do not depend on the text that the program shows for it.
      */
-    protected static void writeVariableType(ProbNet probNet, Element root){
-        Element variableTypeElement = new Element(XMLTags.VARIABLE_TYPE.toString());
-        StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
-        String variableType = null;
-
-        List<PNConstraint> constraints = probNet.getConstraints().stream()
-                .filter(o -> o.equals(new OnlyDiscreteVariables()) || o.equals(new OnlyContinuousVariables()))
-                .toList();
-
-        for (PNConstraint p : constraints) {
-            if (p instanceof OnlyDiscreteVariables) {
-                variableType = stringDatabase .getString("NetworkVariablesPanel.ConstraintVariableType." + "Items.onlydiscrete");
-            } else if (p instanceof OnlyContinuousVariables) {
-                variableType = stringDatabase.getString("NetworkVariablesPanel.ConstraintVariableType." + "Items.onlycontinuous");
-            }
+    protected static void writeVariableType(ProbNet probNet, Element root) {
+        XMLValues variableType = probNet.hasConstraintOfClass(OnlyDiscreteVariables.class) ? XMLValues.ONLY_DISCRETE
+                                 : probNet.hasConstraintOfClass(OnlyContinuousVariables.class) ? XMLValues.ONLY_CONTINUOUS
+                                 : null;
+        if (variableType != null) {
+            root.addContent(new Element(XMLTags.VARIABLE_TYPE.toString()).setText(variableType.toString()));
         }
-
-        if(variableType != null){
-            variableTypeElement.addContent(variableType);
-            root.addContent(variableTypeElement);
-        }
-
     }
     /** Adds to {@code root} the default states of the network. */
     protected static void writeDefaultStates(ProbNet probNet, Element root){

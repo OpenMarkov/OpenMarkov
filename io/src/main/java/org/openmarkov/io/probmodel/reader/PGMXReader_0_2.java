@@ -25,7 +25,6 @@ import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.TemporalOptions;
 import org.openmarkov.core.io.format.annotation.FormatManager;
 import org.openmarkov.core.io.format.annotation.XMLParsers;
-import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.CycleLength;
@@ -46,7 +45,6 @@ import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.constraint.OnlyContinuousVariables;
 import org.openmarkov.core.model.network.constraint.OnlyDiscreteVariables;
 import org.openmarkov.core.model.network.constraint.OnlySelfLoopsWithEventAndChanceNodes;
-import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
@@ -1985,29 +1983,15 @@ public class PGMXReader_0_2 {
     
     /**
      * Adds to {@code probNet} the constraint of only discrete or of only continuous variables when the text of
-     * {@code <VariableType>} is the name that the program shows for it.
+     * {@code <VariableType>} is the words that the format has for it, which do not depend on the text that the program
+     * shows for that constraint. Any other text is ignored.
      */
     protected void setVariableType(Element root, ProbNet probNet) {
-        Element variableTypeElement = root.getChild(XMLTags.VARIABLE_TYPE.toString());
-        if (variableTypeElement == null) return;
-        
-        String variableTypeText = variableTypeElement.getText();
-        if (variableTypeText == null) return;
-        
-        StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
-        
-        PNConstraint variableTypeC = null;
-        
-        if (variableTypeText.equals(
-                stringDatabase.getString("NetworkVariablesPanel.ConstraintVariableType.Items.onlydiscrete"))) {
-            variableTypeC = new OnlyDiscreteVariables();
-        } else if (variableTypeText.equals(
-                stringDatabase.getString("NetworkVariablesPanel.ConstraintVariableType.Items.onlycontinuous"))) {
-            variableTypeC = new OnlyContinuousVariables();
-        }
-        
-        if (variableTypeC != null) {
-            probNet.addConstraint(variableTypeC);
+        String variableType = root.getChildTextTrim(XMLTags.VARIABLE_TYPE.toString());
+        if (XMLValues.ONLY_DISCRETE.toString().equals(variableType)) {
+            probNet.addConstraint(new OnlyDiscreteVariables());
+        } else if (XMLValues.ONLY_CONTINUOUS.toString().equals(variableType)) {
+            probNet.addConstraint(new OnlyContinuousVariables());
         }
     }
     
