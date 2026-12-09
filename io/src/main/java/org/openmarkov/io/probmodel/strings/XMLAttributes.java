@@ -7,42 +7,46 @@
 
 package org.openmarkov.io.probmodel.strings;
 
-import org.openmarkov.java.enumUtils.EnumUtils;
-
 /**
  * Attributes of the elements of a ProbModelXML file. {@link #toString()} returns the name of the attribute as the file
- * writes it, in camel case: {@code BELONGS_TO} gives {@code belongsTo}.
+ * writes it.
  */
 public enum XMLAttributes {
-    BELONGS_TO,
-    DIRECTED,
-    DISTRIBUTION,
-    FORMAT_VERSION,
-    FUNCTION,
-    LABEL,
-    NAME,
-    NUMERIC_VALUE,
-    ORDER,
+    BELONGS_TO("belongsTo"),
+    DIRECTED("directed"),
+    DISTRIBUTION("distribution"),
+    FORMAT_VERSION("formatVersion"),
+    FUNCTION("function"),
+    LABEL("label"),
+    NAME("name"),
+    NUMERIC_VALUE("numericValue"),
+    ORDER("order"),
 	//For Univariate
-    PARAMETRIZATION,
-    REF,
-    ROLE,
-    SHOW_WHEN_OPENING_NETWORK,
-    TIME_SLICE,
-    TYPE,
-    VALUE,
-    VAR1,
-    VAR2,
-    X,
-    Y,
+    PARAMETRIZATION("parametrization"),
+    REF("ref"),
+    ROLE("role"),
+    SHOW_WHEN_OPENING_NETWORK("showWhenOpeningNetwork"),
+    TIME_SLICE("timeSlice"),
+    TYPE("type"),
+    VALUE("value"),
+    VAR1("var1"),
+    VAR2("var2"),
+    X("x"),
+    Y("y"),
 	//TODO OOBN start
-    IS_INPUT,
+    IS_INPUT("isInput"),
 	//TODO OOBN end
     
-    UNIT;
+    UNIT("unit");
+    
+    private final String name;
+    
+    XMLAttributes(String name) {
+        this.name = name;
+    }
     
     public String toString() {
-        return EnumUtils.toCamelCase(this);
+        return this.name;
 	}
 	
 }
