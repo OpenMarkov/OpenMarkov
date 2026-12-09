@@ -230,11 +230,12 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
                 Element evidenceCaseElement = new Element(XMLTags.EVIDENCE_CASE.toString());
                 for (Finding finding : evidenceCase.getFindings()) {
                     Element findingElement = new Element(XMLTags.FINDING.toString());
-                    findingElement.setAttribute("variable", finding.getVariable().getName());
+                    findingElement.setAttribute(XMLAttributes.VARIABLE.toString(), finding.getVariable().getName());
                     if (finding.getVariable().getVariableType() == VariableType.FINITE_STATES) {
-                        findingElement.setAttribute("state", finding.getState());
+                        findingElement.setAttribute(XMLAttributes.STATE.toString(), finding.getState());
                     } else {
-                        findingElement.setAttribute("numericValue", Double.toString(finding.getNumericalValue()));
+                        findingElement.setAttribute(XMLAttributes.NUMERIC_VALUE.toString(),
+                                                    Double.toString(finding.getNumericalValue()));
                     }
                     evidenceCaseElement.addContent(findingElement);
                 }
@@ -934,12 +935,12 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         for (int i = 1; i < iciPotential.getNumVariables(); ++i) {
             Variable parentVariable = iciPotential.getVariables().get(i);
             Element potentialChildElement = new Element(XMLTags.POTENTIAL.toString());
-            potentialChildElement.setAttribute("type", "Table");
+            potentialChildElement.setAttribute(XMLAttributes.TYPE.toString(), "Table");
             Element variablesElement = new Element(XMLTags.VARIABLES.toString());
             Element conditionedVariableElement = new Element(XMLTags.VARIABLE.toString());
-            conditionedVariableElement.setAttribute("name", conditionedVariable.getName());
+            conditionedVariableElement.setAttribute(XMLAttributes.NAME.toString(), conditionedVariable.getName());
             Element parentVariableElement = new Element(XMLTags.VARIABLE.toString());
-            parentVariableElement.setAttribute("name", parentVariable.getName());
+            parentVariableElement.setAttribute(XMLAttributes.NAME.toString(), parentVariable.getName());
             variablesElement.addContent(conditionedVariableElement);
             variablesElement.addContent(parentVariableElement);
             Element parameterValuesElement = new Element(XMLTags.VALUES.toString());
@@ -950,10 +951,10 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
         // Leaky parameters
         Element potentialChildElement = new Element(XMLTags.POTENTIAL.toString());
-        potentialChildElement.setAttribute("type", "Table");
+        potentialChildElement.setAttribute(XMLAttributes.TYPE.toString(), "Table");
         Element variablesElement = new Element(XMLTags.VARIABLES.toString());
         Element conditionedVariableElement = new Element(XMLTags.VARIABLE.toString());
-        conditionedVariableElement.setAttribute("name", conditionedVariable.getName());
+        conditionedVariableElement.setAttribute(XMLAttributes.NAME.toString(), conditionedVariable.getName());
         variablesElement.addContent(conditionedVariableElement);
         Element parameterValuesElement = new Element(XMLTags.VALUES.toString());
         parameterValuesElement.setText(getValuesInAString(iciPotential.getLeakyParameters()));

@@ -120,12 +120,14 @@ parametrization
 ref
 role
 showWhenOpeningNetwork
+state
 timeSlice
 type
 unit
 value
 var1
 var2
+variable
 x
 y
 

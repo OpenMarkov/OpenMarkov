@@ -604,21 +604,22 @@ public class PGMXReader_0_2 {
                 List<Element> xmlFindings = getXMLChildren(xmlEvidenceCase);
                 for (Element xmlFinding : xmlFindings) {
                     try {
-                        String variableName = requiredAttribute(xmlFinding, "variable");
+                        String variableName = requiredAttribute(xmlFinding, XMLAttributes.VARIABLE.toString());
                         Variable variable = probNet.getVariable(variableName);
                         if (variable == null) {
                             throw new PGMXParserException.UnknownVariable("a finding", variableName, xmlFinding);
                         }
                         Finding finding;
                         if (variable.getVariableType() == VariableType.FINITE_STATES) {
-                            String stateName = requiredAttribute(xmlFinding, "state");
+                            String stateName = requiredAttribute(xmlFinding, XMLAttributes.STATE.toString());
                             if (!variable.containsState(stateName)) {
                                 throw new PGMXParserException.InvalidState(variableName, stateName, xmlFinding);
                             }
                             finding = new Finding(variable, variable.getStateIndex(stateName));
                         } else {
-                            double numericalValue = doubleIn(xmlFinding, "numericValue",
-                                                             requiredAttribute(xmlFinding, "numericValue"));
+                            String numericValue = XMLAttributes.NUMERIC_VALUE.toString();
+                            double numericalValue = doubleIn(xmlFinding, numericValue,
+                                                             requiredAttribute(xmlFinding, numericValue));
                             finding = new Finding(variable, numericalValue);
                         }
                         evidenceCase.addFinding(finding);
@@ -831,7 +832,8 @@ public class PGMXReader_0_2 {
                     states = getXMLStates(statesElement);
                     for (State state : states) {
                         if (state.getName() == null) {
-                            throw new PGMXParserException.DataMissing("a state of " + nameWithTimeSlice, "name",
+                            throw new PGMXParserException.DataMissing("a state of " + nameWithTimeSlice,
+                                                                      XMLAttributes.NAME.toString(),
                                                                       statesElement);
                         }
                     }
@@ -991,7 +993,7 @@ public class PGMXReader_0_2 {
     protected String requiredName(Element element, String description) throws PGMXParserException.DataMissing {
         String name = getElementName(element);
         if (name == null) {
-            throw new PGMXParserException.DataMissing(description, "name", element);
+            throw new PGMXParserException.DataMissing(description, XMLAttributes.NAME.toString(), element);
         }
         return name;
     }
