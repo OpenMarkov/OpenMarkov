@@ -72,7 +72,7 @@ public record LicenseHolder(@NotNull String group, @NotNull String artifactID, @
             "https://www.gnu.org/licenses/old-licenses/lgpl-2.1",
             new License("LGPL", "https://opensource.org/license/lgpl-2-1", null, "/third-party-manually-added-licenses/LGPL.txt", null),
             "http://www1.fpl.fs.fed.us/optimization.html",
-            new License("FPL Statistics Group - Disclaimer of warranties", "https://web.archive.org/web/20220629085714/https://www1.fpl.fs.fed.us/optimization.html", null, "/third-party-manually-added-licenses/FPL Statistics Group - Disclaimer of warranties.txt", null),
+            new License("FPL Statistics Group - Disclaimer of warranties", "https://web.archive.org/web/20220629085714/https://www1.fpl.fs.fed.us/optimization.html", null, "/third-party-manually-added-licenses/FPL Statistics Group - disclaimer of warranties.txt", null),
             "https://github.com/vlsi/jgraphx-publish/LICENSE",
             new License("Vladimir Sitnikov's license", "https://github.com/vlsi/jgraphx-publish/blob/3a880fdd76d5d5b052645ea1d724119a1fdc0379/LICENSE", null, "/third-party-manually-added-licenses/Vladimir Sitnikov.txt", null),
             "http://www.gnu.org/copyleft/lesser.html",
