@@ -109,6 +109,7 @@ public enum XMLTags implements Serializable {
 	VARIABLE("Variable"),
     VARIABLES("Variables"),
 	FUNCTIONS("Functions"),
+	FUNCTION_VALUES("FunctionValues"),
 	VARIABLE_TYPE("VariableType"),
 	DEFAULT_STATES("DefaultStates"),
 	

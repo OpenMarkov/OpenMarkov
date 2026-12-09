@@ -383,7 +383,7 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
      */
     private void addFunctionValues(Element xmlPotential, DistributionTablePotential potential) {
         
-        Element eFunctionValues = xmlPotential.getChild("FunctionValues");
+        Element eFunctionValues = xmlPotential.getChild(XMLTags.FUNCTION_VALUES.toString());
         List<Element> eFunctionValuesList = eFunctionValues.getChildren();
         List<String> sFunctionValues = new ArrayList<>();
         for (Element eFunctionValue : eFunctionValuesList) {

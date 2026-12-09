@@ -35,6 +35,7 @@ Evidence
 EvidenceCase
 Finding
 Function
+FunctionValues
 Functions
 Horizon
 InferenceOptions
@@ -137,6 +138,8 @@ y
 Only continuous
 Only discrete
 Policy
+SymbolGT
+SymbolLT
 decision
 false
 left

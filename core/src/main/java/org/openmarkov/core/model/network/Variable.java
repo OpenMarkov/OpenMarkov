@@ -43,6 +43,8 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
     
     // Attributes
     private static final String STATE_BASE_NAME = "state";
+    /** Name of the only state of an event variable. */
+    public static final String EVENT_STATE = "event";
     /**
      * A string (usually in English) that identifies this variable.
      */
@@ -372,7 +374,7 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
                 break;
             case EVENT:
                 //FIXME 13/01/2023; check partitioned interval; this is set because DeltaPotentialPanel uses it. Not needed for EVENT variables
-                this.setStates(new State[] { new State("event") });
+                this.setStates(new State[] { new State(EVENT_STATE) });
                 setPartitionedInterval(
                         new PartitionedInterval(new double[]{0.0,Double.POSITIVE_INFINITY}, getDefaultBelongs(getNumStates())));
                 break;

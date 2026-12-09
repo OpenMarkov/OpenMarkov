@@ -367,8 +367,7 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
      * Writes the function values of a DistributionTablePotential
      */
     private void writeTableWithFunctions(DistributionTablePotential distributionTablePotential, Element potentialElement) {
-        //TODO move "FunctionValues"
-        Element functionValuesElement = new Element("FunctionValues");
+        Element functionValuesElement = new Element(XMLTags.FUNCTION_VALUES.toString());
         
         String[] functionValues = distributionTablePotential.getTableWithEvents()
                                                             .getTableWithFunctions()

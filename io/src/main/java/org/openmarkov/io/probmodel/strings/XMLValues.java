@@ -23,6 +23,8 @@ public enum XMLValues implements Serializable {
     RIGHT("right"), // for intervals (belongsTo = right)
     MINUS_INFINITY("-Infinity"), // lower limit of a numeric variable that has none
     PLUS_INFINITY("+Infinity"), // upper limit of a numeric variable that has none
+    SYMBOL_LT("SymbolLT"), // stands for < in a text
+    SYMBOL_GT("SymbolGT"), // stands for > in a text
     POLICY("Policy"),
     ONLY_DISCRETE("Only discrete"), // <VariableType> of a network with only discrete variables
     ONLY_CONTINUOUS("Only continuous"); // <VariableType> of a network with only continuous variables

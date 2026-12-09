@@ -1500,7 +1500,7 @@ public class PGMXReader_0_2 {
                 } else if (rootVariable.getVariableType() == VariableType.EVENT){
                     // type event, used in TreeWithEventsPotential
                     List<State> states = new ArrayList<>();
-                    states.add(new State("event"));
+                    states.add(new State(Variable.EVENT_STATE));
                     branch =
                             ( potential != null ) ? new TreeADDBranch( Arrays.asList(rootVariable.getStates()), rootVariable, potential, parentVariables )
                                     : new TreeADDBranch( states, rootVariable, reference, parentVariables );
@@ -1699,7 +1699,7 @@ public class PGMXReader_0_2 {
             throw new PGMXParserException.PotentialWithoutRole(xmlPotential);
         }
         PotentialRole xmlRole;
-        if (xmlPotentialRole.equalsIgnoreCase("utility")) {
+        if (xmlPotentialRole.equalsIgnoreCase(XMLValues.UTILITY.toString())) {
             xmlRole = PotentialRole.UNSPECIFIED;
         } else {
             xmlRole = PGMXReader_0_2.getPotentialRolByLabel(xmlPotentialRole);
@@ -1923,8 +1923,8 @@ public class PGMXReader_0_2 {
      */
     protected static String textToHtml(String htmlSection) {
         String result = htmlSection;
-        result = result.replace("SymbolLT", "<");
-        result = result.replace("SymbolGT", ">");
+        result = result.replace(XMLValues.SYMBOL_LT.toString(), "<");
+        result = result.replace(XMLValues.SYMBOL_GT.toString(), ">");
         return result;
     }
     

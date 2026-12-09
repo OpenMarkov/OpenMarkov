@@ -744,7 +744,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         PotentialRole potentialRole = potential.getPotentialRole();
         String oldPotentialRoleString = potentialRole.toString();
         if (potentialRole == PotentialRole.UNSPECIFIED) {
-            oldPotentialRoleString = "utility";
+            oldPotentialRoleString = XMLValues.UTILITY.toString();
         }
         potentialElement.setAttribute(XMLAttributes.ROLE.toString(), oldPotentialRoleString);
     }
@@ -1344,8 +1344,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
      */
     protected static String htmlToText(String htmlSection) {
         String result = htmlSection;
-        result = result.replaceAll("<", "SymbolLT");
-        result = result.replaceAll(">", "SymbolGT");
+        result = result.replaceAll("<", XMLValues.SYMBOL_LT.toString());
+        result = result.replaceAll(">", XMLValues.SYMBOL_GT.toString());
         return result;
     }
     /**
