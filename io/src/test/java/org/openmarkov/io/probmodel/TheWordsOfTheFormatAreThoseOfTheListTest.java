@@ -8,6 +8,8 @@ package org.openmarkov.io.probmodel;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.io.probmodel.strings.Version;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
@@ -30,7 +32,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The words of the ProbModelXML format are those of the list {@code pgmx-words.txt}. The files that users keep have
- * those words, so a word changes only on purpose: by changing the list too.
+ * those words, so a word changes only on purpose: by changing the list too. The names of the relations are those
+ * of the registry of core.
  *
  * @author Manuel Arias
  */
@@ -48,6 +51,9 @@ class TheWordsOfTheFormatAreThoseOfTheListTest {
         words.put("versions", Arrays.stream(Version.values())
                                     .flatMap(version -> Stream.of(version.start(), version.written()))
                                     .sorted().toList());
+        words.put("relations", PotentialUtils.POTENTIAL_CLASSES.stream()
+                                             .flatMap(relation -> PotentialUtils.getNames(relation).stream())
+                                             .sorted().toList());
         return words;
     }
 
@@ -90,5 +96,10 @@ class TheWordsOfTheFormatAreThoseOfTheListTest {
         assertThat(list.keySet()).as("the kinds of the list").containsExactlyElementsOf(format.keySet());
         format.forEach((kind, words) -> assertThat(words).as("the " + kind + " of the format")
                                                          .containsExactlyElementsOf(list.get(kind)));
+    }
+
+    @Test
+    void theWordOfTheVocabularyForATableIsANameOfTheTableInTheRegistry() {
+        assertThat(PotentialUtils.getClassByName(XMLValues.TABLE_RELATION.toString())).isEqualTo(TablePotential.class);
     }
 }

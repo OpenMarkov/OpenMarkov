@@ -782,7 +782,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         
         String potentialType = PotentialUtils.getPotentialName(potential.getClass());
         if (potential.getClass() == TablePotential.class) {
-            potentialType = "Table";
+            potentialType = XMLValues.TABLE_RELATION.toString();
         }
         potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
         
@@ -925,7 +925,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
      * parameters for each parent and a table of leaky parameters.
      */
     protected static void getICIPotential(ICIPotential iciPotential, Element potentialElement) {
-        potentialElement.setAttribute(XMLAttributes.TYPE.toString(), "ICIModel");
+        potentialElement.setAttribute(XMLAttributes.TYPE.toString(), PotentialUtils.getPotentialName(ICIPotential.class));
         // Model Element
         Element modelElement = new Element(XMLTags.MODEL.toString());
         modelElement.setText(PotentialUtils.getPotentialName(iciPotential.getClass()));
@@ -937,7 +937,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         for (int i = 1; i < iciPotential.getNumVariables(); ++i) {
             Variable parentVariable = iciPotential.getVariables().get(i);
             Element potentialChildElement = new Element(XMLTags.POTENTIAL.toString());
-            potentialChildElement.setAttribute(XMLAttributes.TYPE.toString(), "Table");
+            potentialChildElement.setAttribute(XMLAttributes.TYPE.toString(), XMLValues.TABLE_RELATION.toString());
             Element variablesElement = new Element(XMLTags.VARIABLES.toString());
             Element conditionedVariableElement = new Element(XMLTags.VARIABLE.toString());
             conditionedVariableElement.setAttribute(XMLAttributes.NAME.toString(), conditionedVariable.getName());
@@ -953,7 +953,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
         // Leaky parameters
         Element potentialChildElement = new Element(XMLTags.POTENTIAL.toString());
-        potentialChildElement.setAttribute(XMLAttributes.TYPE.toString(), "Table");
+        potentialChildElement.setAttribute(XMLAttributes.TYPE.toString(), XMLValues.TABLE_RELATION.toString());
         Element variablesElement = new Element(XMLTags.VARIABLES.toString());
         Element conditionedVariableElement = new Element(XMLTags.VARIABLE.toString());
         conditionedVariableElement.setAttribute(XMLAttributes.NAME.toString(), conditionedVariable.getName());

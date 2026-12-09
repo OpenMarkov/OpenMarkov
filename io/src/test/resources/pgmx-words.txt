@@ -135,11 +135,14 @@ y
 [values]
 +Infinity
 -Infinity
+GeneralizedMax
+GeneralizedMin
 Only continuous
 Only discrete
 Policy
 SymbolGT
 SymbolLT
+Table
 decision
 false
 left
@@ -153,3 +156,40 @@ utility
 0.2.0
 1.0
 1.0.0
+
+[relations]
+AND / MIN
+AugmentedProbTable
+Binomial
+Conditional Gaussian
+CycleLengthShift
+Delta
+Discretized Cauchy
+DistributionTable
+Exact
+Exponential
+External
+Function
+FunctionOld
+Hazard (Exponential)
+Hazard (Weibull)
+ICIModel
+Increment
+Indicator
+Linear combination
+Linear regression
+OR / MAX
+Piecewise Exponential
+ProbTable
+Product
+Same as previous
+Sum
+Table
+TableWithEvents
+TransitionTable
+Tree with Events
+Tree with Excluded Events
+Tree/ADD
+Tuning
+Uniform
+UnivariateDistr

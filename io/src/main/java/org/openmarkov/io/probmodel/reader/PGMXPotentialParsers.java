@@ -20,6 +20,7 @@ import org.openmarkov.core.model.network.potential.canonical.TuningPotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.io.probmodel.exception.PGMXParserException;
 import org.openmarkov.io.probmodel.strings.XMLTags;
+import org.openmarkov.io.probmodel.strings.XMLValues;
 
 import java.util.Arrays;
 import java.util.List;
@@ -64,7 +65,8 @@ public class PGMXPotentialParsers {
                                                     List<Variable> variables)
             throws PGMXParserException.CannotAssignPotentialToStaticVariable {
         if (!variables.getFirst().isTemporal()) {
-            throw new PGMXParserException.CannotAssignPotentialToStaticVariable("SameAsPrevious", xmlPotential);
+            throw new PGMXParserException.CannotAssignPotentialToStaticVariable(
+                    PotentialUtils.getPotentialName(SameAsPrevious.class), xmlPotential);
         }
         return new SameAsPrevious(variables);
     }
@@ -74,7 +76,8 @@ public class PGMXPotentialParsers {
             throws PGMXParserException.CannotAssignPotentialToStaticVariable {
         Variable variable = variables.getFirst();
         if (!variable.isTemporal()) {
-            throw new PGMXParserException.CannotAssignPotentialToStaticVariable("CycleLengthShift", xmlPotential);
+            throw new PGMXParserException.CannotAssignPotentialToStaticVariable(
+                    PotentialUtils.getPotentialName(CycleLengthShift.class), xmlPotential);
         }
         return new CycleLengthShift(variables, probNet.getCycleLength());
     }
@@ -153,10 +156,10 @@ public class PGMXPotentialParsers {
         // The name may come with blanks or line breaks around it, or with more than one blank between its words
         String model = xmlModel.getTextNormalize();
         ICIPotential iciPotential;
-        if (model.equals(PotentialUtils.getPotentialName(MaxPotential.class)) || model.equals("GeneralizedMax")) {
+        if (model.equals(PotentialUtils.getPotentialName(MaxPotential.class)) || model.equals(XMLValues.GENERALIZED_MAX.toString())) {
             iciPotential = new MaxPotential(variables);
         } else if (model.equals(PotentialUtils.getPotentialName(MinPotential.class))
-                || model.equals("GeneralizedMin")) {
+                || model.equals(XMLValues.GENERALIZED_MIN.toString())) {
             iciPotential = new MinPotential(variables);
         } else if (model.equals(PotentialUtils.getPotentialName(TuningPotential.class))) {
             iciPotential = new TuningPotential(variables);

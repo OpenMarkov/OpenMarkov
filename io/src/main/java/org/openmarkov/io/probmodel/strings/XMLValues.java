@@ -25,6 +25,9 @@ public enum XMLValues implements Serializable {
     PLUS_INFINITY("+Infinity"), // upper limit of a numeric variable that has none
     SYMBOL_LT("SymbolLT"), // stands for < in a text
     SYMBOL_GT("SymbolGT"), // stands for > in a text
+    TABLE_RELATION("Table"), // type of a relation that is a table
+    GENERALIZED_MAX("GeneralizedMax"), // old name of the canonical model of the maximum
+    GENERALIZED_MIN("GeneralizedMin"), // old name of the canonical model of the minimum
     POLICY("Policy"),
     ONLY_DISCRETE("Only discrete"), // <VariableType> of a network with only discrete variables
     ONLY_CONTINUOUS("Only continuous"); // <VariableType> of a network with only continuous variables

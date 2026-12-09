@@ -15,6 +15,8 @@ import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
+import org.openmarkov.core.model.network.modelUncertainty.ExactFunction;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
 import org.openmarkov.core.model.network.potential.*;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.potential.treeadd.TreeWithEventsPotential;
@@ -202,7 +204,7 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
         String potentialType = PotentialUtils.getPotentialName(potential.getClass());
         if (potential.getClass() == ExactDistrPotential.class) {
             potentialType = PotentialUtils.getPotentialName(UnivariateDistrPotential.class);
-            String distribution = "Exact";
+            String distribution = ProbDensFunctionManager.getUniqueInstance().info(ExactFunction.class).name();
             potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
             potentialElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), distribution);
         } else {
