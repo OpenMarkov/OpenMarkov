@@ -196,12 +196,12 @@ public class Graph<T> {
     }
 
     /**
-     * Removes the link that {@link #getLink(Object, Object, boolean)} finds for these arguments.
-     * Removing one that does not exist does nothing.
+     * Removes every link that {@link #getLink(Object, Object, boolean)} finds for these arguments: a network read
+     * from a file may have the same link twice, and removing only one would leave a link whose nodes are no longer
+     * parent and child. Removing one that does not exist does nothing.
      */
     public void removeLink(T node1, T node2, boolean directed) {
-        Link<T> link = getLink(node1, node2, directed);
-        if (link != null) {
+        for (Link<T> link = getLink(node1, node2, directed); link != null; link = getLink(node1, node2, directed)) {
             removeLink(link);
         }
     }
