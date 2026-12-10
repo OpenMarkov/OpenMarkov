@@ -338,7 +338,7 @@ Los \hyperref[err:624]{errores~624} a \hyperref[err:626]{626} y la \hyperref[not
 El \hyperref[err:630]{error~630} se vio de paso el 8 de diciembre, al buscar en la ventana un fallo que Manuel Arias había visto en una red de análisis de decisiones y que después no se pudo reproducir. El \hyperref[err:631]{631} se vio en esa misma búsqueda, en el título de la ventana de la relación de una utilidad, y el \hyperref[err:632]{632}, en una de las licencias del menú «Help». El \hyperref[err:633]{633} lo vio Manuel Arias el mismo día, en la terminal desde la que lanzó el programa. Los \hyperref[err:634]{errores~634} y \hyperref[err:635]{635} se vieron después de corregir el \hyperref[err:622]{622}, al medir de dónde salen las palabras del .pgmx para el plan de \path{0_miscellaneous/docs/plan-cadenas-fijas}.
 
 \paragraph{Errores añadidos el 10 de diciembre}
-El \hyperref[err:636]{error~636} se vio al buscar por qué no salía el diagrama de puntos después de simular varias series de una red de sucesos, lo que se resolvió en \texttt{1a07cd42}: para descartar el análisis de sensibilidad, se pidió su plano de coste-efectividad con las ocho redes de ejemplo que tienen valores inciertos.
+El \hyperref[err:636]{error~636} se vio al buscar por qué no salía el diagrama de puntos después de simular varias series de una red de sucesos, lo que se resolvió en \texttt{1a07cd42}: para descartar el análisis de sensibilidad, se pidió su plano de coste-efectividad con las ocho redes de ejemplo que tienen valores inciertos. El \hyperref[err:637]{637} se vio al medir el 636: después del plano, el análisis de coste-efectividad de \texttt{MID-\allowbreak{}hip-\allowbreak{}Briggs} daba otros números.
 
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
@@ -393,9 +393,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{634 errores}; 490 de ellos son defectos nuevos: 121 encontrados al
+La lista tiene \textbf{635 errores}; 491 de ellos son defectos nuevos: 122 encontrados al
 comprobar o corregir los demás, 144 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar y 1 que vio Manuel Arias en la consola al usar el programa. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 574 pequeños, 58 medios y 1 grandes.
-De los 634, 495 están ya corregidos y 2 están cerrados sin arreglo.
+De los 635, 495 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 203 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -411,7 +411,7 @@ El apéndice recoge además 203 notas con lo que se comprobó y no entra en la l
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 30 \\
 \ref{sec:temporal}. Modelos temporales y evolución temporal & 23 \\
-\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 47 \\
+\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 48 \\
 \ref{sec:des}. Simulación de sucesos discretos & 38 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 74 \\
 \ref{sec:casos}. Bases de casos & 41 \\
@@ -678,6 +678,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:599]{599} & \textcolor{corregidoverde}{\textbf{Corregido}} · Copiar una red reescribe el dominio de sus utilidades y sus sucesos, que comparte con la copia & \texttt{core}, \texttt{inference} & S \hfill No\\
 \hyperref[err:600]{600} & Con varios hilos, una simulación que falla deja el análisis probabilístico sin resultados y sin aviso & \texttt{inference} & S \hfill No\\
 \hyperref[err:636]{636} & Con varios hilos, el análisis probabilístico de una red con un árbol sobre una variable numérica falla a ratos y vuelve a empezar con menos hilos & \texttt{core}, \texttt{inference} & S \hfill No\\
+\hyperref[err:637]{637} & El análisis probabilístico deja en la red abierta los coeficientes sorteados de sus regresiones, y con varios hilos las simulaciones se los pisan & \texttt{core}, \texttt{inference} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:des}.\ Simulación de sucesos discretos}}\\
 \hyperref[err:95]{95} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una utilidad acumulativa vale cero hasta el primer suceso que la alcanza & \texttt{gui}, \texttt{inference.\allowbreak{}des} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:96]{96} & \textcolor{corregidoverde}{\textbf{Corregido}} · La simulación se cae si un nodo espera a un padre de un suceso no ocurrido & \texttt{gui} & S \hfill No\\
@@ -13327,7 +13328,7 @@ Prueba: con el hallazgo de arriba, el análisis con varios hilos lanza la misma 
 \fichakey{Comprobado}Ejecutándolo el 10-12-2026. En la ventana principal abierta en una pantalla aparte, con el código de \texttt{0dd008d8}: «Tools → Sensitivity analysis», «Cost-Effectiveness», «Cost-effectiveness plot» y 50 simulaciones, con las ocho redes de ejemplo que tienen valores inciertos. Sin ventana, con el de \texttt{1a07cd42}, en un equipo de 20 núcleos: \texttt{VECEPSA} con 200 simulaciones sobre \path{0_miscellaneous/networks/mid/MID-hip-Briggs.pgmx} y \path{0_miscellaneous/networks/mid/DMHEE/MID-dmhee-4.8.pgmx}, repetido 5 y 35 veces; y lo mismo con un arreglo de prueba en el que la copia de una rama lleva su propia lista
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:600]{error~600}, \hyperref[err:599]{error~599}
+\fichakey{Relacionados}\hyperref[err:600]{error~600}, \hyperref[err:599]{error~599}, \hyperref[err:637]{error~637}
 \end{ficha}
 \paragraph{Qué pasa}
 En la ventana del análisis de sensibilidad, «Use multithreading» está marcada por omisión. Con ella, cada simulación del análisis probabilístico evalúa su propia copia de la red (\texttt{VECEPSA}, línea 162), pero es una copia superficial: comparte las relaciones con la red abierta en el editor. Al evaluar, cada simulación discretiza las variables numéricas que no están observadas (\texttt{Prob\allowbreak{}Net\allowbreak{}Operations.\allowbreak{}convert\allowbreak{}Numerical\allowbreak{}Variables\allowbreak{}To\allowbreak{}FS}): a un árbol que depende de una de ellas lo copia y le pone la variable discretizada (líneas 533-538). La copia de cada rama, sin embargo, se queda con la misma lista de variables padre que la rama original (\texttt{Tree\allowbreak{}ADDBranch.\allowbreak{}copy}), y \texttt{replace\allowbreak{}Parent\allowbreak{}Variable\allowbreak{}Named\allowbreak{}As} la cambia allí mismo (línea 394). Cuando dos simulaciones lo hacen a la vez sobre la misma lista, salta \texttt{Concurrent\allowbreak{}Modification\allowbreak{}Exception}. El análisis apunta el fallo en el registro, tira lo hecho y vuelve a empezar con la mitad de hilos (\hyperref[err:600]{error~600}). El usuario no ve ningún aviso: el plano sale, pero más tarde, y a veces calculado con un solo hilo.
@@ -13346,6 +13347,59 @@ La lista compartida es también la del árbol de la red abierta, que se queda co
 Que la copia de una rama lleve su propia lista de variables padre, una lista nueva con las mismas variables, de modo que la discretización de una copia no escriba en el árbol original ni en el de las otras copias. Probado así sin ventana: ningún fallo en 40 análisis, y el árbol de la red abierta conserva sus variables. Conviene hacerlo antes que el \hyperref[err:600]{error~600}: si este se corrige relanzando el fallo, como propone, el fallo de los hilos ya no se repetiría en silencio y le saldría al usuario como un error.
 
 Prueba: después de copiar un árbol y cambiar en la copia una variable padre por otra del mismo nombre, las ramas del árbol original conservan la suya.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{636}
+\subsection[El análisis probabilístico deja en la red abierta los coeficientes sorteados de sus regresiones, y con varios hilos las simulaciones se los pisan]{El análisis probabilístico de coste-efectividad sortea los coeficientes de una relación de regresión dentro de la misma relación, que comparte con la red abierta en el editor: después, el análisis de coste-efectividad de esa red da otros números, distintos cada vez, hasta que se vuelve a leer el fichero; y con varios hilos las simulaciones se pisan los coeficientes, así que con la misma semilla cada ejecución da otras muestras}\label{err:637}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, inference
+\fichakey{Paquete}org.openmarkov.core.model.network.potential; org.openmarkov.inference.algorithm.variableElimination.tasks
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/GLMPotential.java:103, 243, 299-327} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VECEPSA.java:99, 124-133, 162-163}
+\fichakey{Comprobado}Ejecutándolo el 10-12-2026 con el código de \texttt{1a07cd42}. En la ventana principal abierta en una pantalla aparte, con \path{0_miscellaneous/networks/mid/MID-hip-Briggs.pgmx}: «Tools → Cost-effectiveness analysis» con el ámbito de una decisión; después el plano de «Tools → Sensitivity analysis» con 20 simulaciones y «Use multithreading» marcada; otra vez el análisis de coste-efectividad; y otra vez tras volver a abrir el fichero. Sin ventana: \texttt{VECEAnalysis} y \texttt{VECEPSA} sobre esa red, \texttt{ID-\allowbreak{}CEA-\allowbreak{}test-\allowbreak{}2therapies} y \texttt{MID-\allowbreak{}Chancellor-\allowbreak{}corrected}; y lo mismo con un arreglo de prueba en el que el sorteo devuelve una copia de la relación con sus propios coeficientes
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:636]{error~636}, \hyperref[err:470]{error~470}, \hyperref[err:600]{error~600}
+\end{ficha}
+\paragraph{Qué pasa}
+Las relaciones de regresión (la familia \texttt{GLMPotential}: combinación lineal, exponencial, riesgos de Weibull y exponencial) pueden tener incertidumbre en sus coeficientes, dada por una matriz de covarianzas. Para sortearlas, \texttt{GLMPotential.\allowbreak{}sample} no hace una relación nueva, como hacen las tablas: escribe los coeficientes sorteados en la misma relación (\texttt{sampled\allowbreak{}Coefficients}) y la devuelve. Mientras los tiene, la relación calcula con ellos en lugar de con sus coeficientes (\texttt{table\allowbreak{}Project}, línea 243). Las simulaciones del análisis probabilístico sortean una copia de la red que comparte sus relaciones con la red abierta (\texttt{VECEPSA}, líneas 99 y 162-163), así que esa relación es la misma en todas las simulaciones y en la red del editor. De ahí salen dos consecuencias:
+
+\begin{itemize}
+\tightlist
+\item Después del análisis, la red abierta se queda con los coeficientes de la última simulación. El análisis de coste-efectividad de esa red da otros números, distintos tras cada análisis probabilístico, hasta que se vuelve a leer el fichero. El fichero que se guarde no cambia, porque escribe los coeficientes y no los sorteados. Que les pase lo mismo a las demás evaluaciones que pasan por la relación se deduce del código; no se ha medido.
+\item Con «Use multithreading», que está marcada por omisión, una simulación escribe sus coeficientes mientras otra calcula con los suyos, y puede evaluarse con los de otra. Con la misma semilla, cada ejecución da otras muestras. No se ha medido cuánto se aparta la nube del plano de la que daría un solo hilo.
+\end{itemize}
+
+En \texttt{MID-\allowbreak{}hip-\allowbreak{}Briggs} la relación con incertidumbre es el riesgo de Weibull de \texttt{Failure}. Medido en la ventana, con el análisis de coste-efectividad de una decisión:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+                                                 coste Standard   coste NP1   ICER
+antes                                                510,95         609,90     2788,5
+repetido, o tras abrir y cancelar el análisis
+de sensibilidad                                      510,95         609,90     2788,5
+después del plano, en cuatro ejecuciones             513,04         607,22     2517,1
+                                                     517,28         617,68     2879,7
+                                                     495,82         600,88
+                                                     530,30         604,29
+tras volver a abrir el fichero y contestar «Yes»
+a «Network already opened»                           510,95         609,90
+\end{Verbatim}
+
+Sin ventana, con las opciones de inferencia que trae el fichero:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+coste de Standard: antes 557,61; tras 3 simulaciones en un hilo 524,69, en varios 533,03; la red leída otra vez 557,61
+con el sorteo devolviendo una copia: 557,61 después, en un hilo y en varios
+misma semilla, 40 simulaciones, otras tres ejecuciones comparadas con la primera:
+  un hilo                                                        0 de 40 muestras distintas
+  varios hilos, con el arreglo de prueba del error 636           38, 39 y 39 de 40
+  varios hilos, con los dos arreglos de prueba                    0 de 40
+ID-CEA-test-2therapies y MID-Chancellor-corrected (sin regresiones inciertas): ningún cambio
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que \texttt{GLMPotential.\allowbreak{}sample} devuelva una copia de la relación con sus propios coeficientes sorteados, como hacen las tablas, y deje sin tocar la relación sorteada. Probado así sin ventana: la red abierta da los mismos números después del análisis, y con este arreglo y el del \hyperref[err:636]{error~636}, la misma semilla da las mismas muestras en varios hilos. Al hacerlo conviene que el constructor de copia (línea 103) copie el vector de coeficientes sorteados en lugar de compartirlo.
+
+Prueba: después de sortear una relación de regresión con incertidumbre, esa relación proyecta lo mismo que antes; y el análisis probabilístico de \texttt{MID-\allowbreak{}hip-\allowbreak{}Briggs} con varios hilos y una semilla da dos veces las mismas muestras.
 
 \section{Simulación de sucesos discretos}\label{sec:des}
 
@@ -33876,6 +33930,7 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:622]{Error 622} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 8-12-2026 \\
 \hyperref[err:623]{Error 623} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 8-12-2026 \\
 \hyperref[err:636]{Error 636} & hallazgo nuevo, visto al comprobar el plano de coste-efectividad del análisis de sensibilidad, el 10-12-2026 \\
+\hyperref[err:637]{Error 637} & hallazgo nuevo, visto al medir el error 636, el 10-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
