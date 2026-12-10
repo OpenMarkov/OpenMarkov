@@ -159,7 +159,7 @@ Cada fase va en commits independientes, cada uno con su prueba y la batería com
 | 5 | **Textos para el usuario en el código.** Primero los unos 30 trozos del lector del .pgmx; después el censo de las ventanas y su traslado, módulo a módulo. | Semanas, repartidas |
 | 6 | **Claves de las ventanas.** Primero comprobar que el generador funciona con Java 25 y los módulos de Java. Después, módulo a módulo: cambiar las claves escritas a mano por las constantes y deshacer las 55 que se forman uniendo trozos. Es mecánico, pero largo: unas 690 claves, 438 de ellas en `gui`. | Semanas, repartidas |
 
-Las fases 1 a 4 están decididas. Las fases 5 y 6 se exponen caso por caso antes de empezarlas (decisión D1).
+Las fases 1 a 4 están decididas. Las fases 5 y 6 se exponen caso por caso antes de empezarlas (decisión D1). La fase 4 se quedó en Amua, y la fase 5 no se hace (decisión D5).
 
 ## 6. Decisiones
 
@@ -176,6 +176,10 @@ Tomadas por Manuel Arias el 9 de diciembre de 2026.
   - Coste: una versión anterior de OpenMarkov no abre un fichero con reglas adicionales guardado después del cambio.
   - El número de versión del formato no cambia (decidido el 10 de diciembre de 2026): el lector lee los dos nombres y el escritor guarda siempre el propio, también en 0.2. Por eso una versión anterior de OpenMarkov rechaza esos ficheros con «Constraint NoCycle does not exist or cannot be instantiated.», y no con un aviso de versión. El cambio de número queda para la versión siguiente del formato, la que prepara el plan de mejora de ProbModelXML.
 - **D4. Lista de errores pendientes.** El plan no se apunta como error. Lo que puede fallar ya está en los errores 634 y 635; un defecto concreto que aparezca al hacer una fase se apunta entonces.
+- **D5. Lo que se deja fuera** (decidido el 10 de diciembre de 2026, al exponer las fases 4 y 5).
+  - **Escritor de Elvira:** el formato Elvira está congelado por decisión del equipo (25-07-2026): no se toca ni se retira.
+  - **Lista fijada de XMLBIF:** ningún usuario llega a su lector; su registro como formato (`@FormatType`) está comentado desde que el proyecto se trajo a este repositorio. Solo lo usan pruebas.
+  - **Fase 5, textos para el usuario:** toda la aplicación está en inglés por decisión del equipo, y sacar textos a los ficheros de textos solo para traducirlos no compensa. Estos textos no son palabras de acuerdo: cambiar uno no estropea ningún fichero ni ninguna clave, y moverlos no cambia nada de lo que ve el usuario. Los textos nuevos siguen el estilo del código de alrededor.
 
 ## 7. Lo que no conviene hacer
 
