@@ -3,6 +3,8 @@ package org.openmarkov.io.amua.writer;
 import org.jdom2.*;
 import org.jdom2.output.*;
 import org.openmarkov.io.amua.model.*;
+import org.openmarkov.io.amua.strings.AmuaTags;
+import org.openmarkov.io.amua.strings.AmuaValues;
 
 import java.io.File;
 import java.io.FileOutputStream;
@@ -25,10 +27,6 @@ public class AmuaDTWriter {
     private final AmuaDTDimensions amuaDimInfo;
     private final AmuaModel amuaModel;
     private final File outputFile;
-
-    /** What Amua reads as the probability that completes the branches of a chance node up to one. */
-    private static final String COMPLEMENT = "C";
-
 
     /**
      * Constructs a new Amua Decision Tree Writer.
@@ -53,13 +51,13 @@ public class AmuaDTWriter {
      */
     public void writeDT() throws IOException {
         // <Model>...</Model>
-        Element model = new Element("Model");
+        Element model = new Element(AmuaTags.MODEL.toString());
 
         // <name>...</name>
         model.addContent(writeAmuaName());
 
         // <Metadata>...</Metadata> (empty, required by Amua)
-        model.addContent(new Element("Metadata"));
+        model.addContent(new Element(AmuaTags.METADATA.toString()));
 
         // Add the dimension information
         model.addContent(writeAmuaDimInfo());
@@ -93,7 +91,7 @@ public class AmuaDTWriter {
         // extract the base name (remove extension if present)
         String treeName = (dot > 0) ? fileName.substring(0, dot) : fileName;
 
-        return new Element("name").setText(treeName);
+        return new Element(AmuaTags.NAME.toString()).setText(treeName);
     }
 
 
@@ -103,32 +101,32 @@ public class AmuaDTWriter {
      * @return an XML element {@code <DimInfo>} representing the tree's dimension information
      */
     private Element writeAmuaDimInfo() {
-        Element dimInfo = new Element("DimInfo");
+        Element dimInfo = new Element(AmuaTags.DIM_INFO.toString());
 
         List<AmuaDimensionInfo> dimensions = amuaDimInfo.getDimensions();
 
         for (AmuaDimensionInfo d : dimensions) {
-            addElement(dimInfo, "dimNames", d.getName());
+            addElement(dimInfo, AmuaTags.DIM_NAMES, d.getName());
         }
         for (AmuaDimensionInfo d : dimensions) {
-            addElement(dimInfo, "dimSymbols", d.getSymbols());
+            addElement(dimInfo, AmuaTags.DIM_SYMBOLS, d.getSymbols());
         }
         for (AmuaDimensionInfo d : dimensions) {
-            addElement(dimInfo, "decimals", d.getDecimals());
+            addElement(dimInfo, AmuaTags.DECIMALS, d.getDecimals());
         }
 
-        addElement(dimInfo, "analysisType", amuaDimInfo.getAnalysisType());
-        addElement(dimInfo, "objective", amuaDimInfo.getObjective());
-        addElement(dimInfo, "objectiveDim", amuaDimInfo.getObjectiveDim());
-        addElement(dimInfo, "costDim", amuaDimInfo.getCostDim());
-        addElement(dimInfo, "effectDim", amuaDimInfo.getEffectDim());
+        addElement(dimInfo, AmuaTags.ANALYSIS_TYPE, amuaDimInfo.getAnalysisType());
+        addElement(dimInfo, AmuaTags.OBJECTIVE, amuaDimInfo.getObjective());
+        addElement(dimInfo, AmuaTags.OBJECTIVE_DIM, amuaDimInfo.getObjectiveDim());
+        addElement(dimInfo, AmuaTags.COST_DIM, amuaDimInfo.getCostDim());
+        addElement(dimInfo, AmuaTags.EFFECT_DIM, amuaDimInfo.getEffectDim());
 
         if (amuaModel == AmuaModel.COST_EFFECTIVENESS_DT){ // only required by CEA
-            addElement(dimInfo, "baseScenario", amuaDimInfo.getBaseScenario());
+            addElement(dimInfo, AmuaTags.BASE_SCENARIO, amuaDimInfo.getBaseScenario());
         }
 
-        addElement(dimInfo, "WTP", amuaDimInfo.getWTP());
-        addElement(dimInfo, "extendedDim", amuaDimInfo.getExtendedDim());
+        addElement(dimInfo, AmuaTags.WTP, amuaDimInfo.getWTP());
+        addElement(dimInfo, AmuaTags.EXTENDED_DIM, amuaDimInfo.getExtendedDim());
 
         return dimInfo;
     }
@@ -140,7 +138,7 @@ public class AmuaDTWriter {
      * @return an XML element {@code <tree>} containing all nodes of the decision tree.
      */
     private Element writeAmuaTree() {
-        Element treeElem = new Element("tree");
+        Element treeElem = new Element(AmuaTags.TREE.toString());
         // explore the nodes (first call)
         writeAmuaNode(amuaRootNode, treeElem);
         return treeElem;
@@ -154,40 +152,40 @@ public class AmuaDTWriter {
      * @param treeElem the XML element that contains all nodes
      */
     private void writeAmuaNode(AmuaDTNode<?> amuaNode, Element treeElem) {
-        Element nodeElem = new Element("Node");
+        Element nodeElem = new Element(AmuaTags.NODE.toString());
 
-        addElement(nodeElem, "type", amuaNode.getType());
-        addElement(nodeElem, "name", amuaNode.getName());
+        addElement(nodeElem, AmuaTags.TYPE, amuaNode.getType());
+        addElement(nodeElem, AmuaTags.NAME, amuaNode.getName());
 
-        addElement(nodeElem, "xPos", amuaNode.getXPos());
-        addElement(nodeElem, "yPos", amuaNode.getYPos());
-        addElement(nodeElem, "width", amuaNode.getWidth());
-        addElement(nodeElem, "height", amuaNode.getHeight());
-        addElement(nodeElem, "parentX", amuaNode.getParentX());
-        addElement(nodeElem, "parentY", amuaNode.getParentY());
+        addElement(nodeElem, AmuaTags.X_POS, amuaNode.getXPos());
+        addElement(nodeElem, AmuaTags.Y_POS, amuaNode.getYPos());
+        addElement(nodeElem, AmuaTags.WIDTH, amuaNode.getWidth());
+        addElement(nodeElem, AmuaTags.HEIGHT, amuaNode.getHeight());
+        addElement(nodeElem, AmuaTags.PARENT_X, amuaNode.getParentX());
+        addElement(nodeElem, AmuaTags.PARENT_Y, amuaNode.getParentY());
 
         AmuaDTNode<?> parent = amuaNode.getParentNode();
         if (parent != null) {
-            addElement(nodeElem, "parentType", parent.getType());
+            addElement(nodeElem, AmuaTags.PARENT_TYPE, parent.getType());
         }
 
         List<? extends AmuaDTNode<?>> children = amuaNode.getChildNodes();
         if (children != null && !children.isEmpty()) {
             for (AmuaDTNode<?> child : children) {
-                addElement(nodeElem, "childIndices", child.getIndex());
+                addElement(nodeElem, AmuaTags.CHILD_INDICES, child.getIndex());
             }
         }
 
-        addElement(nodeElem, "level", amuaNode.getLevel());
+        addElement(nodeElem, AmuaTags.LEVEL, amuaNode.getLevel());
 
-        addElement(nodeElem, "hasCost", amuaNode.isHasCost());
-        addElement(nodeElem, "hasVarUpdates", amuaNode.isHasVarUpdates());
-        addElement(nodeElem, "visible", amuaNode.isVisible());
-        addElement(nodeElem, "collapsed", amuaNode.isCollapsed());
+        addElement(nodeElem, AmuaTags.HAS_COST, amuaNode.isHasCost());
+        addElement(nodeElem, AmuaTags.HAS_VAR_UPDATES, amuaNode.isHasVarUpdates());
+        addElement(nodeElem, AmuaTags.VISIBLE, amuaNode.isVisible());
+        addElement(nodeElem, AmuaTags.COLLAPSED, amuaNode.isCollapsed());
 
         // Amua needs a probability in every branch of a chance node, and their sum to be exactly one
         if (parent != null && parent.getType() != 0) {
-            addElement(nodeElem, "prob", isComplement(amuaNode) ? COMPLEMENT : number(amuaNode.getProbability()));
+            addElement(nodeElem, AmuaTags.PROB, isComplement(amuaNode) ? AmuaValues.COMPLEMENT.toString() : number(amuaNode.getProbability()));
         }
 
         // delegates to write the cost and payoff
@@ -213,11 +211,11 @@ public class AmuaDTWriter {
      */
     private void writeNodeCost(AmuaDTNode<?> amuaNode, Element nodeElem) {
         if (amuaNode instanceof AmuaDTUnicriteriaNode unicriteriaNode) {
-            addElement(nodeElem, "cost", number(unicriteriaNode.getCost()));
+            addElement(nodeElem, AmuaTags.COST, number(unicriteriaNode.getCost()));
         } else if ( amuaNode instanceof AmuaDTCENode ceNode){
             AmuaCEvalue cost = ceNode.getCost();
             if(cost != null){
-                addInDimensionOrder(nodeElem, "cost", cost);
+                addInDimensionOrder(nodeElem, AmuaTags.COST, cost);
             }
         }
     }
@@ -231,11 +229,11 @@ public class AmuaDTWriter {
      */
     private void writeNodePayoff(AmuaDTNode<?> amuaNode, Element nodeElem){
         if (amuaNode instanceof AmuaDTUnicriteriaNode unicriteriaNode) {
-            addElement(nodeElem, "payoff", number(unicriteriaNode.getPayoff()));
+            addElement(nodeElem, AmuaTags.PAYOFF, number(unicriteriaNode.getPayoff()));
         } else if ( amuaNode instanceof AmuaDTCENode ceNode){
             AmuaCEvalue payoff = ceNode.getPayoff();
             if (payoff != null) {
-                addInDimensionOrder(nodeElem, "payoff", payoff);
+                addInDimensionOrder(nodeElem, AmuaTags.PAYOFF, payoff);
             }
         }
     }
@@ -249,7 +247,7 @@ public class AmuaDTWriter {
      * @param name the tag name of the elements
      * @param value the cost and the effectiveness
      */
-    private void addInDimensionOrder(Element parent, String name, AmuaCEvalue value) {
+    private void addInDimensionOrder(Element parent, AmuaTags name, AmuaCEvalue value) {
         String[] values = new String[2];
         values[amuaDimInfo.getCostDim()] = number(value.getCost());
         values[amuaDimInfo.getEffectDim()] = number(value.getEffectiveness());
@@ -297,9 +295,9 @@ public class AmuaDTWriter {
      * @param name the tag name of the child element
      * @param value the value to be set as text content
      */
-    private void addElement(Element parent, String name, Object value) {
+    private void addElement(Element parent, AmuaTags name, Object value) {
         if (value != null) {
-            parent.addContent(new Element(name).setText(String.valueOf(value)));
+            parent.addContent(new Element(name.toString()).setText(String.valueOf(value)));
         }
     }
 

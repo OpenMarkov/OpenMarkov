@@ -14,6 +14,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManage
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.testTags.TestSpeed;
+import org.openmarkov.io.WordsOfAFormat;
 import org.openmarkov.io.probmodel.strings.Version;
 import org.openmarkov.io.probmodel.strings.Words;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
@@ -21,12 +22,7 @@ import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
 import org.openmarkov.io.probmodel.strings.XMLWords;
 
-import java.io.BufferedReader;
 import java.io.IOException;
-import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.nio.charset.StandardCharsets;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -97,37 +93,10 @@ class TheWordsOfTheFormatAreThoseOfTheListTest {
         return Arrays.stream(words).map(Object::toString).sorted().toList();
     }
 
-    /**
-     * The words of the list, by kind. A line in square brackets starts a kind, and a line that starts with {@code #}
-     * or is blank is skipped.
-     */
-    private static Map<String, List<String>> wordsOfTheList() throws IOException {
-        Map<String, List<String>> words = new LinkedHashMap<>();
-        List<String> ofTheKind = null;
-        try (InputStream list = TheWordsOfTheFormatAreThoseOfTheListTest.class.getClassLoader()
-                                                                              .getResourceAsStream(LIST)) {
-            assertThat(list).as("the list " + LIST).isNotNull();
-            BufferedReader lines = new BufferedReader(new InputStreamReader(list, StandardCharsets.UTF_8));
-            for (String line = lines.readLine(); line != null; line = lines.readLine()) {
-                if (line.isBlank() || line.startsWith("#")) {
-                    continue;
-                }
-                if (line.startsWith("[") && line.endsWith("]")) {
-                    ofTheKind = new ArrayList<>();
-                    words.put(line.substring(1, line.length() - 1), ofTheKind);
-                } else {
-                    assertThat(ofTheKind).as("the kind of the word " + line).isNotNull();
-                    ofTheKind.add(line);
-                }
-            }
-        }
-        return words;
-    }
-
     @Test
     void theWordsOfEachKindAreThoseOfTheList() throws IOException {
         Map<String, List<String>> format = wordsOfTheFormat();
-        Map<String, List<String>> list = wordsOfTheList();
+        Map<String, List<String>> list = WordsOfAFormat.wordsOfTheList(LIST);
 
         assertThat(list.keySet()).as("the kinds of the list").containsExactlyElementsOf(format.keySet());
         format.forEach((kind, words) -> assertThat(words).as("the " + kind + " of the format")
