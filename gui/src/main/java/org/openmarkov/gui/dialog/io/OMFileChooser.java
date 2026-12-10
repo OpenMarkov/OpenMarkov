@@ -8,7 +8,6 @@
 package org.openmarkov.gui.dialog.io;
 
 import org.jetbrains.annotations.Nullable;
-import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.gui.configuration.OperatingSystem;
 import org.openmarkov.gui.configuration.UserPreferences;
 import org.openmarkov.gui.dialog.common.CommonOptions;
@@ -16,7 +15,6 @@ import org.openmarkov.gui.dialog.common.OptionDialog;
 
 import javax.swing.JFileChooser;
 import javax.swing.SwingUtilities;
-import javax.swing.UIManager;
 import javax.swing.filechooser.FileFilter;
 import java.io.File;
 import java.util.Arrays;
@@ -51,7 +49,6 @@ public class OMFileChooser extends JFileChooser {
     public OMFileChooser() {
         super();
         setName("OMFileChooser");
-        setTextsInLocale();
         setCurrentDirectory(new File(directoryPath));
         rescanCurrentDirectory();
     }
@@ -112,44 +109,6 @@ public class OMFileChooser extends JFileChooser {
                      .map(file -> file.isAbsolute() ? file : new File(getCurrentDirectory(), file.getPath()))
                      .map(file -> OMFileChooser.applyFilter(file, getFileFilter()))
                      .toArray(File[]::new);
-    }
-    
-    /**
-     * Puts in the defaults of {@link UIManager}, under the keys {@code OMFileChooser.*}, the texts of the file chooser
-     * taken from the string database.
-     */
-    private static void setTextsInLocale() {
-        
-        StringDatabase stringDb = StringDatabase.getUniqueInstance();
-        
-        UIManager.put("OMFileChooser.cancelButtonText", stringDb.getString("OMFileChooser.cancelButtonText"));
-        UIManager.put("OMFileChooser.cancelButtonToolTipText", stringDb.getString("OMFileChooser.cancelButtonToolTipText"));
-        UIManager.put("OMFileChooser.detailsViewActionLabelText",
-                      stringDb.getString("OMFileChooser.detailsViewActionLabelText"));
-        UIManager.put("OMFileChooser.detailsViewButtonToolTipText",
-                      stringDb.getString("OMFileChooser.detailsViewButtonToolTipText"));
-        UIManager.put("OMFileChooser.fileNameLabelText", stringDb.getString("OMFileChooser.fileNameLabelText"));
-        UIManager.put("OMFileChooser.filesOfTypeLabelText", stringDb.getString("OMFileChooser.filesOfTypeLabelText"));
-        UIManager.put("OMFileChooser.helpButtonText", stringDb.getString("OMFileChooser.helpButtonText"));
-        UIManager.put("OMFileChooser.helpButtonToolTipText", stringDb.getString("OMFileChooser.helpButtonToolTipText"));
-        UIManager.put("OMFileChooser.homeFolderToolTipText", stringDb.getString("OMFileChooser.homeFolderToolTipText"));
-        UIManager.put("OMFileChooser.listViewActionLabelText", stringDb.getString("OMFileChooser.listViewActionLabelText"));
-        UIManager.put("OMFileChooser.listViewButtonToolTipTextlist",
-                      stringDb.getString("OMFileChooser.newFolderToolTipText"));
-        UIManager.put("OMFileChooser.lookInLabelText", stringDb.getString("OMFileChooser.lookInLabelText"));
-        UIManager.put("OMFileChooser.newFolderActionLabelText",
-                      stringDb.getString("OMFileChooser.newFolderActionLabelText"));
-        UIManager.put("OMFileChooser.newFolderToolTipText", stringDb.getString("OMFileChooser.newFolderToolTipText"));
-        UIManager.put("OMFileChooser.openButtonTextOpen", stringDb.getString("OMFileChooser.openButtonTextOpen"));
-        UIManager.put("OMFileChooser.openButtonToolTipText", stringDb.getString("OMFileChooser.openButtonToolTipText"));
-        UIManager.put("OMFileChooser.refreshActionLabelText", stringDb.getString("OMFileChooser.refreshActionLabelText"));
-        UIManager.put("OMFileChooser.saveButtonTextSave", stringDb.getString("OMFileChooser.saveButtonTextSave"));
-        UIManager.put("OMFileChooser.saveButtonToolTipText", stringDb.getString("OMFileChooser.saveButtonToolTipText"));
-        UIManager.put("OMFileChooser.upFolderToolTipText", stringDb.getString("OMFileChooser.upFolderToolTipText"));
-        UIManager.put("OMFileChooser.updateButtonText", stringDb.getString("OMFileChooser.updateButtonText"));
-        UIManager.put("OMFileChooser.updateButtonToolTipText", stringDb.getString("OMFileChooser.updateButtonToolTipText"));
-        UIManager.put("OMFileChooser.viewMenuLabelText", stringDb.getString("OMFileChooser.viewMenuLabelText"));
-        
     }
     
     /**

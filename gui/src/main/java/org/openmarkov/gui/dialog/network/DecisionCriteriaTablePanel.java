@@ -47,8 +47,7 @@ import java.awt.event.ActionListener;
      * criteria opens over {@code owner}.
      */
     public DecisionCriteriaTablePanel(String[] newColumns, ProbNet probNet, Window owner) {
-        super(newColumns, new Object[0][0], StringDatabase.getUniqueInstance().
-                                                          getString("NetworkAdvancedPanel.DecisionCriteria.ValuesTable.Columns.Id.Prefix"));
+        super(newColumns, new Object[0][0], "");
         
         this.probNet = probNet;
         this.owner = owner;
