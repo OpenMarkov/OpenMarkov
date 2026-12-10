@@ -29,7 +29,7 @@ import static org.assertj.core.api.Assertions.assertThat;
  * A network may have constraints that its network type does not apply. The writer saved each of them with its
  * description in English instead of the name of its class, which is what the reader looks for, and skipped the first
  * one, so the file was saved without a warning but could not be opened again (error 618 of the pending list). Now
- * each one is saved with the name of its class, and the network opened again has them all.
+ * each one is saved with its name in the registry of constraints, and the network opened again has them all.
  *
  * @author Manuel Arias
  */
@@ -68,8 +68,8 @@ class AddedConstraintsAreSavedSoThatTheFileOpensAgainTest {
 
         Path file = saved(network, format);
 
-        assertThat(Files.readString(file)).contains("name=\"" + AllChanceVariablesHaveChancePotentials.class.getName(),
-                                                    "name=\"" + EveryCycleHasAnEvent.class.getName());
+        assertThat(Files.readString(file)).contains("name=\"AllChanceVariablesHaveChancePotentials\"",
+                                                    "name=\"EveryCycleHasAnEvent\"");
         ProbNet opened = new PGMXReader().read(file.toUri().toURL()).probNet();
         assertThat(classesOf(opened.getAdditionalConstraints()))
                 .containsExactlyInAnyOrder(AllChanceVariablesHaveChancePotentials.class, EveryCycleHasAnEvent.class);

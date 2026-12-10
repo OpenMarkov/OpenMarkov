@@ -654,8 +654,8 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * Adds to {@code probNet} the constraints of {@code <AdditionalConstraints>}, each one named by the full name of
-     * its class, which must be one of the constraints of {@link ConstraintManager}.
+     * Adds to {@code probNet} the constraints of {@code <AdditionalConstraints>}, each one named by its name in
+     * {@link ConstraintManager} or, as older files have it, by the full name of its class.
      *
      * @return {@code probNet}
      * @throws PGMXParserException.DataMissing if a constraint has no name

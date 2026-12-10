@@ -21,6 +21,7 @@ import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.Properties;
+import org.openmarkov.core.model.network.constraint.ConstraintManager;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.OnlyContinuousVariables;
 import org.openmarkov.core.model.network.constraint.OnlyDiscreteVariables;
@@ -369,16 +370,17 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     
     /**
      * Adds to {@code probNetElement} the additional constraints of the network that its network type does not apply,
-     * if it has any, each one named by the full name of its class, which is what the reader looks for. The data of a
-     * constraint, such as the maximum number of parents, is not written.
+     * if it has any, each one by its name in {@link ConstraintManager}. The data of a constraint, such as the maximum
+     * number of parents, is not written.
      */
     protected static void getAdditionalConstraints(ProbNet probNet, Element probNetElement, Element constraintsElement) {
         NetworkType networkType = probNet.getNetworkType();
         for (PNConstraint constraint : probNet.getAdditionalConstraints()) {
             if (!networkType.isApplicableConstraint(constraint)) {
-                constraintsElement.addContent(new Element(XMLTags.CONSTRAINT.toString())
-                                                      .setAttribute(XMLAttributes.NAME.toString(),
-                                                                    constraint.getClass().getName()));
+                constraintsElement.addContent(
+                        new Element(XMLTags.CONSTRAINT.toString())
+                                .setAttribute(XMLAttributes.NAME.toString(),
+                                              ConstraintManager.getUniqueInstance().nameOf(constraint.getClass())));
             }
         }
         if (!constraintsElement.getChildren().isEmpty()) {

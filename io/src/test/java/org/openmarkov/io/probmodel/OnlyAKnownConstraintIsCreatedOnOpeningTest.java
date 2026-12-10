@@ -68,8 +68,17 @@ class OnlyAKnownConstraintIsCreatedOnOpeningTest {
         assertFalse(Marker.created, "The constructor of the class named by the file ran");
     }
 
-    @Test void aKnownConstraintIsAdded(@TempDir Path folder) throws Exception {
-        ProbNet probNet = open(withTheConstraint(folder, AllChanceVariablesHaveChancePotentials.class.getName()));
+    @Test void aKnownConstraintIsAddedByItsName(@TempDir Path folder) throws Exception {
+        ProbNet probNet = open(withTheConstraint(folder, "AllChanceVariablesHaveChancePotentials"));
+
+        assertTrue(probNet.getAdditionalConstraints().stream()
+                          .anyMatch(constraint -> constraint instanceof AllChanceVariablesHaveChancePotentials));
+    }
+
+    /** Older files name a constraint by the full name of its class. */
+    @Test void aKnownConstraintIsAddedByItsOldName(@TempDir Path folder) throws Exception {
+        ProbNet probNet = open(withTheConstraint(
+                folder, "org.openmarkov.core.model.network.constraint.AllChanceVariablesHaveChancePotentials"));
 
         assertTrue(probNet.getAdditionalConstraints().stream()
                           .anyMatch(constraint -> constraint instanceof AllChanceVariablesHaveChancePotentials));

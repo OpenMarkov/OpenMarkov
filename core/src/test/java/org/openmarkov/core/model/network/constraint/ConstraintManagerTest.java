@@ -67,8 +67,15 @@ public class ConstraintManagerTest {
 	 */
 	@Test public void aConstraintRegisteredTwiceIsRefused() {
 		Assertions.assertThrows(IllegalStateException.class, () -> new ConstraintManager(List.of(
-				ConstraintManager.kind(NoCycle.class, ConstraintBehavior.YES, NoCycle::new),
-				ConstraintManager.kind(NoCycle.class, ConstraintBehavior.NO, NoCycle::new))));
+				ConstraintManager.kind("NoCycle", NoCycle.class, ConstraintBehavior.YES, NoCycle::new),
+				ConstraintManager.kind("Cycle", NoCycle.class, ConstraintBehavior.NO, NoCycle::new))));
+	}
+
+	/** A name in network files belongs to a single constraint. */
+	@Test public void aNameOfTwoConstraintsIsRefused() {
+		Assertions.assertThrows(IllegalStateException.class, () -> new ConstraintManager(List.of(
+				ConstraintManager.kind("NoCycle", NoCycle.class, ConstraintBehavior.YES, NoCycle::new),
+				ConstraintManager.kind("NoCycle", NoSelfLoop.class, ConstraintBehavior.YES, NoSelfLoop::new))));
 	}
 
 	/**
@@ -76,16 +83,24 @@ public class ConstraintManagerTest {
 	 * it. MDP asks for NoCycle, which this registry holds as a constraint that keeps data.
 	 */
 	@Test public void aNetworkTypeCannotAskForAConstraintThatKeepsData() {
-		ConstraintManager manager = new ConstraintManager(List.of(ConstraintManager.builtByItsCaller(NoCycle.class)));
+		ConstraintManager manager = new ConstraintManager(List.of(ConstraintManager.builtByItsCaller("NoCycle", NoCycle.class)));
 		Assertions.assertThrows(IllegalStateException.class,
 				() -> manager.buildConstraintList(MDPType.getUniqueInstance()));
 	}
 
-	@Test public void aConstraintIsCreatedByTheNameOfItsClass() {
+	/** A constraint is created by its name in network files, or by the full name of its class, as older files have it. */
+	@Test public void aConstraintIsCreatedByItsNameOrByItsOldName() {
+		ConstraintManager manager = ConstraintManager.getUniqueInstance();
+		Assertions.assertInstanceOf(NoCycle.class, manager.create("NoCycle").orElseThrow());
 		Assertions.assertInstanceOf(NoCycle.class,
-				ConstraintManager.getUniqueInstance().create(NoCycle.class.getName()).orElseThrow());
-		Assertions.assertTrue(ConstraintManager.getUniqueInstance().create(MaxNumParents.class.getName()).isEmpty());
-		Assertions.assertTrue(ConstraintManager.getUniqueInstance().create("NoCycle").isEmpty());
+				manager.create("org.openmarkov.core.model.network.constraint.NoCycle").orElseThrow());
+		Assertions.assertTrue(manager.create("Nocycle").isEmpty());
+		Assertions.assertTrue(manager.create("MaxNumParents").isEmpty());
+		Assertions.assertTrue(manager.create("org.openmarkov.core.model.network.constraint.MaxNumParents").isEmpty());
+	}
+
+	@Test public void aConstraintIsSavedByItsName() {
+		Assertions.assertEquals("NoCycle", ConstraintManager.getUniqueInstance().nameOf(NoCycle.class));
 	}
 
 	@Test public void aConstraintForbiddenByTheNetworkTypeIsNotInItsList() {

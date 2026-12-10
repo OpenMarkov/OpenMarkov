@@ -8,6 +8,7 @@ package org.openmarkov.io.probmodel;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.openmarkov.core.model.network.constraint.ConstraintManager;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.testTags.TestSpeed;
@@ -35,7 +36,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The words of the ProbModelXML format are those of the list {@code pgmx-words.txt}. The files that users keep have
  * those words, so a word changes only on purpose: by changing the list too. The names of the relations are those
- * of the registry of core, and the words of the concepts of core are those of their tables, the written and the read.
+ * of the registry of core, the words of the concepts of core are those of their tables, the written and the read, and
+ * the names of the constraints are those of the registry of constraints, with their old names.
  *
  * @author Manuel Arias
  */
@@ -64,6 +66,7 @@ class TheWordsOfTheFormatAreThoseOfTheListTest {
         words.put("analysis types", inOrder(XMLWords.ANALYSIS_TYPES));
         words.put("transition times", inOrder(XMLWords.TRANSITION_TIMES));
         words.put("cost-effectiveness criteria", inOrder(XMLWords.CE_CRITERIA));
+        words.put("constraints", ConstraintManager.getUniqueInstance().namesRead().stream().sorted().toList());
         return words;
     }
 
