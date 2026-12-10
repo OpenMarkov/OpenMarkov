@@ -108,7 +108,7 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
                     Potential potential = new TablePotential(potentialVariables, role);
                     List<State> branchStates = new ArrayList<>();
                     branchStates.add(branchingStates[i]);
-                    branches.add(new TreeADDBranch(branchStates, topVariable, potential, variables));
+                    branches.add(new TreeADDBranch(branchStates, topVariable, potential));
                 }
             }
         }
@@ -121,7 +121,7 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
             potentialVariables.add(variables.getFirst());
             //Potential potential = new UniformPotential(potentialVariables, role);
             Potential potential = new TablePotential(potentialVariables, role);
-            branches.add(new TreeADDBranch(minimum, maximum, topVariable, potential, variables));
+            branches.add(new TreeADDBranch(minimum, maximum, topVariable, potential));
         }
     }
     
@@ -292,12 +292,11 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     
     /**
      * Adds {@code variable} to this tree and to its subtrees and returns this tree, whose branches keep their
-     * potentials; every branch takes the variables of this tree as its parent variables.
+     * potentials.
      */
     @Override public Potential addVariable(Variable variable) {
         variables.add(variable);
         for (TreeADDBranch branch : getBranches()) {
-            branch.setParentVariables(variables);
             if (branch.getPotential() instanceof TreeADDPotential) {
                 branch.getPotential().addVariable(variable);
             }
@@ -412,13 +411,11 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     
     @Override public void shift(ProbNet probNet, int timeDifference) {
         super.shift(probNet, timeDifference);
-        List<Variable> copiedTreeVariables = new ArrayList<>();
         
         if (getRootVariable().isTemporal()) {
             setRootVariable(probNet.getShiftedVariable(getRootVariable(), timeDifference));
         }
         for (TreeADDBranch branch : getBranches()) {
-            branch.setParentVariables(copiedTreeVariables);
             branch.setRootVariable(getRootVariable());
             if (!branch.isReference()) {
                 Potential originalPotential = branch.getPotential();
@@ -890,12 +887,6 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
             if (branch.getRootVariable() == oldVariable) {
                 branch.setRootVariable(variable);
             }
-            // A new list: a copied branch shares the list of parents with the branch it was copied from
-            if (branch.getParentVariables() != null && branch.getParentVariables().contains(oldVariable)) {
-                List<Variable> parentVariables = new ArrayList<>(branch.getParentVariables());
-                parentVariables.replaceAll(parent -> parent == oldVariable ? variable : parent);
-                branch.setParentVariables(parentVariables);
-            }
             // A branch that refers to another one has no potential of its own
             if (branch.getPotential() != null) {
                 branch.getPotential().replaceVariable(oldVariable, variable);
@@ -925,7 +916,6 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
             topVariable = convertedParentVariable;
         }
         for (TreeADDBranch branch : branches) {
-            branch.replaceParentVariableNamedAs(convertedParentVariable);
             branch.getPotential().replaceNumericVariable(convertedParentVariable);
         }
     }

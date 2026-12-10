@@ -82,26 +82,21 @@ public class TreeADDTableProjectTest {
         List<State> branchModerateStates = new ArrayList<>();
         branchModerateStates.add(moderate);
         List<Variable> parentVariables = Arrays.asList(variableC, variableA, variableB);
-        TreeADDBranch branchModerate = new TreeADDBranch(branchModerateStates, variableA, aModeratePotential,
-                                                         parentVariables);
+        TreeADDBranch branchModerate = new TreeADDBranch(branchModerateStates, variableA, aModeratePotential);
         
         List<State> branchSevereStates = new ArrayList<>();
         branchSevereStates.add(severe);
-        TreeADDBranch branchSevere = new TreeADDBranch(branchSevereStates, variableA, aSeverePotential,
-                                                       parentVariables);
+        TreeADDBranch branchSevere = new TreeADDBranch(branchSevereStates, variableA, aSeverePotential);
         
         //Subtree
         List<Variable> subVariables = Arrays.asList(variableC, variableB);
-        TreeADDBranch branchAbsent = new TreeADDBranch(Arrays.asList(absent), variableB, bAbsentPotential,
-                                                       subVariables);
-        TreeADDBranch branchPresent = new TreeADDBranch(Arrays.asList(present), variableB, bPresentPotential,
-                                                        subVariables);
+        TreeADDBranch branchAbsent = new TreeADDBranch(Arrays.asList(absent), variableB, bAbsentPotential);
+        TreeADDBranch branchPresent = new TreeADDBranch(Arrays.asList(present), variableB, bPresentPotential);
         List<TreeADDBranch> subBranches = Arrays.asList(branchAbsent, branchPresent);
         TreeADDPotential aAbsentMildPotential = new TreeADDPotential(subVariables, variableB,
                                                                      PotentialRole.CONDITIONAL_PROBABILITY, subBranches);
         
-        TreeADDBranch branchAbsentMild = new TreeADDBranch(Arrays.asList(absent, mild), variableA, aAbsentMildPotential,
-                                                           parentVariables);
+        TreeADDBranch branchAbsentMild = new TreeADDBranch(Arrays.asList(absent, mild), variableA, aAbsentMildPotential);
         
         List<TreeADDBranch> branches = new ArrayList<>();
         branches.add(branchAbsentMild);
@@ -205,8 +200,8 @@ public class TreeADDTableProjectTest {
                                            TablePotential second) {
         State[] states = top.getStates();
         List<TreeADDBranch> branches = new ArrayList<>();
-        branches.add(new TreeADDBranch(Arrays.asList(states[0]), top, first, variables));
-        branches.add(new TreeADDBranch(Arrays.asList(states[1]), top, second, variables));
+        branches.add(new TreeADDBranch(Arrays.asList(states[0]), top, first));
+        branches.add(new TreeADDBranch(Arrays.asList(states[1]), top, second));
         return new TreeADDPotential(variables, top, PotentialRole.CONDITIONAL_PROBABILITY, branches);
     }
 

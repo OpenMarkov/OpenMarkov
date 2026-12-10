@@ -120,8 +120,8 @@ public class TreeADDPotentialTest {
         List<State> presentState = new ArrayList<>();
         absentState.add(absent);
         presentState.add(present);
-        branchData0 = new TreeADDBranch(absentState, startVariable, potentialBA0, listBA);
-        branchData1 = new TreeADDBranch(presentState, startVariable, potentialBA1, listBA);
+        branchData0 = new TreeADDBranch(absentState, startVariable, potentialBA0);
+        branchData1 = new TreeADDBranch(presentState, startVariable, potentialBA1);
         
         // Append the new 'states' branch to the tree
         labelledlink0 = new LabelledLink<>(startNode, branchNode0, true, branchData0);
@@ -217,8 +217,8 @@ public class TreeADDPotentialTest {
         TablePotential leafPresent = new TablePotential(List.of(varB), PotentialRole.CONDITIONAL_PROBABILITY,
                 new double[]{0.9, 0.1});  // P(Y|X=present)
 
-        TreeADDBranch branchAbsent = new TreeADDBranch(List.of(s0), varA, leafAbsent, varsBA);
-        TreeADDBranch branchPresent = new TreeADDBranch(List.of(s1), varA, leafPresent, varsBA);
+        TreeADDBranch branchAbsent = new TreeADDBranch(List.of(s0), varA, leafAbsent);
+        TreeADDBranch branchPresent = new TreeADDBranch(List.of(s1), varA, leafPresent);
 
         TreeADDPotential tree = new TreeADDPotential(varsBA, varA, PotentialRole.CONDITIONAL_PROBABILITY,
                 List.of(branchAbsent, branchPresent));
@@ -270,8 +270,8 @@ public class TreeADDPotentialTest {
         TablePotential leafPresent = new TablePotential(List.of(varB), PotentialRole.CONDITIONAL_PROBABILITY,
                 new double[]{0.9, 0.1});
 
-        TreeADDBranch branchAbsent = new TreeADDBranch(List.of(s0), varA, leafAbsent, varsBA);
-        TreeADDBranch branchPresent = new TreeADDBranch(List.of(s1), varA, leafPresent, varsBA);
+        TreeADDBranch branchAbsent = new TreeADDBranch(List.of(s0), varA, leafAbsent);
+        TreeADDBranch branchPresent = new TreeADDBranch(List.of(s1), varA, leafPresent);
 
         TreeADDPotential tree = new TreeADDPotential(varsBA, varA, PotentialRole.CONDITIONAL_PROBABILITY,
                 List.of(branchAbsent, branchPresent));
@@ -321,9 +321,9 @@ public class TreeADDPotentialTest {
                                            Variable leafVariable, double[] firstValues, double[] secondValues) {
         PotentialRole role = PotentialRole.CONDITIONAL_PROBABILITY;
         TreeADDBranch firstBranch = new TreeADDBranch(List.of(first), topVariable,
-                new TablePotential(List.of(leafVariable), role, firstValues), variables);
+                new TablePotential(List.of(leafVariable), role, firstValues));
         TreeADDBranch secondBranch = new TreeADDBranch(List.of(second), topVariable,
-                new TablePotential(List.of(leafVariable), role, secondValues), variables);
+                new TablePotential(List.of(leafVariable), role, secondValues));
         return new TreeADDPotential(variables, topVariable, role, List.of(firstBranch, secondBranch));
     }
 

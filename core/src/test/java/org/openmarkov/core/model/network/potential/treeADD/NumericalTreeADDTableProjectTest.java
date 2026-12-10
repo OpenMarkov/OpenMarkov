@@ -61,7 +61,7 @@ public class NumericalTreeADDTableProjectTest {
         subParentVariables.add(currentState);
         subParentVariables.add(age);
         
-        TreeADDBranch subBranch1 = new TreeADDBranch(min1, max1, age, subTablePotential1, subParentVariables);
+        TreeADDBranch subBranch1 = new TreeADDBranch(min1, max1, age, subTablePotential1);
         
         //branch 2
         Threshold min2 = new Threshold(5, true);
@@ -72,7 +72,7 @@ public class NumericalTreeADDTableProjectTest {
         double[] tableBranch2 = {0.5, 0.5};
         TablePotential subTablePotential2 = new TablePotential(table2Variables, PotentialRole.CONDITIONAL_PROBABILITY,
                                                                tableBranch2);
-        TreeADDBranch subBranch2 = new TreeADDBranch(min2, max2, age, subTablePotential2, subParentVariables);
+        TreeADDBranch subBranch2 = new TreeADDBranch(min2, max2, age, subTablePotential2);
         
         List<TreeADDBranch> subBranches = new ArrayList<>();
         subBranches.add(subBranch1);
@@ -82,23 +82,18 @@ public class NumericalTreeADDTableProjectTest {
                                                         subBranches);
         
         //tree
-        List<Variable> parentVariables = new ArrayList<>();
-        parentVariables.add(previousState);
-        parentVariables.add(currentState);
-        parentVariables.add(age);
-        
         List<State> states1 = new ArrayList<>();
         states1.add(dead);
         double[] table1 = {0.0, 1.0};
         TablePotential tablePotential1 = new TablePotential(table2Variables, PotentialRole.CONDITIONAL_PROBABILITY,
                                                             table1);
         
-        TreeADDBranch branch1 = new TreeADDBranch(states1, previousState, tablePotential1, parentVariables);
+        TreeADDBranch branch1 = new TreeADDBranch(states1, previousState, tablePotential1);
         
         List<State> states2 = new ArrayList<>();
         states2.add(alive);
         
-        TreeADDBranch branch2 = new TreeADDBranch(states2, previousState, subTree, parentVariables);
+        TreeADDBranch branch2 = new TreeADDBranch(states2, previousState, subTree);
         
         List<Variable> variables = new ArrayList<>();
         variables.add(currentState);

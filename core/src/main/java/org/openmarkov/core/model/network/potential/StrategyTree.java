@@ -84,7 +84,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         for (StrategyTree strategyTree : distinctStrategyTrees) {
             List<State> statesOfIntervention = new ArrayList<>(correspondingStates.get(strategyTree));
             if (strategyTree != null) {
-                addBranch(new TreeADDBranch(statesOfIntervention, topVariable, strategyTree, null));
+                addBranch(new TreeADDBranch(statesOfIntervention, topVariable, strategyTree));
             }
         }
         ensureThatAllVariablesAreIncluded();
@@ -96,7 +96,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     public StrategyTree(Variable topVariable, State... states) {
         this(null, topVariable);
         List<State> branchStates = Arrays.asList(states);
-        addBranch(new TreeADDBranch(branchStates, topVariable, null));
+        addBranch(new TreeADDBranch(branchStates, topVariable));
         ensureThatAllVariablesAreIncluded();
     }
     
@@ -107,7 +107,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         this(null, topVariable);
         List<State> branchStates = new ArrayList<>(states.size());
         branchStates.addAll(states);
-        addBranch(new TreeADDBranch(branchStates, topVariable, null));
+        addBranch(new TreeADDBranch(branchStates, topVariable));
         ensureThatAllVariablesAreIncluded();
     }
     
@@ -119,7 +119,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         this(null, topVariable);
         List<State> branchStates = new ArrayList<>(states.size());
         branchStates.addAll(states);
-        addBranch(new TreeADDBranch(branchStates, topVariable, strategyTree, null));
+        addBranch(new TreeADDBranch(branchStates, topVariable, strategyTree));
         ensureThatAllVariablesAreIncluded();
     }
     
@@ -134,7 +134,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         for (int i = 0; i < limits.length - 1; i++) {
             addBranch(
                     new TreeADDBranch(new Threshold(limits[i], false), new Threshold(limits[i + 1], true), topVariable,
-                                      strategyTrees.get(i), null));
+                                      strategyTrees.get(i)));
         }
         ensureThatAllVariablesAreIncluded();
     }

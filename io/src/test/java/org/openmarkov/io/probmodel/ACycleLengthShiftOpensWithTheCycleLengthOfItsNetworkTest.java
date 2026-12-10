@@ -82,8 +82,7 @@ class ACycleLengthShiftOpensWithTheCycleLengthOfItsNetworkTest {
         List<TreeADDBranch> branches = new ArrayList<>();
         for (State state : sex.getStates()) {
             branches.add(new TreeADDBranch(List.of(state), sex,
-                                           new CycleLengthShift(List.of(age1, age0), network.getCycleLength()),
-                                           variables));
+                                           new CycleLengthShift(List.of(age1, age0), network.getCycleLength())));
         }
         network.getNode(age1).setPotential(
                 new TreeADDPotential(variables, sex, PotentialRole.CONDITIONAL_PROBABILITY, branches));

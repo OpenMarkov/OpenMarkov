@@ -64,17 +64,17 @@ class TheTreeEditorLeavesEachLabelOnOneBranchTest {
             net.addLink(parent, d, true);
         }
         List<Variable> variables = List.of(d, a, b, c);
-        TreeADDBranch c0 = new TreeADDBranch(states(c, 0), c, table(0.9, 0.1), variables);
+        TreeADDBranch c0 = new TreeADDBranch(states(c, 0), c, table(0.9, 0.1));
         c0.setLabel("inner");
-        TreeADDBranch c1 = new TreeADDBranch(states(c, 1), c, table(0.2, 0.8), variables);
+        TreeADDBranch c1 = new TreeADDBranch(states(c, 1), c, table(0.2, 0.8));
         TreeADDBranch b0 = new TreeADDBranch(states(b, 0), b, new TreeADDPotential(
-                variables, c, PotentialRole.CONDITIONAL_PROBABILITY, List.of(c0, c1)), variables);
+                variables, c, PotentialRole.CONDITIONAL_PROBABILITY, List.of(c0, c1)));
         b0.setLabel("outer");
-        TreeADDBranch b1 = new TreeADDBranch(states(b, 1), b, table(0.3, 0.7), variables);
+        TreeADDBranch b1 = new TreeADDBranch(states(b, 1), b, table(0.3, 0.7));
         TreeADDBranch a0 = new TreeADDBranch(states(a, 0), a, new TreeADDPotential(
-                variables, b, PotentialRole.CONDITIONAL_PROBABILITY, List.of(b0, b1)), variables);
-        TreeADDBranch a1 = new TreeADDBranch(states(a, 1), a, "outer", variables);
-        TreeADDBranch a2 = new TreeADDBranch(states(a, 2), a, "inner", variables);
+                variables, b, PotentialRole.CONDITIONAL_PROBABILITY, List.of(b0, b1)));
+        TreeADDBranch a1 = new TreeADDBranch(states(a, 1), a, "outer");
+        TreeADDBranch a2 = new TreeADDBranch(states(a, 2), a, "inner");
         net.getNode(d).setPotential(new TreeADDPotential(variables, a, PotentialRole.CONDITIONAL_PROBABILITY,
                                                          List.of(a0, a1, a2)));
     }

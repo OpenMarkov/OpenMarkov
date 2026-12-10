@@ -301,7 +301,7 @@ public class DANOperations {
                     Potential auxPotBranch = (
                             auxPotential instanceof TablePotential || auxPotential instanceof ExactDistrPotential
                     ) ? auxPotential.project(auxEvidence) : auxPotential.tableProject(auxEvidence, null);
-                    branches.add(new TreeADDBranch(Arrays.asList(auxState), newVariable, auxPotBranch, newVars));
+                    branches.add(new TreeADDBranch(Arrays.asList(auxState), newVariable, auxPotBranch));
                 }
                 newPot.setBranches(branches);
                 node.removePotential(auxPotential);

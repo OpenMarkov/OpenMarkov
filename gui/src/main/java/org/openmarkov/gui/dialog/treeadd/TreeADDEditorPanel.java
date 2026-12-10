@@ -743,8 +743,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 minFirstInterval.setBelongsToLeft(true);
                 leftBranchToAdd = new TreeADDBranch(new Threshold(minFirstInterval.getLimit(), false),
                                                     new Threshold(minFirstInterval.getLimit(), true), branch.getRootVariable(),
-                                                    rootTreeADDPotential.copyForThisTree(branch.getPotential()),
-                                                    branch.getParentVariables());
+                                                    rootTreeADDPotential.copyForThisTree(branch.getPotential()));
                 rightBranchToAdd = branch;
             }
             case RIGHT_SIDE_OF_SECOND -> {
@@ -752,8 +751,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 leftBranchToAdd = branch;
                 rightBranchToAdd = new TreeADDBranch(new Threshold(maxSecondInterval.getLimit(), false),
                                                      new Threshold(maxSecondInterval.getLimit(), true), branch.getRootVariable(),
-                                                     rootTreeADDPotential.copyForThisTree(branch.getPotential()),
-                                                     branch.getParentVariables());
+                                                     rootTreeADDPotential.copyForThisTree(branch.getPotential()));
             }
             case IN_BETWEEN_FIRST_AND_SECOND -> {
                 Threshold maxFirstInterval = new Threshold(introducedLimit, belongsToLeft);
@@ -763,12 +761,10 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                                           ? rootTreeADDPotential.copyForThisTree(branch.getPotential())
                                           : branch.getPotential();
                 leftBranchToAdd = new TreeADDBranch(minFirstInterval, maxFirstInterval,
-                                                    branch.getRootVariable(), leftPotential,
-                                                    branch.getParentVariables());
+                                                    branch.getRootVariable(), leftPotential);
                 rightBranchToAdd = new TreeADDBranch(minSecondInterval, maxSecondInterval,
                                                      branch.getRootVariable(),
-                                                     rootTreeADDPotential.copyForThisTree(branch.getPotential()),
-                                                     branch.getParentVariables());
+                                                     rootTreeADDPotential.copyForThisTree(branch.getPotential()));
             }
         }
         for (TreeADDBranch parentBranch : parentBranches) {
@@ -943,8 +939,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         }
         //
         TreeADDBranch newBranch = new TreeADDBranch(statesToEliminate, branch.getRootVariable(),
-                                                    rootTreeADDPotential.copyForThisTree(branch.getPotential()),
-                                                    branch.getParentVariables());
+                                                    rootTreeADDPotential.copyForThisTree(branch.getPotential()));
         newTreeADDBranches.add(branch);
         newTreeADDBranches.add(newBranch);
         // Updating tree
@@ -1057,7 +1052,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 List<State> branchStates = new ArrayList<State>();
                 // branchStates.add(state);
                 branchStates.add(newRootVariable.getStates()[i]);
-                newBranches.add(new TreeADDBranch(branchStates, newRootVariable, potential, variables));
+                newBranches.add(new TreeADDBranch(branchStates, newRootVariable, potential));
             }
         } else if (newRootVariable.getVariableType() == VariableType.NUMERIC) {
             // Top variable domain
@@ -1069,7 +1064,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             boolean minBelongsToLeftDomain = !isLeftClosed;
             boolean maxBelongsToLeftDomain = isRightClosed;
             newBranches.add(new TreeADDBranch(new Threshold(minDomainLimit, minBelongsToLeftDomain),
-                                              new Threshold(maxDomainLimit, maxBelongsToLeftDomain), newRootVariable, potential, variables));
+                                              new Threshold(maxDomainLimit, maxBelongsToLeftDomain), newRootVariable, potential));
         }
         treeADDPotential.setBranches(newBranches);
         // treeADDPotential = newTree;

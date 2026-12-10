@@ -34,7 +34,7 @@ class ABranchIsOfferedTheVariablesOfItsTreeTest {
     /** A branch of {@code variable} with all its states and a table of X. */
     private TreeADDBranch branch(Variable variable) {
         return new TreeADDBranch(List.of(variable.getStates()), variable,
-                                 new TablePotential(List.of(x), PotentialRole.CONDITIONAL_PROBABILITY), List.of());
+                                 new TablePotential(List.of(x), PotentialRole.CONDITIONAL_PROBABILITY));
     }
 
     @Test void underABranchOfTheTree() {

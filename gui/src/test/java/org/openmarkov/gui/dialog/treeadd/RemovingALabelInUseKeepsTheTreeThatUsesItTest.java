@@ -75,13 +75,13 @@ class RemovingALabelInUseKeepsTheTreeThatUsesItTest {
         net.getNode(a).setPotential(table(a, 0.5, 0.5));
         net.getNode(b).setPotential(table(b, 0.5, 0.5));
         List<Variable> variables = List.of(c, a, b);
-        TreeADDBranch b0 = new TreeADDBranch(states(b, 0), b, table(c, 0.9, 0.1), variables);
+        TreeADDBranch b0 = new TreeADDBranch(states(b, 0), b, table(c, 0.9, 0.1));
         b0.setLabel("shared");
-        TreeADDBranch b1 = new TreeADDBranch(states(b, 1), b, table(c, 0.2, 0.8), variables);
+        TreeADDBranch b1 = new TreeADDBranch(states(b, 1), b, table(c, 0.2, 0.8));
         TreeADDPotential treeOfB = new TreeADDPotential(variables, b, PotentialRole.CONDITIONAL_PROBABILITY,
                                                         List.of(b0, b1));
-        TreeADDBranch a0 = new TreeADDBranch(states(a, 0), a, treeOfB, variables);
-        TreeADDBranch a1 = new TreeADDBranch(states(a, 1), a, "shared", variables);
+        TreeADDBranch a0 = new TreeADDBranch(states(a, 0), a, treeOfB);
+        TreeADDBranch a1 = new TreeADDBranch(states(a, 1), a, "shared");
         net.getNode(c).setPotential(new TreeADDPotential(variables, a, PotentialRole.CONDITIONAL_PROBABILITY,
                                                          List.of(a0, a1)));
     }

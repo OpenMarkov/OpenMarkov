@@ -37,8 +37,7 @@ class TreeADDBranchEventCopyTest {
     @Test
     void aBranchByReferenceOnAnEventVariableSurvivesTheCopy() {
         Variable event = eventVariable();
-        TreeADDBranch branch = new TreeADDBranch(List.of(event.getStates()[0]), event, "a label",
-                                                 List.of());
+        TreeADDBranch branch = new TreeADDBranch(List.of(event.getStates()[0]), event, "a label");
         TreeADDBranch copy = branch.copy();
         assertNotNull(copy, "a branch by reference on an EVENT variable must not vanish when copied");
         assertEquals(branch.getReference(), copy.getReference());
@@ -48,7 +47,7 @@ class TreeADDBranchEventCopyTest {
     void anInterventionBranchOnAnEventVariableSurvivesTheCopy() {
         Variable event = eventVariable();
         TreeADDBranch branch = new TreeADDBranch(List.of(event.getStates()[0]), event,
-                                                 (Potential) null, List.of());
+                                                 (Potential) null);
         TreeADDBranch copy = branch.copy();
         assertNotNull(copy, "an intervention branch on an EVENT variable must not vanish when copied");
         assertNull(copy.getPotential());

@@ -166,7 +166,7 @@ public class SDAGStrategyTree extends StrategyTree {
 				} else {
 					intervCopy = null;
 				}
-				TreeADDBranch newBranch = new TreeADDBranch(newStates, branch.getRootVariable(), intervCopy, null);
+				TreeADDBranch newBranch = new TreeADDBranch(newStates, branch.getRootVariable(), intervCopy);
 				newInt.addBranch(newBranch);
 				if (intervCopy != null) {
 					intervCopy.addParent(newBranch);

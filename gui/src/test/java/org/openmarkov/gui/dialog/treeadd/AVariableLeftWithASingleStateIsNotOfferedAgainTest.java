@@ -53,7 +53,7 @@ class AVariableLeftWithASingleStateIsNotOfferedAgainTest {
     /** A branch of {@code variable} with the states named. */
     private static TreeADDBranch branch(Variable variable, String... states) {
         List<State> branchStates = Arrays.stream(states).map(variable::getState).toList();
-        return new TreeADDBranch(branchStates, variable, List.of());
+        return new TreeADDBranch(branchStates, variable);
     }
 
     private static List<String> names(List<State> states) {

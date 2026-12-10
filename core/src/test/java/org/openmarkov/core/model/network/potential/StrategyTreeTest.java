@@ -100,17 +100,17 @@ public class StrategyTreeTest {
         
         testInterventions0[1] = new StrategyTree(chanceVar0);
         List<State> statesTestIntervention1 = Arrays.asList(chanceVar0.getState("chance0"));
-        testInterventions0[1].addBranch(new TreeADDBranch(statesTestIntervention1, chanceVar0, strategyTree0, null));
+        testInterventions0[1].addBranch(new TreeADDBranch(statesTestIntervention1, chanceVar0, strategyTree0));
         
         testInterventions0[2] = new StrategyTree(chanceVar0);
         List<State> statesTestIntervention2 = Arrays.asList(chanceVar0.getState("chance1"));
-        testInterventions0[2].addBranch(new TreeADDBranch(statesTestIntervention2, chanceVar0, strategyTree0, null));
+        testInterventions0[2].addBranch(new TreeADDBranch(statesTestIntervention2, chanceVar0, strategyTree0));
         
         testInterventions0[3] = new StrategyTree(chanceVar1);
-        testInterventions0[3].addBranch(new TreeADDBranch(statesTestIntervention1, chanceVar1, strategyTree0, null));
+        testInterventions0[3].addBranch(new TreeADDBranch(statesTestIntervention1, chanceVar1, strategyTree0));
         
         testInterventions0[4] = new StrategyTree(chanceVar0);
-        testInterventions0[4].addBranch(new TreeADDBranch(statesTestIntervention1, chanceVar0, strategyTree1, null));
+        testInterventions0[4].addBranch(new TreeADDBranch(statesTestIntervention1, chanceVar0, strategyTree1));
         
         // Test begins here
         for (int i = 0; i < testInterventions0.length - 1; i++) {
@@ -127,16 +127,16 @@ public class StrategyTreeTest {
         testInterventions1[0] = new StrategyTree(chanceVar0);
         
         testInterventions1[1] = new StrategyTree(chanceVar0);
-        testInterventions1[1].addBranch(new TreeADDBranch(statesTestIntervention1, chanceVar0, strategyTree0, null));
+        testInterventions1[1].addBranch(new TreeADDBranch(statesTestIntervention1, chanceVar0, strategyTree0));
         
         testInterventions1[2] = new StrategyTree(chanceVar0);
-        testInterventions1[2].addBranch(new TreeADDBranch(statesTestIntervention2, chanceVar0, strategyTree0, null));
+        testInterventions1[2].addBranch(new TreeADDBranch(statesTestIntervention2, chanceVar0, strategyTree0));
         
         testInterventions1[3] = new StrategyTree(chanceVar1);
-        testInterventions1[3].addBranch(new TreeADDBranch(statesTestIntervention1, chanceVar1, strategyTree0, null));
+        testInterventions1[3].addBranch(new TreeADDBranch(statesTestIntervention1, chanceVar1, strategyTree0));
         
         testInterventions1[4] = new StrategyTree(chanceVar0);
-        testInterventions1[4].addBranch(new TreeADDBranch(statesTestIntervention1, chanceVar0, strategyTree1, null));
+        testInterventions1[4].addBranch(new TreeADDBranch(statesTestIntervention1, chanceVar0, strategyTree1));
         
         // Test begins here
         for (int i = 0; i < testInterventions1.length; i++) {

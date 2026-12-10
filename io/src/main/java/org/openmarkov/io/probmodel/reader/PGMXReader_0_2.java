@@ -1449,8 +1449,6 @@ public class PGMXReader_0_2 {
                                               PotentialRole xmlRole, List<Variable> variables)
             throws PGMXParserException {
         List<TreeADDBranch> branches = new ArrayList<>();
-        List<Variable> parentVariables = new ArrayList<>(variables);
-        // List of variables referenced in this potential
         if (xmlRootBranches != null) {
             List<Element> xmlBranches = getXMLChildren(xmlRootBranches);
             int numBranches = xmlBranches.size();
@@ -1465,8 +1463,8 @@ public class PGMXReader_0_2 {
                     // Hack for backwards compatibility of nested TreeADDPotentials
                     // that don't specify a list of variables
                     if (potential instanceof TreeADDPotential && potential.getVariables().isEmpty()
-                            && !parentVariables.isEmpty()) {
-                        potential.setVariables(parentVariables);
+                            && !variables.isEmpty()) {
+                        potential.setVariables(new ArrayList<>(variables));
                     }
                 } else if (xmlReference != null) {
                     reference = xmlReference.getText();
@@ -1478,22 +1476,20 @@ public class PGMXReader_0_2 {
                         || rootVariable.getVariableType() == VariableType.DISCRETIZED) {
                     List<State> states = getBranchStates(xmlBranch, rootVariable);
                     branch =
-                            (potential != null) ? new TreeADDBranch(states, rootVariable, potential, parentVariables)
-                                    : new TreeADDBranch(states, rootVariable, reference, parentVariables);
+                            (potential != null) ? new TreeADDBranch(states, rootVariable, potential)
+                                    : new TreeADDBranch(states, rootVariable, reference);
                 } else if (rootVariable.getVariableType() == VariableType.NUMERIC) {
                     List<Threshold> thresholds = getThresholds(xmlBranch);
                     branch = (potential != null)
-                            ? new TreeADDBranch(thresholds.get(0), thresholds.get(1), rootVariable,
-                                                potential, parentVariables)
-                            : new TreeADDBranch(thresholds.get(0), thresholds.get(1), rootVariable,
-                                                reference, parentVariables);
+                            ? new TreeADDBranch(thresholds.get(0), thresholds.get(1), rootVariable, potential)
+                            : new TreeADDBranch(thresholds.get(0), thresholds.get(1), rootVariable, reference);
                 } else if (rootVariable.getVariableType() == VariableType.EVENT){
                     // type event, used in TreeWithEventsPotential
                     List<State> states = new ArrayList<>();
                     states.add(new State(Variable.EVENT_STATE));
                     branch =
-                            ( potential != null ) ? new TreeADDBranch( Arrays.asList(rootVariable.getStates()), rootVariable, potential, parentVariables )
-                                    : new TreeADDBranch( states, rootVariable, reference, parentVariables );
+                            ( potential != null ) ? new TreeADDBranch( Arrays.asList(rootVariable.getStates()), rootVariable, potential)
+                                    : new TreeADDBranch( states, rootVariable, reference);
                 }
                 if (xmlLabel != null) {
                     branch.setLabel(xmlLabel.getText());

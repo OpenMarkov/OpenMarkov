@@ -72,12 +72,12 @@ class ASubtreeOnANumericVariableAskedAboveKeepsTheIntervalOfItsBranchTest {
             net.addLink(parent, d, true);
         }
         List<Variable> variables = List.of(d, age, b);
-        TreeADDBranch b0 = new TreeADDBranch(List.of(b.getStates()[0]), b, table(), variables);
-        TreeADDBranch b1 = new TreeADDBranch(List.of(b.getStates()[1]), b, table(), variables);
-        TreeADDBranch lower = new TreeADDBranch(new Threshold(0, false), new Threshold(50, false), age, table(), variables);
+        TreeADDBranch b0 = new TreeADDBranch(List.of(b.getStates()[0]), b, table());
+        TreeADDBranch b1 = new TreeADDBranch(List.of(b.getStates()[1]), b, table());
+        TreeADDBranch lower = new TreeADDBranch(new Threshold(0, false), new Threshold(50, false), age, table());
         TreeADDBranch upper = new TreeADDBranch(new Threshold(50, !fiftyInside), new Threshold(100, true), age,
                                                 new TreeADDPotential(variables, b, PotentialRole.CONDITIONAL_PROBABILITY,
-                                                                     List.of(b0, b1)), variables);
+                                                                     List.of(b0, b1)));
         nodeD.setPotential(new TreeADDPotential(variables, age, PotentialRole.CONDITIONAL_PROBABILITY,
                                                 List.of(lower, upper)));
     }

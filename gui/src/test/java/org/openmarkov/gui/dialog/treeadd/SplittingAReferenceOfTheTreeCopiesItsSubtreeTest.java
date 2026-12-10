@@ -66,15 +66,14 @@ class SplittingAReferenceOfTheTreeCopiesItsSubtreeTest {
             net.addLink(parent, d, true);
         }
         List<Variable> variables = List.of(d, age, b);
-        TreeADDBranch b0 = new TreeADDBranch(List.of(b.getStates()[0]), b, table(0.9, 0.1), variables);
+        TreeADDBranch b0 = new TreeADDBranch(List.of(b.getStates()[0]), b, table(0.9, 0.1));
         b0.setLabel("inner");
-        TreeADDBranch b1 = new TreeADDBranch(List.of(b.getStates()[1]), b, table(0.2, 0.8), variables);
+        TreeADDBranch b1 = new TreeADDBranch(List.of(b.getStates()[1]), b, table(0.2, 0.8));
         TreeADDBranch lower = new TreeADDBranch(new Threshold(0, false), new Threshold(50, true), age,
                                                 new TreeADDPotential(variables, b, PotentialRole.CONDITIONAL_PROBABILITY,
-                                                                     List.of(b0, b1)), variables);
+                                                                     List.of(b0, b1)));
         lower.setLabel("outer");
-        TreeADDBranch upper = new TreeADDBranch(new Threshold(50, true), new Threshold(100, true), age, "outer",
-                                                variables);
+        TreeADDBranch upper = new TreeADDBranch(new Threshold(50, true), new Threshold(100, true), age, "outer");
         nodeD.setPotential(new TreeADDPotential(variables, age, PotentialRole.CONDITIONAL_PROBABILITY,
                                                 List.of(lower, upper)));
     }

@@ -89,8 +89,7 @@ class TheIntervalDialogsOfTheTreeOnlyAcceptNumbersTest {
     /** The dialog of the branch from 0 to 2 of a numeric variable whose domain goes from 0 to {@code maximum}. */
     private ChangeIntervalDialog changeIntervalDialog(double maximum, double upperBound) throws Exception {
         Variable time = new Variable("Time", true, 0, maximum, false, 0.1);
-        TreeADDBranch branch = new TreeADDBranch(new Threshold(0, false), new Threshold(upperBound, false), time, (Potential) null,
-                                                 List.of(time));
+        TreeADDBranch branch = new TreeADDBranch(new Threshold(0, false), new Threshold(upperBound, false), time, (Potential) null);
         SwingUtilities.invokeAndWait(() -> dialog = new ChangeIntervalDialog(null, branch));
         return (ChangeIntervalDialog) dialog;
     }

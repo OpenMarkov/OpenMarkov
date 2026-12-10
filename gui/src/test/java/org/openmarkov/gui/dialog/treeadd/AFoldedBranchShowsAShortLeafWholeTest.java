@@ -60,7 +60,7 @@ class AFoldedBranchShowsAShortLeafWholeTest {
         for (int i = 0; i < b.getNumStates(); i++) {
             TablePotential leaf = new TablePotential(List.of(a), PotentialRole.CONDITIONAL_PROBABILITY,
                                                      new double[]{1, 0});
-            branches.add(new TreeADDBranch(List.of(b.getStates()[i]), b, leaf, variables));
+            branches.add(new TreeADDBranch(List.of(b.getStates()[i]), b, leaf));
         }
         nodeA.setPotential(new TreeADDPotential(variables, b, PotentialRole.CONDITIONAL_PROBABILITY, branches));
 

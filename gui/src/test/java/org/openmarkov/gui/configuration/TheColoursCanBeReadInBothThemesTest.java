@@ -90,7 +90,7 @@ class TheColoursCanBeReadInBothThemesTest {
     void theStatesOfABranch(Theme theme) throws Exception {
         use(theme);
         Variable therapy = new Variable("Therapy", "no", "yes");
-        TreeADDBranch branch = new TreeADDBranch(List.of(therapy.getStates()[1]), therapy, new ArrayList<>());
+        TreeADDBranch branch = new TreeADDBranch(List.of(therapy.getStates()[1]), therapy);
         Color background = UIManager.getColor("Tree.background");
         assertAtLeast(TEXT, strongestPixel(TreeADDCellRenderer.getBranchDescriptiontHTML(branch), background),
                       background);

@@ -62,7 +62,7 @@ class TheVariableOfANodeThatIsItsOwnParentIsOfferedByTheThreeMenusTest {
         List<TreeADDBranch> branches = new ArrayList<>();
         for (State state : stage.getStates()) {
             TablePotential leaf = new TablePotential(List.of(health), PotentialRole.CONDITIONAL_PROBABILITY);
-            branches.add(new TreeADDBranch(List.of(state), stage, leaf, variables));
+            branches.add(new TreeADDBranch(List.of(state), stage, leaf));
         }
         tree = new TreeADDPotential(variables, stage, PotentialRole.CONDITIONAL_PROBABILITY, branches);
         Node node = net.getNode(health);

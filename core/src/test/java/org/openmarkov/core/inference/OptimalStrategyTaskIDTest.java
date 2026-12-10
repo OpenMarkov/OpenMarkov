@@ -101,15 +101,13 @@ public abstract class OptimalStrategyTaskIDTest extends OptimalStrategyTaskDecTe
 	// @return An Intervention with the assignment 'decision = state'
 	protected Intervention createSimpleIntervention(ProbNet id, String decision, String state) throws NodeNotFoundException, InvalidStateException {
 		Intervention interv;
-		List<Variable> vars = new ArrayList<>();
 		List<State> states = new ArrayList<>();
 		Variable dec = null;
 			dec = id.getVariable(decision);
-		vars.add(dec);
 		interv = new Intervention(dec, states);
 		interv.setRootVariable(dec);
 			states.add(dec.getState(state));
-		TreeADDBranch branch = new TreeADDBranch(states, dec, vars);
+		TreeADDBranch branch = new TreeADDBranch(states, dec);
 		interv.addBranch(branch);
 		return interv;
 	}
@@ -122,7 +120,6 @@ public abstract class OptimalStrategyTaskIDTest extends OptimalStrategyTaskDecTe
 													   String yesTherapy,
 													   String noTherapy) throws InvalidStateException, NodeNotFoundException {
 		Intervention interv;
-		List<Variable> vars = new ArrayList<>();
 		List<State> states = new ArrayList<>();
         String statesResultTestNames[] = new String[2];
 		String statesTherapyNames[]=new String[2];
@@ -134,8 +131,6 @@ public abstract class OptimalStrategyTaskIDTest extends OptimalStrategyTaskDecTe
         Variable dec = id.getVariable(decisionName);
         Variable resultTest = id.getVariable(resultTestName);
 
-		vars.add(dec);
-		vars.add(resultTest);
 		List<State> statesRoot = new ArrayList<>();
 		for (String nameState:statesResultTestNames){
 			statesRoot.add(resultTest.getState(nameState));

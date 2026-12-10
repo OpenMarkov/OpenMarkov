@@ -96,15 +96,13 @@ public abstract class InferenceEvaluationTaskIDTest extends InferenceResolutionT
     
     // @return An Intervention with the assignment 'decision = state'
     protected StrategyTree createSimpleIntervention(ProbNet id, String decision, String state) throws InvalidStateException, NodeNotFoundException {
-        List<Variable> vars = new ArrayList<>();
         List<State> states = new ArrayList<>();
         Variable dec = id.getVariable(decision);
-        vars.add(dec);
         
         StrategyTree interv = new StrategyTree(dec, states);
         interv.setRootVariable(dec);
         states.add(dec.getState(state));
-        TreeADDBranch branch = new TreeADDBranch(states, dec, vars);
+        TreeADDBranch branch = new TreeADDBranch(states, dec);
         interv.addBranch(branch);
         
         return interv;
@@ -295,7 +293,6 @@ public abstract class InferenceEvaluationTaskIDTest extends InferenceResolutionT
             String negativeResult,
             String yesTherapy,
             String noTherapy) throws InvalidStateException, NodeNotFoundException {
-        List<Variable> vars = new ArrayList<>();
         List<State> states = new ArrayList<>();
         String statesResultTestNames[] = new String[2];
         String statesTherapyNames[] = new String[2];
@@ -306,8 +303,6 @@ public abstract class InferenceEvaluationTaskIDTest extends InferenceResolutionT
         statesTherapyNames[1] = noTherapy;
         Variable dec = id.getVariable(decisionName);
         Variable resultTest = id.getVariable(resultTestName);
-        vars.add(dec);
-        vars.add(resultTest);
         List<State> statesRoot = new ArrayList<>();
         for (String nameState : statesResultTestNames) {
             statesRoot.add(resultTest.getState(nameState));

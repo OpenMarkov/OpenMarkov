@@ -112,9 +112,7 @@ public class PotentialTest {
                                                                           .getListOfVariables(potTreeAddUtility.getBranches()
                                                                                                                .get(0)
                                                                                                                .getRootVariable(),
-                                                                                              potTreeAddUtility.getBranches()
-                                                                                                               .get(0)
-                                                                                                               .getParentVariables()),
+                                                                                              potTreeAddUtility.getVariables()),
                                                                   PotentialRole.CONDITIONAL_PROBABILITY);
         tablePotentialBranch1.setValues(new double[]{5});
         potTreeAddUtility.getBranches().get(0).setPotential(tablePotentialBranch1);
@@ -123,9 +121,7 @@ public class PotentialTest {
                                                                                                .getListOfVariables(potTreeAddUtility.getBranches()
                                                                                                                                     .get(1)
                                                                                                                                     .getRootVariable(),
-                                                                                                                   potTreeAddUtility.getBranches()
-                                                                                                                                    .get(1)
-                                                                                                                                    .getParentVariables()),
+                                                                                                                   potTreeAddUtility.getVariables()),
                                                                                        PotentialRole.CONDITIONAL_PROBABILITY);
         double[] coefficientsLCBranch2 = {5};
         lcPotentialBranch2.setCoefficients(coefficientsLCBranch2);

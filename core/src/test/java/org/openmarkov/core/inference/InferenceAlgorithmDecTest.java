@@ -283,15 +283,13 @@ public abstract class InferenceAlgorithmDecTest extends InferenceAlgorithmTest {
     
     // @return An Intervention with the assignment 'decision = state'
     protected StrategyTree createSimpleIntervention(ProbNet id, String decision, String state) {
-        List<Variable> vars = new ArrayList<>();
         List<State> states = new ArrayList<>();
         Variable dec = id.getVariable(decision);
-        vars.add(dec);
         
         StrategyTree interv = new StrategyTree(dec, states);
         interv.setRootVariable(dec);
         states.add(dec.getState(state));
-        TreeADDBranch branch = new TreeADDBranch(states, dec, vars);
+        TreeADDBranch branch = new TreeADDBranch(states, dec);
         interv.addBranch(branch);
         return interv;
     }

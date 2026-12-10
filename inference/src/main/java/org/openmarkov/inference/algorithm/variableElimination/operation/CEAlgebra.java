@@ -507,8 +507,7 @@ public class CEAlgebra {
                     if (intervalTree == null) {
                         intervalTree = new StrategyTree(variableToDelete);
                     }
-                    //TODO: parentVariables is null.
-                    intervalTree.addBranch(new TreeADDBranch(states, variableToDelete, intervention, null));
+                    intervalTree.addBranch(new TreeADDBranch(states, variableToDelete, intervention));
                 }
             }
             strategyTrees[interval] = intervalTree;

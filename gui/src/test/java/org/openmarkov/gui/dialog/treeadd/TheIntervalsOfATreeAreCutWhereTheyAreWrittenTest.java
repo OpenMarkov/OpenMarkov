@@ -73,7 +73,7 @@ class TheIntervalsOfATreeAreCutWhereTheyAreWrittenTest {
             boolean last = i + 2 == limits.length;
             branches.add(new TreeADDBranch(new Threshold(limits[i], false), new Threshold(limits[i + 1], last && rightClosed),
                                            age, new TablePotential(List.of(c), PotentialRole.CONDITIONAL_PROBABILITY,
-                                                                   new double[] { 0.5, 0.5 }), variables));
+                                                                   new double[] { 0.5, 0.5 })));
         }
         nodeC.setPotential(new TreeADDPotential(variables, age, PotentialRole.CONDITIONAL_PROBABILITY, branches));
     }

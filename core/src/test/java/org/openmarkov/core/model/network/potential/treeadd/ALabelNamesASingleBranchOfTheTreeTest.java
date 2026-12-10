@@ -50,19 +50,19 @@ class ALabelNamesASingleBranchOfTheTreeTest {
         Variable b = new Variable("B", "b0", "b1");
         Variable c = new Variable("C", "c0", "c1");
         List<Variable> variables = List.of(d, a, b, c);
-        c0 = new TreeADDBranch(states(c, 0), c, table(0.9, 0.1), variables);
+        c0 = new TreeADDBranch(states(c, 0), c, table(0.9, 0.1));
         c0.setLabel("inner");
-        TreeADDBranch c1 = new TreeADDBranch(states(c, 1), c, table(0.2, 0.8), variables);
+        TreeADDBranch c1 = new TreeADDBranch(states(c, 1), c, table(0.2, 0.8));
         TreeADDPotential treeOfC = new TreeADDPotential(variables, c, PotentialRole.CONDITIONAL_PROBABILITY,
                                                         List.of(c0, c1));
-        b0 = new TreeADDBranch(states(b, 0), b, treeOfC, variables);
+        b0 = new TreeADDBranch(states(b, 0), b, treeOfC);
         b0.setLabel("outer");
-        b1 = new TreeADDBranch(states(b, 1), b, table(0.3, 0.7), variables);
+        b1 = new TreeADDBranch(states(b, 1), b, table(0.3, 0.7));
         TreeADDPotential treeOfB = new TreeADDPotential(variables, b, PotentialRole.CONDITIONAL_PROBABILITY,
                                                         List.of(b0, b1));
-        a0 = new TreeADDBranch(states(a, 0), a, treeOfB, variables);
-        a1 = new TreeADDBranch(states(a, 1), a, "outer", variables);
-        a2 = new TreeADDBranch(states(a, 2), a, "inner", variables);
+        a0 = new TreeADDBranch(states(a, 0), a, treeOfB);
+        a1 = new TreeADDBranch(states(a, 1), a, "outer");
+        a2 = new TreeADDBranch(states(a, 2), a, "inner");
         root = new TreeADDPotential(variables, a, PotentialRole.CONDITIONAL_PROBABILITY, List.of(a0, a1, a2));
     }
 

@@ -108,10 +108,7 @@ public class CEBaseOperations {
                     } else { // There is a next decision, referenced by a TreeADDPotential with a single TreeADDBranch
                         List<State> branchStates = new ArrayList<State>(1);
                         branchStates.add(decisionVariable.getStates()[options.get(subPartitionIndex)]);
-                        List<Variable> variables = new ArrayList<Variable>(strategyTree.getVariables());
-                        variables.add(decisionVariable);
-                        TreeADDBranch branch = new TreeADDBranch(branchStates, decisionVariable, strategyTree,
-                                                                 variables);
+                        TreeADDBranch branch = new TreeADDBranch(branchStates, decisionVariable, strategyTree);
                         StrategyTree newStrategyTree = new StrategyTree(decisionVariable);
                         newStrategyTree.addBranch(branch);
                         strategyTree = newStrategyTree;

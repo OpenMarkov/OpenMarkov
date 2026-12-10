@@ -64,13 +64,6 @@ public class TreeADDBranch implements ClassLocalizable {
     private boolean statesBranch;
     
     /**
-     * The variables of the tree this branch belongs to.
-     * This attribute is used when building a TreeADD at the GUI.
-     * This attribute is not necessary for interventions, whose branches may have {@code null} here.
-     */
-    private List<Variable> parentVariables;
-    
-    /**
      * A branch can be labeled, labels are used to reference potential from
      * other branches when that potential has more than one parents
      */
@@ -87,13 +80,11 @@ public class TreeADDBranch implements ClassLocalizable {
     /**
      * Constructor for discretized and finite states variables; the branch has no potential yet.
      *
-     * @param branchStates    states of the top variable that lead to this branch
-     * @param parentVariables the variables of the tree the branch belongs to
+     * @param branchStates states of the top variable that lead to this branch
      */
-    public TreeADDBranch(List<State> branchStates, Variable topVariable, List<Variable> parentVariables) {
+    public TreeADDBranch(List<State> branchStates, Variable topVariable) {
         this.states = branchStates;
         this.rootVariable = topVariable;
-        this.parentVariables = parentVariables;
         this.potential = null;
         this.statesBranch = true;
         this.intervalBranch = false;
@@ -102,12 +93,10 @@ public class TreeADDBranch implements ClassLocalizable {
     /**
      * Constructor for discretized and finite states variables
      *
-     * @param branchStates    states of the top variable that lead to this branch
-     * @param parentVariables the variables of the tree the branch belongs to
+     * @param branchStates states of the top variable that lead to this branch
      */
-    public TreeADDBranch(List<State> branchStates, Variable topVariable, Potential potential,
-                         List<Variable> parentVariables) {
-        this(branchStates, topVariable, parentVariables);
+    public TreeADDBranch(List<State> branchStates, Variable topVariable, Potential potential) {
+        this(branchStates, topVariable);
         this.potential = potential;
         this.statesBranch = true;
         this.intervalBranch = false;
@@ -115,16 +104,12 @@ public class TreeADDBranch implements ClassLocalizable {
     
     /**
      * Constructor for numeric variables
-     *
-     * @param parentVariables the variables of the tree the branch belongs to
      */
-    public TreeADDBranch(Threshold lowerBound, Threshold upperBound, Variable topVariable, Potential potential,
-                         List<Variable> parentVariables) {
+    public TreeADDBranch(Threshold lowerBound, Threshold upperBound, Variable topVariable, Potential potential) {
         this.lowerBound = lowerBound;
         this.upperBound = upperBound;
         this.potential = potential;
         this.rootVariable = topVariable;
-        this.parentVariables = parentVariables;
         this.statesBranch = false;
         this.intervalBranch = true;
     }
@@ -132,16 +117,13 @@ public class TreeADDBranch implements ClassLocalizable {
     /**
      * Constructor for discretized and finite states variables with reference
      *
-     * @param branchStates    states of the top variable that lead to this branch
-     * @param reference       label of the branch whose potential this branch uses
-     * @param parentVariables the variables of the tree the branch belongs to
+     * @param branchStates states of the top variable that lead to this branch
+     * @param reference    label of the branch whose potential this branch uses
      */
-    public TreeADDBranch(List<State> branchStates, Variable topVariable, String reference,
-                         List<Variable> parentVariables) {
+    public TreeADDBranch(List<State> branchStates, Variable topVariable, String reference) {
         this.states = branchStates;
         this.reference = reference;
         this.rootVariable = topVariable;
-        this.parentVariables = parentVariables;
         this.statesBranch = true;
         this.intervalBranch = false;
     }
@@ -149,16 +131,13 @@ public class TreeADDBranch implements ClassLocalizable {
     /**
      * Constructor for numeric variables with reference
      *
-     * @param reference       label of the branch whose potential this branch uses
-     * @param parentVariables the variables of the tree the branch belongs to
+     * @param reference label of the branch whose potential this branch uses
      */
-    public TreeADDBranch(Threshold lowerBound, Threshold upperBound, Variable topVariable, String reference,
-                         List<Variable> parentVariables) {
+    public TreeADDBranch(Threshold lowerBound, Threshold upperBound, Variable topVariable, String reference) {
         this.lowerBound = lowerBound;
         this.upperBound = upperBound;
         this.reference = reference;
         this.rootVariable = topVariable;
-        this.parentVariables = parentVariables;
         this.statesBranch = false;
         this.intervalBranch = true;
     }
@@ -179,12 +158,11 @@ public class TreeADDBranch implements ClassLocalizable {
                     || this.rootVariable.getVariableType() == VariableType.EVENT
             ) {
                 branch = new TreeADDBranch(new ArrayList<>(getBranchStates()), this.getRootVariable(),
-                                           this.getPotential().copy(), this.getParentVariables());
+                                           this.getPotential().copy());
                 
             } else if (this.rootVariable.getVariableType() == VariableType.NUMERIC) {
                 branch = new TreeADDBranch(new Threshold(this.getLowerBound()), new Threshold(this.getUpperBound()),
-                                           this.getRootVariable(), this.getPotential()
-                                                                       .copy(), this.getParentVariables());
+                                           this.getRootVariable(), this.getPotential().copy());
             }
             if (label != null) {
                 branch.setLabel(label);
@@ -194,11 +172,10 @@ public class TreeADDBranch implements ClassLocalizable {
                     || this.rootVariable.getVariableType() == VariableType.DISCRETIZED
                     || this.rootVariable.getVariableType() == VariableType.EVENT
             ) {
-                branch = new TreeADDBranch(new ArrayList<>(getBranchStates()), this.getRootVariable(), this.reference,
-                                           this.getParentVariables());
+                branch = new TreeADDBranch(new ArrayList<>(getBranchStates()), this.getRootVariable(), this.reference);
             } else if (this.rootVariable.getVariableType() == VariableType.NUMERIC) {
                 branch = new TreeADDBranch(new Threshold(this.getLowerBound()), new Threshold(this.getUpperBound()),
-                                           this.getRootVariable(), this.reference, this.getParentVariables());
+                                           this.getRootVariable(), this.reference);
             }
             if (referencedBranch != null) {
                 branch.setReferencedBranch(referencedBranch);
@@ -209,12 +186,11 @@ public class TreeADDBranch implements ClassLocalizable {
                     || this.rootVariable.getVariableType() == VariableType.DISCRETIZED
                     || this.rootVariable.getVariableType() == VariableType.EVENT
             ) {
-                branch = new TreeADDBranch(new ArrayList<>(getBranchStates()), this.getRootVariable(), (Potential) null,
-                                           this.getParentVariables());
+                branch = new TreeADDBranch(new ArrayList<>(getBranchStates()), this.getRootVariable(), (Potential) null);
 
             } else if (this.rootVariable.getVariableType() == VariableType.NUMERIC) {
                 branch = new TreeADDBranch(new Threshold(this.getLowerBound()), new Threshold(this.getUpperBound()),
-                                           this.getRootVariable(), (Potential) null, this.getParentVariables());
+                                           this.getRootVariable(), (Potential) null);
             }
         }
         return branch;
@@ -248,14 +224,6 @@ public class TreeADDBranch implements ClassLocalizable {
     
     public List<State> getBranchStates() {
         return this.states;
-    }
-    
-    public List<Variable> getParentVariables() {
-        return this.parentVariables;
-    }
-    
-    public void setParentVariables(List<Variable> parentVariables) {
-        this.parentVariables = parentVariables;
     }
     
     public Variable getRootVariable() {
@@ -353,10 +321,6 @@ public class TreeADDBranch implements ClassLocalizable {
                 }
             }
         }
-        if (parentVariables != null && !parentVariables.isEmpty() && !isStrategyTree) {
-            //			out.append("\n");
-            out += indent + "ParentVariables = " + parentVariables;
-        }
         if (lowerBound != null && upperBound != null) {
             //			out.append("\n");
             out += indent + "Interval: (" + lowerBound + ", " + upperBound + ")";
@@ -390,13 +354,6 @@ public class TreeADDBranch implements ClassLocalizable {
         return statesBranch;
     }
     
-    /** Puts {@code variable} in place of the parent variable of this branch that has its name. */
-    void replaceParentVariableNamedAs(Variable variable) {
-        if (parentVariables != null) {
-            parentVariables.replaceAll(parent -> parent.getName().equals(variable.getName()) ? variable : parent);
-        }
-    }
-    
     /**
      * Returns a copy of this branch over the variables of {@code copyNet} that have the names of its variables; a
      * referenced branch is copied too.
@@ -408,12 +365,7 @@ public class TreeADDBranch implements ClassLocalizable {
             newStates = newRootVariable.ownStates(states);
         }
 
-        List<Variable> newParentVariables = new ArrayList<>();
-        for (Variable variable : this.parentVariables) {
-            newParentVariables.add(Potential.findVariableToCopy(copyNet, variable, "a branch of a tree"));
-        }
-        
-        TreeADDBranch branch = new TreeADDBranch(newStates, newRootVariable, newParentVariables);
+        TreeADDBranch branch = new TreeADDBranch(newStates, newRootVariable);
         
         branch.indent = this.indent;
         branch.intervalBranch = this.intervalBranch;
