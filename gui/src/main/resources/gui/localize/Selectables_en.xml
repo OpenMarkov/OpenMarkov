@@ -102,6 +102,98 @@
             <Text value="Hazard (Weibull)"/>
         </WeibullHazardPotential>
     </relationType>
+    <distribution>
+        <BetaAlphaNFunction>
+            <Text value="BetaAlphaNFunction"/>
+            <Parametrization value="alpha, N"/>
+        </BetaAlphaNFunction>
+        <BetaFunction>
+            <Text value="Beta"/>
+            <Parametrization value="alpha, beta"/>
+        </BetaFunction>
+        <ComplementFunction>
+            <Text value="Complement"/>
+            <Parametrization value="nu"/>
+        </ComplementFunction>
+        <DirichletFunction>
+            <Text value="Dirichlet"/>
+            <Parametrization value="alpha"/>
+        </DirichletFunction>
+        <ExactFunction>
+            <Text value="Exact"/>
+            <Parametrization value="nu"/>
+        </ExactFunction>
+        <GammaFunction>
+            <Text value="Gamma"/>
+            <Parametrization value="k, theta"/>
+        </GammaFunction>
+        <GammamvFunction>
+            <Text value="Gamma-mv"/>
+            <Parametrization value="mean, standard deviation"/>
+        </GammamvFunction>
+        <LogNormalFunction>
+            <Text value="LogNormal"/>
+            <Parametrization value="mu, sigma"/>
+        </LogNormalFunction>
+        <NormalFunction>
+            <Text value="Normal"/>
+            <Parametrization value="mu, sigma"/>
+        </NormalFunction>
+        <NormalMuStandard>
+            <Text value="NormalMuStandardFunction"/>
+            <Parametrization value="mu, standard"/>
+        </NormalMuStandard>
+        <RangeFunction>
+            <Text value="Range"/>
+            <Parametrization value="lower bound, upper bound"/>
+        </RangeFunction>
+        <TriangularFunction>
+            <Text value="Triangular"/>
+            <Parametrization value="minimum, maximum, mode"/>
+        </TriangularFunction>
+    </distribution>
+    <tableDistribution>
+        <ExactFunctionNu>
+            <Text value="Exact"/>
+            <Parametrization value="Nu"/>
+        </ExactFunctionNu>
+        <ExponentialFunctionLambda>
+            <Text value="Exponential"/>
+            <Parametrization value="Lambda"/>
+        </ExponentialFunctionLambda>
+        <ExponentialFunctionProbability>
+            <Text value="Exponential"/>
+            <Parametrization value="Probability per time unit"/>
+        </ExponentialFunctionProbability>
+        <GompertzFunctionShapeRate>
+            <Text value="Gompertz"/>
+            <Parametrization value="Shape / Rate"/>
+        </GompertzFunctionShapeRate>
+        <IndicatorProbTte>
+            <Text value="Indicator"/>
+            <Parametrization value="Prob / TTE"/>
+        </IndicatorProbTte>
+        <NormalFunctionMeanSd>
+            <Text value="Normal"/>
+            <Parametrization value="Mean / Sd"/>
+        </NormalFunctionMeanSd>
+        <TruncNormalFunctionMeanSd>
+            <Text value="Truncated Normal"/>
+            <Parametrization value="Mean / Sd"/>
+        </TruncNormalFunctionMeanSd>
+        <UniformFunctionMinMax>
+            <Text value="Uniform"/>
+            <Parametrization value="Min/ Max"/>
+        </UniformFunctionMinMax>
+        <WeibullFunctionBShape>
+            <Text value="Weibull"/>
+            <Parametrization value="Scale (b)/ Shape"/>
+        </WeibullFunctionBShape>
+        <WeibullFunctionScaleShape>
+            <Text value="Weibull"/>
+            <Parametrization value="Scale (lambda)/ Shape"/>
+        </WeibullFunctionScaleShape>
+    </tableDistribution>
     <defaultStates>
         <medium>
             <Text value="medium"/>

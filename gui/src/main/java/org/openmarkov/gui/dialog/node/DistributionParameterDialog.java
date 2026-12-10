@@ -9,6 +9,7 @@ package org.openmarkov.gui.dialog.node;
 
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
+import org.openmarkov.gui.dialog.common.DistributionTexts;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 
 import javax.swing.JLabel;
@@ -55,7 +56,7 @@ import java.util.List;
 		String[] parameterNames = distrManager.getParameters(distributionType);
 		this.parameterTextFields = new ArrayList<>(parameterNames.length);
 
-		setTitle(distributionType);
+		setTitle(DistributionTexts.ofDistribution(distributionType));
 
 		BorderLayout layout = new BorderLayout(5, 5);
 		getComponentsPanel().setLayout(layout);

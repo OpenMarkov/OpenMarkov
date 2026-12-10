@@ -30,6 +30,8 @@ import org.openmarkov.core.model.network.potential.DistributionsOfAColumn;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.TableWithEvents;
+import org.openmarkov.gui.commonComponents.JComboBoxFunctionRender;
+import org.openmarkov.gui.dialog.common.DistributionTexts;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 import org.openmarkov.gui.exception.FamilyDistributionRuleBrokenException;
 
@@ -43,6 +45,7 @@ import javax.swing.ToolTipManager;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.TableModelEvent;
 import javax.swing.event.TableModelListener;
+import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableColumn;
@@ -514,6 +517,7 @@ public class UncertainValuesDialog extends OkCancelDialog {
         int numStates = states.length;
         Object[][] initialData = new Object[numStates][columnNames.length];
         JComboBox<String> distributionTypesCombo = new JComboBox<String>();
+        distributionTypesCombo.setRenderer(new JComboBoxFunctionRender<String>(DistributionTexts::ofDistribution));
         for (String allowedDistributionType : allowedDistributionTypes) {
             distributionTypesCombo.addItem(allowedDistributionType);
         }
@@ -550,6 +554,11 @@ public class UncertainValuesDialog extends OkCancelDialog {
         TableColumnModel columnModel = distributionTable.getColumnModel();
         TableColumn column = columnModel.getColumn(DISTRIBUTION_COLUMN_INDEX);
         column.setCellEditor(new DefaultCellEditor(distributionTypesCombo));
+        column.setCellRenderer(new DefaultTableCellRenderer() {
+            @Override protected void setValue(Object distribution) {
+                super.setValue(distribution == null ? null : DistributionTexts.ofDistribution(distribution.toString()));
+            }
+        });
         columnModel.getColumn(0).setCellEditor(null);
         // Register the table so the per-cell getToolTipText override (the nu help) is shown on hover.
         ToolTipManager.sharedInstance().registerComponent(distributionTable);

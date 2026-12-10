@@ -37,6 +37,7 @@ import org.openmarkov.gui.action.AugmentedPotentialValueEdit;
 import org.openmarkov.gui.commonComponents.JComboBoxFunctionRender;
 import org.openmarkov.gui.component.WrapFlowLayout;
 import org.openmarkov.gui.dialog.common.CommentHTMLScrollPane;
+import org.openmarkov.gui.dialog.common.DistributionTexts;
 import org.openmarkov.gui.dialog.common.ICIPotentialsTablePanel;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 import org.openmarkov.gui.dialog.common.PolicyTypePanel;
@@ -60,7 +61,6 @@ import javax.swing.border.LineBorder;
 import java.awt.BorderLayout;
 import java.awt.Dimension;
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -370,7 +370,7 @@ public class PotentialEditPanel extends JPanel {
         }
         ProbDensFunctionManager probDensFunctionManager = ProbDensFunctionManager.getUniqueInstance();
         List<String> distributionUnivariateNames = probDensFunctionManager.getDistributions();
-        Collections.sort(distributionUnivariateNames);
+        distributionUnivariateNames.sort(Comparator.comparing(DistributionTexts::ofDistribution));
         this.univariateDistrComboBox
                 .setModel(new DefaultComboBoxModel<String>(distributionUnivariateNames.toArray(new String[0])));
         String univariateName = ((UnivariateDistrPotential) (this.node.getPotentials().getFirst()))
@@ -386,6 +386,7 @@ public class PotentialEditPanel extends JPanel {
             this.univariateDistrComboBox = new JComboBox<>();
             this.univariateDistrComboBox.setBorder(new LineBorder(UIManager.getColor("List.dropLineColor"), 1, false));
             this.univariateDistrComboBox.setName("jComboBoxDistr");
+            this.univariateDistrComboBox.setRenderer(new JComboBoxFunctionRender<String>(DistributionTexts::ofDistribution));
             this.univariateDistrComboBox.addActionListener(evt -> {
                 String univariateName = (String) PotentialEditPanel.this.univariateDistrComboBox.getSelectedItem();
                 PotentialEditPanel.this.showUnivariateDistrParametrizationComboBox(univariateName);
@@ -460,9 +461,14 @@ public class PotentialEditPanel extends JPanel {
         ProbDensFunctionManager probDensFunctionManager = ProbDensFunctionManager.getUniqueInstance();
         List<String[]> parametrizationDataList = probDensFunctionManager.getParametrizations(univariateName);
         List<String> parametrizationNames = parametrizationDataList
-                .stream().map(parametrizationData -> parametrizationData[0]).sorted().toList();
+                .stream().map(parametrizationData -> parametrizationData[0])
+                .sorted(Comparator.comparing(parametrization -> DistributionTexts.ofParametrization(univariateName,
+                                                                                                    parametrization)))
+                .toList();
         this.univariateDistrParametrizationComboBox
                 .setModel(new DefaultComboBoxModel<>(parametrizationNames.toArray(new String[0])));
+        this.univariateDistrParametrizationComboBox.setRenderer(new JComboBoxFunctionRender<String>(
+                parametrization -> DistributionTexts.ofParametrization(univariateName, parametrization)));
         String parametrizationName;
         if (!univariateName
                 .equals(((UnivariateDistrPotential) this.node.getPotentials()

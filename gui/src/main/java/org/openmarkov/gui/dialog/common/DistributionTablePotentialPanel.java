@@ -6,6 +6,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.potential.DistributionTablePotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.TableWithEvents;
+import org.openmarkov.gui.commonComponents.JComboBoxFunctionRender;
 import org.openmarkov.gui.component.PotentialsTablePanelOperations;
 
 import javax.swing.DefaultComboBoxModel;
@@ -121,6 +122,7 @@ import java.util.Vector;
 
 		if (jcDistribution == null){
 			jcDistribution = new JComboBox<String>(distributionNames);
+			jcDistribution.setRenderer(new JComboBoxFunctionRender<String>(DistributionTexts::ofTableDistribution));
 			jcDistribution.setSelectedItem(tteTablePotential.getDistributionName());
 			jcDistribution.addItemListener(this);
 		}
@@ -137,6 +139,8 @@ import java.util.Vector;
 			Map<String, List<String>> distributionsMap = parametrizedFunctionManager.getDistributionsMap();
 			List<String> parametrizations = distributionsMap.get(selectedDistribution);
 			jcParametrization.setModel( new DefaultComboBoxModel(new Vector<>( parametrizations )) );
+			jcParametrization.setRenderer(new JComboBoxFunctionRender<String>(
+					parametrization -> DistributionTexts.ofTableParametrization(selectedDistribution, parametrization)));
 			jcParametrization.setSelectedItem(tteTablePotential.getParametrizationName());
 	}
 
