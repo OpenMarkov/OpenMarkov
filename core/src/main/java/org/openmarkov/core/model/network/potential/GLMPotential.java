@@ -297,14 +297,12 @@ public abstract class GLMPotential extends Potential {
                                                    Map<Variable, String> variableValues) throws NonProjectablePotentialException;
     
     /**
-     * Draws new sampled coefficients from the uncertainty of the coefficients and keeps them in this
-     * potential, which is returned; without uncertainty, returns this potential unchanged.
+     * Returns a copy of this potential whose coefficients are drawn from the uncertainty of the coefficients; this
+     * potential is not changed. Without uncertainty, returns this potential.
      */
     @Override public Potential sample(Random randomGenerator) {
         if (choleskyDecomposition != null) {
-            if (this.sampledCoefficients == null) {
-                this.sampledCoefficients = new double[coefficients.length];
-            }
+            double[] drawnCoefficients = new double[coefficients.length];
             
             NormalFunction normalDistribution = new NormalFunction(0, 1);
             double[] normalSamples = new double[coefficients.length];
@@ -320,8 +318,11 @@ public abstract class GLMPotential extends Potential {
                     value += choleskyDecomposition[index] * normalSamples[j];
                     index++;
                 }
-                sampledCoefficients[i] = value + coefficients[i];
+                drawnCoefficients[i] = value + coefficients[i];
             }
+            GLMPotential sampled = (GLMPotential) copy();
+            sampled.sampledCoefficients = drawnCoefficients;
+            return sampled;
         }
         return this;
     }
