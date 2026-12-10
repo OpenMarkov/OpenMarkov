@@ -337,6 +337,9 @@ Los \hyperref[err:624]{errores~624} a \hyperref[err:626]{626} y la \hyperref[not
 \paragraph{Errores añadidos el 9 de diciembre}
 El \hyperref[err:630]{error~630} se vio de paso el 8 de diciembre, al buscar en la ventana un fallo que Manuel Arias había visto en una red de análisis de decisiones y que después no se pudo reproducir. El \hyperref[err:631]{631} se vio en esa misma búsqueda, en el título de la ventana de la relación de una utilidad, y el \hyperref[err:632]{632}, en una de las licencias del menú «Help». El \hyperref[err:633]{633} lo vio Manuel Arias el mismo día, en la terminal desde la que lanzó el programa. Los \hyperref[err:634]{errores~634} y \hyperref[err:635]{635} se vieron después de corregir el \hyperref[err:622]{622}, al medir de dónde salen las palabras del .pgmx para el plan de \path{0_miscellaneous/docs/plan-cadenas-fijas}.
 
+\paragraph{Errores añadidos el 10 de diciembre}
+El \hyperref[err:636]{error~636} se vio al buscar por qué no salía el diagrama de puntos después de simular varias series de una red de sucesos, lo que se resolvió en \texttt{1a07cd42}: para descartar el análisis de sensibilidad, se pidió su plano de coste-efectividad con las ocho redes de ejemplo que tienen valores inciertos.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -390,9 +393,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{633 errores}; 489 de ellos son defectos nuevos: 120 encontrados al
+La lista tiene \textbf{634 errores}; 490 de ellos son defectos nuevos: 121 encontrados al
 comprobar o corregir los demás, 144 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar y 1 que vio Manuel Arias en la consola al usar el programa. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 574 pequeños, 58 medios y 1 grandes.
-De los 633, 495 están ya corregidos y 2 están cerrados sin arreglo.
+De los 634, 495 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 203 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -408,7 +411,7 @@ El apéndice recoge además 203 notas con lo que se comprobó y no entra en la l
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 30 \\
 \ref{sec:temporal}. Modelos temporales y evolución temporal & 23 \\
-\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 46 \\
+\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 47 \\
 \ref{sec:des}. Simulación de sucesos discretos & 38 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 74 \\
 \ref{sec:casos}. Bases de casos & 41 \\
@@ -674,6 +677,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:590]{590} & Un «Complement» con nombre se analiza con valor de referencia 1 y da utilidades sin sentido & \texttt{core}, \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:599]{599} & \textcolor{corregidoverde}{\textbf{Corregido}} · Copiar una red reescribe el dominio de sus utilidades y sus sucesos, que comparte con la copia & \texttt{core}, \texttt{inference} & S \hfill No\\
 \hyperref[err:600]{600} & Con varios hilos, una simulación que falla deja el análisis probabilístico sin resultados y sin aviso & \texttt{inference} & S \hfill No\\
+\hyperref[err:636]{636} & Con varios hilos, el análisis probabilístico de una red con un árbol sobre una variable numérica falla a ratos y vuelve a empezar con menos hilos & \texttt{core}, \texttt{inference} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:des}.\ Simulación de sucesos discretos}}\\
 \hyperref[err:95]{95} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una utilidad acumulativa vale cero hasta el primer suceso que la alcanza & \texttt{gui}, \texttt{inference.\allowbreak{}des} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:96]{96} & \textcolor{corregidoverde}{\textbf{Corregido}} · La simulación se cae si un nodo espera a un padre de un suceso no ocurrido & \texttt{gui} & S \hfill No\\
@@ -13296,7 +13300,7 @@ Prueba: copiar una red con una utilidad de intervalo {[}$-10$, 50{]} deja el int
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{4c5263b1} (5-12-2026): \texttt{VECEPSA} sobre \path{0_miscellaneous/networks/id/ID-CEA-test-2therapies.pgmx}, cinco simulaciones, semilla 2026, con y sin varios hilos. Para que cada simulación falle se le da un hallazgo de «Disease» en un estado que no tiene. Las líneas citadas son las de \texttt{7c49e2e2}
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:470]{error~470}, \hyperref[err:599]{error~599}
+\fichakey{Relacionados}\hyperref[err:470]{error~470}, \hyperref[err:599]{error~599}, \hyperref[err:636]{error~636}
 \end{ficha}
 \paragraph{Qué pasa}
 Con varios hilos, \texttt{VECEPSA.\allowbreak{}resolve} recoge las simulaciones con \texttt{Future.\allowbreak{}get}. Si una lanza una excepción, la apunta en el registro, vacía los resultados, divide el número de hilos entre dos y vuelve a empezar, sacando semillas nuevas del generador, que ya ha avanzado. Si entonces sale bien, el análisis contesta con otros números que los de la semilla pedida. Si falla siempre ---lo corriente: una red que no se puede evaluar falla igual con un hilo que con ocho---, al llegar a cero hilos sale del bucle con la lista vacía, y las ventanas reciben un análisis de cero simulaciones. Sin varios hilos, la misma excepción sube y se dice.
@@ -13311,6 +13315,37 @@ con varios hilos:  0 resultados, sin excepción
 Relanzar la causa de la \texttt{Execution\allowbreak{}Exception}, como sin varios hilos, en lugar de reintentar: un fallo de la evaluación no depende del número de hilos. Es lo que hace la versión en C++ y Qt.
 
 Prueba: con el hallazgo de arriba, el análisis con varios hilos lanza la misma excepción que sin ellos.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{635}
+\subsection[Con varios hilos, el análisis probabilístico de una red con un árbol sobre una variable numérica falla a ratos y vuelve a empezar con menos hilos]{Con «Use multithreading», el análisis probabilístico de coste-efectividad de una red con un árbol que depende de una variable numérica falla a ratos con \texttt{Concurrent\allowbreak{}Modification\allowbreak{}Exception}: la copia de una rama comparte con la original su lista de variables padre, y la discretización de cada simulación la cambia a la vez que las demás; el análisis vuelve a empezar con la mitad de hilos, sin aviso, y el plano tarda más en salir}\label{err:636}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, inference
+\fichakey{Paquete}org.openmarkov.core.model.network.potential.treeadd; org.openmarkov.core.model.network; org.openmarkov.inference.algorithm.variableElimination.tasks
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeADDBranch.java:182, 187, 198, 201, 213, 217, 392-396} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeADDPotential.java:927-930} \newline \path{core/src/main/java/org/openmarkov/core/model/network/ProbNetOperations.java:533-538} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VECEPSA.java:72-95, 162}
+\fichakey{Comprobado}Ejecutándolo el 10-12-2026. En la ventana principal abierta en una pantalla aparte, con el código de \texttt{0dd008d8}: «Tools → Sensitivity analysis», «Cost-Effectiveness», «Cost-effectiveness plot» y 50 simulaciones, con las ocho redes de ejemplo que tienen valores inciertos. Sin ventana, con el de \texttt{1a07cd42}, en un equipo de 20 núcleos: \texttt{VECEPSA} con 200 simulaciones sobre \path{0_miscellaneous/networks/mid/MID-hip-Briggs.pgmx} y \path{0_miscellaneous/networks/mid/DMHEE/MID-dmhee-4.8.pgmx}, repetido 5 y 35 veces; y lo mismo con un arreglo de prueba en el que la copia de una rama lleva su propia lista
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:600]{error~600}, \hyperref[err:599]{error~599}
+\end{ficha}
+\paragraph{Qué pasa}
+En la ventana del análisis de sensibilidad, «Use multithreading» está marcada por omisión. Con ella, cada simulación del análisis probabilístico evalúa su propia copia de la red (\texttt{VECEPSA}, línea 162), pero es una copia superficial: comparte las relaciones con la red abierta en el editor. Al evaluar, cada simulación discretiza las variables numéricas que no están observadas (\texttt{Prob\allowbreak{}Net\allowbreak{}Operations.\allowbreak{}convert\allowbreak{}Numerical\allowbreak{}Variables\allowbreak{}To\allowbreak{}FS}): a un árbol que depende de una de ellas lo copia y le pone la variable discretizada (líneas 533-538). La copia de cada rama, sin embargo, se queda con la misma lista de variables padre que la rama original (\texttt{Tree\allowbreak{}ADDBranch.\allowbreak{}copy}), y \texttt{replace\allowbreak{}Parent\allowbreak{}Variable\allowbreak{}Named\allowbreak{}As} la cambia allí mismo (línea 394). Cuando dos simulaciones lo hacen a la vez sobre la misma lista, salta \texttt{Concurrent\allowbreak{}Modification\allowbreak{}Exception}. El análisis apunta el fallo en el registro, tira lo hecho y vuelve a empezar con la mitad de hilos (\hyperref[err:600]{error~600}). El usuario no ve ningún aviso: el plano sale, pero más tarde, y a veces calculado con un solo hilo.
+
+De las ocho redes de ejemplo con valores inciertos, fallan las dos que tienen un árbol así, \texttt{MID-\allowbreak{}hip-\allowbreak{}Briggs} y \texttt{MID-\allowbreak{}dmhee-\allowbreak{}4.\allowbreak{}8}, en las que el árbol de \texttt{Death OC} depende de la variable numérica \texttt{Age}. En la ventana, con 50 simulaciones, el plano de las dos sale, y el registro dice «PSA failed with 20 threads» una vez en la primera y tres veces (20, 10 y 5 hilos) en la segunda. Medido sin ventana, con 200 simulaciones:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+MID-hip-Briggs, 5 veces:   4 salen a la primera (9,0 a 9,7 s); 1 falla con 20 hilos y sale con 10 (20,3 s)
+                           con un solo hilo tarda 64,1 s
+MID-dmhee-4.8, 35 veces:   4 fallan antes de salir; 2 de ellas fallan con 20, 10, 5 y 2 hilos y salen con 1
+con la copia de la rama llevando su propia lista:   0 fallos en las 40 veces
+\end{Verbatim}
+
+La lista compartida es también la del árbol de la red abierta, que se queda con la variable discretizada de la última copia: en \texttt{MID-\allowbreak{}hip-\allowbreak{}Briggs}, 6 de las 53 variables padre de sus ramas, después de un solo análisis de coste-efectividad, también sin varios hilos. El fichero que se guarda después no cambia, porque nombra las variables, y tres análisis deterministas seguidos dan los mismos números que la red leída otra vez: más allá de la lista no se ha visto ninguna consecuencia.
+\paragraph{Cómo arreglarlo}
+Que la copia de una rama lleve su propia lista de variables padre, una lista nueva con las mismas variables, de modo que la discretización de una copia no escriba en el árbol original ni en el de las otras copias. Probado así sin ventana: ningún fallo en 40 análisis, y el árbol de la red abierta conserva sus variables. Conviene hacerlo antes que el \hyperref[err:600]{error~600}: si este se corrige relanzando el fallo, como propone, el fallo de los hilos ya no se repetiría en silencio y le saldría al usuario como un error.
+
+Prueba: después de copiar un árbol y cambiar en la copia una variable padre por otra del mismo nombre, las ramas del árbol original conservan la suya.
 
 \section{Simulación de sucesos discretos}\label{sec:des}
 
@@ -33840,6 +33875,7 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:621]{Error 621} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 8-12-2026 \\
 \hyperref[err:622]{Error 622} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 8-12-2026 \\
 \hyperref[err:623]{Error 623} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 8-12-2026 \\
+\hyperref[err:636]{Error 636} & hallazgo nuevo, visto al comprobar el plano de coste-efectividad del análisis de sensibilidad, el 10-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
