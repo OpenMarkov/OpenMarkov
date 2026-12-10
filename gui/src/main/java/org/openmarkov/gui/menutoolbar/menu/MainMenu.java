@@ -10,7 +10,9 @@ package org.openmarkov.gui.menutoolbar.menu;
 import io.github.jorgericovivas.rust_essentials.tuples.Tuples;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.openmarkov.core.exception.ProbNetParserException;
 import org.openmarkov.core.exception.UnrecoverableException;
+import org.openmarkov.core.io.format.annotation.NoReaderForFileException;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.gui.component.LastRecentFilesMenuItem;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
@@ -19,6 +21,7 @@ import org.openmarkov.gui.configuration.UserPreferences;
 import org.openmarkov.gui.dialog.JChangelogDialog;
 import org.openmarkov.gui.dialog.UpdateHandler;
 import org.openmarkov.gui.dialog.common.DialogBase;
+import org.openmarkov.gui.exception.CorruptNetworkFile;
 import org.openmarkov.gui.license.License;
 import org.openmarkov.gui.license.LicenseHolder;
 import org.openmarkov.gui.loader.element.IconBind;
@@ -722,18 +725,22 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
     
     private List<LastRecentFilesMenuItem> getLastOpenFiles() {
         var lastOpenFilesItems = new ArrayList<LastRecentFilesMenuItem>();
-        int index = 0;
-        for (NetworkEditorPanel.NetworkSource source : UserPreferences.LAST_OPEN_NETWORKS_SOURCES.get()) {
+        for (int index = 0; index < UserPreferences.LAST_OPEN_NETWORKS_SOURCES.get().size(); index++) {
+            NetworkEditorPanel.NetworkSource source = UserPreferences.LAST_OPEN_NETWORKS_SOURCES.get().get(index);
             LastRecentFilesMenuItem item = new LastRecentFilesMenuItem();
             item.setName("lastRecentFilesMenuItem" + index);
             item.setText(LastOpenFiles.textOf(source));
-            ActionCommands command = ActionCommands.openLastFileCommandAt(index);
-            if (command != null) {
-                item.setActionCommand(command.getCommandName());
-            }
-            item.addActionListener(this.listener);
+            final int finalIndex = index;
+            item.addActionListener(e -> {
+                try {
+                    this.mainPanel.getMainPanelListenerAssistant()
+                                  .getFileHandler()
+                                  .openNetworkSource(LastOpenFiles.getSourceAt(finalIndex));
+                } catch (NoReaderForFileException | ProbNetParserException | IOException | CorruptNetworkFile ex) {
+                    throw new UnrecoverableException(ex);
+                }
+            });
             lastOpenFilesItems.add(item);
-            index += 1;
         }
         return lastOpenFilesItems;
     }

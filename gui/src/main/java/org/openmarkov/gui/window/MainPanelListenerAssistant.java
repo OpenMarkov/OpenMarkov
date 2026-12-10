@@ -28,7 +28,6 @@ import org.openmarkov.core.model.network.Point2D;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.gui.action.RemoveLinkRestrictionEdit;
-import org.openmarkov.gui.configuration.LastOpenFiles;
 import org.openmarkov.gui.dialog.link.LinkRestrictionEditDialog;
 import org.openmarkov.gui.dialog.link.RevelationArcEditDialog;
 import org.openmarkov.gui.exception.CorruptNetworkFile;
@@ -331,19 +330,11 @@ public class MainPanelListenerAssistant extends WindowAdapter
                  ActionCommands.SENSITIVITY_ANALYSIS_DETERMINISTIC, ActionCommands.COST_EFFECTIVENESS_SENSITIVITY,
                  ActionCommands.LEARNING,
                  ActionCommands.LINK_PROPERTIES,
-                 ActionCommands.TREE_SAVE_GRAPHVIZ, ActionCommands.TREE_EXPORT_AMUA, ActionCommands.TREE_SHOW_CEP,
-                 ActionCommands.TREE_OPEN_NETWORK,
-                 ActionCommands.TREE_EXPAND_ALL, ActionCommands.TREE_EXPAND_NEXT,
                  ActionCommands.LINK_CREATION, ActionCommands.UTILITY_CREATION,
                  ActionCommands.DECISION_CREATION, ActionCommands.EVENT_CREATION, ActionCommands.LOG,
                  ActionCommands.CHANGE_ACTIVE_CLASS,
                  ActionCommands.ZOOM_PREFIX, ActionCommands.NODES, ActionCommands.ZOOM,
                  ActionCommands.OBJECT_SELECTION,
-                 ActionCommands.OPEN_LAST_1_FILE, ActionCommands.OPEN_LAST_2_FILE,
-                 ActionCommands.OPEN_LAST_3_FILE, ActionCommands.OPEN_LAST_4_FILE,
-                 ActionCommands.OPEN_LAST_5_FILE, ActionCommands.OPEN_LAST_6_FILE,
-                 ActionCommands.OPEN_LAST_7_FILE, ActionCommands.OPEN_LAST_8_FILE,
-                 ActionCommands.OPEN_LAST_9_FILE,
                  ActionCommands.SET_IMPOSSIBLE_CONFIGURATION, ActionCommands.UNSET_IMPOSSIBLE_CONFIGURATION,
                  ActionCommands.ADD_FUNCTION -> defaultActionOnCommand(e, actionCommand, actionCommandConstant);
             case null -> defaultActionOnCommand(e, actionCommand, actionCommandConstant);
@@ -359,9 +350,6 @@ public class MainPanelListenerAssistant extends WindowAdapter
             editAndViewHandler.setZoom(getCurrentPanel(), ActionCommands.getValueZoomActionCommand(actionCommand));
         } else if (e.getSource() instanceof JButton source) {
             var listeners = source.getActionListeners();
-        } else if (actionCommandConstant != null
-                && actionCommandConstant.openRecentFileIndex().orElse(null) instanceof Integer recentFileIndex) {
-            GUIUtils.executeUIAction(() -> fileHandler.openNetworkSource(LastOpenFiles.getSourceAt(recentFileIndex)));
         }
     }
     

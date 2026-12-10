@@ -399,6 +399,9 @@
         <Log>
             <Description value="Log file"/>
         </Log>
+        <Graphviz>
+            <Description value="Graphviz file"/>
+        </Graphviz>
     </FileExtension>
     <LanguageDialog>
         <Title>

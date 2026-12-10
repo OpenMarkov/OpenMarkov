@@ -10,7 +10,6 @@ package org.openmarkov.gui.menutoolbar.common;
 import org.jetbrains.annotations.Nullable;
 
 import java.util.HashMap;
-import java.util.Optional;
 
 /**
  * The action commands that identify what the user asks for from the menus, the toolbars and the contextual menus.
@@ -27,24 +26,6 @@ public enum ActionCommands {
     OPEN_NETWORK("OpenNetwork"),
     /** Action invoked when the user wants to open a network from URL. */
     OPEN_NETWORK_URL("OpenNetworkURL"),
-    /** Action invoked when the user wants to open a network. */
-    OPEN_LAST_1_FILE("OpenLastRecentNetwork1"),
-    /** Action invoked when the user wants to open a network. */
-    OPEN_LAST_2_FILE("OpenLastRecentNetwork2"),
-    /** Action invoked when the user wants to open a network. */
-    OPEN_LAST_3_FILE("OpenLastRecentNetwork3"),
-    /** Action invoked when the user wants to open a network. */
-    OPEN_LAST_4_FILE("OpenLastRecentNetwork4"),
-    /** Action invoked when the user wants to open a network. */
-    OPEN_LAST_5_FILE("OpenLastRecentNetwork5"),
-    /** Action invoked when the user wants to open a network. */
-    OPEN_LAST_6_FILE("OpenLastRecentNetwork6"),
-    /** Action invoked when the user wants to open a network. */
-    OPEN_LAST_7_FILE("OpenLastRecentNetwork7"),
-    /** Action invoked when the user wants to open a network. */
-    OPEN_LAST_8_FILE("OpenLastRecentNetwork8"),
-    /** Action invoked when the user wants to open a network. */
-    OPEN_LAST_9_FILE("OpenLastRecentNetwork9"),
     /** Action invoked when the user wants to save a network. */
     SAVE_NETWORK("SaveNetwork"),
     /** Action invoked when the user wants to save a network and open again the file just saved. */
@@ -155,20 +136,6 @@ public enum ActionCommands {
     DECISION_TREE("DecisionTree"),
     /** Action invoked when the user wants to show the optimal strategy of a decision node. */
     DECISION_SHOW_OPTIMAL_STRATEGY("ShowOptimalStrategy"),
-    /* Tree contextual menu actions */
-    /** Action invoked when the user wants to expand one level of a decision tree. */
-    TREE_EXPAND_NEXT("ExpandNext"),
-    /** Action invoked when the user wants to expand all levels of a decision tree. */
-    TREE_EXPAND_ALL("ExpandAll"),
-    /** Action invoked when the user wants to open the associated network of a node of the tree. */
-    TREE_OPEN_NETWORK("OpenAssociatedNetwork"),
-    /** Action invoked when the user wants to see the cost-effectiveness partition of a node of a decision tree. */
-    TREE_SHOW_CEP("ShowCEP"),
-    /** Action invoked when the user wants to obtain a Graphviz/dot structure of a sub-tree. */
-    TREE_SAVE_GRAPHVIZ("SaveGraphViz"),
-    /** Action invoked when the user wants to export the decision tree to an Amua model file. */
-    TREE_EXPORT_AMUA("ExportAmua"),
-    /* End tree contextual menu actions */
     /** Action invoked when the user wants to expand a node. */
     NODE_EXPANSION("NodeExpansion"),
     /** Action invoked when the user wants to contract a node. */
@@ -272,13 +239,7 @@ public enum ActionCommands {
     }
     
     private static final HashMap<String, ActionCommands> COMMAND_NAME_TO_ENUM;
-
-    private static final ActionCommands[] OPEN_LAST_FILE_COMMANDS = {
-        OPEN_LAST_1_FILE, OPEN_LAST_2_FILE, OPEN_LAST_3_FILE,
-        OPEN_LAST_4_FILE, OPEN_LAST_5_FILE, OPEN_LAST_6_FILE,
-        OPEN_LAST_7_FILE, OPEN_LAST_8_FILE, OPEN_LAST_9_FILE
-    };
-
+    
     static {
         COMMAND_NAME_TO_ENUM = new HashMap<>();
         for (ActionCommands command : ActionCommands.values()) {
@@ -289,24 +250,6 @@ public enum ActionCommands {
     /** Returns the constant whose command name is {@code commandName}, or {@code null} if there is none. */
     public static @Nullable ActionCommands of(String commandName) {
         return ActionCommands.COMMAND_NAME_TO_ENUM.get(commandName);
-    }
-
-    /** Returns the action command for opening the recent file at the given index (0-based),
-     *  or null if the index is out of range. */
-    public static @Nullable ActionCommands openLastFileCommandAt(int index) {
-        if (index < 0 || index >= OPEN_LAST_FILE_COMMANDS.length) return null;
-        return OPEN_LAST_FILE_COMMANDS[index];
-    }
-
-    /** Returns the 0-based index into the recent-files list if this command is one of the
-     *  OPEN_LAST_N_FILE commands, or an empty Optional otherwise. */
-    public Optional<Integer> openRecentFileIndex() {
-        for (int i = 0; i < OPEN_LAST_FILE_COMMANDS.length; i++) {
-            if (this == OPEN_LAST_FILE_COMMANDS[i]) {
-                return Optional.of(i);
-            }
-        }
-        return Optional.empty();
     }
     
     /**

@@ -425,10 +425,26 @@ public class MenuItemNames {
 	 * String database token for the item 'Tree - Expand all'.
 	 */
 	public static final String TREE_EXPAND_ALL_MENUITEM = TREE_MENU + ".ExpandAll";
+	
+	
+	public static final String TREE_COLLAPSE_PREVIOUS_MENUITEM = TREE_MENU + ".CollapsePrevious";
+	
+	public static final String TREE_COLLAPSE_ALL_MENUITEM = TREE_MENU + ".CollapseAll";
+	
 	/**
 	 * String database token for the item 'Tree - Open network'.
 	 */
 	public static final String TREE_OPEN_NETWORK_MENUITEM = TREE_MENU + ".OpenNetwork";
+	
+	
+	/**
+	 * String database token for the item 'Tree - Open network'.
+	 */
+	public static final String TREE_EXPAND_ELEMENT = TREE_MENU + ".ExpandElement";
+	/**
+	 * String database token for the item 'Tree - Open network'.
+	 */
+	public static final String TREE_EXPAND_ELEMENT_FULLY = TREE_MENU + ".ExpandElementFull";
 
 	/**
 	 * String database token for the item 'Tree - Show CEP'.
@@ -589,5 +605,6 @@ public class MenuItemNames {
 	 * String database token for the item 'Next Slice' in a temporal node's contextual menu
 	 */
 	public static final String NEXT_SLICE_NODE = "Edit.NextSliceNode";
+	
 	
 }

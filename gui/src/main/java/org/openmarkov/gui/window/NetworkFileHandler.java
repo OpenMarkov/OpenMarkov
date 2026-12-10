@@ -195,7 +195,7 @@ public class NetworkFileHandler {
      * the first one becomes the pre-resolution evidence of the editor and the others its evidence cases. A file or an
      * address becomes the most recent network of the File menu.
      */
-    void openNetworkSource(NetworkEditorPanel.NetworkSource source) throws NoReaderForFileException, ProbNetParserException, IOException, CorruptNetworkFile {
+    public void openNetworkSource(NetworkEditorPanel.NetworkSource source) throws NoReaderForFileException, ProbNetParserException, IOException, CorruptNetworkFile {
         ProbNetInfo probNetInfo = switch (source) {
             case NetworkEditorPanel.NetworkSource.SourceFile sourceFile ->
                     NetsIO.openNetworkFile(sourceFile.file().getAbsolutePath());

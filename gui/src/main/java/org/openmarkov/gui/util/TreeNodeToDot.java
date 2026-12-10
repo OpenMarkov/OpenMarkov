@@ -4,10 +4,11 @@ import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.decisiontree.DecisionTreeBranch;
 import org.openmarkov.core.model.decisiontree.DecisionTreeNode;
 import org.openmarkov.core.model.network.NodeType;
+import org.openmarkov.gui.dialog.io.FileFilterByExtension;
 import org.openmarkov.gui.dialog.io.OMFileChooser;
 import org.openmarkov.gui.window.decisiontree.format.DecisionTreeUtilityFormatters;
 
-import javax.swing.*;
+import javax.swing.JFileChooser;
 import java.io.FileWriter;
 import java.io.IOException;
 import java.text.DecimalFormat;
@@ -175,11 +176,12 @@ public class TreeNodeToDot {
         graph += "}";
         
         OMFileChooser chooser = new OMFileChooser();
+        chooser.setFileFilter(new FileFilterByExtension<>(null, List.of("gv"), "Graphviz"));
         int retrival = chooser.showSaveDialog(null);
         if (retrival != JFileChooser.APPROVE_OPTION) {
             return;
         }
-        try (FileWriter fw = new FileWriter(chooser.getSelectedFile() + ".gv")) {
+        try (FileWriter fw = new FileWriter(chooser.getSelectedFile())) {
             fw.write(graph.toString());
         }
     }

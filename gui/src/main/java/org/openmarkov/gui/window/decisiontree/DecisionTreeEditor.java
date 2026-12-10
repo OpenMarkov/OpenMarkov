@@ -11,6 +11,7 @@ import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.PotentialOperationException;
+import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.decisiontree.DecisionTreeNode;
@@ -24,10 +25,7 @@ import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.dialog.costeffectiveness.CEPDialog;
 import org.openmarkov.gui.dialog.io.FileFilterByExtension;
 import org.openmarkov.gui.dialog.io.OMFileChooser;
-import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.menutoolbar.menu.ContextualMenuFactory;
-import org.openmarkov.gui.menutoolbar.menu.TreeContextualMenu;
-import org.openmarkov.gui.util.GUIUtils;
 import org.openmarkov.gui.util.TreeNodeToDot;
 import org.openmarkov.gui.window.EditorPanel;
 import org.openmarkov.gui.window.MainGUI;
@@ -38,17 +36,25 @@ import org.openmarkov.gui.window.edition.ZoomManager;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.inference.decisiontree.operation.DecisionTreeManagerImpl;
 import org.openmarkov.io.amua.AmuaExporter;
+import org.openmarkov.java.swing.JTreeUtils;
 import org.openmarkov.java.swing.MouseListenerUtils;
 
-import javax.swing.*;
+import javax.swing.JFileChooser;
+import javax.swing.JOptionPane;
+import javax.swing.JTree;
+import javax.swing.SwingUtilities;
 import javax.swing.plaf.basic.BasicTreeUI;
+import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
-import java.awt.*;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.RenderingHints;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.io.File;
+import java.io.IOException;
 import java.util.List;
 
 
@@ -99,7 +105,7 @@ public final class DecisionTreeEditor extends EditorPanel {
         
         this.networkPanel = networkPanel;
         this.listener = new TreePanelListener();
-        this.contextualMenuFactory = new ContextualMenuFactory(this.listener);
+        this.contextualMenuFactory = new ContextualMenuFactory();
         this.zoomManager = new ZoomManager();
         this.decisionTreeManager = new DecisionTreeManagerImpl();
         
@@ -128,8 +134,8 @@ public final class DecisionTreeEditor extends EditorPanel {
                 return DecisionTreeEditor.this.zoomManager.redelegatedMouseAdapter(MouseListenerUtils.mouseListenerToMouseAdapter(super.createMouseListener()));
             }
         });
-        
         this.jTree.addMouseListener(this.listener);
+        this.jTree.addTreeWillExpandListener(JTreeUtils.generateTreeSingleExpand(this.jTree));
         this.add(this.jTree);
         updateVisualInformation(root);
         this.networkPanel.addDecisionTreeWindows(this);
@@ -212,128 +218,104 @@ public final class DecisionTreeEditor extends EditorPanel {
     /**
      * Expands by one level each leaf of the tree that can still be expanded, and shows the tree again fully expanded.
      */
-    public void inferenceExpandNextLevel()
-            throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException,
-            PotentialOperationException.DifferentSizesInPotentialsAndStates {
-        inferenceExpandLevels(1);
+    public void inferenceExpandNextLevel() {
+        switch (JTreeUtils.getExpandedLevel(this.jTree)) {
+            case JTreeUtils.Expansion.AllExpanded allExpanded -> {
+            }
+            case JTreeUtils.Expansion.Level level -> JTreeUtils.expandToLevel(this.jTree, level.level() + 1);
+        }
     }
     
-    private void inferenceExpandLevels(int n)
-            throws NotEvaluableNetworkException, NonProjectablePotentialException, IncompatibleEvidenceException,
-            PotentialOperationException.DifferentSizesInPotentialsAndStates {
-        DecisionTreeModel auxModel = (DecisionTreeModel) this.jTree.getModel();
-        DecisionTreeBranchPanel root = (DecisionTreeBranchPanel) auxModel.getRoot();
-        this.decisionTreeManager.expandLevels(root.getTreeBranch(), n);
-        updateVisualInformation(root.getTreeBranch());
+    public void inferenceCollapsePreviousLevel() {
+        var level = switch (JTreeUtils.getExpandedLevel(this.jTree)) {
+            case JTreeUtils.Expansion.AllExpanded allExpanded -> JTreeUtils.getMaxDepth(this.jTree.getModel()) - 1;
+            case JTreeUtils.Expansion.Level lev -> lev.level() - 1;
+        };
+        if (level >= 1) {
+            JTreeUtils.collapseFromLevel(this.jTree, level);
+        }
     }
     
-    private void inferenceExpandAllLevels()
-            throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException,
-            PotentialOperationException.DifferentSizesInPotentialsAndStates {
-        inferenceExpandLevels(Integer.MAX_VALUE);
+    void inferenceExpandAllLevels() {
+        JTreeUtils.expandToLevel(this.jTree, Integer.MAX_VALUE);
+    }
+    
+    public void inferenceCollapseAllLevels() {
+        JTreeUtils.collapseFromLevel(this.jTree, 1);
+    }
+    
+    void openAssociatedNetwork(DecisionTreeElementPanel elementPanel) {
+        Object selectedComponent = DecisionTreeEditor.this.jTree.getLastSelectedPathComponent();
+        if (selectedComponent instanceof DecisionTreeNodePanel) {
+            MainGUI.INSTANCE.mainPanel
+                    .getMainPanelListenerAssistant()
+                    .openNetwork(TreePanelListener.getNetwork(selectedComponent));
+        }
+    }
+    
+    public JTreeUtils.Expansion currentDepth() {
+        return JTreeUtils.getExpandedLevel(this.jTree);
+    }
+    
+    public int maxDepth() {
+        return JTreeUtils.getMaxDepth(this.jTree.getModel());
+    }
+    
+    /**
+     * Shows the cost-effectiveness partition of the selected node. The node of an
+     * impossible branch has none, only the partition of probability zero, and the
+     * user is told so.
+     */
+    void openAssociatedCEP(DecisionTreeElementPanel element) {
+        if (element instanceof DecisionTreeNodePanel treeNodePanel) {
+            DecisionTreeNode treeNode = treeNodePanel.getTreeNode();
+            CEP cep = ((ProbAndCEP) treeNode.getEvaluation()).getCep();
+            if (treeNode.isImpossible() || cep.isZero()) {
+                StringDatabase strings = StringDatabase.getUniqueInstance();
+                JOptionPane.showMessageDialog(DecisionTreeEditor.this,
+                                              strings.getString("ShowCEP.ImpossibleScenario"),
+                                              strings.getString("CostEffectivenessResults.Intervals.Title"),
+                                              JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+            CEPDialog cepDialog = new CEPDialog(null, cep, treeNode.getNetwork());
+            cepDialog.setVisible(true);
+        }
+    }
+    
+    void saveGraphviz(DecisionTreeElementPanel element) {
+        if (element instanceof DecisionTreeNodePanel treeNodePanel) {
+            TreeNodeToDot tree2dot = new TreeNodeToDot();
+            DecisionTreeNode treeNode = treeNodePanel.getTreeNode();
+            try {
+                tree2dot.paintDTNode(treeNode);
+            } catch (IOException e) {
+                throw new UnrecoverableException(e);
+            }
+        }
+    }
+    
+    public void expandElement(DecisionTreeElementPanel selectedComponent, TreePath selectionPath) {
+        this.jTree.expandPath(selectionPath);
+    }
+    
+    public void fullyExpandElement(DecisionTreeElementPanel selectedComponent, TreePath selectionPath) {
+        this.jTree.expandPath(selectionPath);
+        JTreeUtils.expandAllDescendants(this.jTree, selectionPath);
+    }
+    
+    public boolean isExpanded(TreePath selectionPath) {
+        return this.jTree.isExpanded(selectionPath) || JTreeUtils.isLeaf(this.jTree, selectionPath);
+    }
+    
+    public boolean isFullyExpanded(TreePath selectionPath) {
+        return JTreeUtils.allDescendantsAreExpanded(this.jTree, selectionPath) || JTreeUtils.isLeaf(this.jTree, selectionPath);
     }
     
     /**
      * Internal listener to handle GUI actions and mouse interactions.
      */
-    private class TreePanelListener implements ActionListener, MouseListener {
-        
-        /**
-         * Dispatches the commands of the contextual menu: expansion, opening the network of a node, showing its
-         * cost-effectiveness partition, saving to Graphviz and exporting to Amua.
-         *
-         * @param e The action event.
-         */
-        @Override
-        public void actionPerformed(ActionEvent e) {
-            GUIUtils.executeUIAction(() -> {
-                ActionCommands command = ActionCommands.of(e.getActionCommand());
-                switch (command) {
-                    case ActionCommands.TREE_EXPAND_NEXT -> inferenceExpandNextLevel();
-                    case ActionCommands.TREE_EXPAND_ALL -> inferenceExpandAllLevels();
-                    case ActionCommands.TREE_OPEN_NETWORK -> openAssociatedNetwork();
-                    case ActionCommands.TREE_SHOW_CEP -> openAssociatedCEP();
-                    case ActionCommands.TREE_SAVE_GRAPHVIZ -> {
-                        TreeNodeToDot tree2dot = new TreeNodeToDot();
-                        Object selectedComponent = DecisionTreeEditor.this.jTree.getLastSelectedPathComponent();
-                        if (selectedComponent instanceof DecisionTreeNodePanel treeNodePanel) {
-                            DecisionTreeNode treeNode = treeNodePanel.getTreeNode();
-                            tree2dot.paintDTNode(treeNode);
-                        }
-                    }
-                    case ActionCommands.TREE_EXPORT_AMUA -> exportToAmua();
-                    case null, default -> {
-                    
-                    }
-                }
-            });
-        }
-        
-        /** Writes the whole decision tree to an Amua model file chosen by the user. */
-        private void exportToAmua() throws Exception {
-            DecisionTreeBranchPanel root = (DecisionTreeBranchPanel) DecisionTreeEditor.this.jTree.getModel().getRoot();
-            AmuaExporter exporter = new AmuaExporter(root.getTreeBranch().getChild());
-            StringDatabase strings = StringDatabase.getUniqueInstance();
-            String title = strings.getString("ExportAmua.Title");
-            if (!exporter.isValidDTForAmua()) {
-                JOptionPane.showMessageDialog(DecisionTreeEditor.this,
-                                              strings.getFormattedString("ExportAmua.InvalidTree", exporter.getValidationErrorMessage()),
-                                              title, JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            OMFileChooser chooser = new OMFileChooser();
-            chooser.setFileFilter(new FileFilterByExtension<>(null, List.of("amua"), "Amua"));
-            if (chooser.showSaveDialog(DecisionTreeEditor.this) != JFileChooser.APPROVE_OPTION) {
-                return;
-            }
-            File file = chooser.getSelectedFile();
-            if (file == null) {
-                return;
-            }
-            try {
-                exporter.writeAmuaDT(file);
-            } catch (IllegalStateException e) {
-                JOptionPane.showMessageDialog(DecisionTreeEditor.this,
-                                              strings.getFormattedString("ExportAmua.InvalidTree", e.getMessage()),
-                                              title, JOptionPane.WARNING_MESSAGE);
-                return;
-            }
-            JOptionPane.showMessageDialog(DecisionTreeEditor.this,
-                                          strings.getFormattedString("ExportAmua.Done", file.getAbsolutePath()),
-                                          title, JOptionPane.INFORMATION_MESSAGE);
-        }
-        
-        /**
-         * Shows the cost-effectiveness partition of the selected node. The node of an
-         * impossible branch has none, only the partition of probability zero, and the
-         * user is told so.
-         */
-        private void openAssociatedCEP() {
-            Object selectedComponent = DecisionTreeEditor.this.jTree.getLastSelectedPathComponent();
-            if (selectedComponent instanceof DecisionTreeNodePanel treeNodePanel) {
-                DecisionTreeNode treeNode = treeNodePanel.getTreeNode();
-                CEP cep = ((ProbAndCEP) treeNode.getEvaluation()).getCep();
-                if (treeNode.isImpossible() || cep.isZero()) {
-                    StringDatabase strings = StringDatabase.getUniqueInstance();
-                    JOptionPane.showMessageDialog(DecisionTreeEditor.this,
-                                                  strings.getString("ShowCEP.ImpossibleScenario"),
-                                                  strings.getString("CostEffectivenessResults.Intervals.Title"),
-                                                  JOptionPane.INFORMATION_MESSAGE);
-                    return;
-                }
-                CEPDialog cepDialog = new CEPDialog(null, cep, treeNode.getNetwork());
-                cepDialog.setVisible(true);
-            }
-        }
-        
-        private void openAssociatedNetwork() {
-            Object selectedComponent = DecisionTreeEditor.this.jTree.getLastSelectedPathComponent();
-            if (selectedComponent instanceof DecisionTreeNodePanel) {
-                MainGUI.INSTANCE.mainPanel
-                        .getMainPanelListenerAssistant()
-                        .openNetwork(getNetwork(selectedComponent));
-            }
-        }
+    private class TreePanelListener implements MouseListener {
         
         static ProbNet getNetwork(Object selectedComponent) {
             return ((DecisionTreeNodePanel) selectedComponent).getTreeNode().getNetwork();
@@ -357,8 +339,10 @@ public final class DecisionTreeEditor extends EditorPanel {
             int row = DecisionTreeEditor.this.jTree.getRowForLocation(mouseEvent.getX(), mouseEvent.getY());
             DecisionTreeEditor.this.jTree.setSelectionRow(row); // Select the right-clicked component
             
-            Object selectedComponent = DecisionTreeEditor.this.jTree.getLastSelectedPathComponent();
-            
+            DecisionTreeElementPanel selectedComponent = null;
+            if (DecisionTreeEditor.this.jTree.getLastSelectedPathComponent() instanceof DecisionTreeElementPanel elementPanel) {
+                selectedComponent = elementPanel;
+            }
             boolean shouldShowCEPOption = switch (selectedComponent) {
                 case DecisionTreeNodePanel selectedNodePanel -> {
                     NodeType nodeType = selectedNodePanel.getNodeType();
@@ -373,8 +357,9 @@ public final class DecisionTreeEditor extends EditorPanel {
                 case null, default -> false;
             };
             
+            
             TreeContextualMenu treeMenu = (TreeContextualMenu) DecisionTreeEditor.this.contextualMenuFactory
-                    .getTreeContextualMenu(shouldShowCEPOption);
+                    .getTreeContextualMenu(DecisionTreeEditor.this, selectedComponent, DecisionTreeEditor.this.jTree.getSelectionPath(), shouldShowCEPOption);
             treeMenu.show(mouseEvent.getComponent(), mouseEvent.getX(), mouseEvent.getY());
         }
         
@@ -396,6 +381,42 @@ public final class DecisionTreeEditor extends EditorPanel {
         @Override
         public void mouseExited(MouseEvent mouseEvent) {
             DecisionTreeEditor.this.processMouseEvent(mouseEvent);
+        }
+    }
+    
+    void exportToAmua() {
+        boolean finished = false;
+        DecisionTreeBranchPanel root = (DecisionTreeBranchPanel) DecisionTreeEditor.this.jTree.getModel().getRoot();
+        AmuaExporter exporter = new AmuaExporter(root.getTreeBranch().getChild());
+        StringDatabase strings = StringDatabase.getUniqueInstance();
+        String title = strings.getString("ExportAmua.Title");
+        if (!exporter.isValidDTForAmua()) {
+            JOptionPane.showMessageDialog(DecisionTreeEditor.this,
+                                          strings.getFormattedString("ExportAmua.InvalidTree", exporter.getValidationErrorMessage()),
+                                          title, JOptionPane.WARNING_MESSAGE);
+        } else {
+            OMFileChooser chooser = new OMFileChooser();
+            chooser.setFileFilter(new FileFilterByExtension<>(null, List.of("amua"), "Amua"));
+            if (chooser.showSaveDialog(DecisionTreeEditor.this) == JFileChooser.APPROVE_OPTION) {
+                File file = chooser.getSelectedFile();
+                if (file != null) {
+                    try {
+                        exporter.writeAmuaDT(file);
+                    } catch (IllegalStateException e1) {
+                        JOptionPane.showMessageDialog(DecisionTreeEditor.this,
+                                                      strings.getFormattedString("ExportAmua.InvalidTree", e1.getMessage()),
+                                                      title, JOptionPane.WARNING_MESSAGE);
+                        finished = true;
+                    } catch (Exception e) {
+                        throw new UnrecoverableException(e);
+                    }
+                    if (!finished) {
+                        JOptionPane.showMessageDialog(DecisionTreeEditor.this,
+                                                      strings.getFormattedString("ExportAmua.Done", file.getAbsolutePath()),
+                                                      title, JOptionPane.INFORMATION_MESSAGE);
+                    }
+                }
+            }
         }
     }
     

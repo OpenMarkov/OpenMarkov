@@ -19,7 +19,6 @@ import org.openmarkov.core.model.decisiontree.DecisionTreeNode;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.configuration.UserPreference;
 import org.openmarkov.gui.dialog.costeffectiveness.CEPDialog;
-import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.decisiontree.elements.DecisionTreeElementPanel;
 import org.openmarkov.gui.window.decisiontree.elements.DecisionTreeNodePanel;
@@ -140,7 +139,7 @@ class ShowCEPOfAnImpossibleScenarioSaysWhyThereIsNoneTest {
         assertEquals(1, listeners.size(), "the tree should have one listener of its menu");
         JTree tree = find(editor, JTree.class);
         SwingUtilities.invokeLater(() -> listeners.get(0).actionPerformed(
-                new ActionEvent(tree, ActionEvent.ACTION_PERFORMED, ActionCommands.TREE_SHOW_CEP.getCommandName())));
+                new ActionEvent(tree, ActionEvent.ACTION_PERFORMED, "TreeShowCEP")));
         for (long end = System.currentTimeMillis() + 20_000; System.currentTimeMillis() < end; ) {
             Thread.sleep(50);
             for (Window window : Window.getWindows()) {

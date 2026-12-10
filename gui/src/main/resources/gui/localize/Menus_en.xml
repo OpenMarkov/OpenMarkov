@@ -80,8 +80,10 @@
         </Copy>
         <AbsorbNode value="Absorb this node">
             <Mnemonic value="b"/>
-            <NotAbsorbable value="Only a chance or decision node whose children are all utility nodes without children can be absorbed; for a decision, those utilities can only depend on what is known when deciding."/>
-            <NumericVariable value="This node cannot be absorbed because it, one of its parents or another parent of its utilities is numeric: absorbing it needs their relations as tables."/>
+            <NotAbsorbable
+                    value="Only a chance or decision node whose children are all utility nodes without children can be absorbed; for a decision, those utilities can only depend on what is known when deciding."/>
+            <NumericVariable
+                    value="This node cannot be absorbed because it, one of its parents or another parent of its utilities is numeric: absorbing it needs their relations as tables."/>
         </AbsorbNode>
         <AbsorbParents value="Absorb parents">
             <Mnemonic value="n"/>
@@ -235,9 +237,17 @@
         <ExpandNext value="Expand next level">
             <Mnemonic value="n"/>
         </ExpandNext>
+        <CollapsePrevious value="Collapse previous level"/>
         <ExpandAll value="Expand all levels">
             <Mnemonic value="a"/>
         </ExpandAll>
+        <CollapseAll value="Collapse all"/>
+        <ExpandElement value="Expand">
+            <Mnemonic value="n"/>
+        </ExpandElement>
+        <ExpandElementFull value="Expand all children">
+            <Mnemonic value="a"/>
+        </ExpandElementFull>
         <OpenNetwork value="Open network">
             <Mnemonic value="o"/>
         </OpenNetwork>

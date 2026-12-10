@@ -19,13 +19,24 @@ import org.openmarkov.gui.menutoolbar.common.MenuToolBarBasic;
 import org.openmarkov.gui.menutoolbar.common.MenuToolBarBasicImpl;
 import org.openmarkov.java.swing.ComponentUtilities;
 
-import javax.swing.*;
-import java.awt.*;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JCheckBoxMenuItem;
+import javax.swing.JComponent;
+import javax.swing.JMenuItem;
+import javax.swing.JPopupMenu;
+import javax.swing.JToolTip;
+import javax.swing.Popup;
+import javax.swing.PopupFactory;
+import javax.swing.SwingUtilities;
+import javax.swing.Timer;
+import java.awt.Component;
+import java.awt.Insets;
+import java.awt.Point;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
-import java.util.EnumSet;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
@@ -54,12 +65,16 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
      *
      * @param newListener listener that listen to the user's actions.
      */
-    ContextualMenu(ActionListener newListener) {
-        
+    protected ContextualMenu(ActionListener newListener) {
         super();
         listener = newListener;
         StringDatabase.getUniqueInstance().addLocaleChangeListener(this);
-        
+    }
+    
+    protected ContextualMenu() {
+        super();
+        this.listener = null;
+        StringDatabase.getUniqueInstance().addLocaleChangeListener(this);
     }
     
     /**

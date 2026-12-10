@@ -340,7 +340,9 @@ public class EditorCommandHandlerGenerator {
                                            this.visualNetwork.getElementInPosition(this.cursorPosition, this.graphics) == null)
                                    .withAction((_, _) -> this.visualNetwork.setSelectedAllObjects(false)),
                 
-                BindingCommandGroup.of(Bindings.Network.ADD_ELEMENT_TO_SELECTION, Binding.MeetCondition.ON_GAIN, false, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_PRESSED))
+                BindingCommandGroup.of(new BindingCommandGroup.BindingGroup.BindingList(Bindings.Network.ADD_ELEMENT_TO_SELECTION, Bindings.Network.ADD_ELEMENT_TO_SELECTION_ALTERNATIVE),
+                                       Binding.MeetCondition.ON_GAIN, false, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_PRESSED))
+                                   .reactingOn(Binding.MeetCondition.ON_GAIN, BindingCommandGroup.GroupReaction.NONE, Binding.MeetCondition.ON_GAIN, BindingCommandGroup.GroupReaction.ANY)
                                    .processIf((_, _) -> this.selectionState == SelectionState.NOTHING &&
                                            this.visualNetwork.getElementInPosition(this.cursorPosition, this.graphics) != null)
                                    .withAction((_, _) -> {
@@ -681,7 +683,8 @@ public class EditorCommandHandlerGenerator {
                                        case NOTHING -> {
                                            if (this.visualNetwork.getElementInPosition(this.pressPosition, this.graphics) instanceof VisualNode visualNode) {
                                                if (!visualNode.isSelected()) {
-                                                   if (!Bindings.Network.ADD_ELEMENT_TO_SELECTION.isMet(Binding.MeetCondition.HELD, true)) {
+                                                   if (!Bindings.Network.ADD_ELEMENT_TO_SELECTION.isMet(Binding.MeetCondition.HELD, true) ||
+                                                           Bindings.Network.ADD_ELEMENT_TO_SELECTION_ALTERNATIVE.isMet(Binding.MeetCondition.HELD, true)) {
                                                        this.visualNetwork.setSelectedAllObjects(false);
                                                    }
                                                    this.visualNetwork.setSelectedNode(visualNode, true);

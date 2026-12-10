@@ -162,6 +162,20 @@ public class Bindings {
                             Binding.Exclusivity.EXCLUSIVE
                 );
         
+        public static final Binding ADD_ELEMENT_TO_SELECTION_ALTERNATIVE =
+                new Binding("network/general/add_to_selection_alternative",
+                            "Add to selection",
+                            """
+                                    Adds the element to the selection. If it was already present, it removes it.
+                                    """,
+                            "Network editor",
+                            "General",
+                            Binding.KeyAcceptance.ALLOWED,
+                            Binding.MouseAcceptance.REQUIRED_WITH_SINGLE_CLICK,
+                            new InputCombination(new Input.Key(KeyEvent.VK_SHIFT), new Input.Click(MouseEvent.BUTTON1, 1)),
+                            Binding.Exclusivity.EXCLUSIVE
+                );
+        
         public static final Binding SELECTION_RECTANGLE =
                 new Binding("network/general/selection_rectangle",
                             "Selection rectangle",

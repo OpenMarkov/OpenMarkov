@@ -9,14 +9,21 @@ package org.openmarkov.gui.localize;
 
 import org.openmarkov.gui.loader.element.IconBind;
 
-import javax.swing.*;
+import javax.swing.JMenuItem;
+import javax.swing.KeyStroke;
 
 /**
  * A {@link JMenuItem} that automatically sets its label and mnemonic from
  * the localized string database using the given name as the resource key.
  */
 @SuppressWarnings("serial") public class LocalizedMenuItem extends JMenuItem {
-
+    
+    public LocalizedMenuItem(String name) {
+        this.setName(name);
+        this.setText(MenuLocalizer.getLabel(name));
+        this.setMnemonic(MenuLocalizer.getMnemonic(name).charAt(0));
+    }
+    
     /**
      * Creates a localized menu item with label and mnemonic resolved from the string database.
      *
@@ -24,9 +31,7 @@ import javax.swing.*;
      * @param actionCommand the action command string for this menu item
      */
     public LocalizedMenuItem(String name, String actionCommand) {
-        this.setName(name);
-        this.setText(MenuLocalizer.getLabel(name));
-        this.setMnemonic(MenuLocalizer.getMnemonic(name).charAt(0));
+        this(name);
         this.setActionCommand(actionCommand);
 	}
     
