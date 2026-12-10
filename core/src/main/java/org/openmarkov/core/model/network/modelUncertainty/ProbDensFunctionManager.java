@@ -6,7 +6,6 @@
  */
 package org.openmarkov.core.model.network.modelUncertainty;
 
-import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.exception.UnrecoverableException;
 
 import java.lang.reflect.InvocationTargetException;
@@ -14,7 +13,6 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
 /**
  * Singleton registry of {@link ProbDensFunction} implementations. It indexes the classes annotated with
@@ -46,11 +44,24 @@ public class ProbDensFunctionManager {
     private final Map<String, List<String[]>> probDensParametrizations;
     
     private ProbDensFunctionManager() {
+        this(PROB_DENS_FUNCTION_CLASSES);
+    }
+    
+    /**
+     * A registry of {@code classes}.
+     *
+     * @throws IllegalStateException if two of them have the same name, or the same univariate name and parameters
+     */
+    ProbDensFunctionManager(List<Class<? extends ProbDensFunction>> classes) {
         this.probDensFunctions = new HashMap<>();
         this.probDensParametrizations = new HashMap<>();
-        findAllProbDensFunctions().forEach(plugin->{
+        classes.forEach(plugin->{
             ProbDensFunctionType annotation = plugin.getAnnotation(ProbDensFunctionType.class);
-            probDensFunctions.put(annotation.name(), plugin);
+            Class<? extends ProbDensFunction> other = probDensFunctions.putIfAbsent(annotation.name(), plugin);
+            if (other != null) {
+                throw new IllegalStateException("The distributions " + other.getName() + " and " + plugin.getName()
+                                                + " have the same name, " + annotation.name());
+            }
             //For Univariate
             String univariateName = annotation.univariateName();
             String name = annotation.name();
@@ -64,6 +75,13 @@ public class ProbDensFunctionManager {
             String[] parametrizationData = new String[]{parametersNamesConcat, name};
             if (probDensParametrizations.containsKey(univariateName)) {
                 List<String[]> parametersList = probDensParametrizations.get(univariateName);
+                for (String[] parametrization : parametersList) {
+                    if (parametrization[0].equals(parametersNamesConcat)) {
+                        throw new IllegalStateException("The distributions " + parametrization[1] + " and " + name
+                                                        + " are both " + univariateName + " with parameters "
+                                                        + parametersNamesConcat);
+                    }
+                }
                 parametersList.add(parametrizationData);
             } else {
                 List<String[]> parametersList = new ArrayList<String[]>();
@@ -225,10 +243,6 @@ public class ProbDensFunctionManager {
                  InvocationTargetException | NoSuchMethodException | SecurityException e) {
             throw new UnrecoverableException(e);
         }
-    }
-    
-    private static @NotNull Stream<Class<? extends ProbDensFunction>> findAllProbDensFunctions() {
-        return ProbDensFunctionManager.PROB_DENS_FUNCTION_CLASSES.stream();
     }
     
 }

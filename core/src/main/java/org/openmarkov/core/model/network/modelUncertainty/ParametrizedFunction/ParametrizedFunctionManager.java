@@ -58,7 +58,15 @@ public class ParametrizedFunctionManager {
 
 
     private ParametrizedFunctionManager() {
-        super();
+        this(PARAMETRIZED_FUNCTION_CLASSES);
+    }
+
+    /**
+     * A registry of {@code plugins}.
+     *
+     * @throws IllegalStateException if two of them have the same distribution and parametrization
+     */
+    ParametrizedFunctionManager(List<Class<?>> plugins) {
         //Classes
         this.parametrizedClasses = new MultiKeyMap();
         //Mapping distribution-parametrizations
@@ -67,12 +75,16 @@ public class ParametrizedFunctionManager {
         //Mapping parametrization-parameter
         this.parametrizationParameters = new MultiKeyMap();
 
-        List<Class<?>> plugins = findAllParametrizedFunctions();
-
-
         for (Class<?> plugin : plugins) {
             //TODO Exceptions managing
             ParametrizedFunctionType annotation = plugin.getAnnotation(ParametrizedFunctionType.class);
+            if (parametrizedClasses.containsKey(annotation.distributionName(), annotation.parametrizationName())) {
+                throw new IllegalStateException("The distributions "
+                        + ((Class<?>) parametrizedClasses.get(annotation.distributionName(),
+                                                              annotation.parametrizationName())).getName()
+                        + " and " + plugin.getName() + " are both " + annotation.distributionName() + " with "
+                        + annotation.parametrizationName());
+            }
             //Add class
             parametrizedClasses.put(annotation.distributionName(), annotation.parametrizationName(), plugin);
             //Add parametrizaion
@@ -144,16 +156,6 @@ public class ParametrizedFunctionManager {
         }
         return newInstance;
     }
-
-    /**
-     * Returns all the classes annotated with ParametrizedFunctionType class
-     *
-     * @return all the classes annotated with ParametrizedFunctionType class
-     */
-    private List<Class<?>> findAllParametrizedFunctions() {
-        return ParametrizedFunctionManager.PARAMETRIZED_FUNCTION_CLASSES;
-    }
-
 
     /**
      * Returns the map associating ProbDensFunction with its parametrizations

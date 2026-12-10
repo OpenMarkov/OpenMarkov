@@ -9,6 +9,8 @@ package org.openmarkov.io.probmodel;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.model.network.constraint.ConstraintManager;
+import org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction.ParametrizedFunctionManager;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.testTags.TestSpeed;
@@ -37,7 +39,8 @@ import static org.assertj.core.api.Assertions.assertThat;
  * The words of the ProbModelXML format are those of the list {@code pgmx-words.txt}. The files that users keep have
  * those words, so a word changes only on purpose: by changing the list too. The names of the relations are those
  * of the registry of core, the words of the concepts of core are those of their tables, the written and the read, and
- * the names of the constraints are those of the registry of constraints, with their old names.
+ * the names of the constraints are those of the registry of constraints, with their old names, and the names of the
+ * distributions, alone or with their parametrization, are those of the two registries of distributions.
  *
  * @author Manuel Arias
  */
@@ -67,7 +70,23 @@ class TheWordsOfTheFormatAreThoseOfTheListTest {
         words.put("transition times", inOrder(XMLWords.TRANSITION_TIMES));
         words.put("cost-effectiveness criteria", inOrder(XMLWords.CE_CRITERIA));
         words.put("constraints", ConstraintManager.getUniqueInstance().namesRead().stream().sorted().toList());
+        ProbDensFunctionManager distributions = ProbDensFunctionManager.getUniqueInstance();
+        words.put("distributions", distributions.getValidProbDensFunctionsAsString().stream().sorted().toList());
+        words.put("distributions with their parametrization", distributions.getDistributions().stream()
+                .flatMap(distribution -> distributions.getParametrizations(distribution).stream()
+                        .map(parametrization -> pair(distribution, parametrization[0])))
+                .sorted().toList());
+        words.put("distributions of tables", ParametrizedFunctionManager.getUniqueInstance().getDistributionsMap()
+                .entrySet().stream()
+                .flatMap(distribution -> distribution.getValue().stream()
+                        .map(parametrization -> pair(distribution.getKey(), parametrization)))
+                .sorted().toList());
         return words;
+    }
+
+    /** A distribution and its parametrization, as a line of the list. */
+    private static String pair(String distribution, String parametrization) {
+        return distribution + " | " + parametrization;
     }
 
     private static List<String> inOrder(Words<?> words) {

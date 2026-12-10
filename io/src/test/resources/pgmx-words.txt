@@ -1,5 +1,6 @@
 # Words of the ProbModelXML format (.pgmx), by kind and in alphabetical order.
 # Files that users keep have these words: before changing or removing one, decide how those files will be read.
+# A line "distribution | parametrization" is a distribution and its parametrization, which together name it.
 
 [elements]
 AdditionalConstraints
@@ -307,3 +308,43 @@ org.openmarkov.core.model.network.constraint.OnlyUndirectedLinks
 org.openmarkov.core.model.network.constraint.UtilityNodes
 org.openmarkov.core.model.network.constraint.ValidCriterionName
 org.openmarkov.core.model.network.constraint.ValidState
+
+[distributions]
+Beta
+BetaAlphaNFunction
+Complement
+Dirichlet
+Exact
+Gamma
+Gamma-mv
+LogNormal
+Normal
+NormalMuStandardFunction
+Range
+Triangular
+
+[distributions with their parametrization]
+Beta | alpha, N
+Beta | alpha, beta
+Complement | nu
+Dirichlet | alpha
+Exact | nu
+Gamma | k, theta
+Gamma-mv | mean, standard deviation
+LogNormal | mu, sigma
+Normal | mu, sigma
+Normal | mu, standard
+Range | lower bound, upper bound
+Triangular | minimum, maximum, mode
+
+[distributions of tables]
+Exact | Nu
+Exponential | Lambda
+Exponential | Probability per time unit
+Gompertz | Shape / Rate
+Indicator | Prob / TTE
+Normal | Mean / Sd
+Truncated Normal | Mean / Sd
+Uniform | Min/ Max
+Weibull | Scale (b)/ Shape
+Weibull | Scale (lambda)/ Shape
