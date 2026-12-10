@@ -23,9 +23,9 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.TransitionTablePotential;
-import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.gui.dialog.costeffectiveness.CEProbabilisticPanel;
+import org.openmarkov.gui.dialog.node.PotentialEditPanel;
 import org.openmarkov.inference.DES.DESRandomProvider;
 import org.openmarkov.inference.DES.DESRecord;
 import org.openmarkov.inference.DES.exception.ChanceNodeCannotBeDiscretized;
@@ -344,7 +344,7 @@ public class DESInference {
                 throw new ChanceNodeCannotBeDiscretized(node);
             }
             Potential relation = node.getPotentials().getFirst();
-            String relationName = PotentialUtils.getPotentialName(relation.getClass());
+            String relationName = PotentialEditPanel.relationTypeName(relation.getClass(), node);
             if (!(relation instanceof DESSimulablePotential)) {
                 throw new RelationCannotBeSimulated(node, relationName);
             }

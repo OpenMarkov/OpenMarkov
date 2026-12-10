@@ -117,8 +117,8 @@ class ANodeThatCannotBeSimulatedIsNamedBeforeSimulatingTest {
 
         RelationDoesNotTakeEventsIntoAccount thrown = assertThrows(RelationDoesNotTakeEventsIntoAccount.class,
                                                                    () -> new DESInference(probNet));
-        assertTrue(message(thrown).startsWith("The relation of Pain, «ProbTable», does not take events into account, "
-                                              + "and Onset is one of its parents"), message(thrown));
+        assertTrue(message(thrown).startsWith("The relation of Pain, «Table of probabilities», does not take events "
+                                              + "into account, and Onset is one of its parents"), message(thrown));
     }
 
     /** A chance node divided into intervals (error 106). */

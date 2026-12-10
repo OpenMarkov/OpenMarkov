@@ -7,6 +7,7 @@
 package org.openmarkov.gui.dialog.node;
 
 import org.junit.jupiter.api.Test;
+import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
@@ -20,13 +21,17 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.TransitionTablePotential;
 import org.openmarkov.core.model.network.potential.UncertainTablePotential;
 import org.openmarkov.core.model.network.potential.UnivariateDistrPotential;
+import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The selector of the type of relation shows readable names instead of the names written in the files, such as
- * «ProbTable» or «UnivariateDistr» (error 179 of the pending list).
+ * «ProbTable» or «UnivariateDistr» (error 179 of the pending list), and every relation has its text, so that the
+ * selector never shows the name written in the files.
  *
  * @author Manuel Arias
  */
@@ -52,6 +57,13 @@ class TheRelationTypesHaveReadableNamesTest {
 
     @Test void aTypeWithoutItsOwnNameTakesTheOneOfTheTypeItExtends() {
         assertEquals("Table of probabilities", PotentialEditPanel.relationTypeName(UncertainTablePotential.class, this.chance));
+    }
+
+    @Test void everyRelationOfTheRegistryHasItsText() {
+        StringDatabase strings = StringDatabase.getUniqueInstance();
+        List<String> withoutText = PotentialUtils.POTENTIAL_CLASSES.stream().map(Class::getSimpleName)
+                .filter(relation -> strings.getNullableString("relationType." + relation + ".Text") == null).toList();
+        assertEquals(List.of(), withoutText, "the relations without a text in the selectables");
     }
 
     @Test void aTypeThatAlreadyHadAReadableNameKeepsIt() {

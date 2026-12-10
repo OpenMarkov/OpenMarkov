@@ -4,9 +4,21 @@
         <AugmentedProbTablePotential>
             <Text value="Table with formulas"/>
         </AugmentedProbTablePotential>
+        <BinomialPotential>
+            <Text value="Binomial"/>
+        </BinomialPotential>
+        <ConditionalGaussianPotential>
+            <Text value="Conditional Gaussian"/>
+        </ConditionalGaussianPotential>
         <CycleLengthShift>
             <Text value="Cycle length shift"/>
         </CycleLengthShift>
+        <DeltaPotential>
+            <Text value="Delta"/>
+        </DeltaPotential>
+        <DiscretizedCauchyPotential>
+            <Text value="Discretized Cauchy"/>
+        </DiscretizedCauchyPotential>
         <DistributionTablePotential>
             <Text value="Table of distributions"/>
         </DistributionTablePotential>
@@ -14,15 +26,81 @@
             <Text value="Table of values"/>
             <UtilityNode value="Table of utilities"/>
         </ExactDistrPotential>
+        <ExponentialHazardPotential>
+            <Text value="Hazard (Exponential)"/>
+        </ExponentialHazardPotential>
+        <ExponentialPotential>
+            <Text value="Exponential"/>
+        </ExponentialPotential>
+        <ExternalPotential>
+            <Text value="External"/>
+        </ExternalPotential>
+        <FunctionPotential>
+            <Text value="Function"/>
+        </FunctionPotential>
+        <FunctionPotentialOld>
+            <Text value="FunctionOld"/>
+        </FunctionPotentialOld>
+        <ICIPotential>
+            <Text value="ICIModel"/>
+        </ICIPotential>
+        <IncrementPotential>
+            <Text value="Increment"/>
+        </IncrementPotential>
+        <IndicatorPotential>
+            <Text value="Indicator"/>
+        </IndicatorPotential>
+        <LinearCombinationPotential>
+            <Text value="Linear combination"/>
+        </LinearCombinationPotential>
+        <MaxPotential>
+            <Text value="OR / MAX"/>
+        </MaxPotential>
+        <MinPotential>
+            <Text value="AND / MIN"/>
+        </MinPotential>
+        <PiecewiseExponentialPotential>
+            <Text value="Piecewise Exponential"/>
+        </PiecewiseExponentialPotential>
+        <ProductPotential>
+            <Text value="Product"/>
+        </ProductPotential>
+        <SameAsPrevious>
+            <Text value="Same as previous"/>
+        </SameAsPrevious>
+        <SumPotential>
+            <Text value="Sum"/>
+        </SumPotential>
         <TablePotential>
             <Text value="Table of probabilities"/>
         </TablePotential>
+        <TableWithEvents>
+            <Text value="TableWithEvents"/>
+        </TableWithEvents>
         <TransitionTablePotential>
             <Text value="Transition table"/>
         </TransitionTablePotential>
+        <TreeADDPotential>
+            <Text value="Tree/ADD"/>
+        </TreeADDPotential>
+        <TreeWithEventsPotential>
+            <Text value="Tree with Events"/>
+        </TreeWithEventsPotential>
+        <TreeWithExcludedEventsPotential>
+            <Text value="Tree with Excluded Events"/>
+        </TreeWithExcludedEventsPotential>
+        <TuningPotential>
+            <Text value="Tuning"/>
+        </TuningPotential>
+        <UniformPotential>
+            <Text value="Uniform"/>
+        </UniformPotential>
         <UnivariateDistrPotential>
             <Text value="Probability distribution"/>
         </UnivariateDistrPotential>
+        <WeibullHazardPotential>
+            <Text value="Hazard (Weibull)"/>
+        </WeibullHazardPotential>
     </relationType>
     <defaultStates>
         <medium>

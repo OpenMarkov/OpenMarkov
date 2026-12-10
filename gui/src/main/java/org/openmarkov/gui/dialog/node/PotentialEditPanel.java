@@ -285,9 +285,9 @@ public class PotentialEditPanel extends JPanel {
     
     /**
      * The name the selector of the type of relation shows for {@code relationType} in {@code node}: its text in the
-     * block {@code relationType} of the selectables, or else the name it has in the files.
+     * block {@code relationType} of the selectables, the one for utility nodes if {@code node} is one and there is one.
      */
-    static String relationTypeName(Class<? extends Potential> relationType, Node node) {
+    public static String relationTypeName(Class<? extends Potential> relationType, Node node) {
         Class<?> annotated = relationType;
         while (PotentialUtils.getNames(annotated).isEmpty() && annotated.getSuperclass() != null) {
             annotated = annotated.getSuperclass();
@@ -295,10 +295,7 @@ public class PotentialEditPanel extends JPanel {
         String block = "relationType." + annotated.getSimpleName() + ".";
         StringDatabase strings = StringDatabase.getUniqueInstance();
         String name = node.getNodeType() == NodeType.UTILITY ? strings.getNullableString(block + "UtilityNode") : null;
-        if (name == null) {
-            name = strings.getNullableString(block + "Text");
-        }
-        return name != null ? name : PotentialUtils.getPotentialName(relationType);
+        return name != null ? name : strings.getString(block + "Text");
     }
     
     /**
