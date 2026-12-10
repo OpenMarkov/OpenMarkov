@@ -125,13 +125,13 @@ Las relaciones, las distribuciones de los parámetros inciertos y los tipos de r
 - **Reglas adicionales.** No llevan anotación: son una lista cerrada en el registro de reglas de `core` (`ConstraintManager`). Cada una declara ahí su nombre propio y sus nombres antiguos, como ya proponía la fase 2 del plan de mejora. El nombre de la clase se sigue leyendo como nombre antiguo (decisión D3).
 - **Palabras antiguas.** Una palabra que se deja de escribir se sigue leyendo, y está junto a la nueva, no suelta en el lector. Ejemplos: `utility`, `GeneralizedMax` y, si se decide el 237, «Tree with Exclued Events».
 - **Textos para el usuario.** Solo en los ficheros de textos, incluidos los trozos de mensaje del lector.
-- **Claves de textos.** El fichero de textos es el único sitio donde están; el código usa las constantes que crea el generador.
+- **Claves de textos.** El fichero de textos es el único sitio donde están; el código usa las constantes que crea el generador. Al final se hizo con una prueba, sin el generador (decisión D6).
 
 **B. Nadie escribe una palabra de acuerdo fuera de su sitio.**
 
 - Una prueba recorre el código de cada lector y escritor y falla si encuentra una cadena que no esté en la lista de cadenas permitidas, como hace `TheGuiDoesNotWriteToTheConsoleTest` con las escrituras en consola.
 - Las cadenas permitidas son signos y separadores, expresiones regulares, nombres de `@SuppressWarnings` y el registro del formato (`@FormatType`).
-- En las claves de las ventanas, el generador hace que una clave mal escrita no compile.
+- En las claves de las ventanas, el generador hace que una clave mal escrita no compile. Al final, una prueba hace que falle la batería (decisión D6).
 
 **C. Una prueba fija las palabras de hoy.**
 
@@ -159,7 +159,7 @@ Cada fase va en commits independientes, cada uno con su prueba y la batería com
 | 5 | **Textos para el usuario en el código.** Primero los unos 30 trozos del lector del .pgmx; después el censo de las ventanas y su traslado, módulo a módulo. | Semanas, repartidas |
 | 6 | **Claves de las ventanas.** Primero comprobar que el generador funciona con Java 25 y los módulos de Java. Después, módulo a módulo: cambiar las claves escritas a mano por las constantes y deshacer las 55 que se forman uniendo trozos. Es mecánico, pero largo: unas 690 claves, 438 de ellas en `gui`. | Semanas, repartidas |
 
-Las fases 1 a 4 están decididas. Las fases 5 y 6 se exponen caso por caso antes de empezarlas (decisión D1). La fase 4 se quedó en Amua, y la fase 5 no se hace (decisión D5).
+Las fases 1 a 4 están decididas. Las fases 5 y 6 se exponen caso por caso antes de empezarlas (decisión D1). La fase 4 se quedó en Amua, y la fase 5 no se hace (decisión D5). La fase 6 se hizo con una prueba, no con el generador (decisión D6).
 
 ## 6. Decisiones
 
@@ -180,6 +180,11 @@ Tomadas por Manuel Arias el 9 de diciembre de 2026.
   - **Escritor de Elvira:** el formato Elvira está congelado por decisión del equipo (25-07-2026): no se toca ni se retira.
   - **Lista fijada de XMLBIF:** ningún usuario llega a su lector; su registro como formato (`@FormatType`) está comentado desde que el proyecto se trajo a este repositorio. Solo lo usan pruebas.
   - **Fase 5, textos para el usuario:** toda la aplicación está en inglés por decisión del equipo, y sacar textos a los ficheros de textos solo para traducirlos no compensa. Estos textos no son palabras de acuerdo: cambiar uno no estropea ningún fichero ni ninguna clave, y moverlos no cambia nada de lo que ve el usuario. Los textos nuevos siguen el estilo del código de alrededor.
+- **D6. Claves de las ventanas: una prueba en vez del generador** (decidido el 10 de diciembre de 2026, al exponer la fase 6).
+  - La prueba `EveryKeyOfATextWrittenInTheCodeHasItsTextTest`, en `integrationTests`, recorre el código de todos los módulos del programa y pide a la base de textos cada clave escrita entera. Falla si alguna no tiene texto, que en la ventana se vería como «>>> clave <<<».
+  - Al medirla, 24 claves escritas no tenían texto, pero ninguna llegaba a la pantalla: 23 del selector de ficheros se guardaban bajo nombres que nadie lee, y la de la tabla de criterios de decisión iba a un parámetro que no se usa. Se quitaron esas líneas antes de la prueba (`b3fb3426`); la prueba está en `0dd008d8`.
+  - Se descartó el generador: está fuera de la compilación por lo menos desde julio de 2026, nadie lo ha probado con Java 25 y los módulos de Java, y cambiar unas 600 llamadas llevaría semanas para casi la misma protección. La diferencia es que una clave mal escrita hace fallar la batería, no la compilación.
+  - No se comprueban las claves que se forman uniendo trozos (unas 126) ni las que se guardan en una variable (unas 139).
 
 ## 7. Lo que no conviene hacer
 
