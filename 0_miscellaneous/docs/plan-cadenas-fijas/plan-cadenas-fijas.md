@@ -174,6 +174,7 @@ Tomadas por Manuel Arias el 9 de diciembre de 2026.
   - El nombre se declara en el registro de reglas de `core`, no en una tabla de `io`: `io` solo nombra 5 de las 32 clases de reglas, y una tabla le obligaría a nombrarlas todas.
   - Es el momento más barato: el escritor guarda el nombre de la clase solo desde `9a87d8c9` (9-12-2026); antes guardaba una descripción que el lector no leía.
   - Coste: una versión anterior de OpenMarkov no abre un fichero con reglas adicionales guardado después del cambio.
+  - El número de versión del formato no cambia (decidido el 10 de diciembre de 2026): el lector lee los dos nombres y el escritor guarda siempre el propio, también en 0.2. Por eso una versión anterior de OpenMarkov rechaza esos ficheros con «Constraint NoCycle does not exist or cannot be instantiated.», y no con un aviso de versión. El cambio de número queda para la versión siguiente del formato, la que prepara el plan de mejora de ProbModelXML.
 - **D4. Lista de errores pendientes.** El plan no se apunta como error. Lo que puede fallar ya está en los errores 634 y 635; un defecto concreto que aparezca al hacer una fase se apunta entonces.
 
 ## 7. Lo que no conviene hacer
