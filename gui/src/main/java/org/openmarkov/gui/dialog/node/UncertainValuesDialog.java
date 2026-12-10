@@ -57,6 +57,7 @@ import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -518,9 +519,9 @@ public class UncertainValuesDialog extends OkCancelDialog {
         Object[][] initialData = new Object[numStates][columnNames.length];
         JComboBox<String> distributionTypesCombo = new JComboBox<String>();
         distributionTypesCombo.setRenderer(new JComboBoxFunctionRender<String>(DistributionTexts::ofDistribution));
-        for (String allowedDistributionType : allowedDistributionTypes) {
-            distributionTypesCombo.addItem(allowedDistributionType);
-        }
+        allowedDistributionTypes.stream()
+                                .sorted(Comparator.comparing(DistributionTexts::ofDistribution))
+                                .forEach(distributionTypesCombo::addItem);
         int lastPosStates = numStates - 1;
         for (int i = 0; i < numStates; i++) {
             UncertainValue uncertainValue = uncertainTable[i];
