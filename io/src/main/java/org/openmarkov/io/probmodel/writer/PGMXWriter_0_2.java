@@ -41,6 +41,7 @@ import org.openmarkov.io.probmodel.strings.Version;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
+import org.openmarkov.io.probmodel.strings.XMLWords;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -268,7 +269,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         if (!probNet.hasConstraintOfClass(OnlyAtemporalVariables.class) && probNet.getCycleLength() != null) {
             Element temporalUnitElement = new Element(XMLTags.TIME_UNIT.toString());
             temporalUnitElement.setAttribute(XMLAttributes.UNIT.toString(),
-                                             probNet.getCycleLength().getUnit().toString());
+                                             XMLWords.CYCLE_UNITS.of(probNet.getCycleLength().getUnit()));
             temporalUnitElement.setAttribute(XMLTags.VALUE.toString(),
                                              String.valueOf(probNet.getCycleLength().getValue()));
             probNetElement.addContent(temporalUnitElement);
@@ -422,10 +423,9 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     /** Adds to {@code variablesElement} the variable of {@code node}, with its type, its role and its contents. */
     protected void getVariable(Element variablesElement, Element variableElement, Node node) {
         writeVariableName(node.getVariable(), variableElement);
-        String variableType = node.getVariable().getVariableType().toXMLTag();
-        variableElement.setAttribute(XMLAttributes.TYPE.toString(), variableType);
-        String nodeType = node.getNodeType().toString();
-        variableElement.setAttribute(XMLAttributes.ROLE.toString(), nodeType);
+        variableElement.setAttribute(XMLAttributes.TYPE.toString(),
+                                     XMLWords.VARIABLE_TYPES.of(node.getVariable().getVariableType()));
+        variableElement.setAttribute(XMLAttributes.ROLE.toString(), XMLWords.NODE_TYPES.of(node.getNodeType()));
         // OOPN start
         if (node.isInput()) {
             variableElement.setAttribute(XMLAttributes.IS_INPUT.toString(), String.valueOf(node.isInput()));
@@ -670,9 +670,9 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
             Potential potential = link.getRestrictionsPotential();
             Element restrictionPotential = new Element(XMLTags.POTENTIAL.toString());
             String potentialType = PotentialUtils.getPotentialName(potential.getClass());
-            PotentialRole potentialRole = PotentialRole.LINK_RESTRICTION;
             restrictionPotential.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
-            restrictionPotential.setAttribute(XMLAttributes.ROLE.toString(), potentialRole.toString());
+            restrictionPotential.setAttribute(XMLAttributes.ROLE.toString(),
+                                              XMLWords.POTENTIAL_ROLES.of(PotentialRole.LINK_RESTRICTION));
             Element variables = new Element(XMLTags.VARIABLES.toString());
             Element variable1 = new Element(XMLTags.VARIABLE.toString());
             variable1.setAttribute(XMLAttributes.NAME.toString(), potential.getVariable(0).getName());
@@ -739,14 +739,10 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         return potentialElement;
     }
     
-    /** Writes potential role in PGMX description; an unspecified role is written as {@code utility}. */
+    /** Writes in {@code potentialElement} the role of {@code potential}. */
     protected static void setPotentialRole(Element potentialElement, Potential potential) {
-        PotentialRole potentialRole = potential.getPotentialRole();
-        String oldPotentialRoleString = potentialRole.toString();
-        if (potentialRole == PotentialRole.UNSPECIFIED) {
-            oldPotentialRoleString = XMLValues.UTILITY.toString();
-        }
-        potentialElement.setAttribute(XMLAttributes.ROLE.toString(), oldPotentialRoleString);
+        potentialElement.setAttribute(XMLAttributes.ROLE.toString(),
+                                      XMLWords.POTENTIAL_ROLES.of(potential.getPotentialRole()));
     }
     
     /** Writes in {@code potentialElement} the type, the comment, the variables and the body of {@code potential}. */
@@ -1220,8 +1216,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         if (probNet.getInferenceOptions().getMultiCriteriaOptions() != null) {
             Element multicriteriaOptions = new Element(XMLTags.MULTICRITERIA_OPTIONS.toString());
             Element multiCriteriaType = new Element(XMLTags.SELECTED_ANALYSIS_TYPE.toString());
-            multiCriteriaType.addContent(
-                    probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType().toString());
+            multiCriteriaType.addContent(XMLWords.ANALYSIS_TYPES.of(
+                    probNet.getInferenceOptions().getMultiCriteriaOptions().getMulticriteriaType()));
             multicriteriaOptions.addContent(multiCriteriaType);
             
             getUnicriterionOptions(probNet, multicriteriaOptions);
@@ -1286,7 +1282,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
                 Element costEffectivenessCriterion = new Element(XMLTags.CE_CRITERION.toString());
                 costEffectivenessCriterion.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
                 costEffectivenessCriterion.setAttribute(XMLTags.VALUE.toString(),
-                                                        String.valueOf(criterion.getCECriterion()));
+                                                        XMLWords.CE_CRITERIA.of(criterion.getCECriterion()));
                 costEffectivenessCriteria.addContent(costEffectivenessCriterion);
             }
             costEffectivenessOptions.addContent(costEffectivenessCriteria);
@@ -1307,7 +1303,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         temporalOptions.addContent(slices);
         
         Element transitionTime = new Element(XMLTags.TRANSITION.toString());
-        transitionTime.addContent(probNet.getInferenceOptions().getTemporalOptions().getTransition().toString());
+        transitionTime.addContent(
+                XMLWords.TRANSITION_TIMES.of(probNet.getInferenceOptions().getTemporalOptions().getTransition()));
         temporalOptions.addContent(transitionTime);
         
         Element discounts = new Element(XMLTags.DISCOUNT_RATES.toString());
@@ -1315,7 +1312,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
             Element discount = new Element(XMLTags.DISCOUNT_RATE.toString());
             discount.setAttribute(XMLTags.CRITERION.toString(), criterion.getCriterionName());
             discount.setAttribute(XMLAttributes.VALUE.toString(), String.valueOf(criterion.getDiscount()));
-            discount.setAttribute(XMLAttributes.UNIT.toString(), criterion.getDiscountUnit().toString());
+            discount.setAttribute(XMLAttributes.UNIT.toString(), XMLWords.DISCOUNT_UNITS.of(criterion.getDiscountUnit()));
             discounts.addContent(discount);
         }
         

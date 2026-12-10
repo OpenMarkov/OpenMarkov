@@ -21,8 +21,6 @@ import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.ProbNetParserException;
 import org.openmarkov.core.expression.VariableExpression;
-import org.openmarkov.core.inference.MulticriteriaOptions;
-import org.openmarkov.core.inference.TemporalOptions;
 import org.openmarkov.core.io.format.annotation.FormatManager;
 import org.openmarkov.core.io.format.annotation.XMLParsers;
 import org.openmarkov.core.model.graph.Link;
@@ -76,9 +74,11 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeWithExcludedEvent
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
 import org.openmarkov.io.probmodel.exception.PGMXParserException;
+import org.openmarkov.io.probmodel.strings.Words;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
+import org.openmarkov.io.probmodel.strings.XMLWords;
 import org.xml.sax.SAXException;
 
 import java.io.IOException;
@@ -265,8 +265,8 @@ public class PGMXReader_0_2 {
             }
             String unitAttribute = temporalUnit.getAttributeValue(XMLAttributes.UNIT.toString());
             if (unitAttribute != null) {
-                temporalUnitProbNet.setUnit(enumIn(CycleLength.Unit.class, temporalUnit, XMLAttributes.UNIT.toString(),
-                                                   unitAttribute));
+                temporalUnitProbNet.setUnit(constantIn(XMLWords.CYCLE_UNITS, temporalUnit,
+                                                       XMLAttributes.UNIT.toString(), unitAttribute));
             }
         }
         probNet.setCycleLength(temporalUnitProbNet);
@@ -430,8 +430,8 @@ public class PGMXReader_0_2 {
             
             probNet.getInferenceOptions()
                    .getMultiCriteriaOptions()
-                   .setMulticriteriaType(enumIn(MulticriteriaOptions.Type.class, multiCriteriaType, TEXT,
-                                                multiCriteriaType.getText()));
+                   .setMulticriteriaType(constantIn(XMLWords.ANALYSIS_TYPES, multiCriteriaType, TEXT,
+                                                    multiCriteriaType.getText()));
             
             Element unicriteria = multicriteriaOptions.getChild(XMLTags.UNICRITERION.toString());
             if (unicriteria != null) {
@@ -471,8 +471,8 @@ public class PGMXReader_0_2 {
                         String criterionName = requiredAttribute(element, XMLTags.CRITERION.toString());
                         Criterion criterion = criterionOfTheNetwork(probNet, criterionName, element.getName(), element);
                         String value = requiredAttribute(element, XMLTags.VALUE.toString());
-                        criterion.setCECriterion(enumIn(Criterion.CECriterion.class, element,
-                                                        XMLTags.VALUE.toString(), value));
+                        criterion.setCECriterion(constantIn(XMLWords.CE_CRITERIA, element,
+                                                            XMLTags.VALUE.toString(), value));
                     }
                 }
             }
@@ -507,7 +507,7 @@ public class PGMXReader_0_2 {
             Element transition = requiredChild(temporalOptions, XMLTags.TRANSITION.toString());
             probNet.getInferenceOptions()
                    .getTemporalOptions()
-                   .setTransition(enumIn(TemporalOptions.TransitionTime.class, transition, TEXT, transition.getText()));
+                   .setTransition(constantIn(XMLWords.TRANSITION_TIMES, transition, TEXT, transition.getText()));
             
             // Without discount rates, each criterion keeps its default discount
             Element discountsTag = temporalOptions.getChild(XMLTags.DISCOUNT_RATES.toString());
@@ -517,8 +517,8 @@ public class PGMXReader_0_2 {
                 Criterion criterion = criterionOfTheNetwork(probNet, criterionName, element.getName(), element);
                 criterion.setDiscount(getXMLDiscount(element, criterion.getCriterionName()));
                 String unit = requiredAttribute(element, XMLAttributes.UNIT.toString());
-                criterion.setDiscountUnit(enumIn(CycleLength.DiscountUnit.class, element,
-                                                 XMLAttributes.UNIT.toString(), unit));
+                criterion.setDiscountUnit(constantIn(XMLWords.DISCOUNT_UNITS, element,
+                                                     XMLAttributes.UNIT.toString(), unit));
             }
             
         }
@@ -553,15 +553,12 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @return the constant of {@code type} that {@code written}, the {@code dataName} of {@code element}, names
+     * @return the constant of {@code words} that {@code written}, the {@code dataName} of {@code element}, names
      */
-    private static <E extends Enum<E>> E enumIn(Class<E> type, Element element, String dataName, String written)
+    private static <E extends Enum<E>> E constantIn(Words<E> words, Element element, String dataName, String written)
             throws PGMXParserException.DataNotValid {
-        try {
-            return Enum.valueOf(type, written.strip());
-        } catch (IllegalArgumentException notAConstant) {
-            throw new PGMXParserException.DataNotValid(element.getName(), dataName, written.strip(), element);
-        }
+        return words.constantOf(written.strip()).orElseThrow(
+                () -> new PGMXParserException.DataNotValid(element.getName(), dataName, written.strip(), element));
     }
     
     /**
@@ -1107,12 +1104,8 @@ public class PGMXReader_0_2 {
         if (type == null) {
             throw new PGMXParserException.NodeWithoutVariableType(nodeNameOf(variableElement), variableElement);
         }
-        for (VariableType variableType : VariableType.values()) {
-            if (type.equals(variableType.toXMLTag())) {
-                return variableType;
-            }
-        }
-        throw new PGMXParserException.UnknownVariableType(type, nodeNameOf(variableElement), variableElement);
+        return XMLWords.VARIABLE_TYPES.constantOf(type).orElseThrow(
+                () -> new PGMXParserException.UnknownVariableType(type, nodeNameOf(variableElement), variableElement));
     }
     
     /** @return the node type written in the role of {@code variableElement}, which must match it exactly */
@@ -1122,16 +1115,13 @@ public class PGMXReader_0_2 {
         if (role == null) {
             throw new PGMXParserException.NodeWithoutRole(nodeNameOf(variableElement), variableElement);
         }
-        for (NodeType nodeType : NodeType.values()) {
-            if (role.equals(nodeType.toString())) {
-                // No network type offers a supervalue node, and the editor cannot draw it
-                if (nodeType == NodeType.SV_SUM || nodeType == NodeType.SV_PRODUCT) {
-                    throw new PGMXParserException.SupervalueNode(role, nodeNameOf(variableElement), variableElement);
-                }
-                return nodeType;
-            }
+        NodeType nodeType = XMLWords.NODE_TYPES.constantOf(role).orElseThrow(
+                () -> new PGMXParserException.UnknownNodeRole(role, nodeNameOf(variableElement), variableElement));
+        // No network type offers a supervalue node, and the editor cannot draw it
+        if (nodeType == NodeType.SV_SUM || nodeType == NodeType.SV_PRODUCT) {
+            throw new PGMXParserException.SupervalueNode(role, nodeNameOf(variableElement), variableElement);
         }
-        throw new PGMXParserException.UnknownNodeRole(role, nodeNameOf(variableElement), variableElement);
+        return nodeType;
     }
     
     /**
@@ -1688,8 +1678,8 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @return the role that the attribute {@code role} of {@code xmlPotential} names; {@code utility} gives
-     * {@link PotentialRole#UNSPECIFIED}
+     * @return the role that the attribute {@code role} of {@code xmlPotential} names; the word of
+     * {@link PotentialRole#UNSPECIFIED}, {@code utility}, is read in any case
      *
      * @throws PGMXParserException if {@code xmlPotential} has no role, or a role that does not exist
      */
@@ -1698,16 +1688,12 @@ public class PGMXReader_0_2 {
         if (xmlPotentialRole == null) {
             throw new PGMXParserException.PotentialWithoutRole(xmlPotential);
         }
-        PotentialRole xmlRole;
-        if (xmlPotentialRole.equalsIgnoreCase(XMLValues.UTILITY.toString())) {
-            xmlRole = PotentialRole.UNSPECIFIED;
-        } else {
-            xmlRole = PGMXReader_0_2.getPotentialRolByLabel(xmlPotentialRole);
-            if (xmlRole == null) {
-                throw new PGMXParserException.UnknownPotentialRole(xmlPotentialRole, firstVariableOf(xmlPotential), xmlPotential);
-            }
+        if (xmlPotentialRole.equalsIgnoreCase(XMLWords.POTENTIAL_ROLES.of(PotentialRole.UNSPECIFIED))) {
+            return PotentialRole.UNSPECIFIED;
         }
-        return xmlRole;
+        return XMLWords.POTENTIAL_ROLES.constantOf(xmlPotentialRole).orElseThrow(
+                () -> new PGMXParserException.UnknownPotentialRole(xmlPotentialRole, firstVariableOf(xmlPotential),
+                                                                   xmlPotential));
     }
 
     /** @return the name of the first variable of {@code xmlPotential}, which is its node, or "?" if it has none */
@@ -1973,17 +1959,6 @@ public class PGMXReader_0_2 {
     protected List<Element> getXMLChildren(Element xmlRootVariables) {
         
         return xmlRootVariables.getChildren();
-    }
-    
-    /** @return the role whose name is {@code auxLabel}, or null if there is none */
-    protected static PotentialRole getPotentialRolByLabel(String auxLabel) {
-        for (PotentialRole role : PotentialRole.values()) {
-            String u = role.toString();
-            if (u.equals(auxLabel)) {
-                return role;
-            }
-        }
-        return null;
     }
     
     /**

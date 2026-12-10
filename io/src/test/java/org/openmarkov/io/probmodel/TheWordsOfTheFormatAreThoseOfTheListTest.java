@@ -12,9 +12,11 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.io.probmodel.strings.Version;
+import org.openmarkov.io.probmodel.strings.Words;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
+import org.openmarkov.io.probmodel.strings.XMLWords;
 
 import java.io.BufferedReader;
 import java.io.IOException;
@@ -33,7 +35,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 /**
  * The words of the ProbModelXML format are those of the list {@code pgmx-words.txt}. The files that users keep have
  * those words, so a word changes only on purpose: by changing the list too. The names of the relations are those
- * of the registry of core.
+ * of the registry of core, and the words of the concepts of core are those of their tables, the written and the read.
  *
  * @author Manuel Arias
  */
@@ -54,7 +56,19 @@ class TheWordsOfTheFormatAreThoseOfTheListTest {
         words.put("relations", PotentialUtils.POTENTIAL_CLASSES.stream()
                                              .flatMap(relation -> PotentialUtils.getNames(relation).stream())
                                              .sorted().toList());
+        words.put("node types", inOrder(XMLWords.NODE_TYPES));
+        words.put("variable types", inOrder(XMLWords.VARIABLE_TYPES));
+        words.put("roles of relations", inOrder(XMLWords.POTENTIAL_ROLES));
+        words.put("cycle units", inOrder(XMLWords.CYCLE_UNITS));
+        words.put("discount units", inOrder(XMLWords.DISCOUNT_UNITS));
+        words.put("analysis types", inOrder(XMLWords.ANALYSIS_TYPES));
+        words.put("transition times", inOrder(XMLWords.TRANSITION_TIMES));
+        words.put("cost-effectiveness criteria", inOrder(XMLWords.CE_CRITERIA));
         return words;
+    }
+
+    private static List<String> inOrder(Words<?> words) {
+        return words.read().stream().sorted().toList();
     }
 
     private static List<String> inOrder(Object[] words) {

@@ -18,7 +18,6 @@ public enum XMLValues implements Serializable {
     TRUE("true"),
     TABLE("table"),  // potential role
     DECISION("decision"),  // potential role
-    UTILITY("utility"),  // potential role
     LEFT("left"), // for intervals (belongsTo = left)
     RIGHT("right"), // for intervals (belongsTo = right)
     MINUS_INFINITY("-Infinity"), // lower limit of a numeric variable that has none

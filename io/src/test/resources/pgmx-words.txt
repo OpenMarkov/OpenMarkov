@@ -149,7 +149,6 @@ left
 right
 table
 true
-utility
 
 [versions]
 0.2
@@ -193,3 +192,52 @@ Tree/ADD
 Tuning
 Uniform
 UnivariateDistr
+
+[node types]
+chance
+decision
+event
+svProduct
+svSum
+utility
+
+[variable types]
+discretized
+event
+finiteStates
+numeric
+
+[roles of relations]
+conditionalProbability
+jointProbability
+linkRestriction
+policy
+unspecified
+utility
+
+[cycle units]
+DAY
+HOUR
+MILISECOND
+MINUTE
+MONTH
+SECOND
+WEEK
+YEAR
+
+[discount units]
+CYCLE
+YEAR
+
+[analysis types]
+COST_EFFECTIVENESS
+UNICRITERION
+
+[transition times]
+BEGINNING
+END
+HALF
+
+[cost-effectiveness criteria]
+Cost
+Effectiveness

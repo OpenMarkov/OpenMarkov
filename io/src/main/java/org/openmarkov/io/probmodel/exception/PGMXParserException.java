@@ -6,10 +6,9 @@ import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.ProbNetParserException;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.io.probmodel.strings.XMLWords;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -593,7 +592,7 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
             super(element);
             this.type = type;
             this.nodeName = nodeName;
-            List<String> tags = Arrays.stream(VariableType.values()).map(VariableType::toXMLTag).toList();
+            List<String> tags = XMLWords.VARIABLE_TYPES.written();
             this.validTypes = String.join(", ", tags.subList(0, tags.size() - 1)) + " or " + tags.getLast();
         }
 
