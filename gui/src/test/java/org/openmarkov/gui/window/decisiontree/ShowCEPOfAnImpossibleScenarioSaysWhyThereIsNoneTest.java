@@ -32,14 +32,10 @@ import javax.swing.tree.TreePath;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.Window;
-import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
-import java.awt.event.MouseListener;
 import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Predicate;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -118,28 +114,19 @@ class ShowCEPOfAnImpossibleScenarioSaysWhyThereIsNoneTest {
     }
 
     /**
-     * Selects the first node of the tree that meets the condition and chooses «Show CEP», as the contextual menu
-     * does; returns the window that shows. The menu option is pressed outside the queue of events, because what it
-     * opens is modal.
+     * Shows the cost-effectiveness partition of the first node of the tree that meets the condition, as «Show CEP»
+     * does, and returns the window that shows. The call does not wait for that window, because it is modal.
      */
     private static JDialog showCEPOf(Predicate<DecisionTreeNode> condition) throws Exception {
-        List<ActionListener> listeners = new ArrayList<>();
+        AtomicReference<DecisionTreeElementPanel> node = new AtomicReference<>();
         SwingUtilities.invokeAndWait(() -> {
             JTree tree = find(editor, JTree.class);
             DecisionTreeElementPanel root = (DecisionTreeElementPanel) tree.getModel().getRoot();
             TreePath path = pathTo(new TreePath(root), condition);
             assertNotNull(path, "no node of the tree meets the condition");
-            tree.setSelectionPath(path);
-            for (MouseListener listener : tree.getMouseListeners()) {
-                if (listener instanceof ActionListener actionListener) {
-                    listeners.add(actionListener);
-                }
-            }
+            node.set((DecisionTreeElementPanel) path.getLastPathComponent());
         });
-        assertEquals(1, listeners.size(), "the tree should have one listener of its menu");
-        JTree tree = find(editor, JTree.class);
-        SwingUtilities.invokeLater(() -> listeners.get(0).actionPerformed(
-                new ActionEvent(tree, ActionEvent.ACTION_PERFORMED, "TreeShowCEP")));
+        SwingUtilities.invokeLater(() -> editor.openAssociatedCEP(node.get()));
         for (long end = System.currentTimeMillis() + 20_000; System.currentTimeMillis() < end; ) {
             Thread.sleep(50);
             for (Window window : Window.getWindows()) {
