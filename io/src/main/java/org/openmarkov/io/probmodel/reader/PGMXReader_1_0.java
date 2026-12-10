@@ -27,6 +27,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ParametrizedFunction.P
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.modelUncertainty.ExactFunction;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
@@ -180,7 +181,8 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
     
     /** @return whether {@code xmlPotential} is a table of values, which this format writes as an "Exact" distribution with numbers and no functions */
     static boolean isATableOfValues(Element xmlPotential) {
-        return "Exact".equals(xmlPotential.getAttributeValue(XMLAttributes.DISTRIBUTION.toString()))
+        return ProbDensFunctionManager.getUniqueInstance().info(ExactFunction.class).name()
+                                      .equals(xmlPotential.getAttributeValue(XMLAttributes.DISTRIBUTION.toString()))
                 && xmlPotential.getChild(XMLTags.PARAMETERS.toString()) == null
                 && xmlPotential.getChild(XMLTags.FUNCTIONS.toString()) == null;
     }
@@ -383,7 +385,7 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
      */
     private void addFunctionValues(Element xmlPotential, DistributionTablePotential potential) {
         
-        Element eFunctionValues = xmlPotential.getChild("FunctionValues");
+        Element eFunctionValues = xmlPotential.getChild(XMLTags.FUNCTION_VALUES.toString());
         List<Element> eFunctionValuesList = eFunctionValues.getChildren();
         List<String> sFunctionValues = new ArrayList<>();
         for (Element eFunctionValue : eFunctionValuesList) {

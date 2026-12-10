@@ -37,6 +37,7 @@ import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
 import org.openmarkov.io.probmodel.reader.PGMXReader_0_2;
+import org.openmarkov.io.probmodel.strings.Version;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.strings.XMLValues;
@@ -63,7 +64,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     protected String formatVersion;
     
     public PGMXWriter_0_2() {
-        formatVersion = "0.2.0";
+        formatVersion = Version.V02.written();
     }
     
     // Methods
@@ -97,7 +98,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
             }
         }
         // PrintWriter out = new PrintWriter(new FileOutputStream(netName));
-        Element root = new Element("ProbModelXML");
+        Element root = new Element(XMLTags.PROB_MODEL_XML.toString());
         root.setAttribute(XMLAttributes.FORMAT_VERSION.toString(), formatVersion);
         try {
             writeXMLProbNet(probNet, root);
@@ -229,11 +230,12 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
                 Element evidenceCaseElement = new Element(XMLTags.EVIDENCE_CASE.toString());
                 for (Finding finding : evidenceCase.getFindings()) {
                     Element findingElement = new Element(XMLTags.FINDING.toString());
-                    findingElement.setAttribute("variable", finding.getVariable().getName());
+                    findingElement.setAttribute(XMLAttributes.VARIABLE.toString(), finding.getVariable().getName());
                     if (finding.getVariable().getVariableType() == VariableType.FINITE_STATES) {
-                        findingElement.setAttribute("state", finding.getState());
+                        findingElement.setAttribute(XMLAttributes.STATE.toString(), finding.getState());
                     } else {
-                        findingElement.setAttribute("numericValue", Double.toString(finding.getNumericalValue()));
+                        findingElement.setAttribute(XMLAttributes.NUMERIC_VALUE.toString(),
+                                                    Double.toString(finding.getNumericalValue()));
                     }
                     evidenceCaseElement.addContent(findingElement);
                 }
@@ -502,7 +504,9 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     protected static void getThresholdElement(double limit, Element thresholdsElement, PartitionedInterval partitionedInterval, int i) {
         Element thresholdElement = new Element(XMLTags.THRESHOLD.toString());
         thresholdElement.setAttribute(XMLAttributes.VALUE.toString(), String.valueOf(limit));
-        thresholdElement.setAttribute(XMLAttributes.BELONGS_TO.toString(), partitionedInterval.getBelongsTo(i));
+        thresholdElement.setAttribute(XMLAttributes.BELONGS_TO.toString(),
+                                      (partitionedInterval.getBelongsToLeftSide(i) ? XMLValues.LEFT : XMLValues.RIGHT)
+                                              .toString());
         thresholdsElement.addContent(thresholdElement);
     }
     
@@ -740,7 +744,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         PotentialRole potentialRole = potential.getPotentialRole();
         String oldPotentialRoleString = potentialRole.toString();
         if (potentialRole == PotentialRole.UNSPECIFIED) {
-            oldPotentialRoleString = "utility";
+            oldPotentialRoleString = XMLValues.UTILITY.toString();
         }
         potentialElement.setAttribute(XMLAttributes.ROLE.toString(), oldPotentialRoleString);
     }
@@ -778,7 +782,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         
         String potentialType = PotentialUtils.getPotentialName(potential.getClass());
         if (potential.getClass() == TablePotential.class) {
-            potentialType = "Table";
+            potentialType = XMLValues.TABLE_RELATION.toString();
         }
         potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
         
@@ -921,7 +925,7 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
      * parameters for each parent and a table of leaky parameters.
      */
     protected static void getICIPotential(ICIPotential iciPotential, Element potentialElement) {
-        potentialElement.setAttribute(XMLAttributes.TYPE.toString(), "ICIModel");
+        potentialElement.setAttribute(XMLAttributes.TYPE.toString(), PotentialUtils.getPotentialName(ICIPotential.class));
         // Model Element
         Element modelElement = new Element(XMLTags.MODEL.toString());
         modelElement.setText(PotentialUtils.getPotentialName(iciPotential.getClass()));
@@ -933,12 +937,12 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         for (int i = 1; i < iciPotential.getNumVariables(); ++i) {
             Variable parentVariable = iciPotential.getVariables().get(i);
             Element potentialChildElement = new Element(XMLTags.POTENTIAL.toString());
-            potentialChildElement.setAttribute("type", "Table");
+            potentialChildElement.setAttribute(XMLAttributes.TYPE.toString(), XMLValues.TABLE_RELATION.toString());
             Element variablesElement = new Element(XMLTags.VARIABLES.toString());
             Element conditionedVariableElement = new Element(XMLTags.VARIABLE.toString());
-            conditionedVariableElement.setAttribute("name", conditionedVariable.getName());
+            conditionedVariableElement.setAttribute(XMLAttributes.NAME.toString(), conditionedVariable.getName());
             Element parentVariableElement = new Element(XMLTags.VARIABLE.toString());
-            parentVariableElement.setAttribute("name", parentVariable.getName());
+            parentVariableElement.setAttribute(XMLAttributes.NAME.toString(), parentVariable.getName());
             variablesElement.addContent(conditionedVariableElement);
             variablesElement.addContent(parentVariableElement);
             Element parameterValuesElement = new Element(XMLTags.VALUES.toString());
@@ -949,10 +953,10 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         }
         // Leaky parameters
         Element potentialChildElement = new Element(XMLTags.POTENTIAL.toString());
-        potentialChildElement.setAttribute("type", "Table");
+        potentialChildElement.setAttribute(XMLAttributes.TYPE.toString(), XMLValues.TABLE_RELATION.toString());
         Element variablesElement = new Element(XMLTags.VARIABLES.toString());
         Element conditionedVariableElement = new Element(XMLTags.VARIABLE.toString());
-        conditionedVariableElement.setAttribute("name", conditionedVariable.getName());
+        conditionedVariableElement.setAttribute(XMLAttributes.NAME.toString(), conditionedVariable.getName());
         variablesElement.addContent(conditionedVariableElement);
         Element parameterValuesElement = new Element(XMLTags.VALUES.toString());
         parameterValuesElement.setText(getValuesInAString(iciPotential.getLeakyParameters()));
@@ -1340,8 +1344,8 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
      */
     protected static String htmlToText(String htmlSection) {
         String result = htmlSection;
-        result = result.replaceAll("<", "SymbolLT");
-        result = result.replaceAll(">", "SymbolGT");
+        result = result.replaceAll("<", XMLValues.SYMBOL_LT.toString());
+        result = result.replaceAll(">", XMLValues.SYMBOL_GT.toString());
         return result;
     }
     /**

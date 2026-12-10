@@ -8,6 +8,7 @@
 package org.openmarkov.io.probmodel.reader;
 
 import org.openmarkov.core.exception.ProbNetParserException;
+import org.openmarkov.io.probmodel.strings.Version;
 
 import java.util.Arrays;
 
@@ -27,7 +28,7 @@ public class ReaderFactory {
     public static PGMXReader_0_2 getReader(String strVersion) throws ProbNetParserException.WrongVersion {
         Version version = Arrays.stream(Version.values())
                                 .filter(iteratorVersion -> strVersion != null
-                                        && strVersion.startsWith(iteratorVersion.toString()))
+                                        && strVersion.startsWith(iteratorVersion.start()))
                                 .findFirst()
                                 .orElse(null);
         return switch (version) {

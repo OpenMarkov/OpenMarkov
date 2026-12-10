@@ -604,21 +604,22 @@ public class PGMXReader_0_2 {
                 List<Element> xmlFindings = getXMLChildren(xmlEvidenceCase);
                 for (Element xmlFinding : xmlFindings) {
                     try {
-                        String variableName = requiredAttribute(xmlFinding, "variable");
+                        String variableName = requiredAttribute(xmlFinding, XMLAttributes.VARIABLE.toString());
                         Variable variable = probNet.getVariable(variableName);
                         if (variable == null) {
                             throw new PGMXParserException.UnknownVariable("a finding", variableName, xmlFinding);
                         }
                         Finding finding;
                         if (variable.getVariableType() == VariableType.FINITE_STATES) {
-                            String stateName = requiredAttribute(xmlFinding, "state");
+                            String stateName = requiredAttribute(xmlFinding, XMLAttributes.STATE.toString());
                             if (!variable.containsState(stateName)) {
                                 throw new PGMXParserException.InvalidState(variableName, stateName, xmlFinding);
                             }
                             finding = new Finding(variable, variable.getStateIndex(stateName));
                         } else {
-                            double numericalValue = doubleIn(xmlFinding, "numericValue",
-                                                             requiredAttribute(xmlFinding, "numericValue"));
+                            String numericValue = XMLAttributes.NUMERIC_VALUE.toString();
+                            double numericalValue = doubleIn(xmlFinding, numericValue,
+                                                             requiredAttribute(xmlFinding, numericValue));
                             finding = new Finding(variable, numericalValue);
                         }
                         evidenceCase.addFinding(finding);
@@ -831,7 +832,8 @@ public class PGMXReader_0_2 {
                     states = getXMLStates(statesElement);
                     for (State state : states) {
                         if (state.getName() == null) {
-                            throw new PGMXParserException.DataMissing("a state of " + nameWithTimeSlice, "name",
+                            throw new PGMXParserException.DataMissing("a state of " + nameWithTimeSlice,
+                                                                      XMLAttributes.NAME.toString(),
                                                                       statesElement);
                         }
                     }
@@ -991,7 +993,7 @@ public class PGMXReader_0_2 {
     protected String requiredName(Element element, String description) throws PGMXParserException.DataMissing {
         String name = getElementName(element);
         if (name == null) {
-            throw new PGMXParserException.DataMissing(description, "name", element);
+            throw new PGMXParserException.DataMissing(description, XMLAttributes.NAME.toString(), element);
         }
         return name;
     }
@@ -1186,7 +1188,7 @@ public class PGMXReader_0_2 {
      * @param precision the precision of the variable, already read
      *
      * @return a numeric variable whose interval is given by the first two thresholds of {@code <Thresholds>}; without
-     * two thresholds, the interval is the whole real line
+     * two thresholds, the interval is the whole real line. The side that an infinite limit belongs to is not read.
      */
     protected static Variable getXMLContinuousVariable(
             Element variableElement,
@@ -1205,21 +1207,23 @@ public class PGMXReader_0_2 {
             // Left
             Element leftThreshold = thresholds.getFirst();
             String minString = leftThreshold.getAttributeValue(XMLAttributes.VALUE.toString());
-            leftClosedDefined = minString.equalsIgnoreCase("-Infinity");
+            leftClosedDefined = minString.equalsIgnoreCase(XMLValues.MINUS_INFINITY.toString());
             if (!leftClosedDefined) {
                 min = Double.parseDouble(minString);
                 String leftClosedString = leftThreshold.getAttributeValue(XMLAttributes.BELONGS_TO.toString());
-                lowerBelongsToLeft = leftClosedString != null && leftClosedString.contentEquals(XMLValues.LEFT.toString());
+                lowerBelongsToLeft = !Double.isInfinite(min) && leftClosedString != null
+                                     && leftClosedString.contentEquals(XMLValues.LEFT.toString());
             }
             
             // Right
             Element rightThreshold = thresholds.get(1);
             String maxString = rightThreshold.getAttributeValue(XMLAttributes.VALUE.toString());
-            rightClosedDefined = maxString.equalsIgnoreCase("+Infinity");
+            rightClosedDefined = maxString.equalsIgnoreCase(XMLValues.PLUS_INFINITY.toString());
             if (!rightClosedDefined) {
                 max = Double.parseDouble(maxString);
                 String rightClosedString = rightThreshold.getAttributeValue(XMLAttributes.BELONGS_TO.toString());
-                rightClosed = rightClosedString != null && rightClosedString.contentEquals(XMLValues.LEFT.toString());
+                rightClosed = !Double.isInfinite(max) && rightClosedString != null
+                              && rightClosedString.contentEquals(XMLValues.LEFT.toString());
             }
         }
         
@@ -1251,7 +1255,7 @@ public class PGMXReader_0_2 {
                     limits[numInterval] = Double.parseDouble(subInterval.getAttributeValue(
                             XMLAttributes.VALUE.toString()));
                     belongsToLeftSide[numInterval] = subInterval.getAttributeValue(
-                            XMLAttributes.BELONGS_TO.toString()).equalsIgnoreCase("left");
+                            XMLAttributes.BELONGS_TO.toString()).equalsIgnoreCase(XMLValues.LEFT.toString());
                     numInterval++;
                 }
                 PartitionedInterval partitionedInterval = new PartitionedInterval(limits, belongsToLeftSide);
@@ -1346,7 +1350,8 @@ public class PGMXReader_0_2 {
                     Element subInterval = xmlThresholds.get(i + index);
                     limits[index] = Double.parseDouble(subInterval.getAttributeValue(XMLAttributes.VALUE.toString()));
                     belongsToLeftSide[index] =
-                            subInterval.getAttributeValue(XMLAttributes.BELONGS_TO.toString()).contentEquals("left");
+                            subInterval.getAttributeValue(XMLAttributes.BELONGS_TO.toString())
+                                       .contentEquals(XMLValues.LEFT.toString());
                 }
                 PartitionedInterval partitionedInterval = new PartitionedInterval(limits, belongsToLeftSide);
                 link.addRevealingInterval(partitionedInterval);
@@ -1495,7 +1500,7 @@ public class PGMXReader_0_2 {
                 } else if (rootVariable.getVariableType() == VariableType.EVENT){
                     // type event, used in TreeWithEventsPotential
                     List<State> states = new ArrayList<>();
-                    states.add(new State("event"));
+                    states.add(new State(Variable.EVENT_STATE));
                     branch =
                             ( potential != null ) ? new TreeADDBranch( Arrays.asList(rootVariable.getStates()), rootVariable, potential, parentVariables )
                                     : new TreeADDBranch( states, rootVariable, reference, parentVariables );
@@ -1528,9 +1533,9 @@ public class PGMXReader_0_2 {
                 double value = Double.parseDouble(xmlThreshold.getAttributeValue(XMLAttributes.VALUE.toString()));
                 String belongsTo = xmlThreshold.getAttributeValue(XMLAttributes.BELONGS_TO.toString());
                 boolean belongsToLeft = false;
-                if (belongsTo.equals("left")) {
+                if (belongsTo.equals(XMLValues.LEFT.toString())) {
                     belongsToLeft = true;
-                } else if (belongsTo.equals("right")) {
+                } else if (belongsTo.equals(XMLValues.RIGHT.toString())) {
                     belongsToLeft = false;
                 }
                 Threshold threshold = new Threshold(value, belongsToLeft);
@@ -1694,7 +1699,7 @@ public class PGMXReader_0_2 {
             throw new PGMXParserException.PotentialWithoutRole(xmlPotential);
         }
         PotentialRole xmlRole;
-        if (xmlPotentialRole.equalsIgnoreCase("utility")) {
+        if (xmlPotentialRole.equalsIgnoreCase(XMLValues.UTILITY.toString())) {
             xmlRole = PotentialRole.UNSPECIFIED;
         } else {
             xmlRole = PGMXReader_0_2.getPotentialRolByLabel(xmlPotentialRole);
@@ -1918,8 +1923,8 @@ public class PGMXReader_0_2 {
      */
     protected static String textToHtml(String htmlSection) {
         String result = htmlSection;
-        result = result.replace("SymbolLT", "<");
-        result = result.replace("SymbolGT", ">");
+        result = result.replace(XMLValues.SYMBOL_LT.toString(), "<");
+        result = result.replace(XMLValues.SYMBOL_GT.toString(), ">");
         return result;
     }
     

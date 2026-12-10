@@ -68,6 +68,7 @@ public enum XMLTags implements Serializable {
 	POTENTIAL("Potential"),
 	POTENTIALS("Potentials"),
 	PRECISION("Precision"),
+	PROB_MODEL_XML("ProbModelXML"),
 	PROB_NET("ProbNet"),
 	PROPERTIES("Properties"),
 	PROPERTY("Property"),
@@ -108,6 +109,7 @@ public enum XMLTags implements Serializable {
 	VARIABLE("Variable"),
     VARIABLES("Variables"),
 	FUNCTIONS("Functions"),
+	FUNCTION_VALUES("FunctionValues"),
 	VARIABLE_TYPE("VariableType"),
 	DEFAULT_STATES("DefaultStates"),
 	

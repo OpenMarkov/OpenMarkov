@@ -15,6 +15,8 @@ import org.openmarkov.core.io.format.annotation.FormatType;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
+import org.openmarkov.core.model.network.modelUncertainty.ExactFunction;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
 import org.openmarkov.core.model.network.potential.*;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.potential.treeadd.TreeWithEventsPotential;
@@ -22,6 +24,7 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeWithExcludedEvent
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.io.probmodel.reader.PGMXReader_0_2;
 import org.openmarkov.io.probmodel.reader.PGMXReader_1_0;
+import org.openmarkov.io.probmodel.strings.Version;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
 import org.openmarkov.io.probmodel.strings.XMLTags;
 
@@ -49,7 +52,7 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
      */
     @Override
     public void write(String netName, ProbNet probNet, List<EvidenceCase> evidences) throws WriterException.CannotCreateFile, WriterException.TryingToWriteAProbNetWithoutName, WriterException.TryingToWriteANullProbNet, WriterException.NetworkTypeNotSupportedByFormat, WriterException.RelationNotSupportedByFormat, WriterException.PotentialWithoutRole, WriterException.CharacterAFileCannotKeep {
-        formatVersion = "1.0.0";
+        formatVersion = Version.V10.written();
         super.write(netName, probNet, evidences);
     }
     
@@ -201,7 +204,7 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
         String potentialType = PotentialUtils.getPotentialName(potential.getClass());
         if (potential.getClass() == ExactDistrPotential.class) {
             potentialType = PotentialUtils.getPotentialName(UnivariateDistrPotential.class);
-            String distribution = "Exact";
+            String distribution = ProbDensFunctionManager.getUniqueInstance().info(ExactFunction.class).name();
             potentialElement.setAttribute(XMLAttributes.TYPE.toString(), potentialType);
             potentialElement.setAttribute(XMLAttributes.DISTRIBUTION.toString(), distribution);
         } else {
@@ -366,8 +369,7 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
      * Writes the function values of a DistributionTablePotential
      */
     private void writeTableWithFunctions(DistributionTablePotential distributionTablePotential, Element potentialElement) {
-        //TODO move "FunctionValues"
-        Element functionValuesElement = new Element("FunctionValues");
+        Element functionValuesElement = new Element(XMLTags.FUNCTION_VALUES.toString());
         
         String[] functionValues = distributionTablePotential.getTableWithEvents()
                                                             .getTableWithFunctions()

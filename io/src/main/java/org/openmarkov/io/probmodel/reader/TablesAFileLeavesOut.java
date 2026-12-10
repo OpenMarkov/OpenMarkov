@@ -43,7 +43,7 @@ public final class TablesAFileLeavesOut {
             return List.of();
         }
         List<String> leftOut = new ArrayList<>();
-        if (root.getName().equals("ProbModelXML")) {
+        if (root.getName().equals(XMLTags.PROB_MODEL_XML.toString())) {
             for (Element xmlPotential : root.getDescendants(Filters.element(XMLTags.POTENTIAL.toString()))) {
                 String type = xmlPotential.getAttributeValue(XMLAttributes.TYPE.toString());
                 if (PotentialUtils.getNames(ICIPotential.class).contains(type)) {

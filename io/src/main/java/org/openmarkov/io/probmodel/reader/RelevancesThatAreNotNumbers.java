@@ -39,7 +39,7 @@ public final class RelevancesThatAreNotNumbers {
             return List.of();
         }
         List<String> found = new ArrayList<>();
-        if (root.getName().equals("ProbModelXML")) {
+        if (root.getName().equals(XMLTags.PROB_MODEL_XML.toString())) {
             for (Element xmlVariable : root.getDescendants(Filters.element(XMLTags.VARIABLE.toString()))) {
                 String relevance = relevanceOf(xmlVariable);
                 if (relevance != null && !isANumber(relevance)) {

@@ -16,6 +16,7 @@ import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.io.probmodel.exception.PGMXParserException;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
+import org.openmarkov.io.probmodel.strings.XMLTags;
 import org.openmarkov.io.probmodel.writer.PGMXWriter_0_2;
 import org.openmarkov.io.probmodel.writer.PGMXWriter_1_0;
 import org.openmarkov.io.xmlbif.XMLBIFReader;
@@ -35,7 +36,7 @@ public class PGMXReader implements ProbNetReader {
     
     @Override public ProbNetInfo read(URL networkSource) throws IOException, ProbNetParserException {
         Element root = PGMXReader_0_2.getRootElement(networkSource);
-        if (!root.getName().equals("ProbModelXML")) {
+        if (!root.getName().equals(XMLTags.PROB_MODEL_XML.toString())) {
             throw new PGMXParserException.NotAProbModelXMLFile(networkSource.getFile(), root);
         }
         if (!root.getNamespaceURI().isEmpty()) {
