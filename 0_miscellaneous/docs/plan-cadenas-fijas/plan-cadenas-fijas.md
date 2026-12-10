@@ -4,7 +4,7 @@
 
 **Origen:** el error 622 de la [lista de errores pendientes](../../pending-errors/pending-errors.pdf), corregido en `cebf48cd`. El formato .pgmx guardaba la regla «solo variables discretas» con el texto que la ventana muestra para esa opción. Si alguien cambiaba ese texto, las redes guardadas antes perdían la regla. Manuel pidió una solución general: «no tener hardcodeada ninguna cadena».
 
-**Estado:** las cuatro decisiones de la sección 6 se tomaron el 9 de diciembre de 2026. Los errores 634 y 635 de la lista de errores pendientes salieron del censo de la sección 2.
+**Estado:** terminado el 10 de diciembre de 2026. Se hicieron las fases 1, 2, 3, 4 (solo Amua) y 6; la fase 5 no se hace (decisiones D5 y D6). Los errores 634 y 635 de la lista de errores pendientes salieron del censo de la sección 2.
 
 **Relación con otros documentos:** completa el plan de mejora de ProbModelXML, que está en las notas de trabajo de Manuel, fuera del repositorio (`~/openmarkov/doc/ProbModelXML/03-plan-de-mejora.md`). La lista fijada de la regla C es la parte de palabras del censo de su fase 1 (punto 4). Las palabras antiguas de la regla A son la tabla de alias de su fase 3 (punto 1). La comprobación contra el esquema es su fase 4 (punto 2).
 
@@ -67,7 +67,7 @@ Son 26 palabras repartidas en 46 sitios. Las marcadas con ✓ ya están en el vo
 
 ### 2.3. Palabras del .pgmx que vienen de las anotaciones de `core`
 
-Las relaciones, las distribuciones de los parámetros inciertos y los tipos de red se descubren al arrancar, por anotaciones. El módulo `io` no puede tener la lista, porque otro módulo puede añadir uno nuevo.
+Las relaciones, las distribuciones de los parámetros inciertos y los tipos de red están en listas cerradas de `core` (`PotentialUtils`, `ProbDensFunctionManager` y `NetworkTypeUtils`), y la palabra del fichero de cada uno la lleva la anotación de su clase. El módulo `io` no tiene una lista propia: toma la palabra de la anotación.
 
 - **Tipos de red: ya está bien hecho y sirve de modelo.** Cada tipo declara tres cosas por separado: su nombre en los ficheros (`"DAN"`), el nombre que ve el usuario (`"Decision Analysis Network"`) y sus nombres antiguos. Lo único que falla es que el nombre para el usuario es un texto en inglés escrito en el código.
 - **Relaciones (`@PotentialType`).** El nombre de la anotación es la palabra del fichero; se usa en 13 sitios de `io`. La anotación ya admite nombres antiguos. La ventana del nodo muestra un texto de los ficheros de textos, pero si no lo encuentra muestra la palabra del fichero.
@@ -119,7 +119,7 @@ Las relaciones, las distribuciones de los parámetros inciertos y los tipos de r
   - Cada formato tiene un vocabulario en `io`, con cada palabra escrita entera, como ya hace `XMLTags` con sus 101 etiquetas. Desaparecen el paso automático a minúscula inicial, `name()` y `getClass().getName()`.
   - Los conceptos cerrados de `core` que se guardan pasan por una tabla de traducción en `io`, una por formato: tipo de nodo y de variable, papel de la relación, unidades, momento de la transición, criterios.
   - El mismo concepto tiene palabras distintas en cada formato: el tipo de nodo «chance» de .pgmx y de Elvira es «nature» en XMLBIF. La palabra es del formato, no del concepto.
-- **Lo que se descubre por anotación** (relaciones y distribuciones): se aplica el modelo de los tipos de red.
+- **Lo que lleva su palabra en una anotación** (relaciones y distribuciones): se aplica el modelo de los tipos de red.
   - La anotación lleva la palabra del fichero, sus nombres antiguos y nada más.
   - Lo que ve el usuario viene de los ficheros de textos; la ventana nunca muestra la palabra del fichero.
 - **Reglas adicionales.** No llevan anotación: son una lista cerrada en el registro de reglas de `core` (`ConstraintManager`). Cada una declara ahí su nombre propio y sus nombres antiguos, como ya proponía la fase 2 del plan de mejora. El nombre de la clase se sigue leyendo como nombre antiguo (decisión D3).
