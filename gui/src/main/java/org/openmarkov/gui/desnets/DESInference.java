@@ -124,8 +124,9 @@ public class DESInference {
     //Constructor
     /**
      * Simulates {@code probNet} with the Monte Carlo options of its inference options and shows the results window,
-     * which also has a cost-effectiveness plane when the options ask for a probabilistic sensitivity analysis. If the
-     * network cannot be simulated, a message tells the user why and nothing is simulated.
+     * which also has a cost-effectiveness plane when the options ask for a probabilistic sensitivity analysis or when
+     * there are two or more series. If the network cannot be simulated, a message tells the user why and nothing is
+     * simulated.
      */
     public DESInference(ProbNet probNet, ProgressMonitor simulationProgressMonitor) throws OpenMarkovException, IOException {
         long start = System.currentTimeMillis();
@@ -197,11 +198,24 @@ public class DESInference {
                 JOptionPane.INFORMATION_MESSAGE
         );*/
         //Showing results in a Window.
-        if (monteCarloOptions.isPsa()) {
-            showResultsWindow(elapsedTime, costEffectivenessPanel());
-        } else showResultsWindow(elapsedTime, null);
+        String planeTitle = planeTabTitle(monteCarloOptions.isPsa(), simulationSummaryResults);
+        showResultsWindow(elapsedTime, planeTitle, planeTitle == null ? null : costEffectivenessPanel());
         
         
+    }
+    
+    /**
+     * The title of the tab with the cost-effectiveness plane of the series, or null for none: with PSA there is always
+     * one; without it, when there are two or more series and a criterion of cost and one of effectiveness.
+     */
+    static String planeTabTitle(boolean psa, SimulationSummaryResults results) {
+        if (psa) {
+            return "Probabilistic Sensitivity Analysis";
+        }
+        if (results.getSeriesList().size() > 1 && results.hasCostAndEffectiveness()) {
+            return "Cost-effectiveness plane";
+        }
+        return null;
     }
     
     /**
@@ -283,7 +297,7 @@ public class DESInference {
         );*/
         //Showing results in a Window.
         
-        showResultsWindow(elapsedTime, null);
+        showResultsWindow(elapsedTime, null, null);
         
     }
     
@@ -465,9 +479,9 @@ public class DESInference {
     }
     
     /**
-     * Shows the results window, with {@code psaPanel} in a second tab if it is not null.
+     * Shows the results window, with {@code planePanel} in a second tab titled {@code planeTitle} if it is not null.
      */
-    private void showResultsWindow(double simulationTime, JPanel psaPanel) {
+    private void showResultsWindow(double simulationTime, String planeTitle, JPanel planePanel) {
         boolean[] usingDiscount = new boolean[criteria.size()];
         for (int criterionNum = 0; criterionNum < criteria.size(); criterionNum++) {
             usingDiscount[criterionNum] = criteria.get(criterionNum).getDiscount() > 0;
@@ -477,7 +491,8 @@ public class DESInference {
                 simulationTime,
                 simulationSummaryResults,
                 usingDiscount,
-                psaPanel
+                planeTitle,
+                planePanel
         );
     }
     

@@ -47,9 +47,10 @@ public class DESResultsWindow {
      * @param simulationTime    seconds the simulation took
      * @param simulationResults DES simulation results
      * @param usingDiscount     whether each criterion has a discount or not
-     * @param psaPanel          panel shown in a second tab, or null for none
+     * @param planeTitle        title of the second tab
+     * @param planePanel        panel shown in a second tab, or null for none
      */
-    public static void presentResults(double simulationTime, SimulationSummaryResults simulationResults, boolean[] usingDiscount, JPanel psaPanel) {
+    public static void presentResults(double simulationTime, SimulationSummaryResults simulationResults, boolean[] usingDiscount, String planeTitle, JPanel planePanel) {
         var data = seriesData(simulationResults, usingDiscount);
         
         
@@ -83,10 +84,10 @@ public class DESResultsWindow {
         
         Component dialogContent = resultsPanel;
         
-        if (psaPanel != null) {
+        if (planePanel != null) {
             OMTabbedPane tabbedPane = new OMTabbedPane();
             tabbedPane.addTab("Simulation Results", resultsPanel);
-            tabbedPane.addTab("Probabilistic Sensitivity Analysis", psaPanel);
+            tabbedPane.addTab(planeTitle, planePanel);
             dialogContent = tabbedPane;
         }
         
