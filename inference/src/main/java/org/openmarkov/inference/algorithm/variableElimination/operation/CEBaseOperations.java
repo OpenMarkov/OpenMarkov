@@ -730,8 +730,8 @@ public class CEBaseOperations {
     }
     
     /**
-     * Compare two branches: their root variable, reference, bounds (when the root variable is numeric), parent
-     * variables, states and potential. Two branches without a potential are not equal.
+     * Compare two branches: their root variable, reference, bounds (when the root variable is numeric), states and
+     * potential. Two branches without a potential are not equal.
      *
      * @return {@code true} if both branches are equal.
      */
@@ -745,21 +745,16 @@ public class CEBaseOperations {
                     && firstBranch.getUpperBound() == secondBbranch.getUpperBound();
         }
         if (same) {
-            List<Variable> firstVariables = firstBranch.getParentVariables();
-            List<Variable> secondVariables = secondBbranch.getParentVariables();
-            same &= firstVariables.size() == secondVariables.size() && firstVariables.containsAll(secondVariables);
+            List<State> firstStates = firstBranch.getBranchStates();
+            List<State> secondStates = secondBbranch.getBranchStates();
+            same &= firstStates.size() == secondStates.size() && firstStates.containsAll(secondStates);
             if (same) {
-                List<State> firstStates = firstBranch.getBranchStates();
-                List<State> secondStates = secondBbranch.getBranchStates();
-                same &= firstStates.size() == secondStates.size() && firstStates.containsAll(secondStates);
-                if (same) {
-                    Potential firstPotential = firstBranch.getPotential();
-                    Potential secondPotential = secondBbranch.getPotential();
-                    same &= (
-                            firstPotential != null ? secondPotential != null : secondPotential == null
-                    );
-                    same &= firstPotential != null && firstPotential.equals(secondPotential);
-                }
+                Potential firstPotential = firstBranch.getPotential();
+                Potential secondPotential = secondBbranch.getPotential();
+                same &= (
+                        firstPotential != null ? secondPotential != null : secondPotential == null
+                );
+                same &= firstPotential != null && firstPotential.equals(secondPotential);
             }
         }
         return same;

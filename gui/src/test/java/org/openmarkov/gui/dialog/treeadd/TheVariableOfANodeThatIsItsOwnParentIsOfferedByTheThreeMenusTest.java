@@ -86,7 +86,8 @@ class TheVariableOfANodeThatIsItsOwnParentIsOfferedByTheThreeMenusTest {
     }
 
     private List<String> offeredByTheLeaf() {
-        return tree.getBranches().getFirst().getAddableVariables().stream().map(Variable::getName).toList();
+        return tree.getBranches().getFirst().getAddableVariables(tree.getVariables()).stream().map(Variable::getName)
+                   .toList();
     }
 
     @ParameterizedTest

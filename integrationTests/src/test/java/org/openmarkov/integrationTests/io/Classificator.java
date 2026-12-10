@@ -870,11 +870,13 @@ public class Classificator extends PGMXReader_0_2 {
     private boolean sameInfoTreeADDPotentials(TreeADDPotential potential1, TreeADDPotential potential2) throws NonProjectablePotentialException {
         boolean same = sameInfoCommonPartPotentials(potential1, potential2) &&
                 sameInfoVariables(potential1.getRootVariable(), potential2.getRootVariable());
-        same &= sameInfoListOfBranches(potential1.getBranches(), potential2.getBranches());
+        same &= sameInfoListOfBranches(potential1, potential2);
         return same;
     }
     
-    private boolean sameInfoListOfBranches(List<TreeADDBranch> branches1, List<TreeADDBranch> branches2) throws NonProjectablePotentialException {
+    private boolean sameInfoListOfBranches(TreeADDPotential tree1, TreeADDPotential tree2) throws NonProjectablePotentialException {
+        List<TreeADDBranch> branches1 = tree1.getBranches();
+        List<TreeADDBranch> branches2 = tree2.getBranches();
         boolean bothNull = branches1 == null && branches2 == null;
         boolean bothNotNull = branches1 != null && branches2 != null;
         int size = bothNotNull ? branches1.size() : 0;
@@ -882,14 +884,17 @@ public class Classificator extends PGMXReader_0_2 {
                 (bothNotNull && size == branches2.size());
         if (same && bothNotNull) {
             int i;
-            for (i = 0; i < size && sameInfoBranches(branches1.get(i), branches2.get(i)); i++) ;
+            for (i = 0; i < size && sameInfoBranches(branches1.get(i), tree1.getVariables(), branches2.get(i),
+                                                     tree2.getVariables()); i++) ;
             same = i == size;
         }
         return same;
     }
     
-    private boolean sameInfoBranches(TreeADDBranch treeADDBranch1, TreeADDBranch treeADDBranch2) throws NonProjectablePotentialException {
-        return sameListOfVariablesNames(treeADDBranch1.getAddableVariables(), treeADDBranch2.getAddableVariables()) &&
+    private boolean sameInfoBranches(TreeADDBranch treeADDBranch1, List<Variable> treeVariables1,
+                                     TreeADDBranch treeADDBranch2, List<Variable> treeVariables2) throws NonProjectablePotentialException {
+        return sameListOfVariablesNames(treeADDBranch1.getAddableVariables(treeVariables1),
+                                        treeADDBranch2.getAddableVariables(treeVariables2)) &&
                 sameInfoStrings(treeADDBranch1.getLabel(), treeADDBranch2.getLabel()) &&
                 sameThresholds(treeADDBranch1.getLowerBound(), treeADDBranch2.getLowerBound()) &&
                 sameThresholds(treeADDBranch1.getUpperBound(), treeADDBranch2.getUpperBound()) &&

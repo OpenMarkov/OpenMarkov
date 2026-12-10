@@ -34,14 +34,14 @@ import java.util.List;
 	}
 
 	/**
-	 * Adds a check box for each variable that {@link TreeADDBranch#getAddableVariables()} gives for the branch; the
+	 * Adds a check box for each variable that {@link TreeADDBranch#getAddableVariables(List)} gives for the branch; the
 	 * constructor calls it.
 	 */
 	public void initialize() {
 		// setLayout(new BorderLayout());
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
 
-		List<Variable> possibleVariables = branch.getAddableVariables();
+		List<Variable> possibleVariables = branch.getAddableVariables(treeADD.getVariables());
 		for (Variable variable : possibleVariables) {
 			JCheckBox checkBox = new JCheckBox(variable.getName());
 			checkBoxes.add(checkBox);

@@ -234,7 +234,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         splitInterval.removeAll();
         changeInterval.removeAll();
         
-        List<Variable> possibleRootVariables = possibleRootVariables(branch, branchPath);
+        List<Variable> possibleRootVariables = possibleRootVariables(branch, branchPath, rootTreeADDPotential);
         
         // if {variables}-{rootVariable}-{conditionedVariable} is not empty
         // so you can add also a subtree to the branch
@@ -287,7 +287,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         boolean suitableLabeledPotentialFound = false;
         for (TreeADDBranch labeledBranch : labeledPotentials.values()) {
             Potential labeledPotential = labeledBranch.getPotential();
-            suitableLabeledPotentialFound |= new HashSet<>(branch.getParentVariables()).containsAll(labeledPotential.getVariables());
+            suitableLabeledPotentialFound |= new HashSet<>(variablesOfTheTreeOf(branchPath)).containsAll(labeledPotential.getVariables());
         }
         if (suitableLabeledPotentialFound) {
             contextualMenu.add(new JSeparator());
@@ -309,7 +309,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         removeVariables.removeAll();
         
         Potential potential = branch.getPotential();
-        List<Variable> addableVariables = branch.getAddableVariables();
+        List<Variable> addableVariables = branch.getAddableVariables(variablesOfTheTreeOf(branchPath));
         // Remove also those variables that a branch above has left with a single state
         addableVariables.removeAll(variablesLeftWithASingleState(branchPath, rootTreeADDPotential));
         
@@ -331,17 +331,24 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     /**
      * Returns the variables that can be the root variable of a subtree added to {@code branch}: those the tree can ask
      * for, except the root variable of the branch and those that a branch above has left with a single state.
+     *
+     * @param root the tree at the top of the path
      */
-    private List<Variable> possibleRootVariables(TreeADDBranch branch, TreePath branchPath) {
+    static List<Variable> possibleRootVariables(TreeADDBranch branch, TreePath branchPath, TreeADDPotential root) {
         List<Variable> possibleRootVariables = TreeADDPotential.variablesToAskFor(
-                branch.getParentVariables(), branch.getPotential().getConditionedVariable());
+                variablesOfTheTreeOf(branchPath), branch.getPotential().getConditionedVariable());
         // Except the current root variable
         possibleRootVariables.remove(branch.getRootVariable());
         
         // Remove also those variables that a branch above has left with a single state
-        possibleRootVariables.removeAll(variablesLeftWithASingleState(branchPath, rootTreeADDPotential));
+        possibleRootVariables.removeAll(variablesLeftWithASingleState(branchPath, root));
         
         return possibleRootVariables;
+    }
+
+    /** The variables of the tree that the branch at {@code branchPath} hangs from. */
+    private static List<Variable> variablesOfTheTreeOf(TreePath branchPath) {
+        return ((TreeADDPotential) branchPath.getParentPath().getLastPathComponent()).getVariables();
     }
     
     /**
@@ -794,7 +801,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         }
         List<Variable> potentialVariables = new ArrayList<Variable>();
         if (parentTreeADD.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY) {
-            Variable conditionedVariable = branch.getParentVariables().get(0);
+            Variable conditionedVariable = parentTreeADD.getVariables().get(0);
             potentialVariables.add(conditionedVariable);
             //Empty else
         /*    
@@ -1081,7 +1088,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
      * already splits on that variable, the subtree only covers the states or the interval that branch leaves.
      */
     private void addSubtree(ActionEvent ae, TreeADDBranch branch, TreePath path) {
-        List<Variable> parentVariables = branch.getParentVariables();
+        List<Variable> parentVariables = variablesOfTheTreeOf(path);
         JMenuItem menuRootVariable = (JMenuItem) ae.getSource();
         // to get the variable
         Variable newRootVariable = null;
@@ -1291,7 +1298,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
      * Lets the user choose a labeled branch for {@code branch} to reference.
      */
     private void setReference(ActionEvent ae, TreeADDBranch branch, TreePath path) {
-        SetReferenceDialog dialog = new SetReferenceDialog(ComponentUtilities.getOwner(this), branch, rootTreeADDPotential);
+        SetReferenceDialog dialog = new SetReferenceDialog(ComponentUtilities.getOwner(this), branch,
+                                                           variablesOfTheTreeOf(path), rootTreeADDPotential);
         dialog.setVisible(true);
         if (dialog.getSelectedOption() == OkCancelDialog.ChosenOption.Ok) {
             TreeADDModel model = (TreeADDModel) jTree.getModel();

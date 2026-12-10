@@ -231,10 +231,12 @@ public class TreeADDBranch implements ClassLocalizable {
     /**
      * Returns the variables of the tree that can still be added to the potential of this leaf: those that the tree
      * can ask for, except the root variable of this branch and those the potential already has.
+     *
+     * @param treeVariables the variables of the tree this branch hangs from
      */
-    public List<Variable> getAddableVariables() {
+    public List<Variable> getAddableVariables(List<Variable> treeVariables) {
         Variable conditionedVariable = potential.getConditionedVariable();
-        List<Variable> addableVariables = TreeADDPotential.variablesToAskFor(parentVariables, conditionedVariable);
+        List<Variable> addableVariables = TreeADDPotential.variablesToAskFor(treeVariables, conditionedVariable);
         // Those the leaf already has, each once
         TreeADDPotential.variablesToAskFor(potential.getVariables(), conditionedVariable).forEach(addableVariables::remove);
         if (potential instanceof ExactDistrPotential) {
