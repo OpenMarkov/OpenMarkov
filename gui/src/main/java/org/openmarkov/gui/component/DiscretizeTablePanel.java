@@ -35,6 +35,7 @@ import javax.swing.DefaultCellEditor;
 import javax.swing.GroupLayout;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTable;
 import javax.swing.JTextField;
@@ -924,9 +925,12 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         }
         
         var newValue = ModifiedValue.of(value);
-        
-        
         Variable variable = node.getVariable();
+        if (newValue == null) {
+            setDataFromPartitionedInterval(variable.getPartitionedInterval(), variable.getStates());
+            warnLimitNotANumber(String.valueOf(value));
+            return;
+        }
         // setting precision to the new value according with the
         // precision value introduced by the user
         double precision = variable.getPrecision();
@@ -953,6 +957,15 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         setDataFromPartitionedInterval(variable.getPartitionedInterval(), variable.getStates());
     }
     
+    /**
+     * Tells the user that {@code typed} is not a number, so the limit keeps its value. Tests override it to silence the
+     * dialog.
+     */
+    protected void warnLimitNotANumber(String typed) {
+        JOptionPane.showMessageDialog(this, stringDatabase.getString("LimitNotANumber.Text").formatted(typed),
+                                      stringDatabase.getString("LimitNotANumber.Title"), JOptionPane.WARNING_MESSAGE);
+    }
+
     private sealed interface ModifiedValue {
         public record NumDouble(double value) implements ModifiedValue {
         }
@@ -961,7 +974,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         }
         
         static @Nullable ModifiedValue of(Object value) {
-            if (DiscretizeTablePanel.getValueAsDouble(value) instanceof Double newDouble) {
+            if (DiscretizeTablePanel.getValueAsDouble(value) instanceof Double newDouble && !newDouble.isNaN()) {
                 return new NumDouble(newDouble);
             }
             if (value instanceof String newString) {

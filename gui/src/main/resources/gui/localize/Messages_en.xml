@@ -93,6 +93,10 @@
     <StateNotRenamed>
         <Title value="State not renamed"/>
     </StateNotRenamed>
+    <LimitNotANumber>
+        <Title value="Not a number"/>
+        <Text value="«%s» is not a number, so the limit is left as it was. Decimals are written after a point, as in 36.5"/>
+    </LimitNotANumber>
     <ByteOrderMark>
         <Title value="Byte order mark"/>
         <Text value="«%s» starts with a byte order mark: three invisible bytes that some programs,&#10;such as older versions of Windows Notepad, write at the start of a file, and that this format does not allow.&#10;Do you want to save the file without them, overwriting it, and open it?"/>
