@@ -1293,10 +1293,17 @@ public class PGMXReader_0_2 {
                     // read link restriction potential
                     Element xmlPotential = xmlLink.getChild(XMLTags.POTENTIAL.toString());
                     if (xmlPotential != null) {
-                        Potential potential = getPotential(xmlPotential, probNet);
+                        TablePotential restrictions = (TablePotential) getPotential(xmlPotential, probNet);
+                        // OpenMarkov writes only 0 and 1. Another number is read as the nearer of the two, so that
+                        // the drawing, the evaluation and the restriction dialog read the table alike (error 510 of
+                        // the pending list); RestrictionsThatAreNotZeroOrOne tells the window which links had one
+                        double[] values = restrictions.getValues();
+                        for (int i = 0; i < values.length; i++) {
+                            values[i] = Link.compatibilityValueOf(values[i]);
+                        }
                         Link<Node> link = probNet.getLink(node1, node2, directed);
                         LinkOperations.initializesRestrictionsPotential(link);
-                        link.setRestrictionsPotential((TablePotential) potential);
+                        link.setRestrictionsPotential(restrictions);
                     }
                     Element xmlRevelationCondition = xmlLink.getChild(XMLTags.REVELATION_CONDITIONS.toString());
                     if (xmlRevelationCondition != null) {

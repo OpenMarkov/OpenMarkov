@@ -58,6 +58,7 @@ import org.openmarkov.gui.exception.NotEnoughMemoryException;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.io.probmodel.reader.PGMXReader;
 import org.openmarkov.io.probmodel.reader.RelevancesThatAreNotNumbers;
+import org.openmarkov.io.probmodel.reader.RestrictionsThatAreNotZeroOrOne;
 import org.openmarkov.io.probmodel.reader.TablesAFileLeavesOut;
 import org.openmarkov.io.probmodel.writer.PGMXWriter_1_0;
 import org.openmarkov.java.swing.ComponentUtilities;
@@ -287,6 +288,15 @@ public class NetworkFileHandler {
         };
         if (!wrongRelevances.isEmpty()) {
             this.showColumns(netReadFrom, wrongRelevances, "RelevancesThatAreNotNumbers");
+        }
+        List<String> wrongRestrictions = switch (source) {
+            case NetworkEditorPanel.NetworkSource.SourceFile sourceFile ->
+                    RestrictionsThatAreNotZeroOrOne.in(sourceFile.file().toURI().toURL());
+            case NetworkEditorPanel.NetworkSource.SourceURL sourceURL -> RestrictionsThatAreNotZeroOrOne.in(sourceURL.url());
+            case NetworkEditorPanel.NetworkSource.NoSource noSource -> List.<String>of();
+        };
+        if (!wrongRestrictions.isEmpty()) {
+            this.showColumns(netReadFrom, wrongRestrictions, "RestrictionsThatAreNotZeroOrOne");
         }
         List<String> wrongColumns = ColumnsThatDoNotAddUpToOne.in(netReadFrom);
         if (!wrongColumns.isEmpty()) {

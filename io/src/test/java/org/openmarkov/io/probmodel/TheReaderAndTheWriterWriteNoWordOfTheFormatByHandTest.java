@@ -62,7 +62,8 @@ class TheReaderAndTheWriterWriteNoWordOfTheFormatByHandTest {
             entry(": its canonical model has no table for the parent ", 1),
             entry(". It is opened with the table by default, in which ", 1),
             entry(" alone determines ", 1),
-            entry(": its canonical model has no table for the leak. It is opened with the leak by default.", 1));
+            entry(": its canonical model has no table for the leak. It is opened with the leak by default.", 1),
+            entry(" opened as ", 1));
 
     @Test
     void everyStringWithLettersOrDigitsIsInOneOfTheLists() throws Exception {

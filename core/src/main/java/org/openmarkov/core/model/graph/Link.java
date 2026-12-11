@@ -76,7 +76,9 @@ public class Link<T> implements ClassLocalizable, Cloneable {
      * construction, exactly 0 (incompatible) or 1 (compatible) — see
      * {@code LinkOperations.initializesRestrictionsPotential} and
      * {@code LinkOperations.setCompatibilityValue}. Restrictions can also be read from a file, so a
-     * value that is not exactly 0 or 1 is read as the nearer of the two.
+     * value that is not exactly 0 or 1 is read as the nearer of the two: the reader of ProbModelXML
+     * turns it into that one with {@link #compatibilityValueOf(double)}, so that every part of the
+     * program reads the table alike (error 510 of the pending list).
      */
     private static final double COMPATIBILITY_MIDPOINT = 0.5;
     
@@ -213,6 +215,16 @@ public class Link<T> implements ClassLocalizable, Cloneable {
      */
     private static boolean isCompatible(double compatibilityValue) {
         return compatibilityValue >= COMPATIBILITY_MIDPOINT;
+    }
+
+    /**
+     * @param compatibilityValue a value of a restrictions potential, such as one read from a file
+     *
+     * @return the value of the restrictions potential that means the same: 1 (compatible) or 0
+     * (incompatible) — see {@link #COMPATIBILITY_MIDPOINT}
+     */
+    public static double compatibilityValueOf(double compatibilityValue) {
+        return isCompatible(compatibilityValue) ? 1 : 0;
     }
     
     /*****

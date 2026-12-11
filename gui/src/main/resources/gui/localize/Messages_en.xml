@@ -176,6 +176,10 @@
         <Title value="Relevances that are not numbers"/>
         <Text value="The file of the network &quot;~&quot; gives these nodes a relevance that is not a number. They have been opened with the relevance by default."/>
     </RelevancesThatAreNotNumbers>
+    <RestrictionsThatAreNotZeroOrOne>
+        <Title value="Link restrictions that are not 0 or 1"/>
+        <Text value="The file of the network &quot;~&quot; gives the restrictions of these links values other than 0 (incompatible) and 1 (compatible). Each has been opened as the nearer of the two: below 0.5 as 0, from 0.5 up as 1."/>
+    </RestrictionsThatAreNotZeroOrOne>
     <EvidenceLeftOut>
         <Title value="Evidence left out"/>
         <Text value="The evidence of the file has been loaded for the network &quot;~&quot;, except for what follows, which gives no finding."/>
