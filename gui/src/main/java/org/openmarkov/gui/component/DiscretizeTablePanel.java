@@ -943,9 +943,8 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
                 currentBelongsToLeft[limitsIndex] = limit.belongsToLeft;
             }
             case ModifiedValue.NumDouble numDouble -> {
-                double roundedValue = Util.roundWithPrecision(numDouble.value, Double.toString(precision));
+                currentLimits[limitsIndex] = Util.roundWithPrecision(numDouble.value, Double.toString(precision));
                 correctLimits(limitsIndex, currentLimits, currentBelongsToLeft, precision, limitsIndex);
-                currentLimits[limitsIndex] = roundedValue;
             }
         }
         PartitionedInterval newPartitionedInterval = new PartitionedInterval(currentLimits, currentBelongsToLeft);
