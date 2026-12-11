@@ -348,6 +348,9 @@ La \hyperref[nota:211]{nota~211} se vio al corregir el \hyperref[err:636]{error~
 \paragraph{Error y nota añadidos el 11 de diciembre}
 El \hyperref[err:638]{error~638} y la \hyperref[nota:212]{nota~212} se vieron al analizar el diseño de los árboles antes de corregir el \hyperref[err:480]{error~480}: son otros dos métodos del árbol que entran por las referencias para cambiar lo que encuentran, como \texttt{addVariable}.
 
+\paragraph{Errores de la versión en C++ y Qt añadidos el 11 de diciembre}
+Los \hyperref[err:639]{errores~639} a \hyperref[err:650]{650} y las \hyperref[nota:213]{notas~213} y \hyperref[nota:214]{214} se encontraron al llevar a la versión en C++ y Qt los commits de \texttt{c1482d43} a \texttt{c8c50e72}, del 8 al 11 de diciembre: los \hyperref[err:639]{errores~639} a \hyperref[err:643]{643} y la \hyperref[nota:213]{nota~213}, al traer por fin la tabla del dominio de un nodo (\texttt{6b74e5d8}, del 26 de noviembre), que esperaba a los arreglos de los \hyperref[err:462]{errores~462} y \hyperref[err:463]{463}; el \hyperref[err:644]{644}, al traer \texttt{8faf6a83}, el arreglo del \hyperref[err:629]{629}; el \hyperref[err:645]{645} y el \hyperref[err:646]{646}, al traer \texttt{746dcb7a} y portar lo que miran las ediciones de enlaces y de propósito; los \hyperref[err:647]{647} a \hyperref[err:649]{649} y la \hyperref[nota:214]{nota~214}, al traer el menú nuevo del árbol de decisión (\texttt{980ba8ab}); y el \hyperref[err:650]{650}, al traer \texttt{34a7f3bf}, las listas de distribuciones. Todos menos el 644 se han comprobado ejecutándolos, con el código de \texttt{c8c50e72} y los generadores de esa versión; el 644, leyendo el código. Las líneas citadas son las de \texttt{5e824302}, que solo se diferencia de \texttt{c8c50e72} en esta lista. Otro fallo visto allí, que un suceso con padres pueda pasar a ser el inicial, ya estaba en la lista: es el \hyperref[err:484]{error~484}, cuya ficha dice ahora también que «Initial event» se acepta en un nodo que no es un suceso. Y otros dos no entran, porque la aplicación es solo en inglés: los textos de las distribuciones y de las 26 relaciones que se nombran desde el 10 de diciembre, y los de las entradas nuevas del menú del árbol, que solo faltan en los ficheros en castellano.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -401,10 +404,10 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{636 errores}; 492 de ellos son defectos nuevos: 123 encontrados al
-comprobar o corregir los demás, 144 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar y 1 que vio Manuel Arias en la consola al usar el programa. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 575 pequeños, 58 medios y 1 grandes.
-De los 636, 499 están ya corregidos y 2 están cerrados sin arreglo.
-El apéndice recoge además 212 notas con lo que se comprobó y no entra en la lista.
+La lista tiene \textbf{648 errores}; 504 de ellos son defectos nuevos: 123 encontrados al
+comprobar o corregir los demás, 156 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar y 1 que vio Manuel Arias en la consola al usar el programa. \textbf{80} necesitan antes una decisión del equipo. Por esfuerzo estimado: 587 pequeños, 58 medios y 1 grandes.
+De los 648, 499 están ya corregidos y 2 están cerrados sin arreglo.
+El apéndice recoge además 214 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
 \begin{tabular}{@{}lr@{}}
@@ -414,19 +417,19 @@ El apéndice recoge además 212 notas con lo que se comprobó y no entra en la l
 \ref{sec:potenciales}. Operaciones con potenciales & 3 \\
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 26 \\
-\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 61 \\
-\ref{sec:restricciones}. Restricciones de red & 4 \\
+\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 62 \\
+\ref{sec:restricciones}. Restricciones de red & 5 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
-\ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 30 \\
+\ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 32 \\
 \ref{sec:temporal}. Modelos temporales y evolución temporal & 23 \\
 \ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 49 \\
 \ref{sec:des}. Simulación de sucesos discretos & 38 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 74 \\
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 62 \\
-\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 82 \\
-\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 48 \\
-\ref{sec:textos}. Textos y títulos que se ven mal & 35 \\
+\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 87 \\
+\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 50 \\
+\ref{sec:textos}. Textos y títulos que se ven mal & 36 \\
 \ref{sec:rendimiento}. Rendimiento & 5 \\
 \ref{sec:amua}. Exportación a Amua & 11 \\
 \ref{sec:construccion}. Construcción del programa & 7 \\
@@ -544,11 +547,13 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:617]{617} & \textcolor{corregidoverde}{\textbf{Corregido}} · Desde e8853177, abrir el menú de un enlace deja las utilidades de la red sin su intervalo & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:624]{624} & Siete casos de la prueba que deshace cada edición no comprueban nada: el fichero guardado no refleja su edición & \texttt{integration\allowbreak{}Tests} & S \hfill No\\
 \hyperref[err:627]{627} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cambiar un nodo de azar a utilidad en sus propiedades lo deja sin criterio, y «Copy» da un error inesperado & \texttt{gui}, \texttt{core} & S \hfill No\\
+\hyperref[err:639]{639} & Deshacer lo escrito en la tabla del dominio de un nodo no lo deshace & \texttt{gui}, \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:restricciones}.\ Restricciones de red}}\\
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:39]{39} & \textcolor{corregidoverde}{\textbf{Corregido}} · Ocho restricciones opcionales no llegan a ninguna red & \texttt{core} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:484]{484} & Un suceso con padres se puede marcar como suceso inicial, y la red deja de cumplir sus restricciones & \texttt{core} & S \hfill No\\
+\hyperref[err:645]{645} & Un enlace sin dirección cierra un ciclo o no según el orden en que se eligen sus nodos & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:inferencia}.\ Evidencia, inferencia y variables numéricas}}\\
 \hyperref[err:40]{40} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una variable numérica sin precisión se discretiza a un único valor cero & \texttt{core} & S \hfill No\\
 \hyperref[err:41]{41} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un hallazgo sobre un nodo numérico de azar hace fallar la propagación & \texttt{core} & M \hfill No\\
@@ -614,6 +619,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:491]{491} & Cancel en las opciones de inferencia no detiene el árbol de decisión & \texttt{gui} & S \hfill No\\
 \hyperref[err:492]{492} & Tras rechazar un nombre repetido de agente o de criterio, la tabla se queda con él y la siguiente edición cambia otro & \texttt{gui} & S \hfill No\\
 \hyperref[err:571]{571} & En las ventanas de la estrategia óptima y de la intervención, el botón derecho o el doble clic en una rama da un error no previsto & \texttt{gui}, \texttt{core} & S \hfill No\\
+\hyperref[err:647]{647} & Desde 980ba8ab, la ventana del árbol de decisión ya no puede ampliar el árbol más allá de los cinco niveles con que se abre & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:649]{649} & «Expand all children» se apaga con los hijos abiertos aunque los nietos estén plegados & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:temporal}.\ Modelos temporales y evolución temporal}}\\
 \hyperref[err:67]{67} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con evidencia, las curvas de la evolución temporal no suman uno & \texttt{inference} & M \hfill No\\
 \hyperref[err:68]{68} & \textcolor{corregidoverde}{\textbf{Corregido}} · La evolución temporal de una variable que empieza en el ciclo 1 falla & \texttt{inference} & S \hfill No\\
@@ -990,6 +997,11 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:584]{584} & Con varios enlaces seleccionados, «Remove restrictions» y «Edit restrictions» actúan sobre otro enlace, no sobre el pulsado & \texttt{gui} & S \hfill No\\
 \hyperref[err:592]{592} & Una «Probability distribution» recién creada enseña «1» en cada parámetro y calcula con 0 & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:595]{595} & Si el puntero aún no ha pasado por un lienzo, la primera tecla no cuenta para los atajos: el primer Escape no deja la herramienta de crear nodos & \texttt{gui} & S \hfill No\\
+\hyperref[err:640]{640} & Con precisión 0.25 o 0.5, un límite de diez millones o más se redondea a un número un millón de veces menor, o falla & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:641]{641} & Con una precisión que no es un número finito, escribir un límite en la tabla del dominio acaba en NumberFormatException & \texttt{gui}, \texttt{core} & S \hfill No\\
+\hyperref[err:642]{642} & En la tabla del dominio se puede escribir en la columna de la coma, y lo escrito cambia el límite de arriba & \texttt{gui} & S \hfill No\\
+\hyperref[err:643]{643} & Un límite de diez millones o más se enseña con su exponente cortado: 20 000 000 se lee «2.0» & \texttt{gui} & S \hfill No\\
+\hyperref[err:650]{650} & La ventana del nodo ofrece para un número dos distribuciones que no valen para un número & \texttt{gui}, \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
 \hyperref[err:172]{172} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Edits history» deja un núcleo al cien por cien y puede colgar el programa & \texttt{full} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -1039,6 +1051,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:630]{630} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con la pestaña de un árbol de decisión delante, las opciones del nodo seleccionado y «Auto-arrange network» siguen encendidas, y pulsarlas acaba en un puntero nulo & \texttt{gui} & S \hfill No\\
 \hyperref[err:632]{632} & \textcolor{corregidoverde}{\textbf{Corregido}} · La licencia de \texttt{com.\allowbreak{}github.\allowbreak{}rwl.\allowbreak{}optimization:1.3} no se abre desde el menú «Help»: acaba en «Unexpected error» & \texttt{gui} & S \hfill No\\
 \hyperref[err:633]{633} & \textcolor{corregidoverde}{\textbf{Corregido}} · Los mensajes de depuración del registro llenan la consola al usar el programa: cada clic o tecla en el editor de la red escribe varias líneas & \texttt{core} & S \hfill No\\
+\hyperref[err:644]{644} & En las propiedades de un nodo, la casilla «Always observed» o el propósito que la red rechaza se quedan puestos & \texttt{gui} & S \hfill No\\
+\hyperref[err:648]{648} & Dos entradas del menú del árbol de decisión no tienen letra para elegirlas con el teclado & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:textos}.\ Textos y títulos que se ven mal}}\\
 \hyperref[err:177]{177} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ayuda de atajos da dos teclas equivocadas, y una cierra el programa & \texttt{gui} & S \hfill No\\
 \hyperref[err:178]{178} & \textcolor{corregidoverde}{\textbf{Corregido}} · Pegar un nodo de sucesos donde no se admite da «\texttt{\textgreater\textgreater\textgreater{}\ eventNode\ is\ null\ \textless\textless\textless}» & \texttt{core} & S \hfill No\\
@@ -1075,6 +1089,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:588]{588} & \textcolor{corregidoverde}{\textbf{Corregido}} · El aviso de un ProbModelXML con una versión no admitida acaba en dos puntos & \texttt{core}, \texttt{io} & S \hfill No\\
 \hyperref[err:619]{619} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una restricción sin nombre en un .pgmx se rechaza con «\texttt{\textgreater\textgreater\textgreater{}\ constraintName\ is\ null\ \textless\textless\textless}» & \texttt{io} & S \hfill No\\
 \hyperref[err:631]{631} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ventana de la relación se titula siempre «Edit probability», aunque el menú que la abre diga «Edit utility ...» o «View ...» & \texttt{gui} & S \hfill No\\
+\hyperref[err:646]{646} & El aviso de que solo puede haber un suceso inicial dice «multiple» también cuando hay uno, y le falta un verbo & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:rendimiento}.\ Rendimiento}}\\
 \hyperref[err:189]{189} & \textcolor{corregidoverde}{\textbf{Corregido}} · Entrar en modo inferencia con una red grande congela la ventana & \texttt{gui} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:190]{190} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cada resultado de una operación sobre tablas reserva una tabla que tira & \texttt{core} & S \hfill No\\
@@ -6082,6 +6097,42 @@ Que \texttt{Change\allowbreak{}Node\allowbreak{}Type\allowbreak{}Edit}, al conve
 
 Prueba: en \texttt{DAN-\allowbreak{}3-\allowbreak{}test-\allowbreak{}problem-\allowbreak{}1-\allowbreak{}0.\allowbreak{}pgmx}, tras cambiar \texttt{Symptom} a utilidad, el nodo tiene el criterio de la red y la copia profunda de la red no falla; al deshacer, vuelve a ser de azar y sin criterio.
 
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{638}
+\subsection[Deshacer lo escrito en la tabla del dominio de un nodo no lo deshace]{En la tabla del dominio de un nodo, escribir un límite o escoger un corchete cambia los límites de la variable antes de hacer la edición que los cambia, y la foto de la red con la que se deshace ya lleva el cambio: «Undo» está encendido y no devuelve nada}\label{err:639}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui, core
+\fichakey{Paquete}org.openmarkov.gui.component; org.openmarkov.gui.dialog.node; org.openmarkov.core.model.network; org.openmarkov.core.action.base
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/DiscretizeTablePanel.java:937-952} \newline \path{core/src/main/java/org/openmarkov/core/model/network/PartitionedInterval.java:55-57, 180-192} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDomainValuesTablePanel.java:986-1063} \newline \path{core/src/main/java/org/openmarkov/core/action/base/PNESupport.java:113-117, 163-175} \newline \path{core/src/main/java/org/openmarkov/core/action/base/EditsHistory.java:170-183}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8c50e72} (11-12-2026) y el generador \texttt{Domain\allowbreak{}Table.\allowbreak{}java} de la versión en C++ y Qt: una \texttt{Discretize\allowbreak{}Table\allowbreak{}Panel} sobre el nodo de una red que guarda la historia, un texto escrito en una casilla por el modelo de la tabla, y \texttt{undo}. Lo que pasa cuando hay otra edición antes, y al escoger otra precisión, se ha leído en el código, sin ejecutarlo. Las líneas citadas son las de \texttt{5e824302}, que solo cambia esta lista
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:462]{error~462}, \hyperref[err:463]{error~463}
+\end{ficha}
+\paragraph{Qué pasa}
+Desde \texttt{6b74e5d8} se puede volver a escribir en la tabla del dominio de un nodo. \texttt{Discretize\allowbreak{}Table\allowbreak{}Panel.\allowbreak{}table\allowbreak{}Changed} toma la lista de los límites y la de a qué lado pertenece cada uno que tiene la variable (líneas 937 y 939), y \texttt{Partitioned\allowbreak{}Interval.\allowbreak{}get\allowbreak{}Limits} y \texttt{get\allowbreak{}Belongs\allowbreak{}To\allowbreak{}Left\allowbreak{}Side} devuelven las suyas, no una copia (líneas 180-192). Escribe en ellas el límite nuevo, o el lado nuevo si se escoge un corchete (líneas 941-949), y solo después hace \texttt{Partitioned\allowbreak{}Interval\allowbreak{}Edit} con unos tramos hechos de esas mismas listas (líneas 950-952). Cuando la edición empieza, la variable ya tiene el cambio.
+
+Desde que el historial deshace con fotos de la red (\texttt{4217e812}), la foto de antes de una edición se toma al empezarla (\texttt{PNESupport.\allowbreak{}execute}, líneas 113-117), y aquí ya lleva los límites nuevos: la edición no cambia nada que la foto no tenga. «Undo» está encendido y, al pulsarlo, los límites se quedan como están.
+
+Medido con una variable discretizada en «low» de 0 a 10, «medium» de 10 a 20 y «high» de 20 a 30, en una red sin otras ediciones:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+«medium» hasta 40              [0, 10, 40, 40]    tras «Undo»: [0, 10, 40, 40]
+«high» desde 5                 [0, 4.9, 5, 30]    tras «Undo»: [0, 4.9, 5, 30]
+«(» al principio de «low»      «low» abierto      tras «Undo»: abierto
+\end{Verbatim}
+
+Si hay otra edición antes, el cambio no se pierde, pero va a otro sitio: \texttt{PNESupport.\allowbreak{}state\allowbreak{}Now} (líneas 163-175) ve que la red ha cambiado sin una edición y se lo suma a la última que se hizo (\texttt{Edits\allowbreak{}History.\allowbreak{}join}, líneas 170-183). El primer «Undo» no hace nada, y el segundo deshace a la vez esa edición anterior y los límites. Esto se ha leído en el código, sin medirlo.
+
+Escoger otra precisión en la pestaña del dominio hace lo mismo: \texttt{Node\allowbreak{}Domain\allowbreak{}Values\allowbreak{}Table\allowbreak{}Panel.\allowbreak{}item\allowbreak{}State\allowbreak{}Changed} hace la \texttt{Precision\allowbreak{}Edit} (líneas 986-1006), redondea los límites en las listas de la variable (líneas 1014-1057) y después hace su \texttt{Partitioned\allowbreak{}Interval\allowbreak{}Edit} (líneas 1058-1063). Según el código, el redondeo se suma a la edición de la precisión: el primer «Undo» no hace nada, y el segundo devuelve la precisión y los límites. Leído, no medido.
+
+Se vio al llevar la tabla del dominio a la versión en C++ y Qt, midiendo qué hace deshacer después de escribir en ella.
+\paragraph{Cómo arreglarlo}
+Que \texttt{table\allowbreak{}Changed} y \texttt{item\allowbreak{}State\allowbreak{}Changed} trabajen sobre copias de las dos listas (\texttt{get\allowbreak{}Limits(\allowbreak{}).\allowbreak{}clone(\allowbreak{})} y \texttt{get\allowbreak{}Belongs\allowbreak{}To\allowbreak{}Left\allowbreak{}Side(\allowbreak{}).\allowbreak{}clone(\allowbreak{})}) y dejen que sea la edición la que cambie la variable. Más a fondo, que los dos métodos de \texttt{Partitioned\allowbreak{}Interval} devuelvan copias, como ya copia su constructor lo que recibe (líneas 55-57); antes hay que cambiar a quien escribe en ellas a propósito, como \texttt{Revelation\allowbreak{}Interval\allowbreak{}Edit} (líneas 93 y 101), que lo hace dentro de su edición.
+
+Prueba: en la red de \emph{Medido}, escribir 40 como final de «medium» y deshacer deja [0, 10, 20, 30]; con otra edición antes, el primer «Undo» devuelve los límites y el segundo deshace la otra edición.
+
 
 \section{Restricciones de red}\label{sec:restricciones}
 
@@ -6345,15 +6396,17 @@ Tras decidir, vaciar la lista \texttt{WITHOUT\_\allowbreak{}A\_\allowbreak{}NETW
 \fichakey{Módulo}core
 \fichakey{Paquete}org.openmarkov.core.action.core; org.openmarkov.core.model.network.constraint
 \fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/core/PurposeEdit.java:51-62} \newline \path{core/src/main/java/org/openmarkov/core/model/network/constraint/OnlyOneOrphanInitialEvent.java:22-29} \newline \path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/AddLinkEdit.java:150-155} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:832-845}
-\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{1d2aee5a} (2-12-2026): sobre \path{io/src/test/resources/DES-illness.pgmx}, el \texttt{Purpose\allowbreak{}Edit} que lanza el desplegable «Purpose» al elegir «Initial event» en el nodo «Checkup», que tiene padres, y después \texttt{get\allowbreak{}Constraint\allowbreak{}Violations}, la comprobación de la red entera. Que esa comprobación la hagan el paso a modo inferencia y la apertura de un fichero se ha leído en \texttt{Inference\allowbreak{}Handler.\allowbreak{}toggle\allowbreak{}Working\allowbreak{}Mode} y en \texttt{Network\allowbreak{}File\allowbreak{}Handler}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{1d2aee5a} (2-12-2026): sobre \path{io/src/test/resources/DES-illness.pgmx}, el \texttt{Purpose\allowbreak{}Edit} que lanza el desplegable «Purpose» al elegir «Initial event» en el nodo «Checkup», que tiene padres, y después \texttt{get\allowbreak{}Constraint\allowbreak{}Violations}, la comprobación de la red entera. Que esa comprobación la hagan el paso a modo inferencia y la apertura de un fichero se ha leído en \texttt{Inference\allowbreak{}Handler.\allowbreak{}toggle\allowbreak{}Working\allowbreak{}Mode} y en \texttt{Network\allowbreak{}File\allowbreak{}Handler}. Medido otra vez el 11-12-2026, sin ventana, con el código de \texttt{c8c50e72} y el generador \texttt{Links\allowbreak{}Refused.\allowbreak{}java} de la versión en C++ y Qt, sobre una red de sucesos hecha en código: con ningún otro suceso inicial, se acepta hacer inicial a un suceso con padres y a un nodo de azar
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:37]{error~37}, \hyperref[nota:153]{nota~153}
+\fichakey{Relacionados}\hyperref[err:37]{error~37}, \hyperref[nota:153]{nota~153}, \hyperref[err:644]{error~644}, \hyperref[err:646]{error~646}
 \end{ficha}
 \paragraph{Qué pasa}
 Las redes de sucesos llevan la restricción \texttt{Only\allowbreak{}One\allowbreak{}Orphan\allowbreak{}Initial\allowbreak{}Event}: como mucho un suceso con el propósito «Initial event», y sin padres. El editor rechaza un segundo suceso inicial, y \texttt{Add\allowbreak{}Link\allowbreak{}Edit} rechaza dar un padre al suceso inicial; pero el desplegable «Purpose» de las propiedades deja marcar como inicial un suceso que ya tiene padres. La red queda incumpliendo la restricción, y lo que la comprueba entera la rechaza: el paso a modo inferencia se para con el mensaje de la restricción, y al volver a abrir el fichero guardado sale el aviso de restricciones incumplidas (leído). La simulación no cambia: no mira el propósito (el campo \texttt{initial} de \texttt{Event\allowbreak{}Record} no lo lee nadie).
 
 Por qué pasa: \texttt{Purpose\allowbreak{}Edit.\allowbreak{}check\allowbreak{}Constraints\allowbreak{}Will\allowbreak{}Be\allowbreak{}Met} solo comprueba la mitad «uno solo» de la regla; la mitad «sin padres», que sí comprueba \texttt{Only\allowbreak{}One\allowbreak{}Orphan\allowbreak{}Initial\allowbreak{}Event.\allowbreak{}check\allowbreak{}Prob\allowbreak{}Net}, falta.
+
+Tampoco mira que el nodo sea un suceso: el desplegable ofrece «Initial event» a cualquier nodo, y a un nodo de azar se le acepta (medido el 11-12-2026 con el código de \texttt{c8c50e72}, en una red de sucesos hecha en código). Eso no rompe la restricción, que solo cuenta los sucesos, pero el propósito no significa nada en un nodo que no es un suceso. Lo vio la versión en C++ y Qt al llevar \texttt{746dcb7a} (fallo 460 de su registro), y el mensaje con que se rechaza un segundo suceso inicial tiene su propio error, el \hyperref[err:646]{646}.
 
 Medido:
 
@@ -6367,9 +6420,40 @@ There can be only one orphan event node which the purpose of initial, but multip
 AddLinkEdit(Sex -> Checkup): refused
 \end{Verbatim}
 \paragraph{Cómo arreglarlo}
-Que \texttt{Purpose\allowbreak{}Edit.\allowbreak{}check\allowbreak{}Constraints\allowbreak{}Will\allowbreak{}Be\allowbreak{}Met} rechace también «Initial event» en un nodo de suceso con padres. De paso, que al contar los sucesos iniciales deje fuera el propio nodo: hoy volver a darle a un suceso inicial su mismo propósito se rechazaría (medido), aunque el desplegable no lo pide nunca. Los otros caminos que pueden romper la regla ya la miran: \texttt{Add\allowbreak{}Link\allowbreak{}Edit} con su propia comprobación, e \texttt{Invert\allowbreak{}Link\allowbreak{}Edit}, \texttt{Change\allowbreak{}Node\allowbreak{}Type\allowbreak{}Edit} y \texttt{Paste\allowbreak{}Edit} con la de la red entera.
+Que \texttt{Purpose\allowbreak{}Edit.\allowbreak{}check\allowbreak{}Constraints\allowbreak{}Will\allowbreak{}Be\allowbreak{}Met} rechace también «Initial event» en un nodo de suceso con padres, y en un nodo que no es un suceso. De paso, que al contar los sucesos iniciales deje fuera el propio nodo: hoy volver a darle a un suceso inicial su mismo propósito se rechazaría (medido), aunque el desplegable no lo pide nunca. Los otros caminos que pueden romper la regla ya la miran: \texttt{Add\allowbreak{}Link\allowbreak{}Edit} con su propia comprobación, e \texttt{Invert\allowbreak{}Link\allowbreak{}Edit}, \texttt{Change\allowbreak{}Node\allowbreak{}Type\allowbreak{}Edit} y \texttt{Paste\allowbreak{}Edit} con la de la red entera.
 
 Prueba: en \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}, dar a «Checkup» el propósito «Initial event» se rechaza; en una red con un suceso sin padres, dárselo se acepta, y un segundo suceso inicial se sigue rechazando.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{644}
+\subsection[Un enlace sin dirección cierra un ciclo o no según el orden en que se eligen sus nodos]{Al añadir un enlace sin dirección, la regla de no tener ciclos se mira como si el enlace fuera del primer nodo al segundo: el mismo enlace se rechaza por cerrar un ciclo o se acepta según el orden de sus nodos, y uno de un nodo a sí mismo siempre «cierra un ciclo»}\label{err:645}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.action.base.linkEdits; org.openmarkov.core.model.graph
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/AddLinkEdit.java:91-105, 164-165} \newline \path{core/src/main/java/org/openmarkov/core/model/graph/Graph.java:345-351}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8c50e72} (11-12-2026) y el generador \texttt{Links\allowbreak{}Refused.\allowbreak{}java} de la versión en C++ y Qt: una red de Markov hecha en código con A~---~B y B~→~C (un enlace con dirección que la ventana no deja poner en una red de Markov), y \texttt{Add\allowbreak{}Link\allowbreak{}Edit} del enlace sin dirección de B a C y de C a B. Lo del enlace de un nodo a sí mismo se ha leído en el código. Las líneas citadas son las de \texttt{5e824302}, que solo cambia esta lista
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Add\allowbreak{}Link\allowbreak{}Edit.\allowbreak{}check\allowbreak{}Constraints\allowbreak{}Will\allowbreak{}Be\allowbreak{}Met} mira \texttt{No\allowbreak{}Cycle} preguntando si hay un camino con dirección del segundo nodo al primero, \texttt{exists\allowbreak{}Path(\allowbreak{}node2, node1, true, …)} (líneas 91-97), sin mirar si el enlace tiene dirección. Otras dos comprobaciones de justo debajo sí lo miran: \texttt{Every\allowbreak{}Cycle\allowbreak{}Has\allowbreak{}An\allowbreak{}Event} (línea 98) y \texttt{No\allowbreak{}Always\allowbreak{}Observed\allowbreak{}Descendant\allowbreak{}Of\allowbreak{}Decision} (línea 164). Un enlace sin dirección no cierra ningún ciclo dirigido, pero se mira como si fuera del primer nodo al segundo: con B~→~C en la red, el enlace sin dirección de C a B se rechaza con \texttt{There\allowbreak{}Is\allowbreak{}ACycle}, y el de B a C, que es el mismo enlace, no. Y uno sin dirección de un nodo a sí mismo siempre «cierra un ciclo», porque \texttt{Graph.\allowbreak{}exists\allowbreak{}Path} da cierto cuando los dos nodos son el mismo (líneas 349-351).
+
+Medido, en la red de Markov con A~---~B y B~→~C:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+sin dirección, de B a C   DirectedLinkCannotMatchAnUndirectedLink
+sin dirección, de C a B   DirectedLinkCannotMatchAnUndirectedLink, ThereIsACycle
+sin dirección, de A a C   accepted
+\end{Verbatim}
+
+Lo que llega a ver un usuario es poco, porque ninguna red que la ventana deje hacer mezcla las dos clases de enlace: las de Markov solo admiten enlaces sin dirección, y las demás, solo con dirección. Leído en el código: en una red de Markov, un enlace de un nodo a sí mismo se rechaza por dos motivos, \texttt{No\allowbreak{}Self\allowbreak{}Loop} y \texttt{No\allowbreak{}Cycle}, en lugar de por uno.
+
+Se vio al llevar \texttt{746dcb7a} a la versión en C++ y Qt, al medir qué rechaza cada restricción al dibujar un enlace.
+\paragraph{Cómo arreglarlo}
+Mirar \texttt{No\allowbreak{}Cycle} solo cuando el enlace tiene dirección, como hace \texttt{Every\allowbreak{}Cycle\allowbreak{}Has\allowbreak{}An\allowbreak{}Event} justo debajo.
+
+Prueba: en la red de \emph{Medido}, los enlaces sin dirección de B a C y de C a B se rechazan por los mismos motivos, ninguno por \texttt{There\allowbreak{}Is\allowbreak{}ACycle}; en una red de Markov, uno de A a sí mismo se rechaza solo por \texttt{No\allowbreak{}Self\allowbreak{}Loop}.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Evidencia, inferencia y variables numéricas}\label{sec:inferencia}
@@ -9626,6 +9710,56 @@ Medido:
 Las dos ventanas enseñan un resultado, que no se edita: abrir el árbol sin menú de edición y sin el doble clic que abre la hoja. Pasar el tercer parámetro, \texttt{read\allowbreak{}Only}, a \texttt{true} no basta hoy: en solo lectura el oyente del ratón sigue construyendo los menús (\hyperref[err:550]{error~550}), y el menú ya falla al construirse. Que el oyente no haga nada en solo lectura arregla las dos cosas.
 
 Prueba: en «Optimal strategy» de \texttt{ID-\allowbreak{}decide-\allowbreak{}test.\allowbreak{}pgmx}, el clic derecho y el doble clic en cualquier rama no lanzan nada ni cambian el árbol; en «Intervention» de \texttt{ID-\allowbreak{}CEA-\allowbreak{}test-\allowbreak{}2therapies.\allowbreak{}pgmx}, tampoco.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{646}
+\subsection[Desde 980ba8ab, la ventana del árbol de decisión ya no puede ampliar el árbol más allá de los cinco niveles con que se abre]{Desde \texttt{980ba8ab}, «Expand next level» y «Expand all levels» del menú del árbol de decisión solo abren las filas que el árbol ya tiene, y con todo abierto se apagan diciendo «Already expanded to the maximum depth»; en un árbol más hondo que los cinco niveles con que se construye, los nodos cortados siguen marcados como que se puede seguir, y ya no hay manera de seguir}\label{err:647}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.window.decisiontree; org.openmarkov.gui.window.decisiontree.elements; org.openmarkov.java.swing
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/decisiontree/DecisionTreeEditor.java:61-66, 177-188, 218-241} \newline \path{gui/src/main/java/org/openmarkov/gui/window/decisiontree/TreeContextualMenu.java:115-153} \newline \path{gui/src/main/java/org/openmarkov/gui/window/decisiontree/elements/DecisionTreeNodePanel.java:98-114} \newline \path{gui/src/main/java/org/openmarkov/java/swing/JTreeUtils.java:122} \newline \path{inference/src/main/java/org/openmarkov/inference/decisiontree/operation/DecisionTreeManagerImpl.java:83}
+\fichakey{Comprobado}Ejecutándolo con el código de \texttt{c8c50e72} (11-12-2026), en inglés y en una pantalla aparte: el generador \texttt{Decision\allowbreak{}Tree\allowbreak{}Menus.\allowbreak{}java} de la versión en C++ y Qt abre el árbol de decisión de varias redes, lee su menú y pulsa sus entradas; y \texttt{Decision\allowbreak{}Trees\allowbreak{}Shown.\allowbreak{}java}, sin ventana, vuelca el árbol antes y después de ampliarlo un nivel con \texttt{expand\allowbreak{}Levels}. Que el programa ya no llame a \texttt{expand\allowbreak{}Levels}, buscado en \texttt{5e824302}, cuyas líneas son las citadas
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}\textcolor{decisionrojo}{\textbf{Sí.}} Qué deben hacer «Expand next level» y «Expand all levels» con un árbol que tiene nodos cortados, o si hace falta otra entrada para ampliarlo
+\fichakey{Relacionados}\hyperref[err:649]{error~649}
+\end{ficha}
+\paragraph{Qué pasa}
+La ventana construye el árbol cinco niveles de hondo (\texttt{DEFAULT\_\allowbreak{}DEPTH}, \texttt{Decision\allowbreak{}Tree\allowbreak{}Editor}, líneas 177-188) y lo enseña abierto entero. Hasta \texttt{980ba8ab} (10-12-2026), «Expand next level» ampliaba un nivel cada hoja que se podía ampliar, con \texttt{Decision\allowbreak{}Tree\allowbreak{}Manager.\allowbreak{}expand\allowbreak{}Levels}, y «Expand all levels» lo ampliaba hasta el final. Desde ese commit, las dos abren filas que el árbol ya tiene (\texttt{JTree\allowbreak{}Utils.\allowbreak{}expand\allowbreak{}To\allowbreak{}Level}, desde \texttt{inference\allowbreak{}Expand\allowbreak{}Next\allowbreak{}Level} e \texttt{inference\allowbreak{}Expand\allowbreak{}All\allowbreak{}Levels}, líneas 218-241), y con todo abierto el menú las apaga, con la ayuda «Already expanded to the maximum depth» (\texttt{Tree\allowbreak{}Contextual\allowbreak{}Menu}, líneas 119-122 y 147-150). Nada del programa llama ya a \texttt{expand\allowbreak{}Levels}; solo las pruebas.
+
+En un árbol más hondo que cinco niveles, eso no es verdad. Los nodos cortados se siguen pintando más oscuros y con puntos suspensivos detrás de su valor (\texttt{Decision\allowbreak{}Tree\allowbreak{}Node\allowbreak{}Panel}, líneas 98-114, desde \texttt{03521f9c}), que es la manera de decir que se puede seguir, y no hay manera de seguir. El Javadoc de \texttt{inference\allowbreak{}Expand\allowbreak{}Next\allowbreak{}Level} sigue diciendo que amplía las hojas (líneas 218-220), y el de la clase, que el menú deja «expand the next level or all the levels» (líneas 61-66).
+
+Medido en \texttt{DAN-\allowbreak{}dating.\allowbreak{}pgmx}: el árbol se abre entero, con 109 filas, y el menú tiene «Expand next level» y «Expand all levels» apagadas; ampliar ese mismo árbol un nivel con \texttt{expand\allowbreak{}Levels}, lo que hacía «Expand next level» antes de \texttt{980ba8ab}, le añade nodos: su volcado pasa de 165 líneas a 261.
+
+Se vio al llevar \texttt{980ba8ab} a la versión en C++ y Qt.
+\paragraph{Cómo arreglarlo}
+Que «Expand next level», cuando todo lo que el árbol tiene ya está abierto, amplíe un nivel las hojas cortadas con \texttt{expand\allowbreak{}Levels}, como antes, y que «Expand all levels» lo amplíe hasta el final; o una entrada aparte que lo haga, encendida mientras quede algún nodo cortado (\texttt{Decision\allowbreak{}Tree\allowbreak{}Node.\allowbreak{}can\allowbreak{}Be\allowbreak{}Expanded}). Y poner al día los dos Javadoc.
+
+Prueba: en \texttt{DAN-\allowbreak{}dating.\allowbreak{}pgmx}, con el árbol abierto entero, la entrada que amplía el árbol está encendida y, pulsada, el árbol tiene los nodos de un nivel más; cuando ya no queda ningún nodo cortado, se apaga.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{648}
+\subsection[«Expand all children» se apaga con los hijos abiertos aunque los nietos estén plegados]{En el menú de una fila del árbol de decisión, «Expand all children» abre todo lo que cuelga de la fila, pero se apaga ---«Children are already expanded»--- en cuanto la fila y sus hijos están abiertos, aunque debajo queden filas plegadas}\label{err:649}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.java.swing; org.openmarkov.gui.window.decisiontree
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/java/swing/JTreeUtils.java:60-108} \newline \path{gui/src/main/java/org/openmarkov/gui/window/decisiontree/DecisionTreeEditor.java:302-313} \newline \path{gui/src/main/java/org/openmarkov/gui/window/decisiontree/TreeContextualMenu.java:188-198}
+\fichakey{Comprobado}Ejecutándolo con el código de \texttt{c8c50e72} (11-12-2026), en inglés y en una pantalla aparte, con el generador \texttt{Decision\allowbreak{}Tree\allowbreak{}Menus.\allowbreak{}java} de la versión en C++ y Qt, que pulsa las entradas del menú y lee el que sale en cada fila. Las líneas citadas son las de \texttt{5e824302}, que solo cambia esta lista
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:647]{error~647}
+\end{ficha}
+\paragraph{Qué pasa}
+La entrada (\texttt{Tree\allowbreak{}Contextual\allowbreak{}Menu}, líneas 188-198) hace \texttt{Decision\allowbreak{}Tree\allowbreak{}Editor.\allowbreak{}fully\allowbreak{}Expand\allowbreak{}Element}, que abre todo lo que cuelga de la fila (\texttt{JTree\allowbreak{}Utils.\allowbreak{}expand\allowbreak{}All\allowbreak{}Descendants}, líneas 60-79). Para apagarla pregunta a \texttt{is\allowbreak{}Fully\allowbreak{}Expanded} (\texttt{Decision\allowbreak{}Tree\allowbreak{}Editor}, líneas 311-313), que usa \texttt{JTree\allowbreak{}Utils.\allowbreak{}all\allowbreak{}Descendants\allowbreak{}Are\allowbreak{}Expanded} (líneas 81-108). A pesar de su nombre, ese método solo mira si la fila está abierta y si lo están sus hijos que tienen algo debajo; no baja más. Con los nietos plegados, la entrada sale apagada, con la ayuda «Children are already expanded», y haría algo.
+
+Medido en \texttt{ID-\allowbreak{}CEA-\allowbreak{}two-\allowbreak{}decisions.\allowbreak{}pgmx}: tras «Expand all levels» y dos veces «Collapse previous level», el primer nodo y sus tres ramas quedan abiertos y los tres nodos de debajo, plegados (7 de las 19 filas); en el menú de la primera fila, «Expand all children» está apagada. En \texttt{DAN-\allowbreak{}dating.\allowbreak{}pgmx}, igual, con 61 filas.
+
+Se vio al llevar \texttt{980ba8ab} a la versión en C++ y Qt.
+\paragraph{Cómo arreglarlo}
+Que \texttt{all\allowbreak{}Descendants\allowbreak{}Are\allowbreak{}Expanded} baje por todo lo que cuelga de la fila, como \texttt{expand\allowbreak{}All\allowbreak{}Descendants}, que es lo que hace la entrada; o, si se quería mirar solo los hijos, que la entrada abra solo los hijos y se llame y se explique así.
+
+Prueba: en \texttt{ID-\allowbreak{}CEA-\allowbreak{}two-\allowbreak{}decisions.\allowbreak{}pgmx}, con las filas de \emph{Medido}, «Expand all children» de la primera fila está encendida y, pulsada, abre las 19 filas; con todo abierto, se apaga.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Modelos temporales y evolución temporal}\label{sec:temporal}
@@ -26542,7 +26676,7 @@ Prueba: pintar un \texttt{Visual\allowbreak{}State} con escala 0,5 y luego con e
 \fichakey{Comprobado}Leyendo el código y ejecutándolo
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:40]{error~40}, \hyperref[err:207]{error~207}
+\fichakey{Relacionados}\hyperref[err:40]{error~40}, \hyperref[err:207]{error~207}, \hyperref[err:640]{error~640}, \hyperref[err:643]{error~643}
 \end{ficha}
 \paragraph{Qué pasa}
 En la pestaña de dominio del diálogo de propiedades de un nodo numérico o discretizado, la tabla de tramos muestra los límites como texto. Si la precisión de la variable no contiene un «1» (por ejemplo 0.0, 2.0 o 0.5), cada límite finito sale con un punto final colgando: \texttt{5.\allowbreak{}}, \texttt{10.\allowbreak{}}, \texttt{1234.\allowbreak{}}.
@@ -26948,7 +27082,7 @@ Prueba: en \texttt{Node\allowbreak{}Domain\allowbreak{}Values\allowbreak{}Table\
 \fichakey{Comprobado}Leyendo el código y ejecutándolo (el lector y el panel de la pestaña Domain, sin ventana); que el diálogo no llega a abrirse está leído en su código
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:207]{error~207}, \hyperref[err:111]{error~111}, \hyperref[err:263]{error~263}
+\fichakey{Relacionados}\hyperref[err:207]{error~207}, \hyperref[err:111]{error~111}, \hyperref[err:263]{error~263}, \hyperref[err:641]{error~641}
 \end{ficha}
 \paragraph{Qué pasa}
 Un fichero \texttt{.\allowbreak{}pgmx} escrito fuera del programa, con \texttt{\textless{}Precision\textgreater{}Na\allowbreak{}N\textless{}/\allowbreak{}Precision\textgreater{}}, \texttt{\textless{}Precision\textgreater{}Infinity\textless{}/\allowbreak{}Precision\textgreater{}} o \texttt{\textless{}Precision\textgreater{}-Infinity\textless{}/\allowbreak{}Precision\textgreater{}} en una variable, se abre sin ningún aviso. Pero «Node properties» sobre un nodo de azar, de decisión o de suceso con esa variable saca la ventana de error no previsto con \texttt{java.\allowbreak{}lang.\allowbreak{}Number\allowbreak{}Format\allowbreak{}Exception:\ Infinite\ or\ Na\allowbreak{}N}, y el diálogo del nodo no se abre. Nada del programa escribe una precisión así: solo se llega con un fichero hecho a mano o por otro programa. Antes de \texttt{fc06e94} (15-10-2026) el diálogo se abría, con el selector en «1».
@@ -27792,7 +27926,7 @@ Prueba: una utilidad creada en el editor ofrece los mismos 8 tipos que «Health 
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{6b74e5d8} (26-11-2026): una \texttt{Discretize\allowbreak{}Table\allowbreak{}Panel} con la variable, abierta su casilla como la abre la ventana, escrito el texto en su editor y cerrado este. Que la ventana enseñe la de los fallos imprevistos se ha leído en el código
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:463]{error~463}, \hyperref[err:347]{error~347}
+\fichakey{Relacionados}\hyperref[err:463]{error~463}, \hyperref[err:347]{error~347}, \hyperref[err:639]{error~639}, \hyperref[err:641]{error~641}, \hyperref[err:642]{error~642}
 \end{ficha}
 \paragraph{Qué pasa}
 Se llega con las propiedades de un nodo numérico o discretizado, pestaña «Domain», escribiendo en uno de los límites de un intervalo. Desde \texttt{6b74e5d8}, \texttt{table\allowbreak{}Changed} pregunta a \texttt{Modified\allowbreak{}Value.of} qué se ha escrito; si no es ni un número ni uno de los cuatro símbolos, la respuesta es \texttt{null}, y el \texttt{switch} de la línea 937, que no tiene un caso para \texttt{null}, lanza \texttt{Null\allowbreak{}Pointer\allowbreak{}Exception}. El dominio se queda como estaba. La coma decimal basta: \texttt{Double.value\allowbreak{}Of} solo entiende el punto. «NaN», que sí es un número para \texttt{Double.value\allowbreak{}Of}, acaba en \texttt{Number\allowbreak{}Format\allowbreak{}Exception} en \texttt{Util.round\allowbreak{}With\allowbreak{}Precision}. Hasta ese commit, lo que se escribía ahí se dejaba de lado.
@@ -27820,7 +27954,7 @@ Prueba: lo de \emph{Medido}: las tres últimas filas dejan el dominio y la casil
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{6b74e5d8} (26-11-2026): una \texttt{Discretize\allowbreak{}Table\allowbreak{}Panel} con la variable, abierta su casilla como la abre la ventana, escrito el texto en su editor y cerrado este. El dominio que queda se ha guardado con \texttt{PGMXWriter\_1\_0} y abierto con \texttt{PGMXReader}, y se ha preguntado a la variable el estado de cinco números (\texttt{get\allowbreak{}State\allowbreak{}Index})
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:462]{error~462}
+\fichakey{Relacionados}\hyperref[err:462]{error~462}, \hyperref[err:639]{error~639}
 \end{ficha}
 \paragraph{Qué pasa}
 Al escribir un límite que pasa al otro lado del siguiente, los demás se apartan para que sigan en orden: de eso se encarga \texttt{correct\allowbreak{}Limits}. Desde \texttt{6b74e5d8} se llama \emph{antes} de poner el límite nuevo en la lista (líneas 943 y 944), así que lo que compara son los de antes, que ya estaban en orden, y no mueve ninguno. \texttt{Partitioned\allowbreak{}Interval} exige los límites en orden, pero no lo comprueba. No sale ningún aviso, la red se guarda y se vuelve a abrir igual, y un número cae en un estado que no es el suyo o en ninguno.
@@ -28668,7 +28802,7 @@ Prueba: en la relación de «Onset» de \path{DES-illness.pgmx}, escribir \textt
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): la lista del selector, como la arma \texttt{Potential\allowbreak{}Edit\allowbreak{}Panel} con \texttt{Potential\allowbreak{}Utils.\allowbreak{}get\allowbreak{}Filtered\allowbreak{}Potential\allowbreak{}Classes}; la relación nueva creada como la crea el diálogo (\texttt{Potential\allowbreak{}Utils.\allowbreak{}instanciate\allowbreak{}Safely} con el papel de la actual, y \texttt{Set\allowbreak{}Potential\allowbreak{}Edit}), y la red evaluada con \texttt{VEEvaluation} (diagrama de influencia) o propagada con \texttt{VEPropagation} (red bayesiana)
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:382]{error~382}
+\fichakey{Relacionados}\hyperref[err:382]{error~382}, \hyperref[err:650]{error~650}
 \end{ficha}
 \paragraph{Qué pasa}
 «Sum» y «Product» son las relaciones de un nodo de utilidad que suma o multiplica las utilidades de sus padres. El selector de relaciones las ofrece también a cualquier nodo de azar numérico, de cualquier tipo de red salvo las de simulación de sucesos discretos. Si el usuario elige una:
@@ -28921,6 +29055,168 @@ Medido (las líneas «canvas got» van recortadas: de lo que el rastreador tiene
 Instalar el rastreador antes de que ningún lienzo reciba eventos, y no al comprobar el primer atajo: por ejemplo, cargar \texttt{Global\allowbreak{}Input\allowbreak{}Tracker} al crear la ventana principal, o en el constructor de \texttt{Binding\allowbreak{}Command\allowbreak{}Reactor}, que corre al crear cada lienzo, antes de que se vea. Hecho esto, las dos pruebas de arriba ya no necesitan su línea.
 
 Prueba: en un proceso nuevo, en cuanto existe el primer lienzo y antes de ningún evento, los oyentes de \texttt{Toolkit.\allowbreak{}get\allowbreak{}AWT\allowbreak{}Event\allowbreak{}Listeners} incluyen el del rastreador; y con pantalla, en el caso de arriba, el primer Escape devuelve la herramienta de señalar.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{639}
+\subsection[Con precisión 0.25 o 0.5, un límite de diez millones o más se redondea a un número un millón de veces menor, o falla]{Con una precisión de 0.25 o de 0.5, \texttt{Util.\allowbreak{}round\allowbreak{}With\allowbreak{}Precision} corta el texto del número sin ver que desde diez millones lleva exponente: en la tabla del dominio, 20\,000\,000 escrito como límite se queda en 2, y con 0.25 acaba en \texttt{Number\allowbreak{}Format\allowbreak{}Exception}}\label{err:640}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, gui
+\fichakey{Paquete}org.openmarkov.core.model.network; org.openmarkov.gui.component; org.openmarkov.gui.dialog.node
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/Util.java:183-226} \newline \path{gui/src/main/java/org/openmarkov/gui/component/DiscretizeTablePanel.java:946, 1019} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDomainValuesTablePanel.java:519, 1018, 1055}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8c50e72} (11-12-2026) y el generador \texttt{Domain\allowbreak{}Table.\allowbreak{}java} de la versión en C++ y Qt: \texttt{round\allowbreak{}With\allowbreak{}Precision} con 49 números y 15 precisiones (735 casos), y la tabla del dominio de una variable con precisión 0.5. Que la ventana no ofrezca esas dos precisiones, leído en \texttt{5e824302}, cuyas líneas son las citadas; que ninguna red del repositorio las tenga, buscado en sus \texttt{<Precision>}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:156]{error~156}, \hyperref[err:169]{error~169}, \hyperref[err:643]{error~643}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Util.\allowbreak{}round\allowbreak{}With\allowbreak{}Precision(\allowbreak{}double, String)} redondea de dos maneras. Con una precisión de «0.25» o de «0.5» (líneas 190-195) busca el múltiplo más cercano, lo pasa a texto con \texttt{Double.\allowbreak{}to\allowbreak{}String} y corta el texto a uno o dos decimales después del punto (líneas 208-223). Desde diez millones, \texttt{Double.\allowbreak{}to\allowbreak{}String} escribe el número con exponente ---«2.0E7»---, y el corte se lleva el exponente: queda un número un millón de veces menor, o más. Con 0.25, el corte de 20\,000\,000 deja «2.0E», que no es un número, y \texttt{Double.\allowbreak{}parse\allowbreak{}Double} lanza \texttt{Number\allowbreak{}Format\allowbreak{}Exception} (línea 224). Con 10\textsuperscript{20}, además, \texttt{Math.\allowbreak{}round} se queda en el mayor \texttt{long}.
+
+Medido (de los 735 casos, los de diez millones o más):
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+                con 0.5    con 0.25
+12345678.9      1.2        1.23
+20000000        2.0        NumberFormatException
+-20000000       -2.0       NumberFormatException
+1e20            4.6        2.3
+\end{Verbatim}
+
+Lo usan la tabla del dominio de un nodo, al escribir un límite y al apartar los demás (\texttt{Discretize\allowbreak{}Table\allowbreak{}Panel}, líneas 946 y 1019), y el selector de precisión de esa pestaña (\texttt{Node\allowbreak{}Domain\allowbreak{}Values\allowbreak{}Table\allowbreak{}Panel}, líneas 1018 y 1055). Con una variable discretizada en «low» de 0 a 10, «medium» de 10 a 20 y «high» de 20 a 30, y precisión 0.5, escribir 20000000 como final de «high» deja [0, 1.5, 2, 2]: «high» va de 2 a 2, y los de debajo se apartan.
+
+La ventana no ofrece esas dos precisiones: están comentadas en la lista del selector (\texttt{Node\allowbreak{}Domain\allowbreak{}Values\allowbreak{}Table\allowbreak{}Panel}, línea 519). Se llega con una red que las traiga de un fichero, porque el lector acepta cualquier precisión finita y no negativa (desde el arreglo del \hyperref[err:264]{error~264}); ninguna de las redes del repositorio la tiene. Es el defecto que el \hyperref[err:156]{error~156} arregló en la otra \texttt{round\allowbreak{}With\allowbreak{}Precision}, la de \texttt{(\allowbreak{}double, int)}.
+
+Se vio al medir \texttt{round\allowbreak{}With\allowbreak{}Precision} para llevarlo a la versión en C++ y Qt con la tabla del dominio.
+\paragraph{Cómo arreglarlo}
+Con 0.25 y 0.5, devolver el múltiplo tal cual, \texttt{Math.\allowbreak{}round(\allowbreak{}value / precision) * precision}, sin pasarlo por texto; y, como hace desde el \hyperref[err:156]{error~156} la otra \texttt{round\allowbreak{}With\allowbreak{}Precision}, devolver el número sin tocar cuando es tan grande que no tiene decimales que redondear.
+
+Prueba: con 0.5, 12\,345\,678.9 da 12\,345\,679 y 20\,000\,000 da 20\,000\,000; con 0.25, 20\,000\,000 y $-20\,000\,000$ dan lo mismo, sin excepción; 10\textsuperscript{20} da 10\textsuperscript{20}.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{640}
+\subsection[Con una precisión que no es un número finito, escribir un límite en la tabla del dominio acaba en NumberFormatException]{En la tabla del dominio de una variable cuya precisión es «NaN» o infinita, escribir un número como límite acaba en \texttt{Number\allowbreak{}Format\allowbreak{}Exception}: el dominio no cambia, pero la casilla se queda con lo escrito}\label{err:641}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui, core
+\fichakey{Paquete}org.openmarkov.gui.component; org.openmarkov.core.model.network
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/DiscretizeTablePanel.java:946, 990-1022, 588-600} \newline \path{core/src/main/java/org/openmarkov/core/model/network/Util.java:172-175, 198} \newline \path{core/src/main/java/org/openmarkov/core/model/network/Variable.java:496-498}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8c50e72} (11-12-2026) y el generador \texttt{Domain\allowbreak{}Table.\allowbreak{}java} de la versión en C++ y Qt: una variable numérica de 0 a 100 con precisión «NaN», hecha en código, y 78 textos escritos en sus casillas. Con una precisión infinita, leído en el código. Las líneas citadas son las de \texttt{5e824302}, que solo cambia esta lista
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:264]{error~264}, \hyperref[err:462]{error~462}, \hyperref[err:640]{error~640}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{table\allowbreak{}Changed} redondea el número escrito a la precisión de la variable: \texttt{Util.\allowbreak{}round\allowbreak{}With\allowbreak{}Precision(\allowbreak{}valor, Double.\allowbreak{}to\allowbreak{}String(\allowbreak{}precision))} (línea 946), y lo mismo con los límites que aparta (\texttt{correct\allowbreak{}Limits}, línea 1019). Con una precisión «NaN» o «Infinity», \texttt{round\allowbreak{}With\allowbreak{}Precision} cuenta sus decimales con \texttt{Util.\allowbreak{}num\allowbreak{}Decimals\allowbreak{}Of}, que hace \texttt{new Big\allowbreak{}Decimal(\allowbreak{}"Na\allowbreak{}N")} (línea 174), y eso lanza \texttt{Number\allowbreak{}Format\allowbreak{}Exception}. El dominio no cambia, pero la casilla se queda con el texto escrito: «40» donde la variable sigue diciendo 0. Pasa con cualquier número finito, y con algunos infinitos, por el redondeo de los límites que se apartan. Lo que no es un número sí se avisa, desde el arreglo del \hyperref[err:462]{error~462}.
+
+Medido, con una variable numérica de 0 a 100: de 78 textos escritos en sus casillas, 40 acaban en \texttt{Number\allowbreak{}Format\allowbreak{}Exception}, 17 se avisan como no números y 21 se aceptan.
+
+Ninguno de los dos lectores del .pgmx deja entrar una precisión así desde el arreglo del \hyperref[err:264]{error~264}, y el selector de la pestaña solo ofrece las de su lista. Pero una red hecha en código puede tenerla, porque \texttt{Variable.\allowbreak{}set\allowbreak{}Precision} no la comprueba (líneas 496-498), y desde ese mismo arreglo la ventana del nodo la enseña en lugar de fallar al abrirse. No se ha encontrado otro camino desde la ventana.
+
+Se vio al llevar a la versión en C++ y Qt la tabla del dominio, midiéndola con una variable de precisión «NaN».
+\paragraph{Cómo arreglarlo}
+No redondear cuando la precisión no es un número finito, como ya hace \texttt{convert\allowbreak{}To\allowbreak{}String\allowbreak{}Limit\allowbreak{}Values} desde el arreglo del \hyperref[err:264]{error~264} (líneas 591-593 y 599-600): que \texttt{round\allowbreak{}With\allowbreak{}Precision} devuelva el número tal cual, y que \texttt{correct\allowbreak{}Limits}, que aparta los límites a la distancia de la precisión, no los aparte a una distancia «NaN». O que \texttt{Variable.\allowbreak{}set\allowbreak{}Precision} rechace una precisión así, como el lector.
+
+Prueba: con la variable de \emph{Medido}, escribir 40 como principio deja [40, 100], sin excepción.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{641}
+\subsection[En la tabla del dominio se puede escribir en la columna de la coma, y lo escrito cambia el límite de arriba]{En la tabla del dominio de un nodo, la casilla de la coma que separa los dos límites de cada tramo se puede escribir, aunque el modelo de la tabla dice que no; un número escrito en ella pasa a ser el final del tramo}\label{err:642}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.component
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/DiscretizeTableModel.java:68-71} \newline \path{gui/src/main/java/org/openmarkov/gui/component/StickyColumnsTablePane.java:166-188} \newline \path{gui/src/main/java/org/openmarkov/gui/component/OMTableModel.java:42-63} \newline \path{gui/src/main/java/org/openmarkov/gui/component/DiscretizeTablePanel.java:283-293, 903}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8c50e72} (11-12-2026) y el generador \texttt{Domain\allowbreak{}Table.\allowbreak{}java} de la versión en C++ y Qt, que escribe en la columna de la coma por el modelo de la tabla. Que las dos tablas que se ven dejen escribir en ella se ha leído en el código, y en la versión en C++ y Qt se preguntó a cada una (\texttt{is\allowbreak{}Cell\allowbreak{}Editable}). Las líneas citadas son las de \texttt{5e824302}, que solo cambia esta lista
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:462]{error~462}, \hyperref[err:544]{error~544}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Discretize\allowbreak{}Table\allowbreak{}Model.\allowbreak{}is\allowbreak{}Cell\allowbreak{}Editable} (líneas 68-71) dice que no se escriben ni el número del tramo, ni los corchetes, ni la coma. Pero las tablas que se ven no le preguntan: \texttt{Sticky\allowbreak{}Columns\allowbreak{}Table\allowbreak{}Pane.\allowbreak{}set\allowbreak{}Model} parte el modelo en dos modelos nuevos, uno para las columnas fijas y otro para las demás (líneas 178-182), y \texttt{OMTable\allowbreak{}Model.\allowbreak{}split} copia las casillas, pero no las reglas de cuáles se escriben (líneas 42-45). Los dos modelos nuevos dejan escribir en todas. Los corchetes no se notan, porque se escogen de una lista con sus dos símbolos (\texttt{Discretize\allowbreak{}Table\allowbreak{}Panel}, líneas 283-293); la coma se escribe como un texto.
+
+Lo escrito llega a \texttt{table\allowbreak{}Changed}, que decide si es el límite de abajo o el de arriba mirando solo si la columna va antes o después de la del límite de abajo (línea 903): la coma, que va después, cuenta como el de arriba. Un texto que no es un número sale con el aviso «Not a number».
+
+Medido con una variable discretizada en «low» de 0 a 10, «medium» de 10 a 20 y «high» de 20 a 30:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+25 en la coma de «high»      [0, 10, 20, 25]
+25 en la coma de «medium»    [0, 10, 25, 30]
+25 en la coma de «low»       [0, 25, 25.1, 30]
+x en la coma de «high»       aviso «Not a number»; [0, 10, 20, 30]
+\end{Verbatim}
+
+Se vio al medir la tabla del dominio para llevarla a la versión en C++ y Qt.
+\paragraph{Cómo arreglarlo}
+Que las tablas que se ven pregunten al modelo principal: que \texttt{split} copie también las reglas, o que \texttt{Sticky\allowbreak{}Columns\allowbreak{}Table\allowbreak{}Pane} les ponga una que pregunte al modelo del que salen. Y que \texttt{table\allowbreak{}Changed} solo tome un límite de las dos columnas de los límites. Conviene mirar si a las demás tablas que se ven con \texttt{Sticky\allowbreak{}Columns\allowbreak{}Table\allowbreak{}Pane} les pasa lo mismo.
+
+Prueba: en la tabla del dominio, la casilla de la coma no se puede escribir, y un cambio que llegue a \texttt{table\allowbreak{}Changed} desde esa columna no toca los límites.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{642}
+\subsection[Un límite de diez millones o más se enseña con su exponente cortado: 20 000 000 se lee «2.0»]{La tabla del dominio de un nodo escribe cada límite con \texttt{Double.\allowbreak{}to\allowbreak{}String} y lo corta a los decimales de la precisión; desde diez millones, ese texto lleva exponente y el corte se lo lleva: 20\,000\,000 se lee «2.0», y 123\,456\,789 con precisión 0.01, «1.23»}\label{err:643}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.component
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/DiscretizeTablePanel.java:550-556, 588-623}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8c50e72} (11-12-2026), con los generadores de la versión en C++ y Qt: \texttt{convert\allowbreak{}To\allowbreak{}String\allowbreak{}Limit\allowbreak{}Values} con varios números y precisiones, y la tabla del dominio con \texttt{Domain\allowbreak{}Table.\allowbreak{}java}. Las líneas citadas son las de \texttt{5e824302}, que solo cambia esta lista
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:169]{error~169}, \hyperref[err:640]{error~640}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Discretize\allowbreak{}Table\allowbreak{}Panel.\allowbreak{}convert\allowbreak{}To\allowbreak{}String\allowbreak{}Limit\allowbreak{}Values} (líneas 588-623), con la que la tabla escribe sus límites (líneas 550-556), pasa cada límite finito a texto con \texttt{Double.\allowbreak{}to\allowbreak{}String} y lo corta a los decimales de la precisión, o lo rellena con ceros (líneas 602-617). Desde diez millones, \texttt{Double.\allowbreak{}to\allowbreak{}String} escribe el número con exponente ---«2.0E7»---, y el corte se lleva el exponente: la tabla enseña un número un millón de veces menor, o más, sin ninguna marca. La variable tiene el número bien; solo se ve mal.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+20000000 con precisión 0.1      «2.0»
+123456789 con precisión 0.1     «1.2»
+123456789 con precisión 0.01    «1.23»
+123456789 con precisión 0.001   «1.234»
+\end{Verbatim}
+
+Desde \texttt{6b74e5d8} se puede escribir en la tabla, y lo que se escribe no es lo que se ve después: con la variable discretizada en «low» de 0 a 10, «medium» de 10 a 20 y «high» de 20 a 30, escribir 20000000 como final de «high» deja la variable en [0, 10, 20, 2$\cdot$10\textsuperscript{7}] y la casilla en «2.0», por debajo del principio del tramo, 20. Quien lo vea creerá que el tramo ha quedado al revés.
+
+Con una precisión que no es un número finito, los límites se escriben enteros, con su exponente (líneas 599-600, desde el arreglo del \hyperref[err:264]{error~264}).
+
+Se vio al medir la tabla del dominio para llevarla a la versión en C++ y Qt, que ya lo medía, sin haberlo apuntado, desde que se portó la tabla.
+\paragraph{Cómo arreglarlo}
+Escribir el número sin exponente antes de cortarlo: \texttt{Big\allowbreak{}Decimal.\allowbreak{}value\allowbreak{}Of(\allowbreak{}limit).\allowbreak{}to\allowbreak{}Plain\allowbreak{}String(\allowbreak{})} en lugar de \texttt{Double.\allowbreak{}to\allowbreak{}String(\allowbreak{}limit)}, que da el mismo texto corto para los números con pocos decimales y «20000000» para 2$\cdot$10\textsuperscript{7}.
+
+Prueba: 20\,000\,000 con precisión 0.1 se enseña «20000000.0», y 123\,456\,789 con 0.01, «123456789.00».
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{649}
+\subsection[La ventana del nodo ofrece para un número dos distribuciones que no valen para un número]{En la ventana de un nodo cuya relación es una distribución sobre un número («Probability distribution»), la lista de distribuciones ofrece las diez registradas, también «Complement» y «Dirichlet», que su anotación declara no válidas para un número; el diálogo de la incertidumbre sí las quita}\label{err:650}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui, core
+\fichakey{Paquete}org.openmarkov.gui.dialog.node; org.openmarkov.core.model.network.modelUncertainty
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:367-380} \newline \path{core/src/main/java/org/openmarkov/core/model/network/modelUncertainty/ProbDensFunctionManager.java:116-120, 173-183} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/UncertainValuesDialog.java:515-516} \newline \path{core/src/main/java/org/openmarkov/core/model/network/modelUncertainty/ComplementFunction.java:21, 61-67} \newline \path{core/src/main/java/org/openmarkov/core/model/network/modelUncertainty/DirichletFunction.java:21, 66-72, 103-110}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8c50e72} (11-12-2026): el generador \texttt{Distribution\allowbreak{}Texts\allowbreak{}Shown.\allowbreak{}java} de la versión en C++ y Qt hace, sin construir ninguna ventana, las mismas llamadas que \texttt{show\allowbreak{}Univariate\allowbreak{}Distr\allowbreak{}Combo\allowbreak{}Box} y que el diálogo de la incertidumbre, y escribe sus listas. Lo que hacen las dos distribuciones con un número se ha leído en \texttt{5e824302}, cuyas líneas son las citadas; no se ha probado qué da después una evaluación con un nodo así
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:581]{error~581}, \hyperref[err:592]{error~592}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Potential\allowbreak{}Edit\allowbreak{}Panel.\allowbreak{}show\allowbreak{}Univariate\allowbreak{}Distr\allowbreak{}Combo\allowbreak{}Box} (líneas 367-380) llena la lista con \texttt{Prob\allowbreak{}Dens\allowbreak{}Function\allowbreak{}Manager.\allowbreak{}get\allowbreak{}Distributions(\allowbreak{})} (líneas 116-120), todos los nombres univariantes registrados, sin mirar la marca \texttt{is\allowbreak{}Valid\allowbreak{}For\allowbreak{}Numeric} de su anotación. «Complement» y «Dirichlet» la tienen a \texttt{false} (\texttt{Complement\allowbreak{}Function} y \texttt{Dirichlet\allowbreak{}Function}, línea 21 de cada una). El diálogo de la incertidumbre de una tabla sí filtra por ella, con \texttt{get\allowbreak{}Valid\allowbreak{}Prob\allowbreak{}Dens\allowbreak{}Functions\allowbreak{}As\allowbreak{}String} (\texttt{Uncertain\allowbreak{}Values\allowbreak{}Dialog}, líneas 515-516): para un número ofrece ocho y para una probabilidad, seis.
+
+Escogida una de las dos, el nodo dice algo que no es una distribución sobre un número. El complemento es «lo que sobra» de la probabilidad de una columna; con un número se porta como un valor exacto: \texttt{get\allowbreak{}Mean} y \texttt{get\allowbreak{}Sample} devuelven su parámetro \texttt{nu} (\texttt{Complement\allowbreak{}Function}, líneas 61-67). Una componente de una Dirichlet no es, sola, una distribución: su \texttt{get\allowbreak{}Interval} lanza \texttt{Not\allowbreak{}Supported\allowbreak{}Operation\allowbreak{}Exception} («one component of a Dirichlet is not a distribution over a number, so it has no interval», líneas 103-110), y su \texttt{get\allowbreak{}Mean} devuelve su alfa, no una media (líneas 66-72).
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+ventana del nodo              Beta Complement Dirichlet Exact Gamma Gamma-mv LogNormal Normal Range Triangular
+incertidumbre, número         Beta Exact Gamma Gamma-mv LogNormal Normal Range Triangular
+incertidumbre, probabilidad   Beta Complement Dirichlet Exact Range Triangular
+\end{Verbatim}
+
+Se vio al llevar \texttt{34a7f3bf} a la versión en C++ y Qt, al comparar sus listas con las del Java: la de la ventana del nodo tenía allí ocho nombres, y la del Java, diez.
+\paragraph{Cómo arreglarlo}
+Filtrar la lista de la ventana del nodo por \texttt{is\allowbreak{}Valid\allowbreak{}For\allowbreak{}Numeric}, como el diálogo de la incertidumbre. \texttt{get\allowbreak{}Distributions} agrupa las funciones por su nombre univariante, así que una distribución con varias parametrizaciones, como «Beta», tiene que quedarse si alguna de ellas vale para un número.
+
+Prueba: la lista de la ventana de un nodo con «Probability distribution» no tiene «Complement» ni «Dirichlet», y tiene las otras ocho.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: menús, diálogos y herramientas}\label{sec:menus}
@@ -30738,7 +31034,7 @@ Prueba: con «Sync with OS», pedir mil colores no lanza ningún programa; y cua
 \fichakey{Comprobado}Ejecutándolo el 8-12-2026 con el código de \texttt{495efd21}: en la ventana principal abierta en una pantalla aparte, con \texttt{DAN-\allowbreak{}3-\allowbreak{}test-\allowbreak{}problem-\allowbreak{}1-\allowbreak{}0.\allowbreak{}pgmx} y el nodo \texttt{Symptom} (propiedades y botón del tipo decisión); y, sin ventana, cada cambio de tipo que el diálogo ofrece en cada nodo de las 148 redes .pgmx del repositorio que se leen
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:627]{error~627}
+\fichakey{Relacionados}\hyperref[err:627]{error~627}, \hyperref[err:644]{error~644}
 \end{ficha}
 \paragraph{Qué pasa}
 Los botones de tipo del diálogo de propiedades son botones que se quedan pulsados, y no forman un grupo: cada uno se marca al pulsarlo (\texttt{Node\allowbreak{}Definition\allowbreak{}Panel}, líneas 334-338). Si el cambio de tipo se hace, el diálogo se rehace y queda marcado solo el del tipo nuevo. Si una regla de la red lo rechaza, el programa enseña un aviso con el motivo y el nodo sigue como estaba, que es lo previsto; pero el diálogo no se rehace (la línea 348 sale antes de llegar a \texttt{reinitialize}) y el botón pulsado sigue marcado. Quedan entonces dos tipos marcados a la vez. Al aceptar el diálogo, el nodo conserva el tipo que tenía.
@@ -30891,6 +31187,65 @@ Lo vio Manuel Arias el 9 de diciembre, en la terminal desde la que lanzó el pro
 Que en \texttt{log4j2.\allowbreak{}xml} la referencia a la consola lleve \texttt{level="info"}, de modo que la consola enseñe solo los mensajes informativos, los avisos y los errores, y dejar el nivel general en depuración, para que el registro que se guarda siga teniendo esos mensajes. No se propone subir el nivel general a informativo, porque el registro guardado, que es lo que se adjunta al informar de un fallo, perdería ese detalle, ni borrar los mensajes de depuración del código.
 
 Prueba: un mensaje de depuración llega al registro que se guarda, y la consola recibe los mensajes solo desde el nivel informativo.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{643}
+\subsection[En las propiedades de un nodo, la casilla «Always observed» o el propósito que la red rechaza se quedan puestos]{En las propiedades de un nodo, si la red rechaza marcar «Always observed» ---el nodo desciende de una decisión--- o el propósito elegido ---un segundo suceso inicial---, el programa enseña el aviso y deja el nodo como estaba, pero la casilla se queda marcada y la lista, en el propósito rechazado}\label{err:644}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog.node
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:841-852, 1012-1014, 1020-1031, 341-350} \newline \path{gui/src/main/java/org/openmarkov/gui/validator/AlwaysObservedPropertyValidator.java:24-29} \newline \path{core/src/main/java/org/openmarkov/core/action/core/NodeAlwaysObservedEdit.java:37-47} \newline \path{core/src/main/java/org/openmarkov/core/action/core/PurposeEdit.java:51-62}
+\fichakey{Comprobado}Leyendo el código de \texttt{5e824302} (11-12-2026); no se ha probado en la ventana. Que las dos ediciones se rechazan en esos casos, ejecutándolo sin ventana con el código de \texttt{c8c50e72} y el generador \texttt{Links\allowbreak{}Refused.\allowbreak{}java} de la versión en C++ y Qt
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:629]{error~629}, \hyperref[err:484]{error~484}
+\end{ficha}
+\paragraph{Qué pasa}
+Es el caso del \hyperref[err:629]{error~629}, que \texttt{8faf6a83} arregló para los botones de tipo y no para otros dos controles del mismo panel. Al pulsar la casilla «Always observed», \texttt{Node\allowbreak{}Definition\allowbreak{}Panel.\allowbreak{}action\allowbreak{}Performed} hace \texttt{Node\allowbreak{}Always\allowbreak{}Observed\allowbreak{}Edit} (líneas 1012-1014 y 1020-1031); al elegir un propósito, \texttt{item\allowbreak{}State\allowbreak{}Changed} hace \texttt{Purpose\allowbreak{}Edit} (líneas 841-852). Si la red rechaza la edición, el rechazo sube envuelto en \texttt{Unrecoverable\allowbreak{}Exception} y sale el aviso con el motivo, pero nadie vuelve a poner el control como está el nodo: la casilla se queda marcada en un nodo que no es siempre observado, y la lista, en un propósito que el nodo no tiene. Los botones de tipo, desde \texttt{8faf6a83}, desmarcan el pulsado antes de lanzar (línea 348).
+
+La edición se rechaza en dos casos que la ventana deja intentar:
+\begin{itemize}
+\tightlist
+\item
+  «Always observed» en un nodo de azar que desciende de una decisión (\texttt{Node\allowbreak{}Always\allowbreak{}Observed\allowbreak{}Edit}, líneas 37-47). La casilla solo sale en los nodos de azar de las redes que admiten enlaces de revelación, las de análisis de decisiones (\texttt{Always\allowbreak{}Observed\allowbreak{}Property\allowbreak{}Validator}, líneas 24-29).
+\item
+  «Initial event» en un suceso de una red de sucesos que ya tiene otro suceso inicial (\texttt{Purpose\allowbreak{}Edit}, líneas 51-62).
+\end{itemize}
+
+Si después se acepta el diálogo, el nodo sigue como estaba, porque la casilla y la lista no se vuelven a leer; pero el usuario ha visto marcada una opción que el nodo no tiene.
+
+Se vio al llevar \texttt{8faf6a83} a la versión en C++ y Qt, al portar lo que miran esas dos ediciones.
+\paragraph{Cómo arreglarlo}
+Lo mismo que \texttt{8faf6a83} hizo con los botones de tipo: antes de lanzar, volver a poner la casilla como \texttt{node.\allowbreak{}is\allowbreak{}Always\allowbreak{}Observed(\allowbreak{})} y la lista en el propósito del nodo, como hace la línea 966, quitando antes el oyente de la lista para que no haga otra edición.
+
+Prueba: en una red de análisis de decisiones, marcar «Always observed» en un nodo de azar hijo de una decisión da el aviso y deja la casilla sin marcar; en una red de sucesos con un suceso inicial, elegir «Initial event» en otro suceso da el aviso y deja la lista en el propósito que tenía.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{647}
+\subsection[Dos entradas del menú del árbol de decisión no tienen letra para elegirlas con el teclado]{Las entradas «Collapse previous level» y «Collapse all» del menú del árbol de decisión, nuevas en \texttt{980ba8ab}, no tienen la clave de su letra en \texttt{Menus\_\allowbreak{}en.\allowbreak{}xml}, y toman como letra el primer carácter de «\texttt{\textgreater{}\textgreater{}\textgreater{} Tree.\allowbreak{}Collapse\allowbreak{}Previous.\allowbreak{}Mnemonic \textless{}\textless{}\textless{}}», un «>» que no está en su texto y que no las elige}\label{err:648}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.localize; org.openmarkov.gui.window.decisiontree
+\fichakey{Ficheros}\path{gui/src/main/resources/gui/localize/Menus_en.xml:236-250} \newline \path{gui/src/main/java/org/openmarkov/gui/localize/LocalizedMenuItem.java:21-25} \newline \path{gui/src/main/java/org/openmarkov/gui/localize/MenuLocalizer.java:51-53} \newline \path{core/src/main/java/org/openmarkov/core/localize/StringDatabase.java:226-233} \newline \path{gui/src/main/java/org/openmarkov/gui/window/decisiontree/TreeContextualMenu.java:87-93}
+\fichakey{Comprobado}Ejecutándolo con el código de \texttt{c8c50e72} (11-12-2026), en inglés y en una pantalla aparte, con el generador \texttt{Decision\allowbreak{}Tree\allowbreak{}Menus.\allowbreak{}java} de la versión en C++ y Qt, que abre el árbol de decisión de varias redes y lee la letra de cada entrada de su menú (\texttt{get\allowbreak{}Mnemonic}). Las líneas citadas son las de \texttt{5e824302}, que solo cambia esta lista
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[nota:18]{nota~18}, \hyperref[err:647]{error~647}, \hyperref[nota:214]{nota~214}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Localized\allowbreak{}Menu\allowbreak{}Item} pone como letra de cada entrada el primer carácter del texto de la clave de su nombre seguida de «.Mnemonic» (línea 24). \texttt{980ba8ab} dejó en el menú del árbol seis entradas para abrir y plegar filas, cuatro de ellas nuevas; cuatro tienen su letra en \texttt{Menus\_\allowbreak{}en.\allowbreak{}xml} y dos no: \texttt{Tree.\allowbreak{}Collapse\allowbreak{}Previous} (línea 240) y \texttt{Tree.\allowbreak{}Collapse\allowbreak{}All} (línea 244). Para ellas, la base de textos devuelve la clave entre marcas (\texttt{String\allowbreak{}Database.\allowbreak{}get\allowbreak{}String}, líneas 226-233), y la letra es «>». En el menú que sale al pulsar con el botón derecho fuera de las filas, «Expand next level» y «Expand all levels» llevan su letra subrayada y las dos de plegar no llevan ninguna; la letra «>» no está en su texto, y con ella no se eligen. No se cae nada, pero es el nombre de una clave que falta haciendo de letra.
+
+Medido, ese menú: «Expand next level» N, «Collapse previous level» >, «Expand all levels» A, «Collapse all» > y «Export to Amua» X.
+
+La \hyperref[nota:18]{nota~18} cuenta lo mismo de «Settings\ldots», del menú Edit, y no lo llevó a la lista porque no hay texto ilegible. Aquí son dos entradas nuevas, en un menú en el que las demás sí tienen su letra.
+
+Se vio al llevar los textos de \texttt{980ba8ab} a la versión en C++ y Qt.
+\paragraph{Cómo arreglarlo}
+Añadir a \texttt{Menus\_\allowbreak{}en.\allowbreak{}xml} la letra de las dos, por ejemplo «p» para «Collapse previous level» y «c» para «Collapse all», que no usa ninguna otra entrada de ese menú. Y que \texttt{Localized\allowbreak{}Menu\allowbreak{}Item} no ponga ninguna letra cuando la clave no existe (\texttt{get\allowbreak{}Nullable\allowbreak{}String}), para que una clave olvidada no se convierta en «>».
+
+Prueba: en el menú del árbol pulsado fuera de las filas, cada entrada tiene una letra que está en su texto, distinta de las de las demás.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Textos y títulos que se ven mal}\label{sec:textos}
@@ -32191,6 +32546,37 @@ Que el título siga la misma regla que el menú, compuesto con los textos que ya
 Prueba: la ventana de la relación de un nodo de azar se titula «Edit probability: …» o «View probability: …», y la de una utilidad, «Edit utility: …» o «View utility: …».
 
 % ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{645}
+\subsection[El aviso de que solo puede haber un suceso inicial dice «multiple» también cuando hay uno, y le falta un verbo]{El texto de \texttt{Only\allowbreak{}One\allowbreak{}Orphan\allowbreak{}Initial\allowbreak{}Event\allowbreak{}Exception}, «There can be only one orphan event node which the purpose of initial, but multiple have it:», no tiene verbo en la oración de relativo y dice «multiple» aunque la lista que sigue nombre un solo suceso inicial, o nodos que no lo son}\label{err:646}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.exception; org.openmarkov.core.action.core; org.openmarkov.core.action.base.linkEdits; org.openmarkov.core.model.network.constraint
+\fichakey{Ficheros}\path{core/src/main/resources/core/localize/core_class_localizations_en.xml:499-500} \newline \path{core/src/main/java/org/openmarkov/core/action/core/PurposeEdit.java:51-62} \newline \path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/AddLinkEdit.java:145-150} \newline \path{core/src/main/java/org/openmarkov/core/model/network/constraint/OnlyOneOrphanInitialEvent.java:20-27}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8c50e72} (11-12-2026) y el generador \texttt{Links\allowbreak{}Refused.\allowbreak{}java} de la versión en C++ y Qt, sobre una red de sucesos hecha en código: un suceso inicial, Start; otros dos, Death y Relapse; un nodo de azar, Illness, y una utilidad. El caso de la red entera es el del \hyperref[err:484]{error~484}. Las líneas citadas son las de \texttt{5e824302}, que solo cambia esta lista
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:484]{error~484}, \hyperref[err:644]{error~644}
+\end{ficha}
+\paragraph{Qué pasa}
+Es el aviso que sale al romper la regla de las redes de sucesos de que haya como mucho un suceso inicial, y sin padres (\texttt{core\_\allowbreak{}class\_\allowbreak{}localizations\_\allowbreak{}en.\allowbreak{}xml}, líneas 499-500): «There can be only one orphan event node which the purpose of initial, but multiple have it:», y debajo una lista de nodos. A «which the purpose of initial» le falta el verbo (quería decir «whose purpose is initial»). Y dice «multiple have it» desde los tres sitios que lo lanzan, también cuando no hay dos sucesos iniciales:
+\begin{itemize}
+\tightlist
+\item
+  Al elegir «Initial event» para un suceso cuando ya hay otro (\texttt{Purpose\allowbreak{}Edit}, línea 58), la lista nombra el nuevo, que aún no lo es, y el que ya lo era: «[Relapse, Start]». Si se elige para el que ya lo es, el mismo nodo dos veces: «[Start, Start]».
+\item
+  Al dibujar un enlace hacia el suceso inicial (\texttt{Add\allowbreak{}Link\allowbreak{}Edit}, línea 148), la lista nombra el padre y el inicial, «[Death, Start]», aunque el padre no sea un suceso inicial, ni siquiera un suceso: «[Illness, Start]», con Illness un nodo de azar. Con un enlace del inicial a sí mismo, «[Start, Start]».
+\item
+  Al comprobar la red entera (\texttt{Only\allowbreak{}One\allowbreak{}Orphan\allowbreak{}Initial\allowbreak{}Event.\allowbreak{}check\allowbreak{}Prob\allowbreak{}Net}, líneas 20-27), un suceso inicial con padres sale solo: «… but multiple have it: [Checkup]», como mide el \hyperref[err:484]{error~484}.
+\end{itemize}
+
+Se vio al llevar \texttt{746dcb7a} a la versión en C++ y Qt, al medir qué rechaza cada restricción al dibujar un enlace y al cambiar el propósito de un suceso.
+\paragraph{Cómo arreglarlo}
+Dos frases, una para cuando hay más de un suceso inicial y otra para un suceso inicial con padres, y que la lista nombre solo los sucesos iniciales: en \texttt{Add\allowbreak{}Link\allowbreak{}Edit}, el inicial al que se quiere dar un padre; en \texttt{Purpose\allowbreak{}Edit}, el que ya lo es. Por ejemplo, «There can be only one initial event, but these have that purpose:» y «The initial event cannot have parents:».
+
+Prueba: dibujar un enlace de Death a Start, con Start como suceso inicial, da la frase del suceso inicial con padres y nombra solo Start; elegir «Initial event» para Relapse da la de dos sucesos iniciales y nombra solo Start.
+
+% ══════════════════════════════════════════════════════════════════════
 \section{Rendimiento}\label{sec:rendimiento}
 
 Trabajo de más en el camino que más se recorre, y operaciones largas que bloquean la ventana.
@@ -33129,7 +33515,7 @@ cambia algo (por ejemplo, un código que hoy no llama nadie empieza a usarse), s
 \textbf{15}\phantomsection\label{nota:15} & \textbf{Propagar un dominio a otros ciclos crea varias ediciones, pero se deshacen de una vez}\newline \texttt{Node\allowbreak{}Properties\allowbreak{}Dialog} abre una sub-historia de ediciones al construirse y, al aceptar, la cierra como una sola entrada \texttt{List\allowbreak{}PNEdit}, así que un único «deshacer» devuelve todos los ciclos; comprobado ejecutando con \texttt{0\_\allowbreak{}miscellaneous/\allowbreak{}networks/\allowbreak{}mid/\allowbreak{}MID-mammography.\allowbreak{}pgmx}. Lo que sí se pierde al deshacer es el contenido de las tablas, que es \hyperref[err:24]{error~24}. \\[3pt]
 \textbf{16}\phantomsection\label{nota:16} & \textbf{La suma de utilidades conserva los planes de decisión}\newline La suma de potenciales conserva los árboles de estrategia, así que no hay ningún defecto de OpenMarkov que corregir. \\[3pt]
 \textbf{17}\phantomsection\label{nota:17} & \textbf{El editor de árboles rechaza las operaciones imposibles con un mensaje claro}\newline \texttt{Tree\allowbreak{}ADDEditor\allowbreak{}Panel.\allowbreak{}action\allowbreak{}Performed} envuelve esas excepciones en \texttt{Unrecoverable\allowbreak{}Exception}, y \texttt{OMException\allowbreak{}Handler} enseña un diálogo con su mensaje sin cerrar la aplicación; las excepciones se lanzan antes de modificar el árbol. Medido: quitar todos los estados de una rama, partir un intervalo por un límite imposible y salir del dominio dan los tres un mensaje claro en inglés, aunque con un título mal formado (\hyperref[err:182]{error~182}). Un umbral que no es un número, en cambio, sí sale como error no previsto (\hyperref[err:161]{error~161}). \\[3pt]
-\textbf{18}\phantomsection\label{nota:18} & \textbf{La entrada «Settings\ldots» del menú Edición sí tiene texto}\newline La clave \texttt{Edit.\allowbreak{}Open\allowbreak{}Settings} está en \texttt{gui/\allowbreak{}src/\allowbreak{}main/\allowbreak{}resources/\allowbreak{}gui/\allowbreak{}localize/\allowbreak{}Tool\allowbreak{}Bars\_\allowbreak{}en.\allowbreak{}xml} y \texttt{String\allowbreak{}Database} junta todos los ficheros de textos, así que la opción del menú se lee «Settings\ldots». Solo le falta la clave del mnemónico (la letra subrayada que permite elegirla con el teclado), igual que a otras entradas del mismo menú: no tiene atajo de letra, pero no hay texto ilegible. \\[3pt]
+\textbf{18}\phantomsection\label{nota:18} & \textbf{La entrada «Settings\ldots» del menú Edición sí tiene texto}\newline La clave \texttt{Edit.\allowbreak{}Open\allowbreak{}Settings} está en \texttt{gui/\allowbreak{}src/\allowbreak{}main/\allowbreak{}resources/\allowbreak{}gui/\allowbreak{}localize/\allowbreak{}Tool\allowbreak{}Bars\_\allowbreak{}en.\allowbreak{}xml} y \texttt{String\allowbreak{}Database} junta todos los ficheros de textos, así que la opción del menú se lee «Settings\ldots». Solo le falta la clave del mnemónico (la letra subrayada que permite elegirla con el teclado), igual que a otras entradas del mismo menú: no tiene atajo de letra, pero no hay texto ilegible. Las dos entradas de plegar del menú del árbol de decisión, nuevas en \texttt{980ba8ab}, tienen el mismo defecto y van como \hyperref[err:648]{error~648}: son entradas nuevas en un menú en el que las demás tienen su letra. \\[3pt]
 \textbf{19}\phantomsection\label{nota:19} & \textbf{La herramienta de poner sucesos no enseña ninguna clave sin texto}\newline La ayuda del botón de sucesos pide \texttt{Edit.\allowbreak{}Mode.\allowbreak{}Event.\allowbreak{}Tool\allowbreak{}Tip}, que existe en \texttt{Tool\allowbreak{}Bars\_\allowbreak{}en.\allowbreak{}xml}, y la barra de edición y el menú contextual del lienzo escriben «Event» en el código. La clave \texttt{Edit.\allowbreak{}Mode.\allowbreak{}Event}, que no tiene texto, no se pide para enseñarla; la tabla \texttt{Node\allowbreak{}Mode\allowbreak{}Descriptor} que la usaba se retiró en el commit \texttt{8055530}. \\[3pt]
 \textbf{20}\phantomsection\label{nota:20} & \textbf{La coherencia «débil» pedida por la validación cruzada no llega a los resultados}\newline \texttt{Cross\allowbreak{}Validation\allowbreak{}Dialog} pide la plantilla de medidas con \texttt{Coherence.\allowbreak{}WEAK}, pero \texttt{Learning\allowbreak{}Evaluator.\allowbreak{}run\allowbreak{}Evaluator} construye el resultado con el constructor de copia de \texttt{Measures\allowbreak{}Set}, que marca todas las variables como usadas. Medido: los resultados no muestran la frase sobre variables sin evidencia, que en la validación cruzada sería falsa; el \texttt{Coherence.\allowbreak{}WEAK} escrito a mano queda como código engañoso sin efecto. \\[3pt]
 \textbf{21}\phantomsection\label{nota:21} & \textbf{El paseo guiado «First tour» señala el nodo correcto en el segundo cambio de nombre}\newline Los pasos eligen el nodo con \texttt{get\allowbreak{}Visual\allowbreak{}Network(\allowbreak{}).\allowbreak{}get\allowbreak{}All\allowbreak{}Nodes(\allowbreak{}).\allowbreak{}get(\allowbreak{}1)}, y \texttt{Network\allowbreak{}Editor\allowbreak{}Panel.\allowbreak{}do\allowbreak{}Paint} reordena esa lista en cada repintado poniendo primero los nodos seleccionados: tras renombrar B, que queda seleccionado, la lista es {[}C, A{]} y \texttt{get(\allowbreak{}1)} es A. Medido el mecanismo con un pequeño programa de prueba; elegir el nodo por una posición que depende de la selección es frágil, pero hoy acierta. \\[3pt]
@@ -33166,6 +33552,7 @@ cambia algo (por ejemplo, un código que hoy no llama nadie empieza a usarse), s
 \textbf{204}\phantomsection\label{nota:204} & \textbf{Tres mensajes de \texttt{core} y una frase de \texttt{Distributions\allowbreak{}Of\allowbreak{}A\allowbreak{}Column} nombran la distribución con la palabra del fichero}\newline \texttt{Prob\allowbreak{}Net\allowbreak{}Operations} (líneas 646-656) lanza \texttt{Parameters\allowbreak{}Are\allowbreak{}Not\allowbreak{}A\allowbreak{}Distribution}, \texttt{Density\allowbreak{}Cannot\allowbreak{}Be\allowbreak{}Calculated} y \texttt{Density\allowbreak{}Is\allowbreak{}Infinite} con \texttt{get\allowbreak{}Prob\allowbreak{}Dens\allowbreak{}Function\allowbreak{}Name()}, y \texttt{Distributions\allowbreak{}Of\allowbreak{}A\allowbreak{}Column.\allowbreak{}kind} (línea 219) escribe el nombre de la anotación seguido de «distribution». Ese nombre es la palabra del .pgmx («Gamma-mv»), mientras que las ventanas toman el nombre de los ficheros de textos (\texttt{Distribution\allowbreak{}Texts}, desde \texttt{34a7f3bf}). Hoy no se nota: esos textos son iguales a las palabras del fichero. Si alguno cambia, los mensajes seguirían con la palabra del fichero; \texttt{core} no puede leer los textos de las ventanas, que están en \texttt{gui}. \\[3pt]
 \textbf{205}\phantomsection\label{nota:205} & \textbf{Una línea de la tabla de distribuciones busca la parametrización en la lista de distribuciones}\newline \texttt{Distribution\allowbreak{}Table\allowbreak{}Potential\allowbreak{}Panel.\allowbreak{}get\allowbreak{}Jc\allowbreak{}Parametrization} (línea 166) hace \texttt{jc\allowbreak{}Distribution.\allowbreak{}set\allowbreak{}Selected\allowbreak{}Item(\allowbreak{}tte\allowbreak{}Table\allowbreak{}Potential.\allowbreak{}get\allowbreak{}Parametrization\allowbreak{}Name())}: pone el nombre de una parametrización en la lista de distribuciones. La lista no tiene ese elemento, y una lista que no se puede escribir no cambia su selección por uno que no tiene, así que la línea no hace nada. Arreglo: quitarla. \\[3pt]
 \textbf{206}\phantomsection\label{nota:206} & \textbf{La tabla de agentes y la de criterios de decisión no guardan su prefijo de claves}\newline El constructor de \texttt{Advanced\allowbreak{}Properties\allowbreak{}Table\allowbreak{}Panel} (línea 39) recibe \texttt{new\allowbreak{}Key\allowbreak{}Prefix} y no lo guarda, así que \texttt{key\allowbreak{}Prefix} (línea 33) se queda en \texttt{null} en sus dos hijas, \texttt{Network\allowbreak{}Agents\allowbreak{}Table\allowbreak{}Panel} y \texttt{Decision\allowbreak{}Criteria\allowbreak{}Table\allowbreak{}Panel}, y \texttt{get\allowbreak{}Key\allowbreak{}String} (línea 132) daría «null0», «null1»\ldots{} Hoy no se ve: medido el 10-12-2026 en la ventana, en una pantalla aparte, la tabla de criterios de dos redes solo enseña sus dos columnas, «Criterion» y «Unit». Arreglo: guardar el prefijo, o quitar el parámetro si la columna de claves no hace falta. \\[3pt]
+\textbf{213}\phantomsection\label{nota:213} & \textbf{El dominio estándar de una variable numérica tiene un indicador de lado de más}\newline Al escoger un dominio estándar, como «[0,1]», en la pestaña del dominio, \texttt{Node\allowbreak{}Domain\allowbreak{}Values\allowbreak{}Table\allowbreak{}Panel.\allowbreak{}partitioned\allowbreak{}Interval\allowbreak{}Of} (línea 1173) hace la lista de a qué lado pertenece cada límite con \texttt{new boolean{[}2 + partition\allowbreak{}Values.\allowbreak{}length - 1{]}}: uno más que límites, tres para los dos de «[0,1]». El de más es copia del último. \texttt{Partitioned\allowbreak{}Interval} dice que las dos listas miden lo mismo (línea 22), pero no lo comprueba. Hoy no se nota: ni la tabla, ni el escritor del .pgmx, que recorre los límites, ni la búsqueda del tramo en que cae un número leen el de más, y al guardar y abrir la red el dominio vuelve con dos. Solo \texttt{Partitioned\allowbreak{}Interval.\allowbreak{}equals} (líneas 294-317) compara también la longitud, así que el dominio recién escogido no es igual al mismo dominio leído de un fichero; no se ha encontrado código que los compare. Medido el 11-12-2026 sin ventana con el código de \texttt{c8c50e72} y el generador \texttt{Domain\allowbreak{}Table.\allowbreak{}java} de la versión en C++ y Qt, donde se vio: los siete dominios estándar quedan con tres indicadores. Arreglo: \texttt{new boolean{[}partition\allowbreak{}Values.\allowbreak{}length{]}}. \\[3pt]
 \end{longtable}
 
 \subsection*{Defectos que hoy no alcanza nadie}\addcontentsline{toc}{subsection}{Defectos que hoy no alcanza nadie}
@@ -33287,6 +33674,7 @@ cambia algo (por ejemplo, un código que hoy no llama nadie empieza a usarse), s
 \textbf{202}\phantomsection\label{nota:202} & \textbf{Una copia de los ajustes hecha tras «Restore default configuration» guarda «null» y, al restaurarla, no repone el valor por omisión}\newline En Edit → «Settings\ldots» → «Settings backup», «Restore default configuration» llama a \texttt{clear} de cada preferencia puesta, y \texttt{User\allowbreak{}Preference.\allowbreak{}clear} (líneas 212-217) la deja sin leer. \texttt{get\allowbreak{}Serialized} (líneas 188-194) no la lee antes, así que «Create config backup file\ldots» escribe «null» para esa preferencia, y «Restore config backup file\ldots» descarta el valor nulo (\texttt{set\allowbreak{}Serialized}, líneas 200-206) y deja la preferencia como esté. Medido el 5-12-2026 sin ventana con el código de \texttt{ec14e630} y «Currency of new networks»: puesta en GBP y devuelta a los valores por omisión, la copia guarda «null»; con USD puesto después, restaurar la copia deja USD en vez del valor vacío por omisión. Solo llega quien marca a mano en la copia una preferencia que no está puesta (solo salen marcadas las puestas, \texttt{Settings\allowbreak{}Dialog}, líneas 850-851) y que no ha vuelto a usar desde la restauración; el tema no cae, porque al restaurar los valores por omisión se vuelve a leer para aplicarlo. Se deja como nota por decisión de Manuel Arias, por lo estrecho del camino. Si se corrige, basta con que \texttt{get\allowbreak{}Serialized} llame antes a \texttt{initialize}, como hace \texttt{get}. \\[3pt]
 \textbf{203}\phantomsection\label{nota:203} & \textbf{El bucle que deshace hasta la creación del nodo no sabría parar con el historial vacío, pero no se llega a él}\newline Al cancelar las propiedades de un nodo recién creado con doble clic, \texttt{Editor\allowbreak{}Input\allowbreak{}Handler} (líneas 203-215) deshace en un bucle hasta dar con una \texttt{Add\allowbreak{}Node\allowbreak{}Edit}. El bucle solo para, además, si \texttt{undo()} devuelve \texttt{null}, y \texttt{PNESupport.\allowbreak{}undo} devuelve una lista vacía cuando no hay nada que deshacer: si el historial se vaciase sin encontrarla, no terminaría. No se llega: el nodo se acaba de crear por el historial (\texttt{create\allowbreak{}Node}, líneas 698-715, lo enciende y deja una entrada), así que el primer deshacer la encuentra. Medido el 8-12-2026 en la ventana, en una pantalla aparte, con el código de \texttt{44119f5a}: tras \texttt{create\allowbreak{}Node}, \texttt{undo()} devuelve {[}\texttt{List\allowbreak{}PNEdit}, \texttt{Add\allowbreak{}Node\allowbreak{}Edit}, \texttt{Move\allowbreak{}Node\allowbreak{}Edit}{]}; con el historial ya vacío, devuelve una lista vacía. \\[3pt]
 \textbf{208}\phantomsection\label{nota:208} & \textbf{\texttt{Variable\allowbreak{}Type.\allowbreak{}to\allowbreak{}XML\allowbreak{}Tag} sigue en \texttt{core} porque la usa el escritor de Elvira}\newline \texttt{Variable\allowbreak{}Type.\allowbreak{}to\allowbreak{}XML\allowbreak{}Tag} (línea 46) saca una palabra de formato del nombre de la constante de Java. Desde \texttt{ffa717c5}, el .pgmx ya no la usa; solo la usa \texttt{Elvira\allowbreak{}Writer} (líneas 661 y 663). El formato Elvira no se toca por decisión del equipo (25-07-2026), así que el método se queda. \\[3pt]
+\textbf{214}\phantomsection\label{nota:214} & \textbf{Las ayudas del menú del árbol de decisión que dicen por qué una entrada está apagada están escritas en el código}\newline \texttt{Tree\allowbreak{}Contextual\allowbreak{}Menu}, del paquete \texttt{gui.\allowbreak{}window.\allowbreak{}decisiontree}, pone desde \texttt{980ba8ab}, con \texttt{set\allowbreak{}Tool\allowbreak{}Tip\allowbreak{}Text}, cuatro frases escritas en el código y no en un fichero de textos (líneas 121, 137, 149, 170, 182 y 194): «Already expanded to the maximum depth», «Already collapsed to the minimum depth», «It is already expanded» y «Children are already expanded». Se leen bien en inglés, y la aplicación es solo en inglés: la fase~5 del plan de cadenas fijas, la de los textos para el usuario, no se hace (decisión D5). Es el caso de las \hyperref[nota:120]{notas~120} y \hyperref[nota:128]{128}. Se vio al llevar \texttt{980ba8ab} a la versión en C++ y Qt, que las saca de su fichero de textos. \\[3pt]
 \end{longtable}
 
 \subsection*{Propuestas de diseño y limpieza}\addcontentsline{toc}{subsection}{Propuestas de diseño y limpieza}
@@ -33981,6 +34369,18 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:636]{Error 636} & hallazgo nuevo, visto al comprobar el plano de coste-efectividad del análisis de sensibilidad, el 10-12-2026 \\
 \hyperref[err:637]{Error 637} & hallazgo nuevo, visto al medir el error 636, el 10-12-2026 \\
 \hyperref[err:638]{Error 638} & hallazgo nuevo, visto al analizar el diseño de los árboles antes de corregir el error 480, el 11-12-2026 \\
+\hyperref[err:639]{Error 639} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
+\hyperref[err:640]{Error 640} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
+\hyperref[err:641]{Error 641} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
+\hyperref[err:642]{Error 642} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
+\hyperref[err:643]{Error 643} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
+\hyperref[err:644]{Error 644} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
+\hyperref[err:645]{Error 645} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
+\hyperref[err:646]{Error 646} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
+\hyperref[err:647]{Error 647} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
+\hyperref[err:648]{Error 648} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
+\hyperref[err:649]{Error 649} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
+\hyperref[err:650]{Error 650} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
@@ -34181,6 +34581,8 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[nota:199]{Nota 199} & hallazgo nuevo, al llevar a la versión en C++/Qt los arreglos del 13 y 14 de octubre \\
 \hyperref[nota:200]{Nota 200} & hallazgo nuevo, al revisar el diseño de los potenciales y de las clases que los rodean \\
 \hyperref[nota:201]{Nota 201} & registro de fallos de la versión en C++/Qt, nº 408, al llevar a ella los arreglos del 3 de noviembre \\
+\hyperref[nota:213]{Nota 213} & registro de fallos de la versión en C++/Qt, nº 457, al llevar a ella los arreglos del 8 al 11 de diciembre \\
+\hyperref[nota:214]{Nota 214} & registro de fallos de la versión en C++/Qt, nº 465, al llevar a ella los arreglos del 8 al 11 de diciembre \\
 \bottomrule
 \end{longtable}
 }
