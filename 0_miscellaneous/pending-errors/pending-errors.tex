@@ -345,6 +345,9 @@ Las \hyperref[nota:204]{notas~204} a \hyperref[nota:210]{210} se vieron de paso 
 
 La \hyperref[nota:211]{nota~211} se vio al corregir el \hyperref[err:636]{error~636}, el 10 de diciembre: es código que no llama nadie.
 
+\paragraph{Error y nota añadidos el 11 de diciembre}
+El \hyperref[err:638]{error~638} y la \hyperref[nota:212]{nota~212} se vieron al analizar el diseño de los árboles antes de corregir el \hyperref[err:480]{error~480}: son otros dos métodos del árbol que entran por las referencias para cambiar lo que encuentran, como \texttt{addVariable}.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -398,10 +401,10 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{635 errores}; 491 de ellos son defectos nuevos: 122 encontrados al
-comprobar o corregir los demás, 144 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar y 1 que vio Manuel Arias en la consola al usar el programa. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 574 pequeños, 58 medios y 1 grandes.
-De los 635, 499 están ya corregidos y 2 están cerrados sin arreglo.
-El apéndice recoge además 211 notas con lo que se comprobó y no entra en la lista.
+La lista tiene \textbf{636 errores}; 492 de ellos son defectos nuevos: 123 encontrados al
+comprobar o corregir los demás, 144 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar y 1 que vio Manuel Arias en la consola al usar el programa. \textbf{79} necesitan antes una decisión del equipo. Por esfuerzo estimado: 575 pequeños, 58 medios y 1 grandes.
+De los 636, 499 están ya corregidos y 2 están cerrados sin arreglo.
+El apéndice recoge además 212 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
 \begin{tabular}{@{}lr@{}}
@@ -416,7 +419,7 @@ El apéndice recoge además 211 notas con lo que se comprobó y no entra en la l
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 30 \\
 \ref{sec:temporal}. Modelos temporales y evolución temporal & 23 \\
-\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 48 \\
+\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 49 \\
 \ref{sec:des}. Simulación de sucesos discretos & 38 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 74 \\
 \ref{sec:casos}. Bases de casos & 41 \\
@@ -684,6 +687,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:600]{600} & Con varios hilos, una simulación que falla deja el análisis probabilístico sin resultados y sin aviso & \texttt{inference} & S \hfill No\\
 \hyperref[err:636]{636} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con varios hilos, el análisis probabilístico de una red con un árbol sobre una variable numérica falla a ratos y vuelve a empezar con menos hilos & \texttt{core}, \texttt{inference} & S \hfill No\\
 \hyperref[err:637]{637} & \textcolor{corregidoverde}{\textbf{Corregido}} · El análisis probabilístico deja en la red abierta los coeficientes sorteados de sus regresiones, y con varios hilos las simulaciones se los pisan & \texttt{core}, \texttt{inference} & S \hfill No\\
+\hyperref[err:638]{638} & El análisis probabilístico sortea por separado una rama del árbol y su referencia, que deberían llevar el mismo valor & \texttt{core}, \texttt{inference} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:des}.\ Simulación de sucesos discretos}}\\
 \hyperref[err:95]{95} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una utilidad acumulativa vale cero hasta el primer suceso que la alcanza & \texttt{gui}, \texttt{inference.\allowbreak{}des} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:96]{96} & \textcolor{corregidoverde}{\textbf{Corregido}} · La simulación se cae si un nodo espera a un padre de un suceso no ocurrido & \texttt{gui} & S \hfill No\\
@@ -5426,7 +5430,7 @@ Prueba: copiar \texttt{Age} y E y pegarlos en la misma red da a E\textquotesingl
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{1d2aee5a} (2-12-2026): \texttt{Add\allowbreak{}Link\allowbreak{}Edit} (la edición que hace la ventana al dibujar un enlace) y su deshacer, sobre «State {[}1{]}» de \texttt{MID-\allowbreak{}Chancellor.\allowbreak{}pgmx} y sobre una red construida en código con un árbol cuya rama a0 lleva un subárbol con la etiqueta L y cuya rama a1 es una referencia a L, como los deja el editor con «Set label» y «Set reference»; guardado con \texttt{PGMXWriter\_\allowbreak{}0\_\allowbreak{}2} y vuelto a abrir; la propagación con \texttt{VEPropagation}. Qué ofrecerían los menús se ha sacado de las listas que usa el editor, sin abrirlo
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:296]{error~296}, \hyperref[err:18]{error~18}, \hyperref[nota:164]{nota~164}
+\fichakey{Relacionados}\hyperref[err:296]{error~296}, \hyperref[err:18]{error~18}, \hyperref[nota:164]{nota~164}, \hyperref[err:638]{error~638}, \hyperref[nota:212]{nota~212}
 \end{ficha}
 \paragraph{Qué pasa}
 Es el \hyperref[err:296]{error~296} de la suma, en los árboles. \texttt{Tree\allowbreak{}ADDPotential.\allowbreak{}add\allowbreak{}Variable} (líneas 299-308) añade la variable a la lista del propio árbol y devuelve \texttt{this}. \texttt{Add\allowbreak{}Link\allowbreak{}Edit} guarda para deshacer las relaciones que tenía el nodo (línea 193), que son ese mismo objeto, así que deshacer devuelve el árbol ya cambiado: el enlace se va y el padre se queda. La propagación sigue funcionando, porque las hojas no lo nombran, pero el editor lo ofrece para partir ramas aunque ya no sea padre, y al guardar y abrir el fichero el enlace ha vuelto. La \hyperref[nota:164]{nota~164} recogía que los árboles cambian el receptor y no encontró un defecto alcanzable; este es uno.
@@ -13405,6 +13409,37 @@ ID-CEA-test-2therapies y MID-Chancellor-corrected (sin regresiones inciertas): n
 Que \texttt{GLMPotential.\allowbreak{}sample} devuelva una copia de la relación con sus propios coeficientes sorteados, como hacen las tablas, y deje sin tocar la relación sorteada. Probado así sin ventana: la red abierta da los mismos números después del análisis, y con este arreglo y el del \hyperref[err:636]{error~636}, la misma semilla da las mismas muestras en varios hilos. Al hacerlo conviene que el constructor de copia (línea 103) copie el vector de coeficientes sorteados en lugar de compartirlo.
 
 Prueba: después de sortear una relación de regresión con incertidumbre, esa relación proyecta lo mismo que antes; y el análisis probabilístico de \texttt{MID-\allowbreak{}hip-\allowbreak{}Briggs} con varios hilos y una semilla da dos veces las mismas muestras.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{637}
+\subsection[El análisis probabilístico sortea por separado una rama del árbol y su referencia, que deberían llevar el mismo valor]{Al sortear los valores inciertos de un árbol, como hace el análisis probabilístico de sensibilidad en cada simulación, una rama referencia recibe un sorteo distinto del de la rama etiquetada a la que apunta, aunque una referencia dice que las dos ramas tienen la misma relación}\label{err:638}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, inference
+\fichakey{Paquete}org.openmarkov.core.model.network.potential.treeadd; org.openmarkov.inference.algorithm.variableElimination.tasks
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeADDPotential.java:530-536} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeADDBranch.java:242-244} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VECEPSA.java:124-133}
+\fichakey{Comprobado}Ejecutándolo sin ventana el 11-12-2026, con el código de \texttt{c8c50e72}: un árbol construido en código cuya rama a0 lleva un subárbol con la etiqueta L, con tablas con valores inciertos (una beta de parámetros 2 y 8, y su complemento), y cuya rama a1 es una referencia a L, como los dejan «Set label» y «Set reference» en el editor de árboles; \texttt{sample} llamado como lo llama \texttt{VECEPSA}, con tres semillas. No se ha medido el plano del análisis
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:480]{error~480}, \hyperref[err:310]{error~310}, \hyperref[err:637]{error~637}, \hyperref[nota:212]{nota~212}
+\end{ficha}
+\paragraph{Qué pasa}
+En un árbol, una rama referencia no tiene relación propia: usa la de la rama que tiene su etiqueta, y \texttt{TreeADDBranch.\allowbreak{}getPotential} (líneas 242-244) devuelve esa misma relación. El análisis probabilístico de sensibilidad sortea en cada simulación las relaciones de la red (\texttt{VECEPSA.\allowbreak{}sample\allowbreak{}Network\allowbreak{}Potentials}, líneas 124-133). Para un árbol, \texttt{TreeADDPotential.\allowbreak{}sample} (líneas 530-536) copia el árbol y pone en cada rama el sorteo de lo que devuelve \texttt{getPotential}. No se salta las referencias, así que la rama referencia sortea otra vez el subárbol de su etiqueta y recibe otro valor. En el árbol sorteado, además, la referencia se queda con una relación propia, separada de la de su etiqueta.
+
+Una referencia dice que las dos ramas tienen la misma relación, así que en cada simulación deberían llevar el mismo sorteo. Sorteadas por separado, el análisis trata los dos valores como si cada uno fuera incierto por su cuenta. No se ha medido cuánto cambia eso la nube del plano de coste-efectividad. En el repositorio solo \texttt{MID-\allowbreak{}Chancellor} tiene una referencia, y no tiene valores inciertos, así que ningún resultado de las redes de ejemplo cambia.
+
+Medido, la primera tabla de L vista desde cada rama:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+sample(seed 1): leaf b0 of L via a0 [0.1232, 0.8768], via a1 [0.4300, 0.5700]
+sample(seed 2): leaf b0 of L via a0 [0.1296, 0.8704], via a1 [0.1842, 0.8158]
+sample(seed 3): leaf b0 of L via a0 [0.2488, 0.7512], via a1 [0.2131, 0.7869]
+a1 still a reference? true; same object as a0? false
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que \texttt{TreeADDPotential.\allowbreak{}sample} sortee solo las ramas que tienen relación propia y deje las referencias apuntando a su etiqueta, para que vean su sorteo. Es el mismo defecto que el de \texttt{addVariable} en el \hyperref[err:480]{error~480}: un método que cambia el árbol entra por las referencias.
+
+Prueba: después de sortear un árbol con una referencia a un subárbol con valores inciertos, la rama etiquetada y la referencia dan la misma relación, con los mismos valores.
 
 \section{Simulación de sucesos discretos}\label{sec:des}
 
@@ -33302,6 +33337,7 @@ cambia algo (por ejemplo, un código que hoy no llama nadie empieza a usarse), s
 \textbf{209}\phantomsection\label{nota:209} & \textbf{El vocabulario del .pgmx tiene cinco palabras que nadie usa, y la lista fijada las incluye}\newline \texttt{XMLValues} (líneas 17-20 y 30) tiene \texttt{false}, \texttt{true}, \texttt{table}, \texttt{decision} y \texttt{Policy}, que ni el lector ni el escritor usan. Como \texttt{The\allowbreak{}Words\allowbreak{}Of\allowbreak{}The\allowbreak{}Format\allowbreak{}Are\allowbreak{}Those\allowbreak{}Of\allowbreak{}The\allowbreak{}List\allowbreak{}Test} compara la lista fijada \texttt{pgmx-\allowbreak{}words.\allowbreak{}txt} con todo el vocabulario, la lista tiene cinco palabras que el formato no escribe ni lee. Propuesta: quitarlas del vocabulario y de la lista. \\[3pt]
 \textbf{210}\phantomsection\label{nota:210} & \textbf{El exportador de Amua escribe los tipos de nodo de Amua como números sueltos}\newline \texttt{Amua\allowbreak{}DT\allowbreak{}Converter.\allowbreak{}type\allowbreak{}Node} (líneas 61-68) da 0 a la decisión, 1 al azar y 2 al nodo final, y siete comparaciones usan esos números sin nombre: \texttt{Amua\allowbreak{}DT\allowbreak{}Assign\allowbreak{}Dimensions} (líneas 165 y 169), \texttt{Amua\allowbreak{}DT\allowbreak{}Converter} (líneas 135, 178, 179 y 193) y \texttt{Amua\allowbreak{}DT\allowbreak{}Writer} (línea 187). Los tipos de análisis sí tienen nombre, en \texttt{Amua\allowbreak{}Constants}. Propuesta: dar nombre también a los tipos de nodo. \\[3pt]
 \textbf{211}\phantomsection\label{nota:211} & \textbf{Nadie llama a \texttt{CEBase\allowbreak{}Operations.\allowbreak{}same\allowbreak{}Potentials}, que compara dos árboles rama a rama}\newline \texttt{same\allowbreak{}Potentials} (línea 669), que es público, y los dos métodos privados que solo usa él, \texttt{same\allowbreak{}Branches\allowbreak{}Collections} (línea 712) y \texttt{same\allowbreak{}Branches} (línea 735), no tienen ninguna llamada, ni en el código ni en las pruebas: son unas cien líneas. Solo ahí se lanza \texttt{Cost\allowbreak{}Effectiveness\allowbreak{}Exception.\allowbreak{}Potentials\allowbreak{}Must\allowbreak{}Be\allowbreak{}Of\allowbreak{}Same\allowbreak{}Type}, que tiene su texto en \texttt{core\_\allowbreak{}class\_\allowbreak{}localizations\_\allowbreak{}en.\allowbreak{}xml}. Por si alguien empieza a usarlo: compara los umbrales de las ramas con \texttt{==}, aunque \texttt{Threshold} tiene \texttt{equals}, y da por distintas dos ramas que son referencia a otra. Se vio al corregir el \hyperref[err:636]{error~636}, que le quitó la comparación de la lista de variables de cada rama. Propuesta: borrar los tres métodos, la excepción y su texto. \\[3pt]
+\textbf{212}\phantomsection\label{nota:212} & \textbf{La copia profunda de un árbol separa cada referencia de su etiqueta, y escalar un árbol entra dos veces en un subárbol compartido}\newline \texttt{TreeADDBranch.\allowbreak{}deepCopy} (líneas 393-395) da a una rama referencia una copia profunda aparte de la rama etiquetada, en lugar de enlazarla con la rama etiquetada de la copia, como hace la copia normal del árbol (\texttt{TreeADDPotential(TreeADDPotential)}, línea 220). En el árbol copiado así, la referencia deja de seguir a su etiqueta. Y \texttt{TreeADDPotential.\allowbreak{}scalePotential} (líneas 923-928) recorre las ramas con \texttt{getPotential}, que en una referencia da el subárbol de la etiqueta: medido sin ventana el 11-12-2026, en un árbol copiado con \texttt{copy()}, escalar por 0,5 deja la primera tabla de un subárbol con referencia en [0,05, 0,2] en lugar de [0,1, 0,4]. No tiene consecuencia visible hoy. Los cinco sitios que escalan una utilidad (tres en \texttt{Temporal\allowbreak{}Net\allowbreak{}Operations} y dos en \texttt{Utility\allowbreak{}Operations}) copian antes con \texttt{deepCopy}, que separa la referencia, y cada rama se escala una vez. La expansión de una red temporal y \texttt{ProbNet.\allowbreak{}copy} mantienen la referencia compartida: en \texttt{MID-\allowbreak{}Chancellor} expandida, las 20 ramas referencia dan la relación de su etiqueta. Y la copia normal del árbol, que hacen el editor y la expansión, vuelve a enlazar las referencias por su etiqueta. Se vio al analizar el diseño de los árboles antes de corregir el \hyperref[err:480]{error~480}, junto con el \hyperref[err:638]{error~638}. Propuesta: que \texttt{deepCopy} enlace las referencias como la copia normal, y que \texttt{scalePotential} no entre por las referencias. \\[3pt]
 \end{longtable}
 
 
@@ -33944,6 +33980,7 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:623]{Error 623} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 8-12-2026 \\
 \hyperref[err:636]{Error 636} & hallazgo nuevo, visto al comprobar el plano de coste-efectividad del análisis de sensibilidad, el 10-12-2026 \\
 \hyperref[err:637]{Error 637} & hallazgo nuevo, visto al medir el error 636, el 10-12-2026 \\
+\hyperref[err:638]{Error 638} & hallazgo nuevo, visto al analizar el diseño de los árboles antes de corregir el error 480, el 11-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
