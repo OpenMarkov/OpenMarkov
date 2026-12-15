@@ -9,7 +9,6 @@ package org.openmarkov.core.model.network.potential;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 
 import java.util.Arrays;
 import java.util.List;
@@ -37,7 +36,7 @@ class ABranchOfAPlanKeepsTheOrderOfItsStatesTest {
                                                      new StrategyTree(build, builds[1]),
                                                      new StrategyTree(build, builds[1])));
 
-        List<TreeADDBranch> branches = plan.getBranches();
+        List<StrategyBranch> branches = plan.getBranches();
         assertEquals(2, branches.size());
         assertEquals(List.of(results[1], results[2]), branches.get(1).getStates());
         assertTrue(branches.get(1).toString().startsWith("Result of test = good, excellent -> "),

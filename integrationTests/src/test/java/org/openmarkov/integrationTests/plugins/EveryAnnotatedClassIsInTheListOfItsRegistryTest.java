@@ -105,15 +105,13 @@ class EveryAnnotatedClassIsInTheListOfItsRegistryTest {
     }
 
     /**
-     * Left out, because nothing creates them from variables and a role: {@code GTablePotential}, the results of a
-     * cost-effectiveness analysis, and {@code StrategyTree} and {@code SDAGStrategyTree}, which the inference builds.
+     * Left out, because nothing creates it from variables and a role: {@code GTablePotential}, the results of a
+     * cost-effectiveness analysis.
      * The abstract {@code ICIPotential} is in: the names of the canonical models in network files are its names.
      */
     @Test void potentials() {
         Set<String> expected = concrete(Potential.class);
-        expected.removeAll(Set.of("org.openmarkov.core.model.network.potential.GTablePotential",
-                                  "org.openmarkov.core.model.network.potential.StrategyTree",
-                                  "org.openmarkov.core.model.network.potential.sdag.SDAGStrategyTree"));
+        expected.remove("org.openmarkov.core.model.network.potential.GTablePotential");
         expected.add("org.openmarkov.core.model.network.potential.canonical.ICIPotential");
         assertEquals(expected,
                      namesOf(PotentialUtils.POTENTIAL_KINDS.stream().map(PotentialUtils.PotentialKind::type)));

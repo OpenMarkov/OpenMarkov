@@ -15,7 +15,6 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.Potential;
-import org.openmarkov.core.model.network.potential.StrategyTree;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -310,9 +309,7 @@ public class TreeADDBranch implements ClassLocalizable {
         if (potential != null) {
             out += " -> ";
         }
-        boolean isNullPotential = potential == null;
-        boolean isStrategyTree = !isNullPotential && potential.getClass() == StrategyTree.class;
-        if (!isNullPotential && !isStrategyTree) {
+        if (potential != null) {
             List<Variable> potentialVariables = potential.getVariables();
             if (potentialVariables != null && !potentialVariables.isEmpty()) {
                 out += " " + potentialVariables.size() + " variables(";
@@ -322,19 +319,7 @@ public class TreeADDBranch implements ClassLocalizable {
             }
         }
         if (lowerBound != null && upperBound != null) {
-            //			out.append("\n");
             out += indent + "Interval: (" + lowerBound + ", " + upperBound + ")";
-        }
-        //out.append("\n");
-        if (isStrategyTree) {
-            List<TreeADDBranch> branches = ((StrategyTree) potential).getBranches();
-            for (TreeADDBranch branch : branches) {
-                branch.setIndent(indent + "    ");
-                if (branches.size() > 1) {
-                    out += " IF ";
-                }
-                out += branch.toString();
-            }
         }
         return out;
     }

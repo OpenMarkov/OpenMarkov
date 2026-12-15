@@ -19,6 +19,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.StrategyBranch;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
@@ -105,10 +106,10 @@ public class CEBaseOperations {
                     if (strategyTree == null) { // First decision: a StrategyTree with one branch for the option
                         strategyTree = new StrategyTree(decisionVariable,
                                                         decisionVariable.getStates()[options.get(subPartitionIndex)]);
-                    } else { // There is a next decision, referenced by a TreeADDPotential with a single TreeADDBranch
+                    } else { // There is a next decision, which follows the single branch of the option
                         List<State> branchStates = new ArrayList<State>(1);
                         branchStates.add(decisionVariable.getStates()[options.get(subPartitionIndex)]);
-                        TreeADDBranch branch = new TreeADDBranch(branchStates, decisionVariable, strategyTree);
+                        StrategyBranch branch = new StrategyBranch(decisionVariable, branchStates, strategyTree);
                         StrategyTree newStrategyTree = new StrategyTree(decisionVariable);
                         newStrategyTree.addBranch(branch);
                         strategyTree = newStrategyTree;

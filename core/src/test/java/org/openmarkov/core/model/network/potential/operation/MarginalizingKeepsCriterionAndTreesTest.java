@@ -106,8 +106,8 @@ public class MarginalizingKeepsCriterionAndTreesTest {
 
         DiscretePotentialOperations.multiplyAndMarginalize(List.of(probability(0.6, 0.4), util), chance);
 
-        assertNull(first.getBranches().getFirst().getPotential(), "the tree of the first state grew");
-        assertNull(second.getBranches().getFirst().getPotential(), "the tree of the second state grew");
+        assertNull(first.getBranches().getFirst().getNext(), "the tree of the first state grew");
+        assertNull(second.getBranches().getFirst().getNext(), "the tree of the second state grew");
     }
 
     @Tag(TestSpeed.FAST)

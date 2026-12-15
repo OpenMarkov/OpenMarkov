@@ -16,7 +16,7 @@ import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
+import org.openmarkov.core.model.network.potential.StrategyBranch;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEEvaluation;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEExpectedUtilityDecision;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEOptimalIntervention;
@@ -112,21 +112,21 @@ public abstract class idDecideTestNetworkTests extends IDNetworkTests {
 			Assertions.assertTrue(optimalStrategyTree.getRootVariable().equals(doTestVariable));
 			Assertions.assertTrue(veOptimalIntervention.getOptimalIntervention().getBranches().size() == 1);
 
-			TreeADDBranch branchDoTestYes = veOptimalIntervention.getOptimalIntervention().getBranches().get(0);
+			StrategyBranch branchDoTestYes = veOptimalIntervention.getOptimalIntervention().getBranches().get(0);
 			Assertions.assertTrue(branchDoTestYes.getStates().get(0).getName().equals("yes"));
 
-			StrategyTree subStrategyTree = (StrategyTree) branchDoTestYes.getPotential();
+			StrategyTree subStrategyTree = branchDoTestYes.getNext();
 			Variable resultOfTestVariable = probNet.getVariable("Result of test");
 			Assertions.assertTrue(subStrategyTree.getRootVariable().equals(resultOfTestVariable));
 			Assertions.assertTrue(subStrategyTree.getBranches().size() == 2);
 
 			Assertions.assertTrue(subStrategyTree.getBranches().get(0).getStates().get(0).getName().equals("negative"));
-			StrategyTree potBranch0 = (StrategyTree) subStrategyTree.getBranches().get(0).getPotential();
+			StrategyTree potBranch0 = subStrategyTree.getBranches().get(0).getNext();
 			Assertions.assertTrue(potBranch0.getRootVariable().getName().equals("Therapy"));
 			Assertions.assertTrue(potBranch0.getBranches().get(0).getStates().get(0).getName().equals("no"));
 
 			Assertions.assertTrue(subStrategyTree.getBranches().get(1).getStates().get(0).getName().equals("positive"));
-			StrategyTree potBranch1 = (StrategyTree) subStrategyTree.getBranches().get(1).getPotential();
+			StrategyTree potBranch1 = subStrategyTree.getBranches().get(1).getNext();
 			Assertions.assertTrue(potBranch1.getRootVariable().getName().equals("Therapy"));
 			Assertions.assertTrue(potBranch1.getBranches().get(0).getStates().get(0).getName().equals("yes"));
 	}

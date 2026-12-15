@@ -6,7 +6,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
+import org.openmarkov.core.model.network.potential.StrategyBranch;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -58,7 +58,7 @@ public abstract class InferenceAlgorithmDecTest extends InferenceAlgorithmTest {
         
         if (interv != null) {
             interv.getRootVariable();
-            List<TreeADDBranch> branches = interv.getBranches();
+            List<StrategyBranch> branches = interv.getBranches();
             Variable rootVariable = interv.getRootVariable();
             algorithm.setPostResolutionEvidence(parentEvi);
             List<Variable> interestVariables = new ArrayList<>();
@@ -69,7 +69,7 @@ public abstract class InferenceAlgorithmDecTest extends InferenceAlgorithmTest {
                 // probability states
                 assertEquals(getNumStatesBranches(branches), getNumProbsNotZero(probs));
                 for (int i = 0; i < branches.size(); i++) {
-                    TreeADDBranch auxBranch = branches.get(i);
+                    StrategyBranch auxBranch = branches.get(i);
                     StrategyTree auxStrategyTreeBranch = StrategyTree.getInterventionBranch(auxBranch);
                     for (State state : auxBranch.getStates()) {
                         // Check that 'state' has non-zero probability in the
@@ -211,11 +211,11 @@ public abstract class InferenceAlgorithmDecTest extends InferenceAlgorithmTest {
     
     
     // @return The total number of states in 'branches'
-    private int getNumStatesBranches(List<TreeADDBranch> branches) {
+    private int getNumStatesBranches(List<StrategyBranch> branches) {
         Set<State> states = new HashSet<>();
         if (branches != null) {
             for (int i = 0; i < branches.size(); i++) {
-                TreeADDBranch auxBranch = branches.get(i);
+                StrategyBranch auxBranch = branches.get(i);
                 if (auxBranch != null) {
                     states.addAll(auxBranch.getStates());
                 }
@@ -287,9 +287,8 @@ public abstract class InferenceAlgorithmDecTest extends InferenceAlgorithmTest {
         Variable dec = id.getVariable(decision);
         
         StrategyTree interv = new StrategyTree(dec, states);
-        interv.setRootVariable(dec);
         states.add(dec.getState(state));
-        TreeADDBranch branch = new TreeADDBranch(states, dec);
+        StrategyBranch branch = new StrategyBranch(dec, states, null);
         interv.addBranch(branch);
         return interv;
     }

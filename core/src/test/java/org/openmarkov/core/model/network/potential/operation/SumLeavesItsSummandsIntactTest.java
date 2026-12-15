@@ -59,8 +59,8 @@ public class SumLeavesItsSummandsIntactTest {
 
         assertArrayEquals(new double[] { 11, 22 }, result.getValues(), 0, "the sum itself");
         // The leaf branches of both summands must still be leaves: nothing hung from them.
-        assertNull(first.getBranches().getFirst().getPotential(), "the first summand grew");
-        assertNull(second.getBranches().getFirst().getPotential(), "the second summand grew");
+        assertNull(first.getBranches().getFirst().getNext(), "the first summand grew");
+        assertNull(second.getBranches().getFirst().getNext(), "the second summand grew");
         assertEquals(1, first.getBranches().size());
         assertEquals(1, second.getBranches().size());
     }
@@ -75,7 +75,7 @@ public class SumLeavesItsSummandsIntactTest {
         StrategicTablePotential strategic = (StrategicTablePotential) result;
         assertNotNull(strategic.strategyTrees[0], "the result lost its tree");
         // The combined tree hangs the second decision from the leaf of the first.
-        assertNotNull(strategic.strategyTrees[0].getBranches().getFirst().getPotential(),
+        assertNotNull(strategic.strategyTrees[0].getBranches().getFirst().getNext(),
                 "the result tree did not combine the two summands");
     }
 
@@ -90,8 +90,8 @@ public class SumLeavesItsSummandsIntactTest {
         TablePotential result = DiscretePotentialOperations.sum(List.of(one, other, overChance));
 
         assertArrayEquals(new double[] { 8, 9 }, result.getValues(), 0, "the sum itself");
-        assertNull(first.getBranches().getFirst().getPotential(), "the first constant summand grew");
-        assertNull(second.getBranches().getFirst().getPotential(), "the second constant summand grew");
+        assertNull(first.getBranches().getFirst().getNext(), "the first constant summand grew");
+        assertNull(second.getBranches().getFirst().getNext(), "the second constant summand grew");
     }
 
     private StrategicTablePotential constantWithTree(double value, StrategyTree tree) {
@@ -110,6 +110,6 @@ public class SumLeavesItsSummandsIntactTest {
 
         StrategyTree copied = outer.clone();
 
-        assertEquals(StrategyTree.class, copied.getBranches().getFirst().getPotential().getClass());
+        assertEquals(StrategyTree.class, copied.getBranches().getFirst().getNext().getClass());
     }
 }

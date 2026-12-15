@@ -10,21 +10,16 @@ package org.openmarkov.gui.dialog.network;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.inference.tasks.OptimalIntervention;
-import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
-import org.openmarkov.gui.dialog.treeadd.TreeADDCellRenderer;
-import org.openmarkov.gui.dialog.treeadd.TreeADDEditorPanel;
 
 import javax.swing.*;
 import java.awt.*;
 
 /**
  * Dialog that displays the optimal strategy (decision policies) computed by
- * inference, rendered as a tree using the TreeADD editor.
+ * inference, shown as a tree that can be expanded but not edited.
  */
 @SuppressWarnings("serial") public class OptimalStrategyDialog extends OkCancelDialog {
 
@@ -35,21 +30,13 @@ import java.awt.*;
 	public OptimalStrategyDialog(Window owner, ProbNet probNet, OptimalIntervention optimalIntervention)
             throws NonProjectablePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
 		super(owner);
-		TreeADDCellRenderer cellRenderer = new TreeADDCellRenderer(probNet);
-		ProbNet dummyProbNet = new ProbNet();
-		Node dummyNode = new Node(dummyProbNet, new Variable("Global utility"), NodeType.UTILITY);
-        dummyNode.setPotential(optimalIntervention.getOptimalIntervention());
-        
-        //VEPosteriorValues vePosteriorValues = new VEPosteriorValues(probNet,probNet.getVariables(),preResolutionEvidence,evidence);
-		//individualProbabilities = vePosteriorValues.getPosteriorValues();
-
-		TreeADDEditorPanel treeADDEditorPanel = new TreeADDEditorPanel(cellRenderer, dummyNode);
+		StrategyTreePanel strategyPanel = new StrategyTreePanel(probNet, optimalIntervention.getOptimalIntervention());
 
 		setMinimumSize(new Dimension(500, 500));
 		JPanel panel = new JPanel(new BorderLayout());
 		panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-		treeADDEditorPanel.setMinimumSize(new Dimension(450, 400));
-		panel.add(treeADDEditorPanel, BorderLayout.CENTER);
+		strategyPanel.setMinimumSize(new Dimension(450, 400));
+		panel.add(strategyPanel, BorderLayout.CENTER);
 
 		add(panel);
 		pack();
@@ -69,21 +56,13 @@ import java.awt.*;
 	 */
 	public OptimalStrategyDialog(Window owner, ProbNet probNet, StrategyTree optimalStrategyTree) {
 		super(owner);
-		TreeADDCellRenderer cellRenderer = new TreeADDCellRenderer(probNet);
-		ProbNet dummyProbNet = new ProbNet();
-		Node dummyNode = new Node(dummyProbNet, new Variable("Global utility"), NodeType.UTILITY);
-		dummyNode.setPotential(optimalStrategyTree);
-        
-        //VEPosteriorValues vePosteriorValues = new VEPosteriorValues(probNet,probNet.getVariables(),preResolutionEvidence,evidence);
-		//individualProbabilities = vePosteriorValues.getPosteriorValues();
-
-		TreeADDEditorPanel treeADDEditorPanel = new TreeADDEditorPanel(cellRenderer, dummyNode);
+		StrategyTreePanel strategyPanel = new StrategyTreePanel(probNet, optimalStrategyTree);
 
 		setMinimumSize(new Dimension(500, 500));
 		JPanel panel = new JPanel(new BorderLayout());
 		panel.setBorder(BorderFactory.createEmptyBorder(20, 20, 20, 20));
-		treeADDEditorPanel.setMinimumSize(new Dimension(450, 400));
-		panel.add(treeADDEditorPanel, BorderLayout.CENTER);
+		strategyPanel.setMinimumSize(new Dimension(450, 400));
+		panel.add(strategyPanel, BorderLayout.CENTER);
 
 		add(panel);
 		pack();

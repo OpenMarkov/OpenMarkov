@@ -13,7 +13,6 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
-import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.UncertainTablePotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.testTags.TestSpeed;
@@ -58,9 +57,6 @@ class TheRegistryCreatesEachKindOfPotentialTest {
     @Test void aKindThatCannotBeCreatedFromItsVariablesIsRefused() {
         assertThrows(IllegalArgumentException.class,
                      () -> PotentialUtils.instanciateSafely(ICIPotential.class, this.variables,
-                                                            PotentialRole.CONDITIONAL_PROBABILITY));
-        assertThrows(IllegalArgumentException.class,
-                     () -> PotentialUtils.instanciateSafely(StrategyTree.class, this.variables,
                                                             PotentialRole.CONDITIONAL_PROBABILITY));
     }
 }

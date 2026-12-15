@@ -14,9 +14,9 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.StrategyBranch;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -471,7 +471,7 @@ public class CEAlgebra {
         for (int interval = 0; interval < numIntervals; interval++) {
             double cost = 0;
             double effectiveness = 0;
-            Potential[] interventionsInterval = new Potential[numPartitions];
+            StrategyTree[] interventionsInterval = new StrategyTree[numPartitions];
             for (int partitionIndex = 0; partitionIndex < numPartitions; partitionIndex++) {
                 CEP partition = partitions.get(partitionIndex);
                 double medium;
@@ -495,7 +495,7 @@ public class CEAlgebra {
                 if (takeIntoAccount[partitionIndex]) {
                     states = new ArrayList<>();
                     states.add(variableToDelete.getStates()[partitionIndex]);
-                    Potential intervention = strategyTrees[partitionIndex];
+                    StrategyTree intervention = strategyTrees[partitionIndex];
                     for (int j = partitionIndex + 1; j < numPartitions; j++) {
                         if ((intervention != null && interventionsInterval[j] != null) ?
                                 intervention.equals(interventionsInterval[j]) :
@@ -507,7 +507,7 @@ public class CEAlgebra {
                     if (intervalTree == null) {
                         intervalTree = new StrategyTree(variableToDelete);
                     }
-                    intervalTree.addBranch(new TreeADDBranch(states, variableToDelete, intervention));
+                    intervalTree.addBranch(new StrategyBranch(variableToDelete, states, intervention));
                 }
             }
             strategyTrees[interval] = intervalTree;

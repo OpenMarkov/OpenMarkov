@@ -33,7 +33,7 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.potential.StrategyTree;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
+import org.openmarkov.core.model.network.potential.StrategyBranch;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.inference.algorithm.DecisionTreeExpansion;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core.DANDecisionTreeInference;
@@ -272,10 +272,10 @@ class DecisionTreeExpansionCERegressionTest {
 
 	private static String text(StrategyTree tree) {
 		StringBuilder text = new StringBuilder(tree.getRootVariable().getName());
-		for (TreeADDBranch branch : tree.getBranches()) {
+		for (StrategyBranch branch : tree.getBranches()) {
 			text.append(" [").append(branch.getStates().stream().map(State::getName).collect(Collectors.joining(", ")))
 					.append("]");
-			if (branch.getPotential() instanceof StrategyTree next) {
+			if (branch.getNext() instanceof StrategyTree next) {
 				text.append(" { ").append(text(next)).append(" }");
 			}
 		}

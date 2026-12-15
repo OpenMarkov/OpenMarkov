@@ -9,7 +9,6 @@ import org.openmarkov.core.model.network.potential.FunctionPotentialOld;
 import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.StrategicTablePotential;
-import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.TableWithEvents;
 import org.openmarkov.core.model.network.potential.TableWithFunctions;
 import org.openmarkov.core.model.network.potential.UncertainTablePotential;
@@ -41,7 +40,6 @@ class AllPotentialsCanBeReadByPGMXReadersTest {
      *   <li>{@link StrategicTablePotential} – serialised as {@code TablePotential} with embedded strategy.</li>
      *   <li>{@link UncertainTablePotential}, {@link AugmentedProbTable} – read via the {@code Table} tag
      *       inherited from {@code TablePotential}.</li>
-     *   <li>{@link StrategyTree}, {@link SDAGStrategyTree} – read via the {@code TreeADD} parser.</li>
      *   <li>{@link MinPotential}, {@link MaxPotential}, {@link TuningPotential} – read via the
      *       {@code ICIPotential} parser with type discrimination.</li>
      *   <li>{@link TableWithEvents}, {@link TableWithFunctions} – internal components of
@@ -58,7 +56,6 @@ class AllPotentialsCanBeReadByPGMXReadersTest {
                 StrategicTablePotential.class,
                 UncertainTablePotential.class,
                 AugmentedProbTable.class,
-                StrategyTree.class,
                 MinPotential.class,
                 MaxPotential.class,
                 TuningPotential.class,
@@ -66,15 +63,6 @@ class AllPotentialsCanBeReadByPGMXReadersTest {
                 TableWithFunctions.class,
                 FunctionPotentialOld.class
         ));
-        try {
-            // SDAGStrategyTree is in a non-exported package; reference via reflection
-            @SuppressWarnings("unchecked")
-            Class<? extends Potential> sdagClass =
-                    (Class<? extends Potential>) Class.forName(
-                            "org.openmarkov.core.model.network.potential.sdag.SDAGStrategyTree");
-            set.add(sdagClass);
-        } catch (ClassNotFoundException ignored) {
-        }
         POTENTIALS_WITHOUT_PGMX_REPRESENTATION = set;
     }
     

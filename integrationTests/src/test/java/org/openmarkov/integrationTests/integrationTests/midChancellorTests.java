@@ -31,7 +31,7 @@ import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
+import org.openmarkov.core.model.network.potential.StrategyBranch;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.inference.algorithm.temporalevaluation.tasks.TemporalEvaluation;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VECEAnalysis;
@@ -94,7 +94,7 @@ public class midChancellorTests {
 			Assertions.assertTrue(optimalStrategyTree.getRootVariable().equals(therapyType));
 			Assertions.assertTrue(veOptimalIntervention.getOptimalIntervention().getBranches().size() == 1);
 
-			TreeADDBranch branchCombinationTherapy = veOptimalIntervention.getOptimalIntervention().getBranches()
+			StrategyBranch branchCombinationTherapy = veOptimalIntervention.getOptimalIntervention().getBranches()
 					.get(0);
 			Assertions.assertTrue(branchCombinationTherapy.getStates().get(0).getName().equals("combination therapy"));
 	}

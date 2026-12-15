@@ -207,13 +207,20 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
      * {@code X=[0.0, 1.0)}; for any other variable, the states of the branch, in braces when there are several.
      */
     public static String getBranchDescriptiontHTML(TreeADDBranch treeBranch) {
+        return getBranchDescriptiontHTML(treeBranch.getRootVariable(), treeBranch.getBranchStates(),
+                                         treeBranch.getLowerBound(), treeBranch.getUpperBound());
+    }
+    
+    /**
+     * Returns the HTML shown for a branch of {@code topVariable} that holds {@code branchStates} or, when the variable
+     * is numeric, the interval between {@code min} and {@code max}; see {@link #getBranchDescriptiontHTML(TreeADDBranch)}.
+     */
+    public static String getBranchDescriptiontHTML(Variable topVariable, List<State> branchStates, Threshold min,
+                                                   Threshold max) {
         String txtLeft = "<html>";
-        Variable topVariable = treeBranch.getRootVariable();
         if (topVariable == null) {
         } else if (topVariable.getVariableType() == VariableType.NUMERIC) {
             String varName = topVariable.getName();
-            Threshold min = treeBranch.getLowerBound();
-            Threshold max = treeBranch.getUpperBound();
             String intervalString = "";
             String minimun;
             String maximun;
@@ -234,8 +241,6 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
             intervalString += max.belongsToLeft() ? "]" : ")";
             txtLeft += varName + "=" + intervalString;
         } else {
-            String varName = topVariable.getName();
-            List<State> branchStates = treeBranch.getBranchStates();
             String varStateNames = "";
             if (branchStates.size() > 1) {
                 varStateNames += "{";

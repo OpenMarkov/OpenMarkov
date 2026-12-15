@@ -395,7 +395,6 @@ public class CEP implements Cloneable {
             }
             asString += ") Cost: " + formatNum(costs[i]) + "   Eff: " + formatNum(effectiveness[i]) + "\n" + indent + "optimal intervention:";
             if (strategyTrees[i] != null) {
-                strategyTrees[i].setIndentLevel(indentLevel + 2);
                 asString += ("\n");
             } else {
                 asString += (" ");

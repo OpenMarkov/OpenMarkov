@@ -7,17 +7,15 @@
 
 package org.openmarkov.core.model.network.potential.sdag;
 
-import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.StrategyBranch;
 import org.openmarkov.core.model.network.potential.StrategyTree;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.UnaryOperator;
 
 /**
  * A strategy tree whose sub-trees may be shared by several branches, so that the strategy forms a
@@ -29,7 +27,7 @@ public class SDAGStrategyTree extends StrategyTree {
 	/**
 	 * The branches whose potential is this tree.
 	 */
-	protected Set<TreeADDBranch> parents;
+	protected Set<StrategyBranch> parents;
 
 	public SDAGStrategyTree(Variable topVariable) {
 		super(topVariable);
@@ -72,8 +70,8 @@ public class SDAGStrategyTree extends StrategyTree {
 
 	private void updateParentsBranches() {
 		if (branches != null) {
-			for (TreeADDBranch branch : branches) {
-				SDAGStrategyTree branchInterv = (SDAGStrategyTree) branch.getPotential();
+			for (StrategyBranch branch : branches) {
+				SDAGStrategyTree branchInterv = (SDAGStrategyTree) branch.getNext();
 				if (branchInterv != null) {
 					branchInterv.addParent(branch);
 				}
@@ -105,11 +103,11 @@ public class SDAGStrategyTree extends StrategyTree {
 	 * @param branchParent Parent branch
 	 * @param intervention Intervention
 	 */
-	public StrategyTree concatenate(TreeADDBranch branchParent, SDAGStrategyTree intervention) {
+	public StrategyTree concatenate(StrategyBranch branchParent, SDAGStrategyTree intervention) {
 
 		SDAGStrategyTree result;
         
-        Set<TreeADDBranch> auxParents = new HashSet<>(parents);
+        Set<StrategyBranch> auxParents = new HashSet<>(parents);
 		auxParents.remove(branchParent);
 
 		//TODO Analize what happens if next line is uncommented, replacing its next line
@@ -120,10 +118,10 @@ public class SDAGStrategyTree extends StrategyTree {
 		if (hasOtherParents) {
 			result = copy().carefreeConcatenate(intervention);
 		} else {
-			for (TreeADDBranch branch : branches) {
+			for (StrategyBranch branch : branches) {
 				SDAGStrategyTree branchIntervention = getCoalescedInterventionBranch(branch);
 				if (branchIntervention == null) {
-					branch.setPotential(intervention);
+					branch.setNext(intervention);
 					intervention.parents.add(branch);
 				} else {
 					branchIntervention.concatenate(branch, intervention);
@@ -140,10 +138,10 @@ public class SDAGStrategyTree extends StrategyTree {
 	 */
 	private SDAGStrategyTree carefreeConcatenate(SDAGStrategyTree intervention) {
 
-		for (TreeADDBranch branch : branches) {
+		for (StrategyBranch branch : branches) {
 			SDAGStrategyTree branchIntervention = getCoalescedInterventionBranch(branch);
 			if (branchIntervention == null) {
-				branch.setPotential(intervention);
+				branch.setNext(intervention);
 				intervention.parents.add(branch);
 			} else {
 				branchIntervention.carefreeConcatenate(intervention);
@@ -153,49 +151,34 @@ public class SDAGStrategyTree extends StrategyTree {
 	}
 
 	@Override public SDAGStrategyTree copy() {
-		SDAGStrategyTree newInt = new SDAGStrategyTree(this.getRootVariable());
+		return (SDAGStrategyTree) copyOver(UnaryOperator.identity());
+	}
 
-		if (this.getBranches() != null) {
-			// Create branches
-			for (TreeADDBranch branch : getBranches()) {
-                List<State> newStates = new ArrayList<>(branch.getStates());
-				SDAGStrategyTree interv = getCoalescedInterventionBranch(branch);
-				SDAGStrategyTree intervCopy;
-				if (interv != null) {
-					intervCopy = interv.copy();
-				} else {
-					intervCopy = null;
-				}
-				TreeADDBranch newBranch = new TreeADDBranch(newStates, branch.getRootVariable(), intervCopy);
-				newInt.addBranch(newBranch);
-				if (intervCopy != null) {
-					intervCopy.addParent(newBranch);
-				}
+	/** Copies as {@link StrategyTree#copyOver} does, into a coalesced tree whose sub-trees know the branches that lead to them. */
+	@Override protected StrategyTree copyOver(UnaryOperator<Variable> variableOf) {
+		SDAGStrategyTree newInt = new SDAGStrategyTree(variableOf.apply(getRootVariable()));
+		for (StrategyBranch branch : getBranches()) {
+			SDAGStrategyTree interv = getCoalescedInterventionBranch(branch);
+			SDAGStrategyTree intervCopy = interv != null ? (SDAGStrategyTree) interv.copyOver(variableOf) : null;
+			StrategyBranch newBranch = branch.copyOver(variableOf, intervCopy);
+			newInt.addBranch(newBranch);
+			if (intervCopy != null) {
+				intervCopy.addParent(newBranch);
 			}
 		}
 		return newInt;
-
 	}
-    
+
     /**
      * Returns the sub-tree of {@code branch}, or {@code null} if it has none.
      */
-    public static SDAGStrategyTree getCoalescedInterventionBranch(TreeADDBranch branch) {
+    public static SDAGStrategyTree getCoalescedInterventionBranch(StrategyBranch branch) {
 		return (SDAGStrategyTree) getInterventionBranch(branch);
 	}
 
-	private void addParent(TreeADDBranch newBranch) {
+	private void addParent(StrategyBranch newBranch) {
 		parents.add(newBranch);
 
 	}
 
-	@Override public Potential deepCopy(ProbNet copyNet) {
-		SDAGStrategyTree potential = (SDAGStrategyTree) super.deepCopy(copyNet);
-		Set<TreeADDBranch> newParents = new HashSet<>();
-        for (TreeADDBranch parent : this.parents) {
-            newParents.add(parent.deepCopy(copyNet));
-        }
-		potential.parents = newParents;
-		return potential;
-	}
 }

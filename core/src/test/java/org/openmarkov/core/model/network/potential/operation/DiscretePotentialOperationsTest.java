@@ -16,7 +16,7 @@ import org.openmarkov.core.inference.Choice;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.factory.IDFactory;
 import org.openmarkov.core.model.network.potential.*;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
+import org.openmarkov.core.model.network.potential.StrategyBranch;
 import org.openmarkov.core.util.UtilTestMethods;
 
 import java.util.*;
@@ -936,10 +936,10 @@ public class DiscretePotentialOperationsTest {
         assertEquals(2, strategicUtility.strategyTrees.length);
         StrategyTree strategyTreeNo = strategicUtility.strategyTrees[0];
         assertEquals(therapy, strategyTreeNo.getRootVariable());
-        List<TreeADDBranch> branches = strategyTreeNo.getBranches();
+        List<StrategyBranch> branches = strategyTreeNo.getBranches();
         assertEquals(1, branches.size());
-        TreeADDBranch branch = branches.getFirst();
-        List<State> states = branch.getBranchStates();
+        StrategyBranch branch = branches.getFirst();
+        List<State> states = branch.getStates();
         assertEquals(1, states.size());
         State noState = states.getFirst();
         assertEquals(0, therapy.getStateIndex(noState));

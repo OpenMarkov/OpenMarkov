@@ -10,32 +10,27 @@ package org.openmarkov.core.model.network.potential;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.network.potential.sdag.SDAGStrategyTree;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 
 import java.util.*;
+import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
 /**
- * Represents a decision strategy as a tree structure. Each node in the tree corresponds
- * to a decision or chance variable, and branches represent the chosen actions or observed
- * states. Used during influence diagram solving to record and represent optimal policies.
- * Extends {@link TreeADDPotential} and implements {@link Cloneable}.
+ * A decision strategy: the variable asked for at the root and, for each of its branches, the states or interval that
+ * lead to it and the strategy that follows them. Several branches may lead to the same strategy object.
  */
-public class StrategyTree extends TreeADDPotential implements Cloneable {
+public class StrategyTree implements Cloneable {
     
-    // Constructors
-    public StrategyTree(List<Variable> variables, Variable topVariable) {
-        super(variables, topVariable, PotentialRole.UNSPECIFIED);
-        ensureThatAllVariablesAreIncluded();
-    }
+    /** The variable asked for at the root of this strategy. */
+    protected Variable topVariable;
+    
+    protected List<StrategyBranch> branches = new ArrayList<>();
     
     /**
      * Creates an intervention without branches.
      */
     public StrategyTree(Variable topVariable) {
-        this(null, topVariable);
-        ensureThatAllVariablesAreIncluded();
+        this.topVariable = topVariable;
     }
     
     /**
@@ -48,7 +43,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
      *                      then share a branch.
      */
     public StrategyTree(Variable topVariable, List<State> states, List<StrategyTree> strategyTrees) {
-        this(null, topVariable);
+        this(topVariable);
         List<StrategyTree> distinctStrategyTrees = new ArrayList<>();
         // Keyed by identity. The comparison between trees is the deep one below, which this loop calls
         // explicitly.
@@ -84,31 +79,28 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         for (StrategyTree strategyTree : distinctStrategyTrees) {
             List<State> statesOfIntervention = new ArrayList<>(correspondingStates.get(strategyTree));
             if (strategyTree != null) {
-                addBranch(new TreeADDBranch(statesOfIntervention, topVariable, strategyTree));
+                addBranch(new StrategyBranch(topVariable, statesOfIntervention, strategyTree));
             }
         }
-        ensureThatAllVariablesAreIncluded();
     }
     
     /**
      * Creates an intervention with only one branch containing several states.
      */
     public StrategyTree(Variable topVariable, State... states) {
-        this(null, topVariable);
+        this(topVariable);
         List<State> branchStates = Arrays.asList(states);
-        addBranch(new TreeADDBranch(branchStates, topVariable));
-        ensureThatAllVariablesAreIncluded();
+        addBranch(new StrategyBranch(topVariable, branchStates, null));
     }
     
     /**
      * Creates an intervention with only one branch containing several states.
      */
     public StrategyTree(Variable topVariable, List<State> states) {
-        this(null, topVariable);
+        this(topVariable);
         List<State> branchStates = new ArrayList<>(states.size());
         branchStates.addAll(states);
-        addBranch(new TreeADDBranch(branchStates, topVariable));
-        ensureThatAllVariablesAreIncluded();
+        addBranch(new StrategyBranch(topVariable, branchStates, null));
     }
     
     /**
@@ -116,11 +108,10 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
      * {@code strategyTree}.
      */
     public StrategyTree(Variable topVariable, List<State> states, StrategyTree strategyTree) {
-        this(null, topVariable);
+        this(topVariable);
         List<State> branchStates = new ArrayList<>(states.size());
         branchStates.addAll(states);
-        addBranch(new TreeADDBranch(branchStates, topVariable, strategyTree));
-        ensureThatAllVariablesAreIncluded();
+        addBranch(new StrategyBranch(topVariable, branchStates, strategyTree));
     }
     
     /**
@@ -129,32 +120,24 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
      */
     public StrategyTree(Variable topVariable, PartitionedInterval partitionedInterval,
                         List<StrategyTree> strategyTrees) {
-        this(null, topVariable);
+        this(topVariable);
         double[] limits = partitionedInterval.getLimits();
         for (int i = 0; i < limits.length - 1; i++) {
-            addBranch(
-                    new TreeADDBranch(new Threshold(limits[i], false), new Threshold(limits[i + 1], true), topVariable,
-                                      strategyTrees.get(i)));
+            addBranch(new StrategyBranch(topVariable, new Threshold(limits[i], false),
+                                         new Threshold(limits[i + 1], true), strategyTrees.get(i)));
         }
-        ensureThatAllVariablesAreIncluded();
     }
     
-    /**
-     * Ensures that the variables that exists in rootVariable, branches and sub-potentials
-     * are also included in the list of variables.
-     */
-    private void ensureThatAllVariablesAreIncluded() {
-        LinkedHashSet<Variable> variables = new LinkedHashSet<>();
-        variables.add(getRootVariable());
-        for (TreeADDBranch branch : branches) {
-            Potential potential = branch.getPotential();
-            if (potential != null) {
-                variables.addAll(potential.getVariables());
-            }
-        }
-        if (!this.variables.containsAll(variables)) {
-            this.variables = new ArrayList<>(variables);
-        }
+    public Variable getRootVariable() {
+        return topVariable;
+    }
+    
+    public List<StrategyBranch> getBranches() {
+        return branches;
+    }
+    
+    public void addBranch(StrategyBranch branch) {
+        branches.add(branch);
     }
     
     /**
@@ -411,31 +394,10 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     }
     
     /**
-     * Returns a concise string for display in a collapsed tree view.
-     * With a single branch, shows "Variable = state(s)"; otherwise, the top variable name.
-     */
-    @Override
-    public String treeADDString() {
-        if (topVariable == null) {
-            return "";
-        }
-        if (branches != null && branches.size() == 1) {
-            TreeADDBranch branch = branches.get(0);
-            List<State> states = branch.getStates();
-            if (states != null && !states.isEmpty()) {
-                return topVariable.getName() + " = " + states.stream()
-                                                             .map(State::getName)
-                                                             .collect(Collectors.joining(", "));
-            }
-        }
-        return topVariable.getName();
-    }
-    
-    /**
      * @return The intervention corresponding to {@code branch}, or {@code null} if it has none
      */
-    public static StrategyTree getInterventionBranch(TreeADDBranch branch) {
-        return (StrategyTree) (branch.getPotential());
+    public static StrategyTree getInterventionBranch(StrategyBranch branch) {
+        return branch.getNext();
     }
     
     private int getDepth() {
@@ -445,7 +407,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
             if (!branches.isEmpty()) {
                 int auxDepth = 0;
                 for (int i = 0; i < branches.size(); i++) {
-                    TreeADDBranch auxBranch = branches.get(i);
+                    StrategyBranch auxBranch = branches.get(i);
                     StrategyTree auxStrategyTreeBranch = getInterventionBranch(auxBranch);
                     if (auxStrategyTreeBranch != null) {
                         auxDepth = Math.max(auxDepth, auxStrategyTreeBranch.getDepth());
@@ -467,12 +429,12 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     public StrategyTree concatenate(StrategyTree strategyTree) {
         //
         StrategyTree oldStrategyTree;
-        for (TreeADDBranch branch : branches) {
-            oldStrategyTree = (StrategyTree) branch.getPotential();
+        for (StrategyBranch branch : branches) {
+            oldStrategyTree = branch.getNext();
             if (oldStrategyTree == null) {
-                branch.setPotential(strategyTree);
+                branch.setNext(strategyTree);
             } else {
-                StrategyTree branchStrategyTree = (StrategyTree) branch.getPotential();
+                StrategyTree branchStrategyTree = branch.getNext();
                 branchStrategyTree.concatenate(strategyTree);
             }
         }
@@ -487,9 +449,9 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         boolean hasCycle = false;
         if (branches != null) {
             for (int i = 0; (i < branches.size() && !hasCycle); i++) {
-                TreeADDBranch branch = branches.get(i);
+                StrategyBranch branch = branches.get(i);
                 if (branch != null) {
-                    StrategyTree strategyTreeBranch = (StrategyTree) branch.getPotential();
+                    StrategyTree strategyTreeBranch = branch.getNext();
                     if (strategyTreeBranch != null) {
                         hasCycle = strategyTreeBranch.isReachable(this);
                     }
@@ -508,9 +470,9 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         boolean isReachable = false;
         if (branches != null)
             for (int i = 0; (i < branches.size() && !isReachable); i++) {
-                TreeADDBranch branch = branches.get(i);
+                StrategyBranch branch = branches.get(i);
                 if (branch != null) {
-                    StrategyTree auxBranchStrategyTree = (StrategyTree) branch.getPotential();
+                    StrategyTree auxBranchStrategyTree = branch.getNext();
                     if (auxBranchStrategyTree != null) {
                         isReachable = auxBranchStrategyTree == strategyTree;
                         isReachable = isReachable || auxBranchStrategyTree.isReachable(strategyTree);
@@ -532,11 +494,11 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         if (stillEqual) {
             // Compare each branch
             for (int i = 0; i < numBranches && stillEqual; i++) {
-                TreeADDBranch branch = branches.get(i);
+                StrategyBranch branch = branches.get(i);
                 // Get the corresponding branch to "this.branches.get(i)" in the other "intervention"
                 List<State> states = branch.getStates();
                 // A branch always has at least one state
-                TreeADDBranch interventionBranch = strategyTree.getBranch(states.get(0));
+                StrategyBranch interventionBranch = strategyTree.getBranch(states.get(0));
                 stillEqual &= interventionBranch != null;
                 // Compare states
                 if (stillEqual) {
@@ -546,9 +508,8 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
                 }
                 // Compare potentials
                 if (stillEqual) {
-                    StrategyTree strategyTreeBranchPotential = (StrategyTree) interventionBranch.getPotential();
-                    Potential uncastedBranchPotential = branch.getPotential();
-                    StrategyTree branchPotential = (StrategyTree) uncastedBranchPotential;
+                    StrategyTree strategyTreeBranchPotential = interventionBranch.getNext();
+                    StrategyTree branchPotential = branch.getNext();
                     stillEqual &= !(
                             strategyTreeBranchPotential == null ? branchPotential != null : branchPotential == null
                     );
@@ -565,10 +526,10 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
      */
     public List<StrategyTree> getNextInterventions() {
         List<StrategyTree> nextStrategyTrees = new ArrayList<>();
-        for (TreeADDBranch branch : branches) { // branches is never null according to TreeADDPotential code
-            Potential branchPotential = branch.getPotential();
+        for (StrategyBranch branch : branches) {
+            StrategyTree branchPotential = branch.getNext();
             if (branchPotential != null) {
-                nextStrategyTrees.add((StrategyTree) branchPotential);
+                nextStrategyTrees.add(branchPotential);
             }
         }
         return nextStrategyTrees;
@@ -579,7 +540,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
      */
     public List<State> getNonZeroProbabilityStates() {
         List<State> states = new ArrayList<>();
-        for (TreeADDBranch branch : branches) {
+        for (StrategyBranch branch : branches) {
             states.addAll(branch.getStates());
         }
         return states;
@@ -588,9 +549,9 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
     /**
      * @return branch that contains state or null
      */
-    public TreeADDBranch getBranch(State state) {
-        for (TreeADDBranch branch : branches) {
-            if (branch.getBranchStates().contains(state)) {
+    public StrategyBranch getBranch(State state) {
+        for (StrategyBranch branch : branches) {
+            if (branch.getStates().contains(state)) {
                 return branch;
             }
         }
@@ -630,7 +591,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
             if (skNode.topVariable != null) {
                 strNodes = skNode.topVariable.getName();
                 if (leaves.contains(skNode)) {
-                    List<TreeADDBranch> skNodeBranches = skNode.getBranches();
+                    List<StrategyBranch> skNodeBranches = skNode.getBranches();
                     if ((skNodeBranches != null) && (!skNodeBranches.isEmpty())) {
                         strNodes = strNodes + "=" + skNodeBranches.get(0).getStates().toString();
                     }
@@ -653,7 +614,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
                     StrategyTree child = nodeInterv.get(j);
                     if (child != null) {
                         
-                        List<State> states = node.branches.get(j).getBranchStates();
+                        List<State> states = node.branches.get(j).getStates();
                         String strStates = getStringStates(states);
                         content = content + nodeIdNode + "->" + idNode.get(child) + "[label=\"" + strStates + "\"];\n";
                     }
@@ -675,7 +636,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         if (branches.isEmpty()) {
             auxSet.add(this);
         } else {
-            for (TreeADDBranch auxBranch : branches) {
+            for (StrategyBranch auxBranch : branches) {
                 StrategyTree auxStrategyTreeBranch = getInterventionBranch(auxBranch);
                 if (auxStrategyTreeBranch != null) {
                     auxSet.addAll(auxStrategyTreeBranch.getInterventionsLeaves());
@@ -714,7 +675,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         
         List<StrategyTree> list = new ArrayList<>();
         if (branches != null) {
-            for (TreeADDBranch branch : branches) {
+            for (StrategyBranch branch : branches) {
                 list.add(getInterventionBranch(branch));
             }
         }
@@ -795,7 +756,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         if (branches != null) {
             
             for (int i = 0; i < branches.size(); i++) {
-                TreeADDBranch auxBranch = branches.get(i);
+                StrategyBranch auxBranch = branches.get(i);
                 StrategyTree auxStrategyTreeBranch = getInterventionBranch(auxBranch);
                 if (auxStrategyTreeBranch != null) {
                     auxSet.addAll(auxStrategyTreeBranch.auxGetInterventions());
@@ -819,7 +780,7 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         } else {
             if (branches != null) {
                 for (int i = 0; i < branches.size() && !hasInterv; i++) {
-                    TreeADDBranch branch = branches.get(i);
+                    StrategyBranch branch = branches.get(i);
                     StrategyTree branchInterv = getInterventionBranch(branch);
                     if (branchInterv != null) {
                         hasInterv = branchInterv.hasInterventionForDecision(decision);
@@ -830,21 +791,74 @@ public class StrategyTree extends TreeADDPotential implements Cloneable {
         return hasInterv;
     }
     
-    @Override public Potential deepCopy(ProbNet copyNet) {
-        StrategyTree strategyTree = (StrategyTree) super.deepCopy(copyNet);
-        return strategyTree;
+    /**
+     * Removes from this strategy the nodes whose variable is named {@code variableName}, ignoring case: a sub-strategy
+     * with that root is replaced by the one that follows its first branch, and when the root of this strategy has that
+     * name, the sub-strategy that follows the first branch that has one takes the place of the root.
+     */
+    public void pruneAndGraftNode(String variableName) {
+        if (topVariable.getName().equalsIgnoreCase(variableName)) {
+            StrategyTree graftCandidate = null;
+            for (StrategyBranch branch : branches) {
+                if (branch.getNext() != null) {
+                    graftCandidate = branch.getNext();
+                    break;
+                }
+            }
+            if (graftCandidate != null) {
+                topVariable = graftCandidate.topVariable;
+                branches = graftCandidate.branches;
+            }
+        }
+        for (StrategyBranch branch : branches) {
+            StrategyTree child = branch.getNext();
+            if (child != null) {
+                if (child.topVariable.getName().equalsIgnoreCase(variableName) && !child.branches.isEmpty()) {
+                    branch.setNext(child.branches.get(0).getNext());
+                }
+                child.pruneAndGraftNode(variableName);
+            }
+        }
     }
     
-    @Override public Potential copy() {
-        return new StrategyTree(this);
+    /** Compares as {@link #equals(StrategyTree)} does. */
+    @Override public boolean equals(Object other) {
+        return other instanceof StrategyTree strategyTree && equals(strategyTree);
     }
-
+    
+    @Override public int hashCode() {
+        return Objects.hash(topVariable, branches.size());
+    }
+    
+    /**
+     * Returns a copy of this strategy over the variables of {@code copyNet} that have the names of its own.
+     *
+     * @throws org.openmarkov.core.exception.InvalidArgumentException if {@code copyNet} lacks one of the variables
+     */
+    public StrategyTree deepCopy(ProbNet copyNet) {
+        return copyOver(variable -> Potential.findVariableToCopy(copyNet, variable, "a strategy"));
+    }
+    
+    /** Returns a copy of this strategy in which each branch is followed by a copy of its sub-strategy. */
+    public StrategyTree copy() {
+        return copyOver(UnaryOperator.identity());
+    }
+    
     @Override public StrategyTree clone() {
-        return new StrategyTree(this);
+        return copy();
     }
     
-    private StrategyTree(StrategyTree strategyTree) {
-        super(strategyTree);
+    /**
+     * Returns a copy of this strategy over the variables {@code variableOf} gives; a sub-strategy that several branches
+     * share is copied once for each of them.
+     */
+    protected StrategyTree copyOver(UnaryOperator<Variable> variableOf) {
+        StrategyTree copy = new StrategyTree(variableOf.apply(topVariable));
+        for (StrategyBranch branch : branches) {
+            StrategyTree next = branch.getNext();
+            copy.addBranch(branch.copyOver(variableOf, next == null ? null : next.copyOver(variableOf)));
+        }
+        return copy;
     }
     
 }
