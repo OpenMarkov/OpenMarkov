@@ -15,6 +15,7 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -25,6 +26,7 @@ import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.List;
 
 /**
@@ -96,7 +98,7 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
                     }
                 } else {
                     for (Potential oldPotential : oldPotentials) {
-                        newPotentials.add(withoutTheParent(oldPotential));
+                        newPotentials.add(withoutTheParents(node2, oldPotential, List.of(node1.getVariable())));
                     }
                 }
                 node2.setPotentials(newPotentials);
@@ -137,24 +139,7 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
 						newPotential = new UniformPotential(newPotential.getVariables(), newPotential.getPotentialRole());
 					};
 					 */
-                    
-                    // Temporal patch to be removed when the above TO-DO is implemented: a table that adds up to
-                    // zero without the parent becomes uniform. A relation that cannot be projected to a table
-                    // stays as its removeVariable left it: a formula or a regression without the parent, or a
-                    // uniform for the relations that cannot drop one. An exact distribution holds values, not
-                    // probabilities, so it keeps a zero
-                    boolean sumIs0;
-                    try {
-                        sumIs0 = !(newPotential instanceof ExactDistrPotential)
-                                 && Arrays.stream(newPotential.getCPT().getValues()).sum() == 0;
-                    } catch (NonProjectablePotentialException e) {
-                        sumIs0 = false;
-                    }
-                    if (sumIs0) {
-                        newPotential = new UniformPotential(newPotential.getVariables(), newPotential.getPotentialRole());
-                    }
-                    newPotential.copyAttributesFrom(oldPotential);
-                    newPotentials.add(newPotential);
+                    newPotentials.add(asTheRelationOf(node2, oldPotential, newPotential));
                 }
                 node2.setPotentials(newPotentials);
             }
@@ -162,19 +147,52 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
     }
     
     /**
-     * The relation of the utility node without the parent: the values it had with the parent in its first state, as a
-     * chance node keeps them; a relation that cannot drop the parent becomes that of a new utility node, with the
-     * comment, the criterion and the properties of the old one.
+     * The relation {@code relation} of {@code node} without the variables {@code parents}, as removing the links
+     * from them leaves it.
      */
-    private Potential withoutTheParent(Potential oldPotential) {
-        Potential newPotential = oldPotential.removeVariable(node1.getVariable());
-        if (newPotential instanceof UniformPotential) {
-            newPotential = PotentialUtils.generateDefaultPotential(node2);
-            newPotential.copyAttributesFrom(oldPotential);
+    public static Potential withoutTheParents(Node node, Potential relation, Collection<Variable> parents) {
+        if (parents.isEmpty()) {
+            return relation;
         }
-        return newPotential;
+        Potential newRelation = relation;
+        for (Variable parent : parents) {
+            newRelation = newRelation.removeVariable(parent);
+        }
+        return asTheRelationOf(node, relation, newRelation);
     }
-
+    
+    /**
+     * {@code newRelation}, which {@code oldRelation} of {@code node} became without a parent, with the attributes of
+     * {@code oldRelation}. A utility left uniform becomes the relation of a new utility node, and a table of
+     * probabilities of a variable with states that adds up to zero becomes uniform.
+     */
+    private static Potential asTheRelationOf(Node node, Potential oldRelation, Potential newRelation) {
+        if (node.getNodeType() == NodeType.UTILITY) {
+            if (newRelation instanceof UniformPotential) {
+                newRelation = PotentialUtils.generateDefaultPotential(node);
+            }
+        } else if (isATableOfProbabilitiesThatAddsUpToZero(node, newRelation)) {
+            newRelation = new UniformPotential(newRelation.getVariables(), newRelation.getPotentialRole());
+        }
+        newRelation.copyAttributesFrom(oldRelation);
+        return newRelation;
+    }
+    
+    /**
+     * Whether {@code relation} is a table of probabilities of the variable of {@code node}, one with states, that adds
+     * up to zero. A regression, a formula or an exact relation gives values, not probabilities.
+     */
+    private static boolean isATableOfProbabilitiesThatAddsUpToZero(Node node, Potential relation) {
+        if (node.getVariable().getVariableType() == VariableType.NUMERIC || relation instanceof ExactDistrPotential) {
+            return false;
+        }
+        try {
+            return Arrays.stream(relation.getCPT().getValues()).sum() == 0;
+        } catch (NonProjectablePotentialException e) {
+            return false;
+        }
+    }
+    
     /**
      * Method to compare two RemoveLinkEdits comparing the names of
      * the source and destination variable alphabetically.

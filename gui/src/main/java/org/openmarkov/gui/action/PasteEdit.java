@@ -13,6 +13,7 @@ import org.openmarkov.core.action.base.MultiStepEdit;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.StateAction;
 import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
+import org.openmarkov.core.action.base.linkEdits.RemoveLinkEdit;
 import org.openmarkov.core.action.core.AddNodeEdit;
 import org.openmarkov.core.action.core.DecisionCriteriaEdit;
 import org.openmarkov.core.exception.DoEditException;
@@ -170,9 +171,7 @@ public class PasteEdit extends MultiStepEdit {
                                 externalVars.add(potential.getVariable(i));
                             }
                         }
-                        for (Variable extVar : externalVars) {
-                            potential = potential.removeVariable(extVar);
-                        }
+                        potential = RemoveLinkEdit.withoutTheParents(newNode, potential, externalVars);
                         if (potential instanceof ExactDistrPotential) {
                             Variable child = ((ExactDistrPotential) potential).getChildVariable();
                             if (PasteEdit.this.newVariables.containsKey(child.getName())) {
