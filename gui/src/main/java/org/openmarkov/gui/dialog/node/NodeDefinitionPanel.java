@@ -915,7 +915,9 @@ public final class NodeDefinitionPanel extends JPanel
     }
     
     /**
-     * Invoked when a focus lost action occurs.
+     * Gives the node the name in the name field when the focus leaves the field for another place of the tabs of the
+     * dialog, or because another tab is chosen. When it leaves for the buttons or another window, or because the
+     * dialog closes, "OK" or "Cancel" decide.
      *
      * @param e - event information
      */
@@ -923,15 +925,26 @@ public final class NodeDefinitionPanel extends JPanel
         if (!e.getSource().equals(this.jTextFieldNodeName)) {
             return;
         }
-        // actionPerformedNodeNameChangeValue();
-        if (node.getVariable().getBaseName().equals(this.jTextFieldNodeName.getText())) {
+        Component tabs = SwingUtilities.getAncestorOfClass(JTabbedPane.class, this.jTextFieldNodeName);
+        Component destination = e.getOppositeComponent();
+        Window window = SwingUtilities.getWindowAncestor(this.jTextFieldNodeName);
+        boolean anotherPlaceOfTheTabs = tabs != null && destination != null && SwingUtilities.isDescendingFrom(destination, tabs);
+        boolean anotherTab = window != null && window.isVisible() && !this.jTextFieldNodeName.isShowing();
+        if (!anotherPlaceOfTheTabs && !anotherTab) {
             return;
         }
-        NodeBaseNameEdit nodeBaseNameEdit = new NodeBaseNameEdit(node, this.jTextFieldNodeName.getText());
+        // actionPerformedNodeNameChangeValue();
         try {
-            nodeBaseNameEdit.executeEdit();
+            applyName();
         } catch (DoEditException e1) {
             throw new UnrecoverableException(e1);
+        }
+    }
+    
+    /** Gives the node the name in the name field, if it is another one. */
+    public void applyName() throws DoEditException {
+        if (!node.getVariable().getBaseName().equals(this.jTextFieldNodeName.getText())) {
+            new NodeBaseNameEdit(node, this.jTextFieldNodeName.getText()).executeEdit();
         }
     }
     
