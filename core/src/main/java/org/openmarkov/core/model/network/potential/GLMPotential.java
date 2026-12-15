@@ -370,6 +370,32 @@ public abstract class GLMPotential extends Potential {
         return constantIndex;
     }
     
+    /**
+     * Returns a copy of this potential with {@code variable} as a new parent and as a new covariate whose coefficient is
+     * 0, with no uncertainty. If it already has the variable, it does what {@link Potential#addVariable} does.
+     */
+    @Override public Potential addVariable(Variable variable) {
+        if (variables.contains(variable)) {
+            return super.addVariable(variable);
+        }
+        GLMPotential newPotential = (GLMPotential) copy();
+        List<Variable> newVariables = new ArrayList<>(variables);
+        newVariables.add(variable);
+        newPotential.setVariables(newVariables);
+        newPotential.covariates = Arrays.copyOf(covariates, covariates.length + 1);
+        newPotential.covariates[covariates.length] = variable.asVariableExpression();
+        newPotential.coefficients = Arrays.copyOf(coefficients, coefficients.length + 1);
+        newPotential.covarianceMatrix = withARowOfZeros(covarianceMatrix, covariates.length);
+        newPotential.choleskyDecomposition = withARowOfZeros(choleskyDecomposition, covariates.length);
+        newPotential.sampledCoefficients = null;
+        return newPotential;
+    }
+
+    /** The lower triangle {@code matrix}, of order {@code order}, with a last row of zeros; null if it is null. */
+    private static double[] withARowOfZeros(double[] matrix, int order) {
+        return matrix == null ? null : Arrays.copyOf(matrix, matrix.length + order + 1);
+    }
+
     /** {@inheritDoc} The covariates follow: they keep the variables they are written on. */
     @Override public void replaceVariable(int position, Variable variable) {
         Variable oldVariable = variables.get(position);
