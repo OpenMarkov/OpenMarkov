@@ -147,6 +147,7 @@ import java.util.Map;
         if (timeVariable != null) {
             timeVariableComboBox.setSelectedItem(timeVariable.getName());
         }
+        selectedTimeVariable = timeVariable == null ? null : timeVariable.getName();
         timeVariableComboBox.addItemListener(this);
         
         DefaultTableModel covarianceTableModel = new CovarianceTableModel();
@@ -242,26 +243,29 @@ import java.util.Map;
             } else {
                 selectedTimeVariable = null;
             }
-            Map<String, Double> coefficients = new LinkedHashMap<>();
+            String newTimeCovariate = selectedTimeVariable == null ? null
+                    : node.getProbNet().getVariable(selectedTimeVariable).asVariableExpression().toString();
+            Map<Object, Double> coefficients = new LinkedHashMap<>();
             DefaultTableModel dtm = (DefaultTableModel) regressionPanel.getValuesTable().getModel();
             
             for (int i = 0; i < dtm.getRowCount(); ++i) {
-                String covariate = dtm.getValueAt(i, 0).toString();
-                Double coefficient = Double.parseDouble(dtm.getValueAt(i, 1).toString());
-                coefficients.put(covariate, coefficient);
+                Object covariate = dtm.getValueAt(i, 0);
+                if (!covariate.toString().equals(newTimeCovariate)) {
+                    coefficients.put(covariate, Double.parseDouble(dtm.getValueAt(i, 1).toString()));
+                }
             }
             
             // Clear table
             dtm.setRowCount(0);
-            coefficients.remove(selectedTimeVariable);
-            List<String> covariates = new ArrayList<>(coefficients.keySet());
-            for (String covariate : covariates) {
+            List<Object> covariates = new ArrayList<>(coefficients.keySet());
+            for (Object covariate : covariates) {
                 dtm.addRow(new Object[]{covariate, coefficients.get(covariate)});
             }
             
             if (oldTimeVariable != null) {
-                dtm.addRow(new Object[]{oldTimeVariable, 0.0});
-                covariates.add(oldTimeVariable);
+                VariableExpression oldTimeCovariate = node.getProbNet().getVariable(oldTimeVariable).asVariableExpression();
+                dtm.addRow(new Object[]{oldTimeCovariate, 0.0});
+                covariates.add(oldTimeCovariate);
             }
             
             DefaultTableModel uncertaintyTableModel = (DefaultTableModel) uncertaintyTable.getModel();

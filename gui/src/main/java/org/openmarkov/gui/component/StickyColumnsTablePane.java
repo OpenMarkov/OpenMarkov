@@ -264,6 +264,7 @@ public class StickyColumnsTablePane extends JScrollPane {
                 case TableModelEvent.DELETE -> Stream.of(this.model, this.stickyTableModel, this.scrollableTableModel)
                                                      .filter(targetModel -> targetModel != source)
                                                      .forEach(targetModel -> IntStream.rangeClosed(firstRow, lastRow)
+                                                                                      .map(row -> firstRow + lastRow - row)
                                                                                       .forEach(targetModel::removeRow));
                 case TableModelEvent.UPDATE -> {
                     int column = tableModelEvent.getColumn();
