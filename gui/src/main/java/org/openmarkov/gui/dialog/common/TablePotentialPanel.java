@@ -781,10 +781,19 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
     
     /**
      * Enables in the contextual menu the option to assign uncertain values when the selected column has none, or the
-     * options to edit and remove them when it has, provided the first potential of the node is a TablePotential.
+     * options to edit and remove them when it has, provided the first potential of the node is a TablePotential or an
+     * ExactDistrPotential.
      */
     protected void updateContextualMenuOptions() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, ThereIsNoPotentialInNodeException {
-        if (!node.getPotentials().isEmpty() && node.getPotentials().getFirst() instanceof TablePotential tablePotential) {
+        if (node.getPotentials().isEmpty()) {
+            return;
+        }
+        TablePotential tablePotential = switch (node.getPotentials().getFirst()) {
+            case TablePotential table -> table;
+            case ExactDistrPotential exactDistr -> exactDistr.getTablePotential();
+            default -> null;
+        };
+        if (tablePotential != null) {
             boolean hasUncertainty = tablePotential.hasUncertainty(getEvidenceCaseFromSelectedColumn());
             if (hasUncertainty) {
                 getUncertaintyContextualMenu().getJComponentActionCommand(ActionCommands.UNCERTAINTY_ASSIGN.getCommandName())
