@@ -200,10 +200,12 @@ public class TreeWithExcludedEventsPotential extends Potential implements DESSim
         return null;
     }
     
-    /** Returns {@code null}: reordering is not implemented for this potential. */
+    /** A copy whose tree keeps each number with its state of {@code variable}. */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
-        return null;
+        TreeWithExcludedEventsPotential reordered = new TreeWithExcludedEventsPotential(this);
+        reordered.noEventTree = (TreeADDPotential) noEventTree.reorder(variable, newOrder);
+        return reordered;
     }
     
     

@@ -102,13 +102,10 @@ public class ExternalPotential extends Potential implements DESSimulablePotentia
 	public Potential reorder(List<Variable> newOrderOfVariables) {
 		return null;
 	}
-	/**
-	 * Not implemented: returns {@code null} instead of throwing
-	 * {@code UnsupportedOperationException} as the base implementation does.
-	 */
+	/** Does not depend on the order of the states of any variable: returns a copy. */
 	@Override
 	public Potential reorder(Variable variable, State[] newOrder) {
-		return null;
+		return copy();
 	}
 
 	/**

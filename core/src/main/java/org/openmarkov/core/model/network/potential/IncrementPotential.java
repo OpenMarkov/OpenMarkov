@@ -118,9 +118,9 @@ public class IncrementPotential extends Potential implements DESSimulablePotenti
 	public Potential reorder(List<Variable> newOrderOfVariables) {
 		return null;
 	}
-	/** Reordering is not implemented for this potential; returns {@code null}. */
+	/** Does not depend on the order of the states of any variable: returns a copy. */
 	@Override
 	public Potential reorder(Variable variable, State[] newOrder) {
-		return null;
+		return copy();
 	}
 }

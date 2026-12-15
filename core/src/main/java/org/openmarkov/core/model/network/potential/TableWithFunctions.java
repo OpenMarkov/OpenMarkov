@@ -13,6 +13,7 @@ import org.openmarkov.core.expression.VariableExpression;
 import org.openmarkov.core.inference.InferenceOptions;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Node;
+import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 
@@ -231,6 +232,23 @@ public class TableWithFunctions extends TablePotential {
 	
 	@Override public TableWithFunctions copy() {
 		return new TableWithFunctions(this);
+	}
+
+	/** {@inheritDoc} Each function stays with its state too. */
+	@Override public TableWithFunctions reorder(Variable variable, State[] newOrder) {
+		TableWithFunctions reordered = (TableWithFunctions) super.reorder(variable, newOrder);
+		double[] positions = new double[functionValues.length];
+		for (int i = 0; i < positions.length; i++) {
+			positions[i] = i;
+		}
+		double[] oldPositions = new TablePotential(getVariables(), getPotentialRole(), positions)
+				.reorder(variable, newOrder).getValues();
+		String[] functions = new String[functionValues.length];
+		for (int i = 0; i < functions.length; i++) {
+			functions[i] = functionValues[(int) oldPositions[i]];
+		}
+		reordered.setFunctionValues(functions);
+		return reordered;
 	}
 
 	/**

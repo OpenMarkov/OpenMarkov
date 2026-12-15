@@ -404,12 +404,12 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
     public Potential reorder(List<Variable> newOrderOfVariables) {
         return null;
     }
-    /**
-     * Not supported by this potential: always returns {@code null}.
-     */
+    /** A copy whose table of parameters keeps each parameter with its state of {@code variable} in {@code newOrder}. */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
-        return null;
+        DistributionTablePotential reordered = new DistributionTablePotential(this);
+        reordered.setTableWithEvents((TableWithEvents) tableWithEvents.reorder(variable, newOrder));
+        return reordered;
     }
 
 

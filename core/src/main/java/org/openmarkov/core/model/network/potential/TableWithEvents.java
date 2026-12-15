@@ -415,11 +415,21 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
     }
     
     /**
-     * Not supported by this potential: always returns {@code null}.
+     * A copy whose table, and table of functions if it has one, keeps each number with its state of {@code variable}
+     * in {@code newOrder}. An event parent does not index the table, so its copy is as it is.
      */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
-        return null;
+        TableWithEvents reordered = (TableWithEvents) copy();
+        if (reordered.tableVariables.contains(variable)) {
+            reordered.tablePotential = reordered.tablePotential.reorder(variable, newOrder);
+            reordered.tablePotential.setVariables(reordered.tableVariables);
+            if (reordered.tableWithFunctions != null) {
+                reordered.tableWithFunctions = reordered.tableWithFunctions.reorder(variable, newOrder);
+                reordered.tableWithFunctions.setVariables(reordered.tableVariables);
+            }
+        }
+        return reordered;
     }
     
     /**

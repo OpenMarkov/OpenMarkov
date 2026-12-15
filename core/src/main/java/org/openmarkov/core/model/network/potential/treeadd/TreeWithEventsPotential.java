@@ -272,10 +272,12 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
         return null;
     }
     
-    /** Returns {@code null}: reordering is not implemented for this potential. */
+    /** A copy in which the tree of each event keeps each number with its state of {@code variable}. */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
-        return null;
+        TreeWithEventsPotential reordered = new TreeWithEventsPotential(this);
+        reordered.trees.replaceAll((event, tree) -> (TreeADDPotential) tree.reorder(variable, newOrder));
+        return reordered;
     }
     
     

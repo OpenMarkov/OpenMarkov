@@ -326,10 +326,10 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 	public Potential reorder(List<Variable> newOrderOfVariables) {
 		return null;
 	}
-	/** Reordering is not supported for this potential; always returns {@code null}. */
+	/** Does not depend on the order of the states of any variable: returns a copy. */
 	@Override
 	public Potential reorder(Variable variable, State[] newOrder) {
-		return null;
+		return copy();
 	}
 
 

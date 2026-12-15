@@ -237,19 +237,19 @@ public final class VariableStateOperations {
     }
 
     /**
-     * The potentials of a chance, utility or decision node with the states of {@code variable} in
+     * The potentials of a chance, utility, decision or event node with the states of {@code variable} in
      * their new order; those of any other node, unchanged.
      */
     private static List<Potential> reorderedPotentials(Node auxNode, Variable variable, State[] newStates) {
         List<Potential> potentials = auxNode.getPotentials();
         NodeType nodeType = auxNode.getNodeType();
-        if (nodeType != NodeType.CHANCE && nodeType != NodeType.UTILITY && nodeType != NodeType.DECISION) {
+        if (nodeType != NodeType.CHANCE && nodeType != NodeType.UTILITY && nodeType != NodeType.DECISION
+            && nodeType != NodeType.EVENT) {
             return potentials;
         }
         List<Potential> reordered = new ArrayList<>();
         for (Potential potential : potentials) {
-            Potential newPotential = potential.contains(variable) ? potential.reorder(variable, newStates) : null;
-            reordered.add(newPotential != null ? newPotential : potential);
+            reordered.add(potential.contains(variable) ? potential.reorder(variable, newStates) : potential);
         }
         return reordered;
     }
