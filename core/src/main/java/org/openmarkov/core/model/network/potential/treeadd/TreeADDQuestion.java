@@ -10,9 +10,11 @@ package org.openmarkov.core.model.network.potential.treeadd;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
 import java.util.List;
@@ -267,6 +269,60 @@ public class TreeADDQuestion {
                 child.pruneAndGraft(variableName);
             }
         }
+    }
+
+    /**
+     * The branch kept when this question stops asking for its variable: the one that holds its first state or, for a
+     * numeric variable, the one of its lowest values; null if there is none.
+     */
+    TreeADDBranch branchOfTheFirstState() {
+        if (variable.getVariableType() == VariableType.NUMERIC) {
+            return branches.stream().filter(TreeADDBranch::isIntervalBranch)
+                           .min(Comparator.comparingDouble(branch -> branch.getLowerBound().getLimit())).orElse(null);
+        }
+        String firstState = variable.getStates()[0].getName();
+        return branches.stream()
+                       .filter(branch -> branch.getStates() != null && branch.getStates().stream()
+                               .anyMatch(state -> state.getName().equals(firstState)))
+                       .findFirst().orElse(null);
+    }
+
+    /**
+     * Stops asking for {@code variable} below this question, at any depth: a branch whose subtree asks for it ends in
+     * what the branch of that subtree for its first state ends in, and the potential at the end of a branch loses it as
+     * its {@link Potential#removeVariable} says.
+     *
+     * @return false if a question for {@code variable} has no branch for its first state
+     */
+    boolean stopAskingFor(Variable variable) {
+        for (TreeADDBranch branch : ownBranches()) {
+            TreeADDQuestion subtree = branch.getSubtree();
+            while (subtree != null && subtree.variable.equals(variable)) {
+                TreeADDBranch kept = subtree.branchOfTheFirstState();
+                if (kept == null || kept.getSubtree() == null && kept.getLeaf() == null) {
+                    return false;
+                }
+                branch.takeTheEndOrACopyOf(kept);
+                subtree = branch.getSubtree();
+            }
+            if (subtree != null) {
+                if (!subtree.stopAskingFor(variable)) {
+                    return false;
+                }
+            } else if (branch.getLeaf().getVariables().contains(variable)) {
+                branch.setLeaf(branch.getLeaf().removeVariable(variable));
+            }
+        }
+        return true;
+    }
+
+    /** A copy of this question whose branches, at any depth, have no label. */
+    TreeADDQuestion copyWithoutLabels() {
+        TreeADDQuestion copy = copy();
+        Map<String, TreeADDBranch> labeledBranches = new HashMap<>();
+        copy.collectLabeledBranches(labeledBranches);
+        copy.removeLabels(labeledBranches.keySet());
+        return copy;
     }
 
     /** Puts in {@code labeledBranches} the branches of this question, at any depth, that have a label. */

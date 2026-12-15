@@ -21,6 +21,7 @@ import org.openmarkov.core.model.network.potential.DESSimulablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -133,6 +134,46 @@ public class TreeWithExcludedEventsPotential extends Potential implements DESSim
     
     @Override public Potential copy() {
         return new TreeWithExcludedEventsPotential(this);
+    }
+
+    /** {@inheritDoc} The tree is kept: it does not ask for the new parent. */
+    @Override public Potential addVariable(Variable variable) {
+        if (variables.contains(variable)) {
+            return super.addVariable(variable);
+        }
+        List<Variable> newVariables = new ArrayList<>(variables);
+        newVariables.add(variable);
+        TreeWithExcludedEventsPotential result = new TreeWithExcludedEventsPotential(newVariables, role);
+        result.noEventTree = (TreeADDPotential) (variable.getVariableType() == VariableType.EVENT
+                                                 ? noEventTree.copy() : noEventTree.addVariable(variable));
+        result.copyAttributesFrom(this);
+        return result;
+    }
+
+    /**
+     * {@inheritDoc} The tree is kept, without the parent and with the branch of its first state. Without a parent that
+     * is an event and one that is not, or if the tree has no branch for that state, the relation is uniform.
+     */
+    @Override public Potential removeVariable(Variable variable) {
+        int parent = variables.lastIndexOf(variable);
+        if (parent < 1) {
+            return super.removeVariable(variable);
+        }
+        List<Variable> newVariables = new ArrayList<>(variables);
+        newVariables.remove(parent);
+        List<Variable> parents = newVariables.subList(1, newVariables.size());
+        TreeADDPotential tree = variable.getVariableType() == VariableType.EVENT
+                                ? (TreeADDPotential) noEventTree.copy() : noEventTree.withoutTheParent(variable);
+        if (tree == null || parents.stream().allMatch(other -> other.getVariableType() == VariableType.EVENT)
+            || parents.stream().noneMatch(other -> other.getVariableType() == VariableType.EVENT)) {
+            Potential uniform = new UniformPotential(newVariables, role);
+            uniform.copyAttributesFrom(this);
+            return uniform;
+        }
+        TreeWithExcludedEventsPotential result = new TreeWithExcludedEventsPotential(newVariables, role);
+        result.noEventTree = tree;
+        result.copyAttributesFrom(this);
+        return result;
     }
     
     

@@ -238,6 +238,20 @@ public class TreeADDBranch implements ClassLocalizable {
         }
     }
 
+    /**
+     * Makes this branch end in what {@code other} ends in: the same object or, when {@code other} is a reference, a copy
+     * without labels.
+     */
+    void takeTheEndOrACopyOf(TreeADDBranch other) {
+        if (!other.isReference()) {
+            takeTheEndOf(other);
+        } else if (other.getSubtree() != null) {
+            setSubtree(other.getSubtree().copyWithoutLabels());
+        } else {
+            setLeaf(other.getLeaf().copy());
+        }
+    }
+
     public Threshold getLowerBound() {
         return lowerBound;
     }

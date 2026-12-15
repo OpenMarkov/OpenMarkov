@@ -225,6 +225,55 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
         return uniform;
     }
 
+    /**
+     * A copy of this tree without the parent {@code variable}: each question for it gives way to what its branch for the
+     * first state, or for the lowest values of a numeric variable, ends in, and each potential at the end of a branch
+     * loses it as its {@link Potential#removeVariable} says. If the root asked for it and that branch ends in a
+     * potential, the root asks for the next parent and its only branch ends in that potential. Returns null when there
+     * is no such branch or no parent left.
+     */
+    public TreeADDPotential withoutTheParent(Variable variable) {
+        TreeADDPotential tree = (TreeADDPotential) copy();
+        tree.variables.remove(tree.variables.lastIndexOf(variable));
+        do {
+            while (tree.root.getVariable().equals(variable)) {
+                TreeADDBranch kept = tree.root.branchOfTheFirstState();
+                if (kept == null || kept.getSubtree() == null && kept.getLeaf() == null) {
+                    return null;
+                }
+                if (kept.getSubtree() == null) {
+                    return tree.withARootThatDoesNotAsk(kept.getLeaf(), variable);
+                }
+                tree.root = kept.isReference() ? kept.getSubtree().copyWithoutLabels() : kept.getSubtree();
+            }
+            if (!tree.root.stopAskingFor(variable)) {
+                return null;
+            }
+        } while (tree.copyThePotentialOfReferencesWithoutLabel());
+        return tree;
+    }
+
+    /**
+     * This tree with a root that asks for its first parent and has a single branch, ending in {@code leaf} without
+     * {@code removed}; null if it has no parent.
+     */
+    private TreeADDPotential withARootThatDoesNotAsk(Potential leaf, Variable removed) {
+        if (variables.size() < 2) {
+            return null;
+        }
+        Potential end = leaf.getVariables().contains(removed) ? leaf.removeVariable(removed) : leaf.copy();
+        Variable parent = variables.get(1);
+        root = new TreeADDQuestion(parent);
+        if (parent.getVariableType() == VariableType.NUMERIC) {
+            PartitionedInterval interval = parent.getPartitionedInterval();
+            root.addBranch(new TreeADDBranch(new Threshold(interval.getMin(), !interval.isLeftClosed()),
+                                             new Threshold(interval.getMax(), interval.isRightClosed()), end));
+        } else {
+            root.addBranch(new TreeADDBranch(new ArrayList<>(List.of(parent.getStates())), end));
+        }
+        return this;
+    }
+
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> projectedPotentials) throws NonProjectablePotentialException {
         return project(root, evidenceCase, inferenceOptions, projectedPotentials);

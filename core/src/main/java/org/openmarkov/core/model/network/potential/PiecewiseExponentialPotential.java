@@ -303,6 +303,46 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 		return new PiecewiseExponentialPotential(this);
 	}
 
+	/** {@inheritDoc} The table and the formula of the starting time are kept; a link from the node to itself is a parent too. */
+	@Override public Potential addVariable(Variable variable) {
+		if (variables.subList(1, variables.size()).contains(variable)) {
+			return super.addVariable(variable);
+		}
+		List<Variable> newVariables = new ArrayList<>(variables);
+		newVariables.add(variable);
+		return withVariables(newVariables, initTimeFunction.getFunction().asStringExpression());
+	}
+
+	@Override public boolean keepsItsValuesWithALinkToItself() {
+		return true;
+	}
+
+	/**
+	 * {@inheritDoc} The table is kept, and so is the formula of the starting time unless it uses the parent: then the
+	 * starting time is the first time of the table.
+	 */
+	@Override public Potential removeVariable(Variable variable) {
+		int parent = variables.lastIndexOf(variable);
+		if (parent < 1) {
+			return super.removeVariable(variable);
+		}
+		List<Variable> newVariables = new ArrayList<>(variables);
+		newVariables.remove(parent);
+		VariableExpression formula = initTimeFunction.getFunction();
+		return withVariables(newVariables, formula.references().contains(variable)
+		                                   ? piecewiseTable.firstKey().toString() : formula.asStringExpression());
+	}
+
+	/** This potential on {@code newVariables}, with {@code initialTime} as the formula of the starting time. */
+	private PiecewiseExponentialPotential withVariables(List<Variable> newVariables, String initialTime) {
+		FunctionPotential initialTimeFunction = new FunctionPotential(newVariables, role,
+		                                                              new VariableExpression(newVariables, initialTime));
+		PiecewiseExponentialPotential result = new PiecewiseExponentialPotential(
+				newVariables, role, new TreeMap<>(piecewiseTable), initialTimeFunction, useRates);
+		result.copyAttributesFrom(this);
+		return result;
+	}
+
 	@Override public boolean isUncertain() {
 		return false;
 	}

@@ -23,6 +23,7 @@ import org.openmarkov.core.model.network.potential.DESSimulablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -197,6 +198,66 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
     
     @Override public Potential copy() {
         return new TreeWithEventsPotential(this);
+    }
+
+    /**
+     * {@inheritDoc} The trees are kept: a parent that is not an event joins every tree, which does not ask for it, and
+     * a new event gets a copy of the tree of the first event.
+     */
+    @Override public Potential addVariable(Variable variable) {
+        if (variables.contains(variable)) {
+            return super.addVariable(variable);
+        }
+        List<Variable> newVariables = new ArrayList<>(variables);
+        newVariables.add(variable);
+        TreeWithEventsPotential result = new TreeWithEventsPotential(newVariables, role);
+        boolean isAnEvent = variable.getVariableType() == VariableType.EVENT;
+        for (Variable event : events) {
+            TreeADDPotential tree = trees.get(event);
+            result.trees.put(event, (TreeADDPotential) (isAnEvent ? tree.copy() : tree.addVariable(variable)));
+        }
+        if (isAnEvent && !events.isEmpty()) {
+            TreeADDPotential tree = (TreeADDPotential) trees.get(events.getFirst()).copy();
+            tree.replaceVariable(events.getFirst(), variable);
+            result.trees.put(variable, tree);
+        }
+        result.copyAttributesFrom(this);
+        return result;
+    }
+
+    /**
+     * {@inheritDoc} The trees of the other events are kept, each without the parent and with the branch of its first
+     * state. Without event parents, or if a tree has no branch for that state, the relation is uniform.
+     */
+    @Override public Potential removeVariable(Variable variable) {
+        int parent = variables.lastIndexOf(variable);
+        if (parent < 1) {
+            return super.removeVariable(variable);
+        }
+        List<Variable> newVariables = new ArrayList<>(variables);
+        newVariables.remove(parent);
+        TreeWithEventsPotential result = new TreeWithEventsPotential(newVariables, role);
+        for (Variable event : result.events) {
+            TreeADDPotential tree = variable.getVariableType() == VariableType.EVENT
+                                    ? (TreeADDPotential) trees.get(event).copy()
+                                    : trees.get(event).withoutTheParent(variable);
+            if (tree == null) {
+                return uniform(newVariables);
+            }
+            result.trees.put(event, tree);
+        }
+        if (result.events.isEmpty()) {
+            return uniform(newVariables);
+        }
+        result.copyAttributesFrom(this);
+        return result;
+    }
+
+    /** A uniform relation on {@code newVariables}, with the comment, the criterion and the properties of this one. */
+    private Potential uniform(List<Variable> newVariables) {
+        Potential uniform = new UniformPotential(newVariables, role);
+        uniform.copyAttributesFrom(this);
+        return uniform;
     }
     
     

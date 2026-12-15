@@ -23,6 +23,11 @@ import org.openmarkov.core.model.network.potential.IndicatorPotential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.TransitionTablePotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
+import org.openmarkov.core.model.network.potential.treeadd.TreeWithEventsPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeWithExcludedEventsPotential;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
 
@@ -125,5 +130,103 @@ class ALinkInANetworkOfEventsKeepsTheNumbersTest {
 
         new RemoveLinkEdit(probNet, onset, onset, true).executeEdit();
         assertEquals(List.of(onset), probNet.getNode(onset).getPotential().getVariables());
+    }
+
+    /** «Ill» is certainly in {@code state}. */
+    private TablePotential illIs(int state) {
+        double[] values = new double[2];
+        values[state] = 1;
+        return new TablePotential(List.of(ill), PotentialRole.CONDITIONAL_PROBABILITY, values);
+    }
+
+    /** A question for «Sex» with «female» first, as the window orders the branches: «Ill» is «yes» for men only. */
+    private TreeADDQuestion illIfMale() {
+        TreeADDQuestion question = new TreeADDQuestion(sex);
+        question.addBranch(new TreeADDBranch(new ArrayList<>(List.of(sex.getStates()[1])), illIs(0)));
+        question.addBranch(new TreeADDBranch(new ArrayList<>(List.of(sex.getStates()[0])), illIs(1)));
+        return question;
+    }
+
+    /** Every individual is a man, and «Sex» is a parent of «Ill». */
+    private void everyoneIsAManAndSexIsAParentOfIll() {
+        probNet.getNode(sex).setPotential(
+                new TablePotential(List.of(sex), PotentialRole.CONDITIONAL_PROBABILITY, new double[]{ 1, 0 }));
+        probNet.addLink(probNet.getNode(sex), probNet.getNode(ill), true);
+    }
+
+    /** An event of its own that happens at year 20, after the horizon. */
+    private Variable anEventAfterTheHorizon(String name) {
+        Variable event = new Variable(name, "no", "yes");
+        event.setVariableType(VariableType.EVENT);
+        probNet.addNode(event, NodeType.EVENT)
+               .setPotential(new IndicatorPotential(List.of(event), PotentialRole.CONDITIONAL_PROBABILITY, 20, 1));
+        return event;
+    }
+
+    @Test void aTreeWithEventsKeepsItsTreesWithANewParentAndANewEvent() throws Exception {
+        TreeWithEventsPotential trees = new TreeWithEventsPotential(new ArrayList<>(List.of(ill, onset)),
+                                                                    PotentialRole.CONDITIONAL_PROBABILITY);
+        for (TreeADDBranch branch : trees.getTree(onset).getBranches()) {
+            branch.setLeaf(illIs(1));
+        }
+        probNet.getNode(ill).setPotential(trees);
+        Variable checkup = anEventAfterTheHorizon("Checkup");
+        assertTheResultsDoNotChange();
+
+        new AddLinkEdit(probNet, sex, ill, true).executeEdit();
+        new AddLinkEdit(probNet, checkup, ill, true).executeEdit();
+
+        TreeWithEventsPotential kept = assertInstanceOf(TreeWithEventsPotential.class, probNet.getNode(ill).getPotential());
+        assertEquals(List.of(onset, checkup), kept.getEvents());
+        assertEquals(List.of(ill, checkup, sex), kept.getTree(checkup).getVariables());
+        assertTheResultsDoNotChange();
+
+        new RemoveLinkEdit(probNet, checkup, ill, true).executeEdit();
+        new RemoveLinkEdit(probNet, sex, ill, true).executeEdit();
+
+        assertInstanceOf(TreeWithEventsPotential.class, probNet.getNode(ill).getPotential());
+        assertTheResultsDoNotChange();
+    }
+
+    @Test void removingAParentOfATreeWithEventsKeepsTheBranchOfItsFirstState() throws Exception {
+        everyoneIsAManAndSexIsAParentOfIll();
+        TreeWithEventsPotential trees = new TreeWithEventsPotential(new ArrayList<>(List.of(ill, onset, sex)),
+                                                                    PotentialRole.CONDITIONAL_PROBABILITY);
+        for (TreeADDBranch branch : trees.getTree(onset).getBranches()) {
+            branch.setSubtree(illIfMale());
+        }
+        probNet.getNode(ill).setPotential(trees);
+        assertTheResultsDoNotChange();
+
+        new RemoveLinkEdit(probNet, sex, ill, true).executeEdit();
+
+        TreeWithEventsPotential kept = assertInstanceOf(TreeWithEventsPotential.class, probNet.getNode(ill).getPotential());
+        assertEquals(List.of(ill, onset), kept.getTree(onset).getVariables());
+        assertTheResultsDoNotChange();
+    }
+
+    /** Without the parent at the root, the tree asks for the next one and its only branch ends in the leaf of «male». */
+    @Test void aTreeWithExcludedEventsKeepsItsTreeWithANewParentAndWithoutOne() throws Exception {
+        everyoneIsAManAndSexIsAParentOfIll();
+        TreeWithExcludedEventsPotential tree = new TreeWithExcludedEventsPotential(
+                new ArrayList<>(List.of(ill, onset, sex)), PotentialRole.CONDITIONAL_PROBABILITY);
+        tree.setNoEventTree(new TreeADDPotential(List.of(ill, sex), sex, PotentialRole.CONDITIONAL_PROBABILITY,
+                                                 illIfMale().getBranches()));
+        probNet.getNode(ill).setPotential(tree);
+        Variable smoker = new Variable("Smoker", "no", "yes");
+        probNet.addNode(smoker, NodeType.CHANCE).setPotential(
+                new TablePotential(List.of(smoker), PotentialRole.CONDITIONAL_PROBABILITY, new double[]{ 0.5, 0.5 }));
+        assertTheResultsDoNotChange();
+
+        new AddLinkEdit(probNet, smoker, ill, true).executeEdit();
+        assertInstanceOf(TreeWithExcludedEventsPotential.class, probNet.getNode(ill).getPotential());
+        assertTheResultsDoNotChange();
+
+        new RemoveLinkEdit(probNet, sex, ill, true).executeEdit();
+
+        TreeWithExcludedEventsPotential kept = assertInstanceOf(TreeWithExcludedEventsPotential.class,
+                                                                probNet.getNode(ill).getPotential());
+        assertEquals(smoker, kept.getNoEventTree().getRootVariable());
+        assertTheResultsDoNotChange();
     }
 }
