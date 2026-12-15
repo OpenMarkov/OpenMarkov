@@ -278,6 +278,14 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
         this.branches = branches;
     }
     
+    /**
+     * Returns the branches of this tree that hold a potential of their own: not the references, which see what their
+     * labeled branch holds. The methods that change the tree go through them, so they change each subtree once.
+     */
+    private List<TreeADDBranch> ownBranches() {
+        return branches.stream().filter(branch -> !branch.isReference() && branch.getPotential() != null).toList();
+    }
+    
     public void setBranchAtIndex(int index, TreeADDBranch treeBranch) {
         this.branches.set(index, treeBranch);
     }
@@ -291,14 +299,14 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     }
     
     /**
-     * Adds {@code variable} to this tree and to its subtrees and returns this tree, whose branches keep their
-     * potentials.
+     * Adds {@code variable} to this tree and to each of its subtrees once, and returns this tree, whose branches keep
+     * their potentials.
      */
     @Override public Potential addVariable(Variable variable) {
         variables.add(variable);
-        for (TreeADDBranch branch : getBranches()) {
-            if (branch.getPotential() instanceof TreeADDPotential) {
-                branch.getPotential().addVariable(variable);
+        for (TreeADDBranch branch : ownBranches()) {
+            if (branch.getPotential() instanceof TreeADDPotential subtree) {
+                subtree.addVariable(variable);
             }
         }
         return this;
@@ -378,7 +386,7 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
         if (getRootVariable().getName().equalsIgnoreCase(variableName)) {
             // Find the first branch whose child is a TreeADDPotential and graft it up
             TreeADDPotential graftCandidate = null;
-            for (TreeADDBranch branch : branches) {
+            for (TreeADDBranch branch : ownBranches()) {
                 if (branch.getPotential() instanceof TreeADDPotential subtree) {
                     graftCandidate = subtree;
                     break;
@@ -393,10 +401,8 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
             // in-place (a TreeADDPotential must have a root), so the tree is left as it is.
         }
         
-        for (TreeADDBranch branch : branches) {
-            Potential potential = branch.getPotential();
-            if (potential != null && TreeADDPotential.class.isAssignableFrom(potential.getClass())) {
-                TreeADDPotential childTreeADDPotential = (TreeADDPotential) potential;
+        for (TreeADDBranch branch : ownBranches()) {
+            if (branch.getPotential() instanceof TreeADDPotential childTreeADDPotential) {
                 String childVariableName = childTreeADDPotential.getRootVariable().getName();
                 if (childVariableName.equalsIgnoreCase(variableName)) {
                     List<TreeADDBranch> potentialBranches = childTreeADDPotential.getBranches();
@@ -417,11 +423,9 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
         }
         for (TreeADDBranch branch : getBranches()) {
             branch.setRootVariable(getRootVariable());
-            if (!branch.isReference()) {
-                Potential originalPotential = branch.getPotential();
-                originalPotential.shift(probNet, timeDifference);
-                branch.setPotential(originalPotential);
-            }
+        }
+        for (TreeADDBranch branch : ownBranches()) {
+            branch.getPotential().shift(probNet, timeDifference);
         }
     }
     
@@ -525,14 +529,24 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
 
     
     /**
-     * Generates a sampled potential
+     * Returns a copy of this tree in which the potential at the end of each branch is a sample of it; a reference has
+     * the sample of its labeled branch.
      */
     @Override public Potential sample(Random randomGenerator) {
         TreeADDPotential sampledTree = (TreeADDPotential) this.copy();
-        for (TreeADDBranch branch : sampledTree.getBranches()) {
-            branch.setPotential(branch.getPotential().sample(randomGenerator));
-        }
+        sampledTree.sampleItsLeaves(randomGenerator);
         return sampledTree;
+    }
+    
+    /** Replaces the potential at the end of each branch of this tree, at any depth, with a sample of it. */
+    private void sampleItsLeaves(Random randomGenerator) {
+        for (TreeADDBranch branch : ownBranches()) {
+            if (branch.getPotential() instanceof TreeADDPotential subtree) {
+                subtree.sampleItsLeaves(randomGenerator);
+            } else {
+                branch.setPotential(branch.getPotential().sample(randomGenerator));
+            }
+        }
     }
     
     /**
@@ -887,10 +901,9 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
             if (branch.getRootVariable() == oldVariable) {
                 branch.setRootVariable(variable);
             }
-            // A branch that refers to another one has no potential of its own
-            if (branch.getPotential() != null) {
-                branch.getPotential().replaceVariable(oldVariable, variable);
-            }
+        }
+        for (TreeADDBranch branch : ownBranches()) {
+            branch.getPotential().replaceVariable(oldVariable, variable);
         }
     }
     
@@ -915,19 +928,18 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
             }
             topVariable = convertedParentVariable;
         }
-        for (TreeADDBranch branch : branches) {
+        for (TreeADDBranch branch : ownBranches()) {
             branch.getPotential().replaceNumericVariable(convertedParentVariable);
         }
     }
     
     @Override public void scalePotential(double scale) {
-        // Scale all the potentials of the branches
-        for (TreeADDBranch branch : branches) {
+        for (TreeADDBranch branch : ownBranches()) {
             branch.getPotential().scalePotential(scale);
         }
-        
     }
     
+    /** Each reference of the copy is linked to the branch of the copy that has its label, as in {@link #copy()}. */
     @Override public Potential deepCopy(ProbNet copyNet) {
         TreeADDPotential treeADDPotential = (TreeADDPotential) super.deepCopy(copyNet);
         List<TreeADDBranch> treeADDBranches = new ArrayList<>();
@@ -936,6 +948,7 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
         }
         
         treeADDPotential.setBranches(treeADDBranches);
+        treeADDPotential.updateReferences(treeADDPotential.getLabeledBranches());
         
         treeADDPotential.indent = this.indent;
         treeADDPotential.indentLevel = this.indentLevel;
@@ -1016,10 +1029,16 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
         TreeADDPotential reordered = new TreeADDPotential(this); // deep copy
-        if (variable.equals(reordered.topVariable)) {
+        reordered.reorderItself(variable, newOrder);
+        return reordered;
+    }
+    
+    /** Reorders, in this tree and in its subtrees, the branches and the potentials as {@link #reorder} says. */
+    private void reorderItself(Variable variable, State[] newOrder) {
+        if (variable.equals(topVariable)) {
             // Reorder branches to match the new state ordering
             Map<State, TreeADDBranch> stateToBranch = new HashMap<>();
-            for (TreeADDBranch branch : reordered.branches) {
+            for (TreeADDBranch branch : branches) {
                 for (State state : branch.getStates()) {
                     stateToBranch.put(state, branch);
                 }
@@ -1032,19 +1051,18 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
                     newBranches.add(branch);
                 }
             }
-            reordered.branches = newBranches;
+            branches = newBranches;
         }
         // Propagate into each branch's leaf potential (whether or not this was
         // the top variable, because the same variable may also appear in leaves)
-        for (TreeADDBranch branch : reordered.branches) {
+        for (TreeADDBranch branch : ownBranches()) {
             Potential branchPotential = branch.getPotential();
-            if (branchPotential != null) {
-                if (branchPotential instanceof TreeADDPotential || branchPotential.getVariables().contains(variable)) {
-                    branch.setPotential(branchPotential.reorder(variable, newOrder));
-                }
+            if (branchPotential instanceof TreeADDPotential subtree) {
+                subtree.reorderItself(variable, newOrder);
+            } else if (branchPotential.getVariables().contains(variable)) {
+                branch.setPotential(branchPotential.reorder(variable, newOrder));
             }
         }
-        return reordered;
     }
     
 }
