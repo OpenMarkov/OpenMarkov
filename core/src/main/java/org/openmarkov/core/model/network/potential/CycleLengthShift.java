@@ -8,6 +8,7 @@
 package org.openmarkov.core.model.network.potential;
 
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
@@ -62,12 +63,18 @@ public class CycleLengthShift extends Potential {
     private static void collect(Potential potential, List<CycleLengthShift> shifts) {
         switch (potential) {
             case CycleLengthShift shift -> shifts.add(shift);
-            case TreeADDPotential tree -> {
-                for (TreeADDBranch branch : tree.getBranches()) {
-                    collect(branch.getPotential(), shifts);
-                }
-            }
+            case TreeADDPotential tree -> collect(tree.getRoot(), shifts);
             case null, default -> { }
+        }
+    }
+
+    private static void collect(TreeADDQuestion question, List<CycleLengthShift> shifts) {
+        for (TreeADDBranch branch : question.getBranches()) {
+            if (branch.getSubtree() != null) {
+                collect(branch.getSubtree(), shifts);
+            } else {
+                collect(branch.getLeaf(), shifts);
+            }
         }
     }
 

@@ -7,7 +7,6 @@
 package org.openmarkov.gui.dialog.treeadd;
 
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
@@ -45,8 +44,8 @@ import java.util.Map;
 
 		labeledBranches = rootTreeADDPotential.getLabeledBranches();
 		for (String label : labeledBranches.keySet()) {
-			Potential labeledPotential = labeledBranches.get(label).getPotential();
-			if (treeVariables.containsAll(labeledPotential.getVariables())) {
+			if (treeVariables.containsAll(
+					TreeADDEditorPanel.variablesOfTheEndOf(labeledBranches.get(label), rootTreeADDPotential))) {
 				labels.addItem(label);
 			}
 		}

@@ -109,23 +109,19 @@ public class PotentialTest {
         TreeADDPotential potTreeAddUtility = new TreeADDPotential(Arrays.asList(varTreeAddUtility, varA),
                                                                   PotentialRole.CONDITIONAL_PROBABILITY);
         TablePotential tablePotentialBranch1 = new TablePotential(UtilTestMethods
-                                                                          .getListOfVariables(potTreeAddUtility.getBranches()
-                                                                                                               .get(0)
-                                                                                                               .getRootVariable(),
+                                                                          .getListOfVariables(potTreeAddUtility.getRootVariable(),
                                                                                               potTreeAddUtility.getVariables()),
                                                                   PotentialRole.CONDITIONAL_PROBABILITY);
         tablePotentialBranch1.setValues(new double[]{5});
-        potTreeAddUtility.getBranches().get(0).setPotential(tablePotentialBranch1);
+        potTreeAddUtility.getBranches().get(0).setLeaf(tablePotentialBranch1);
         
         LinearCombinationPotential lcPotentialBranch2 = new LinearCombinationPotential(UtilTestMethods
-                                                                                               .getListOfVariables(potTreeAddUtility.getBranches()
-                                                                                                                                    .get(1)
-                                                                                                                                    .getRootVariable(),
+                                                                                               .getListOfVariables(potTreeAddUtility.getRootVariable(),
                                                                                                                    potTreeAddUtility.getVariables()),
                                                                                        PotentialRole.CONDITIONAL_PROBABILITY);
         double[] coefficientsLCBranch2 = {5};
         lcPotentialBranch2.setCoefficients(coefficientsLCBranch2);
-        potTreeAddUtility.getBranches().get(1).setPotential(lcPotentialBranch2);
+        potTreeAddUtility.getBranches().get(1).setLeaf(lcPotentialBranch2);
         
         nodeTreeAddUtility.setPotential(potTreeAddUtility);
         
@@ -179,13 +175,13 @@ public class PotentialTest {
                 case "TreeAddUtility":
                     TreeADDBranch b1 = ((TreeADDPotential) node.getPotentials().get(0)).getBranches().get(0);
                     double[] expectedBranch1Values = {2.5};
-                    Assertions.assertArrayEquals(expectedBranch1Values, ((TablePotential) b1.getPotential()).getValues(),
+                    Assertions.assertArrayEquals(expectedBranch1Values, ((TablePotential) b1.getLeaf()).getValues(),
                                                  0.001);
                     
                     TreeADDBranch b2 = ((TreeADDPotential) node.getPotentials().get(0)).getBranches().get(1);
                     double[] expectedBranch2Values = {2.5};
                     Assertions.assertArrayEquals(expectedBranch2Values,
-                                                 ((LinearCombinationPotential) b2.getPotential()).getCoefficients(), 0.001);
+                                                 ((LinearCombinationPotential) b2.getLeaf()).getCoefficients(), 0.001);
                     
                     break;
                 case "TableUtility":

@@ -663,9 +663,9 @@ public class ProbNetOperationsTest {
         Potential noTransitionPotentialBranch_1 = new CycleLengthShift(Arrays.asList(timeInStateVar_1, timeInStateVar_0), probNet.getCycleLength());
         Potential transitionPotentialBranch_1 = new DeltaPotential(Arrays.asList(timeInStateVar_1), role, 0.0);
         timeInStatePotential_1.setBranches(Arrays.asList(
-                new TreeADDBranch(Arrays.asList(transitionVar_1.getStates()[0]), transitionVar_1,
+                new TreeADDBranch(Arrays.asList(transitionVar_1.getStates()[0]),
                                   noTransitionPotentialBranch_1),
-                new TreeADDBranch(Arrays.asList(transitionVar_1.getStates()[1]), transitionVar_1,
+                new TreeADDBranch(Arrays.asList(transitionVar_1.getStates()[1]),
                                   transitionPotentialBranch_1)));
         probNet.getNode(timeInStateVar_1).setPotential(timeInStatePotential_1);
         TreeADDPotential timeInStatePotential_2 = new TreeADDPotential(Arrays.asList(timeInStateVar_2,
@@ -674,9 +674,9 @@ public class ProbNetOperationsTest {
         Potential noTransitionPotentialBranch_2 = new CycleLengthShift(Arrays.asList(timeInStateVar_2, timeInStateVar_1), probNet.getCycleLength());
         Potential transitionPotentialBranch_2 = new DeltaPotential(Arrays.asList(timeInStateVar_2), role, 0.0);
         timeInStatePotential_2.setBranches(Arrays.asList(
-                new TreeADDBranch(Arrays.asList(transitionVar_2.getStates()[0]), transitionVar_2,
+                new TreeADDBranch(Arrays.asList(transitionVar_2.getStates()[0]),
                                   noTransitionPotentialBranch_2),
-                new TreeADDBranch(Arrays.asList(transitionVar_2.getStates()[1]), transitionVar_2,
+                new TreeADDBranch(Arrays.asList(transitionVar_2.getStates()[1]),
                                   transitionPotentialBranch_2)));
         probNet.getNode(timeInStateVar_2).setPotential(timeInStatePotential_2);
         WeibullHazardPotential transitionPotential_1 = new WeibullHazardPotential(Arrays.asList(transitionVar_1, ageAtStateEntryVar_0, timeInStateVar_0), role);

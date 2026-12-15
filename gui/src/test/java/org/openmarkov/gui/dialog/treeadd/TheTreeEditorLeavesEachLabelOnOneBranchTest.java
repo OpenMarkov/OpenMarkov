@@ -16,11 +16,11 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
 
@@ -64,17 +64,17 @@ class TheTreeEditorLeavesEachLabelOnOneBranchTest {
             net.addLink(parent, d, true);
         }
         List<Variable> variables = List.of(d, a, b, c);
-        TreeADDBranch c0 = new TreeADDBranch(states(c, 0), c, table(0.9, 0.1));
+        TreeADDBranch c0 = new TreeADDBranch(states(c, 0), table(0.9, 0.1));
         c0.setLabel("inner");
-        TreeADDBranch c1 = new TreeADDBranch(states(c, 1), c, table(0.2, 0.8));
-        TreeADDBranch b0 = new TreeADDBranch(states(b, 0), b, new TreeADDPotential(
-                variables, c, PotentialRole.CONDITIONAL_PROBABILITY, List.of(c0, c1)));
+        TreeADDBranch c1 = new TreeADDBranch(states(c, 1), table(0.2, 0.8));
+        TreeADDBranch b0 = new TreeADDBranch(states(b, 0), new TreeADDPotential(
+                variables, c, PotentialRole.CONDITIONAL_PROBABILITY, List.of(c0, c1)).getRoot());
         b0.setLabel("outer");
-        TreeADDBranch b1 = new TreeADDBranch(states(b, 1), b, table(0.3, 0.7));
-        TreeADDBranch a0 = new TreeADDBranch(states(a, 0), a, new TreeADDPotential(
-                variables, b, PotentialRole.CONDITIONAL_PROBABILITY, List.of(b0, b1)));
-        TreeADDBranch a1 = new TreeADDBranch(states(a, 1), a, "outer");
-        TreeADDBranch a2 = new TreeADDBranch(states(a, 2), a, "inner");
+        TreeADDBranch b1 = new TreeADDBranch(states(b, 1), table(0.3, 0.7));
+        TreeADDBranch a0 = new TreeADDBranch(states(a, 0), new TreeADDPotential(
+                variables, b, PotentialRole.CONDITIONAL_PROBABILITY, List.of(b0, b1)).getRoot());
+        TreeADDBranch a1 = new TreeADDBranch(states(a, 1), "outer");
+        TreeADDBranch a2 = new TreeADDBranch(states(a, 2), "inner");
         net.getNode(d).setPotential(new TreeADDPotential(variables, a, PotentialRole.CONDITIONAL_PROBABILITY,
                                                          List.of(a0, a1, a2)));
     }
@@ -96,16 +96,15 @@ class TheTreeEditorLeavesEachLabelOnOneBranchTest {
     /** @return how many branches of the tree of D, at any depth, have {@code label} */
     private int branchesWithTheLabel(String label) {
         int count = 0;
-        Deque<TreeADDPotential> subtrees = new ArrayDeque<>();
-        subtrees.push((TreeADDPotential) net.getNode(d).getPotentials().getFirst());
+        Deque<TreeADDQuestion> subtrees = new ArrayDeque<>();
+        subtrees.push(((TreeADDPotential) net.getNode(d).getPotentials().getFirst()).getRoot());
         while (!subtrees.isEmpty()) {
             for (TreeADDBranch branch : subtrees.pop().getBranches()) {
                 if (label.equals(branch.getLabel())) {
                     count++;
                 }
-                Potential potential = branch.getPotential();
-                if (!branch.isReference() && potential instanceof TreeADDPotential subtree) {
-                    subtrees.push(subtree);
+                if (!branch.isReference() && branch.getSubtree() != null) {
+                    subtrees.push(branch.getSubtree());
                 }
             }
         }
@@ -115,7 +114,7 @@ class TheTreeEditorLeavesEachLabelOnOneBranchTest {
     /** @return the path, in the editor, to «b0» */
     private static TreePath b0(TreeADDPotential root) {
         TreeADDBranch a0 = root.getBranches().getFirst();
-        TreeADDPotential treeOfB = (TreeADDPotential) a0.getPotential();
+        TreeADDQuestion treeOfB = a0.getSubtree();
         return new TreePath(new Object[] { root, a0, treeOfB, treeOfB.getBranches().getFirst() });
     }
 

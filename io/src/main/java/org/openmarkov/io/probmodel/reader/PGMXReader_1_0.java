@@ -467,7 +467,7 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
             treeVariables.add(event);
             treeVariables.addAll(parentsThatAreNotEvents(variables));
             List<TreeADDBranch> branches = this.getBranches(i < xmlBranches.size() ? xmlBranches.get(i) : null,
-                                                            probNet, event, xmlRole, treeVariables);
+                                                            probNet, event, xmlRole);
             try {
                 potential.setTree(event, new TreeADDPotential(treeVariables, event, xmlRole, branches));
             } catch (IncompatibleEvidenceException.VariableMustBeEvent unreachable) {
@@ -490,7 +490,7 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
             treeVariables.add(variables.getFirst());
             treeVariables.addAll(parentsThatAreNotEvents(variables));
             List<TreeADDBranch> branches = this.getBranches(xmlPotential.getChild(XMLTags.BRANCHES.toString()),
-                                                            probNet, topVariable, xmlRole, treeVariables);
+                                                            probNet, topVariable, xmlRole);
             potential.setNoEventTree(new TreeADDPotential(treeVariables, topVariable, xmlRole, branches));
         }
         return potential;

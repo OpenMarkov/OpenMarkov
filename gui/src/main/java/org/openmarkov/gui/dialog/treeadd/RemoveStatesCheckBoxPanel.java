@@ -9,7 +9,7 @@ package org.openmarkov.gui.dialog.treeadd;
 
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 
 import javax.swing.*;
 import java.awt.*;
@@ -22,11 +22,11 @@ import java.util.List;
 @SuppressWarnings("serial") public class RemoveStatesCheckBoxPanel extends JPanel {
 	private final List<JCheckBox> checkBoxes = new ArrayList<JCheckBox>();
 	private final TreeADDBranch branch;
-	private final TreeADDPotential treeADD;
+	private final TreeADDQuestion parentQuestion;
 
-	public RemoveStatesCheckBoxPanel(TreeADDBranch branch, TreeADDPotential treeADD) {
+	public RemoveStatesCheckBoxPanel(TreeADDBranch branch, TreeADDQuestion parentQuestion) {
 		this.branch = branch;
-		this.treeADD = treeADD;
+		this.parentQuestion = parentQuestion;
 		initialize();
 		repaint();
 	}
@@ -52,8 +52,8 @@ import java.util.List;
 		return this.branch;
 	}
 
-	public TreeADDPotential getTreeADDPotential() {
-		return this.treeADD;
+	public TreeADDQuestion getParentQuestion() {
+		return this.parentQuestion;
 	}
 
 	public List<JCheckBox> getCheckBoxes() {

@@ -15,6 +15,7 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UncertainTablePotential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -95,25 +96,29 @@ public class SystematicSampling extends Sampler {
 					i = i + 1;
 				}
 			}
-		} else {
-			if (potential instanceof TreeADDPotential) {
-				for (TreeADDBranch branch : ((TreeADDPotential) potential).getBranches()) {
-					if (branch != null) {
-						Potential branchPotential = branch.getPotential();
-						if (branchPotential != null) {
-							Map<UncertainValue, SubPotentialAndPositionInTablePotential> auxUncertainValues = getUncertainValues(
-									branchPotential);
-							for (UncertainValue auxUncertain : auxUncertainValues.keySet()) {
-								addIfNonExisting(uncertainValuesHash, auxUncertain,
-										auxUncertainValues.get(auxUncertain));
-							}
-						}
-
-					}
-				}
-			}
+		} else if (potential instanceof TreeADDPotential tree) {
+			addTheUncertainValuesOf(tree.getRoot(), uncertainValuesHash);
 		}
 		return uncertainValuesHash;
+	}
+
+	/**
+	 * Adds to {@code uncertainValuesHash}, as {@link #addIfNonExisting} does, the uncertain values of the potentials at
+	 * the end of the branches of {@code question}, at any depth and in the order of the branches.
+	 */
+	private static void addTheUncertainValuesOf(TreeADDQuestion question,
+			Map<UncertainValue, SubPotentialAndPositionInTablePotential> uncertainValuesHash) {
+		for (TreeADDBranch branch : question.getBranches()) {
+			if (branch == null) {
+				continue;
+			}
+			if (branch.getSubtree() != null) {
+				addTheUncertainValuesOf(branch.getSubtree(), uncertainValuesHash);
+			} else if (branch.getLeaf() != null) {
+				getUncertainValues(branch.getLeaf()).forEach(
+						(uncertainValue, place) -> addIfNonExisting(uncertainValuesHash, uncertainValue, place));
+			}
+		}
 	}
 
 	/**
@@ -396,25 +401,25 @@ public class SystematicSampling extends Sampler {
 	}
 
 	private static void replace(TreeADDPotential originalPotential, TreeADDPotential newPotential, Potential subPotToReplace, Potential newSubPot) {
+		replace(originalPotential.getRoot(), newPotential.getRoot(), subPotToReplace, newSubPot);
+	}
 
-		List<TreeADDBranch> branches = originalPotential.getBranches();
+	private static void replace(TreeADDQuestion original, TreeADDQuestion copy, Potential subPotToReplace, Potential newSubPot) {
+		List<TreeADDBranch> branches = original.getBranches();
 		if (branches != null)
 			for (int i=0;i<branches.size();i++) {
 				TreeADDBranch treeADDBranch = branches.get(i);
 				if (treeADDBranch != null) {
-					replace(treeADDBranch, newPotential.getBranches().get(i), subPotToReplace, newSubPot);
+					replace(treeADDBranch, copy.getBranches().get(i), subPotToReplace, newSubPot);
 				}
 			}
 	}
 
 	private static void replace(TreeADDBranch treeADDBranchOrig, TreeADDBranch treeADDBranchNew, Potential subPotToReplace, Potential newSubPot) {
-		Potential potential = treeADDBranchOrig.getPotential();
-		if (potential == subPotToReplace) {
-			treeADDBranchNew.setPotential(newSubPot);
-		} else {
-            if (potential instanceof TreeADDPotential) {
-				replace((TreeADDPotential) potential, (TreeADDPotential) treeADDBranchNew.getPotential(), subPotToReplace, newSubPot);
-			}
+		if (treeADDBranchOrig.getLeaf() == subPotToReplace) {
+			treeADDBranchNew.setLeaf(newSubPot);
+		} else if (treeADDBranchOrig.getSubtree() != null) {
+			replace(treeADDBranchOrig.getSubtree(), treeADDBranchNew.getSubtree(), subPotToReplace, newSubPot);
 		}
 	}
 

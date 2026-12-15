@@ -21,6 +21,7 @@ import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEPropagation;
@@ -75,13 +76,13 @@ class RemovingALabelInUseKeepsTheTreeThatUsesItTest {
         net.getNode(a).setPotential(table(a, 0.5, 0.5));
         net.getNode(b).setPotential(table(b, 0.5, 0.5));
         List<Variable> variables = List.of(c, a, b);
-        TreeADDBranch b0 = new TreeADDBranch(states(b, 0), b, table(c, 0.9, 0.1));
+        TreeADDBranch b0 = new TreeADDBranch(states(b, 0), table(c, 0.9, 0.1));
         b0.setLabel("shared");
-        TreeADDBranch b1 = new TreeADDBranch(states(b, 1), b, table(c, 0.2, 0.8));
+        TreeADDBranch b1 = new TreeADDBranch(states(b, 1), table(c, 0.2, 0.8));
         TreeADDPotential treeOfB = new TreeADDPotential(variables, b, PotentialRole.CONDITIONAL_PROBABILITY,
                                                         List.of(b0, b1));
-        TreeADDBranch a0 = new TreeADDBranch(states(a, 0), a, treeOfB);
-        TreeADDBranch a1 = new TreeADDBranch(states(a, 1), a, "shared");
+        TreeADDBranch a0 = new TreeADDBranch(states(a, 0), treeOfB.getRoot());
+        TreeADDBranch a1 = new TreeADDBranch(states(a, 1), "shared");
         net.getNode(c).setPotential(new TreeADDPotential(variables, a, PotentialRole.CONDITIONAL_PROBABILITY,
                                                          List.of(a0, a1)));
     }
@@ -120,7 +121,7 @@ class RemovingALabelInUseKeepsTheTreeThatUsesItTest {
 
     /** @return the path, in the editor, to «b0», the branch with the label */
     private static TreePath b0(TreeADDPotential root) {
-        TreeADDPotential treeOfB = (TreeADDPotential) root.getBranches().getFirst().getPotential();
+        TreeADDQuestion treeOfB = root.getBranches().getFirst().getSubtree();
         return a0(root).pathByAddingChild(treeOfB).pathByAddingChild(treeOfB.getBranches().getFirst());
     }
 
@@ -175,7 +176,7 @@ class RemovingALabelInUseKeepsTheTreeThatUsesItTest {
     @Test
     void aFileWithAReferenceWithoutItsLabelIsRefused() throws Exception {
         TreeADDPotential tree = (TreeADDPotential) net.getNode(c).getPotentials().getFirst();
-        ((TreeADDPotential) tree.getBranches().get(0).getPotential()).getBranches().get(0).setLabel(null);
+        tree.getBranches().get(0).getSubtree().getBranches().get(0).setLabel(null);
 
         var refused = assertThrows(PGMXParserException.ReferenceWithoutLabel.class, this::savedAndOpened);
 

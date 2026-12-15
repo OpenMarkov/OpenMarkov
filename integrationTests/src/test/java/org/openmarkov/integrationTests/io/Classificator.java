@@ -42,6 +42,7 @@ import org.openmarkov.core.model.network.potential.canonical.MinMaxPotential;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.io.probmodel.reader.PGMXReader;
 import org.openmarkov.io.probmodel.reader.PGMXReader_0_2;
 import org.openmarkov.io.probmodel.strings.XMLAttributes;
@@ -868,15 +869,21 @@ public class Classificator extends PGMXReader_0_2 {
     }
     
     private boolean sameInfoTreeADDPotentials(TreeADDPotential potential1, TreeADDPotential potential2) throws NonProjectablePotentialException {
-        boolean same = sameInfoCommonPartPotentials(potential1, potential2) &&
-                sameInfoVariables(potential1.getRootVariable(), potential2.getRootVariable());
-        same &= sameInfoListOfBranches(potential1, potential2);
+        return sameInfoCommonPartPotentials(potential1, potential2)
+                && sameInfoQuestions(potential1, potential1.getRoot(), potential2, potential2.getRoot());
+    }
+    
+    private boolean sameInfoQuestions(TreeADDPotential tree1, TreeADDQuestion question1, TreeADDPotential tree2,
+                                      TreeADDQuestion question2) throws NonProjectablePotentialException {
+        boolean same = sameInfoVariables(question1.getVariable(), question2.getVariable());
+        same &= sameInfoListOfBranches(tree1, question1, tree2, question2);
         return same;
     }
     
-    private boolean sameInfoListOfBranches(TreeADDPotential tree1, TreeADDPotential tree2) throws NonProjectablePotentialException {
-        List<TreeADDBranch> branches1 = tree1.getBranches();
-        List<TreeADDBranch> branches2 = tree2.getBranches();
+    private boolean sameInfoListOfBranches(TreeADDPotential tree1, TreeADDQuestion question1, TreeADDPotential tree2,
+                                           TreeADDQuestion question2) throws NonProjectablePotentialException {
+        List<TreeADDBranch> branches1 = question1.getBranches();
+        List<TreeADDBranch> branches2 = question2.getBranches();
         boolean bothNull = branches1 == null && branches2 == null;
         boolean bothNotNull = branches1 != null && branches2 != null;
         int size = bothNotNull ? branches1.size() : 0;
@@ -884,22 +891,32 @@ public class Classificator extends PGMXReader_0_2 {
                 (bothNotNull && size == branches2.size());
         if (same && bothNotNull) {
             int i;
-            for (i = 0; i < size && sameInfoBranches(branches1.get(i), tree1.getVariables(), branches2.get(i),
-                                                     tree2.getVariables()); i++) ;
+            for (i = 0; i < size && sameInfoBranches(branches1.get(i), tree1, question1, branches2.get(i), tree2,
+                                                     question2); i++) ;
             same = i == size;
         }
         return same;
     }
     
-    private boolean sameInfoBranches(TreeADDBranch treeADDBranch1, List<Variable> treeVariables1,
-                                     TreeADDBranch treeADDBranch2, List<Variable> treeVariables2) throws NonProjectablePotentialException {
-        return sameListOfVariablesNames(treeADDBranch1.getAddableVariables(treeVariables1),
-                                        treeADDBranch2.getAddableVariables(treeVariables2)) &&
+    private boolean sameInfoBranches(TreeADDBranch treeADDBranch1, TreeADDPotential tree1, TreeADDQuestion question1,
+                                     TreeADDBranch treeADDBranch2, TreeADDPotential tree2, TreeADDQuestion question2)
+            throws NonProjectablePotentialException {
+        TreeADDQuestion subtree1 = treeADDBranch1.getSubtree();
+        TreeADDQuestion subtree2 = treeADDBranch2.getSubtree();
+        boolean sameEnds;
+        if (subtree1 != null || subtree2 != null) {
+            sameEnds = subtree1 != null && subtree2 != null && sameInfoQuestions(tree1, subtree1, tree2, subtree2);
+        } else {
+            sameEnds = sameListOfVariablesNames(
+                    treeADDBranch1.getAddableVariables(tree1.getVariables(), question1.getVariable()),
+                    treeADDBranch2.getAddableVariables(tree2.getVariables(), question2.getVariable()))
+                    && sameInfoPotentials(treeADDBranch1.getLeaf(), treeADDBranch2.getLeaf());
+        }
+        return sameEnds &&
                 sameInfoStrings(treeADDBranch1.getLabel(), treeADDBranch2.getLabel()) &&
                 sameThresholds(treeADDBranch1.getLowerBound(), treeADDBranch2.getLowerBound()) &&
                 sameThresholds(treeADDBranch1.getUpperBound(), treeADDBranch2.getUpperBound()) &&
-                sameInfoListOfStates(treeADDBranch1.getStates(), treeADDBranch2.getStates()) &&
-                sameInfoPotentials(treeADDBranch1.getPotential(), treeADDBranch2.getPotential());
+                sameInfoListOfStates(treeADDBranch1.getStates(), treeADDBranch2.getStates());
     }
     
     private boolean sameThresholds(Threshold threshold1, Threshold threshold2) {

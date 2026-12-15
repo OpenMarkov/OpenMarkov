@@ -20,6 +20,7 @@ import org.openmarkov.core.model.network.potential.DistributionsOfAColumn;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VECEPSA;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VECESensAnSpider;
@@ -90,7 +91,7 @@ class SensitivityAnalysisDoesNotSampleDistributionsThatCannotGoTogetherTest {
         ProbNet briggs = new PGMXReader().read(url).probNet();
         assertEquals(List.of(), DistributionsOfAColumn.wrongIn(briggs));
         TreeADDPotential tree = (TreeADDPotential) briggs.getNode("State [1]").getPotential();
-        TablePotential table = tablesWithUncertainty(tree).getFirst();
+        TablePotential table = tablesWithUncertainty(tree.getRoot()).getFirst();
         Arrays.fill(table.getUncertainValues(), 0, 2, new UncertainValue(new BetaFunction(2, 5)));
 
         List<String> wrong = DistributionsOfAColumn.wrongIn(briggs);
@@ -100,14 +101,13 @@ class SensitivityAnalysisDoesNotSampleDistributionsThatCannotGoTogetherTest {
                    wrong.toString());
     }
 
-    private static List<TablePotential> tablesWithUncertainty(TreeADDPotential tree) {
+    private static List<TablePotential> tablesWithUncertainty(TreeADDQuestion question) {
         List<TablePotential> tables = new ArrayList<>();
-        for (TreeADDBranch branch : tree.getBranches()) {
-            switch (branch.getPotential()) {
-                case TreeADDPotential subtree -> tables.addAll(tablesWithUncertainty(subtree));
-                case TablePotential table when table.isUncertain() -> tables.add(table);
-                case null, default -> {
-                }
+        for (TreeADDBranch branch : question.getBranches()) {
+            if (branch.getSubtree() != null) {
+                tables.addAll(tablesWithUncertainty(branch.getSubtree()));
+            } else if (branch.getLeaf() instanceof TablePotential table && table.isUncertain()) {
+                tables.add(table);
             }
         }
         return tables;

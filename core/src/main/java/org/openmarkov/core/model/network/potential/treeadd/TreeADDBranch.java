@@ -21,47 +21,39 @@ import java.util.List;
 import java.util.stream.Collectors;
 
 /**
- * A branch of a {@link TreeADDPotential}. If the top variable of the
- * treeADD is numeric a branch is defined by two thresholds: a minimum and a
- * maximum. If the top variable has states (finite-states, discretized or event),
- * each branch is defined by its states. A branch holds its own potential or, when
- * it is a reference, uses the potential of the labeled branch it references. If the
- * branch is a leaf, its potential is any kind of potential except a
- * {@code TreeADDPotential}
+ * A branch of a question of a tree. If the variable asked for is numeric, a branch is defined by two thresholds: a
+ * minimum and a maximum; otherwise, by its states. A branch ends in one of three things: a potential that is not a
+ * tree, which is a leaf; a subtree, which is another {@link TreeADDQuestion}; or, when it is a reference, what the
+ * labeled branch it references ends in.
  *
  * @author myebra
  */
 public class TreeADDBranch implements ClassLocalizable {
+    /** The potential this branch ends in, when it is a leaf */
+    private Potential potential;
+
+    /** The question this branch ends in, when it holds a subtree */
+    private TreeADDQuestion subtree;
+
     /**
-     * The potential of this branch; {@code null} when the branch is a reference to another branch
-     */
-    private Potential potential = null;
-    
-    private Variable rootVariable;
-    
-    /**
-     * If the topVariable of the tree is a finite states, a discretized or an event
-     * variable, each branch has one or more associated states.
+     * If the variable asked for has states (finite states, discretized or event), each branch has one or more of them.
      */
     private List<State> states;
-    
-    /**
-     * If the topVariable of the tree is a continuous variable it is defined in
-     * a continuous interval which has two thresholds.
-     */
+
+    /** If the variable asked for is numeric, each branch covers the interval between these two thresholds. */
     private Threshold lowerBound;
     private Threshold upperBound;
-    
+
     /**
      * If the top variable is continuous, there is an interval and this variable is true.
      */
     private boolean intervalBranch;
-    
+
     /**
      * If the top variable is discrete, the branch is associated to one or more states and this variable is true.
      */
     private boolean statesBranch;
-    
+
     /**
      * A branch can be labeled, labels are used to reference potential from
      * other branches when that potential has more than one parents
@@ -73,314 +65,305 @@ public class TreeADDBranch implements ClassLocalizable {
      */
     private String reference = null;
     private TreeADDBranch referencedBranch = null;
-    
-    private String indent = "    ";
-    
-    /**
-     * Constructor for discretized and finite states variables; the branch has no potential yet.
-     *
-     * @param branchStates states of the top variable that lead to this branch
-     */
-    public TreeADDBranch(List<State> branchStates, Variable topVariable) {
-        this.states = branchStates;
-        this.rootVariable = topVariable;
-        this.potential = null;
-        this.statesBranch = true;
-        this.intervalBranch = false;
-    }
-    
-    /**
-     * Constructor for discretized and finite states variables
-     *
-     * @param branchStates states of the top variable that lead to this branch
-     */
-    public TreeADDBranch(List<State> branchStates, Variable topVariable, Potential potential) {
-        this(branchStates, topVariable);
-        this.potential = potential;
-        this.statesBranch = true;
-        this.intervalBranch = false;
-    }
-    
-    /**
-     * Constructor for numeric variables
-     */
-    public TreeADDBranch(Threshold lowerBound, Threshold upperBound, Variable topVariable, Potential potential) {
-        this.lowerBound = lowerBound;
-        this.upperBound = upperBound;
-        this.potential = potential;
-        this.rootVariable = topVariable;
-        this.statesBranch = false;
-        this.intervalBranch = true;
-    }
-    
-    /**
-     * Constructor for discretized and finite states variables with reference
-     *
-     * @param branchStates states of the top variable that lead to this branch
-     * @param reference    label of the branch whose potential this branch uses
-     */
-    public TreeADDBranch(List<State> branchStates, Variable topVariable, String reference) {
-        this.states = branchStates;
-        this.reference = reference;
-        this.rootVariable = topVariable;
-        this.statesBranch = true;
-        this.intervalBranch = false;
-    }
-    
-    /**
-     * Constructor for numeric variables with reference
-     *
-     * @param reference label of the branch whose potential this branch uses
-     */
-    public TreeADDBranch(Threshold lowerBound, Threshold upperBound, Variable topVariable, String reference) {
-        this.lowerBound = lowerBound;
-        this.upperBound = upperBound;
-        this.reference = reference;
-        this.rootVariable = topVariable;
-        this.statesBranch = false;
-        this.intervalBranch = true;
-    }
-    
-    public void setIndent(String indent) {
-        this.indent = indent;
-    }
-    
-    /**
-     * Returns a copy of this branch with its own list of states, thresholds and copy of the potential; the variables
-     * and the referenced branch are shared with this branch.
-     */
-    public TreeADDBranch copy() {
-        TreeADDBranch branch = null;
-        if (potential != null) {
-            if (this.rootVariable.getVariableType() == VariableType.FINITE_STATES
-                    || this.rootVariable.getVariableType() == VariableType.DISCRETIZED
-                    || this.rootVariable.getVariableType() == VariableType.EVENT
-            ) {
-                branch = new TreeADDBranch(new ArrayList<>(getBranchStates()), this.getRootVariable(),
-                                           this.getPotential().copy());
-                
-            } else if (this.rootVariable.getVariableType() == VariableType.NUMERIC) {
-                branch = new TreeADDBranch(new Threshold(this.getLowerBound()), new Threshold(this.getUpperBound()),
-                                           this.getRootVariable(), this.getPotential().copy());
-            }
-            if (label != null) {
-                branch.setLabel(label);
-            }
-        } else if (reference != null) {
-            if (this.rootVariable.getVariableType() == VariableType.FINITE_STATES
-                    || this.rootVariable.getVariableType() == VariableType.DISCRETIZED
-                    || this.rootVariable.getVariableType() == VariableType.EVENT
-            ) {
-                branch = new TreeADDBranch(new ArrayList<>(getBranchStates()), this.getRootVariable(), this.reference);
-            } else if (this.rootVariable.getVariableType() == VariableType.NUMERIC) {
-                branch = new TreeADDBranch(new Threshold(this.getLowerBound()), new Threshold(this.getUpperBound()),
-                                           this.getRootVariable(), this.reference);
-            }
-            if (referencedBranch != null) {
-                branch.setReferencedBranch(referencedBranch);
-            }
-        } else // HACK for interventions
-        {
-            if (this.rootVariable.getVariableType() == VariableType.FINITE_STATES
-                    || this.rootVariable.getVariableType() == VariableType.DISCRETIZED
-                    || this.rootVariable.getVariableType() == VariableType.EVENT
-            ) {
-                branch = new TreeADDBranch(new ArrayList<>(getBranchStates()), this.getRootVariable(), (Potential) null);
 
-            } else if (this.rootVariable.getVariableType() == VariableType.NUMERIC) {
-                branch = new TreeADDBranch(new Threshold(this.getLowerBound()), new Threshold(this.getUpperBound()),
-                                           this.getRootVariable(), (Potential) null);
-            }
+    /** A branch for {@code branchStates} that does not end in anything yet. */
+    private TreeADDBranch(List<State> branchStates) {
+        this.states = branchStates;
+        this.statesBranch = true;
+    }
+
+    /** A branch for the interval between the two thresholds that does not end in anything yet. */
+    private TreeADDBranch(Threshold lowerBound, Threshold upperBound) {
+        this.lowerBound = lowerBound;
+        this.upperBound = upperBound;
+        this.intervalBranch = true;
+    }
+
+    /**
+     * A branch for {@code branchStates} that ends in {@code potential}, which must not be a tree.
+     *
+     * @param branchStates states of the variable asked for that lead to this branch
+     */
+    public TreeADDBranch(List<State> branchStates, Potential potential) {
+        this(branchStates);
+        setLeaf(potential);
+    }
+
+    /** A branch for {@code branchStates} that ends in {@code subtree}. */
+    public TreeADDBranch(List<State> branchStates, TreeADDQuestion subtree) {
+        this(branchStates);
+        this.subtree = subtree;
+    }
+
+    /**
+     * A branch for {@code branchStates} that references the branch labeled {@code reference}.
+     */
+    public TreeADDBranch(List<State> branchStates, String reference) {
+        this(branchStates);
+        this.reference = reference;
+    }
+
+    /** A branch for an interval of a numeric variable that ends in {@code potential}, which must not be a tree. */
+    public TreeADDBranch(Threshold lowerBound, Threshold upperBound, Potential potential) {
+        this(lowerBound, upperBound);
+        setLeaf(potential);
+    }
+
+    /** A branch for an interval of a numeric variable that ends in {@code subtree}. */
+    public TreeADDBranch(Threshold lowerBound, Threshold upperBound, TreeADDQuestion subtree) {
+        this(lowerBound, upperBound);
+        this.subtree = subtree;
+    }
+
+    /** A branch for an interval of a numeric variable that references the branch labeled {@code reference}. */
+    public TreeADDBranch(Threshold lowerBound, Threshold upperBound, String reference) {
+        this(lowerBound, upperBound);
+        this.reference = reference;
+    }
+
+    /**
+     * Returns a copy of this branch of a question on {@code variable}, with its own list of states or its own
+     * thresholds, as that variable has states or is numeric, and a copy of what it ends in; the label of a reference is
+     * not copied, and the referenced branch is shared with this branch.
+     */
+    public TreeADDBranch copy(Variable variable) {
+        VariableType type = variable.getVariableType();
+        boolean byStates = type == VariableType.FINITE_STATES || type == VariableType.DISCRETIZED
+                || type == VariableType.EVENT;
+        if (!byStates && type != VariableType.NUMERIC) {
+            return null;
+        }
+        TreeADDBranch branch = byStates ? new TreeADDBranch(new ArrayList<>(states))
+                : new TreeADDBranch(new Threshold(lowerBound), new Threshold(upperBound));
+        if (potential != null || subtree != null) {
+            branch.potential = potential == null ? null : potential.copy();
+            branch.subtree = subtree == null ? null : subtree.copy();
+            branch.label = label;
+        } else if (reference != null) {
+            branch.reference = reference;
+            branch.referencedBranch = referencedBranch;
         }
         return branch;
     }
-    
+
     public List<State> getStates() {
         return states;
     }
-    
+
     public void setStates(List<State> states) {
         this.states = states;
     }
-    
+
+    /** Makes the states of this branch those of {@code variable} with their names. */
+    public void convertStatesTo(Variable variable) {
+        if (variable != null && states != null) {
+            states = variable.ownStates(states);
+        }
+    }
+
     /**
      * Returns the variables of the tree that can still be added to the potential of this leaf: those that the tree
-     * can ask for, except the root variable of this branch and those the potential already has.
+     * can ask for, except the variable its question asks for and those the potential already has.
      *
      * @param treeVariables the variables of the tree this branch hangs from
+     * @param askedVariable the variable that the question of this branch asks for
      */
-    public List<Variable> getAddableVariables(List<Variable> treeVariables) {
-        Variable conditionedVariable = potential.getConditionedVariable();
+    public List<Variable> getAddableVariables(List<Variable> treeVariables, Variable askedVariable) {
+        Potential leaf = getLeaf();
+        Variable conditionedVariable = leaf.getConditionedVariable();
         List<Variable> addableVariables = TreeADDPotential.variablesToAskFor(treeVariables, conditionedVariable);
         // Those the leaf already has, each once
-        TreeADDPotential.variablesToAskFor(potential.getVariables(), conditionedVariable).forEach(addableVariables::remove);
-        if (potential instanceof ExactDistrPotential) {
-            addableVariables.remove(potential.getVariable(0));
+        TreeADDPotential.variablesToAskFor(leaf.getVariables(), conditionedVariable).forEach(addableVariables::remove);
+        if (leaf instanceof ExactDistrPotential) {
+            addableVariables.remove(leaf.getVariable(0));
         }
-        addableVariables.remove(rootVariable);
+        addableVariables.remove(askedVariable);
         return addableVariables;
     }
-    
+
     public List<State> getBranchStates() {
         return this.states;
     }
-    
-    public Variable getRootVariable() {
-        return this.rootVariable;
+
+    /** Returns whether this branch ends in a potential or a subtree of its own. */
+    public boolean hasAnEnd() {
+        return potential != null || subtree != null;
     }
-    
-    /** Makes {@code topVariable} the root of this branch, whose states become the ones of that variable with their names. */
-    public void setRootVariable(Variable topVariable) {
-        this.rootVariable = topVariable;
-        if (topVariable != null && states != null) {
-            states = topVariable.ownStates(states);
+
+    /**
+     * Returns the potential this branch ends in or, when it is a reference, the one of the branch it references; null
+     * when it ends in a subtree.
+     */
+    public Potential getLeaf() {
+        if (potential != null || subtree != null || referencedBranch == null) {
+            return potential;
+        }
+        return referencedBranch.getLeaf();
+    }
+
+    /**
+     * Makes this branch end in {@code potential}, which must not be a tree; the subtree it ended in, if any, is dropped.
+     */
+    public void setLeaf(Potential potential) {
+        if (potential instanceof TreeADDPotential) {
+            throw new IllegalArgumentException("A branch ends in a subtree, which is a TreeADDQuestion, not in a tree");
+        }
+        this.potential = potential;
+        this.subtree = null;
+    }
+
+    /**
+     * Returns the subtree this branch ends in or, when it is a reference, the one of the branch it references; null
+     * when it ends in a potential.
+     */
+    public TreeADDQuestion getSubtree() {
+        if (subtree != null || potential != null || referencedBranch == null) {
+            return subtree;
+        }
+        return referencedBranch.getSubtree();
+    }
+
+    /** Makes this branch end in {@code subtree}; the potential it ended in, if any, is dropped. */
+    public void setSubtree(TreeADDQuestion subtree) {
+        this.subtree = subtree;
+        this.potential = null;
+    }
+
+    /** Makes this branch end in what {@code other} ends in, the same object, not a copy. */
+    void takeTheEndOf(TreeADDBranch other) {
+        if (other.getSubtree() != null) {
+            setSubtree(other.getSubtree());
+        } else {
+            setLeaf(other.getLeaf());
         }
     }
-    
-    /** Returns the potential of this branch or, when it is a reference, the one of the branch it references. */
-    public Potential getPotential() {
-        return (potential != null || referencedBranch == null) ? potential : referencedBranch.getPotential();
-    }
-    
-    public void setPotential(Potential potential) {
-        this.potential = potential;
-    }
-    
+
     public Threshold getLowerBound() {
         return lowerBound;
     }
-    
+
     public void setLowerBound(Threshold lowerBound) {
         this.lowerBound = lowerBound;
     }
-    
+
     public Threshold getUpperBound() {
         return upperBound;
     }
-    
+
     public void setUpperBound(Threshold upperBound) {
         this.upperBound = upperBound;
     }
-    
+
     /** Checks whether {@code numericValue} lies in the interval of this branch; a {@code null} bound sets no limit. */
     public boolean isInsideInterval(double numericValue) {
         return (lowerBound == null || lowerBound.isBelow(numericValue)) && (
                 upperBound == null || upperBound.isAbove(numericValue)
         );
     }
-    
+
     public String getLabel() {
         return this.label;
     }
-    
+
     public void setLabel(String label) {
         this.label = label;
     }
-    
+
     public boolean isLabeled() {
         return this.label != null;
     }
-    
+
     public String getReference() {
         return this.reference;
     }
-    
+
     public boolean isReference() {
         return this.reference != null;
     }
-    
+
     public void setReference(String reference) {
         this.reference = reference;
     }
-    
+
     /** Gives this branch {@code copy}, a copy of the potential it references, so that it is no longer a reference. */
     public void replaceReferenceWith(Potential copy) {
-        potential = copy;
+        setLeaf(copy);
         reference = null;
         referencedBranch = null;
     }
-    
-    @Override public String toString() {
-        String out = rootVariable.getName() + " = ";
-        if (states != null) {
-            out += states.stream().map(State::getName).collect(Collectors.joining(", "));
-        }
-        
-        if (potential != null) {
-            out += " -> ";
-        }
-        if (potential != null) {
-            List<Variable> potentialVariables = potential.getVariables();
-            if (potentialVariables != null && !potentialVariables.isEmpty()) {
-                out += " " + potentialVariables.size() + " variables(";
-                for (int i = 0; i < potentialVariables.size(); i++) {
-                    out += potentialVariables.get(i).getName() + ((i < potentialVariables.size() - 1) ? ", " : "); ");
-                }
-            }
-        }
+
+    /** Gives this branch {@code copy}, a copy of the subtree it references, so that it is no longer a reference. */
+    public void replaceReferenceWith(TreeADDQuestion copy) {
+        setSubtree(copy);
+        reference = null;
+        referencedBranch = null;
+    }
+
+    /** The states or the interval of this branch and, below it with {@code indent}, what it ends in. */
+    String toString(String indent) {
+        String out = states != null ? states.stream().map(State::getName).collect(Collectors.joining(", ")) : "";
         if (lowerBound != null && upperBound != null) {
-            out += indent + "Interval: (" + lowerBound + ", " + upperBound + ")";
+            out += "(" + lowerBound + ", " + upperBound + ")";
+        }
+        if (label != null) {
+            out += " {" + label + "}";
+        }
+        if (reference != null) {
+            return out + " -> @" + reference;
+        }
+        if (subtree != null) {
+            return out + " -> " + subtree.toString(indent);
+        }
+        if (potential != null) {
+            out += " -> " + potential.getVariables().stream().map(Variable::getName)
+                                     .collect(Collectors.joining(", ", potential.getClass().getSimpleName() + "(", ")"));
         }
         return out;
     }
-    
-    /** Makes this branch a reference to {@code treeADDBranch}, whose label it takes; its own potential is dropped. */
+
+    @Override public String toString() {
+        return toString("    ");
+    }
+
+    /** Makes this branch a reference to {@code treeADDBranch}, whose label it takes; what it ended in is dropped. */
     public void setReferencedBranch(TreeADDBranch treeADDBranch) {
         this.reference = treeADDBranch.getLabel();
         this.referencedBranch = treeADDBranch;
         this.potential = null;
+        this.subtree = null;
     }
-    
+
     public boolean isIntervalBranch() {
         return intervalBranch;
     }
-    
+
     public boolean isStatesBranch() {
         return statesBranch;
     }
-    
-    /**
-     * Returns a copy of this branch over the variables of {@code copyNet} that have the names of its variables; a
-     * referenced branch is copied too.
-     */
-    public TreeADDBranch deepCopy(ProbNet copyNet) {
-        Variable newRootVariable = Potential.findVariableToCopy(copyNet, this.rootVariable, "a branch of a tree");
-        List<State> newStates = null;
-        if (states != null) {
-            newStates = newRootVariable.ownStates(states);
-        }
 
-        TreeADDBranch branch = new TreeADDBranch(newStates, newRootVariable);
-        
-        branch.indent = this.indent;
+    /**
+     * Returns a copy of this branch of a question that, in {@code copyNet}, asks for {@code newVariable}: its states are
+     * those of that variable, and what it ends in is over the variables of {@code copyNet} that have the names of its
+     * variables. A reference is linked again by the tree.
+     */
+    public TreeADDBranch deepCopy(ProbNet copyNet, Variable newVariable) {
+        TreeADDBranch branch = new TreeADDBranch(states == null ? null : newVariable.ownStates(states));
         branch.intervalBranch = this.intervalBranch;
-        
-        if (this.label != null) {
-            branch.label = this.label;
-        }
-        
+        branch.statesBranch = this.statesBranch;
+        branch.label = this.label;
         if (this.lowerBound != null) {
             branch.lowerBound = new Threshold(this.lowerBound);
         }
-        
         if (this.upperBound != null) {
             branch.upperBound = new Threshold(this.upperBound);
         }
-        
         if (this.potential != null) {
             branch.potential = this.potential.deepCopy(copyNet);
         }
-        
-        if (this.reference != null) {
-            branch.reference = this.reference;
+        if (this.subtree != null) {
+            branch.subtree = this.subtree.deepCopy(copyNet);
         }
-        
-        if (this.referencedBranch != null) {
-            branch.referencedBranch = this.referencedBranch.deepCopy(copyNet);
-        }
-        
-        branch.statesBranch = this.statesBranch;
-        
+        branch.reference = this.reference;
         return branch;
     }
 }

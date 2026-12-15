@@ -33,7 +33,7 @@ class ABranchIsOfferedTheVariablesOfItsTreeTest {
 
     /** A branch of {@code variable} with all its states and a table of X. */
     private TreeADDBranch branch(Variable variable) {
-        return new TreeADDBranch(List.of(variable.getStates()), variable,
+        return new TreeADDBranch(List.of(variable.getStates()),
                                  new TablePotential(List.of(x), PotentialRole.CONDITIONAL_PROBABILITY));
     }
 
@@ -43,14 +43,5 @@ class ABranchIsOfferedTheVariablesOfItsTreeTest {
 
         TreePath path = new TreePath(new Object[] { root, ofA });
         assertEquals(List.of(b, c), TreeADDEditorPanel.possibleRootVariables(ofA, path, root));
-    }
-
-    @Test void underABranchOfASubtreeWithFewerVariables() {
-        TreeADDPotential root = new TreeADDPotential(List.of(x, a, b, c), a, PotentialRole.CONDITIONAL_PROBABILITY);
-        TreeADDPotential subtree = new TreeADDPotential(List.of(x, b, c), b, PotentialRole.CONDITIONAL_PROBABILITY);
-        TreeADDBranch ofB = branch(b);
-
-        TreePath path = new TreePath(new Object[] { root, branch(a), subtree, ofB });
-        assertEquals(List.of(c), TreeADDEditorPanel.possibleRootVariables(ofB, path, root));
     }
 }

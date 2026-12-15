@@ -9,6 +9,7 @@ package org.openmarkov.gui.dialog.treeadd;
 
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 
 import javax.swing.*;
 import javax.swing.plaf.basic.BasicTreeUI;
@@ -36,12 +37,14 @@ public class TreeADDUserInterface extends BasicTreeUI {
 			int middleYOfKnob = bounds.y + (bounds.height / 2);
 			if (isExpanded) {
 				Icon expandedIcon = getExpandedIcon();
-				if (expandedIcon != null && (value instanceof TreeADDBranch || value instanceof Potential)) {
+				if (expandedIcon != null && (value instanceof TreeADDBranch || value instanceof TreeADDQuestion
+						|| value instanceof Potential)) {
 					drawCentered(tree, g, expandedIcon, middleXOfKnob, middleYOfKnob);
 				}
 			} else {
 				Icon collapsedIcon = getCollapsedIcon();
-				if (collapsedIcon != null && (value instanceof TreeADDBranch || value instanceof Potential)) {
+				if (collapsedIcon != null && (value instanceof TreeADDBranch || value instanceof TreeADDQuestion
+						|| value instanceof Potential)) {
 					drawCentered(tree, g, collapsedIcon, middleXOfKnob, middleYOfKnob);
 				}
 			}

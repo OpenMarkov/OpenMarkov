@@ -14,6 +14,7 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.loader.element.ComponentIcon;
 import org.openmarkov.gui.loader.element.IconBind;
@@ -94,6 +95,10 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
                     selected, expanded, leaf, row, hasFocus);
         }
 
+        if (value instanceof TreeADDQuestion question) {
+            return getTreeCellRendererQuestion(question.getVariable());
+        }
+
         if (value instanceof Potential) {
             return getTreeCellRendererPotential((Potential) value);
         }
@@ -120,10 +125,10 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
                                                boolean leaf, int row, boolean hasFocus) {
         // This kind of nodes won't display an icon
         leftLabel.setIcon(null);
-        // A TreeADDBranch has at most one child: its potential, or the label of the branch it references
+        // A TreeADDBranch has at most one child: its subtree, its potential, or the label of the branch it references
         Object child = tree.getModel().getChild(branch, 0);
         boolean isLeaf = tree.getModel().isLeaf(child);
-        if (!leaf && child instanceof TreeADDPotential && !expanded) {
+        if (!leaf && child instanceof TreeADDQuestion && !expanded) {
             rightLabel.setText("    ...");
         }
         if (isLeaf && !expanded) {
@@ -137,7 +142,7 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
             String oldText = (rightLabel.getText() != null) ? rightLabel.getText() : "";
             rightLabel.setText(" {" + branch.getLabel() + "}" + oldText);
         }
-        leftLabel.setText(getBranchDescriptiontHTML(branch));
+        leftLabel.setText(getBranchDescriptiontHTML(branch, ((TreeADDModel) tree.getModel()).askedVariableOf(branch)));
         return this;
     }
     
@@ -160,9 +165,7 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
      */
     public Component getTreeCellRendererPotential(Potential potential) {
         if (potential instanceof TreeADDPotential treeADDPotential) {
-            Variable topVariable = treeADDPotential.getRootVariable();
-            var node = probNet.getNode(topVariable);
-            leftLabel.setIcon(new ComponentIcon(DecisionTreeNodePanel.visualNodePanel(node.getNodeType(), topVariable.getName())));
+            getTreeCellRendererQuestion(treeADDPotential.getRootVariable());
         } else {
             String text = potential.treeADDString();
             if (text.contains("P(")){
@@ -202,18 +205,26 @@ public class TreeADDCellRenderer extends JPanel implements TreeCellRenderer {
         return this;
     }
     
+    /** Sets up this renderer for a question: the node of the variable it asks for. */
+    private Component getTreeCellRendererQuestion(Variable topVariable) {
+        var node = probNet.getNode(topVariable);
+        leftLabel.setIcon(new ComponentIcon(DecisionTreeNodePanel.visualNodePanel(node.getNodeType(), topVariable.getName())));
+        return this;
+    }
+    
     /**
-     * Returns the HTML shown for a branch: for a numeric variable, its name and the interval of the branch, such as
-     * {@code X=[0.0, 1.0)}; for any other variable, the states of the branch, in braces when there are several.
+     * Returns the HTML shown for a branch of a question on {@code askedVariable}: for a numeric variable, its name and
+     * the interval of the branch, such as {@code X=[0.0, 1.0)}; for any other variable, the states of the branch, in
+     * braces when there are several.
      */
-    public static String getBranchDescriptiontHTML(TreeADDBranch treeBranch) {
-        return getBranchDescriptiontHTML(treeBranch.getRootVariable(), treeBranch.getBranchStates(),
+    public static String getBranchDescriptiontHTML(TreeADDBranch treeBranch, Variable askedVariable) {
+        return getBranchDescriptiontHTML(askedVariable, treeBranch.getBranchStates(),
                                          treeBranch.getLowerBound(), treeBranch.getUpperBound());
     }
     
     /**
      * Returns the HTML shown for a branch of {@code topVariable} that holds {@code branchStates} or, when the variable
-     * is numeric, the interval between {@code min} and {@code max}; see {@link #getBranchDescriptiontHTML(TreeADDBranch)}.
+     * is numeric, the interval between {@code min} and {@code max}; see {@link #getBranchDescriptiontHTML(TreeADDBranch, Variable)}.
      */
     public static String getBranchDescriptiontHTML(Variable topVariable, List<State> branchStates, Threshold min,
                                                    Threshold max) {

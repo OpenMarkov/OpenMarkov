@@ -19,6 +19,7 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
 
@@ -72,12 +73,12 @@ class ASubtreeOnANumericVariableAskedAboveKeepsTheIntervalOfItsBranchTest {
             net.addLink(parent, d, true);
         }
         List<Variable> variables = List.of(d, age, b);
-        TreeADDBranch b0 = new TreeADDBranch(List.of(b.getStates()[0]), b, table());
-        TreeADDBranch b1 = new TreeADDBranch(List.of(b.getStates()[1]), b, table());
-        TreeADDBranch lower = new TreeADDBranch(new Threshold(0, false), new Threshold(50, false), age, table());
-        TreeADDBranch upper = new TreeADDBranch(new Threshold(50, !fiftyInside), new Threshold(100, true), age,
+        TreeADDBranch b0 = new TreeADDBranch(List.of(b.getStates()[0]), table());
+        TreeADDBranch b1 = new TreeADDBranch(List.of(b.getStates()[1]), table());
+        TreeADDBranch lower = new TreeADDBranch(new Threshold(0, false), new Threshold(50, false), table());
+        TreeADDBranch upper = new TreeADDBranch(new Threshold(50, !fiftyInside), new Threshold(100, true),
                                                 new TreeADDPotential(variables, b, PotentialRole.CONDITIONAL_PROBABILITY,
-                                                                     List.of(b0, b1)));
+                                                                     List.of(b0, b1)).getRoot());
         nodeD.setPotential(new TreeADDPotential(variables, age, PotentialRole.CONDITIONAL_PROBABILITY,
                                                 List.of(lower, upper)));
     }
@@ -92,7 +93,7 @@ class ASubtreeOnANumericVariableAskedAboveKeepsTheIntervalOfItsBranchTest {
             frame.setVisible(true);
             TreeADDPotential root = editor.getTreePotential();
             TreeADDBranch upper = root.getBranches().get(1);
-            TreeADDPotential treeOfB = (TreeADDPotential) upper.getPotential();
+            TreeADDQuestion treeOfB = upper.getSubtree();
             Rectangle bounds = editor.jTree.getPathBounds(new TreePath(new Object[] { root, upper, treeOfB,
                     treeOfB.getBranches().getFirst() }));
             editor.jTree.dispatchEvent(new MouseEvent(editor.jTree, MouseEvent.MOUSE_PRESSED, System.currentTimeMillis(),
@@ -111,8 +112,8 @@ class ASubtreeOnANumericVariableAskedAboveKeepsTheIntervalOfItsBranchTest {
     /** @return the interval of the only branch of the subtree under «b0», written as [a, b) */
     private String intervalOfTheSubtree() {
         TreeADDPotential root = (TreeADDPotential) nodeD.getPotentials().getFirst();
-        TreeADDPotential treeOfB = (TreeADDPotential) root.getBranches().get(1).getPotential();
-        TreeADDPotential subtree = (TreeADDPotential) treeOfB.getBranches().getFirst().getPotential();
+        TreeADDQuestion treeOfB = root.getBranches().get(1).getSubtree();
+        TreeADDQuestion subtree = treeOfB.getBranches().getFirst().getSubtree();
         assertEquals(1, subtree.getBranches().size());
         TreeADDBranch branch = subtree.getBranches().getFirst();
         return (branch.getLowerBound().belongsToLeft() ? "(" : "[") + branch.getLowerBound().getLimit() + ", "

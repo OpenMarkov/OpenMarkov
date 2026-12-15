@@ -25,6 +25,7 @@ import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 
 import java.math.BigDecimal;
 import java.util.ArrayList;
@@ -136,21 +137,29 @@ public final class DistributionsOfAColumn {
     /** Checks a table, or the tables in the branches of a tree; the branch is the path of states that leads to one. */
     private static void check(Node node, Potential potential, String branch, List<String> found) {
         switch (potential) {
-            case TreeADDPotential tree -> {
-                for (TreeADDBranch treeBranch : tree.getBranches()) {
-                    if (treeBranch.getPotential() != null) {
-                        String step = tree.getRootVariable().getName() + " " + (treeBranch.getStates() != null
-                                ? "= " + treeBranch.getStates().stream().map(State::getName)
-                                               .collect(Collectors.joining(" or "))
-                                : "from " + limit(treeBranch.getLowerBound()) + " to "
-                                        + limit(treeBranch.getUpperBound()));
-                        check(node, treeBranch.getPotential(), branch.isEmpty() ? step : branch + ", " + step, found);
-                    }
-                }
-            }
+            case TreeADDPotential tree -> check(node, tree.getRoot(), branch, found);
             case TablePotential table when table.isUncertain() && ColumnsThatDoNotAddUpToOne.isProbabilityTable(table) ->
                     checkTable(node, table, branch, found);
             default -> {
+            }
+        }
+    }
+
+    /** Checks the tables at the end of the branches of {@code question}, at any depth. */
+    private static void check(Node node, TreeADDQuestion question, String branch, List<String> found) {
+        for (TreeADDBranch treeBranch : question.getBranches()) {
+            if (treeBranch.getLeaf() != null || treeBranch.getSubtree() != null) {
+                String step = question.getVariable().getName() + " " + (treeBranch.getStates() != null
+                        ? "= " + treeBranch.getStates().stream().map(State::getName)
+                                       .collect(Collectors.joining(" or "))
+                        : "from " + limit(treeBranch.getLowerBound()) + " to "
+                                + limit(treeBranch.getUpperBound()));
+                String path = branch.isEmpty() ? step : branch + ", " + step;
+                if (treeBranch.getSubtree() != null) {
+                    check(node, treeBranch.getSubtree(), path, found);
+                } else {
+                    check(node, treeBranch.getLeaf(), path, found);
+                }
             }
         }
     }

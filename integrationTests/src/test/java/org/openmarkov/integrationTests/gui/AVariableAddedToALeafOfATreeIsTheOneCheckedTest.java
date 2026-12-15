@@ -47,12 +47,12 @@ class AVariableAddedToALeafOfATreeIsTheOneCheckedTest {
                                .findFirst()
                                .orElseThrow();
         Variable host = probNet.getVariable("Puerta escogida por el presentador");
-        AddVariablesCheckBoxPanel panel = new AddVariablesCheckBoxPanel(no, tree);
+        AddVariablesCheckBoxPanel panel = new AddVariablesCheckBoxPanel(no, tree.getRoot(), tree.getVariables());
         List<JCheckBox> boxes = panel.getCheckBoxes();
         assertEquals(List.of(host.getName()), boxes.stream().map(JCheckBox::getText).toList());
 
         boxes.getFirst().setSelected(true);
-        Potential leaf = no.getPotential();
+        Potential leaf = no.getLeaf();
         for (Variable variable : panel.getSelectedVariables()) {
             leaf = leaf.addVariable(variable);
         }

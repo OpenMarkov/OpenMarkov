@@ -69,6 +69,7 @@ import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.model.network.potential.treeadd.TreeWithEventsPotential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeWithExcludedEventsPotential;
 import org.openmarkov.core.model.network.type.NetworkType;
@@ -1439,21 +1440,21 @@ public class PGMXReader_0_2 {
      * @throws PGMXParserException if the PGMX file cannot be parsed
      */
     protected List<TreeADDBranch> getTreeADDBranches(Element xmlPotential, ProbNet probNet, Variable rootVariable,
-                                                     PotentialRole xmlRole, List<Variable> variables)
+                                                     PotentialRole xmlRole)
             throws PGMXParserException {
-        return this.getBranches(xmlPotential.getChild(XMLTags.BRANCHES.toString()), probNet, rootVariable, xmlRole,
-                                variables);
+        return this.getBranches(xmlPotential.getChild(XMLTags.BRANCHES.toString()), probNet, rootVariable, xmlRole);
     }
     
     /**
      * @param xmlRootBranches the element with the branches of a tree, or null if it has none
      *
-     * @return the branches of the tree split on {@code rootVariable}
+     * @return the branches of the tree split on {@code rootVariable}; a subtree, which the file writes as a tree with
+     * its own variables, is kept as a question without them
      *
      * @throws PGMXParserException if the PGMX file cannot be parsed
      */
     protected List<TreeADDBranch> getBranches(Element xmlRootBranches, ProbNet probNet, Variable rootVariable,
-                                              PotentialRole xmlRole, List<Variable> variables)
+                                              PotentialRole xmlRole)
             throws PGMXParserException {
         List<TreeADDBranch> branches = new ArrayList<>();
         if (xmlRootBranches != null) {
@@ -1464,14 +1465,14 @@ public class PGMXReader_0_2 {
                 Element xmlReference = xmlBranch.getChild(XMLTags.REFERENCE.toString());
                 Element xmlLabel = xmlBranch.getChild(XMLTags.LABEL.toString());
                 Potential potential = null;
+                TreeADDQuestion subtree = null;
                 String reference = null;
                 if (xmlSubpotential != null) {
-                    potential = getPotential(xmlSubpotential, probNet, xmlRole);
-                    // Hack for backwards compatibility of nested TreeADDPotentials
-                    // that don't specify a list of variables
-                    if (potential instanceof TreeADDPotential && potential.getVariables().isEmpty()
-                            && !variables.isEmpty()) {
-                        potential.setVariables(new ArrayList<>(variables));
+                    Potential read = getPotential(xmlSubpotential, probNet, xmlRole);
+                    if (read instanceof TreeADDPotential tree) {
+                        subtree = tree.getRoot();
+                    } else {
+                        potential = read;
                     }
                 } else if (xmlReference != null) {
                     reference = xmlReference.getText();
@@ -1482,21 +1483,21 @@ public class PGMXReader_0_2 {
                 if (rootVariable.getVariableType() == VariableType.FINITE_STATES
                         || rootVariable.getVariableType() == VariableType.DISCRETIZED) {
                     List<State> states = getBranchStates(xmlBranch, rootVariable);
-                    branch =
-                            (potential != null) ? new TreeADDBranch(states, rootVariable, potential)
-                                    : new TreeADDBranch(states, rootVariable, reference);
+                    branch = (potential != null) ? new TreeADDBranch(states, potential)
+                            : (subtree != null) ? new TreeADDBranch(states, subtree)
+                            : new TreeADDBranch(states, reference);
                 } else if (rootVariable.getVariableType() == VariableType.NUMERIC) {
                     List<Threshold> thresholds = getThresholds(xmlBranch);
-                    branch = (potential != null)
-                            ? new TreeADDBranch(thresholds.get(0), thresholds.get(1), rootVariable, potential)
-                            : new TreeADDBranch(thresholds.get(0), thresholds.get(1), rootVariable, reference);
+                    branch = (potential != null) ? new TreeADDBranch(thresholds.get(0), thresholds.get(1), potential)
+                            : (subtree != null) ? new TreeADDBranch(thresholds.get(0), thresholds.get(1), subtree)
+                            : new TreeADDBranch(thresholds.get(0), thresholds.get(1), reference);
                 } else if (rootVariable.getVariableType() == VariableType.EVENT){
                     // type event, used in TreeWithEventsPotential
                     List<State> states = new ArrayList<>();
                     states.add(new State(Variable.EVENT_STATE));
-                    branch =
-                            ( potential != null ) ? new TreeADDBranch( Arrays.asList(rootVariable.getStates()), rootVariable, potential)
-                                    : new TreeADDBranch( states, rootVariable, reference);
+                    branch = (potential != null) ? new TreeADDBranch(Arrays.asList(rootVariable.getStates()), potential)
+                            : (subtree != null) ? new TreeADDBranch(Arrays.asList(rootVariable.getStates()), subtree)
+                            : new TreeADDBranch(states, reference);
                 }
                 if (xmlLabel != null) {
                     branch.setLabel(xmlLabel.getText());
@@ -1854,7 +1855,7 @@ public class PGMXReader_0_2 {
             topVariable = getVariable(xmlTopVariable, probNet, relationOf(variables));
         }
         // Recursive reading of tree structure
-        List<TreeADDBranch> branches = getTreeADDBranches(xmlPotential, probNet, topVariable, xmlRole, variables);
+        List<TreeADDBranch> branches = getTreeADDBranches(xmlPotential, probNet, topVariable, xmlRole);
         // Builds the tree potential from the graph
         
         return new TreeADDPotential(variables, topVariable, xmlRole, branches);

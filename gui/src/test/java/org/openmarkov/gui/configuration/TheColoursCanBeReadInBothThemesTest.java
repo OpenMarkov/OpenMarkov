@@ -15,6 +15,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.component.ValuesTableCellRenderer;
@@ -90,9 +91,9 @@ class TheColoursCanBeReadInBothThemesTest {
     void theStatesOfABranch(Theme theme) throws Exception {
         use(theme);
         Variable therapy = new Variable("Therapy", "no", "yes");
-        TreeADDBranch branch = new TreeADDBranch(List.of(therapy.getStates()[1]), therapy);
+        TreeADDBranch branch = new TreeADDBranch(List.of(therapy.getStates()[1]), (Potential) null);
         Color background = UIManager.getColor("Tree.background");
-        assertAtLeast(TEXT, strongestPixel(TreeADDCellRenderer.getBranchDescriptiontHTML(branch), background),
+        assertAtLeast(TEXT, strongestPixel(TreeADDCellRenderer.getBranchDescriptiontHTML(branch, therapy), background),
                       background);
     }
 

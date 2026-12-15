@@ -62,7 +62,7 @@ class TheVariableOfANodeThatIsItsOwnParentIsOfferedByTheThreeMenusTest {
         List<TreeADDBranch> branches = new ArrayList<>();
         for (State state : stage.getStates()) {
             TablePotential leaf = new TablePotential(List.of(health), PotentialRole.CONDITIONAL_PROBABILITY);
-            branches.add(new TreeADDBranch(List.of(state), stage, leaf));
+            branches.add(new TreeADDBranch(List.of(state), leaf));
         }
         tree = new TreeADDPotential(variables, stage, PotentialRole.CONDITIONAL_PROBABILITY, branches);
         Node node = net.getNode(health);
@@ -75,7 +75,7 @@ class TheVariableOfANodeThatIsItsOwnParentIsOfferedByTheThreeMenusTest {
     }
 
     private List<String> offeredByTheTree() {
-        editor.setContextualMenuTreeADD(null, tree);
+        editor.setContextualMenuTreeADD(null, tree.getRoot());
         return namesIn(editor.changeRootVariable);
     }
 
@@ -86,7 +86,7 @@ class TheVariableOfANodeThatIsItsOwnParentIsOfferedByTheThreeMenusTest {
     }
 
     private List<String> offeredByTheLeaf() {
-        return tree.getBranches().getFirst().getAddableVariables(tree.getVariables()).stream().map(Variable::getName)
+        return tree.getBranches().getFirst().getAddableVariables(tree.getVariables(), tree.getRootVariable()).stream().map(Variable::getName)
                    .toList();
     }
 

@@ -8,7 +8,7 @@
 package org.openmarkov.gui.dialog.treeadd;
 
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 
 import javax.swing.*;
@@ -22,14 +22,14 @@ import java.awt.*;
 
 	private RemoveStatesCheckBoxPanel dissociateStatesCheckBoxPanel;
 	private final TreeADDBranch treeADDBranch;
-	private final TreeADDPotential parentTreeADD;
+	private final TreeADDQuestion parentQuestion;
 
-	public RemoveStatesDialog(Window owner, TreeADDBranch treeADDBranch, TreeADDPotential parentTreeADD) {
+	public RemoveStatesDialog(Window owner, TreeADDBranch treeADDBranch, TreeADDQuestion parentQuestion) {
 		super(owner);
 		// Named as the entry of the menu that opens it (error 181)
 		setTitle(stringDatabase.getString("TreeADD.DissociateStates"));
 		this.treeADDBranch = treeADDBranch;
-		this.parentTreeADD = parentTreeADD;
+		this.parentQuestion = parentQuestion;
 		initialize();
 		setLocationRelativeTo(owner);
 		//setMinimumSize(new Dimension( 100, 100 ));
@@ -63,7 +63,7 @@ import java.awt.*;
 	protected JPanel getJPanelRemoveStates() {
 
 		if (dissociateStatesCheckBoxPanel == null) {
-			dissociateStatesCheckBoxPanel = new RemoveStatesCheckBoxPanel(treeADDBranch, parentTreeADD);
+			dissociateStatesCheckBoxPanel = new RemoveStatesCheckBoxPanel(treeADDBranch, parentQuestion);
 			//dissociateStatesCheckBoxPanel.setLayout( new FlowLayout() );
 			dissociateStatesCheckBoxPanel.setName("jPanelDissociateBranchStates");
 

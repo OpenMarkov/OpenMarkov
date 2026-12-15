@@ -9,6 +9,7 @@ package org.openmarkov.gui.dialog.treeadd;
 
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 
 import javax.swing.*;
 
@@ -27,18 +28,19 @@ import javax.swing.*;
 	private final JComboBox<String> jComboBoxLowerSymbol;
 
 	/**
-	 * Fills the fields with the bounds of the interval of {@code treeBranch}. A bound equal to the matching end of the
-	 * domain of the root variable, included or left out as in the domain, cannot be edited.
+	 * Fills the fields with the bounds of the interval of {@code treeBranch}, a branch of {@code parentQuestion}. A bound
+	 * equal to the matching end of the domain of the variable it asks for, included or left out as in the domain,
+	 * cannot be edited.
 	 */
-	public ChangeIntervalPanel(TreeADDBranch treeBranch) {
+	public ChangeIntervalPanel(TreeADDBranch treeBranch, TreeADDQuestion parentQuestion) {
 		min = treeBranch.getLowerBound();
 		max = treeBranch.getUpperBound();
         
-        float minDomainLimit = (float) treeBranch.getRootVariable().getPartitionedInterval().getMin();
-        float maxDomainLimit = (float) treeBranch.getRootVariable().getPartitionedInterval().getMax();
+        float minDomainLimit = (float) parentQuestion.getVariable().getPartitionedInterval().getMin();
+        float maxDomainLimit = (float) parentQuestion.getVariable().getPartitionedInterval().getMax();
 
-		boolean isLeftClosed = treeBranch.getRootVariable().getPartitionedInterval().isLeftClosed(); // true -> [) 
-		boolean isRightClosed = treeBranch.getRootVariable().getPartitionedInterval().isRightClosed();
+		boolean isLeftClosed = parentQuestion.getVariable().getPartitionedInterval().isLeftClosed(); // true -> [) 
+		boolean isRightClosed = parentQuestion.getVariable().getPartitionedInterval().isRightClosed();
 		boolean minBelongsToLeftDomain = !isLeftClosed;
 		boolean maxBelongsToLeftDomain = isRightClosed;
 

@@ -7,11 +7,13 @@
 
 package org.openmarkov.gui.dialog.treeadd;
 
+import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 
 import java.awt.*;
+import java.util.List;
 
 /**
  * Dialog for selecting variables to add to the potential of a leaf of a tree. It does not change the potential: the
@@ -21,14 +23,17 @@ import java.awt.*;
 
 	private AddVariablesCheckBoxPanel variableCheckBoxPanel;
 	private final TreeADDBranch treeADDBranch;
-	private final TreeADDPotential parentTreeADD;
+	private final TreeADDQuestion parentQuestion;
+	private final List<Variable> treeVariables;
 
-	public AddVariablesDialog(Window owner, TreeADDBranch treeADDBranch, TreeADDPotential parentTreeADD) {
+	public AddVariablesDialog(Window owner, TreeADDBranch treeADDBranch, TreeADDQuestion parentQuestion,
+							  List<Variable> treeVariables) {
 		super(owner);
 		// Named as the entry of the menu that opens it (error 181)
 		setTitle(stringDatabase.getString("TreeADD.AddVariables"));
 		this.treeADDBranch = treeADDBranch;
-		this.parentTreeADD = parentTreeADD;
+		this.parentQuestion = parentQuestion;
+		this.treeVariables = treeVariables;
 		initialize();
 		setLocationRelativeTo(owner);
 		setMinimumSize(new Dimension(100, 100));
@@ -62,7 +67,7 @@ import java.awt.*;
 	protected AddVariablesCheckBoxPanel getJPanelVariables() {
 
 		if (variableCheckBoxPanel == null) {
-			variableCheckBoxPanel = new AddVariablesCheckBoxPanel(treeADDBranch, parentTreeADD);
+			variableCheckBoxPanel = new AddVariablesCheckBoxPanel(treeADDBranch, parentQuestion, treeVariables);
 			//variableCheckBoxPanel.setLayout( new FlowLayout() );
 			variableCheckBoxPanel.setName("jPanelPotentialVariables");
 

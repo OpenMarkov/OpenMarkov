@@ -24,6 +24,7 @@ import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 import org.openmarkov.gui.dialog.node.PotentialEditDialog;
@@ -196,18 +197,15 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Fills the context menu of a tree with the entry to change its root variable, which offers the other variables the
-     * tree can ask for; the menu stays empty when there is none.
+     * Fills the context menu of a question with the entry to change the variable it asks for, which offers the other
+     * variables the tree can ask for; the menu stays empty when there is none.
      */
-    protected void setContextualMenuTreeADD(MouseEvent e, TreeADDPotential treeADD) {
+    protected void setContextualMenuTreeADD(MouseEvent e, TreeADDQuestion question) {
         contextualMenu.removeAll();
         changeRootVariable.removeAll();
-        // change root variable
-        List<TreeADDBranch> branches = treeADD.getBranches();
-        boolean hasSubTrees = false;
-        List<Variable> newPosibleRootVariables =
-                TreeADDPotential.variablesToAskFor(treeADD.getVariables(), treeADD.getConditionedVariable());
-        newPosibleRootVariables.remove(treeADD.getRootVariable());
+        List<Variable> newPosibleRootVariables = TreeADDPotential.variablesToAskFor(
+                rootTreeADDPotential.getVariables(), rootTreeADDPotential.getConditionedVariable());
+        newPosibleRootVariables.remove(question.getVariable());
         if (!newPosibleRootVariables.isEmpty()) {
             for (Variable variable : newPosibleRootVariables) {
                 JMenuItem posibleRootVariable = new JMenuItem(variable.getName());
@@ -235,10 +233,11 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         changeInterval.removeAll();
         
         List<Variable> possibleRootVariables = possibleRootVariables(branch, branchPath, rootTreeADDPotential);
+        Variable askedVariable = askedVariableOf(branchPath);
         
         // if {variables}-{rootVariable}-{conditionedVariable} is not empty
         // so you can add also a subtree to the branch
-        if (!possibleRootVariables.isEmpty() && !(branch.getPotential() instanceof TreeADDPotential)) {
+        if (!possibleRootVariables.isEmpty() && branch.getSubtree() == null) {
             for (Variable variable : possibleRootVariables) {
                 // To add possible rootVariables popups
                 JMenuItem posibleRootVariable = new JMenuItem(variable.getName());
@@ -250,24 +249,24 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             contextualMenu.add(new JSeparator());
         }
         // remove subtree
-        if (branch.getPotential() instanceof TreeADDPotential) {
+        if (branch.getSubtree() != null) {
             contextualMenu.add(removeSubtree);
             contextualMenu.add(new JSeparator());
         }
         // dissociate branches
-        if (branch.getRootVariable().getVariableType() == VariableType.FINITE_STATES
-                || branch.getRootVariable().getVariableType() == VariableType.DISCRETIZED) {
+        if (askedVariable.getVariableType() == VariableType.FINITE_STATES
+                || askedVariable.getVariableType() == VariableType.DISCRETIZED) {
             // joining branches
             contextualMenu.add(associateStates);
             if (branch.getBranchStates().size() > 1) {
                 contextualMenu.add(dissociateStates);
             }
-        } else if (branch.getRootVariable().getVariableType() == VariableType.NUMERIC) {
+        } else if (askedVariable.getVariableType() == VariableType.NUMERIC) {
             // Split intervals
             contextualMenu.add(splitInterval);
             // Change interval
-            double minDomainLimit = branch.getRootVariable().getPartitionedInterval().getMin();
-            double maxDomainLimit = branch.getRootVariable().getPartitionedInterval().getMax();
+            double minDomainLimit = askedVariable.getPartitionedInterval().getMin();
+            double maxDomainLimit = askedVariable.getPartitionedInterval().getMax();
             double min = branch.getLowerBound().getLimit();
             double max = branch.getUpperBound().getLimit();
             if (minDomainLimit != min || maxDomainLimit != max) {
@@ -286,8 +285,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         Map<String, TreeADDBranch> labeledPotentials = rootTreeADDPotential.getLabeledBranches();
         boolean suitableLabeledPotentialFound = false;
         for (TreeADDBranch labeledBranch : labeledPotentials.values()) {
-            Potential labeledPotential = labeledBranch.getPotential();
-            suitableLabeledPotentialFound |= new HashSet<>(variablesOfTheTreeOf(branchPath)).containsAll(labeledPotential.getVariables());
+            suitableLabeledPotentialFound |= new HashSet<>(rootTreeADDPotential.getVariables())
+                    .containsAll(variablesOfTheEndOf(labeledBranch, rootTreeADDPotential));
         }
         if (suitableLabeledPotentialFound) {
             contextualMenu.add(new JSeparator());
@@ -300,31 +299,29 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Fills the context menu of the leaf potential of {@code branch}, unless it is a subtree, with the entries to edit
-     * it, to add variables to it when some can be added, and to remove variables from it when it has more than one.
+     * Fills the context menu of the leaf potential of {@code branch} with the entries to edit it, to add variables to
+     * it when some can be added, and to remove variables from it when it has more than one.
      */
     protected void setContextualMenuPotential(MouseEvent e, TreeADDBranch branch, TreePath branchPath) {
         contextualMenu.removeAll();
         addVariables.removeAll();
         removeVariables.removeAll();
         
-        Potential potential = branch.getPotential();
-        List<Variable> addableVariables = branch.getAddableVariables(variablesOfTheTreeOf(branchPath));
+        Potential potential = branch.getLeaf();
+        List<Variable> addableVariables = branch.getAddableVariables(rootTreeADDPotential.getVariables(),
+                                                                     askedVariableOf(branchPath));
         // Remove also those variables that a branch above has left with a single state
         addableVariables.removeAll(variablesLeftWithASingleState(branchPath, rootTreeADDPotential));
         
-        // Potential Edition, any case it is possible to edit branch's potential
-        if (!(potential instanceof TreeADDPotential)) {
-            contextualMenu.add(editPotential);
-            contextualMenu.add(new JSeparator());
-            // Adding Variables to potential
-            if (!addableVariables.isEmpty()) {
-                contextualMenu.add(addVariables);
-            }
-            // remove potential variables
-            if (potential.getVariables().size() > 1) {
-                contextualMenu.add(removeVariables);
-            }
+        contextualMenu.add(editPotential);
+        contextualMenu.add(new JSeparator());
+        // Adding Variables to potential
+        if (!addableVariables.isEmpty()) {
+            contextualMenu.add(addVariables);
+        }
+        // remove potential variables
+        if (potential.getVariables().size() > 1) {
+            contextualMenu.add(removeVariables);
         }
     }
     
@@ -335,10 +332,11 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
      * @param root the tree at the top of the path
      */
     static List<Variable> possibleRootVariables(TreeADDBranch branch, TreePath branchPath, TreeADDPotential root) {
+        Potential leaf = branch.getLeaf();
         List<Variable> possibleRootVariables = TreeADDPotential.variablesToAskFor(
-                variablesOfTheTreeOf(branchPath), branch.getPotential().getConditionedVariable());
+                root.getVariables(), leaf != null ? leaf.getConditionedVariable() : root.getConditionedVariable());
         // Except the current root variable
-        possibleRootVariables.remove(branch.getRootVariable());
+        possibleRootVariables.remove(askedVariableOf(branchPath));
         
         // Remove also those variables that a branch above has left with a single state
         possibleRootVariables.removeAll(variablesLeftWithASingleState(branchPath, root));
@@ -346,9 +344,34 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         return possibleRootVariables;
     }
 
-    /** The variables of the tree that the branch at {@code branchPath} hangs from. */
-    private static List<Variable> variablesOfTheTreeOf(TreePath branchPath) {
-        return ((TreeADDPotential) branchPath.getParentPath().getLastPathComponent()).getVariables();
+    /** The question at the end of {@code path}: the one at the root of the tree, or a subtree. */
+    static TreeADDQuestion questionAt(TreePath path) {
+        Object node = path.getLastPathComponent();
+        return node instanceof TreeADDPotential tree ? tree.getRoot() : (TreeADDQuestion) node;
+    }
+    
+    /** The variable that the question the branch at {@code branchPath} hangs from asks for. */
+    static Variable askedVariableOf(TreePath branchPath) {
+        return questionAt(branchPath.getParentPath()).getVariable();
+    }
+    
+    /** The variables of what {@code branch}, a branch of {@code tree}, ends in: those of the tree for a subtree. */
+    static List<Variable> variablesOfTheEndOf(TreeADDBranch branch, TreeADDPotential tree) {
+        return branch.getSubtree() != null ? tree.getVariables() : branch.getLeaf().getVariables();
+    }
+    
+    /** A new branch with {@code states} that ends in a copy, for this tree, of what {@code branch} ends in. */
+    private TreeADDBranch withACopyOfTheEndOf(TreeADDBranch branch, List<State> states) {
+        return branch.getSubtree() != null
+               ? new TreeADDBranch(states, rootTreeADDPotential.copyForThisTree(branch.getSubtree()))
+               : new TreeADDBranch(states, rootTreeADDPotential.copyForThisTree(branch.getLeaf()));
+    }
+    
+    /** A new branch from {@code lower} to {@code upper} that ends in a copy, for this tree, of what {@code branch} ends in. */
+    private TreeADDBranch withACopyOfTheEndOf(TreeADDBranch branch, Threshold lower, Threshold upper) {
+        return branch.getSubtree() != null
+               ? new TreeADDBranch(lower, upper, rootTreeADDPotential.copyForThisTree(branch.getSubtree()))
+               : new TreeADDBranch(lower, upper, rootTreeADDPotential.copyForThisTree(branch.getLeaf()));
     }
     
     /**
@@ -363,10 +386,10 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         while (parentPath.getLastPathComponent() != root) {
             TreePath grandParentPath = parentPath.getParentPath();// branch
             if (grandParentPath.getLastPathComponent() instanceof TreeADDBranch treeBranch
-                    && (treeBranch.getRootVariable().getVariableType() == VariableType.FINITE_STATES
-                        || treeBranch.getRootVariable().getVariableType() == VariableType.DISCRETIZED)
+                    && (askedVariableOf(grandParentPath).getVariableType() == VariableType.FINITE_STATES
+                        || askedVariableOf(grandParentPath).getVariableType() == VariableType.DISCRETIZED)
                     && treeBranch.getBranchStates().size() == 1) {
-                variables.add(treeBranch.getRootVariable());
+                variables.add(askedVariableOf(grandParentPath));
             }
             parentPath = grandParentPath;
         }
@@ -386,7 +409,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         while (parentPath.getLastPathComponent() != root) {
             TreePath grandParentPath = parentPath.getParentPath();// branch
             if (grandParentPath.getLastPathComponent() instanceof TreeADDBranch treeADDBranch
-                    && treeADDBranch.getRootVariable() == variable) {
+                    && askedVariableOf(grandParentPath) == variable) {
                 return treeADDBranch.getBranchStates();
             }
             parentPath = grandParentPath;
@@ -408,7 +431,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         Object node = path.getLastPathComponent();
         // Most actions target a branch, not the leaf Potential — navigate to the parent branch.
         // Skip this for CHANGE_ROOT_VARIABLE which operates on the root TreeADDPotential itself.
-        if (node instanceof Potential && !ActionCommands.CHANGE_ROOT_VARIABLE.equals(actionComand)) {
+        if ((node instanceof Potential || node instanceof TreeADDQuestion)
+                && !ActionCommands.CHANGE_ROOT_VARIABLE.equals(actionComand)) {
             path = path.getParentPath();
             if (path == null) {
                 return;
@@ -426,7 +450,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 }
             }
             case ActionCommands.CHANGE_ROOT_VARIABLE ->
-                    changeRootVariable(ae, (TreeADDPotential) node, path);
+                    changeRootVariable(ae, questionAt(path), path);
             case ActionCommands.JOIN_BRANCHES ->
                 associateStates(ae, (TreeADDBranch) node, path);
             case ActionCommands.REMOVE_SUBTREE ->
@@ -490,17 +514,18 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     private void changeInterval(ActionEvent ae, TreeADDBranch branch, TreePath path) throws ChangeDomainOfTreeADDIsNotAllowedException {
         
         TreePath parentPath = path.getParentPath();
-        TreeADDPotential parentTreeADD = (TreeADDPotential) parentPath.getLastPathComponent();
-        ChangeIntervalDialog dialog = new ChangeIntervalDialog(ComponentUtilities.getOwner(this), branch);
+        TreeADDQuestion parentQuestion = questionAt(parentPath);
+        Variable askedVariable = parentQuestion.getVariable();
+        ChangeIntervalDialog dialog = new ChangeIntervalDialog(ComponentUtilities.getOwner(this), branch, parentQuestion);
         TreeADDModel model = (TreeADDModel) jTree.getModel();
         boolean minBelongsToLeft = false;
         boolean maxBelongsToLeft = false;
-        double minDomainLimit = parentTreeADD.getRootVariable().getPartitionedInterval().getMin();
-        double maxDomainLimit = parentTreeADD.getRootVariable().getPartitionedInterval().getMax();
-        boolean isLeftClosed = branch.getRootVariable().getPartitionedInterval().isLeftClosed(); // true
+        double minDomainLimit = askedVariable.getPartitionedInterval().getMin();
+        double maxDomainLimit = askedVariable.getPartitionedInterval().getMax();
+        boolean isLeftClosed = askedVariable.getPartitionedInterval().isLeftClosed(); // true
         // ->
         // [)
-        boolean isRightClosed = branch.getRootVariable().getPartitionedInterval().isRightClosed();
+        boolean isRightClosed = askedVariable.getPartitionedInterval().isRightClosed();
         boolean minBelongsToLeftDomain = !isLeftClosed;
         boolean maxBelongsToLeftDomain = isRightClosed;
         if (dialog.requestValues() != OkCancelDialog.ChosenOption.Ok) {
@@ -521,7 +546,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         } else if (maxLimit.getSelectedItem() == "]") {
             maxBelongsToLeft = true;
         }
-        List<TreeADDBranch> parentBranches = parentTreeADD.getBranches();
+        List<TreeADDBranch> parentBranches = parentQuestion.getBranches();
         int branchIndex = 0;
         for (int i = 0; i < parentBranches.size(); i++) {
             if (parentBranches.get(i).equals(branch)) {
@@ -689,7 +714,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
      */
     private void splitInterval(ActionEvent ae, TreeADDBranch branch, TreePath path) throws InvalidLimitInTreeADDException, TriedToSplitIntervalOutsideBoundsException {
         TreePath parentPath = path.getParentPath();
-        TreeADDPotential parentTreeADD = (TreeADDPotential) parentPath.getLastPathComponent();
+        TreeADDQuestion parentQuestion = questionAt(parentPath);
+        Variable askedVariable = parentQuestion.getVariable();
         SplitIntervalDialog dialog = new SplitIntervalDialog(ComponentUtilities.getOwner(this));
         TreeADDModel model = (TreeADDModel) jTree.getModel();
         if (dialog.requestValues() != OkCancelDialog.ChosenOption.Ok) {
@@ -705,15 +731,15 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         double introducedLimit = Double.parseDouble(panel.getLimit().getText());
         Threshold minFirstInterval = branch.getLowerBound();
         Threshold maxSecondInterval = branch.getUpperBound();
-        List<TreeADDBranch> parentBranches = parentTreeADD.getBranches();
+        List<TreeADDBranch> parentBranches = parentQuestion.getBranches();
         List<TreeADDBranch> newBranches = new ArrayList<TreeADDBranch>();
         // Top variable domain
-        double minDomainLimit = parentTreeADD.getRootVariable().getPartitionedInterval().getMin();
-        double maxDomainLimit = parentTreeADD.getRootVariable().getPartitionedInterval().getMax();
-        boolean isLeftClosed = branch.getRootVariable().getPartitionedInterval().isLeftClosed(); // true
+        double minDomainLimit = askedVariable.getPartitionedInterval().getMin();
+        double maxDomainLimit = askedVariable.getPartitionedInterval().getMax();
+        boolean isLeftClosed = askedVariable.getPartitionedInterval().isLeftClosed(); // true
         // ->
         // [)
-        boolean isRightClosed = branch.getRootVariable().getPartitionedInterval().isRightClosed();
+        boolean isRightClosed = askedVariable.getPartitionedInterval().isRightClosed();
         boolean minBelongsToLeftDomain = !isLeftClosed;
         boolean maxBelongsToLeftDomain = isRightClosed;
         if (minFirstInterval.getLimit() == introducedLimit && minFirstInterval.belongsToLeft() == belongsToLeft) {
@@ -741,30 +767,28 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         switch (splitSide) {
             case LEFT_SIDE_OF_FIRST -> {
                 minFirstInterval.setBelongsToLeft(true);
-                leftBranchToAdd = new TreeADDBranch(new Threshold(minFirstInterval.getLimit(), false),
-                                                    new Threshold(minFirstInterval.getLimit(), true), branch.getRootVariable(),
-                                                    rootTreeADDPotential.copyForThisTree(branch.getPotential()));
+                leftBranchToAdd = withACopyOfTheEndOf(branch, new Threshold(minFirstInterval.getLimit(), false),
+                                                      new Threshold(minFirstInterval.getLimit(), true));
                 rightBranchToAdd = branch;
             }
             case RIGHT_SIDE_OF_SECOND -> {
                 maxSecondInterval.setBelongsToLeft(false);
                 leftBranchToAdd = branch;
-                rightBranchToAdd = new TreeADDBranch(new Threshold(maxSecondInterval.getLimit(), false),
-                                                     new Threshold(maxSecondInterval.getLimit(), true), branch.getRootVariable(),
-                                                     rootTreeADDPotential.copyForThisTree(branch.getPotential()));
+                rightBranchToAdd = withACopyOfTheEndOf(branch, new Threshold(maxSecondInterval.getLimit(), false),
+                                                       new Threshold(maxSecondInterval.getLimit(), true));
             }
             case IN_BETWEEN_FIRST_AND_SECOND -> {
                 Threshold maxFirstInterval = new Threshold(introducedLimit, belongsToLeft);
                 Threshold minSecondInterval = new Threshold(introducedLimit, belongsToLeft);
-                // The potential of a reference belongs to the branch it references: the left half gets a copy too
-                Potential leftPotential = branch.isReference()
-                                          ? rootTreeADDPotential.copyForThisTree(branch.getPotential())
-                                          : branch.getPotential();
-                leftBranchToAdd = new TreeADDBranch(minFirstInterval, maxFirstInterval,
-                                                    branch.getRootVariable(), leftPotential);
-                rightBranchToAdd = new TreeADDBranch(minSecondInterval, maxSecondInterval,
-                                                     branch.getRootVariable(),
-                                                     rootTreeADDPotential.copyForThisTree(branch.getPotential()));
+                // The end of a reference belongs to the branch it references: the left half gets a copy too
+                if (branch.isReference()) {
+                    leftBranchToAdd = withACopyOfTheEndOf(branch, minFirstInterval, maxFirstInterval);
+                } else if (branch.getSubtree() != null) {
+                    leftBranchToAdd = new TreeADDBranch(minFirstInterval, maxFirstInterval, branch.getSubtree());
+                } else {
+                    leftBranchToAdd = new TreeADDBranch(minFirstInterval, maxFirstInterval, branch.getLeaf());
+                }
+                rightBranchToAdd = withACopyOfTheEndOf(branch, minSecondInterval, maxSecondInterval);
             }
         }
         for (TreeADDBranch parentBranch : parentBranches) {
@@ -775,7 +799,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 newBranches.add(parentBranch);
             }
         }
-        parentTreeADD.setBranches(newBranches);
+        parentQuestion.setBranches(newBranches);
         model.notifyTreeStructureChanged(parentPath);
         for (int i = 0; i < jTree.getRowCount(); i++) {
             jTree.expandRow(i);
@@ -789,15 +813,14 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
      * Replaces the subtree of {@code branch} with a uniform potential.
      */
     private void removeSubtree(ActionEvent ae, TreeADDBranch branch, TreePath path) {
-        TreePath parentPath = path.getParentPath();
-        TreeADDPotential parentTreeADD = (TreeADDPotential) parentPath.getLastPathComponent();
-        Potential subPotential = branch.getPotential();
-        if (!(subPotential instanceof TreeADDPotential)) {
-            throw new UnreachableException(new WrongClassException(TreeADDPotential.class, subPotential.getClass()));
+        if (branch.getSubtree() == null) {
+            Potential leaf = branch.getLeaf();
+            throw new UnreachableException(new WrongClassException(TreeADDQuestion.class,
+                                                                   leaf == null ? null : leaf.getClass()));
         }
         List<Variable> potentialVariables = new ArrayList<Variable>();
-        if (parentTreeADD.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY) {
-            Variable conditionedVariable = parentTreeADD.getVariables().get(0);
+        if (rootTreeADDPotential.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY) {
+            Variable conditionedVariable = rootTreeADDPotential.getVariables().get(0);
             potentialVariables.add(conditionedVariable);
             //Empty else
         /*    
@@ -807,14 +830,14 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         */
         }
         //
-        UniformPotential newPotential = new UniformPotential(potentialVariables, parentTreeADD.getPotentialRole());
+        UniformPotential newPotential = new UniformPotential(potentialVariables, rootTreeADDPotential.getPotentialRole());
         /*
         if (parentTreeADD.getPotentialRole() == PotentialRole.UTILITY) {
             newPotential.setUtilityVariable(parentTreeADD.getUtilityVariable());
         }
         */
         //
-        branch.setPotential(newPotential);
+        branch.setLeaf(newPotential);
         TreeADDModel model = (TreeADDModel) jTree.getModel();
         model.notifyTreeStructureChanged(path);
         for (int i = 0; i < jTree.getRowCount(); i++) {
@@ -823,15 +846,16 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     private void addVariablesToPotential(ActionEvent ae, TreeADDBranch branch, TreePath path) {
-        TreeADDPotential parentTreeADD = (TreeADDPotential) path.getParentPath().getLastPathComponent();
-        AddVariablesDialog dialog = new AddVariablesDialog(ComponentUtilities.getOwner(this), branch, parentTreeADD);
+        AddVariablesDialog dialog = new AddVariablesDialog(ComponentUtilities.getOwner(this), branch,
+                                                           questionAt(path.getParentPath()),
+                                                           rootTreeADDPotential.getVariables());
         TreeADDModel model = (TreeADDModel) jTree.getModel();
         if (dialog.requestValues() == OkCancelDialog.ChosenOption.Ok) {
-            Potential potential = branch.getPotential();
+            Potential potential = branch.getLeaf();
             for (Variable newVariable : dialog.getJPanelVariables().getSelectedVariables()) {
                 potential = potential.addVariable(newVariable);
             }
-            branch.setPotential(potential);
+            branch.setLeaf(potential);
             model.notifyTreeInsert(path, potential);
             model.notifyTreeStructureChanged(path);
             jTree.expandPath(path);
@@ -843,13 +867,13 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
      * potential over the remaining ones.
      */
     private void removeVariablesFromPotential(ActionEvent ae, TreeADDBranch branch, TreePath path) {
-        TreeADDPotential parentTreeADD = (TreeADDPotential) path.getParentPath().getLastPathComponent();
-        RemoveVariablesDialog dialog = new RemoveVariablesDialog(ComponentUtilities.getOwner(this), branch, parentTreeADD);
+        RemoveVariablesDialog dialog = new RemoveVariablesDialog(ComponentUtilities.getOwner(this), branch,
+                                                                 questionAt(path.getParentPath()));
         TreeADDModel model = (TreeADDModel) jTree.getModel();
         if (dialog.requestValues() == OkCancelDialog.ChosenOption.Ok) {
             List<JCheckBox> checkBoxes = ((RemoveVariablesCheckBoxPanel) dialog.getJPanelVariables()).getCheckBoxes();
             List<Variable> variablesToEliminate = new ArrayList<Variable>();
-            List<Variable> branchVariables = branch.getPotential().getVariables();
+            List<Variable> branchVariables = branch.getLeaf().getVariables();
             for (JCheckBox checkBox : checkBoxes) {
                 if (checkBox.isSelected()) {
                     String variableName = checkBox.getText();
@@ -863,14 +887,14 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             for (Variable variable : variablesToEliminate) {
                 branchVariables.remove(variable);
             }
-            UniformPotential newPotential = new UniformPotential(branchVariables, parentTreeADD.getPotentialRole());
+            UniformPotential newPotential = new UniformPotential(branchVariables, rootTreeADDPotential.getPotentialRole());
             /*
             if (parentTreeADD.isUtility()) {
                 newPotential.setUtilityVariable(parentTreeADD.getUtilityVariable());
             }
             */
             //
-            branch.setPotential(newPotential);
+            branch.setLeaf(newPotential);
             model.notifyTreeInsert(path, newPotential);
             model.notifyTreeStructureChanged(path);
             jTree.expandPath(path);
@@ -887,8 +911,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         if (!(branch instanceof TreeADDBranch)) {
             throw new UnreachableException(new WrongClassException(TreeADDBranch.class, branch == null ? null : branch.getClass()));
         }
-        TreeADDPotential parentTreeADD = (TreeADDPotential) path.getParentPath().getLastPathComponent();
-        RemoveStatesDialog dialog = new RemoveStatesDialog(ComponentUtilities.getOwner(this), branch, parentTreeADD);
+        TreeADDQuestion parentQuestion = questionAt(path.getParentPath());
+        RemoveStatesDialog dialog = new RemoveStatesDialog(ComponentUtilities.getOwner(this), branch, parentQuestion);
         TreeADDModel model = (TreeADDModel) jTree.getModel();
         if (dialog.requestValues() != OkCancelDialog.ChosenOption.Ok) {
             return;
@@ -898,7 +922,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         for (JCheckBox checkBox : checkBoxes) {
             if (checkBox.isSelected()) {
                 String stateName = checkBox.getText();
-                for (State state : parentTreeADD.getRootVariable().getStates()) {
+                for (State state : parentQuestion.getVariable().getStates()) {
                     if (state.getName().equals(stateName)) {
                         statesToEliminate.add(state);
                     }
@@ -907,10 +931,10 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         }
         // Check if all checkboxes has been selected, it is an inconsistency
         if (checkBoxes.size() == statesToEliminate.size()) {
-            throw new RemovingAllStatesIsNotAllowedException(parentTreeADD);
+            throw new RemovingAllStatesIsNotAllowedException(parentQuestion);
         }
         List<TreeADDBranch> newTreeADDBranches = new ArrayList<TreeADDBranch>();
-        for (TreeADDBranch treeParentBranch : parentTreeADD.getBranches()) {
+        for (TreeADDBranch treeParentBranch : parentQuestion.getBranches()) {
             List<State> states = treeParentBranch.getBranchStates();
             if (!branch.getBranchStates().containsAll(states)) {
                 newTreeADDBranches.add(treeParentBranch);
@@ -932,18 +956,17 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 }
                 */
         
-        if ((parentTreeADD.isAdditive()) || (
-                parentTreeADD.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY
+        if ((rootTreeADDPotential.isAdditive()) || (
+                rootTreeADDPotential.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY
         )) {
-            variables.add(parentTreeADD.getVariables().get(0));
+            variables.add(rootTreeADDPotential.getVariables().get(0));
         }
         //
-        TreeADDBranch newBranch = new TreeADDBranch(statesToEliminate, branch.getRootVariable(),
-                                                    rootTreeADDPotential.copyForThisTree(branch.getPotential()));
+        TreeADDBranch newBranch = withACopyOfTheEndOf(branch, statesToEliminate);
         newTreeADDBranches.add(branch);
         newTreeADDBranches.add(newBranch);
         // Updating tree
-        parentTreeADD.setBranches(newTreeADDBranches);
+        parentQuestion.setBranches(newTreeADDBranches);
         model.notifyTreeStructureChanged(path.getParentPath());
         jTree.expandPath(path.getParentPath());
         for (int i = 0; i < jTree.getRowCount(); i++) {
@@ -957,10 +980,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
      */
     private void associateStates(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         TreePath parentPath = path.getParentPath();
-        TreeADDPotential parentTreeADD = (TreeADDPotential) parentPath.getLastPathComponent();
-        // BranchStatesCheckBoxPanel checkBoxPanel = new
-        // BranchStatesCheckBoxPanel(treeADDBranch, parentTreeADD);
-        AddStatesToBranchDialog dialog = new AddStatesToBranchDialog(ComponentUtilities.getOwner(this), branch, parentTreeADD);
+        TreeADDQuestion parentQuestion = questionAt(parentPath);
+        AddStatesToBranchDialog dialog = new AddStatesToBranchDialog(ComponentUtilities.getOwner(this), branch, parentQuestion);
         TreeADDModel model = (TreeADDModel) jTree.getModel();
         // This must be a treeADD
         if (dialog.requestValues() == OkCancelDialog.ChosenOption.Ok) {
@@ -969,7 +990,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             for (JCheckBox checkBox : checkBoxes) {
                 if (checkBox.isSelected()) {
                     String stateName = checkBox.getText();
-                    for (State state : parentTreeADD.getRootVariable().getStates()) {
+                    for (State state : parentQuestion.getVariable().getStates()) {
                         if (state.getName() == stateName) {
                             newBranchStates.add(state);
                         }
@@ -978,7 +999,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             }
             // Reorder new states
             List<State> newOrderedStates = new ArrayList<State>();
-            State[] correctOrderStates = parentTreeADD.getRootVariable().getStates();
+            State[] correctOrderStates = parentQuestion.getVariable().getStates();
             for (State state : correctOrderStates) {
                 for (State newState : newBranchStates) {
                     if (state == newState) {
@@ -990,7 +1011,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             List<TreeADDBranch> newTreeADDBranches = new ArrayList<TreeADDBranch>();
             branch.setStates(newOrderedStates);
             newTreeADDBranches.add(branch);
-            for (TreeADDBranch treeBranch : parentTreeADD.getBranches()) {
+            for (TreeADDBranch treeBranch : parentQuestion.getBranches()) {
                 List<State> states = treeBranch.getBranchStates();
                 if (!newBranchStates.containsAll(states)) {
                     for (State state : newBranchStates) {
@@ -1001,7 +1022,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 }
             }
             // Updating tree
-            parentTreeADD.setBranches(newTreeADDBranches);
+            parentQuestion.setBranches(newTreeADDBranches);
             model.notifyTreeStructureChanged(parentPath);
             jTree.expandPath(path);
             for (int i = 0; i < jTree.getRowCount(); i++) {
@@ -1011,12 +1032,12 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Makes the variable of the chosen menu entry the root variable of {@code treeADDPotential}, whose branches are
-     * replaced by one branch for each state, or by one branch over the whole domain for a numeric variable, all with a
-     * uniform potential.
+     * Makes the variable of the chosen menu entry the one {@code question} asks for, whose branches are replaced by one
+     * branch for each state, or by one branch over the whole domain for a numeric variable, all with a uniform
+     * potential.
      */
-    private void changeRootVariable(ActionEvent ae, TreeADDPotential treeADDPotential, TreePath path) {
-        List<Variable> variables = treeADDPotential.getVariables();
+    private void changeRootVariable(ActionEvent ae, TreeADDQuestion question, TreePath path) {
+        List<Variable> variables = rootTreeADDPotential.getVariables();
         JMenuItem menuRootVariable = (JMenuItem) ae.getSource();
         // to get the variable
         Variable newRootVariable = null;
@@ -1026,8 +1047,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             }
         }
         List<Variable> potentialVariables = new ArrayList<Variable>();
-        if (treeADDPotential.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY) {
-            potentialVariables.add(treeADDPotential.getVariables().get(0));
+        if (rootTreeADDPotential.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY) {
+            potentialVariables.add(rootTreeADDPotential.getVariables().get(0));
             // Empty else
         /*    
         } else if (treeADDPotential.isUtility()) {
@@ -1036,14 +1057,14 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         */
         }
         //
-        UniformPotential potential = new UniformPotential(potentialVariables, treeADDPotential.getPotentialRole());
+        UniformPotential potential = new UniformPotential(potentialVariables, rootTreeADDPotential.getPotentialRole());
         /*
         if (treeADDPotential.getPotentialRole() == PotentialRole.UTILITY) {
             potential.setUtilityVariable(treeADDPotential.getUtilityVariable());
         }
         */
         //
-        treeADDPotential.setRootVariable(newRootVariable);
+        question.setVariable(newRootVariable);
         List<TreeADDBranch> newBranches = new ArrayList<TreeADDBranch>();
         if (newRootVariable.getVariableType() == VariableType.FINITE_STATES
                 || newRootVariable.getVariableType() == VariableType.DISCRETIZED) {
@@ -1052,7 +1073,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 List<State> branchStates = new ArrayList<State>();
                 // branchStates.add(state);
                 branchStates.add(newRootVariable.getStates()[i]);
-                newBranches.add(new TreeADDBranch(branchStates, newRootVariable, potential));
+                newBranches.add(new TreeADDBranch(branchStates, potential));
             }
         } else if (newRootVariable.getVariableType() == VariableType.NUMERIC) {
             // Top variable domain
@@ -1064,9 +1085,9 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             boolean minBelongsToLeftDomain = !isLeftClosed;
             boolean maxBelongsToLeftDomain = isRightClosed;
             newBranches.add(new TreeADDBranch(new Threshold(minDomainLimit, minBelongsToLeftDomain),
-                                              new Threshold(maxDomainLimit, maxBelongsToLeftDomain), newRootVariable, potential));
+                                              new Threshold(maxDomainLimit, maxBelongsToLeftDomain), potential));
         }
-        treeADDPotential.setBranches(newBranches);
+        question.setBranches(newBranches);
         // treeADDPotential = newTree;
         TreeADDModel model = (TreeADDModel) jTree.getModel();
         // model.fireNodesChanged(path);
@@ -1083,7 +1104,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
      * already splits on that variable, the subtree only covers the states or the interval that branch leaves.
      */
     private void addSubtree(ActionEvent ae, TreeADDBranch branch, TreePath path) {
-        List<Variable> parentVariables = variablesOfTheTreeOf(path);
+        List<Variable> parentVariables = rootTreeADDPotential.getVariables();
         JMenuItem menuRootVariable = (JMenuItem) ae.getSource();
         // to get the variable
         Variable newRootVariable = null;
@@ -1112,7 +1133,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                         // the interval of the nearest branch above that splits on this variable
                         // TreePath greatGrandFatherPath =
                         // grandParentPath.getParentPath();
-                        if (treeADDBranch.getRootVariable() == newRootVariable) {
+                        if (askedVariableOf(grandParentPath) == newRootVariable) {
                             Threshold min = treeADDBranch.getLowerBound();
                             Threshold max = treeADDBranch.getUpperBound();
                             partitionedInterval = new PartitionedInterval(!min.belongsToLeft(), min.getLimit(),
@@ -1165,8 +1186,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             }
         }
         //
-        // set the new tree to its owner branch
-        branch.setPotential(newTreeADD);
+        // set the question of the new tree to its owner branch
+        branch.setSubtree(newTreeADD == null ? null : newTreeADD.getRoot());
         // update the tree recursively bottom-up
         TreePath parentPath = path.getParentPath();
         Object previousParentPath = path.getLastPathComponent();
@@ -1203,7 +1224,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         while (parentPath.getLastPathComponent() != rootTreeADDPotential && !rootVariableAlreadyUsed) {
             TreePath grandParentPath = parentPath.getParentPath();// branch
             if (grandParentPath.getLastPathComponent() instanceof TreeADDBranch treeADDBranch) {
-                rootVariableAlreadyUsed = treeADDBranch.getRootVariable() == rootVariable;
+                rootVariableAlreadyUsed = askedVariableOf(grandParentPath) == rootVariable;
             }
             parentPath = grandParentPath;
         }
@@ -1211,13 +1232,15 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Opens the potential editor on the leaf potential of {@code branch}, in a temporary network with its variables,
-     * and puts the edited potential in the branch when the user accepts.
+     * Opens the potential editor on what {@code branch} ends in, a subtree being shown as a tree with the variables of
+     * this one, in a temporary network with its variables, and puts the edited potential in the branch when the user
+     * accepts.
      */
     private void editPotential(ActionEvent ae, TreeADDBranch branch, TreePath path) throws ThereIsNoPotentialInNodeException {
-        TreePath parentPath = path.getParentPath();
-        TreeADDPotential parentTreeADD = (TreeADDPotential) parentPath.getLastPathComponent();
-        Potential potential = branch.getPotential();
+        TreeADDQuestion subtree = branch.getSubtree();
+        Potential potential = subtree == null ? branch.getLeaf()
+                : new TreeADDPotential(rootTreeADDPotential.getVariables(), subtree.getVariable(),
+                                       rootTreeADDPotential.getPotentialRole(), subtree.copy().getBranches());
         ProbNet probNet = node.getProbNet();
         ProbNet dummyProbNet = new ProbNet();
         for (Variable variable : potential.getVariables()) {
@@ -1230,7 +1253,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         dummyProbNet.addPotential(potential);
         // So that a cycle length shift chosen for the leaf takes the cycle length of the network
         dummyProbNet.setCycleLength(probNet.getCycleLength());
-        Variable conditionedVariable = parentTreeADD.getConditionedVariable();
+        Variable conditionedVariable = rootTreeADDPotential.getConditionedVariable();
         Node dummy = dummyProbNet.getNode(conditionedVariable);
         for (Variable variable : potential.getVariables()) {
             if (variable.equals(conditionedVariable)) {
@@ -1249,13 +1272,17 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             }
             */
             //
-            if (parentTreeADD.getPotentialRole() != retPotential.getPotentialRole()) {
-                PotentialRole expected = parentTreeADD.getPotentialRole();
+            if (rootTreeADDPotential.getPotentialRole() != retPotential.getPotentialRole()) {
+                PotentialRole expected = rootTreeADDPotential.getPotentialRole();
                 PotentialRole found = retPotential
                         .getPotentialRole();
                 throw new UnreachableException(new WrongRoleException(expected, found));
             }
-            branch.setPotential(retPotential);
+            if (retPotential instanceof TreeADDPotential editedTree) {
+                branch.setSubtree(editedTree.getRoot());
+            } else {
+                branch.setLeaf(retPotential);
+            }
             TreeADDModel model = (TreeADDModel) jTree.getModel();
             model.notifyTreeStructureChanged(path);
             jTree.expandPath(path);
@@ -1294,7 +1321,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
      */
     private void setReference(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         SetReferenceDialog dialog = new SetReferenceDialog(ComponentUtilities.getOwner(this), branch,
-                                                           variablesOfTheTreeOf(path), rootTreeADDPotential);
+                                                           rootTreeADDPotential.getVariables(), rootTreeADDPotential);
         dialog.setVisible(true);
         if (dialog.getSelectedOption() == OkCancelDialog.ChosenOption.Ok) {
             TreeADDModel model = (TreeADDModel) jTree.getModel();
@@ -1303,12 +1330,10 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Turns {@code branch} from a reference into a branch with its own copy of the potential it referenced.
+     * Turns {@code branch} from a reference into a branch with its own copy of what it referenced.
      */
     private void removeReference(ActionEvent ae, TreeADDBranch branch, TreePath path) {
-        Potential referencedPotential = branch.getPotential();
-        branch.setPotential(rootTreeADDPotential.copyForThisTree(referencedPotential));
-        branch.setReference(null);
+        rootTreeADDPotential.copyTheEndOf(branch, branch);
         TreeADDModel model = (TreeADDModel) jTree.getModel();
         model.notifyTreeStructureChanged(path);
     }
@@ -1383,7 +1408,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         
         @Override public void treeWillCollapse(TreeExpansionEvent event) throws ExpandVetoException {
             Object triedToExpand = event.getPath().getLastPathComponent();
-            if (!(triedToExpand instanceof TreeADDPotential) && !(triedToExpand instanceof TreeADDBranch)) {
+            if (!(triedToExpand instanceof TreeADDPotential) && !(triedToExpand instanceof TreeADDQuestion)
+                    && !(triedToExpand instanceof TreeADDBranch)) {
                 // Exception used to stop and expand/collapse from happening.
                 throw new ExpandVetoException(event);
             }
@@ -1432,9 +1458,11 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 Object node = path.getLastPathComponent();
                 if (node instanceof TreeADDBranch branch) {
                     treeADDEditorPanel.setContextualMenuBranch(e, branch, path);
+                } else if (node instanceof TreeADDQuestion question) {
+                    treeADDEditorPanel.setContextualMenuTreeADD(e, question);
                 } else if (node instanceof Potential) {
                     if (node instanceof TreeADDPotential potential) {
-                        treeADDEditorPanel.setContextualMenuTreeADD(e, potential);
+                        treeADDEditorPanel.setContextualMenuTreeADD(e, potential.getRoot());
                     } else {
                         TreePath parentPath = path.getParentPath();
                         Object parent = parentPath.getLastPathComponent();

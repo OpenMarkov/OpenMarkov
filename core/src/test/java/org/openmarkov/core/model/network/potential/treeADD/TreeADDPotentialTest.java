@@ -120,8 +120,8 @@ public class TreeADDPotentialTest {
         List<State> presentState = new ArrayList<>();
         absentState.add(absent);
         presentState.add(present);
-        branchData0 = new TreeADDBranch(absentState, startVariable, potentialBA0);
-        branchData1 = new TreeADDBranch(presentState, startVariable, potentialBA1);
+        branchData0 = new TreeADDBranch(absentState, potentialBA0);
+        branchData1 = new TreeADDBranch(presentState, potentialBA1);
         
         // Append the new 'states' branch to the tree
         labelledlink0 = new LabelledLink<>(startNode, branchNode0, true, branchData0);
@@ -217,8 +217,8 @@ public class TreeADDPotentialTest {
         TablePotential leafPresent = new TablePotential(List.of(varB), PotentialRole.CONDITIONAL_PROBABILITY,
                 new double[]{0.9, 0.1});  // P(Y|X=present)
 
-        TreeADDBranch branchAbsent = new TreeADDBranch(List.of(s0), varA, leafAbsent);
-        TreeADDBranch branchPresent = new TreeADDBranch(List.of(s1), varA, leafPresent);
+        TreeADDBranch branchAbsent = new TreeADDBranch(List.of(s0), leafAbsent);
+        TreeADDBranch branchPresent = new TreeADDBranch(List.of(s1), leafPresent);
 
         TreeADDPotential tree = new TreeADDPotential(varsBA, varA, PotentialRole.CONDITIONAL_PROBABILITY,
                 List.of(branchAbsent, branchPresent));
@@ -242,11 +242,11 @@ public class TreeADDPotentialTest {
         assertTrue(second.getStates().contains(s0), "Second branch should be 'absent'");
 
         // Leaf potentials should follow their branches
-        TablePotential firstLeaf = (TablePotential) first.getPotential();
+        TablePotential firstLeaf = (TablePotential) first.getLeaf();
         assertEquals(0.9, firstLeaf.getValues()[0], 1e-9, "present branch: P(Y=absent|X=present)=0.9");
         assertEquals(0.1, firstLeaf.getValues()[1], 1e-9, "present branch: P(Y=present|X=present)=0.1");
 
-        TablePotential secondLeaf = (TablePotential) second.getPotential();
+        TablePotential secondLeaf = (TablePotential) second.getLeaf();
         assertEquals(1.0, secondLeaf.getValues()[0], 1e-9, "absent branch: P(Y=absent|X=absent)=1.0");
         assertEquals(0.0, secondLeaf.getValues()[1], 1e-9, "absent branch: P(Y=present|X=absent)=0.0");
     }
@@ -270,8 +270,8 @@ public class TreeADDPotentialTest {
         TablePotential leafPresent = new TablePotential(List.of(varB), PotentialRole.CONDITIONAL_PROBABILITY,
                 new double[]{0.9, 0.1});
 
-        TreeADDBranch branchAbsent = new TreeADDBranch(List.of(s0), varA, leafAbsent);
-        TreeADDBranch branchPresent = new TreeADDBranch(List.of(s1), varA, leafPresent);
+        TreeADDBranch branchAbsent = new TreeADDBranch(List.of(s0), leafAbsent);
+        TreeADDBranch branchPresent = new TreeADDBranch(List.of(s1), leafPresent);
 
         TreeADDPotential tree = new TreeADDPotential(varsBA, varA, PotentialRole.CONDITIONAL_PROBABILITY,
                 List.of(branchAbsent, branchPresent));
@@ -289,7 +289,7 @@ public class TreeADDPotentialTest {
         assertTrue(first.getStates().contains(s0), "First branch should still be 'absent'");
 
         // Leaf values should be reordered for Y: [absent, present] → [present, absent]
-        TablePotential firstLeaf = (TablePotential) first.getPotential();
+        TablePotential firstLeaf = (TablePotential) first.getLeaf();
         assertEquals(0.0, firstLeaf.getValues()[0], 1e-9, "After reorder: P(Y=present|X=absent)=0.0");
         assertEquals(1.0, firstLeaf.getValues()[1], 1e-9, "After reorder: P(Y=absent|X=absent)=1.0");
     }
@@ -320,9 +320,9 @@ public class TreeADDPotentialTest {
     private static TreeADDPotential treeOf(List<Variable> variables, Variable topVariable, State first, State second,
                                            Variable leafVariable, double[] firstValues, double[] secondValues) {
         PotentialRole role = PotentialRole.CONDITIONAL_PROBABILITY;
-        TreeADDBranch firstBranch = new TreeADDBranch(List.of(first), topVariable,
+        TreeADDBranch firstBranch = new TreeADDBranch(List.of(first),
                 new TablePotential(List.of(leafVariable), role, firstValues));
-        TreeADDBranch secondBranch = new TreeADDBranch(List.of(second), topVariable,
+        TreeADDBranch secondBranch = new TreeADDBranch(List.of(second),
                 new TablePotential(List.of(leafVariable), role, secondValues));
         return new TreeADDPotential(variables, topVariable, role, List.of(firstBranch, secondBranch));
     }

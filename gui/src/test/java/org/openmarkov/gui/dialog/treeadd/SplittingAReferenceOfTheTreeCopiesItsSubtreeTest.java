@@ -16,12 +16,12 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
 
@@ -66,14 +66,14 @@ class SplittingAReferenceOfTheTreeCopiesItsSubtreeTest {
             net.addLink(parent, d, true);
         }
         List<Variable> variables = List.of(d, age, b);
-        TreeADDBranch b0 = new TreeADDBranch(List.of(b.getStates()[0]), b, table(0.9, 0.1));
+        TreeADDBranch b0 = new TreeADDBranch(List.of(b.getStates()[0]), table(0.9, 0.1));
         b0.setLabel("inner");
-        TreeADDBranch b1 = new TreeADDBranch(List.of(b.getStates()[1]), b, table(0.2, 0.8));
-        TreeADDBranch lower = new TreeADDBranch(new Threshold(0, false), new Threshold(50, true), age,
+        TreeADDBranch b1 = new TreeADDBranch(List.of(b.getStates()[1]), table(0.2, 0.8));
+        TreeADDBranch lower = new TreeADDBranch(new Threshold(0, false), new Threshold(50, true),
                                                 new TreeADDPotential(variables, b, PotentialRole.CONDITIONAL_PROBABILITY,
-                                                                     List.of(b0, b1)));
+                                                                     List.of(b0, b1)).getRoot());
         lower.setLabel("outer");
-        TreeADDBranch upper = new TreeADDBranch(new Threshold(50, true), new Threshold(100, true), age, "outer");
+        TreeADDBranch upper = new TreeADDBranch(new Threshold(50, true), new Threshold(100, true), "outer");
         nodeD.setPotential(new TreeADDPotential(variables, age, PotentialRole.CONDITIONAL_PROBABILITY,
                                                 List.of(lower, upper)));
     }
@@ -91,16 +91,15 @@ class SplittingAReferenceOfTheTreeCopiesItsSubtreeTest {
     /** @return how many branches of the tree of D, at any depth, have {@code label} */
     private int branchesWithTheLabel(String label) {
         int count = 0;
-        Deque<TreeADDPotential> subtrees = new ArrayDeque<>();
-        subtrees.push((TreeADDPotential) nodeD.getPotentials().getFirst());
+        Deque<TreeADDQuestion> subtrees = new ArrayDeque<>();
+        subtrees.push(((TreeADDPotential) nodeD.getPotentials().getFirst()).getRoot());
         while (!subtrees.isEmpty()) {
             for (TreeADDBranch branch : subtrees.pop().getBranches()) {
                 if (label.equals(branch.getLabel())) {
                     count++;
                 }
-                Potential potential = branch.getPotential();
-                if (!branch.isReference() && potential instanceof TreeADDPotential subtree) {
-                    subtrees.push(subtree);
+                if (!branch.isReference() && branch.getSubtree() != null) {
+                    subtrees.push(branch.getSubtree());
                 }
             }
         }
@@ -159,6 +158,6 @@ class SplittingAReferenceOfTheTreeCopiesItsSubtreeTest {
 
         List<TreeADDBranch> branches = ((TreeADDPotential) nodeD.getPotentials().getFirst()).getBranches();
         assertEquals(3, branches.size());
-        assertNotSame(branches.get(0).getPotential(), branches.get(1).getPotential());
+        assertNotSame(branches.get(0).getSubtree(), branches.get(1).getSubtree());
     }
 }

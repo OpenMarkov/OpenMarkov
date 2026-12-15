@@ -27,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * Drawing a link to a node whose relation is a tree gives the node a new tree, with the new parent once in each
- * subtree and the reference on the labeled branch of the new tree, and leaves the old tree as it was.
+ * Drawing a link to a node whose relation is a tree gives the node a new tree, with the new parent among its variables
+ * and the reference on the labeled branch of the new tree, and leaves the old tree as it was.
  *
  * @author Manuel Arias
  */
@@ -50,10 +50,10 @@ class ALinkToATreeGivesTheNodeANewTreeTest {
         net.addLink(b, x, true);
         TreeADDPotential tree = new TreeADDPotential(new ArrayList<>(List.of(x, a, b)), a,
                                                      PotentialRole.CONDITIONAL_PROBABILITY);
-        TreeADDPotential subtree = new TreeADDPotential(new ArrayList<>(List.of(x, a, b)), b,
-                                                        PotentialRole.CONDITIONAL_PROBABILITY);
+        TreeADDQuestion subtree = new TreeADDPotential(new ArrayList<>(List.of(x, a, b)), b,
+                                                       PotentialRole.CONDITIONAL_PROBABILITY).getRoot();
         TreeADDBranch labeled = branch(tree, "a0");
-        labeled.setPotential(subtree);
+        labeled.setSubtree(subtree);
         labeled.setLabel("L");
         branch(tree, "a1").setReferencedBranch(labeled);
         nodeX.setPotential(tree);
@@ -61,13 +61,12 @@ class ALinkToATreeGivesTheNodeANewTreeTest {
         new AddLinkEdit(net, z, x, true).executeEdit();
 
         TreeADDPotential newTree = (TreeADDPotential) nodeX.getPotential();
-        TreeADDPotential newSubtree = (TreeADDPotential) branch(newTree, "a0").getPotential();
+        TreeADDQuestion newSubtree = branch(newTree, "a0").getSubtree();
         assertAll(() -> assertNotSame(tree, newTree),
                   () -> assertEquals(List.of(x, a, b), tree.getVariables()),
-                  () -> assertEquals(List.of(x, a, b), subtree.getVariables()),
+                  () -> assertNotSame(subtree, newSubtree),
                   () -> assertEquals(List.of(x, a, b, z), newTree.getVariables()),
-                  () -> assertEquals(List.of(x, a, b, z), newSubtree.getVariables()),
-                  () -> assertSame(newSubtree, branch(newTree, "a1").getPotential()));
+                  () -> assertSame(newSubtree, branch(newTree, "a1").getSubtree()));
     }
 
     private static TreeADDBranch branch(TreeADDPotential tree, String state) {

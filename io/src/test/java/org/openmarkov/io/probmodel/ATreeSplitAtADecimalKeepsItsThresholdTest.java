@@ -70,9 +70,9 @@ class ATreeSplitAtADecimalKeepsItsThresholdTest {
         network.addNode(fever, NodeType.CHANCE);
         network.addLink(temperature, fever, true);
         List<Variable> variables = List.of(fever, temperature);
-        TreeADDBranch low = new TreeADDBranch(new Threshold(lower, false), new Threshold(split, true), temperature,
+        TreeADDBranch low = new TreeADDBranch(new Threshold(lower, false), new Threshold(split, true),
                 new TablePotential(List.of(fever), PotentialRole.CONDITIONAL_PROBABILITY, new double[]{0.9, 0.1}));
-        TreeADDBranch high = new TreeADDBranch(new Threshold(split, true), new Threshold(upper, true), temperature,
+        TreeADDBranch high = new TreeADDBranch(new Threshold(split, true), new Threshold(upper, true),
                 new TablePotential(List.of(fever), PotentialRole.CONDITIONAL_PROBABILITY, new double[]{0.2, 0.8}));
         network.getNode(fever).setPotential(
                 new TreeADDPotential(variables, temperature, PotentialRole.CONDITIONAL_PROBABILITY, List.of(low, high)));

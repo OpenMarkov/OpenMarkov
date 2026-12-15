@@ -34,8 +34,8 @@ class ALeafIsOfferedTheVariableOfItsNodeOnlyInALoopTest {
 
     private List<Variable> offeredToTheLeafIn(List<Variable> variablesOfTheTree) {
         TablePotential leaf = new TablePotential(List.of(x), PotentialRole.CONDITIONAL_PROBABILITY);
-        return new TreeADDBranch(List.of(a.getStates()[0]), a, leaf)
-                .getAddableVariables(variablesOfTheTree);
+        return new TreeADDBranch(List.of(a.getStates()[0]), leaf)
+                .getAddableVariables(variablesOfTheTree, a);
     }
 
     @Test void inAnOrdinaryTree() {

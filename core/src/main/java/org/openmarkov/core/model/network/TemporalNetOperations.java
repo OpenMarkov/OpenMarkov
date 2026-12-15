@@ -15,6 +15,7 @@ import org.openmarkov.core.inference.tasks.TaskUtilities;
 import org.openmarkov.core.model.network.potential.*;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MIDType;
 
@@ -514,11 +515,23 @@ public class TemporalNetOperations {
             return potential.tableProject(new EvidenceCase(), null);
         }
         if (potential instanceof TreeADDPotential tree) {
-            for (TreeADDBranch branch : tree.getBranches()) {
-                branch.setPotential(withWeibullHazardsAsTables(branch.getPotential()));
-            }
+            withWeibullHazardsAsTables(tree.getRoot());
         }
         return potential;
+    }
+
+    /** Puts a table in place of each Weibull hazard at the end of the branches of {@code question}, at any depth. */
+    private static void withWeibullHazardsAsTables(TreeADDQuestion question) throws NonProjectablePotentialException {
+        for (TreeADDBranch branch : question.getBranches()) {
+            if (branch.isReference()) {
+                continue;
+            }
+            if (branch.getSubtree() != null) {
+                withWeibullHazardsAsTables(branch.getSubtree());
+            } else if (branch.getLeaf() != null) {
+                branch.setLeaf(withWeibullHazardsAsTables(branch.getLeaf()));
+            }
+        }
     }
     
     /**

@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 
 import java.util.List;
 
@@ -30,11 +31,11 @@ class TreeADDPruneAndGraftTest {
     private static TreeADDPotential treeRootedAt(String rootName) {
         Variable root = new Variable(rootName, "a", "b");
         Variable child = new Variable("Y", "c", "d");
-        TreeADDPotential subtree = new TreeADDPotential(List.of(child), child,
-                                                        PotentialRole.CONDITIONAL_PROBABILITY);
+        TreeADDQuestion subtree = new TreeADDPotential(List.of(child), child,
+                                                       PotentialRole.CONDITIONAL_PROBABILITY).getRoot();
         TreeADDPotential tree = new TreeADDPotential(List.of(root, child), root,
                                                      PotentialRole.CONDITIONAL_PROBABILITY);
-        tree.getBranches().get(0).setPotential(subtree);
+        tree.getBranches().get(0).setSubtree(subtree);
         return tree;
     }
 

@@ -81,7 +81,7 @@ class ACycleLengthShiftOpensWithTheCycleLengthOfItsNetworkTest {
         List<Variable> variables = List.of(age1, age0, sex);
         List<TreeADDBranch> branches = new ArrayList<>();
         for (State state : sex.getStates()) {
-            branches.add(new TreeADDBranch(List.of(state), sex,
+            branches.add(new TreeADDBranch(List.of(state),
                                            new CycleLengthShift(List.of(age1, age0), network.getCycleLength())));
         }
         network.getNode(age1).setPotential(

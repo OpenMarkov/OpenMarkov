@@ -122,10 +122,10 @@ class WhatTheWritersWriteFollowsTheSchemaTest {
         network.addNode(x, NodeType.CHANCE);
         network.addLink(y, x, true);
         List<Variable> variables = List.of(x, y);
-        TreeADDBranch labelled = new TreeADDBranch(List.of(y.getStates()[0]), y,
+        TreeADDBranch labelled = new TreeADDBranch(List.of(y.getStates()[0]),
                 new TablePotential(List.of(x), PotentialRole.CONDITIONAL_PROBABILITY, new double[]{0.9, 0.1}));
         labelled.setLabel("L");
-        TreeADDBranch referring = new TreeADDBranch(List.<State>of(y.getStates()[1]), y, "L");
+        TreeADDBranch referring = new TreeADDBranch(List.<State>of(y.getStates()[1]), "L");
         network.getNode(x).setPotential(new TreeADDPotential(variables, y, PotentialRole.CONDITIONAL_PROBABILITY,
                                                              List.of(labelled, referring)));
 

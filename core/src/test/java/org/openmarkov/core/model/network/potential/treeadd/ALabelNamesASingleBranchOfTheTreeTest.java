@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.testTags.TestSpeed;
@@ -50,19 +49,19 @@ class ALabelNamesASingleBranchOfTheTreeTest {
         Variable b = new Variable("B", "b0", "b1");
         Variable c = new Variable("C", "c0", "c1");
         List<Variable> variables = List.of(d, a, b, c);
-        c0 = new TreeADDBranch(states(c, 0), c, table(0.9, 0.1));
+        c0 = new TreeADDBranch(states(c, 0), table(0.9, 0.1));
         c0.setLabel("inner");
-        TreeADDBranch c1 = new TreeADDBranch(states(c, 1), c, table(0.2, 0.8));
+        TreeADDBranch c1 = new TreeADDBranch(states(c, 1), table(0.2, 0.8));
         TreeADDPotential treeOfC = new TreeADDPotential(variables, c, PotentialRole.CONDITIONAL_PROBABILITY,
                                                         List.of(c0, c1));
-        b0 = new TreeADDBranch(states(b, 0), b, treeOfC);
+        b0 = new TreeADDBranch(states(b, 0), treeOfC.getRoot());
         b0.setLabel("outer");
-        b1 = new TreeADDBranch(states(b, 1), b, table(0.3, 0.7));
+        b1 = new TreeADDBranch(states(b, 1), table(0.3, 0.7));
         TreeADDPotential treeOfB = new TreeADDPotential(variables, b, PotentialRole.CONDITIONAL_PROBABILITY,
                                                         List.of(b0, b1));
-        a0 = new TreeADDBranch(states(a, 0), a, treeOfB);
-        a1 = new TreeADDBranch(states(a, 1), a, "outer");
-        a2 = new TreeADDBranch(states(a, 2), a, "inner");
+        a0 = new TreeADDBranch(states(a, 0), treeOfB.getRoot());
+        a1 = new TreeADDBranch(states(a, 1), "outer");
+        a2 = new TreeADDBranch(states(a, 2), "inner");
         root = new TreeADDPotential(variables, a, PotentialRole.CONDITIONAL_PROBABILITY, List.of(a0, a1, a2));
     }
 
@@ -75,16 +74,16 @@ class ALabelNamesASingleBranchOfTheTreeTest {
     }
 
     /** @return how many branches of {@code tree}, at any depth, have {@code label} */
-    private static int branchesWithTheLabel(Potential tree, String label) {
+    private static int branchesWithTheLabel(TreeADDQuestion tree, String label) {
         int count = 0;
-        Deque<TreeADDPotential> subtrees = new ArrayDeque<>(List.of((TreeADDPotential) tree));
+        Deque<TreeADDQuestion> subtrees = new ArrayDeque<>(List.of(tree));
         while (!subtrees.isEmpty()) {
             for (TreeADDBranch branch : subtrees.pop().getBranches()) {
                 if (label.equals(branch.getLabel())) {
                     count++;
                 }
-                if (!branch.isReference() && branch.getPotential() instanceof TreeADDPotential subtree) {
-                    subtrees.push(subtree);
+                if (!branch.isReference() && branch.getSubtree() != null) {
+                    subtrees.push(branch.getSubtree());
                 }
             }
         }
@@ -97,24 +96,24 @@ class ALabelNamesASingleBranchOfTheTreeTest {
         root.copyThePotentialOfReferencesWithoutLabel();
 
         assertFalse(a1.isReference());
-        assertEquals(1, branchesWithTheLabel(root, "inner"));
+        assertEquals(1, branchesWithTheLabel(root.getRoot(), "inner"));
         // A change in the copy that «a1» got does not reach «a2», neither here nor in a copy of the tree
-        TreeADDPotential copyOfC = (TreeADDPotential) a1.getPotential();
-        ((TablePotential) copyOfC.getBranches().getFirst().getPotential()).setValues(new double[] { 0.5, 0.5 });
+        TreeADDQuestion copyOfC = a1.getSubtree();
+        ((TablePotential) copyOfC.getBranches().getFirst().getLeaf()).setValues(new double[] { 0.5, 0.5 });
         TreeADDPotential copyOfTheTree = (TreeADDPotential) root.copy();
         assertArrayEquals(new double[] { 0.9, 0.1 },
-                          ((TablePotential) copyOfTheTree.getBranches().get(2).getPotential()).getValues(), 0);
+                          ((TablePotential) copyOfTheTree.getBranches().get(2).getLeaf()).getValues(), 0);
     }
 
     @Test void removingTheSubtreeWithTheLabelsLeavesNoReferenceWithoutItsLabel() {
-        a0.setPotential(table(0.5, 0.5));
+        a0.setLeaf(table(0.5, 0.5));
 
         root.copyThePotentialOfReferencesWithoutLabel();
 
         assertTrue(root.getReferencesWithoutLabel().isEmpty());
         assertFalse(a1.isReference());
-        assertTrue(branchesWithTheLabel(root, "inner") <= 1);
-        assertArrayEquals(new double[] { 0.9, 0.1 }, ((TablePotential) a2.getPotential()).getValues(), 0);
+        assertTrue(branchesWithTheLabel(root.getRoot(), "inner") <= 1);
+        assertArrayEquals(new double[] { 0.9, 0.1 }, ((TablePotential) a2.getLeaf()).getValues(), 0);
     }
 
     @Test void aLabelThatAnotherBranchHasIsNotFree() {
@@ -124,9 +123,9 @@ class ALabelNamesASingleBranchOfTheTreeTest {
     }
 
     @Test void aCopyForTheTreeLeavesOutTheLabelsTheTreeHas() {
-        Potential copy = root.copyForThisTree(b0.getPotential());
+        TreeADDQuestion copy = root.copyForThisTree(b0.getSubtree());
 
         assertEquals(0, branchesWithTheLabel(copy, "inner"));
-        assertEquals(1, branchesWithTheLabel(root, "inner"));
+        assertEquals(1, branchesWithTheLabel(root.getRoot(), "inner"));
     }
 }

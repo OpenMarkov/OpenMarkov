@@ -56,18 +56,18 @@ class AReferenceOfATreeFollowsItsLabelTest {
             net.addNode(variable, NodeType.CHANCE);
         }
         tree = new TreeADDPotential(new ArrayList<>(List.of(x, a, b)), a, PotentialRole.CONDITIONAL_PROBABILITY);
-        TreeADDPotential subtree = new TreeADDPotential(new ArrayList<>(List.of(x, a, b)), b,
-                                                        PotentialRole.CONDITIONAL_PROBABILITY);
+        TreeADDQuestion subtree = new TreeADDPotential(new ArrayList<>(List.of(x, a, b)), b,
+                                                       PotentialRole.CONDITIONAL_PROBABILITY).getRoot();
         for (TreeADDBranch leaf : subtree.getBranches()) {
             TablePotential table = new UncertainTablePotential(new ArrayList<>(List.of(x)),
                                                                PotentialRole.CONDITIONAL_PROBABILITY);
             table.setValues(new double[] {0.2, 0.8});
             table.setUncertainValues(new UncertainValue[] {new UncertainValue(new BetaFunction(2, 8)),
                     new UncertainValue(new ComplementFunction(1))});
-            leaf.setPotential(table);
+            leaf.setLeaf(table);
         }
         TreeADDBranch labeled = branch(tree, "a0");
-        labeled.setPotential(subtree);
+        labeled.setSubtree(subtree);
         labeled.setLabel("L");
         branch(tree, "a1").setReferencedBranch(labeled);
     }
@@ -92,19 +92,19 @@ class AReferenceOfATreeFollowsItsLabelTest {
         assertFollowsItsLabel((TreeADDPotential) tree.reorder(b, new State[] {states[1], states[0]}));
     }
 
-    @Test void aNewParentEntersTheSubtreeOnce() {
+    @Test void aNewParentEntersTheTreeOnce() {
         TreeADDPotential withZ = (TreeADDPotential) tree.addVariable(z);
-        assertEquals(List.of(x, a, b, z), branch(withZ, "a0").getPotential().getVariables());
+        assertEquals(List.of(x, a, b, z), withZ.getVariables());
     }
 
     private static void assertFollowsItsLabel(TreeADDPotential tree) {
         assertAll(() -> assertTrue(branch(tree, "a1").isReference()),
-                  () -> assertSame(branch(tree, "a0").getPotential(), branch(tree, "a1").getPotential()));
+                  () -> assertSame(branch(tree, "a0").getSubtree(), branch(tree, "a1").getSubtree()));
     }
 
     private static TablePotential firstLeaf(TreeADDPotential tree) {
-        TreeADDPotential subtree = (TreeADDPotential) branch(tree, "a0").getPotential();
-        return (TablePotential) subtree.getBranches().getFirst().getPotential();
+        TreeADDQuestion subtree = branch(tree, "a0").getSubtree();
+        return (TablePotential) subtree.getBranches().getFirst().getLeaf();
     }
 
     private static TreeADDBranch branch(TreeADDPotential tree, String state) {

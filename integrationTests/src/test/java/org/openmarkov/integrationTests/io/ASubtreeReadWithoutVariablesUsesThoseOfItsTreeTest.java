@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.io.probmodel.reader.PGMXReader;
@@ -22,15 +21,15 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The subtrees of the tree of "Robot has coffee [1]" are written without their variables, and the reader gives them
- * those of the tree. After a variable is added to the tree, each subtree has it once.
+ * The subtrees of the tree of "Robot has coffee [1]" are written without their variables, and they are read as
+ * questions of the tree. After a variable is added to the tree, the tree has it once and keeps its subtrees.
  *
  * @author Manuel Arias
  */
 @Tag(TestSpeed.MEDIUM)
-class EachSubtreeReadWithoutVariablesHasItsOwnListTest {
+class ASubtreeReadWithoutVariablesUsesThoseOfItsTreeTest {
 
-    @Test void aVariableAddedToTheTreeIsOnceInEachSubtree() throws Exception {
+    @Test void aVariableAddedToTheTreeIsOnceInIt() throws Exception {
         ProbNet probNet = new PGMXReader().read(
                 Networks.getNetworks().filter(url -> url.getPath().endsWith("/pomdp/POMDP-coffee-robot.pgmx"))
                         .findFirst().orElseThrow()).probNet();
@@ -39,13 +38,9 @@ class EachSubtreeReadWithoutVariablesHasItsOwnListTest {
 
         TreeADDPotential withAdded = (TreeADDPotential) tree.addVariable(added);
 
-        int subtrees = 0;
-        for (TreeADDBranch branch : withAdded.getBranches()) {
-            if (!branch.isReference() && branch.getPotential() instanceof TreeADDPotential subtree) {
-                subtrees++;
-                assertEquals(1, Collections.frequency(subtree.getVariables(), added));
-            }
-        }
+        assertEquals(1, Collections.frequency(withAdded.getVariables(), added));
+        long subtrees = withAdded.getBranches().stream()
+                                 .filter(branch -> !branch.isReference() && branch.getSubtree() != null).count();
         assertTrue(subtrees > 1, "The tree must have several subtrees");
     }
 }

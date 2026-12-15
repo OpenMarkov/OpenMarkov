@@ -34,6 +34,7 @@ import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
@@ -904,16 +905,20 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     
     /** Adds to {@code potentialElement} the top variable of the tree and its branches. */
     protected void getTreeAddPotential(TreeADDPotential treeADDPotential, Element potentialElement, ProbNet probNet) {
-        // Root variable
-        Variable rootVariable = treeADDPotential.getRootVariable();
+        getTreeADDQuestion(treeADDPotential, treeADDPotential.getRoot(), potentialElement, probNet);
+    }
+    
+    /** Adds to {@code potentialElement} the variable that {@code question}, a question of {@code tree}, asks for and its branches. */
+    protected void getTreeADDQuestion(TreeADDPotential tree, TreeADDQuestion question, Element potentialElement,
+                                      ProbNet probNet) {
+        Variable rootVariable = question.getVariable();
         Element topVarElement = new Element(XMLTags.TOP_VARIABLE.toString());
         writeVariableName(rootVariable, topVarElement); // Write the root variable at the potential's top
         potentialElement.addContent(topVarElement);
         
-        // Branches
         Element branchesElement = new Element(XMLTags.BRANCHES.toString());
-        for (TreeADDBranch branch : treeADDPotential.getBranches()) {
-            branchesElement.addContent(getTreeADDBranch(branch, rootVariable, probNet)); // Recursive branch writing
+        for (TreeADDBranch branch : question.getBranches()) {
+            branchesElement.addContent(getTreeADDBranch(branch, rootVariable, tree, probNet)); // Recursive branch writing
         }
         potentialElement.addContent(branchesElement);
     }
@@ -1146,10 +1151,12 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
     }
     
     /**
-     * Returns the element of a branch of a tree: the states or the interval of {@code topVariable} that it covers, its
-     * label, and either the label of the branch it refers to or its potential.
+     * Returns the element of a branch of {@code tree}: the states or the interval of {@code topVariable} that it covers,
+     * its label, and either the label of the branch it refers to or what it ends in. A subtree is written as a tree
+     * with the variables of {@code tree}.
      */
-    protected Element getTreeADDBranch(TreeADDBranch branch, Variable topVariable, ProbNet probNet) {
+    protected Element getTreeADDBranch(TreeADDBranch branch, Variable topVariable, TreeADDPotential tree,
+                                       ProbNet probNet) {
         Element branchElement = new Element(XMLTags.BRANCH.toString());
         
         if (topVariable.getVariableType() == VariableType.NUMERIC) {
@@ -1199,12 +1206,18 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
             branchElement.addContent(labelElement);
             
         } else {
-            Potential potential = branch.getPotential();
             Element potentialElement = new Element(XMLTags.POTENTIAL.toString());
             // In trees potential role is assumed to be the same as the tree
             // role
             // potential, so it is not necessary to indicate it
-            getPotential(probNet, potential, potentialElement);
+            if (branch.getSubtree() != null) {
+                potentialElement.setAttribute(XMLAttributes.TYPE.toString(),
+                                              PotentialUtils.getPotentialName(TreeADDPotential.class));
+                getPotentialVariables(tree, potentialElement, probNet);
+                getTreeADDQuestion(tree, branch.getSubtree(), potentialElement, probNet);
+            } else {
+                getPotential(probNet, branch.getLeaf(), potentialElement);
+            }
             branchElement.addContent(potentialElement);
         }
         return branchElement;

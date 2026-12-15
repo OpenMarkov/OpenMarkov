@@ -78,7 +78,7 @@ class ATreeWithExcludedEventsFollowsAParentThatAnotherEventChangesTest {
                                                                                     PotentialRole.CONDITIONAL_PROBABILITY);
         for (TreeADDBranch branch : xTree.getNoEventTree().getBranches()) {
             boolean y0 = branch.getBranchStates().getFirst().getName().equals("y0");
-            ((TablePotential) branch.getPotential()).setValues(y0 ? new double[]{1, 0} : new double[]{0, 1});
+            ((TablePotential) branch.getLeaf()).setValues(y0 ? new double[]{1, 0} : new double[]{0, 1});
         }
         xNode.setPotential(xTree);
         careNode.setPotential(new ExactDistrPotential(List.of(care, x), PotentialRole.UNSPECIFIED,

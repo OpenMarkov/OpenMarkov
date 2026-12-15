@@ -8,6 +8,7 @@
 package org.openmarkov.gui.dialog.treeadd;
 
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 
 import javax.swing.JOptionPane;
@@ -25,12 +26,14 @@ import java.awt.*;
 	// private StringResource dialogStringResource;
 	// private TreeADDPotential treeADDParent;
 	private final TreeADDBranch treeBranch;
+	private final TreeADDQuestion parentQuestion;
 
-	public ChangeIntervalDialog(Window owner, TreeADDBranch treeBranch) {
+	public ChangeIntervalDialog(Window owner, TreeADDBranch treeBranch, TreeADDQuestion parentQuestion) {
 		super(owner);
 		// Named as the entry of the menu that opens it (error 181)
 		setTitle(stringDatabase.getString("TreeADD.ChangeInterval"));
 		this.treeBranch = treeBranch;
+		this.parentQuestion = parentQuestion;
 		// add(checkBoxPanel, BorderLayout.NORTH );
 		initialize();
 		setLocationRelativeTo(owner);
@@ -68,7 +71,7 @@ import java.awt.*;
 			setName("NodeDomainValuesTablePanel");
 			// changeIntervalPanel = new ChangeIntervalPanel(columnNames,
 			// treeADDParent);
-			changeIntervalPanel = new ChangeIntervalPanel(treeBranch);
+			changeIntervalPanel = new ChangeIntervalPanel(treeBranch, parentQuestion);
 			// changeIntervalPanel.setBorder(new EmptyBorder(0, 0, 0, 0));
 			changeIntervalPanel.setLayout(new FlowLayout());
 			changeIntervalPanel.setName("jPanelChangeInterval");

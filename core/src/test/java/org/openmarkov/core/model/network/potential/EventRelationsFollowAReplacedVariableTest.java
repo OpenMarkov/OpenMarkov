@@ -229,7 +229,9 @@ public class EventRelationsFollowAReplacedVariableTest {
     }
 
     private TreeADDBranch branch(Variable top, int state, Potential potential, List<Variable> parents) {
-        return new TreeADDBranch(new ArrayList<>(List.of(top.getStates()[state])), top, potential);
+        List<State> states = new ArrayList<>(List.of(top.getStates()[state]));
+        return potential instanceof TreeADDPotential subtree ? new TreeADDBranch(states, subtree.getRoot())
+                : new TreeADDBranch(states, potential);
     }
 
     /** A tree on the sex: the first leaf for men, the second one for women. */

@@ -16,6 +16,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 
@@ -89,8 +90,9 @@ class TheIntervalDialogsOfTheTreeOnlyAcceptNumbersTest {
     /** The dialog of the branch from 0 to 2 of a numeric variable whose domain goes from 0 to {@code maximum}. */
     private ChangeIntervalDialog changeIntervalDialog(double maximum, double upperBound) throws Exception {
         Variable time = new Variable("Time", true, 0, maximum, false, 0.1);
-        TreeADDBranch branch = new TreeADDBranch(new Threshold(0, false), new Threshold(upperBound, false), time, (Potential) null);
-        SwingUtilities.invokeAndWait(() -> dialog = new ChangeIntervalDialog(null, branch));
+        TreeADDBranch branch = new TreeADDBranch(new Threshold(0, false), new Threshold(upperBound, false), (Potential) null);
+        SwingUtilities.invokeAndWait(
+                () -> dialog = new ChangeIntervalDialog(null, branch, new TreeADDQuestion(time, List.of(branch))));
         return (ChangeIntervalDialog) dialog;
     }
 

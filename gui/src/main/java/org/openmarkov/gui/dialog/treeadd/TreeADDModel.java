@@ -9,8 +9,10 @@ package org.openmarkov.gui.dialog.treeadd;
 
 import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.exception.UnrecoverableException;
+import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 
 import javax.swing.event.TreeModelEvent;
 import javax.swing.event.TreeModelListener;
@@ -20,8 +22,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Tree model that shows a {@code TreeADDPotential} in a {@code JTree}: the children of a tree are its branches, and
- * the only child of a branch is its potential or, when the branch is a reference, the label it references.
+ * Tree model that shows a {@code TreeADDPotential} in a {@code JTree}: the children of the tree and of each subtree
+ * are its branches, and the only child of a branch is its subtree, its potential or, when the branch is a reference,
+ * the label it references.
  *
  * @author jfernandez
  * @author myebra
@@ -55,17 +58,46 @@ public class TreeADDModel implements TreeModel {
         if (isLeaf(node)) {
             return 0;
         }
-        if (node instanceof TreeADDPotential) {
-            return ((TreeADDPotential) node).getBranches().size();
+        if (node instanceof TreeADDPotential || node instanceof TreeADDQuestion) {
+            return branchesOf(node).size();
         }
         if (node instanceof TreeADDBranch parentBranch) {
-            return parentBranch.getPotential() != null ? 1 : 0;
+            return parentBranch.getSubtree() != null || parentBranch.getLeaf() != null ? 1 : 0;
         }
         return 0;
     }
     
     @Override public boolean isLeaf(Object node) {
-        return !(node instanceof TreeADDPotential) && !(node instanceof TreeADDBranch);
+        return !(node instanceof TreeADDPotential) && !(node instanceof TreeADDQuestion)
+                && !(node instanceof TreeADDBranch);
+    }
+    
+    /** The branches of {@code node}, which is the tree or one of its subtrees. */
+    private static List<TreeADDBranch> branchesOf(Object node) {
+        return node instanceof TreeADDPotential tree ? tree.getBranches() : ((TreeADDQuestion) node).getBranches();
+    }
+    
+    /**
+     * Returns the variable that the question {@code branch} hangs from asks for, looking for it from the root of the
+     * tree; null if {@code branch} is not in the tree.
+     */
+    public Variable askedVariableOf(TreeADDBranch branch) {
+        return askedVariableOf(branch, treeADDPotentialRoot.getRoot());
+    }
+    
+    private static Variable askedVariableOf(TreeADDBranch branch, TreeADDQuestion question) {
+        for (TreeADDBranch child : question.getBranches()) {
+            if (child == branch) {
+                return question.getVariable();
+            }
+            if (!child.isReference() && child.getSubtree() != null) {
+                Variable found = askedVariableOf(branch, child.getSubtree());
+                if (found != null) {
+                    return found;
+                }
+            }
+        }
+        return null;
     }
     
     @Override public void addTreeModelListener(TreeModelListener listener) {
@@ -77,9 +109,9 @@ public class TreeADDModel implements TreeModel {
     }
     
     /**
-     * Returns, for a tree, its branch at {@code index}; for a branch, whatever {@code index} is, its potential or, when
-     * the branch is a reference, the label it references; and {@code null} for a leaf or for a branch without
-     * potential.
+     * Returns, for the tree or a subtree, its branch at {@code index}; for a branch, whatever {@code index} is, its
+     * subtree, its potential or, when the branch is a reference, the label it references; and {@code null} for a leaf
+     * or for a branch that ends in nothing.
      */
     @Override public Object getChild(Object parent, int index) {
         if (isLeaf(parent)) {
@@ -87,12 +119,15 @@ public class TreeADDModel implements TreeModel {
         }
         if (parent instanceof TreeADDBranch parentBranch) {
             // HACK for interventions
-            if (parentBranch.getPotential() == null)
+            if (parentBranch.getSubtree() == null && parentBranch.getLeaf() == null)
                 return null;
-            return (!parentBranch.isReference()) ? parentBranch.getPotential() : parentBranch.getReference();
+            if (parentBranch.isReference()) {
+                return parentBranch.getReference();
+            }
+            return parentBranch.getSubtree() != null ? parentBranch.getSubtree() : parentBranch.getLeaf();
         }
-        if (parent instanceof TreeADDPotential) {
-            return ((TreeADDPotential) parent).getBranches().get(index);
+        if (parent instanceof TreeADDPotential || parent instanceof TreeADDQuestion) {
+            return branchesOf(parent).get(index);
         }
         return null;
     }
@@ -101,7 +136,7 @@ public class TreeADDModel implements TreeModel {
      * Returns the position of {@code objChild} among the children of {@code parent}: -1 when either is {@code null} or
      * {@code objChild} is not a child of {@code parent}, and 0 when {@code parent} is a leaf.
      *
-     * @param parent   It is usually a TreeADDPotential
+     * @param parent   It is usually a TreeADDPotential or a TreeADDQuestion
      * @param objChild It is usually a TreeADDBranch
      */
     @Override public int getIndexOfChild(Object parent, Object objChild) {

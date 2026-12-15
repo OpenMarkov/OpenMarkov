@@ -7,7 +7,7 @@
 package org.openmarkov.gui.dialog.treeadd;
 
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 
 import javax.swing.*;
@@ -21,14 +21,14 @@ import java.awt.*;
 
 	private AddStatesCheckBoxPanel statesCheckBoxPanel;
 	private final TreeADDBranch treeADDBranch;
-	private final TreeADDPotential parentTreeADD;
+	private final TreeADDQuestion parentQuestion;
 
-	public AddStatesToBranchDialog(Window owner, TreeADDBranch treeADDBranch, TreeADDPotential parentTreeADD) {
+	public AddStatesToBranchDialog(Window owner, TreeADDBranch treeADDBranch, TreeADDQuestion parentQuestion) {
 		super(owner);
 		// Named as the entry of the menu that opens it (error 181)
 		setTitle(stringDatabase.getString("TreeADD.JoinBranches"));
 		this.treeADDBranch = treeADDBranch;
-		this.parentTreeADD = parentTreeADD;
+		this.parentQuestion = parentQuestion;
 		// add(checkBoxPanel, BorderLayout.NORTH );
 		initialize();
 		setLocationRelativeTo(owner);
@@ -68,7 +68,7 @@ import java.awt.*;
 	protected JPanel getJPanelBranchStates() {
 
 		if (statesCheckBoxPanel == null) {
-			statesCheckBoxPanel = new AddStatesCheckBoxPanel(treeADDBranch, parentTreeADD);
+			statesCheckBoxPanel = new AddStatesCheckBoxPanel(treeADDBranch, parentQuestion);
 			// statesCheckBoxPanel.setLayout( new FlowLayout() );
 			statesCheckBoxPanel.setName("jPanelBranchStates");
 

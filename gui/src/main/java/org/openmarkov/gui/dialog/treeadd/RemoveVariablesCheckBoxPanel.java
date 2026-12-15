@@ -9,7 +9,7 @@ package org.openmarkov.gui.dialog.treeadd;
 
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
-import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 
 import javax.swing.*;
 import java.util.ArrayList;
@@ -23,11 +23,11 @@ import java.util.List;
 
 	private final List<JCheckBox> checkBoxes = new ArrayList<JCheckBox>();
 	private final TreeADDBranch branch;
-	private final TreeADDPotential treeADD;
+	private final TreeADDQuestion parentQuestion;
 
-	public RemoveVariablesCheckBoxPanel(TreeADDBranch branch, TreeADDPotential treeADD) {
+	public RemoveVariablesCheckBoxPanel(TreeADDBranch branch, TreeADDQuestion parentQuestion) {
 		this.branch = branch;
-		this.treeADD = treeADD;
+		this.parentQuestion = parentQuestion;
 		initialize();
 		repaint();
 	}
@@ -38,7 +38,7 @@ import java.util.List;
 	public void initialize() {
 		//setLayout(new BorderLayout());
 		setLayout(new BoxLayout(this, BoxLayout.Y_AXIS));
-		List<Variable> posibleVariables = branch.getPotential().getVariables();
+		List<Variable> posibleVariables = branch.getLeaf().getVariables();
 
 		/*for (Variable variable : posibleVariables) {*/
 		for (int i = 1; i < posibleVariables.size(); i++) {
@@ -54,8 +54,8 @@ import java.util.List;
 		return this.branch;
 	}
 
-	public TreeADDPotential getTreeADDPotential() {
-		return this.treeADD;
+	public TreeADDQuestion getParentQuestion() {
+		return this.parentQuestion;
 	}
 
 	public List<JCheckBox> getCheckBoxes() {

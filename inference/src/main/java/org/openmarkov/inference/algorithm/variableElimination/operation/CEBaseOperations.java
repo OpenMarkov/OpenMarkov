@@ -699,7 +699,7 @@ public class CEBaseOperations {
             List<Variable> secondVariables = secondTree.getVariables();
             return firstVariables.size() == secondVariables.size()
                     && firstVariables.containsAll(secondVariables)
-                    && sameBranchesCollections(firstBranches, secondBranches);
+                    && sameBranchesCollections(firstTree.getRootVariable(), firstBranches, secondBranches);
             
         }
         return false;
@@ -710,7 +710,7 @@ public class CEBaseOperations {
      *
      * @return {@code true} if every branch of the first list is equal to some branch of the second.
      */
-    private static boolean sameBranchesCollections(List<TreeADDBranch> firstBranches,
+    private static boolean sameBranchesCollections(Variable rootVariable, List<TreeADDBranch> firstBranches,
                                                    List<TreeADDBranch> secondBranches) {
         boolean foundEqualBranches = true;
         int numBranches = firstBranches.size();
@@ -718,7 +718,7 @@ public class CEBaseOperations {
             TreeADDBranch firstBranch = firstBranches.get(i);
             boolean sameBranch = false;
             for (TreeADDBranch secondBranch : secondBranches) {
-                sameBranch |= sameBranches(firstBranch, secondBranch);
+                sameBranch |= sameBranches(rootVariable, firstBranch, secondBranch);
             }
             if (!sameBranch) {
                 foundEqualBranches = false;
@@ -728,16 +728,14 @@ public class CEBaseOperations {
     }
     
     /**
-     * Compare two branches: their root variable, reference, bounds (when the root variable is numeric), states and
-     * potential. Two branches without a potential are not equal.
+     * Compare two branches of questions on {@code rootVariable}: their reference, bounds (when the root variable is
+     * numeric), states and potential. Two branches without a potential are not equal.
      *
      * @return {@code true} if both branches are equal.
      */
-    private static boolean sameBranches(TreeADDBranch firstBranch, TreeADDBranch secondBbranch) {
-        boolean same = true;
-        Variable rootVariable = firstBranch.getRootVariable();
-        same &= rootVariable == secondBbranch.getRootVariable();
-        same &= firstBranch.getReference() == secondBbranch.getReference();
+    private static boolean sameBranches(Variable rootVariable, TreeADDBranch firstBranch,
+                                        TreeADDBranch secondBbranch) {
+        boolean same = firstBranch.getReference() == secondBbranch.getReference();
         if (same && rootVariable.getVariableType() == VariableType.NUMERIC) {
             same &= firstBranch.getLowerBound() == secondBbranch.getLowerBound()
                     && firstBranch.getUpperBound() == secondBbranch.getUpperBound();
@@ -747,12 +745,10 @@ public class CEBaseOperations {
             List<State> secondStates = secondBbranch.getBranchStates();
             same &= firstStates.size() == secondStates.size() && firstStates.containsAll(secondStates);
             if (same) {
-                Potential firstPotential = firstBranch.getPotential();
-                Potential secondPotential = secondBbranch.getPotential();
-                same &= (
-                        firstPotential != null ? secondPotential != null : secondPotential == null
-                );
-                same &= firstPotential != null && firstPotential.equals(secondPotential);
+                Object firstEnd = firstBranch.getSubtree() != null ? firstBranch.getSubtree() : firstBranch.getLeaf();
+                Object secondEnd = secondBbranch.getSubtree() != null ? secondBbranch.getSubtree()
+                        : secondBbranch.getLeaf();
+                same &= firstEnd != null && firstEnd.equals(secondEnd);
             }
         }
         return same;

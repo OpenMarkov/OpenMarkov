@@ -20,6 +20,7 @@ import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.model.network.type.MIDType;
 
 import java.util.ArrayList;
@@ -144,8 +145,8 @@ public class MIDFactory extends NetsFactory {
 		variables.add(state0);
 		variables.add(duration0);
 		ArrayList<TreeADDBranch> branches = new ArrayList<>();
-		branches.add(new TreeADDBranch(new Threshold(0, false), new Threshold(2, true), duration0, table1));
-		branches.add(new TreeADDBranch(new Threshold(2, true), new Threshold(20, true), duration0, table2));
+		branches.add(new TreeADDBranch(new Threshold(0, false), new Threshold(2, true), table1));
+		branches.add(new TreeADDBranch(new Threshold(2, true), new Threshold(20, true), table2));
 		TreeADDPotential potentialState1 = new TreeADDPotential(variables, duration0,
 				PotentialRole.CONDITIONAL_PROBABILITY, branches);
 		//potential duratio0
@@ -227,27 +228,22 @@ public class MIDFactory extends NetsFactory {
 		ArrayList<State> statesNo = new ArrayList<>();
         statesNo.add(variableTreatment.getStates()[variableTreatment.getStateIndex("no")]);
         
-        TreeADDBranch branchNo = new TreeADDBranch(statesNo, variableTreatment, table1);
+        TreeADDBranch branchNo = new TreeADDBranch(statesNo, table1);
 		//table
 		double[] branch11 = { 0.5, 0.5, 0.0, 1.0 };
 		TablePotential table11 = createTablePotential(PotentialRole.CONDITIONAL_PROBABILITY, branch11, state1, state0);
 		double[] branch21 = { 0.3, 0.7, 0.0, 1.0 };
 		TablePotential table2 = createTablePotential(PotentialRole.CONDITIONAL_PROBABILITY, branch21, state1, state0);
 		//subtree
-		ArrayList<Variable> variables = new ArrayList<>();
-		variables.add(state1);
-		variables.add(state0);
-		variables.add(duration0);
 		ArrayList<TreeADDBranch> branches = new ArrayList<>();
-		branches.add(new TreeADDBranch(new Threshold(0, false), new Threshold(2, true), duration0, table11));
-		branches.add(new TreeADDBranch(new Threshold(2, true), new Threshold(20, true), duration0, table2));
-		TreeADDPotential subPotentialState1 = new TreeADDPotential(variables, duration0,
-				PotentialRole.CONDITIONAL_PROBABILITY, branches);
+		branches.add(new TreeADDBranch(new Threshold(0, false), new Threshold(2, true), table11));
+		branches.add(new TreeADDBranch(new Threshold(2, true), new Threshold(20, true), table2));
+		TreeADDQuestion subPotentialState1 = new TreeADDQuestion(duration0, branches);
 
 		ArrayList<State> statesYes = new ArrayList<>();
         statesYes.add(variableTreatment.getStates()[variableTreatment.getStateIndex("yes")]);
         
-        TreeADDBranch branchYes = new TreeADDBranch(statesYes, variableTreatment, subPotentialState1);
+        TreeADDBranch branchYes = new TreeADDBranch(statesYes, subPotentialState1);
 
 		ArrayList<TreeADDBranch> treeBranches = new ArrayList<>();
 		treeBranches.add(branchNo);
@@ -283,8 +279,8 @@ public class MIDFactory extends NetsFactory {
 				variableCost, state0);
 
 		ArrayList<TreeADDBranch> costBranches = new ArrayList<>();
-		costBranches.add(new TreeADDBranch(statesNo, variableTreatment, costNoTreatment));
-		costBranches.add(new TreeADDBranch(statesYes, variableTreatment, costTreatment));
+		costBranches.add(new TreeADDBranch(statesNo, costNoTreatment));
+		costBranches.add(new TreeADDBranch(statesYes, costTreatment));
 
 		List<Variable> treeADDVariablesCost = new ArrayList<>();
 		treeADDVariablesCost.add(variableCost);
@@ -308,8 +304,8 @@ public class MIDFactory extends NetsFactory {
 				variableQoL, state0);
 
 		List<TreeADDBranch> qolBranches = new ArrayList<>();
-		qolBranches.add(new TreeADDBranch(statesNo, variableTreatment, qolNoTreatment));
-		qolBranches.add(new TreeADDBranch(statesYes, variableTreatment, qolTreatment));
+		qolBranches.add(new TreeADDBranch(statesNo, qolNoTreatment));
+		qolBranches.add(new TreeADDBranch(statesYes, qolTreatment));
 
 		List<Variable> treeADDVariablesQoL = new ArrayList<>();
 		treeADDVariablesQoL.add(variableQoL);
