@@ -351,6 +351,9 @@ El \hyperref[err:638]{error~638} y la \hyperref[nota:212]{nota~212} se vieron al
 \paragraph{Errores de la versión en C++ y Qt añadidos el 11 de diciembre}
 Los \hyperref[err:639]{errores~639} a \hyperref[err:650]{650} y las \hyperref[nota:213]{notas~213} y \hyperref[nota:214]{214} se encontraron al llevar a la versión en C++ y Qt los commits de \texttt{c1482d43} a \texttt{c8c50e72}, del 8 al 11 de diciembre: los \hyperref[err:639]{errores~639} a \hyperref[err:643]{643} y la \hyperref[nota:213]{nota~213}, al traer por fin la tabla del dominio de un nodo (\texttt{6b74e5d8}, del 26 de noviembre), que esperaba a los arreglos de los \hyperref[err:462]{errores~462} y \hyperref[err:463]{463}; el \hyperref[err:644]{644}, al traer \texttt{8faf6a83}, el arreglo del \hyperref[err:629]{629}; el \hyperref[err:645]{645} y el \hyperref[err:646]{646}, al traer \texttt{746dcb7a} y portar lo que miran las ediciones de enlaces y de propósito; los \hyperref[err:647]{647} a \hyperref[err:649]{649} y la \hyperref[nota:214]{nota~214}, al traer el menú nuevo del árbol de decisión (\texttt{980ba8ab}); y el \hyperref[err:650]{650}, al traer \texttt{34a7f3bf}, las listas de distribuciones. Todos menos el 644 se han comprobado ejecutándolos, con el código de \texttt{c8c50e72} y los generadores de esa versión; el 644, leyendo el código. Las líneas citadas son las de \texttt{5e824302}, que solo se diferencia de \texttt{c8c50e72} en esta lista. Otro fallo visto allí, que un suceso con padres pueda pasar a ser el inicial, ya estaba en la lista: es el \hyperref[err:484]{error~484}, cuya ficha dice ahora también que «Initial event» se acepta en un nodo que no es un suceso. Y otros dos no entran, porque la aplicación es solo en inglés: los textos de las distribuciones y de las 26 relaciones que se nombran desde el 10 de diciembre, y los de las entradas nuevas del menú del árbol, que solo faltan en los ficheros en castellano.
 
+\paragraph{Errores añadidos el 15 de diciembre}
+Los \hyperref[err:651]{errores~651} a \hyperref[err:654]{654} se vieron de paso al corregir los errores del editor de relaciones, el 15 de diciembre: el \hyperref[err:651]{651} y el \hyperref[err:654]{654}, al corregir el \hyperref[err:533]{533}; el \hyperref[err:652]{652}, al comprobar que el \hyperref[err:532]{532} ya no se daba; y el \hyperref[err:653]{653}, al medir el \hyperref[err:536]{536}.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -404,9 +407,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{648 errores}; 504 de ellos son defectos nuevos: 123 encontrados al
-comprobar o corregir los demás, 156 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar y 1 que vio Manuel Arias en la consola al usar el programa. \textbf{80} necesitan antes una decisión del equipo. Por esfuerzo estimado: 587 pequeños, 58 medios y 1 grandes.
-De los 648, 507 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{652 errores}; 508 de ellos son defectos nuevos: 127 encontrados al
+comprobar o corregir los demás, 156 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar y 1 que vio Manuel Arias en la consola al usar el programa. \textbf{80} necesitan antes una decisión del equipo. Por esfuerzo estimado: 591 pequeños, 58 medios y 1 grandes.
+De los 652, 507 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 214 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -417,7 +420,7 @@ El apéndice recoge además 214 notas con lo que se comprobó y no entra en la l
 \ref{sec:potenciales}. Operaciones con potenciales & 3 \\
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 26 \\
-\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 62 \\
+\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 63 \\
 \ref{sec:restricciones}. Restricciones de red & 5 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 32 \\
@@ -427,7 +430,7 @@ El apéndice recoge además 214 notas con lo que se comprobó y no entra en la l
 \ref{sec:ficheros}. Abrir y guardar redes & 74 \\
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 62 \\
-\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 87 \\
+\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 90 \\
 \ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 50 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 36 \\
 \ref{sec:rendimiento}. Rendimiento & 5 \\
@@ -548,6 +551,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:624]{624} & Siete casos de la prueba que deshace cada edición no comprueban nada: el fichero guardado no refleja su edición & \texttt{integration\allowbreak{}Tests} & S \hfill No\\
 \hyperref[err:627]{627} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cambiar un nodo de azar a utilidad en sus propiedades lo deja sin criterio, y «Copy» da un error inesperado & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:639]{639} & Deshacer lo escrito en la tabla del dominio de un nodo no lo deshace & \texttt{gui}, \texttt{core} & S \hfill No\\
+\hyperref[err:653]{653} & Trazar un enlace hacia un riesgo o una exponencial borra sus coeficientes & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:restricciones}.\ Restricciones de red}}\\
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -1002,6 +1006,9 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:642]{642} & \textcolor{corregidoverde}{\textbf{Corregido}} · En la tabla del dominio se puede escribir en la columna de la coma, y lo escrito cambia el límite de arriba & \texttt{gui} & S \hfill No\\
 \hyperref[err:643]{643} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un límite de diez millones o más se enseña con su exponente cortado: 20 000 000 se lee «2.0» & \texttt{gui} & S \hfill No\\
 \hyperref[err:650]{650} & La ventana del nodo ofrece para un número dos distribuciones que no valen para un número & \texttt{gui}, \texttt{core} & S \hfill No\\
+\hyperref[err:651]{651} & Una probabilidad de la binomial que no es un número da un error inesperado & \texttt{gui} & S \hfill No\\
+\hyperref[err:652]{652} & Con «Exact», el menú de la incertidumbre tiene siempre sus tres entradas activas & \texttt{gui} & S \hfill No\\
+\hyperref[err:654]{654} & Si «OK» rechaza el nombre del nodo, la pestaña de la relación se queda vacía & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
 \hyperref[err:172]{172} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Edits history» deja un núcleo al cien por cien y puede colgar el programa & \texttt{full} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -6132,6 +6139,42 @@ Se vio al llevar la tabla del dominio a la versión en C++ y Qt, midiendo qué h
 Que \texttt{table\allowbreak{}Changed} y \texttt{item\allowbreak{}State\allowbreak{}Changed} trabajen sobre copias de las dos listas (\texttt{get\allowbreak{}Limits(\allowbreak{}).\allowbreak{}clone(\allowbreak{})} y \texttt{get\allowbreak{}Belongs\allowbreak{}To\allowbreak{}Left\allowbreak{}Side(\allowbreak{}).\allowbreak{}clone(\allowbreak{})}) y dejen que sea la edición la que cambie la variable. Más a fondo, que los dos métodos de \texttt{Partitioned\allowbreak{}Interval} devuelvan copias, como ya copia su constructor lo que recibe (líneas 55-57); antes hay que cambiar a quien escribe en ellas a propósito, como \texttt{Revelation\allowbreak{}Interval\allowbreak{}Edit} (líneas 93 y 101), que lo hace dentro de su edición.
 
 Prueba: en la red de \emph{Medido}, escribir 40 como final de «medium» y deshacer deja [0, 10, 20, 30]; con otra edición antes, el primer «Undo» devuelve los límites y el segundo deshace la otra edición.
+
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{652}
+\subsection[Trazar un enlace hacia un riesgo o una exponencial borra sus coeficientes]{Al trazar un enlace hacia un nodo cuya relación es «Hazard (Weibull)», «Hazard (Exponential)» o «Exponential», la relación pasa a ser uniforme y se pierden sin aviso sus covariables y sus coeficientes; «LinearCombination», que también es una regresión, gana el padre como covariable con coeficiente 0 y lo conserva todo}\label{err:653}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.potential; org.openmarkov.core.action.base.linkEdits
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:603-620} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/GLMPotential.java} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/LinearCombinationPotential.java:151-176} \newline \path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/AddLinkEdit.java:224-228}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{a4e978df} (15-12-2026): en \path{integrationTests/src/main/resources/networks_for_every_potential/Dynamic-LIMID-every-potential.pgmx}, abierta como la abre File > Open, se ponen coeficientes distintos de 0 en «WeibullHazard [0]», «ExponentialHazard [0]», «Exponential [0]» y «LinearCombination [0]» con «Edit probability ...» y se traza un enlace desde «Delta [0]» con la edición que hace la ventana al dibujarlo (\texttt{Add\allowbreak{}Link\allowbreak{}Edit}); después, Edit > Undo
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:477]{error~477}, \hyperref[err:536]{error~536}
+\end{ficha}
+\paragraph{Qué pasa}
+Cuando un nodo gana un padre, \texttt{Add\allowbreak{}Link\allowbreak{}Edit} cambia su relación por la que devuelve su \texttt{add\allowbreak{}Variable} (línea 226). Las regresiones heredan de \texttt{GLMPotential}, que no lo redefine, así que usan el de \texttt{Potential} (líneas 603-620), que devuelve una relación uniforme nueva. «LinearCombination» sí lo redefine (\texttt{Linear\allowbreak{}Combination\allowbreak{}Potential}, líneas 151-176): añade el padre como covariable con coeficiente 0, y la relación da los mismos valores que antes. Los dos riesgos y la exponencial no: el usuario pierde, sin aviso, los coeficientes que había escrito. «Edit > Undo» los devuelve.
+
+El \hyperref[err:477]{error~477} trata de lo mismo visto desde el comentario de la relación, que también se pierde; allí estas clases figuran entre las que no saben ganar un padre.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+before the link                                after drawing Delta [0] -> node
+WeibullHazard [0]: Gamma 1.5, Constant 2.5     Uniform [WeibullHazard [0], Delta [0]]
+ExponentialHazard [0]: Constant 1.5            Uniform [ExponentialHazard [0], Delta [0]]
+Exponential [0]: Constant 1.5                  Uniform [Exponential [0], Delta [0]]
+LinearCombination [0]: Constant 1.5            LinearCombination: Constant 1.5, {Delta [0]} 0.0
+Edit > Undo, in the four cases: the relation as it was before the link
+\end{Verbatim}
+
+Se vio al medir el \hyperref[err:536]{error~536} en la ventana: el enlace dibujado para darle al riesgo de Weibull una variable de tiempo lo dejó uniforme.
+\paragraph{Cómo arreglarlo}
+Que \texttt{GLMPotential} redefina \texttt{add\allowbreak{}Variable} como lo hace \texttt{Linear\allowbreak{}Combination\allowbreak{}Potential}: el padre nuevo entra como covariable con coeficiente 0 y, si hay matriz de covarianzas, esta gana una fila y una columna de ceros. Los dos riesgos y la exponencial lo heredan.
+
+Prueba: trazar un enlace hacia cada una de las tres relaciones conserva sus covariables y sus coeficientes y añade el padre con coeficiente 0; deshacer lo quita.
 
 
 \section{Restricciones de red}\label{sec:restricciones}
@@ -29217,6 +29260,111 @@ Se vio al llevar \texttt{34a7f3bf} a la versión en C++ y Qt, al comparar sus li
 Filtrar la lista de la ventana del nodo por \texttt{is\allowbreak{}Valid\allowbreak{}For\allowbreak{}Numeric}, como el diálogo de la incertidumbre. \texttt{get\allowbreak{}Distributions} agrupa las funciones por su nombre univariante, así que una distribución con varias parametrizaciones, como «Beta», tiene que quedarse si alguna de ellas vale para un número.
 
 Prueba: la lista de la ventana de un nodo con «Probability distribution» no tiene «Complement» ni «Dirichlet», y tiene las otras ocho.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{650}
+\subsection[Una probabilidad de la binomial que no es un número da un error inesperado]{En la relación «Binomial», una probabilidad de éxito que no es un número, como «abc», o la casilla vacía acaban en \texttt{Number\allowbreak{}Format\allowbreak{}Exception} al pulsar «OK», en la ventana de la relación y en las propiedades del nodo, y también al cambiar de pestaña en estas}\label{err:651}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog.common; org.openmarkov.gui.dialog.node
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/BinomialPotentialPanel.java:100-121} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodePropertiesDialog.java:250-274, 334-344, 445-454} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditDialog.java:125-129}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{a4e978df} (15-12-2026): en \path{integrationTests/src/main/resources/networks_for_every_potential/Dynamic-LIMID-every-potential.pgmx}, abierta como la abre File > Open, el nodo «ShouldBe\_Binomial [0]» con la relación «Binomial»; «Edit probability ...» y «Node properties» desde el menú Edit, con «abc» y con la casilla vacía, y después «OK», el cambio de pestaña o «Cancel»
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:533]{error~533}
+\end{ficha}
+\paragraph{Qué pasa}
+La casilla «Probability of success» admite cualquier texto. \texttt{Binomial\allowbreak{}Potential\allowbreak{}Panel.\allowbreak{}save\allowbreak{}Changes} lo convierte con \texttt{Double.\allowbreak{}parse\allowbreak{}Double} (línea 107) antes de comprobar que está en {[}0, 1{]}, y lo que no es un número lanza \texttt{Number\allowbreak{}Format\allowbreak{}Exception}, que no es ninguna de las excepciones que los diálogos saben enseñar. Sale «Unexpected error», que pide mandar el fallo a los desarrolladores. El diálogo sigue abierto con lo escrito y la relación no cambia; «Cancel» lo cierra sin problema.
+
+En las propiedades del nodo, al pasar a otra pestaña sale el mismo error y el diálogo se queda en la pestaña nueva; la de la relación guarda lo escrito.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+relation window, «abc», OK        Unexpected error, NumberFormatException: For input string: "abc"
+                                  the window stays open
+node properties, «abc», OK        Unexpected error (the same); dialog open with «abc»; relation N=10 theta=0.3
+node properties, empty, OK        Unexpected error, NumberFormatException: empty String
+node properties, «abc», tab 0     Unexpected error; tab 0 stays selected; relation N=10 theta=0.3
+node properties, «abc», Cancel    dialog closed, no message; relation N=10 theta=0.3
+\end{Verbatim}
+
+Se vio al corregir el \hyperref[err:533]{error~533}, que trata los números fuera de {[}0, 1{]}.
+\paragraph{Cómo arreglarlo}
+Que \texttt{save\allowbreak{}Changes} convierta el texto dentro de un \texttt{try} y, si no es un número, lance una excepción de la familia de \texttt{Binomial\allowbreak{}Potential\allowbreak{}Wrong\allowbreak{}Value\allowbreak{}Exception} con un mensaje que lo diga, de modo que el diálogo la enseñe y siga abierto, como con 1.5 desde el \hyperref[err:533]{error~533}.
+
+Prueba: con «abc» o con la casilla vacía, «OK» enseña ese mensaje y el diálogo sigue abierto con lo escrito; con 0.4, se guarda.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{651}
+\subsection[Con «Exact», el menú de la incertidumbre tiene siempre sus tres entradas activas]{En la tabla de una relación «Exact», el menú del botón derecho tiene activas «Assign uncertainty», «Edit uncertainty» y «Remove uncertainty» en cualquier columna: en una sin incertidumbre, «Edit uncertainty» abre lo mismo que «Assign uncertainty» y «Remove uncertainty» no hace nada}\label{err:652}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog.common
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/TablePotentialPanel.java:746-805} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/ExactDistrPotential.java:168-170}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{a4e978df} (15-12-2026): la utilidad «EVAC Implante» de \path{0_miscellaneous/networks/id/ID-arthronet-ce.pgmx}, abierta como la abre File > Open, con «Exact», «Edit utility ...» desde el menú Edit, clic derecho en una columna sin incertidumbre y cada entrada del menú; en la ventana de los valores inciertos, «OK» y «Cancel». Para comparar, «Tuberculosis» de \path{0_miscellaneous/networks/bn/BN-asia.pgmx}, con su tabla
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:532]{error~532}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Table\allowbreak{}Potential\allowbreak{}Panel.\allowbreak{}update\allowbreak{}Contextual\allowbreak{}Menu\allowbreak{}Options} (líneas 786-805), que el clic derecho llama antes de enseñar el menú, solo ajusta las tres entradas cuando la relación es una \texttt{Table\allowbreak{}Potential}; con «Exact» las deja como nacen, activas. En una columna sin incertidumbre, «Edit uncertainty» abre la ventana de los valores inciertos, la misma que «Assign uncertainty», y «Remove uncertainty» no hace nada. Con una tabla normal, en esa columna «Edit uncertainty» está apagada.
+
+Hasta \texttt{3ae0341d} (8-12-2026), «Remove uncertainty» acababa en esa columna en «Unexpected error» (\hyperref[err:532]{error~532}).
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+EVAC Implante (Exact), column without uncertainty
+   Assign uncertainty   enabled; opens «U(EVAC Implante | Realizar Implante = 'no', )»; OK and Cancel close it
+   Edit uncertainty     enabled; opens the same window
+   Remove uncertainty   enabled; the table does not change
+Tuberculosis (Table), column without uncertainty
+   Assign uncertainty   enabled
+   Edit uncertainty     disabled
+\end{Verbatim}
+
+Se vio al comprobar que el \hyperref[err:532]{error~532} ya no se da.
+\paragraph{Cómo arreglarlo}
+Que \texttt{update\allowbreak{}Contextual\allowbreak{}Menu\allowbreak{}Options} ajuste también el menú con «Exact», mirando la tabla que lleva dentro (\texttt{Exact\allowbreak{}Distr\allowbreak{}Potential.\allowbreak{}get\allowbreak{}Table\allowbreak{}Potential}), como ya proponía el \hyperref[err:532]{error~532}.
+
+Prueba: con «Exact», en una columna sin incertidumbre solo está activa «Assign uncertainty».
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{653}
+\subsection[Si «OK» rechaza el nombre del nodo, la pestaña de la relación se queda vacía]{En las propiedades de un nodo, si se cambia la relación en su pestaña y se pulsa «OK» con un nombre que la red no admite, sale el aviso del nombre y el diálogo sigue abierto, pero la pestaña de la relación, que es la que está a la vista, se queda vacía; el cambio de la relación ya está hecho}\label{err:654}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog.node
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodePropertiesDialog.java:250-274, 334-344, 445-454} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:993-995}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{a4e978df} (15-12-2026): en \path{integrationTests/src/main/resources/networks_for_every_potential/Dynamic-LIMID-every-potential.pgmx}, abierta como la abre File > Open, el nodo «ShouldBe\_Binomial [0]» con «Binomial» (N = 10, probabilidad 0,3); «Node properties» desde el menú Edit, el nombre cambiado a «Table» (ya hay un nodo «Table [0]»), la probabilidad a 0.4 en la pestaña de la relación, «OK» y después «Cancel». Lo que pasa si, tras el aviso, se corrige el nombre y se pulsa «OK» se ha leído en el código
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:533]{error~533}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Node\allowbreak{}Properties\allowbreak{}Dialog.\allowbreak{}do\allowbreak{}Ok\allowbreak{}Click\allowbreak{}Before\allowbreak{}Hide} (líneas 445-454) guarda primero la pestaña de la relación, y \texttt{accept\allowbreak{}Potential\allowbreak{}Edit\allowbreak{}Changes} (líneas 334-344) quita su panel al guardarla; después comprueba el nombre (línea 451). Si el nombre está repetido, sale «Variable name is already present» y el diálogo sigue abierto en la pestaña de la relación, que ya no tiene nada dentro. Para volver a verla hay que pasar a otra pestaña y volver.
+
+La relación ya tiene el 0.4 dentro del diálogo: «Cancel» devuelve el 0,3, y corregir el nombre y pulsar «OK» la guarda (leído).
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+name «Table» (a node «Table [0]» exists), probability 0.4 in the relation tab, OK
+   message «Variable name is already present»: There is already a variable named Table in the network.
+   dialog still open; selected tab «Probability»; the tab shows no relation
+   relation of the node: Binomial N=10 theta=0.4
+then Cancel: dialog closed; relation Binomial N=10 theta=0.3
+\end{Verbatim}
+
+Se vio al corregir el \hyperref[err:533]{error~533}, leyendo qué hace «OK» después de guardar la relación.
+\paragraph{Cómo arreglarlo}
+Comprobar el nombre antes de guardar la relación, o volver a poner el panel en su pestaña si el nombre se rechaza.
+
+Prueba: con el nombre repetido y la probabilidad cambiada, «OK» enseña el aviso y la pestaña de la relación sigue enseñando la binomial con 0.4.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: menús, diálogos y herramientas}\label{sec:menus}
