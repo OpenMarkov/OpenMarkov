@@ -226,6 +226,25 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     }
 
     /**
+     * A copy of this tree once {@code variable}, one of its parents, has gained or lost states: a new state takes the
+     * branch of its first old state and a removed one leaves its branch, as {@link TreeADDQuestion#takeTheNewStatesOf}
+     * says. Returns null if it cannot.
+     *
+     * @param oldStateOf the old index of each state of {@code variable}, or -1 for a new one
+     */
+    public TreeADDPotential withBranchesForTheNewStatesOf(Variable variable, int oldNumStates, int[] oldStateOf) {
+        TreeADDPotential tree = new TreeADDPotential(this);
+        if (!tree.root.takeTheNewStatesOf(variable, oldNumStates, oldStateOf)) {
+            return null;
+        }
+        boolean referencesWithoutLabel = true;
+        while (referencesWithoutLabel) {
+            referencesWithoutLabel = tree.copyThePotentialOfReferencesWithoutLabel();
+        }
+        return tree;
+    }
+
+    /**
      * A copy of this tree without the parent {@code variable}: each question for it gives way to what its branch for the
      * first state, or for the lowest values of a numeric variable, ends in, and each potential at the end of a branch
      * loses it as its {@link Potential#removeVariable} says. If the root asked for it and that branch ends in a

@@ -420,6 +420,17 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
     public Potential reorder(List<Variable> newOrderOfVariables) {
         return null;
     }
+    /** {@inheritDoc} A new state of a parent repeats the parameters of its first state. */
+    @Override public Potential withTheNewStatesOf(Variable variable, int oldNumStates, int[] oldStateOf) {
+        TableWithEvents table = tableWithEvents.withTheNewStatesOfTheTable(variable, oldNumStates, oldStateOf);
+        if (table == null) {
+            return null;
+        }
+        DistributionTablePotential copy = new DistributionTablePotential(this);
+        copy.setTableWithEvents(table);
+        return copy;
+    }
+
     /** A copy whose table of parameters keeps each parameter with its state of {@code variable} in {@code newOrder}. */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {

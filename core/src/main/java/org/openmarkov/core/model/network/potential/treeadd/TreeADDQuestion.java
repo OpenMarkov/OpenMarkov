@@ -288,6 +288,62 @@ public class TreeADDQuestion {
     }
 
     /**
+     * Gives the states of {@code variable} their branches from this question down: a new state, -1 in
+     * {@code oldStateOf}, joins the branch of the first old state, and a state that the variable no longer has leaves
+     * its branch, which goes when it has no state left; a potential at the end of a branch that has {@code variable}
+     * takes them as its {@link Potential#withTheNewStatesOf} says. Returns false if it cannot.
+     */
+    boolean takeTheNewStatesOf(Variable variable, int oldNumStates, int[] oldStateOf) {
+        for (TreeADDBranch branch : ownBranches()) {
+            if (branch.getSubtree() != null) {
+                if (!branch.getSubtree().takeTheNewStatesOf(variable, oldNumStates, oldStateOf)) {
+                    return false;
+                }
+            } else if (branch.getLeaf().getVariables().contains(variable)) {
+                Potential leaf = branch.getLeaf().withTheNewStatesOf(variable, oldNumStates, oldStateOf);
+                if (leaf == null) {
+                    return false;
+                }
+                branch.setLeaf(leaf);
+            }
+        }
+        return !variable.equals(this.variable) || giveTheBranchesTheNewStates(oldStateOf);
+    }
+
+    /**
+     * Puts each new state of the variable asked for in the branch of its first old state and takes out of its branch
+     * each state that it no longer has; returns false if a branch is an interval or none has the first old state.
+     */
+    private boolean giveTheBranchesTheNewStates(int[] oldStateOf) {
+        if (branches.stream().anyMatch(branch -> branch.getStates() == null)) {
+            return false;
+        }
+        List<State> states = List.of(variable.getStates());
+        branches.forEach(branch -> branch.getStates().retainAll(states));
+        branches.removeIf(branch -> branch.getStates().isEmpty());
+        List<State> newStates = new ArrayList<>();
+        State firstOldState = null;
+        for (int state = 0; state < oldStateOf.length; state++) {
+            if (oldStateOf[state] < 0) {
+                newStates.add(states.get(state));
+            } else if (oldStateOf[state] == 0) {
+                firstOldState = states.get(state);
+            }
+        }
+        if (newStates.isEmpty()) {
+            return true;
+        }
+        State first = firstOldState;
+        TreeADDBranch branchOfTheFirstState = branches.stream().filter(branch -> branch.getStates().contains(first))
+                                                      .findFirst().orElse(null);
+        if (branchOfTheFirstState == null) {
+            return false;
+        }
+        branchOfTheFirstState.getStates().addAll(newStates);
+        return true;
+    }
+
+    /**
      * Stops asking for {@code variable} below this question, at any depth: a branch whose subtree asks for it ends in
      * what the branch of that subtree for its first state ends in, and the potential at the end of a branch loses it as
      * its {@link Potential#removeVariable} says.

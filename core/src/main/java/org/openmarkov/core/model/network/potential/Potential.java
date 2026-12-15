@@ -779,6 +779,16 @@ public abstract class Potential implements Localizable {
     }
 
     /**
+     * A copy of this potential once {@code variable}, one of its parents, has gained or lost states, with its numbers
+     * for the states that are still there; {@code null}, which this default returns, if it does not keep them.
+     *
+     * @param oldStateOf the old index of each state of {@code variable}, or -1 for a new one
+     */
+    public @Nullable Potential withTheNewStatesOf(Variable variable, int oldNumStates, int[] oldStateOf) {
+        return null;
+    }
+
+    /**
      * Why the states of {@code variable} cannot be put in another order in this potential, or
      * {@code null} when they can. The reason is written here once and used both by
      * {@link #reorder(Variable, State[])} and by whoever asks before reordering anything.

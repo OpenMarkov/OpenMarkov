@@ -333,6 +333,19 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
         return null;
     }
     
+    /** {@inheritDoc} In the tree of each event, a new state of a parent takes the branch of its first state. */
+    @Override public Potential withTheNewStatesOf(Variable variable, int oldNumStates, int[] oldStateOf) {
+        TreeWithEventsPotential copy = new TreeWithEventsPotential(this);
+        for (Variable event : getEvents()) {
+            TreeADDPotential tree = trees.get(event).withBranchesForTheNewStatesOf(variable, oldNumStates, oldStateOf);
+            if (tree == null) {
+                return null;
+            }
+            copy.trees.put(event, tree);
+        }
+        return copy;
+    }
+
     /** A copy in which the tree of each event keeps each number with its state of {@code variable}. */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {

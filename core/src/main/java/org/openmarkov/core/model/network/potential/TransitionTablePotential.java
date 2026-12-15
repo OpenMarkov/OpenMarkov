@@ -76,6 +76,11 @@ public class TransitionTablePotential extends TableWithEvents implements DESSimu
     }
 
 
+    /** {@inheritDoc} A new state of a parent repeats the numbers of its first state. */
+    @Override public Potential withTheNewStatesOf(Variable variable, int oldNumStates, int[] oldStateOf) {
+        return withTheNewStatesOfTheTable(variable, oldNumStates, oldStateOf);
+    }
+
     /**
      * Returns whether {@code node} is a chance node of a discrete-event simulation network, its
      * variable is finite-states and at least one of its parents is an event.

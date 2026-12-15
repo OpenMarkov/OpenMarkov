@@ -29,6 +29,7 @@ import org.openmarkov.gui.dialog.node.PotentialEditPanel;
 import org.openmarkov.inference.DES.DESRandomProvider;
 import org.openmarkov.inference.DES.DESRecord;
 import org.openmarkov.inference.DES.exception.ChanceNodeCannotBeDiscretized;
+import org.openmarkov.inference.DES.exception.NodesCannotBeSimulated;
 import org.openmarkov.inference.DES.exception.OnlyDESNetsAllowedException;
 import org.openmarkov.inference.DES.exception.RelationCannotBeSimulated;
 import org.openmarkov.inference.DES.exception.RelationDoesNotTakeEventsIntoAccount;
@@ -339,36 +340,52 @@ public class DESInference {
     
     
     /**
-     * Refuses, naming the node, a chance node, event or utility that the simulation cannot use: one without a
+     * Refuses, naming at once every chance node, event or utility that the simulation cannot use: one without a
      * relation; a chance node divided into intervals (error 106); a relation of a kind that cannot be simulated, such
-     * as the uniform one that adding or removing a link leaves (error 99); and a relation that has an event among its
-     * parents but does not take events into account, such as a table, which the simulation would read out of when the
-     * event happens (error 98). Whether a relation takes them into account is what the editor asks to offer it.
+     * as the uniform one; and a relation that has an event among its parents but does not take events into account,
+     * such as a table, which the simulation would read out of when the event happens (error 98). Whether a relation
+     * takes them into account is what the editor asks to offer it. A single node is refused with its own reason.
      */
     static void checkThatEveryNodeCanBeSimulated(ProbNet probNet) throws OpenMarkovException {
+        List<OpenMarkovException> reasons = new ArrayList<>();
         for (Node node : probNet.getNodes()) {
-            NodeType nodeType = node.getNodeType();
-            if (nodeType != NodeType.CHANCE && nodeType != NodeType.EVENT && nodeType != NodeType.UTILITY) {
-                continue;
-            }
-            if (node.getPotentials().isEmpty()) {
-                throw new ThereIsNoPotentialInNodeException(node.getName());
-            }
-            if (nodeType == NodeType.CHANCE && node.getVariable().getVariableType() == VariableType.DISCRETIZED) {
-                throw new ChanceNodeCannotBeDiscretized(node);
-            }
-            Potential relation = node.getPotentials().getFirst();
-            String relationName = PotentialEditPanel.relationTypeName(relation.getClass(), node);
-            if (!(relation instanceof DESSimulablePotential)) {
-                throw new RelationCannotBeSimulated(node, relationName);
-            }
-            for (Variable variable : relation.getVariables()) {
-                if (variable != node.getVariable() && variable.getVariableType() == VariableType.EVENT
-                        && !takesEventsIntoAccount(node, relation)) {
-                    throw new RelationDoesNotTakeEventsIntoAccount(node, relationName, probNet.getNode(variable));
-                }
+            OpenMarkovException reason = whyItCannotBeSimulated(node, probNet);
+            if (reason != null) {
+                reasons.add(reason);
             }
         }
+        if (reasons.size() == 1) {
+            throw reasons.getFirst();
+        }
+        if (reasons.size() > 1) {
+            throw new NodesCannotBeSimulated(reasons);
+        }
+    }
+
+    /** Why the simulation cannot use {@code node}, as {@link #checkThatEveryNodeCanBeSimulated} says; null if it can. */
+    private static OpenMarkovException whyItCannotBeSimulated(Node node, ProbNet probNet) {
+        NodeType nodeType = node.getNodeType();
+        if (nodeType != NodeType.CHANCE && nodeType != NodeType.EVENT && nodeType != NodeType.UTILITY) {
+            return null;
+        }
+        if (node.getPotentials().isEmpty()) {
+            return new ThereIsNoPotentialInNodeException(node.getName());
+        }
+        if (nodeType == NodeType.CHANCE && node.getVariable().getVariableType() == VariableType.DISCRETIZED) {
+            return new ChanceNodeCannotBeDiscretized(node);
+        }
+        Potential relation = node.getPotentials().getFirst();
+        String relationName = PotentialEditPanel.relationTypeName(relation.getClass(), node);
+        if (!(relation instanceof DESSimulablePotential)) {
+            return new RelationCannotBeSimulated(node, relationName);
+        }
+        for (Variable variable : relation.getVariables()) {
+            if (variable != node.getVariable() && variable.getVariableType() == VariableType.EVENT
+                    && !takesEventsIntoAccount(node, relation)) {
+                return new RelationDoesNotTakeEventsIntoAccount(node, relationName, probNet.getNode(variable));
+            }
+        }
+        return null;
     }
 
     /** @return whether the kind of {@code relation} admits its variables in {@code node}, as the editor asks it */

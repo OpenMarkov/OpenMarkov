@@ -13,6 +13,7 @@ import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -372,6 +373,37 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
         copy.setTablePotential(new TablePotential(copy.tableVariables, role));
         ValuesOfTheSameStates.copy(tablePotential, copy.tablePotential,
                                    events == null || copy.events == null ? Map.of() : Map.of(copy.events, events));
+        return copy;
+    }
+
+    /**
+     * A copy whose table, and table of functions if it has one, gives each new state of {@code variable} the numbers of
+     * its first state and leaves out those of a removed one; null if the table does not fit the old states.
+     *
+     * @param oldStateOf the old index of each state of {@code variable}, or -1 for a new one
+     */
+    protected TableWithEvents withTheNewStatesOfTheTable(Variable variable, int oldNumStates, int[] oldStateOf) {
+        TableWithEvents copy = (TableWithEvents) copy();
+        if (!tableVariables.contains(variable)) {
+            return copy;
+        }
+        double[] values = tablePotential.getValues();
+        int[] oldConfigurations = ValuesOfTheSameStates.configurationsWithTheOldStates(
+                tableVariables, variable, oldNumStates, oldStateOf, values.length);
+        if (oldConfigurations == null) {
+            return null;
+        }
+        copy.setTablePotential(new TablePotential(copy.tableVariables, role,
+                                                  Arrays.stream(oldConfigurations).mapToDouble(old -> values[old]).toArray()));
+        if (tableWithFunctions != null) {
+            String[] functions = tableWithFunctions.getFunctionValues();
+            if (functions.length != values.length) {
+                return null;
+            }
+            copy.tableWithFunctions = new TableWithFunctions(
+                    copy.tableVariables, role,
+                    Arrays.stream(oldConfigurations).mapToObj(old -> functions[old]).toArray(String[]::new));
+        }
         return copy;
     }
 

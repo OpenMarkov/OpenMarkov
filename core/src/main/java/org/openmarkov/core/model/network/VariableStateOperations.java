@@ -256,7 +256,8 @@ public final class VariableStateOperations {
 
     /**
      * Sets a uniform potential for the edited node and its children, except for a decision, which loses its
-     * imposed policy, and for a utility child, which keeps its values ({@link #withTheNewStatesOf}).
+     * imposed policy, for a utility child, which keeps its values ({@link #withTheNewStatesOf}), and for a child whose
+     * relations keep their numbers ({@link Potential#withTheNewStatesOf}).
      *
      * @param oldStateOf the old index of each state of the edited variable, or -1 for a new one
      */
@@ -267,11 +268,32 @@ public final class VariableStateOperations {
         for (Node child : node.getChildren()) {
             if (child.getNodeType() == NodeType.UTILITY) {
                 child.setPotentials(withTheNewStatesOf(child, node.getVariable(), oldNumStates, oldStateOf));
+                continue;
+            }
+            List<Potential> kept = keptPotentials(child, node.getVariable(), oldNumStates, oldStateOf);
+            if (kept != null) {
+                child.setPotentials(kept);
             } else {
                 afterTheStatesChange(child, () -> PotentialOperations.getUniformPotential(
                         probNet, child.getVariable(), child.getNodeType()));
             }
         }
+    }
+
+    /**
+     * The potentials of {@code child} once {@code parent} has its new states, as {@link Potential#withTheNewStatesOf}
+     * gives them; null if the child has none or one of them does not keep its numbers.
+     */
+    private static List<Potential> keptPotentials(Node child, Variable parent, int oldNumStates, int[] oldStateOf) {
+        List<Potential> kept = new ArrayList<>();
+        for (Potential potential : child.getPotentials()) {
+            Potential withTheNewStates = potential.withTheNewStatesOf(parent, oldNumStates, oldStateOf);
+            if (withTheNewStates == null) {
+                return null;
+            }
+            kept.add(withTheNewStates);
+        }
+        return kept.isEmpty() ? null : kept;
     }
 
     /**

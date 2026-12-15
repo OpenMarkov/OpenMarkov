@@ -173,6 +173,12 @@ public class IndicatorPotential extends Potential implements DESSimulablePotenti
     public Potential reorder(Variable variable, State[] newOrder) {
         return copy();
     }
+
+    /** Does not depend on the states of its parents: returns a copy. */
+    @Override
+    public Potential withTheNewStatesOf(Variable variable, int oldNumStates, int[] oldStateOf) {
+        return copy();
+    }
     
     /**
      * probability of the event happening

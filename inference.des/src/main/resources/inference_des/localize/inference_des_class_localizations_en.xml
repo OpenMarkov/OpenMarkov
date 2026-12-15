@@ -11,7 +11,9 @@
     <Localization class="org.openmarkov.inference.DES.exception.NodeMustBeUtility"
                   value="{node} must be utility."/>
     <Localization class="org.openmarkov.inference.DES.exception.RelationCannotBeSimulated"
-                  value="The relation of {node.getName} is «{relation}», which the simulation cannot use; adding or removing a link may have left it there. Choose another relation in the window of the node."/>
+                  value="The relation of {node.getName} is «{relation}», which the simulation cannot use. Choose another relation in the window of the node."/>
+    <Localization class="org.openmarkov.inference.DES.exception.NodesCannotBeSimulated"
+                  value="The simulation cannot use these nodes:&#10;{reasons}"/>
     <Localization class="org.openmarkov.inference.DES.exception.RelationDoesNotTakeEventsIntoAccount"
                   value="The relation of {node.getName}, «{relation}», does not take events into account, and {event.getName} is one of its parents: the simulation would fail when it happens. Choose a relation for events in the window of the node."/>
     <Localization class="org.openmarkov.inference.DES.exception.OnlyDESNetsAllowedException"

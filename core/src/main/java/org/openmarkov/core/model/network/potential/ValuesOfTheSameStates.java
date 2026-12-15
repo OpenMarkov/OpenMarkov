@@ -9,6 +9,7 @@ package org.openmarkov.core.model.network.potential;
 
 import org.openmarkov.core.model.network.Variable;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -68,5 +69,36 @@ final class ValuesOfTheSameStates {
             values[configuration] = fromValues[fromConfiguration];
         }
         to.setValues(values);
+    }
+
+    /**
+     * For each configuration of a table over {@code variables}, once {@code variable} has its new states, the
+     * configuration with the same states in the table over its old states; a new state, -1 in {@code oldStateOf},
+     * takes the first one. Null if a table of {@code oldSize} values does not fit the old states. The first variable
+     * changes fastest.
+     */
+    static int[] configurationsWithTheOldStates(List<Variable> variables, Variable variable, int oldNumStates,
+                                                int[] oldStateOf, int oldSize) {
+        int position = variables.indexOf(variable);
+        int[] dimensions = variables.stream().mapToInt(Variable::getNumStates).toArray();
+        int[] oldOffsets = new int[dimensions.length];
+        int size = 1;
+        for (int i = 0; i < dimensions.length; i++) {
+            oldOffsets[i] = size;
+            size *= i == position ? oldNumStates : dimensions[i];
+        }
+        if (size != oldSize) {
+            return null;
+        }
+        int[] oldConfigurations = new int[Arrays.stream(dimensions).reduce(1, Math::multiplyExact)];
+        for (int configuration = 0; configuration < oldConfigurations.length; configuration++) {
+            int rest = configuration;
+            for (int i = 0; i < dimensions.length; i++) {
+                int state = rest % dimensions[i];
+                rest /= dimensions[i];
+                oldConfigurations[configuration] += (i == position ? Math.max(oldStateOf[state], 0) : state) * oldOffsets[i];
+            }
+        }
+        return oldConfigurations;
     }
 }

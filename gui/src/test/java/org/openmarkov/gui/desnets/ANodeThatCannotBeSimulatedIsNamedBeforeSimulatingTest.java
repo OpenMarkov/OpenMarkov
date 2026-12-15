@@ -28,6 +28,7 @@ import org.openmarkov.core.model.network.potential.TransitionTablePotential;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.inference.DES.exception.ChanceNodeCannotBeDiscretized;
+import org.openmarkov.inference.DES.exception.NodesCannotBeSimulated;
 import org.openmarkov.inference.DES.exception.RelationCannotBeSimulated;
 import org.openmarkov.inference.DES.exception.RelationDoesNotTakeEventsIntoAccount;
 
@@ -119,6 +120,23 @@ class ANodeThatCannotBeSimulatedIsNamedBeforeSimulatingTest {
                                                                    () -> new DESInference(probNet));
         assertTrue(message(thrown).startsWith("The relation of Pain, «Table of probabilities», does not take events "
                                               + "into account, and Onset is one of its parents"), message(thrown));
+    }
+
+    /** «QALY», left uniform by a link from «Onset», and «Pain», a table with «Onset» among its parents, at once. */
+    @Test void everyNodeThatCannotBeSimulatedIsNamedAtOnce() throws Exception {
+        new AddLinkEdit(probNet, onset, qaly, true).executeEdit();
+        Variable pain = new Variable("Pain", "no", "yes");
+        probNet.addNode(pain, NodeType.CHANCE)
+               .setPotential(new TablePotential(List.of(pain), PotentialRole.CONDITIONAL_PROBABILITY, new double[]{ 0.8, 0.2 }));
+        new AddLinkEdit(probNet, onset, pain, true).executeEdit();
+
+        NodesCannotBeSimulated thrown = assertThrows(NodesCannotBeSimulated.class, () -> new DESInference(probNet));
+        List<String> lines = List.of(message(thrown).split("\n"));
+        assertEquals(3, lines.size(), message(thrown));
+        assertEquals("The simulation cannot use these nodes:", lines.getFirst());
+        assertTrue(lines.stream().anyMatch(line -> line.startsWith("The relation of QALY is «Uniform»")), message(thrown));
+        assertTrue(lines.stream().anyMatch(line -> line.startsWith("The relation of Pain, «Table of probabilities»")),
+                   message(thrown));
     }
 
     /** A chance node divided into intervals (error 106). */

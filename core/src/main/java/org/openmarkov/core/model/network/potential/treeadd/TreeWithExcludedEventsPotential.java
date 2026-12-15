@@ -241,6 +241,17 @@ public class TreeWithExcludedEventsPotential extends Potential implements DESSim
         return null;
     }
     
+    /** {@inheritDoc} A new state of a parent takes the branch of its first state. */
+    @Override public Potential withTheNewStatesOf(Variable variable, int oldNumStates, int[] oldStateOf) {
+        TreeADDPotential tree = noEventTree.withBranchesForTheNewStatesOf(variable, oldNumStates, oldStateOf);
+        if (tree == null) {
+            return null;
+        }
+        TreeWithExcludedEventsPotential copy = new TreeWithExcludedEventsPotential(this);
+        copy.noEventTree = tree;
+        return copy;
+    }
+
     /** A copy whose tree keeps each number with its state of {@code variable}. */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
