@@ -168,6 +168,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         defineTableLookAndFeel();
         // define specific listeners
         valuesTable.addMouseListener(this);
+        valuesTable.canGenerateEditorWhen((row, column) -> valuesTable.getModel().isCellEditable(row, column));
         valuesTable.makeRowsMovable()
                    .onRowMoved((from, to) -> {
                        int movedRows = Math.abs(from - to);

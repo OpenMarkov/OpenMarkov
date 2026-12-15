@@ -62,12 +62,11 @@ public class DiscretizeTableModel extends OMTableModel {
 	}
 
 	/**
-	 * Returns true for the name of the state and the values of the bounds, and false for the key, the symbols and the
+	 * Returns true for the name of the state and the symbols and values of the bounds, and false for the key and the
 	 * separator.
 	 */
 	@Override public boolean isCellEditable(int row, int column) {
-        return column != COLUMN_ID && column != COLUMN_LOWER_LIMIT_SYMBOL && column != COLUMN_SEPARATOR
-                && column != COLUMN_UPPER_LIMIT_SYMBOL;
+        return column != COLUMN_ID && column != COLUMN_SEPARATOR;
     }
 
 }
