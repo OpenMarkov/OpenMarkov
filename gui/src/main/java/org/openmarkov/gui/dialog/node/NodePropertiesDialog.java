@@ -27,6 +27,7 @@ import javax.swing.JButton;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import java.awt.BorderLayout;
 import java.awt.Component;
 import java.awt.Container;
@@ -249,16 +250,25 @@ public class NodePropertiesDialog extends OkCancelDialog {
     private void handleChangeTab() throws ThereIsNoPotentialInNodeException {
         this.editOrViewPotentialButton.setVisible(this.panelForPotentialEdit != this.tabbedPane.getSelectedComponent());
         if (this.panelForPotentialEdit == this.tabbedPane.getSelectedComponent()) {
-            this.panelForPotentialEdit.removeAll();
-            PotentialEditPanel potentialEditPanel;
-            potentialEditPanel = new PotentialEditPanel(this.node, this.readOnly, true);
-            this.panelForPotentialEdit.add(potentialEditPanel, BorderLayout.CENTER);
-            this.cancelEditPotentialButton.setEnabled(false);
-            Stream.concat(Stream.of(potentialEditPanel), ComponentUtilities.findComponents(potentialEditPanel, Component.class, ignored -> true))
-                  .forEach(c -> addReadListenersOfPotentialChanges(c));
+            // A panel still in the tab holds a value that could not be saved, which the user is to correct
+            if (this.getPotentialEditPanel() == null) {
+                PotentialEditPanel potentialEditPanel;
+                potentialEditPanel = new PotentialEditPanel(this.node, this.readOnly, true);
+                this.panelForPotentialEdit.add(potentialEditPanel, BorderLayout.CENTER);
+                this.cancelEditPotentialButton.setEnabled(false);
+                Stream.concat(Stream.of(potentialEditPanel), ComponentUtilities.findComponents(potentialEditPanel, Component.class, ignored -> true))
+                      .forEach(c -> addReadListenersOfPotentialChanges(c));
+            }
         } else {
-            this.acceptPotentialEditChanges(false);
-            this.panelForPotentialEdit.removeAll();
+            try {
+                this.acceptPotentialEditChanges();
+            } catch (BinomialPotentialWrongValueException.ThetaValueIsWrong |
+                     BinomialPotentialWrongValueException.NValuesIsWrong | DoEditException e) {
+                SwingUtilities.invokeLater(() -> {
+                    this.tabbedPane.setSelectedComponent(this.panelForPotentialEdit);
+                    throw new UnrecoverableException(e);
+                });
+            }
         }
         this.updatePotentialTabTitleAndButton();
     }
@@ -317,31 +327,29 @@ public class NodePropertiesDialog extends OkCancelDialog {
         other.setPreferredSize(size);
     }
     
-    private void acceptPotentialEditChanges(boolean canIgnoreException) throws ThereIsNoPotentialInNodeException {
-        if (this.panelForPotentialEdit == null || this.panelForPotentialEdit.getComponents().length == 0) {
+    /**
+     * Saves what the relation tab holds and takes its panel out. A value that cannot be saved leaves the panel in the
+     * tab, with what the user wrote.
+     */
+    private void acceptPotentialEditChanges() throws BinomialPotentialWrongValueException.ThetaValueIsWrong,
+            BinomialPotentialWrongValueException.NValuesIsWrong, DoEditException, ThereIsNoPotentialInNodeException {
+        PotentialEditPanel panel = this.getPotentialEditPanel();
+        if (panel == null) {
             return;
         }
-        PotentialEditPanel panel = (PotentialEditPanel) this.panelForPotentialEdit.getComponent(0);
-        this.panelForPotentialEdit.remove(0);
-        try {
-            if (!panel.commitChanges()) {
-                panel.uncommitChanges();
-            }
-        } catch (BinomialPotentialWrongValueException.ThetaValueIsWrong |
-                 BinomialPotentialWrongValueException.NValuesIsWrong | DoEditException ex) {
+        if (!panel.commitChanges()) {
             panel.uncommitChanges();
-            if (canIgnoreException) {
-                throw new UnrecoverableException(ex);
-            }
         }
+        this.panelForPotentialEdit.removeAll();
     }
     
+    /** Discards what the relation tab holds and takes its panel out. */
     private void denyPotentialEditChanges() {
-        if (this.panelForPotentialEdit.getComponents().length == 0) {
+        PotentialEditPanel panel = this.getPotentialEditPanel();
+        if (panel == null) {
             return;
         }
-        PotentialEditPanel panel = (PotentialEditPanel) this.panelForPotentialEdit.getComponent(0);
-        this.panelForPotentialEdit.remove(0);
+        this.panelForPotentialEdit.removeAll();
         panel.uncommitChanges();
     }
     
@@ -405,12 +413,9 @@ public class NodePropertiesDialog extends OkCancelDialog {
         return this.nodeOtherPropsTablePanel;
     }
     
-    /**
-     * This method carries out the actions when the user press the Cancel button
-     * before hide the dialog.
-     */
-    @Override protected void doCancelClickBeforeHide() throws ThereIsNoPotentialInNodeException {
-        this.acceptPotentialEditChanges(true);
+    /** Discards what the relation tab holds and every edit made since the dialog opened. */
+    @Override protected void doCancelClickBeforeHide() {
+        this.denyPotentialEditChanges();
         this.node.getProbNet().getPNESupport().cancelLastSubEditHistory();
     }
     
@@ -432,11 +437,17 @@ public class NodePropertiesDialog extends OkCancelDialog {
      *
      * @return always {@code true}.
      * @throws ConstraintViolatedException if the name of the node breaks a constraint of the network.
+     * @throws BinomialPotentialWrongValueException.ThetaValueIsWrong if the relation tab holds a binomial whose
+     *                                                                probability is not in [0, 1]; the dialog stays
+     *                                                                open with what the user wrote
+     * @throws BinomialPotentialWrongValueException.NValuesIsWrong    if it holds a binomial whose N is not positive
      */
-    @Override protected boolean doOkClickBeforeHide() throws ConstraintViolatedException, ThereIsNoPotentialInNodeException {
+    @Override protected boolean doOkClickBeforeHide() throws ConstraintViolatedException, ThereIsNoPotentialInNodeException,
+            BinomialPotentialWrongValueException.ThetaValueIsWrong, BinomialPotentialWrongValueException.NValuesIsWrong,
+            DoEditException {
         // If the is user is editing a cell, stop the edition to save the data
         this.nodeDomainValuesTablePanel.getDiscretizedStatesPanel().stopCellEditing();
-        this.acceptPotentialEditChanges(false);
+        this.acceptPotentialEditChanges();
         this.nodeDefinitionPanel.checkNameConstraints();
         this.node.getProbNet().getPNESupport().closeSubEditHistory();
         return true;
