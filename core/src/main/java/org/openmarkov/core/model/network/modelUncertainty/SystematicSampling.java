@@ -234,7 +234,7 @@ public class SystematicSampling extends Sampler {
 				*/
 				auxTablePotential.setUncertainValues(new UncertainValue[newSubpotentialTableValues.length]);
 				if (isOriginalPotentialATreeADD) {
-					newPotential.addVariable(iterVariable);
+					newPotential = newPotential.addVariable(iterVariable);
 					replace((TreeADDPotential)originalPotential, (TreeADDPotential) newPotential, originalSubPotential, newSubPotential);
 				}
 				net.removePotential(originalPotential);

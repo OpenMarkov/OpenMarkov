@@ -299,17 +299,23 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     }
     
     /**
-     * Adds {@code variable} to this tree and to each of its subtrees once, and returns this tree, whose branches keep
-     * their potentials.
+     * Returns a copy of this tree with {@code variable} added to it and to each of its subtrees once; this tree is not
+     * changed.
      */
     @Override public Potential addVariable(Variable variable) {
+        TreeADDPotential tree = (TreeADDPotential) copy();
+        tree.addToItsVariables(variable);
+        return tree;
+    }
+    
+    /** Adds {@code variable} to the variables of this tree and of each of its subtrees once. */
+    private void addToItsVariables(Variable variable) {
         variables.add(variable);
         for (TreeADDBranch branch : ownBranches()) {
             if (branch.getPotential() instanceof TreeADDPotential subtree) {
-                subtree.addVariable(variable);
+                subtree.addToItsVariables(variable);
             }
         }
-        return this;
     }
     
     /**

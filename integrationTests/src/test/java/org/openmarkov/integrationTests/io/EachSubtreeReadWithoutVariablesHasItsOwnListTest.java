@@ -37,10 +37,10 @@ class EachSubtreeReadWithoutVariablesHasItsOwnListTest {
         TreeADDPotential tree = (TreeADDPotential) probNet.getNode("Robot has coffee [1]").getPotentials().getFirst();
         Variable added = probNet.getVariable("Raining outside [0]");
 
-        tree.addVariable(added);
+        TreeADDPotential withAdded = (TreeADDPotential) tree.addVariable(added);
 
         int subtrees = 0;
-        for (TreeADDBranch branch : tree.getBranches()) {
+        for (TreeADDBranch branch : withAdded.getBranches()) {
             if (!branch.isReference() && branch.getPotential() instanceof TreeADDPotential subtree) {
                 subtrees++;
                 assertEquals(1, Collections.frequency(subtree.getVariables(), added));
