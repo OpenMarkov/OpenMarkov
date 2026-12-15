@@ -176,7 +176,8 @@ public class Util {
     
     /**
      * Rounds {@code value} to the number of decimals of {@code precision}, as {@link #numDecimalsOf} counts them; a
-     * precision of "0.25" or "0.5" rounds to a multiple of it instead. Infinite values are returned unchanged.
+     * precision of "0.25" or "0.5" rounds to the nearest multiple of it instead. Infinite values, and values too large
+     * to have a fraction of 0.25 or 0.5, are returned unchanged.
      *
      * @return rounded value with the given precision
      */
@@ -184,26 +185,20 @@ public class Util {
         if (value == Double.NEGATIVE_INFINITY || value == Double.POSITIVE_INFINITY) {
             return value;
         }
-        String rounded;
-        //double scale;
-        int numDecimals;
         if (precision.equals("0.25") || precision.equals("0.5")) {
             double doublePrecision = Double.parseDouble(precision);
-            double roundedValue = Math.round(value / doublePrecision) * doublePrecision;
-            rounded = Double.toString(roundedValue);
-            int precisionStringDecimalPlace = precision.indexOf('.');
-            numDecimals = precision.length() - precisionStringDecimalPlace - 1;
-        } else {
-            
-            numDecimals = numDecimalsOf(precision);
-            
-            String pattern = "#.";
-            for (int i = 0; i < numDecimals; i++) {
-                pattern += "#";
+            if (Math.abs(value / doublePrecision) >= 0x1p52) {
+                return value;
             }
-            DecimalFormat df = new DecimalFormat(pattern);
-            rounded = df.format(value);
+            return Math.round(value / doublePrecision) * doublePrecision;
         }
+        int numDecimals = numDecimalsOf(precision);
+        String pattern = "#.";
+        for (int i = 0; i < numDecimals; i++) {
+            pattern += "#";
+        }
+        DecimalFormat df = new DecimalFormat(pattern);
+        String rounded = df.format(value);
         
         int roundedStringDecimalPlace = rounded.indexOf(',');
         if (roundedStringDecimalPlace == -1 && rounded.indexOf('.') == -1) {
