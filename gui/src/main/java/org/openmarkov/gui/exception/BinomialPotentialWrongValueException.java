@@ -21,14 +21,15 @@ public abstract sealed class BinomialPotentialWrongValueException extends OpenMa
     }
     
     /**
-     * Exception for a theta parameter outside the range from 0 to 1.
+     * Exception for a theta parameter that is not a number from 0 to 1.
      */
     public final static class ThetaValueIsWrong extends BinomialPotentialWrongValueException {
-        public ThetaValueIsWrong(double thetaValue) {
+        /** @param thetaValue the text the user wrote as theta */
+        public ThetaValueIsWrong(String thetaValue) {
             this.thetaValue = thetaValue;
         }
         
-        public final double thetaValue;
+        public final String thetaValue;
     }
     
     @Override public String toString() {

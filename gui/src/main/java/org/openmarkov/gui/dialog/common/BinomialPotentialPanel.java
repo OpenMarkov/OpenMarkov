@@ -104,12 +104,18 @@ public class BinomialPotentialPanel
         Potential newPotential = null;
         if (node.getVariable().getVariableType() == VariableType.NUMERIC) {
             int NValue = Integer.parseInt(NSpinner.getValue().toString());
-            double thetaValue = Double.parseDouble(thetaTextField.getText());
+            String thetaText = thetaTextField.getText();
+            double thetaValue;
+            try {
+                thetaValue = Double.parseDouble(thetaText);
+            } catch (NumberFormatException e) {
+                thetaValue = Double.NaN;
+            }
             if (NValue <= 0) {
                 throw new BinomialPotentialWrongValueException.NValuesIsWrong(NValue);
             }
-            if (thetaValue < 0 || thetaValue > 1) {
-                throw new BinomialPotentialWrongValueException.ThetaValueIsWrong(thetaValue);
+            if (!(thetaValue >= 0 && thetaValue <= 1)) {
+                throw new BinomialPotentialWrongValueException.ThetaValueIsWrong(thetaText);
             }
             newPotential = new BinomialPotential(oldPotential.getVariables(), oldPotential.getPotentialRole(),
                                                  NValue, thetaValue);

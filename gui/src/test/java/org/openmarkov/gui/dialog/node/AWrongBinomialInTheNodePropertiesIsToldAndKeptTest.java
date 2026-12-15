@@ -48,7 +48,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * A numeric node with a binomial of N = 10 and probability 0.3, whose properties are opened at the relation tab and
  * given a probability of 1.5. "OK" and leaving the tab tell the user and keep the dialog on the relation tab with
- * 1.5; a corrected value is then saved. "Cancel" closes the dialog without a word and leaves 0.3.
+ * 1.5; a corrected value is then saved. A text that is not a number is told the same way. "Cancel" closes the dialog
+ * without a word and leaves 0.3.
  *
  * @author Manuel Arias
  */
@@ -125,6 +126,18 @@ class AWrongBinomialInTheNodePropertiesIsToldAndKeptTest {
 
         assertAll(() -> assertFalse(dialog.isShowing(), "the dialog is still open"),
                   () -> assertEquals(0.4, binomial().gettheta()));
+    }
+
+    @Test void aTextThatIsNotANumberIsToldTheSameWay() throws Exception {
+        SwingUtilities.invokeAndWait(() -> theta().setText("abc"));
+
+        InvocationTargetException ok = assertThrows(InvocationTargetException.class,
+                () -> SwingUtilities.invokeAndWait(() -> dialog.getOKButton().doClick()));
+
+        assertAll(() -> assertInstanceOf(BinomialPotentialWrongValueException.ThetaValueIsWrong.class, rootOf(ok)),
+                  () -> assertTrue(dialog.isShowing(), "the dialog was closed"),
+                  () -> assertEquals("abc", theta().getText()),
+                  () -> assertEquals(0.3, binomial().gettheta()));
     }
 
     @Test void leavingTheTabTellsTheErrorAndGoesBackToIt() throws Exception {

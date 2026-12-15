@@ -39,7 +39,7 @@
     <Localization class="org.openmarkov.gui.exception.BinomialPotentialWrongValueException$NValuesIsWrong"
                   value="N value must be positive, but it was {nValue}."/>
     <Localization class="org.openmarkov.gui.exception.BinomialPotentialWrongValueException$ThetaValueIsWrong"
-                  value="Theta value must be in range 0..1, but it was {thetaValue}."/>
+                  value="Theta value must be a number in range 0..1, but it was «{thetaValue}»."/>
     <Localization class="org.openmarkov.gui.exception.CannotInvertUndirectedLinks"
                   value="Undirected links cannot be inverted, meaning it is not possible to invert {link}"/>
     <Localization class="org.openmarkov.gui.exception.ChangeDomainOfTreeADDIsNotAllowedException"
