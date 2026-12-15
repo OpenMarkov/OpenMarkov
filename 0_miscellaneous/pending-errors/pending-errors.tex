@@ -354,6 +354,8 @@ Los \hyperref[err:639]{errores~639} a \hyperref[err:650]{650} y las \hyperref[no
 \paragraph{Errores añadidos el 15 de diciembre}
 Los \hyperref[err:651]{errores~651} a \hyperref[err:654]{654} se vieron de paso al corregir los errores del editor de relaciones, el 15 de diciembre: el \hyperref[err:651]{651} y el \hyperref[err:654]{654}, al corregir el \hyperref[err:533]{533}; el \hyperref[err:652]{652}, al comprobar que el \hyperref[err:532]{532} ya no se daba; y el \hyperref[err:653]{653}, al medir el \hyperref[err:536]{536}. El \hyperref[err:655]{655} se vio al medir con el ratón la corrección del \hyperref[err:654]{654}, y el \hyperref[err:656]{656} y el \hyperref[err:657]{657}, al medir el 655 con el teclado y con «Cancel». El \hyperref[err:658]{658} y las \hyperref[nota:215]{notas~215} y \hyperref[nota:216]{216} se vieron al separar la estrategia óptima de los árboles de la red (\texttt{88936337}).
 
+Los \hyperref[err:659]{errores~659} a \hyperref[err:667]{667} y las \hyperref[nota:217]{notas~217} a \hyperref[nota:219]{219} se vieron al revisar el diseño de las redes de sucesos, y la segunda causa del \hyperref[err:503]{503} también.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -407,10 +409,10 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{656 errores}; 512 de ellos son defectos nuevos: 131 encontrados al
-comprobar o corregir los demás, 156 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar y 1 que vio Manuel Arias en la consola al usar el programa. \textbf{80} necesitan antes una decisión del equipo. Por esfuerzo estimado: 595 pequeños, 58 medios y 1 grandes.
-De los 656, 519 están ya corregidos y 2 están cerrados sin arreglo.
-El apéndice recoge además 216 notas con lo que se comprobó y no entra en la lista.
+La lista tiene \textbf{665 errores}; 521 de ellos son defectos nuevos: 131 encontrados al
+comprobar o corregir los demás, 156 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa y 9 al revisar el diseño de las redes de sucesos. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 601 pequeños, 62 medios y 1 grandes.
+De los 665, 519 están ya corregidos y 2 están cerrados sin arreglo.
+El apéndice recoge además 219 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
 \begin{tabular}{@{}lr@{}}
@@ -420,13 +422,13 @@ El apéndice recoge además 216 notas con lo que se comprobó y no entra en la l
 \ref{sec:potenciales}. Operaciones con potenciales & 3 \\
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 26 \\
-\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 63 \\
+\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 64 \\
 \ref{sec:restricciones}. Restricciones de red & 5 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 33 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 32 \\
 \ref{sec:temporal}. Modelos temporales y evolución temporal & 23 \\
 \ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 49 \\
-\ref{sec:des}. Simulación de sucesos discretos & 38 \\
+\ref{sec:des}. Simulación de sucesos discretos & 46 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 74 \\
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 62 \\
@@ -552,6 +554,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:627]{627} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cambiar un nodo de azar a utilidad en sus propiedades lo deja sin criterio, y «Copy» da un error inesperado & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:639]{639} & Deshacer lo escrito en la tabla del dominio de un nodo no lo deshace & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:653]{653} & \textcolor{corregidoverde}{\textbf{Corregido}} · Trazar un enlace hacia un riesgo o una exponencial borra sus coeficientes & \texttt{core} & S \hfill No\\
+\hyperref[err:659]{659} & Copiar y pegar un suceso con tabla de distribuciones deja su tabla leyendo los padres de la red original & \texttt{core}, \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:restricciones}.\ Restricciones de red}}\\
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -738,6 +741,14 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:509]{509} & En «Export stochastic propagation data», un número de muestras que no es un entero positivo acaba en la ventana de error no previsto & \texttt{stochastic\allowbreak{}Propagation\allowbreak{}Output}, \texttt{inference} & S \hfill No\\
 \hyperref[err:575]{575} & En las tablas de una red de sucesos se pueden editar las filas de cabecera, y lo escrito cambia el parámetro de otra casilla & \texttt{gui} & S \hfill No\\
 \hyperref[err:576]{576} & Una fila del fichero de datos de la simulación con menos valores que la cabecera da un error no previsto & \texttt{gui} & S \hfill No\\
+\hyperref[err:660]{660} & Añadir o quitar un enlace borra los árboles con sucesos y la exponencial a trozos & \texttt{core} & M \hfill No\\
+\hyperref[err:661]{661} & Añadir o quitar un estado deja uniformes a los hijos que son sucesos o tablas de transiciones & \texttt{core} & M \hfill No\\
+\hyperref[err:662]{662} & En una red de sucesos se ofrece «Hazard (Weibull)» en todos los nodos, y en el primer suceso la simulación da números equivocados sin aviso & \texttt{core}, \texttt{gui} & S \hfill Sí\\
+\hyperref[err:663]{663} & Si falla la relación de un suceso sin sucesos padre, la simulación sigue sin él y no avisa & \texttt{gui} & S \hfill No\\
+\hyperref[err:664]{664} & Un nodo con «Tree with Events» cuyo padre cambia por otro suceso para la simulación & \texttt{core} & S \hfill Sí\\
+\hyperref[err:665]{665} & Un suceso «Always append» programado dos veces ocurre las dos en el último tiempo, más allá del horizonte o en NaN & \texttt{gui} & M \hfill No\\
+\hyperref[err:666]{666} & Una hoja de un árbol en un suceso que se deja como sale hace que el suceso ocurra en el tiempo 0, sin aviso & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:667]{667} & Un suceso enlazado a sí mismo con tiempo 0 no termina nunca y agota la memoria & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:ficheros}.\ Abrir y guardar redes}}\\
 \hyperref[err:111]{111} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un .pgmx mal escrito se abre sin aviso y con todas las tablas uniformes & \texttt{io} & S \hfill No\\
 \hyperref[err:112]{112} & \textcolor{corregidoverde}{\textbf{Corregido}} · Guardar en formato 1.0 deja la red sin poder evaluarse al reabrirla & \texttt{io} & M \hfill No\\
@@ -6179,6 +6190,50 @@ Se vio al medir el \hyperref[err:536]{error~536} en la ventana: el enlace dibuja
 Que \texttt{GLMPotential} redefina \texttt{add\allowbreak{}Variable} como lo hace \texttt{Linear\allowbreak{}Combination\allowbreak{}Potential}: el padre nuevo entra como covariable con coeficiente 0 y, si hay matriz de covarianzas, esta gana una fila y una columna de ceros. Los dos riesgos y la exponencial lo heredan.
 
 Prueba: trazar un enlace hacia cada una de las tres relaciones conserva sus covariables y sus coeficientes y añade el padre con coeficiente 0; deshacer lo quita.
+
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{658}
+\subsection[Copiar y pegar un suceso con tabla de distribuciones deja su tabla leyendo los padres de la red original]{En una red de sucesos, copiar o cortar y pegar un nodo con «Table of distributions» deja la tabla interior de su relación sobre las variables de la red de la que se copió: cada padre con estados se lee siempre en su primer estado y la simulación da números equivocados sin avisar; si se copió también un suceso padre, la simulación se para, y si un padre se quedó fuera de la selección, los números se pierden}\label{err:659}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, gui
+\fichakey{Paquete}org.openmarkov.core.model.network.potential; org.openmarkov.gui.graphic; org.openmarkov.gui.action
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/DistributionTablePotential.java:103-110, 134-160, 381-389} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:723-743} \newline \path{gui/src/main/java/org/openmarkov/gui/graphic/VisualNetwork.java:1204-1212} \newline \path{gui/src/main/java/org/openmarkov/gui/action/PasteEdit.java:155-175}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8e03ba2} (15-12-2026): sobre \path{io/src/test/resources/DES-illness.pgmx}, las llamadas que hacen Edit > Select all, Copy o Cut y Paste (\texttt{Visual\allowbreak{}Network.\allowbreak{}export\allowbreak{}To\allowbreak{}Clipboard} y \texttt{Paste\allowbreak{}Edit}), en la misma red y en una red de sucesos nueva; después, 200 individuos por opción con el motor de la simulación, y la red guardada con \texttt{PGMXWriter\_1\_0} y vuelta a abrir. Para comparar, lo mismo pegando los nodos originales, como hacía Paste antes de \texttt{3d87c0d}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:21]{error~21}, \hyperref[err:283]{error~283}, \hyperref[err:19]{error~19}, \hyperref[err:479]{error~479}
+\end{ficha}
+\paragraph{Qué pasa}
+Desde la corrección del \hyperref[err:283]{error~283} (\texttt{3d87c0d}, 16-10-2026), Copy y Cut guardan en el portapapeles los nodos de una copia profunda de la red. \texttt{Distribution\allowbreak{}Table\allowbreak{}Potential} no tiene copia profunda propia: la de \texttt{Potential} (líneas 723-743) solo cambia la lista de variables de fuera, y la tabla con sucesos que la relación guarda dentro, con su tabla de fórmulas, se queda con las variables de la red original. Al pegar, \texttt{replace\allowbreak{}Variable} (línea 388) busca las variables de la copia y no las encuentra, porque compara objetos, no nombres. Es el síntoma del \hyperref[err:21]{error~21}, corregido el 13-10 para el pegado de entonces, que vuelve por este camino. Las tablas de transiciones, los árboles con sucesos y el indicador sí saben hacer su copia profunda; la exponencial a trozos tiene el mismo hueco (\hyperref[err:479]{error~479}).
+
+Hay tres efectos. Pegada en otra red, o cortada y pegada en la misma, la relación lee cada padre con estados en su primer estado, y la simulación da otros números sin ningún aviso. Pegada en la misma red con un suceso padre copiado a la vez, la relación del hijo pegado lanza \texttt{Array\allowbreak{}Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception} y la simulación se para. Con un padre fuera de la selección, los números que quedan son los de otro estado, y se guardan así. Guardar y volver a abrir corrige los dos primeros, porque el escritor solo escribe las variables de fuera y los números.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+DES-illness, Select all, Copy, new DES network, Paste
+  original  Onset(Therapy, Sex): none/male 2, drug/male 5, none/female 3, drug/female 6
+  pasted    Onset(Therapy, Sex): 2, 2, 2, 2           Death(Onset, Ill = yes) = 8  [original 3]
+  inner table of the pasted Onset: over Therapy and Sex of the SOURCE network
+  simulation, 200 individuals per option
+    original  none: cost 6310 or 6420, effectiveness 3.8 or 4.8   drug: cost 3380 or 5310, effectiveness 6.6 or 6.2
+    pasted    none: cost 10390, effectiveness 5.0 (all 200)       drug: cost 11100, effectiveness 5.0 (all 200)
+    pasted, saved and reopened: as the original
+Same network, every node but Therapy, Copy, Paste
+  Death'(Onset' = yes, Ill' = yes): ArrayIndexOutOfBoundsException: Index -2 out of bounds for length 2
+  simulation: fails at TablePotential.getValue(TablePotential.java:235)
+Same network, Sex and Onset selected (not Therapy), Copy, Paste
+  Onset' over Sex': 2.0, 2.0; saved and reopened: 2.0, 2.0
+Pasting the original nodes instead (as Paste did before 3d87c0d): every number as in the original
+\end{Verbatim}
+
+Se vio al revisar el diseño de las redes de sucesos, el 15 de diciembre de 2026. La tabla de distribuciones es la única de las relaciones de sucesos con una tabla dentro que no redefine \texttt{deep\allowbreak{}Copy}. El \hyperref[err:19]{error~19} ya lo apuntaba en «Cómo arreglarlo», cuando esa copia no la usaba nadie.
+\paragraph{Cómo arreglarlo}
+Que \texttt{Distribution\allowbreak{}Table\allowbreak{}Potential} redefina \texttt{deep\allowbreak{}Copy} y \texttt{set\allowbreak{}Variables} para poner sobre las variables de la red de destino su tabla con sucesos, su tabla de fórmulas y \texttt{numeric\allowbreak{}Variables}, como hacen \texttt{Table\allowbreak{}With\allowbreak{}Events} y los árboles con sucesos.
+
+Prueba: copiar DES-illness entera y pegarla en una red nueva da los mismos números y la misma simulación que la original; con el suceso padre copiado, la simulación no se para; con Therapy fuera, Onset queda con 2 y 3.
 
 
 \section{Restricciones de red}\label{sec:restricciones}
@@ -15306,6 +15361,8 @@ Tree with Excluded Events: states [x0, x1, x2], a leaf [0.7, 0.2, 0.1]
 Tree/ADD (control, outside DES too): states [x0, x1, x2], a leaf [0.7, 0.2, 0.1]
   after NodeStateEdit(X, DOWN, 0): states [x0, x2, x1], a leaf [0.7, 0.1, 0.2]
 \end{Verbatim}
+\textbf{Segunda causa, medida el 15-12-2026} con el código de \texttt{c8e03ba2}, sin ventana: los sucesos no se reordenan nunca. \texttt{Variable\allowbreak{}State\allowbreak{}Operations.\allowbreak{}reordered\allowbreak{}Potentials} (líneas 245-247) devuelve sin tocarlas las relaciones de un nodo de suceso. Una tabla 0,2, 0,8 sobre Sex en DES-illness pasa a 0,8, 0,2 en el nodo de azar Ill y se queda en 0,2, 0,8 en el suceso Onset. Escribir \texttt{reorder} en las relaciones no basta: ese filtro también tiene que dejar pasar los sucesos.
+
 \paragraph{Cómo arreglarlo}
 Escribir \texttt{reorder(\allowbreak{}Variable,\allowbreak{}\ State{[}{]})} en esas clases: la tabla interna de \texttt{Table\allowbreak{}With\allowbreak{}Events} y de la tabla de distribuciones se reordena con el de \texttt{Table\allowbreak{}Potential}, y los árboles con sucesos con el de \texttt{Tree\allowbreak{}ADDPotential}, árbol por árbol. Mientras alguna no lo tenga, su \texttt{why\allowbreak{}States\allowbreak{}Cannot\allowbreak{}Be\allowbreak{}Reordered} debe dar una razón, para que el cambio se rechace entero en vez de quedar a medias; y \texttt{reordered\allowbreak{}Potentials} no debería tomar \texttt{null} como «no hay nada que cambiar».
 
@@ -15637,6 +15694,285 @@ Medido:
 Comprobar el fichero al leerlo, en el constructor de \texttt{Data\allowbreak{}From\allowbreak{}File}: partir las filas con \texttt{split(\allowbreak{}",",\allowbreak{}\ -1)}, que conserva los valores vacíos, saltarse las líneas en blanco y, si una fila no tiene tantos valores como la cabecera, rechazar el fichero con una excepción de OpenMarkov que diga el fichero y la línea. Es el mismo sitio y la misma forma de avisar que pide el \hyperref[err:507]{error~507} para los ficheros que no se pueden leer.
 
 Prueba: con el fichero de la fila «female», la simulación no empieza y el aviso nombra el fichero y la línea 3; con una línea en blanco al final, la simulación se hace.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{659}
+\subsection[Añadir o quitar un enlace borra los árboles con sucesos y la exponencial a trozos]{En una red de sucesos, añadir o quitar un padre de un nodo cuya relación es «Tree with Events», «Tree with Excluded Events» o «Piecewise Exponential» cambia su relación por una uniforme, sin aviso, y la simulación la rechaza después; el error 99 hizo que otras relaciones de sucesos conserven sus números, pero no estas tres}\label{err:660}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.potential; org.openmarkov.core.action.base.linkEdits
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:603-646} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeWithEventsPotential.java} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeWithExcludedEventsPotential.java} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/PiecewiseExponentialPotential.java} \newline \path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/AddLinkEdit.java:224-228} \newline \path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/RemoveLinkEdit.java:127-130}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8e03ba2} (15-12-2026): una red de sucesos hecha en código que se simula (coste 14500); las ediciones que hace la ventana al trazar y al borrar un enlace (\texttt{Multi\allowbreak{}Add\allowbreak{}Link\allowbreak{}Edit}, \texttt{Remove\allowbreak{}Link\allowbreak{}Edit}), por el historial de deshacer; ocho ediciones sobre los tres tipos de relación. Después, lo que enseña el editor de la relación (con las mismas llamadas que hace), la simulación de un individuo se hace con el mismo motor que lanza «Cost-effectiveness analysis» (\texttt{DESInference}, por el constructor que usan sus pruebas), y Edit > Undo
+\fichakey{Esfuerzo}Medio (días)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:99]{error~99}, \hyperref[err:503]{error~503}, \hyperref[err:661]{error~661}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Add\allowbreak{}Link\allowbreak{}Edit} y \texttt{Remove\allowbreak{}Link\allowbreak{}Edit} cambian la relación del hijo por la que devuelven \texttt{add\allowbreak{}Variable} y \texttt{remove\allowbreak{}Variable}. La corrección del \hyperref[err:99]{error~99} hizo que conserven sus números las tablas de transiciones, las de distribuciones, el indicador, el valor fijo y los valores exactos. Los dos árboles con sucesos y la exponencial a trozos no redefinen esos métodos y usan los de \texttt{Potential} (líneas 603-646), que devuelven una relación uniforme nueva. El árbol corriente, «Tree/ADD», sí conserva su árbol cuando gana un padre (\texttt{Tree\allowbreak{}ADDPotential}, líneas 210-214).
+
+El usuario pierde el árbol o la tabla de tramos sin ningún aviso. El editor de la relación enseña «Uniform» con un panel vacío, y la simulación la rechaza con un mensaje que nombra el nodo. Edit > Undo lo devuelve todo.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+Tree with Events on Z: add V -> Z, add E2 -> Z, remove W -> Z           each: UniformPotential
+Tree with Excluded Events on X: add V -> X, remove Y -> X              each: UniformPotential
+Piecewise Exponential on E3: add E2 -> E3, add V -> E3, remove E2 -> E3 each: UniformPotential
+editor of the relation: «Uniform» selected, empty panel (EmptyPotentialPanel)
+simulation: The relation of Z is «Uniform», which the simulation cannot use; adding or removing a link may
+            have left it there. Choose another relation in the window of the node.
+Edit > Undo: the relation as before; the simulation gives cost 14500 again
+\end{Verbatim}
+
+Se vio al revisar el diseño de las redes de sucesos, el 15 de diciembre de 2026. La nota de cierre del \hyperref[err:99]{error~99} enumera las relaciones que conservan sus números y no nombra estas tres.
+\paragraph{Cómo arreglarlo}
+Que las tres redefinan \texttt{add\allowbreak{}Variable} y \texttt{remove\allowbreak{}Variable} con el criterio que se eligió en el \hyperref[err:99]{error~99}: un padre nuevo deja el árbol o los tramos como estaban (el árbol no pregunta por él); un suceso padre nuevo, en el árbol con sucesos, empieza con el árbol del primer suceso; sin un padre, queda la rama de su primer estado.
+
+Prueba: las ocho ediciones conservan la relación y la simulación da el mismo coste.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{660}
+\subsection[Añadir o quitar un estado deja uniformes a los hijos que son sucesos o tablas de transiciones]{En una red de sucesos, añadir o quitar un estado de un nodo de azar cambia por una uniforme la relación del nodo y la de todos sus hijos que no son utilidades, también los sucesos, las tablas de transiciones y los árboles con sucesos; la simulación los rechaza después de uno en uno, con un mensaje que habla de enlaces}\label{err:661}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/VariableStateOperations.java:263-287} \newline \path{gui/src/main/java/org/openmarkov/gui/component/DiscretizeTablePanel.java:720-733, 764-768}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8e03ba2} (15-12-2026): sobre \path{io/src/test/resources/DES-illness.pgmx}, el nodo Sex; sus hijos son el suceso Onset (tabla de distribuciones, como en el fichero), Ill (tabla de transiciones), el suceso Death y un nodo de azar Z (árboles con sucesos, puestos por la sonda); la edición que hacen los botones «Add» y «Remove» de la pestaña «Domain» (\texttt{Node\allowbreak{}State\allowbreak{}Edit}), por el historial de deshacer. Después, lo que enseña el editor de cada relación, la simulación de un individuo se hace con el mismo motor que lanza «Cost-effectiveness analysis» (\texttt{DESInference}, por el constructor que usan sus pruebas), y Edit > Undo
+\fichakey{Esfuerzo}Medio (días)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:288]{error~288}, \hyperref[err:99]{error~99}, \hyperref[err:503]{error~503}, \hyperref[err:660]{error~660}
+\end{ficha}
+\paragraph{Qué pasa}
+Cuando cambia el número de estados de un nodo, \texttt{Variable\allowbreak{}State\allowbreak{}Operations.\allowbreak{}set\allowbreak{}Uniform\allowbreak{}Potential} (líneas 263-275) da al nodo y a cada hijo que no es una utilidad una relación uniforme; las utilidades se libran desde el \hyperref[err:288]{error~288}. En una red de sucesos la relación uniforme no se puede simular, y aquí reciben una también los sucesos y los nodos con tabla de transiciones o con árbol con sucesos.
+
+El usuario pierde los números del nodo y de todos esos hijos sin ningún aviso. La simulación nombra un nodo cada vez: hay que elegir otra relación y volver a simular cinco veces. Y el mensaje dice que lo puede haber dejado así un enlace, que no es lo que ha pasado. Edit > Undo lo devuelve todo de una vez.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+DES-illness, node Sex, Domain, Add «other» (Remove «female» gives the same)
+  Sex, Onset (distribution table 2, 5, 3, 6), Ill (transition table 0, 1, 0, 1),
+  Death and Z (Tree with Events): each becomes UniformPotential
+  each editor: «Uniform» selected, empty panel
+  simulation: The relation of Sex is «Uniform», which the simulation cannot use; adding or removing a link
+              may have left it there. Choose another relation in the window of the node.
+  choosing a relation for the node named and simulating again: refused Sex, Onset, Ill, Death, Z (5 rounds)
+  Edit > Undo: the five relations back with their numbers; the network simulates
+\end{Verbatim}
+
+Se vio al revisar el diseño de las redes de sucesos, el 15 de diciembre de 2026.
+\paragraph{Cómo arreglarlo}
+Que las relaciones de sucesos ganen o pierdan el estado como en el \hyperref[err:99]{error~99} ganan o pierden un padre (el estado nuevo repite los números del primero; el que se quita se lleva los suyos), y que el aviso de la simulación nombre a la vez todos los nodos que no se pueden simular sin atribuirlo a un enlace.
+
+Prueba: añadir y quitar un estado de Sex en DES-illness deja una red que se simula, con los números de antes en los estados que siguen.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{661}
+\subsection[En una red de sucesos se ofrece «Hazard (Weibull)» en todos los nodos, y en el primer suceso la simulación da números equivocados sin aviso]{En una red de sucesos, la ventana ofrece la relación «Hazard (Weibull)» en todos los nodos: la decisión, los nodos de azar, los sucesos y las utilidades. Elegida en el primer suceso, la simulación sigue sin él y da resultados equivocados sin avisar; en otros nodos se para con un mensaje que no dice qué nodo es; y, aun bien configurada, el tiempo hasta el suceso sale siempre 0 o 1}\label{err:662}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, gui
+\fichakey{Paquete}org.openmarkov.core.model.network.potential; org.openmarkov.gui.desnets
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/WeibullHazardPotential.java:96-101, 320-365} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/EventRecord.java:135-145} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:348-382}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8e03ba2} (15-12-2026): sobre \path{io/src/test/resources/DES-illness.pgmx} con dos nodos numéricos añadidos (Age y Weight), la lista de relaciones que ofrece el editor de cada nodo (\texttt{Potential\allowbreak{}Utils.\allowbreak{}get\allowbreak{}Filtered\allowbreak{}Potential\allowbreak{}Classes} y el filtro de paneles de \texttt{Potential\allowbreak{}Edit\allowbreak{}Panel}); el panel de Weibull, construido sin ventana; y, con Weibull en cada nodo tal como lo deja «OK», la simulación de un individuo se hace con el mismo motor que lanza «Cost-effectiveness analysis» (\texttt{DESInference}, por el constructor que usan sus pruebas), o la de 20 individuos; la red guardada en el formato 1.0 y vuelta a abrir
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}Sí: en qué nodos de una red de sucesos tiene sentido la relación de Weibull
+\fichakey{Relacionados}\hyperref[err:6]{error~6}, \hyperref[err:23]{error~23}, \hyperref[err:582]{error~582}, \hyperref[err:663]{error~663}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Weibull\allowbreak{}Hazard\allowbreak{}Potential.\allowbreak{}validate} (líneas 96-101) acaba en «o la red es de sucesos», con un \texttt{FIXME} que lo reconoce, así que en una red de sucesos vale en cualquier nodo. Se ofrece en los 14 casos medidos. En las redes bayesianas y en los diagramas de influencia no se ofrece ninguna de las relaciones propias de las redes de sucesos.
+
+Su muestreo (\texttt{sample\allowbreak{}Conditioned\allowbreak{}Variable}, líneas 320-365) solo tiene sentido en un nodo de dos estados con una variable de tiempo: devuelve el índice de un estado (0, no ocurre en este ciclo; 1, ocurre) y busca un padre que se llame exactamente «Lambda». El motor de la simulación lee ese índice como el tiempo que falta para el suceso (\texttt{Event\allowbreak{}Record}, línea 141), y la comprobación que hace antes de simular (\texttt{DESInference}, líneas 348-382) la acepta, porque pregunta al mismo \texttt{validate}.
+
+Lo que ve el usuario. En el primer suceso, Onset, la simulación termina sin aviso y sin Onset: la excepción solo se escribe en la consola (\hyperref[err:663]{error~663}). En Death, Sex, Ill o QALY se para con un mensaje que no dice qué nodo. Con un padre temporal como variable de tiempo y otro llamado «Lambda», el suceso ocurre siempre en el tiempo 0 o en el 1. Con el padre llamado «Rate», \texttt{Invalid\allowbreak{}Argument\allowbreak{}Exception}, que el hilo de la simulación no recoge (leído en el código: sale «Unexpected error»). Guardar y abrir la conserva igual.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+offered «Hazard (Weibull)» in a DES network: 14 of 14 cases
+  the decision (as a policy); Sex (no parents); Ill (an event parent); the three events;
+  the five utilities; Age and Weight (numeric)
+Onset with Weibull, OK, one individual: no message; the console says «This potential has no time variable...»
+  cost 770, effectiveness 7.0       [with its own relation: cost 6420, effectiveness 4.8]
+Death, Sex, Ill or QALY with Weibull:
+  This potential has no time variable, and therefore hazard cannot be computed
+Onset with a temporal parent T[0] = 5 as time variable and a parent «Lambda» = 0.5, 20 individuals:
+  time of Onset: 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, ...   (always 0 or 1)
+the same with the parent named «Rate»: InvalidArgumentException (... a parent variable named Lambda ...)
+\end{Verbatim}
+
+Se vio al revisar el diseño de las redes de sucesos, el 15 de diciembre de 2026.
+\paragraph{Cómo arreglarlo}
+Que \texttt{validate} acepte en una red de sucesos solo los nodos que su muestreo sabe tratar, o ninguno, y que el motor no tome un índice de estado por un tiempo. En qué nodos de una red de sucesos tiene sentido esta relación es una decisión de modelado.
+
+Prueba: en DES-illness, «Hazard (Weibull)» no se ofrece donde no se puede simular.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{662}
+\subsection[Si falla la relación de un suceso sin sucesos padre, la simulación sigue sin él y no avisa]{Al empezar cada individuo, la simulación programa los sucesos que no tienen sucesos padre; si la relación de uno lanza una excepción, solo se escribe en la consola, el suceso no ocurre nunca y la ventana enseña resultados equivocados}\label{err:663}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.desnets
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/desnets/EventEvaluation.java:128-160} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:446-448, 473-475} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/ChanceEvaluation.java:181-183}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8e03ba2} (15-12-2026): sobre \path{io/src/test/resources/DES-illness.pgmx}, con la relación «Hazard (Weibull)» sin variable de tiempo en el suceso Onset, que no tiene sucesos padre (\hyperref[err:662]{error~662}); la simulación de un individuo se hace con el mismo motor que lanza «Cost-effectiveness analysis» (\texttt{DESInference}, por el constructor que usan sus pruebas)
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:662]{error~662}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Event\allowbreak{}Evaluation.\allowbreak{}update\allowbreak{}Orphan\allowbreak{}Events} (líneas 128-160) recoge \texttt{Open\allowbreak{}Markov\allowbreak{}Exception} y solo llama a \texttt{print\allowbreak{}Stack\allowbreak{}Trace} (líneas 155-156). Cualquier relación de un suceso sin sucesos padre que lance una excepción deja ese suceso sin ocurrir, y la simulación acaba y enseña unos resultados que no lo tienen en cuenta. La relación de Weibull del \hyperref[err:662]{error~662} es una manera de llegar; cualquier otra relación que falle al muestrear, también. Las excepciones al acumular utilidades (\texttt{DESInference}, líneas 446-448 y 473-475) y al calcular un nodo de azar (\texttt{Chance\allowbreak{}Evaluation}, líneas 181-183) se tratan igual (leído en el código, sin medir).
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+Onset with «Hazard (Weibull)» and no time variable, one individual:
+  no message; the console: «This potential has no time variable, and therefore hazard cannot be computed»
+  cost 770, effectiveness 7.0       [with its own relation: cost 6420, effectiveness 4.8]
+\end{Verbatim}
+
+Se vio al revisar el diseño de las redes de sucesos, el 15 de diciembre de 2026.
+\paragraph{Cómo arreglarlo}
+Que la excepción pare la simulación y llegue al usuario con el nombre del nodo, como las demás que la paran; y lo mismo en los otros sitios que la escriben en la consola.
+
+Prueba: con Weibull sin variable de tiempo en Onset, la simulación se para y el aviso nombra Onset.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{663}
+\subsection[Un nodo con «Tree with Events» cuyo padre cambia por otro suceso para la simulación]{En una red de sucesos, un nodo de azar con «Tree with Events» sobre un suceso y un nodo de azar se vuelve a calcular cuando otro suceso cambia ese nodo de azar, y la simulación se para con «There must be exactly 1 event in parents configuration, but there is 0.», sin decir qué nodo es; el error 105 lo corrigió para «Tree with Excluded Events»}\label{err:664}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.potential.treeadd
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeWithEventsPotential.java:175-190}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8e03ba2} (15-12-2026): una red de sucesos hecha en código: el nodo Z con «Tree with Events» sobre el suceso E1 y el nodo de azar Y; el suceso E2 cambia Y en el año 3; la simulación de un individuo se hace con el mismo motor que lanza «Cost-effectiveness analysis» (\texttt{DESInference}, por el constructor que usan sus pruebas)
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}Sí: qué valor toma el nodo cuando cambia un padre que no es un suceso
+\fichakey{Relacionados}\hyperref[err:105]{error~105}, \hyperref[err:96]{error~96}
+\end{ficha}
+\paragraph{Qué pasa}
+Cuando ocurre E2, el motor vuelve a calcular los nodos de azar que dependen de él, y entre ellos está Z, a través de Y. En la configuración de los padres de Z no ha ocurrido ninguno de sus sucesos, y \texttt{Tree\allowbreak{}With\allowbreak{}Events\allowbreak{}Potential.\allowbreak{}sample\allowbreak{}Conditioned\allowbreak{}Variable} lanza \texttt{There\allowbreak{}Must\allowbreak{}Be\allowbreak{}Just\allowbreak{}One\allowbreak{}Event\allowbreak{}In\allowbreak{}Configuration} (líneas 182-183). El \hyperref[err:105]{error~105} resolvió el mismo caso en «Tree with Excluded Events» preguntando a su árbol sin sucesos; «Tree with Events» no tiene un árbol así, tiene uno por cada suceso padre. El mensaje no nombra el nodo (que la ventana lo enseñe en el aviso de siempre se ha leído en el código).
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+Z: Tree with Events on E1 and Y; E2 changes Y at year 3; one individual
+  There must be exactly 1 event in parents configuration, but there is 0.
+\end{Verbatim}
+
+Se vio al medir el \hyperref[err:660]{error~660}, al revisar el diseño de las redes de sucesos, el 15 de diciembre de 2026.
+\paragraph{Cómo arreglarlo}
+Decidir qué vale Z cuando cambia un padre que no es un suceso y no ha ocurrido ninguno de sus sucesos: conservar el valor que tenía, o volver a calcularlo con el árbol del último de sus sucesos que ocurrió.
+
+Prueba: con la red de arriba, la simulación de un individuo termina y Z tiene el valor que se decida.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{664}
+\subsection[Un suceso «Always append» programado dos veces ocurre las dos en el último tiempo, más allá del horizonte o en NaN]{En una red de sucesos, un suceso con «Always append» que se programa otra vez antes de ocurrir no queda dos veces en la cola con sus dos tiempos: todas sus copias llevan el último tiempo calculado, aunque pase del horizonte o sea NaN; los años de vida ajustados por calidad pasan del máximo posible y los resultados salen NaN}\label{err:665}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.desnets
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/desnets/GenericEvaluation.java:71-74} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/EventRecord.java:37, 135-145} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/EventEvaluation.java:108-119, 143-153} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:442, 472} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/UtilityRecord.java:91} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:704-705, 1029-1030}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8e03ba2} (15-12-2026): cuatro redes de sucesos hechas en código, con horizonte de 10 años; QALY se acumula a 1 por año mientras Ill es «no» y a 0,6 cuando un suceso lo pone a «yes», y el coste se descuenta al 3\,\%; la simulación de un individuo se hace con el mismo motor que lanza «Cost-effectiveness analysis» (\texttt{DESInference}, por el constructor que usan sus pruebas) (y de 2000 en el último caso), con los tiempos de cada suceso leídos de la traza del propio programa; cada caso, con la casilla «Always append» marcada y sin marcar, junto a la cuenta hecha a mano
+\fichakey{Esfuerzo}Medio (días)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:34]{error~34}, \hyperref[err:284]{error~284}
+\end{ficha}
+\paragraph{Qué pasa}
+«Always append» (pestaña «Definition» de las propiedades de un suceso) promete que el suceso puede estar varias veces en la cola de sucesos, una por cada vez que se programe. Pero el motor tiene un solo registro por nodo (\texttt{Generic\allowbreak{}Evaluation}, líneas 71-74), con un solo tiempo (\texttt{Event\allowbreak{}Record}, línea 37, que se sobrescribe en la 141), y al programarlo otra vez mete en la cola el mismo objeto (\texttt{Event\allowbreak{}Evaluation}, líneas 108-119 y 143-153). Todas las copias llevan el último tiempo calculado. Si ese tiempo pasa del horizonte o es NaN, no entra en la cola, pero cambia el de las copias que ya estaban. El reloj toma ese tiempo (\texttt{DESInference}, línea 442), y la acumulación final hasta el horizonte (línea 472) recorre un intervalo negativo (\texttt{Utility\allowbreak{}Record}, línea 91).
+
+Lo que ve el usuario: el suceso ocurre a la vez todas las veces, en el último tiempo; si este pasa del horizonte, ocurre allí, y los años de vida ajustados por calidad suman más de lo posible (12 en un horizonte de 10). Con un indicador que da NaN a propósito (una probabilidad menor que 1, con parámetros válidos), el suceso no se anula, sino que su copia pasa a NaN, y las medias que recibe la ventana de resultados son NaN. Sin la casilla marcada, los cuatro casos dan lo que da la cuenta a mano.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+S1  P1 at 1 and P2 at 2 each schedule B 5 years later
+    by hand: B at 6 and 7; QALY 8.4; discounted cost 165.06
+    measured: B at 7, B at 7; QALY 8.8; discounted cost 162.62
+S2  A every year (linked to itself), each A schedules B 5 years later
+    by hand: B at 6, 7, 8, 9, 10; QALY 8.4; discounted cost 395.05
+    measured: B at 15 five times (past the horizon); QALY 12.0 (the maximum is 10); discounted cost 320.93
+S3  B: Tree with Events, 5 years after P1, Indicator with probability 0 after P2
+    by hand: B at 6; QALY 8.4
+    measured: B at NaN; QALY NaN; discounted cost NaN
+S4  as S2, Indicator with probability 0.5, 2000 individuals
+    measured: 1931 of 2000 individuals with QALY NaN; means received by the results window: NaN
+The four without «Always append»: as the calculation by hand (S4: 0 of 2000 with NaN)
+\end{Verbatim}
+
+Se vio al revisar el diseño de las redes de sucesos, el 15 de diciembre de 2026. Las otras entradas que nombran «Always append» (el \hyperref[err:34]{error~34}, el \hyperref[err:284]{error~284} y la \hyperref[nota:78]{nota~78}) no tratan de la simulación.
+\paragraph{Cómo arreglarlo}
+Que cada vez que se programa un suceso «Always append» entre en la cola una ocurrencia con su propio tiempo, en vez del registro del nodo, y que un tiempo NaN o más allá del horizonte no toque las que ya están.
+
+Prueba: los cuatro casos de arriba dan lo que da la cuenta a mano.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{665}
+\subsection[Una hoja de un árbol en un suceso que se deja como sale hace que el suceso ocurra en el tiempo 0, sin aviso]{En una red de sucesos, un suceso con la relación «Tree/ADD» recibe en cada hoja nueva una tabla, una relación que en un suceso no se puede elegir; una hoja que se deja así hace que el suceso ocurra en el tiempo 0, sin ningún aviso, porque la comprobación de antes de simular no mira las hojas}\label{err:666}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, gui
+\fichakey{Paquete}org.openmarkov.core.model.network.potential.treeadd; org.openmarkov.gui.desnets
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeADDPotential.java:90-100, 320-366} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/TablePotential.java:130, 704} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:348-372}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8e03ba2} (15-12-2026): una red de sucesos hecha en código, con horizonte de 10 años, el suceso terminal Onset con un padre Sex, y la lista de relaciones que ofrece el editor para Onset (las mismas llamadas que hace); «Tree/ADD» en Onset, con la hoja de «male» cambiada a «Delta» de 5 años y la de «female» como sale; 2000 individuos con el motor de la simulación
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:554]{error~554}, \hyperref[err:667]{error~667}
+\end{ficha}
+\paragraph{Qué pasa}
+«Tree/ADD» se ofrece para un suceso con un padre de azar. Cada hoja nueva del árbol es una \texttt{Table\allowbreak{}Potential} sobre el suceso (\texttt{Tree\allowbreak{}ADDPotential}, línea 97), una relación que el editor no deja elegir en un suceso (\texttt{Table\allowbreak{}Potential.\allowbreak{}validate}, línea 130). El editor de árboles enseña esa hoja como «Onset = event», sin número. La comprobación de antes de simular (\texttt{DESInference.\allowbreak{}check\allowbreak{}That\allowbreak{}Every\allowbreak{}Node\allowbreak{}Can\allowbreak{}Be\allowbreak{}Simulated}, líneas 348-372) solo mira la relación del nodo, no sus hojas. Al simular, la tabla sortea el índice de su único estado, 0, y el motor lo toma como el tiempo hasta el suceso: el suceso ocurre al empezar.
+
+Lo mismo pasa cuando ninguna rama del árbol cubre el valor del padre: el árbol devuelve 0 (líneas 320-366); medido con un padre numérico de valor 120 y una sola rama de 0 a 100. No se ha comprobado si la ventana deja llegar a ese caso.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+Onset: Tree/ADD on Sex; male leaf «Delta» 5 years; female leaf as created ("Onset = event")
+  check before simulating: accepted
+  2000 individuals: male QALY 8.0 (by hand 5 + 5 x 0.6 = 8.0); female QALY 6.0 (= Onset at time 0)
+no branch for the value of the parent (Age = 120, one branch [0, 100], Death terminal): QALY 0.0 instead of 5
+\end{Verbatim}
+
+Se vio al revisar el diseño de las redes de sucesos, el 15 de diciembre de 2026.
+\paragraph{Cómo arreglarlo}
+Que la hoja nueva de un árbol sobre un suceso sea una relación que el suceso admite, como el valor fijo que recibe un suceso nuevo, y que la comprobación de antes de simular mire también las hojas de los árboles.
+
+Prueba: en la red de arriba, la hoja nueva no hace ocurrir el suceso en el tiempo 0, y una hoja que no se puede simular se nombra antes de empezar.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{666}
+\subsection[Un suceso enlazado a sí mismo con tiempo 0 no termina nunca y agota la memoria]{En una red de sucesos, un suceso que es padre de sí mismo y cuyo tiempo hasta volver a ocurrir es 0 (un valor fijo de 0, que el panel admite, o una hoja de árbol que se deja como sale) se vuelve a programar en el mismo instante sin fin: la simulación no avanza, la memoria se agota y acaba en OutOfMemoryError}\label{err:667}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.desnets
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/desnets/EventEvaluation.java:73-91} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:323} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/DeltaPotentialPanel.java:138-150}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8e03ba2} (15-12-2026): una red de sucesos hecha en código con un suceso enlazado a sí mismo (como Checkup en DES-illness): con un «Delta» de 0, y con un árbol cuya hoja se deja como sale (\hyperref[err:666]{error~666}); la simulación de un individuo se hace con el mismo motor que lanza «Cost-effectiveness analysis» (\texttt{DESInference}, por el constructor que usan sus pruebas), en un hilo aparte para poder ver cuánto sortea y cuánta memoria usa
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:666]{error~666}, \hyperref[err:554]{error~554}
+\end{ficha}
+\paragraph{Qué pasa}
+El dominio de un suceso es {[}0, ∞), así que el panel del valor fijo admite 0 (\texttt{Delta\allowbreak{}Potential\allowbreak{}Panel}, líneas 138-150). Un suceso que es su propio padre se vuelve a programar cada vez que ocurre (\texttt{Event\allowbreak{}Evaluation}, líneas 73-91); con un tiempo de 0 ocurre otra vez en el mismo instante, el reloj no avanza nunca hasta el horizonte, y cada vuelta deja algo en memoria. La simulación de un solo individuo no termina. Cancelar solo se mira entre un individuo y el siguiente (\texttt{DESInference}, línea 323; leído en el código), así que la barra de progreso se queda parada hasta que falta la memoria.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+self-loop event with an untouched tree leaf (time 0), one individual, maximum memory 512 MB:
+  after 1 s: sampled 5.4 million times, 317 MB in use
+  after 3 s: sampled 16.0 million times, 477 MB
+  after 6 s: sampled 18.0 million times, 499 MB; then OutOfMemoryError: Java heap space
+self-loop event with «Delta» 0, maximum memory 128 MB: OutOfMemoryError after 0.8 s
+\end{Verbatim}
+
+Se vio al revisar el diseño de las redes de sucesos, el 15 de diciembre de 2026. El \hyperref[err:554]{error~554} ya dice que un tiempo de 0 hace que el suceso ocurra al empezar; no trata del suceso que es su propio padre.
+\paragraph{Cómo arreglarlo}
+Que la simulación no deje que un suceso enlazado a sí mismo vuelva a ocurrir en el mismo instante (o que lo rechace antes de empezar con un aviso que nombre el nodo), y que cancelar se mire también dentro de un individuo.
+
+Prueba: con el «Delta» de 0 en el suceso enlazado a sí mismo, la simulación termina o avisa, sin agotar la memoria.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Abrir y guardar redes}\label{sec:ficheros}
@@ -33839,6 +34175,7 @@ cambia algo (por ejemplo, un código que hoy no llama nadie empieza a usarse), s
 \textbf{205}\phantomsection\label{nota:205} & \textbf{Una línea de la tabla de distribuciones busca la parametrización en la lista de distribuciones}\newline \texttt{Distribution\allowbreak{}Table\allowbreak{}Potential\allowbreak{}Panel.\allowbreak{}get\allowbreak{}Jc\allowbreak{}Parametrization} (línea 166) hace \texttt{jc\allowbreak{}Distribution.\allowbreak{}set\allowbreak{}Selected\allowbreak{}Item(\allowbreak{}tte\allowbreak{}Table\allowbreak{}Potential.\allowbreak{}get\allowbreak{}Parametrization\allowbreak{}Name())}: pone el nombre de una parametrización en la lista de distribuciones. La lista no tiene ese elemento, y una lista que no se puede escribir no cambia su selección por uno que no tiene, así que la línea no hace nada. Arreglo: quitarla. \\[3pt]
 \textbf{206}\phantomsection\label{nota:206} & \textbf{La tabla de agentes y la de criterios de decisión no guardan su prefijo de claves}\newline El constructor de \texttt{Advanced\allowbreak{}Properties\allowbreak{}Table\allowbreak{}Panel} (línea 39) recibe \texttt{new\allowbreak{}Key\allowbreak{}Prefix} y no lo guarda, así que \texttt{key\allowbreak{}Prefix} (línea 33) se queda en \texttt{null} en sus dos hijas, \texttt{Network\allowbreak{}Agents\allowbreak{}Table\allowbreak{}Panel} y \texttt{Decision\allowbreak{}Criteria\allowbreak{}Table\allowbreak{}Panel}, y \texttt{get\allowbreak{}Key\allowbreak{}String} (línea 132) daría «null0», «null1»\ldots{} Hoy no se ve: medido el 10-12-2026 en la ventana, en una pantalla aparte, la tabla de criterios de dos redes solo enseña sus dos columnas, «Criterion» y «Unit». Arreglo: guardar el prefijo, o quitar el parámetro si la columna de claves no hace falta. \\[3pt]
 \textbf{213}\phantomsection\label{nota:213} & \textbf{El dominio estándar de una variable numérica tiene un indicador de lado de más}\newline Al escoger un dominio estándar, como «[0,1]», en la pestaña del dominio, \texttt{Node\allowbreak{}Domain\allowbreak{}Values\allowbreak{}Table\allowbreak{}Panel.\allowbreak{}partitioned\allowbreak{}Interval\allowbreak{}Of} (línea 1173) hace la lista de a qué lado pertenece cada límite con \texttt{new boolean{[}2 + partition\allowbreak{}Values.\allowbreak{}length - 1{]}}: uno más que límites, tres para los dos de «[0,1]». El de más es copia del último. \texttt{Partitioned\allowbreak{}Interval} dice que las dos listas miden lo mismo (línea 22), pero no lo comprueba. Hoy no se nota: ni la tabla, ni el escritor del .pgmx, que recorre los límites, ni la búsqueda del tramo en que cae un número leen el de más, y al guardar y abrir la red el dominio vuelve con dos. Solo \texttt{Partitioned\allowbreak{}Interval.\allowbreak{}equals} (líneas 294-317) compara también la longitud, así que el dominio recién escogido no es igual al mismo dominio leído de un fichero; no se ha encontrado código que los compare. Medido el 11-12-2026 sin ventana con el código de \texttt{c8c50e72} y el generador \texttt{Domain\allowbreak{}Table.\allowbreak{}java} de la versión en C++ y Qt, donde se vio: los siete dominios estándar quedan con tres indicadores. Arreglo: \texttt{new boolean{[}partition\allowbreak{}Values.\allowbreak{}length{]}}. \\[3pt]
+\textbf{219}\phantomsection\label{nota:219} & \textbf{La exponencial a trozos pide más números aleatorios de los que usa}\newline \texttt{Piecewise\allowbreak{}Exponential\allowbreak{}Potential.\allowbreak{}num\allowbreak{}Random\allowbreak{}Numbers\allowbreak{}Needed} (líneas 235-237) pide tantos como tramos, y \texttt{sample\allowbreak{}Conditioned\allowbreak{}Variable} solo usa el primero (línea 264). Medido sin ventana con el código de \texttt{c8e03ba2}: con uno o con tres números da la misma muestra, y la media de 20\,000 individuos es la misma dentro y fuera de un «Tree with Events», que pide solo uno. No cambia ningún resultado. Se vio al revisar el diseño de las redes de sucesos (15-12-2026). \\[3pt]
 \end{longtable}
 
 \subsection*{Defectos que hoy no alcanza nadie}\addcontentsline{toc}{subsection}{Defectos que hoy no alcanza nadie}
@@ -33924,6 +34261,8 @@ cambia algo (por ejemplo, un código que hoy no llama nadie empieza a usarse), s
 \textbf{199}\phantomsection\label{nota:199} & \textbf{\texttt{VETemporal\allowbreak{}Evolution} escribe el modelo de Markov dos veces}\newline \texttt{VETemporal\allowbreak{}Evolution.\allowbreak{}resolve} escribe el modelo hasta el horizonte (\texttt{Task\allowbreak{}Utilities.\allowbreak{}expand\allowbreak{}Network}, línea 43) y pasa el resultado a un \texttt{VEPropagation}, cuya preparación (\texttt{VEPropagation.\allowbreak{}prepare}, línea 174, que llama a \texttt{Variable\allowbreak{}Elimination.\allowbreak{}general\allowbreak{}Preprocessing}, línea 84) lo vuelve a escribir: la red escrita sigue siendo un MID, sin la restricción \texttt{Only\allowbreak{}Atemporal\allowbreak{}Variables}, así que la pregunta de si hay que escribirla contesta que sí. La segunda vez no añade ningún ciclo, porque ya están todos, pero copia la red entera y la recorre de nuevo; y si algo va mal, nombra nodos que hizo la primera. Medido el 15-10-2026 con «Age {[}0{]}» con una tabla, «Treatment {[}1{]}» con «Same as previous» sin nada que copiar y horizonte 2: \texttt{Temporal\allowbreak{}Net\allowbreak{}Operations.\allowbreak{}expand\allowbreak{}Network} escribe el modelo sin quejarse, y \texttt{VETemporal\allowbreak{}Evolution} se niega con ««Treatment {[}2{]}» is «Same as previous», but no earlier cycle has a relation for it to copy», desde \texttt{compact\allowbreak{}Network} llamada por \texttt{general\allowbreak{}Preprocessing}; «Treatment {[}2{]}» es la copia que hizo la primera escritura (ver \hyperref[err:261]{error~261}). No cambia ningún número: en las redes medidas, \texttt{VETemporal\allowbreak{}Evolution} y \texttt{MIDTemporal\allowbreak{}Evolution}, que escribe el modelo una sola vez, dan los mismos valores bit a bit. Hoy no lo alcanza nadie desde la aplicación: la ventana de la evolución temporal usa \texttt{MIDTemporal\allowbreak{}Evolution}, y el único sitio de la interfaz que crea una \texttt{VETemporal\allowbreak{}Evolution} es \texttt{Trace\allowbreak{}Temporal\allowbreak{}Evolution\allowbreak{}Dialog.\allowbreak{}create\allowbreak{}Excel(\allowbreak{}Prob\allowbreak{}Net,\allowbreak{}\ Evidence\allowbreak{}Case,\allowbreak{}\ Variable)} (líneas 722-759), al que no llama nadie; queda la ayuda de pruebas \texttt{Inference\allowbreak{}Tests\allowbreak{}Tools}. Si vuelve a usarse, bastaría con que \texttt{resolve} no escriba el modelo y deje que lo haga la propagación. \\[3pt]
 \textbf{207}\phantomsection\label{nota:207} & \textbf{\texttt{Partitioned\allowbreak{}Interval.\allowbreak{}get\allowbreak{}Belongs\allowbreak{}To} devuelve las palabras «left» y «right» y solo la usa una prueba}\newline \texttt{Partitioned\allowbreak{}Interval.\allowbreak{}get\allowbreak{}Belongs\allowbreak{}To(int)} (línea 203), en \texttt{core}, devuelve «left» o «right», las palabras con que el .pgmx dice a qué lado pertenece un límite. Desde \texttt{771ef693}, el lector y el escritor toman esas palabras del vocabulario del formato, y ningún código principal llama a este método; solo \texttt{The\allowbreak{}Side\allowbreak{}Of\allowbreak{}An\allowbreak{}Infinite\allowbreak{}Limit\allowbreak{}Is\allowbreak{}Not\allowbreak{}Read\allowbreak{}Test} (líneas 77-78). Arreglo: que la prueba use \texttt{get\allowbreak{}Belongs\allowbreak{}To\allowbreak{}Left\allowbreak{}Side} y quitar el método. \\[3pt]
 \textbf{216}\phantomsection\label{nota:216} & \textbf{La marginalización de un análisis de coste-efectividad toma, para cada estado, la intervención de otro intervalo, pero nadie la llama}\newline \texttt{CEAlgebra.\allowbreak{}marginalize} (línea 326), que es pública, no tiene ninguna llamada, ni en el código ni en las pruebas; solo ella llama a \texttt{add\allowbreak{}Marginalize} (línea 450). Ahí, \texttt{strategy\allowbreak{}Trees} guarda la intervención de cada intervalo del resultado (líneas 469 y 513), pero se lee con el número de cada estado de la variable que se elimina (línea 498), cuando la intervención de ese estado en el intervalo es \texttt{interventions\allowbreak{}Interval{[}partition\allowbreak{}Index{]}}. Así, el árbol de cada intervalo junta estados y pone en sus ramas intervenciones que no son las suyas, y con más estados que intervalos la lectura se saldría de la lista. Se vio al separar la estrategia óptima de los árboles de la red (\texttt{88936337}), que cambió el tipo de esas dos variables. Propuesta: borrar los dos métodos o, si se van a usar, leer \texttt{interventions\allowbreak{}Interval}. \\[3pt]
+\textbf{217}\phantomsection\label{nota:217} & \textbf{La distribución univariante no dice nunca que tiene incertidumbre}\newline \texttt{Univariate\allowbreak{}Distr\allowbreak{}Potential} hereda de \texttt{Table\allowbreak{}With\allowbreak{}Events}, cuyo \texttt{is\allowbreak{}Uncertain} devuelve siempre falso (línea 499) y tapa el de la interfaz \texttt{Uncertainty\allowbreak{}Carrier}. Medido sin ventana con el código de \texttt{c8e03ba2}: con incertidumbre puesta en código, \texttt{get\allowbreak{}Uncertain\allowbreak{}Values} la devuelve, pero \texttt{is\allowbreak{}Uncertain} dice que no, el menú del análisis de sensibilidad queda apagado y el escritor no la guarda. Nadie llega desde la ventana: su panel no tiene el menú de la incertidumbre y \texttt{Uncertain\allowbreak{}Values\allowbreak{}Edit} la rechaza; y un fichero escrito a mano la pierde al leerlo (\hyperref[err:377]{error~377}). Se vio al revisar el diseño de las redes de sucesos (15-12-2026). \\[3pt]
+\textbf{218}\phantomsection\label{nota:218} & \textbf{Los paneles de las tablas de transiciones y de distribuciones cambian la relación del nodo al construirse}\newline \texttt{Transition\allowbreak{}Table\allowbreak{}Potential\allowbreak{}Panel.\allowbreak{}replace\allowbreak{}Uniform} (líneas 33-39) y el constructor de \texttt{Distribution\allowbreak{}Table\allowbreak{}Potential\allowbreak{}Panel} (líneas 65-69) ponen en el nodo una relación nueva, sin edición que se pueda deshacer, cuando la que tiene no es de su clase. Nunca pasa: el editor elige el panel por la clase de la relación (\texttt{Potential\allowbreak{}Panel\allowbreak{}Manager.\allowbreak{}create\allowbreak{}Potential\allowbreak{}Panel}), y una relación uniforme recibe el panel vacío; medido sin ventana con el código de \texttt{c8e03ba2} al comprobar el \hyperref[err:661]{error~661}. \\[3pt]
 \end{longtable}
 
 \subsection*{Fuera de alcance por decisión de equipo}\addcontentsline{toc}{subsection}{Fuera de alcance por decisión de equipo}
