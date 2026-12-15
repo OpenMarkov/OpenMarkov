@@ -44,4 +44,17 @@ class TheLimitsOfTheIntervalsAreShownWithTheDecimalsOfThePrecisionTest {
         assertEquals(List.of("0.00", "10.00", "3.14", "2.50", "1234.00"), shown("0.01"));
         assertEquals("3.1400000000", shown("1.0E-10").get(2));
     }
+
+    @Test void aLimitOfTenMillionOrMoreIsShownWithAllItsDigits() {
+        assertEquals(List.of("20000000.0", "-20000000.0"),
+                     Arrays.asList(DiscretizeTablePanel.convertToStringLimitValues(new double[]{ 2e7, -2e7 }, "0.1")));
+        assertEquals("123456789.00",
+                     DiscretizeTablePanel.convertToStringLimitValues(new double[]{ 123456789 }, "0.01")[0]);
+        assertEquals("20000000.0000",
+                     DiscretizeTablePanel.convertToStringLimitValues(new double[]{ 2e7 }, "1.0E-4")[0]);
+    }
+
+    @Test void aLimitBelowOneThousandthIsShownWithoutExponent() {
+        assertEquals("0.0005", DiscretizeTablePanel.convertToStringLimitValues(new double[]{ 0.0005 }, "1.0E-4")[0]);
+    }
 }

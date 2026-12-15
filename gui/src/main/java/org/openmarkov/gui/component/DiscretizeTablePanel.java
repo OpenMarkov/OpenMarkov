@@ -51,6 +51,7 @@ import java.awt.Component;
 import java.awt.event.ActionEvent;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
+import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -599,7 +600,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
             } else if (asTheyAre) {
                 tableLimits[i] = Double.toString(limits[i]);
             } else {
-                rounded = Double.toString(limits[i]);
+                rounded = BigDecimal.valueOf(limits[i]).toPlainString();
                 // adding final zeros
                 int roundedStringDecimalPlace = rounded.indexOf('.');
                 if (roundedStringDecimalPlace == -1) {
