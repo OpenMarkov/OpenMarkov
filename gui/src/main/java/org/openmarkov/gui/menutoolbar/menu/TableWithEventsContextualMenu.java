@@ -29,14 +29,6 @@ public class TableWithEventsContextualMenu extends ContextualMenu {
      * Static field for serializable class.
      */
     private static final long serialVersionUID = 8556550568033250304L;
-//	/**
-//	 * Object that represents the item 'Set'.
-//	 */
-//	private JMenuItem setImpossibleMenuItem = null;
-//	/**
-//	 * Object that represents the item 'Unset'.
-//	 */
-//	private JMenuItem unsetImpossibleMenuItem = null;
     
     /**
      * Selected to introduce a formula instead of a number
@@ -67,51 +59,10 @@ public class TableWithEventsContextualMenu extends ContextualMenu {
      */
     private void initialize(boolean setAddFunction) {
 
-//		add(getSetImpossibleMenuItem());
-//		add(getUnsetImpossibleMenuItem());
         if (setAddFunction) {
             add(getAddFunctionMenuItem());
         }
     }
-
-
-//	/**
-//	 * This method initializes assignMenuItem.
-//	 *
-//	 * @return a new 'Assign' menu item.
-//	 */
-//	private JMenuItem getSetImpossibleMenuItem() {
-//
-//		if (setImpossibleMenuItem == null) {
-//			//TODO Use new unsetImpossibleMenuItem = new LocalizedMenuItem(MenuItemNames.UNCERTAINTY_REMOVE_MENUITEM,
-//			//					ActionCommands.UNCERTAINTY_REMOVE);
-//			setImpossibleMenuItem = new LocalizedMenuItem(MenuItemNames.SET_IMPOSSIBLE_CONFIGURATION_MENUITEM,
-//					ActionCommands.SET_IMPOSSIBLE_CONFIGURATION);
-//			setImpossibleMenuItem.addActionListener(listener);
-//		}
-//
-//		return setImpossibleMenuItem;
-//
-//	}
-
-
-//	/**
-//	 * This method initializes UnsetImpossibleMenuItem.
-//	 *
-//	 * @return a new 'Unset Impossible Configuration' menu item.
-//	 */
-//	private JMenuItem getUnsetImpossibleMenuItem() {
-//		//TODO Use new unsetImpossibleMenuItem = new LocalizedMenuItem(MenuItemNames.UNCERTAINTY_REMOVE_MENUITEM,
-//		//					ActionCommands.UNCERTAINTY_REMOVE)
-//		if (unsetImpossibleMenuItem == null) {
-//			unsetImpossibleMenuItem = new LocalizedMenuItem(MenuItemNames.UNSET_IMPOSSIBLE_CONFIGURATION_MENUITEM	,
-//					ActionCommands.UNSET_IMPOSSIBLE_CONFIGURATION);
-//			unsetImpossibleMenuItem.addActionListener(listener);
-//		}
-//
-//		return unsetImpossibleMenuItem;
-//
-//	}
     
     /**
      * Returns the item 'Add Function', creating it the first time.
@@ -131,31 +82,6 @@ public class TableWithEventsContextualMenu extends ContextualMenu {
     }
 
 
-//	/**
-//	 * Returns the component that corresponds to an action command.
-//	 *
-//	 * @param actionCommand action command that identifies the component.
-//	 * @return a components identified by the action command.
-//	 */
-//	@Override public JComponent getJComponentActionCommand(String actionCommand) {
-//
-//		JComponent component = null;
-//
-//        switch (actionCommand) {
-//            case ActionCommands.SET_IMPOSSIBLE_CONFIGURATION:
-//                component = setImpossibleMenuItem;
-//                break;
-//            case ActionCommands.UNSET_IMPOSSIBLE_CONFIGURATION:
-//                component = unsetImpossibleMenuItem;
-//                break;
-//			case ActionCommands.ADD_FUNCTION:
-//				component = unsetImpossibleMenuItem;
-//				break;
-//        }
-//
-//		return component;
-//
-//	}
     
     /**
      * Returns the component that corresponds to an action command.

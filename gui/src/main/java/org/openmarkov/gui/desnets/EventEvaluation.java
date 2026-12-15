@@ -65,7 +65,6 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
      * Computes again the time of occurrence of each event child of {@code eventHappened}, the event itself last if it
      * is its own child, and puts in the queue, sorted by time of occurrence, those that occur within the time horizon.
      * An event that is not always appended replaces the events with the same name in the queue.
-     * FIXME what to do with impossibleConfiguration
      *
      * @param eventHappened - Event happened data
      */

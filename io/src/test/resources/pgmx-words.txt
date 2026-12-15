@@ -185,7 +185,6 @@ Product
 Same as previous
 Sum
 Table
-TableWithEvents
 TransitionTable
 Tree with Events
 Tree with Excluded Events

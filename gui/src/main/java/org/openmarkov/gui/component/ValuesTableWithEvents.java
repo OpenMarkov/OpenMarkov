@@ -128,8 +128,6 @@ public class ValuesTableWithEvents extends ValuesTable {
     protected TablePotential tablePotential = null;
     protected TableWithFunctions tableWithFunctions = null;
 
-//	private ArrayList<Configuration> impossibleConfigurations;
-    
     
     protected ProbNet probNet;
     /**
@@ -175,7 +173,6 @@ public class ValuesTableWithEvents extends ValuesTable {
         
         tablePotential = tableWithEvents.getTablePotential();
         tableWithFunctions = tableWithEvents.getTableWithFunctions();
-//		setImpossibleConfigurations(tableWithEvents.getImpossibleConfigurations());
         //
         if (modifiable) {
             int numRowsModel = tableWithEventsModel.getRowCount();
@@ -209,7 +206,6 @@ public class ValuesTableWithEvents extends ValuesTable {
         //Adding the initialisation of getEventTablePotential
         
         tablePotential = this.tableWithEvents.getTablePotential();
-//		setImpossibleConfigurations(this.tableWithEvents.getImpossibleConfigurations());
         //
         if (modifiable) {
             int numRowsModel = tableWithEventsModel.getRowCount();
@@ -728,12 +724,4 @@ public class ValuesTableWithEvents extends ValuesTable {
             }
         });
     }
-
-//	public ArrayList<Configuration> getImpossibleConfigurations() {
-//		return impossibleConfigurations;
-//	}
-//
-//	public void setImpossibleConfigurations(ArrayList<Configuration> impossibleConfigurations) {
-//		this.impossibleConfigurations = impossibleConfigurations;
-//	}
 }

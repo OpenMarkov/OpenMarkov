@@ -37,7 +37,6 @@ import java.util.Map;
  */
 
 public class DistributionTablePotential extends Potential implements DESSimulablePotential {
-//        implements ImpossibleConfiguration {
 
 
     /**

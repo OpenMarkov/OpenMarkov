@@ -335,7 +335,6 @@ public class MainPanelListenerAssistant extends WindowAdapter
                  ActionCommands.CHANGE_ACTIVE_CLASS,
                  ActionCommands.ZOOM_PREFIX, ActionCommands.NODES, ActionCommands.ZOOM,
                  ActionCommands.OBJECT_SELECTION,
-                 ActionCommands.SET_IMPOSSIBLE_CONFIGURATION, ActionCommands.UNSET_IMPOSSIBLE_CONFIGURATION,
                  ActionCommands.ADD_FUNCTION -> defaultActionOnCommand(e, actionCommand, actionCommandConstant);
             case null -> defaultActionOnCommand(e, actionCommand, actionCommandConstant);
         }

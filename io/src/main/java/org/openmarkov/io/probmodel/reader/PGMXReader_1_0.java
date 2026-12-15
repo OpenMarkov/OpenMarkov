@@ -323,7 +323,6 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
         checkNumberOfValues(table.length, potential.getTablePotential().getValues().length,
                             relationOf(variables), xmlRootTable);
         potential.getTablePotential().setValues(table);
-        //            addImpossibleConfigurations(xmlPotential, probNet, potential);
         return potential;
         
     }
@@ -374,7 +373,6 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
             this.addFunctionValues(xmlPotential, potential);
             
         }
-        //            addImpossibleConfigurations(xmlPotential, probNet,  potential);
         return potential;
         
     }
@@ -396,58 +394,6 @@ public class PGMXReader_1_0 extends PGMXReader_0_2 {
                  .setFunctionValues(sFunctionValues.stream().toArray(String[]::new));
     }
     
-    //    /**
-    //     * Reads impossible configurations from potentials implementing the ImpossibleConfiguration interface
-    //     * TODO change configurations for being used by all potentials with ImpossibleConfigurations
-    //     * TODO create the strings variables
-    //     * @param xmlPotential
-    //     * @param probNet
-    //     * @param potentialWithImpossibleConfigurations
-    //     */
-    //    private void addImpossibleConfigurations(Element xmlPotential, ProbNet probNet, ImpossibleConfiguration potentialWithImpossibleConfigurations) {
-    //        List<Configuration> impossibleConfigurations = potentialWithImpossibleConfigurations.getImpossibleConfigurations();
-    //        Element eICs = xmlPotential.getChild("ImpossibleConfigurations");
-    //
-    //        if (eICs != null) {
-    //            List<Element> iCElements = eICs.getChildren();
-    //            for (Element iC : iCElements) {
-    //                List<Element> eFindings = iC.getChildren();
-    //                List<Finding> configuration = new ArrayList<Finding>();
-    //                for (Element eFinding : eFindings) {
-    //                    String variableName = eFinding.getAttribute("variable").getValue();
-    //                    String stateName = eFinding.getAttribute("state").getValue();
-    //                    Variable variable = null;
-    //                    State state = null;
-    //                    try {
-    //                        //TODO Change; think about configurations/EvidenceCases and make it independant from potential
-    //                        if (variableName.compareTo("Events") ==0){
-    //                            List<Variable> variables=null;
-    //                            if (potentialWithImpossibleConfigurations instanceof TransitionTablePotential) {
-    //                               variables = ((TransitionTablePotential) potentialWithImpossibleConfigurations).getTablePotential().getVariables();
-    //                          } else if   (potentialWithImpossibleConfigurations instanceof DistributionTablePotential){
-    //                               variables = ((DistributionTablePotential) potentialWithImpossibleConfigurations).getTableWithEvents().getTablePotential().getVariables();
-    //                          }
-    //                          variable = variables.stream().filter(v -> v.getName().equals("Events"))
-    //                                  .findAny()
-    //                                  .orElse(null);
-    //                        } else
-    //                            variable = probNet.getVariable(variableName);
-    //                             state = variable.getState(stateName);
-    
-    // //                    } catch (NodeNotFoundException e) {
-    // //                        e.printStackTrace();
-    // //                    } catch (InvalidStateException e) {
-    // //                        e.printStackTrace();
-    //                    } catch (Exception e){
-    //                        e.printStackTrace();
-    //                    }
-    //
-    //                    configuration.add(new Finding(variable, state));
-    //                }
-    //                impossibleConfigurations.add(new Configuration(configuration));
-    //            }
-    //        }
-    //    }
     protected Potential getIncrementPotential
     (Element xmlPotential, ProbNet probNet, PotentialRole xmlRole, List<Variable> variables) {
         return new IncrementPotential(variables, xmlRole);

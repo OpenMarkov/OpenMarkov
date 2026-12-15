@@ -552,16 +552,6 @@ public class MenuItemNames {
 	public static final String EDIT_LOG_MENUITEM = EDIT_MENU + ".Log";
 	
 	/**
-	 * String database token for the TTE contextual menu item Set impossible configuration.
-	 */
-	public static final String SET_IMPOSSIBLE_CONFIGURATION_MENUITEM = "ImpossibleConfiguration.Set" ;
-	
-	/**
-	 * String database token for the TTE contextual menu item Set possible configuration.
-	 */
-	public static final String UNSET_IMPOSSIBLE_CONFIGURATION_MENUITEM = "ImpossibleConfiguration.UnSet";
-	
-	/**
 	 * String database token for the item 'Add Function' of the contextual menu of a table with events.
 	 */
 	public static final String ADD_FUNCTION = "AddFunction";

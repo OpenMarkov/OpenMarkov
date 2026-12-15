@@ -11,7 +11,6 @@ import org.junit.jupiter.api.Test;
 import org.openmarkov.core.model.network.potential.ExternalPotential;
 import org.openmarkov.core.model.network.potential.IncrementPotential;
 import org.openmarkov.core.model.network.potential.Potential;
-import org.openmarkov.core.model.network.potential.TableWithEvents;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.dialog.common.PotentialPanelManager;
@@ -31,12 +30,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @Tag(TestSpeed.FAST)
 class EveryKindOfPotentialHasAPanelTest {
 
-    /**
-     * {@code ExternalPotential} and {@code IncrementPotential} have no panel, so the dialog never offers them;
-     * {@code TableWithEvents} is never offered either, because its {@code validate} always says no.
-     */
+    /** {@code ExternalPotential} and {@code IncrementPotential} have no panel, so the dialog never offers them. */
     private static final Set<Class<? extends Potential>> WITHOUT_A_PANEL = Set.of(
-            ExternalPotential.class, IncrementPotential.class, TableWithEvents.class);
+            ExternalPotential.class, IncrementPotential.class);
 
     @Test void everyKindOfPotentialHasAPanelOrIsNamedHere() {
         Set<Class<? extends Potential>> withoutAPanel = PotentialUtils.POTENTIAL_CLASSES.stream()

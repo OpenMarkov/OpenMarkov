@@ -71,20 +71,6 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 	 */
 	private TreeMap<Double,Double> inverseAProduct;
 
-	/**
-	 * log(1-p_0), ..., log(1-p_i), ..., log(1- p_n)
-	 */
-	private double[] logProbs;
-
-
-	/**
-	 * a_i = (1-p_i)^(t_i+1-t_i), or e^(-rate_i*(t_i+1-t_i)) with rates
-	 * Product(a_i) = a_0*a_1*...*a_i
-	 * Log(Product(a_i)) = log(a_0*a_1*...*a_i)
-	 */
-	private double[] aLogProduct;
-
-
 //	/**
 //	 * Represent the product needed for computing the survival function in the interval [time_i, time_i+1)
 //	 * TreeMap with pairs <time_i,
@@ -92,12 +78,6 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 //	 *
 //	 */
 //	 private final TreeMap<Double, Double> survivalProduct = new TreeMap<>();
-
-	/**
-	 * TreeMap with pairs {@code <key=(1-prob_i)^(time_i+1 -time_i)*(1-prob_i-1)^(time_i - time_i-1)*...*(1-prob_0)^(time_1 - time_0),log(key)>}
-	 * from time_0 to time_n-1
-	 */
-	 private TreeMap<Double,Double> survivalProductLog;
 
 	/**
 	 * Formula on the parents that gives the time in the table from which the time to event is
@@ -356,14 +336,6 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 	/** Returns the parents that are numeric or events. */
 	public List<Variable> getNumericVariables() {
 		return numericVariables;	}
-
-	/**
-	 * Does nothing: the table, a {@code TreeMap}, always keeps the intervals ordered by their lower
-	 * bound.
-	 */
-	public void sort(){
-
-	}
 
 	/**
 	 * TreeMap with pairs {@code <lower_bound_interval, probability_per_time_unit>}, or

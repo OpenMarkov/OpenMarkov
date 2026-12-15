@@ -211,10 +211,6 @@ public enum ActionCommands {
     UNCERTAINTY_EDIT("Uncertainty.Edit"),
     /** Action invoked when the user wants to remove uncertainty on potential */
     UNCERTAINTY_REMOVE("Uncertainty.Remove"),
-    /** Action invoked when the user wants to establish a configuration as impossible in a TTE potential */
-    SET_IMPOSSIBLE_CONFIGURATION("ImpossibleConfiguration.Set"),
-    /** Action invoked when the user wants to establish a configuration as possible in a TTE potential */
-    UNSET_IMPOSSIBLE_CONFIGURATION("ImpossibleConfiguration.UnSet"),
     /** Action invoked when the user wants add a function in a Table With Events */
     ADD_FUNCTION("AddFunction"),
     /** Action invoked when the user wants to log temporal evolution */

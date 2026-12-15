@@ -26,7 +26,6 @@ import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManage
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.type.DESNetworkType;
-import org.openmarkov.java.cloneUtils.CloneUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -122,7 +121,6 @@ public class UnivariateDistrPotential extends TableWithEvents
         distributionTableVariables.set(0, pseudoVariableDistribution);
         getDistributionTable().setVariables(distributionTableVariables);
         
-        this.impossibleConfigurations = CloneUtils.safeClone(potential.impossibleConfigurations);
         this.tableVariables = new ArrayList<>(potential.tableVariables);
     }
     

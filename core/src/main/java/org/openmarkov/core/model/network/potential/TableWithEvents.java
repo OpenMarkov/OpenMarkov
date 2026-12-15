@@ -4,10 +4,8 @@ import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.inference.InferenceOptions;
-import org.openmarkov.core.model.network.Configuration;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
-import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
@@ -36,7 +34,6 @@ import java.util.Map;
 
 
 public class TableWithEvents extends Potential implements DESSimulablePotential {
-    //implements ImpossibleConfiguration {
     
     protected TablePotential tablePotential = null;
     
@@ -49,10 +46,6 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
     protected Variable events = null;
     
     protected List<Variable> tableVariables = null;
-    
-    //Incompatible configurations. Looking the better way of representing them.
-    protected boolean hasImpossibleConfigurations;
-    protected ArrayList<Configuration> impossibleConfigurations;
     
     
     public TableWithEvents(List<Variable> variables, PotentialRole role) {
@@ -77,8 +70,6 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
             tableWithFunctions = new TableWithFunctions(tableVariables, role);
             
         }
-        impossibleConfigurations = new ArrayList<>();
-        
     }
     
     
@@ -105,7 +96,7 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
     /**
      * Copy constructor. Everything this potential holds beyond the variables it shares with any
      * other one: the table, whether the values are given by functions and the table of functions
-     * itself, the flag and the list of impossible configurations. The variable that stands for all
+     * itself. The variable that stands for all
      * the event parents together and the list of variables the table is built on are not copied but
      * <b>worked out again</b> from the variables, because that is what they are: derived from them.
      *
@@ -118,9 +109,6 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
         if (potential.tableWithFunctions != null) {
             this.tableWithFunctions = (TableWithFunctions) potential.tableWithFunctions.copy();
         }
-        this.hasImpossibleConfigurations = potential.hasImpossibleConfigurations;
-        this.impossibleConfigurations = potential.impossibleConfigurations == null
-                ? new ArrayList<>() : new ArrayList<>(potential.impossibleConfigurations);
         // The copied tables still name the events variable of the original, which nobody will
         // ever give a finding for: they have to be put on the one built for this copy.
         putTablesOnTheVariablesOfThisPotential();
@@ -139,15 +127,6 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
         if (tableWithFunctions != null) {
             tableWithFunctions.setVariables(tableVariables);
         }
-    }
-    
-    
-    /**
-     * Always returns {@code false}.
-     */
-    public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
-        
-        return false;
     }
     
     
@@ -203,10 +182,6 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
         return events;
     }
     
-    public void setEvents(Variable events) {
-        this.events = events;
-    }
-    
     public TablePotential getTablePotential() {
         return tablePotential;
     }
@@ -228,10 +203,6 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
      */
     public List<Variable> getTableVariables() {
         return tableVariables;
-    }
-    
-    public void setTableVariables(List<Variable> tableVariables) {
-        this.tableVariables = tableVariables;
     }
     
     public Variable getChildVariable() {
@@ -286,25 +257,6 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
         putTablesOnTheVariablesOfThisPotential();
     }
     
-    /**
-     * Combination of state_value and events that cannot be possible
-     */
-    public ArrayList<Configuration> getImpossibleConfigurations() {
-        return impossibleConfigurations;
-    }
-    
-    public void setImpossibleConfigurations(ArrayList<Configuration> impossibleConfigurations) {
-        this.impossibleConfigurations = impossibleConfigurations;
-    }
-    
-    public void setHasImpossibleConfigurations(boolean hasImpossibleConfigurations) {
-        this.hasImpossibleConfigurations = hasImpossibleConfigurations;
-    }
-    
-    public boolean hasImpossibleConfigurations() {
-        return hasImpossibleConfigurations;
-    }
-    
     //TODO
     @Override public void setComment(String comment) {
         super.setComment(comment);
@@ -352,9 +304,6 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
         return useTableWithFunctions;
     }
     
-    public void setUseTableWithFunctions(boolean useTableWithFunctions) {
-        this.useTableWithFunctions = useTableWithFunctions;
-    }
 
 
 //    /**
@@ -384,54 +333,6 @@ public class TableWithEvents extends Potential implements DESSimulablePotential 
 //    }
 
 
-//    /**
-//     * Returns true if the list of findings form an impossible configuration
-//     * Useful when having events treated internally in a TableWithEvents. Events are joined together in a TableWithEvents whereas treated as different variables in other cases
-//     *
-//     * @param findings - set of findings
-//     * @return
-//     */
-//    @Override
-//    public boolean isImpossibleConfiguration(List<Finding> findings) {
-//        return isImpossibleConfiguration(convert(findings));
-//    }
-//
-//
-//    /**
-//     * Returns true if there is a possible configuration with finding
-//     *
-//     * @param finding finding to check a possible configuration with it
-//     * @return true if there is a possible configuration with finding
-//     * @throws NoFindingException
-//     */
-//    @Override
-//    public boolean hasCompatiblePossibleConfiguration(Finding finding) throws NoFindingException {
-//        return false;
-//    }
-
-//    @Override
-//    public void addImpossibleConfiguration(Configuration configuration) {
-//        getImpossibleConfigurations().add(configuration);
-//    }
-//
-//
-//    @Override
-//    public void removeImpossibleConfiguration(Configuration configuration) {
-//        impossibleConfigurations.removeIf(configuration1 ->configuration1.equals(configuration));
-//    }
-//
-//
-//    @Override
-//    public boolean hasImpossibleConfiguration(){
-//        boolean hasIC = !(impossibleConfigurations.isEmpty());
-//        return hasIC;
-//    }
-//
-//    @Override
-//    public boolean isImpossibleConfiguration(Configuration configuration) {
-//        boolean isThere = getImpossibleConfigurations().contains(configuration);
-//        return isThere;
-//    }
     
     
     //TODO

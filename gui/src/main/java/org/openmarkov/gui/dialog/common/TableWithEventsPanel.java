@@ -114,12 +114,6 @@ public class TableWithEventsPanel
     
     protected TableWithEventsContextualMenu tableWithEventsContextualMenu;
 
-
-//    /**
-//     *
-//     */
-//    protected boolean[] impossibleColumns;
-    
     
     public TableWithEventsPanel() {
         super();
@@ -270,10 +264,8 @@ public class TableWithEventsPanel
         
         //Sets the table model in valuesTableWithEvents
         setDataInValuesTable(tableData, newColumns);
-//        impossibleColumns= getImpossibleColumns();
         
         // set the Cell Renders according to NodeType (a different renderer for some DECISON nodes) and the uncertainty
-//		setCellRenderers(impossibleColumns);
         setCellRenderers();
         
         
@@ -281,41 +273,6 @@ public class TableWithEventsPanel
         valuesTableWithEvents.fitColumnsWidthToContent();
     }
 
-//	/**
-//	 * Sets the columns that have uncertainty a true in a boolean array
-//	 * To do that, this method extracts the uncertainty for every column configuration (parents state set)
-//	 * <p>
-//	 * UNCLEAR-->When we reach this method eventTablePotential!=null
-//	 *
-//	 * @return Boolean array that represents the columns (true = the column has
-//	 * an uncertainty, false = the column has not an uncertainty). This array only contains the data columns
-//	 * @author carmenyago
-//	 */
-//	protected boolean[] getImpossibleColumns() {
-//
-//		int size = valuesTableWithEvents.getColumnCount();
-//
-//		// Column 0 contains the name of the states
-//		boolean[] newImpossibleColumns = new boolean[size - 1];
-//
-//		for (int i = 1; i < size; i++) {
-//			boolean isImpossible = false;
-//			try {
-//				// Returns an evidence case with one finding for every parent variable and its state in the column
-//				Configuration configuration = getConfiguration(i);
-//				// If the column configuration has uncertainty hasUncertainty= true
-////				isImpossible = tableWithEvents.isImpossibleConfiguration(configuration);
-//			} catch (InvalidStateException | IncompatibleEvidenceException e) {
-//				e.printStackTrace();
-//				JOptionPane.showMessageDialog(this, stringDatabase.getString(e.getMessage()),
-//						stringDatabase.getString(e.getMessage()), JOptionPane.ERROR_MESSAGE);
-//			}
-//			// Indicates whether this column has uncertainty or not
-//			newImpossibleColumns[i - 1] = isImpossible;
-//		}
-//		return newImpossibleColumns;
-//	}
-    
     
     /**
      * Creates an array[number_of_rows][number_of_columns] with the objects displayed in the cells of valueTable,
@@ -687,44 +644,6 @@ public class TableWithEventsPanel
         valuesTableWithEvents.setShowingAllParameters(showAllParameters);
     }
 
-//	/**
-//	 * Handles an action performed
-//	 */
-//	public void actionPerformed(ActionEvent e) {
-//		String actionCommand = e.getActionCommand();
-//		if (actionCommand.equals(ActionCommands.SET_IMPOSSIBLE_CONFIGURATION) ) {
-//            try {
-//                setImpossibleColumn();
-//            } catch (WrongCriterionException ex) {
-//                ex.printStackTrace();
-//            }
-//
-//        } else if (actionCommand.equals(ActionCommands.UNSET_IMPOSSIBLE_CONFIGURATION)) {
-//            try {
-//                unSetImpossibleColumn();
-//            } catch (WrongCriterionException ex) {
-//                 ex.printStackTrace();
-//            }
-//         } else if (actionCommand.equals(ActionCommands.ADD_FUNCTION)){
-//			try{
-//				String functionString = valuesTableWithEvents.getValueAt(selectedRow,selectedColumn).toString();
-//
-//				ArithmeticExpressionDialog expressionDialog = new ArithmeticExpressionDialog(null,functionParameters , functionString);
-//				expressionDialog.setVisible(true);
-//				if (expressionDialog.getSelectedButton() == OkCancelHorizontalDialog.OK_BUTTON) {
-//					functionString = expressionDialog.getExpression();
-//					valuesTableWithEvents.setValueAt(functionString,selectedRow,selectedColumn);
-//
-//				}
-//
-//
-//			}catch(Exception ex){
-//				ex.printStackTrace();
-//			}
-//		}
-//
-//	}
-    
     /**
      * When the command is the one to add a function, opens a dialog to edit the function of the selected cell and,
      * if the user accepts, writes the new function in the cell.
@@ -744,84 +663,6 @@ public class TableWithEventsPanel
         }
     }
 
-
-//	protected void  setImpossibleColumn() throws WrongCriterionException {
-//		// Generates the evidenceCase based on the column
-//		// selected on the JTable object
-//
-//        valuesTableWithEvents.getImpossibleConfigurations().add( getConfigurationFromSelectedColumn());
-//        impossibleColumns[selectedColumn -1] = true;
-//
-//        if (selectedColumn > 0) {
-//					(
-//							(TableWithEventsCellRenderer) getEventValuesTable().getDefaultRenderer(Double.class)
-//					).setMark(selectedColumn - 1);
-//					getEventValuesTable().repaint();
-//				}
-//
-//
-//	}
-
-
-//    protected void  unSetImpossibleColumn() throws WrongCriterionException {
-//        // Generates the evidenceCase based on the column
-//        // selected on the JTable object
-//
-//        Configuration impossibleConfiguration= new Configuration(getConfigurationFromSelectedColumn());
-//        valuesTableWithEvents.getImpossibleConfigurations().remove(impossibleConfiguration);
-//        impossibleColumns[selectedColumn -1] = false;
-//
-//        if (selectedColumn > 0) {
-//            (
-//                    (TableWithEventsCellRenderer) getEventValuesTable().getDefaultRenderer(Double.class)
-//            ).setUnMark(selectedColumn - 1);
-//            getEventValuesTable().repaint();
-//        }
-//
-//
-//    }
-
-
-//	/**
-//	 * This method initialises uncertaintyContextualMenu.
-//	 *
-//	 * @return the node contextual menu.
-//	 * revised-->not changed
-//	 */
-//	protected TableWithEventsContextualMenu getTableWithEventsContextualMenu(int row, int column) {
-//// TODO Check if it is necessary to maintain the object created
-////		if (tableWithEventsContextualMenu == null) {
-////			tableWithEventsContextualMenu = new TableWithEventsContextualMenu(this);
-////			tableWithEventsContextualMenu.setName("impossibleConfigurationContextualMenu");
-////        }
-////		return tableWithEventsContextualMenu;
-//
-//		if (valuesTableWithEvents.isCellEditable(row,column)){
-//			tableWithEventsContextualMenu = new TableWithEventsContextualMenu(this);
-//			tableWithEventsContextualMenu.setName("impossibleConfigurationContextualMenu");
-//
-//		} else {
-//			tableWithEventsContextualMenu = new TableWithEventsContextualMenu(this, false);
-//			tableWithEventsContextualMenu.setName("impossibleConfigurationContextualMenu");
-//		}
-//
-////		boolean isImpossible = tableWithEvents.isImpossibleConfiguration(getConfigurationFromSelectedColumn());
-////		if (isImpossible) {
-////				tableWithEventsContextualMenu.getJComponentActionCommand(ActionCommands.SET_IMPOSSIBLE_CONFIGURATION.toString())
-////						.setEnabled(false);
-////				tableWithEventsContextualMenu.getJComponentActionCommand(ActionCommands.UNSET_IMPOSSIBLE_CONFIGURATION.toString())
-////						.setEnabled(true);
-////
-////        } else {
-//		tableWithEventsContextualMenu.getJComponentActionCommand(ActionCommands.SET_IMPOSSIBLE_CONFIGURATION.toString())
-//				.setEnabled(true);
-//		tableWithEventsContextualMenu.getJComponentActionCommand(ActionCommands.UNSET_IMPOSSIBLE_CONFIGURATION.toString())
-//				.setEnabled(false);
-////        }
-//
-//		return tableWithEventsContextualMenu;
-//	}
-    
     
     /**
      * Creates a new contextual menu when the cell at {@code row} and {@code column} is editable.
@@ -835,23 +676,6 @@ public class TableWithEventsPanel
         return tableWithEventsContextualMenu;
     }
 
-
-//	/**
-//	 * Currently only with Chance and event nodes and no link restrictions
-//	 * If extended to Decision and Utility nodes then look at TablePotentialPanel
-//	 *
-//	 * @param impossibleColumns
-//	 */
-//	protected void setCellRenderers(boolean[] impossibleColumns) {
-//
-//		TableCellRenderer cellRenderer = null;
-//
-//		// Creates the TableCellRenderer distinguishing if the node has or not link restrictions
-//		cellRenderer = new TableWithEventsCellRenderer(firstEditableRow, impossibleColumns);
-//		cellRenderer = new TableWithEventsCellRenderer(firstEditableRow);
-//		valuesTableWithEvents.setDefaultRenderer(Double.class, cellRenderer);
-//		valuesTableWithEvents.setDefaultRenderer(String.class, cellRenderer);
-//	}
     
     /**
      * Sets a {@link TableWithEventsCellRenderer} as the renderer of the cells. Unlike TablePotentialPanel, it does not
@@ -915,32 +739,6 @@ public class TableWithEventsPanel
         getEventValuesTable().close();
     }
 
-//	/**
-//	 * This method sets the attributes this.readOnly= readOnly and modifiable = !readOnly to indicate
-//	 * if the table is read only (readOnly=true) or editable (readOnly = false).
-//	 * It also changes the cell renderer according to readOnly
-//	 *
-//	 * @param readOnly - if true, all the table cells become not editable, if false the data cells become editable
-//	 *                 revised-->minor changes; only changed the call to getUncertaintyInColumns
-//	 */
-//	@Override public void setReadOnly(boolean readOnly) {
-//		boolean wasReadOnly = super.isReadOnly();
-//		super.setReadOnly(readOnly);
-//		/*
-//		The read only attribute is set after the constructor is invoked and then,
-//		after the setData(node) method is called. Thus, the cell renderer may need to be changed.
-//		This is the case if the new read only value is different from the previous one.
-//		 */
-//		if (wasReadOnly != readOnly) {
-//			if (node.getPotentials() != null) {
-//			    setCellRenderers(impossibleColumns);
-//			} else {
-//				setCellRenderers(impossibleColumns);
-//			}
-//		}
-//		getEventValuesTable().setModifiable(!readOnly);
-//	}
-    
     
     /**
      * This method sets the attribute this.readOnly= readOnly and makes the values table modifiable exactly when

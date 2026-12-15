@@ -77,7 +77,7 @@ SimulationSummaryResults Acumula todas las series; calcula propiedades estadíst
 StatsProperties         Media, desviación, intervalos, etc.
 EqualCriterion          (en core) criterio de decisión usado aquí; envuelve Criterion.
 
-DataFromFile            Datos externos por individuo (fichero de entrada); DataFromFileOld legacy.
+DataFromFile            Datos externos por individuo (fichero de entrada).
 
 DESLogTextWriter        Log textual de cada simulación (cola de eventos, actualizaciones).
 DESResultsWindow        Ventana Swing con los resultados.

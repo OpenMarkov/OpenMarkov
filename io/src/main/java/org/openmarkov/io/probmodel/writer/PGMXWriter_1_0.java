@@ -312,10 +312,6 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
      */
     private void getTransitionTablePotential(Potential potential, Element potentialElement) {
         getValuesTablePotential(((TransitionTablePotential) potential).getTablePotential(), potentialElement);
-//		if (	((TransitionTablePotential) potential).hasImpossibleConfiguration()){
-//			writeImpossibleConfiguration(((TransitionTablePotential) potential).getImpossibleConfigurations(), potentialElement);
-//		}
-    
     }
     
     /**
@@ -334,35 +330,7 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
         if (distributionTablePotential.hasFunctionValues()) {
             writeTableWithFunctions(distributionTablePotential, potentialElement);
         }
-//		if (	((DistributionTablePotential) potential).hasImpossibleConfiguration()){
-//			writeImpossibleConfiguration(((DistributionTablePotential) potential).getImpossibleConfigurations(), potentialElement);
-//		}
-    
     }
-//	/**
-//	 * TODO Look at Evidence Case and add
-//	 * Write impossible configurations for Potentials implementing the ImpossibleConfiguration interface
-//	 * @param impossibleConfigurations
-//	 */
-//	private void writeImpossibleConfiguration(ArrayList<Configuration> impossibleConfigurations,Element potentialElement) {
-//		Element icElements = new Element("ImpossibleConfigurations");
-//		for (Configuration iConfiguration:impossibleConfigurations){
-//			Element icElement = new Element("ImpossibleConfiguration");
-//			for (Finding finding: iConfiguration.getFindings()){
-//				Element findingElement = new Element(XMLTags.FINDING.toString());
-//				findingElement.setAttribute("variable", finding.getVariable().getName());
-//				if (finding.getVariable().getVariableType() == VariableType.FINITE_STATES) {
-//					findingElement.setAttribute("state", finding.getState());
-//					} else {
-//						findingElement.setAttribute("numericValue", new Double(finding.getNumericalValue()).toString());
-//					}
-//
-//				icElement.addContent(findingElement);
-//			}
-//			icElements.addContent(icElement);
-//		}
-//		potentialElement.addContent(icElements);
-//	}
     
     
     /**

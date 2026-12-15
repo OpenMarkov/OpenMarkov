@@ -9,7 +9,6 @@ package org.openmarkov.core.model.network.potential;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.openmarkov.core.model.network.Configuration;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
@@ -58,11 +57,7 @@ public class TableWithEventsCanBeCopiedTest {
     }
 
     private TableWithEvents original(boolean withFunctions) throws Exception {
-        TableWithEvents potential = new TableWithEvents(new ArrayList<>(variables),
-                PotentialRole.CONDITIONAL_PROBABILITY, withFunctions);
-        potential.setHasImpossibleConfigurations(true);
-        potential.getImpossibleConfigurations().add(new Configuration());
-        return potential;
+        return new TableWithEvents(new ArrayList<>(variables), PotentialRole.CONDITIONAL_PROBABILITY, withFunctions);
     }
 
     /** A network holding a node for each variable, so a deep copy has somewhere to point at. */
@@ -95,26 +90,6 @@ public class TableWithEventsCanBeCopiedTest {
         assertTrue(copy.isUseTableWithFunctions());
         assertNotNull(copy.getTableWithFunctions(),
                 "a table whose values are given by functions cannot come back without them");
-    }
-
-    @Test
-    public void theCopyKeepsTheImpossibleConfigurations() throws Exception {
-        TableWithEvents copy = (TableWithEvents) original(false).copy();
-
-        assertTrue(copy.hasImpossibleConfigurations());
-        assertNotNull(copy.getImpossibleConfigurations(),
-                "an empty list means none; null means whoever adds one gets an exception");
-        assertEquals(1, copy.getImpossibleConfigurations().size());
-    }
-
-    @Test
-    public void addingAnImpossibleConfigurationToTheCopyDoesNotAddItToTheOriginal() throws Exception {
-        TableWithEvents source = original(false);
-
-        TableWithEvents copy = (TableWithEvents) source.copy();
-        copy.getImpossibleConfigurations().add(new Configuration());
-
-        assertEquals(1, source.getImpossibleConfigurations().size());
     }
 
     // -----------------------------------------------------------------------

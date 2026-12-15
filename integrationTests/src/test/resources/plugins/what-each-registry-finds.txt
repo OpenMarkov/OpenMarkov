@@ -158,7 +158,6 @@ PotentialPanelManager | org.openmarkov.core.model.network.potential.ProductPoten
 PotentialPanelManager | org.openmarkov.core.model.network.potential.SameAsPrevious | org.openmarkov.gui.dialog.common.EmptyPotentialPanel
 PotentialPanelManager | org.openmarkov.core.model.network.potential.SumPotential | org.openmarkov.gui.dialog.common.EmptyPotentialPanel
 PotentialPanelManager | org.openmarkov.core.model.network.potential.TablePotential | org.openmarkov.gui.dialog.common.TablePotentialPanel
-PotentialPanelManager | org.openmarkov.core.model.network.potential.TableWithEvents | none
 PotentialPanelManager | org.openmarkov.core.model.network.potential.TransitionTablePotential | org.openmarkov.gui.dialog.common.TransitionTablePotentialPanel
 PotentialPanelManager | org.openmarkov.core.model.network.potential.UncertainTablePotential | org.openmarkov.gui.dialog.common.TablePotentialPanel
 PotentialPanelManager | org.openmarkov.core.model.network.potential.UniformPotential | org.openmarkov.gui.dialog.common.EmptyPotentialPanel
@@ -198,7 +197,6 @@ PotentialUtils | name Product | org.openmarkov.core.model.network.potential.Prod
 PotentialUtils | name Same as previous | org.openmarkov.core.model.network.potential.SameAsPrevious
 PotentialUtils | name Sum | org.openmarkov.core.model.network.potential.SumPotential
 PotentialUtils | name Table | org.openmarkov.core.model.network.potential.TablePotential
-PotentialUtils | name TableWithEvents | org.openmarkov.core.model.network.potential.TableWithEvents
 PotentialUtils | name TransitionTable | org.openmarkov.core.model.network.potential.TransitionTablePotential
 PotentialUtils | name Tree with Events | org.openmarkov.core.model.network.potential.treeadd.TreeWithEventsPotential
 PotentialUtils | name Tree with Excluded Events | org.openmarkov.core.model.network.potential.treeadd.TreeWithExcludedEventsPotential

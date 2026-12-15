@@ -14,7 +14,6 @@ class TableWithEvents {
   # tableWithFunctions : TableWithFunctions
   # events : Variable
   # tableVariables : List<Variable>
-  # impossibleConfigurations : List<Configuration>
 }
 
 class TransitionTablePotential

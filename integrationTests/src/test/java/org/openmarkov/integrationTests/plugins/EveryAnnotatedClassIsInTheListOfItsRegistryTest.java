@@ -106,12 +106,14 @@ class EveryAnnotatedClassIsInTheListOfItsRegistryTest {
 
     /**
      * Left out, because nothing creates it from variables and a role: {@code GTablePotential}, the results of a
-     * cost-effectiveness analysis.
+     * cost-effectiveness analysis. Left out, because it is never the relation of a node: {@code TableWithEvents}, the
+     * inner table of a {@code DistributionTablePotential}.
      * The abstract {@code ICIPotential} is in: the names of the canonical models in network files are its names.
      */
     @Test void potentials() {
         Set<String> expected = concrete(Potential.class);
         expected.remove("org.openmarkov.core.model.network.potential.GTablePotential");
+        expected.remove("org.openmarkov.core.model.network.potential.TableWithEvents");
         expected.add("org.openmarkov.core.model.network.potential.canonical.ICIPotential");
         assertEquals(expected,
                      namesOf(PotentialUtils.POTENTIAL_KINDS.stream().map(PotentialUtils.PotentialKind::type)));

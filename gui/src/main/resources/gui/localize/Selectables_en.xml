@@ -74,9 +74,6 @@
         <TablePotential>
             <Text value="Table of probabilities"/>
         </TablePotential>
-        <TableWithEvents>
-            <Text value="TableWithEvents"/>
-        </TableWithEvents>
         <TransitionTablePotential>
             <Text value="Transition table"/>
         </TransitionTablePotential>

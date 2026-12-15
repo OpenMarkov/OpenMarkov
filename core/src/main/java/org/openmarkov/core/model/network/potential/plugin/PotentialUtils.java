@@ -129,8 +129,6 @@ public class PotentialUtils {
                     (vars, role, cycle) -> new SumPotential(vars, role), "Sum"),
             offered(TablePotential.class, TablePotential::validate,
                     (vars, role, cycle) -> new TablePotential(vars, role), "ProbTable", "Table"),
-            offered(TableWithEvents.class, TableWithEvents::validate,
-                    (vars, role, cycle) -> new TableWithEvents(vars, role), "TableWithEvents"),
             offered(TransitionTablePotential.class, TransitionTablePotential::validate,
                     (vars, role, cycle) -> new TransitionTablePotential(vars, role), "TransitionTable"),
             offered(TreeADDPotential.class, TreeADDPotential::validate,
