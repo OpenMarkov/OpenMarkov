@@ -192,18 +192,34 @@ public class DistributionTablePotential extends Potential implements DESSimulabl
                 states[i] = new State(distributionParameters[i]);
             }
             setDistributionVariable(new Variable("distributionVariable", states));
-            List<Variable> tableParents = new ArrayList<Variable>();
-            tableParents.add(getDistributionVariable());
-            tableParents.addAll(variables.subList(1, variables.size()));
-            tableParents.removeIf(v -> v.getVariableType() == VariableType.NUMERIC);
-            //Adding numeric parents
-            numericVariables = new ArrayList<>();
-            numericVariables.addAll(variables.subList(1, variables.size()));
-            numericVariables.removeIf(v -> v.getVariableType() != VariableType.NUMERIC);
-            this.tableWithEvents = new TableWithEvents(tableParents, role, (numericVariables.size() > 0));
+            numericVariables = numericParents();
+            this.tableWithEvents = new TableWithEvents(variablesOfTheTable(), role, (numericVariables.size() > 0));
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    /** The parents that are numeric, in their order. */
+    private ArrayList<Variable> numericParents() {
+        ArrayList<Variable> numericParents = new ArrayList<>(variables.subList(1, variables.size()));
+        numericParents.removeIf(v -> v.getVariableType() != VariableType.NUMERIC);
+        return numericParents;
+    }
+
+    /** The variables of the table of parameters: the distribution variable, then the parents that are not numeric. */
+    private List<Variable> variablesOfTheTable() {
+        List<Variable> tableVariables = new ArrayList<>(variables.subList(1, variables.size()));
+        tableVariables.removeIf(v -> v.getVariableType() == VariableType.NUMERIC);
+        tableVariables.addFirst(distributionVariable);
+        return tableVariables;
+    }
+
+    /** {@inheritDoc} The table of parameters, its table of functions and the list of numeric parents go on them too. */
+    @Override
+    public void setVariables(List<Variable> variables) {
+        super.setVariables(variables);
+        numericVariables = numericParents();
+        tableWithEvents.setVariables(variablesOfTheTable());
     }
 
     /**

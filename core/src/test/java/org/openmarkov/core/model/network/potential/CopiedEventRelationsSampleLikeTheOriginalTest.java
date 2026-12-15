@@ -138,6 +138,27 @@ public class CopiedEventRelationsSampleLikeTheOriginalTest {
         }
     }
 
+    /** Copied to a network with variables of its own, as Copy and Paste do, it reads the events and the age there. */
+    @Test
+    public void aTimeToEventWithANumericParentDeepCopiedToAnotherNetworkReadsTheVariablesOfThatNetwork() throws Exception {
+        Variable age = new Variable("Age");
+        DistributionTablePotential original = new DistributionTablePotential(
+                new ArrayList<>(List.of(event("Death"), firstEvent, secondEvent, age)),
+                PotentialRole.CONDITIONAL_PROBABILITY, "Exponential", "Lambda");
+        String[] functions = original.getTableWithEvents().getTableWithFunctions().getFunctionValues();
+        functions[0] = "Age/400";
+        functions[1] = "Age/100";
+        ProbNet other = networkWith(original.getVariables().stream().map(Variable::new).toList());
+
+        DistributionTablePotential copy = (DistributionTablePotential) original.deepCopy(other);
+
+        Finding ageIsKnown = new Finding(other.getVariable("Age"), 40.0);
+        assertEquals(Math.log(2) / 0.1,
+                copy.sampleConditionedVariable(RANDOM, happened(other.getVariable("E1"), ageIsKnown)), 1e-12);
+        assertEquals(Math.log(2) / 0.4,
+                copy.sampleConditionedVariable(RANDOM, happened(other.getVariable("E2"), ageIsKnown)), 1e-12);
+    }
+
     @Test
     public void theCopyOfATransitionTableIsATransitionTable() {
         assertInstanceOf(TransitionTablePotential.class, transitionTable().copy());

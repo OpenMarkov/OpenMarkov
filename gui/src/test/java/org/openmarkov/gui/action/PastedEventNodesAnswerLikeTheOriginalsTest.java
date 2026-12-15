@@ -25,6 +25,8 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TransitionTablePotential;
 import org.openmarkov.core.model.network.type.DESNetworkType;
+import org.openmarkov.gui.graphic.VisualNetwork;
+import org.openmarkov.gui.window.edition.EditorPanelClipboardAssistant;
 import org.openmarkov.gui.window.edition.SelectedContent;
 
 import java.util.ArrayList;
@@ -95,6 +97,7 @@ public class PastedEventNodesAnswerLikeTheOriginalsTest {
         Node ill = node("Ill", NodeType.CHANCE, VariableType.FINITE_STATES, "no", "yes");
         Node death = node("Death", NodeType.EVENT, VariableType.EVENT, "no", "yes");
         Node careCost = node("CareCost", NodeType.UTILITY, VariableType.NUMERIC);
+        careCost.getVariable().setDecisionCriterion(original.getDecisionCriteria().getFirst());
 
         // Years to the onset: 2 or 5 for men (none, drug) and 3 or 6 for women
         DistributionTablePotential timeToOnset = new DistributionTablePotential(
@@ -158,6 +161,51 @@ public class PastedEventNodesAnswerLikeTheOriginalsTest {
         new PasteEdit(original, new SelectedContent(nodes, links), null).executeEdit();
 
         assertAnswers(original, "'");
+        assertAnswers(original, "");
+    }
+
+    /** The nodes of the original network as Edit > Copy, or Cut, puts them in the clipboard, all but {@code left}. */
+    private EditorPanelClipboardAssistant copiedFromTheWindow(boolean cut, String... left) {
+        VisualNetwork visualNetwork = new VisualNetwork(original, null);
+        visualNetwork.setSelectedAllObjects(true);
+        for (String name : left) {
+            visualNetwork.setSelectedNode(name, false);
+        }
+        EditorPanelClipboardAssistant clipboard = new EditorPanelClipboardAssistant();
+        visualNetwork.exportToClipboard(cut, clipboard);
+        return clipboard;
+    }
+
+    @Test
+    void nodesCopiedFromTheWindowAndPastedInAnotherNetworkAnswerLikeTheOriginals() throws Exception {
+        EditorPanelClipboardAssistant clipboard = copiedFromTheWindow(false);
+        ProbNet other = new ProbNet(DESNetworkType.getUniqueInstance());
+
+        new PasteEdit(other, clipboard.paste(), null).executeEdit();
+
+        assertAnswers(other, "");
+    }
+
+    @Test
+    void nodesCutFromTheWindowAndPastedAnswerLikeTheOriginals() throws Exception {
+        EditorPanelClipboardAssistant clipboard = copiedFromTheWindow(true);
+
+        new PasteEdit(original, clipboard.paste(), null).executeEdit();
+
+        assertAnswers(original, "");
+    }
+
+    /** Without the therapy, the pasted onset has the years of no therapy: 2 for men and 3 for women. */
+    @Test
+    void nodesCopiedFromTheWindowWithoutTheTherapyAndPastedInTheSameNetworkAnswerLikeTheOriginals() throws Exception {
+        EditorPanelClipboardAssistant clipboard = copiedFromTheWindow(false, "Therapy");
+
+        new PasteEdit(original, clipboard.paste(), null).executeEdit();
+
+        assertEquals(2, answer(original, "Onset'", "Sex'", 0), "onset for a man");
+        assertEquals(3, answer(original, "Onset'", "Sex'", 1), "onset for a woman");
+        assertEquals(3, answer(original, "Death'", "Onset'", 1, "Ill'", 1), "death after the onset, ill");
+        assertEquals(1, answer(original, "Death'", "Checkup'", 1, "Ill'", 1), "death after the checkup, ill");
         assertAnswers(original, "");
     }
 }
