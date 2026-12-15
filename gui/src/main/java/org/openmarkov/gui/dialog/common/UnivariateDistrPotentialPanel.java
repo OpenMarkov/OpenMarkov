@@ -164,6 +164,11 @@ import java.util.List;
         valuesTable.fitColumnsWidthToContent();
     }
     
+    /** This panel shows no uncertain values: no column has them. */
+    @Override protected boolean[] getUncertaintyInColumns() {
+        return null;
+    }
+    
     /**
      * Sets a new table model with new data and new columns in valuesTable, an {@link AugmentedValuesTableModel}
      *
