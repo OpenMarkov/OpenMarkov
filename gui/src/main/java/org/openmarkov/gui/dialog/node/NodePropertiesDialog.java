@@ -432,7 +432,7 @@ public class NodePropertiesDialog extends OkCancelDialog {
     }
     
     /**
-     * Stops the editing of the domain table, saves the changes of the relation tab, checks the name of the node and
+     * Stops the editing of the domain table, checks the name of the node, saves the changes of the relation tab and
      * closes the sub-history of edits.
      *
      * @return always {@code true}.
@@ -447,8 +447,8 @@ public class NodePropertiesDialog extends OkCancelDialog {
             DoEditException {
         // If the is user is editing a cell, stop the edition to save the data
         this.nodeDomainValuesTablePanel.getDiscretizedStatesPanel().stopCellEditing();
-        this.acceptPotentialEditChanges();
         this.nodeDefinitionPanel.checkNameConstraints();
+        this.acceptPotentialEditChanges();
         this.node.getProbNet().getPNESupport().closeSubEditHistory();
         return true;
     }
