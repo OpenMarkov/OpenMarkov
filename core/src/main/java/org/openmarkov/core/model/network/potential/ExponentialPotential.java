@@ -30,6 +30,9 @@ import java.util.Map;
  * counts, and other positive-valued quantities.
  */
 public class ExponentialPotential extends GLMPotential {
+
+    /** The sign of the value, which scaling by a negative number changes. */
+    private double sign = 1;
     
     public ExponentialPotential(List<Variable> variables, PotentialRole role) {
         super(variables, role);
@@ -47,6 +50,7 @@ public class ExponentialPotential extends GLMPotential {
     
     public ExponentialPotential(ExponentialPotential potential) {
         super(potential);
+        this.sign = potential.sign;
     }
     
     /**
@@ -107,7 +111,7 @@ public class ExponentialPotential extends GLMPotential {
                         regression += covariateValue * coefficients[j];
                 }
             }
-            projectedPotential.getValues()[i] = Math.exp(regression);
+            projectedPotential.getValues()[i] = sign * Math.exp(regression);
         }
         return projectedPotential;
     }
@@ -125,16 +129,19 @@ public class ExponentialPotential extends GLMPotential {
         return super.toString() + " = Exponential";
     }
     
+    /** Multiplies the value of this potential by {@code scale}: its absolute value goes to Constant, its sign apart. */
     @Override public void scalePotential(double scale) {
-        // Adding ln(scale) to the coefficient of Constant, wherever it is, multiplies the potential by the scale
         int constantIndex = getConstantIndex(covariates);
         if (constantIndex < 0) {
             throw new InvalidArgumentException("covariates",
                     "an exponential potential needs the covariate Constant to be scaled");
         }
-        coefficients[constantIndex] += Math.log(scale);
+        coefficients[constantIndex] += Math.log(Math.abs(scale));
         if (sampledCoefficients != null) {
-            sampledCoefficients[constantIndex] += Math.log(scale);
+            sampledCoefficients[constantIndex] += Math.log(Math.abs(scale));
+        }
+        if (scale < 0) {
+            sign = -sign;
         }
     }
     

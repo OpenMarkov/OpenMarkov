@@ -78,4 +78,18 @@ public class ScalingAnExponentialScalesItsValueTest {
         InvalidArgumentException e = assertThrows(InvalidArgumentException.class, () -> potential.scalePotential(2));
         assertTrue(e.getMessage().contains("Constant"), e.getMessage());
     }
+
+    @Tag(TestSpeed.FAST)
+    @Test public void aNegativeScaleChangesItsSign() throws Exception {
+        ExponentialPotential potential = exponential(true);
+        potential.scalePotential(-1);
+        assertEquals(-Math.exp(3.5), valueWithXEqualTo3(potential), 1E-9);
+    }
+
+    @Tag(TestSpeed.FAST)
+    @Test public void aCopyKeepsTheScale() throws Exception {
+        ExponentialPotential potential = exponential(true);
+        potential.scalePotential(-2);
+        assertEquals(-2 * Math.exp(3.5), valueWithXEqualTo3((ExponentialPotential) potential.copy()), 1E-9);
+    }
 }
