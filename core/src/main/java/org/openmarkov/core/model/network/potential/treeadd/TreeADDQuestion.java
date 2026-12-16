@@ -70,7 +70,7 @@ public class TreeADDQuestion {
      * their labeled branch ends in. The methods that change the tree go through them, so they change each subtree once.
      */
     private List<TreeADDBranch> ownBranches() {
-        return branches.stream().filter(branch -> !branch.isReference() && branch.hasAnEnd()).toList();
+        return branches.stream().filter(TreeADDBranch::hasAnEnd).toList();
     }
 
     /**
@@ -387,8 +387,8 @@ public class TreeADDQuestion {
             if (branch.getLabel() != null) {
                 labeledBranches.put(branch.getLabel(), branch);
             }
-            if (!branch.isReference() && branch.getSubtree() != null) {
-                branch.getSubtree().collectLabeledBranches(labeledBranches);
+            if (branch.getEnd() instanceof BranchEnd.Subtree(TreeADDQuestion subtree)) {
+                subtree.collectLabeledBranches(labeledBranches);
             }
         }
     }
@@ -396,11 +396,11 @@ public class TreeADDQuestion {
     /** Links each branch, at any depth, that references a label of {@code labeledBranches} to the branch with it. */
     void linkReferences(Map<String, TreeADDBranch> labeledBranches) {
         for (TreeADDBranch branch : branches) {
-            if (branch.getReference() != null && labeledBranches.containsKey(branch.getReference())) {
-                branch.setReferencedBranch(labeledBranches.get(branch.getReference()));
-            }
-            if (!branch.isReference() && branch.getSubtree() != null) {
-                branch.getSubtree().linkReferences(labeledBranches);
+            switch (branch.getEnd()) {
+                case BranchEnd.Reference(String label, TreeADDBranch _) when labeledBranches.containsKey(label) ->
+                        branch.setReferencedBranch(labeledBranches.get(label));
+                case BranchEnd.Subtree(TreeADDQuestion subtree) -> subtree.linkReferences(labeledBranches);
+                case null, default -> { }
             }
         }
     }
@@ -408,12 +408,12 @@ public class TreeADDQuestion {
     /** Puts in {@code references} the branches, at any depth, that reference a label not in {@code labels}. */
     void collectReferencesWithoutLabel(Set<String> labels, List<TreeADDBranch> references) {
         for (TreeADDBranch branch : branches) {
-            if (branch.isReference()) {
-                if (!labels.contains(branch.getReference())) {
-                    references.add(branch);
-                }
-            } else if (branch.getSubtree() != null) {
-                branch.getSubtree().collectReferencesWithoutLabel(labels, references);
+            switch (branch.getEnd()) {
+                case BranchEnd.Reference(String label, TreeADDBranch _) when !labels.contains(label) ->
+                        references.add(branch);
+                case BranchEnd.Subtree(TreeADDQuestion subtree) ->
+                        subtree.collectReferencesWithoutLabel(labels, references);
+                case null, default -> { }
             }
         }
     }
@@ -424,8 +424,8 @@ public class TreeADDQuestion {
             if (labels.contains(branch.getLabel())) {
                 branch.setLabel(null);
             }
-            if (!branch.isReference() && branch.getSubtree() != null) {
-                branch.getSubtree().removeLabels(labels);
+            if (branch.getEnd() instanceof BranchEnd.Subtree(TreeADDQuestion subtree)) {
+                subtree.removeLabels(labels);
             }
         }
     }

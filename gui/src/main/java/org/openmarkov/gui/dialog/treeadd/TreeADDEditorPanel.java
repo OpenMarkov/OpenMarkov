@@ -21,6 +21,7 @@ import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.UniformPotential;
+import org.openmarkov.core.model.network.potential.treeadd.BranchEnd;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
@@ -218,10 +219,10 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Fills the context menu of a branch with the entries that apply to it: add a subtree, when the branch has none and
-     * some variable can still be asked for; remove its subtree; join states or, when it has several, separate them, for
-     * a variable with states; split the interval or, when it is not the whole domain, change it, for a numeric
-     * variable; set or remove its label; and set or remove a reference.
+     * Fills the context menu of a branch with the entries that apply to it: add a subtree, when the branch ends in a
+     * leaf of its own and some variable can still be asked for; remove its own subtree; join states or, when it has
+     * several, separate them, for a variable with states; split the interval or, when it is not the whole domain,
+     * change it, for a numeric variable; set or remove its label; and set or remove a reference.
      */
     protected void setContextualMenuBranch(MouseEvent e, TreeADDBranch branch, TreePath branchPath) {
         contextualMenu.removeAll();
@@ -235,9 +236,10 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         List<Variable> possibleRootVariables = possibleRootVariables(branch, branchPath, rootTreeADDPotential);
         Variable askedVariable = askedVariableOf(branchPath);
         
+        boolean endsInASubtree = branch.getEnd() instanceof BranchEnd.Subtree;
         // if {variables}-{rootVariable}-{conditionedVariable} is not empty
         // so you can add also a subtree to the branch
-        if (!possibleRootVariables.isEmpty() && branch.getSubtree() == null) {
+        if (!possibleRootVariables.isEmpty() && !endsInASubtree && !branch.isReference()) {
             for (Variable variable : possibleRootVariables) {
                 // To add possible rootVariables popups
                 JMenuItem posibleRootVariable = new JMenuItem(variable.getName());
@@ -249,7 +251,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             contextualMenu.add(new JSeparator());
         }
         // remove subtree
-        if (branch.getSubtree() != null) {
+        if (endsInASubtree) {
             contextualMenu.add(removeSubtree);
             contextualMenu.add(new JSeparator());
         }
@@ -1232,11 +1234,12 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Opens the potential editor on what {@code branch} ends in, a subtree being shown as a tree with the variables of
-     * this one, in a temporary network with its variables, and puts the edited potential in the branch when the user
-     * accepts.
+     * Opens the potential editor on what {@code clicked} ends in, a subtree being shown as a tree with the variables of
+     * this one, in a temporary network with its variables, and puts the edited potential, when the user accepts, in the
+     * branch whose end it is: {@code clicked} or, when it is a reference, the labeled branch it references.
      */
-    private void editPotential(ActionEvent ae, TreeADDBranch branch, TreePath path) throws ThereIsNoPotentialInNodeException {
+    private void editPotential(ActionEvent ae, TreeADDBranch clicked, TreePath path) throws ThereIsNoPotentialInNodeException {
+        TreeADDBranch branch = clicked.getBranchWithTheEnd();
         TreeADDQuestion subtree = branch.getSubtree();
         Potential potential = subtree == null ? branch.getLeaf()
                 : new TreeADDPotential(rootTreeADDPotential.getVariables(), subtree.getVariable(),
@@ -1284,10 +1287,16 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 branch.setLeaf(retPotential);
             }
             TreeADDModel model = (TreeADDModel) jTree.getModel();
-            model.notifyTreeStructureChanged(path);
-            jTree.expandPath(path);
-            int i = jTree.getRowForPath(path);
-            jTree.expandRow(i);
+            if (branch == clicked) {
+                model.notifyTreeStructureChanged(path);
+                jTree.expandPath(path);
+                jTree.expandRow(jTree.getRowForPath(path));
+            } else {
+                model.notifyTreeStructureChanged(new TreePath(rootTreeADDPotential));
+                for (int i = 0; i < jTree.getRowCount(); i++) {
+                    jTree.expandRow(i);
+                }
+            }
         }
     }
     

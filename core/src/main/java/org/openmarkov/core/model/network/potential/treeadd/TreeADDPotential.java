@@ -527,9 +527,9 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     public void copyTheEndOf(TreeADDBranch source, TreeADDBranch target) {
         TreeADDQuestion subtree = source.getSubtree();
         if (subtree != null) {
-            target.replaceReferenceWith(copyForThisTree(subtree));
+            target.setSubtree(copyForThisTree(subtree));
         } else {
-            target.replaceReferenceWith(copyForThisTree(source.getLeaf()));
+            target.setLeaf(copyForThisTree(source.getLeaf()));
         }
     }
 

@@ -22,18 +22,15 @@ import java.util.stream.Collectors;
 
 /**
  * A branch of a question of a tree. If the variable asked for is numeric, a branch is defined by two thresholds: a
- * minimum and a maximum; otherwise, by its states. A branch ends in one of three things: a potential that is not a
- * tree, which is a leaf; a subtree, which is another {@link TreeADDQuestion}; or, when it is a reference, what the
- * labeled branch it references ends in.
+ * minimum and a maximum; otherwise, by its states. A branch ends in one of three things, its {@link BranchEnd}: a
+ * potential that is not a tree, which is a leaf; a subtree, which is another {@link TreeADDQuestion}; or, when it is a
+ * reference, what the labeled branch it references ends in.
  *
  * @author myebra
  */
 public class TreeADDBranch implements ClassLocalizable {
-    /** The potential this branch ends in, when it is a leaf */
-    private Potential potential;
-
-    /** The question this branch ends in, when it holds a subtree */
-    private TreeADDQuestion subtree;
+    /** What this branch ends in; null while it ends in nothing */
+    private BranchEnd end;
 
     /**
      * If the variable asked for has states (finite states, discretized or event), each branch has one or more of them.
@@ -54,17 +51,8 @@ public class TreeADDBranch implements ClassLocalizable {
      */
     private boolean statesBranch;
 
-    /**
-     * A branch can be labeled, labels are used to reference potential from
-     * other branches when that potential has more than one parents
-     */
+    /** The label that other branches of the tree reference this one by, or null */
     private String label;
-    /**
-     * A branch can reference a potential from other branch that has been
-     * labeled
-     */
-    private String reference = null;
-    private TreeADDBranch referencedBranch = null;
 
     /** A branch for {@code branchStates} that does not end in anything yet. */
     private TreeADDBranch(List<State> branchStates) {
@@ -92,7 +80,7 @@ public class TreeADDBranch implements ClassLocalizable {
     /** A branch for {@code branchStates} that ends in {@code subtree}. */
     public TreeADDBranch(List<State> branchStates, TreeADDQuestion subtree) {
         this(branchStates);
-        this.subtree = subtree;
+        setSubtree(subtree);
     }
 
     /**
@@ -100,7 +88,7 @@ public class TreeADDBranch implements ClassLocalizable {
      */
     public TreeADDBranch(List<State> branchStates, String reference) {
         this(branchStates);
-        this.reference = reference;
+        this.end = new BranchEnd.Reference(reference, null);
     }
 
     /** A branch for an interval of a numeric variable that ends in {@code potential}, which must not be a tree. */
@@ -112,19 +100,19 @@ public class TreeADDBranch implements ClassLocalizable {
     /** A branch for an interval of a numeric variable that ends in {@code subtree}. */
     public TreeADDBranch(Threshold lowerBound, Threshold upperBound, TreeADDQuestion subtree) {
         this(lowerBound, upperBound);
-        this.subtree = subtree;
+        setSubtree(subtree);
     }
 
     /** A branch for an interval of a numeric variable that references the branch labeled {@code reference}. */
     public TreeADDBranch(Threshold lowerBound, Threshold upperBound, String reference) {
         this(lowerBound, upperBound);
-        this.reference = reference;
+        this.end = new BranchEnd.Reference(reference, null);
     }
 
     /**
      * Returns a copy of this branch of a question on {@code variable}, with its own list of states or its own
-     * thresholds, as that variable has states or is numeric, and a copy of what it ends in; the label of a reference is
-     * not copied, and the referenced branch is shared with this branch.
+     * thresholds, as that variable has states or is numeric, its label, and a copy of what it ends in; a reference
+     * keeps the branch it references until the tree links it again.
      */
     public TreeADDBranch copy(Variable variable) {
         VariableType type = variable.getVariableType();
@@ -135,14 +123,13 @@ public class TreeADDBranch implements ClassLocalizable {
         }
         TreeADDBranch branch = byStates ? new TreeADDBranch(new ArrayList<>(states))
                 : new TreeADDBranch(new Threshold(lowerBound), new Threshold(upperBound));
-        if (potential != null || subtree != null) {
-            branch.potential = potential == null ? null : potential.copy();
-            branch.subtree = subtree == null ? null : subtree.copy();
-            branch.label = label;
-        } else if (reference != null) {
-            branch.reference = reference;
-            branch.referencedBranch = referencedBranch;
-        }
+        branch.label = label;
+        branch.end = switch (end) {
+            case BranchEnd.Leaf(Potential potential) -> new BranchEnd.Leaf(potential.copy());
+            case BranchEnd.Subtree(TreeADDQuestion subtree) -> new BranchEnd.Subtree(subtree.copy());
+            case BranchEnd.Reference reference -> reference;
+            case null -> null;
+        };
         return branch;
     }
 
@@ -185,9 +172,23 @@ public class TreeADDBranch implements ClassLocalizable {
         return this.states;
     }
 
+    /** Returns what this branch ends in, or null if it ends in nothing. */
+    public BranchEnd getEnd() {
+        return end;
+    }
+
     /** Returns whether this branch ends in a potential or a subtree of its own. */
     public boolean hasAnEnd() {
-        return potential != null || subtree != null;
+        return end instanceof BranchEnd.Leaf || end instanceof BranchEnd.Subtree;
+    }
+
+    /**
+     * Returns the branch whose end this branch uses: this branch or, when it is a reference, the branch that the chain
+     * of references ends at.
+     */
+    public TreeADDBranch getBranchWithTheEnd() {
+        return end instanceof BranchEnd.Reference(String _, TreeADDBranch branch) && branch != null
+               ? branch.getBranchWithTheEnd() : this;
     }
 
     /**
@@ -195,21 +196,15 @@ public class TreeADDBranch implements ClassLocalizable {
      * when it ends in a subtree.
      */
     public Potential getLeaf() {
-        if (potential != null || subtree != null || referencedBranch == null) {
-            return potential;
-        }
-        return referencedBranch.getLeaf();
+        return getBranchWithTheEnd().end instanceof BranchEnd.Leaf(Potential potential) ? potential : null;
     }
 
     /**
-     * Makes this branch end in {@code potential}, which must not be a tree; the subtree it ended in, if any, is dropped.
+     * Makes this branch end in {@code potential}, which must not be a tree, or in nothing if it is null; the subtree
+     * or the reference it ended in is dropped.
      */
     public void setLeaf(Potential potential) {
-        if (potential instanceof TreeADDPotential) {
-            throw new IllegalArgumentException("A branch ends in a subtree, which is a TreeADDQuestion, not in a tree");
-        }
-        this.potential = potential;
-        this.subtree = null;
+        end = potential == null ? null : new BranchEnd.Leaf(potential);
     }
 
     /**
@@ -217,16 +212,15 @@ public class TreeADDBranch implements ClassLocalizable {
      * when it ends in a potential.
      */
     public TreeADDQuestion getSubtree() {
-        if (subtree != null || potential != null || referencedBranch == null) {
-            return subtree;
-        }
-        return referencedBranch.getSubtree();
+        return getBranchWithTheEnd().end instanceof BranchEnd.Subtree(TreeADDQuestion subtree) ? subtree : null;
     }
 
-    /** Makes this branch end in {@code subtree}; the potential it ended in, if any, is dropped. */
+    /**
+     * Makes this branch end in {@code subtree}, or in nothing if it is null; the potential or the reference it ended in
+     * is dropped.
+     */
     public void setSubtree(TreeADDQuestion subtree) {
-        this.subtree = subtree;
-        this.potential = null;
+        end = subtree == null ? null : new BranchEnd.Subtree(subtree);
     }
 
     /** Makes this branch end in what {@code other} ends in, the same object, not a copy. */
@@ -287,30 +281,13 @@ public class TreeADDBranch implements ClassLocalizable {
         return this.label != null;
     }
 
+    /** Returns the label this branch references, or null if it is not a reference. */
     public String getReference() {
-        return this.reference;
+        return end instanceof BranchEnd.Reference(String reference, TreeADDBranch _) ? reference : null;
     }
 
     public boolean isReference() {
-        return this.reference != null;
-    }
-
-    public void setReference(String reference) {
-        this.reference = reference;
-    }
-
-    /** Gives this branch {@code copy}, a copy of the potential it references, so that it is no longer a reference. */
-    public void replaceReferenceWith(Potential copy) {
-        setLeaf(copy);
-        reference = null;
-        referencedBranch = null;
-    }
-
-    /** Gives this branch {@code copy}, a copy of the subtree it references, so that it is no longer a reference. */
-    public void replaceReferenceWith(TreeADDQuestion copy) {
-        setSubtree(copy);
-        reference = null;
-        referencedBranch = null;
+        return end instanceof BranchEnd.Reference;
     }
 
     /** The states or the interval of this branch and, below it with {@code indent}, what it ends in. */
@@ -322,17 +299,14 @@ public class TreeADDBranch implements ClassLocalizable {
         if (label != null) {
             out += " {" + label + "}";
         }
-        if (reference != null) {
-            return out + " -> @" + reference;
-        }
-        if (subtree != null) {
-            return out + " -> " + subtree.toString(indent);
-        }
-        if (potential != null) {
-            out += " -> " + potential.getVariables().stream().map(Variable::getName)
-                                     .collect(Collectors.joining(", ", potential.getClass().getSimpleName() + "(", ")"));
-        }
-        return out;
+        return switch (end) {
+            case BranchEnd.Reference reference -> out + " -> " + reference;
+            case BranchEnd.Subtree(TreeADDQuestion subtree) -> out + " -> " + subtree.toString(indent);
+            case BranchEnd.Leaf(Potential potential) -> out + " -> " + potential.getVariables().stream()
+                    .map(Variable::getName)
+                    .collect(Collectors.joining(", ", potential.getClass().getSimpleName() + "(", ")"));
+            case null -> out;
+        };
     }
 
     @Override public String toString() {
@@ -341,10 +315,7 @@ public class TreeADDBranch implements ClassLocalizable {
 
     /** Makes this branch a reference to {@code treeADDBranch}, whose label it takes; what it ended in is dropped. */
     public void setReferencedBranch(TreeADDBranch treeADDBranch) {
-        this.reference = treeADDBranch.getLabel();
-        this.referencedBranch = treeADDBranch;
-        this.potential = null;
-        this.subtree = null;
+        end = new BranchEnd.Reference(treeADDBranch.getLabel(), treeADDBranch);
     }
 
     public boolean isIntervalBranch() {
@@ -371,13 +342,12 @@ public class TreeADDBranch implements ClassLocalizable {
         if (this.upperBound != null) {
             branch.upperBound = new Threshold(this.upperBound);
         }
-        if (this.potential != null) {
-            branch.potential = this.potential.deepCopy(copyNet);
-        }
-        if (this.subtree != null) {
-            branch.subtree = this.subtree.deepCopy(copyNet);
-        }
-        branch.reference = this.reference;
+        branch.end = switch (end) {
+            case BranchEnd.Leaf(Potential potential) -> new BranchEnd.Leaf(potential.deepCopy(copyNet));
+            case BranchEnd.Subtree(TreeADDQuestion subtree) -> new BranchEnd.Subtree(subtree.deepCopy(copyNet));
+            case BranchEnd.Reference(String reference, TreeADDBranch _) -> new BranchEnd.Reference(reference, null);
+            case null -> null;
+        };
         return branch;
     }
 }

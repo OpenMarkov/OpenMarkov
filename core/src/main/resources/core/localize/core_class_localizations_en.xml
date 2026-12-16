@@ -461,7 +461,7 @@
     <Localization class="org.openmarkov.core.model.network.potential.treeadd.Threshold"
                   value="threshold of limit {limit}"/>
     <Localization class="org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch"
-                  value="TreeADDBranch with potential {potential} and states {states}"/>
+                  value="TreeADDBranch with states {states}"/>
     <Localization class="org.openmarkov.core.model.network.type.BayesianNetworkType" value="Bayesian"/>
     <Localization class="org.openmarkov.core.model.network.type.DECPOMDPType" value="Dec-POMDP"/>
     <Localization class="org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType" value="Decision analysis"/>

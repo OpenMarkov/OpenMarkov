@@ -416,6 +416,9 @@ public class SystematicSampling extends Sampler {
 	}
 
 	private static void replace(TreeADDBranch treeADDBranchOrig, TreeADDBranch treeADDBranchNew, Potential subPotToReplace, Potential newSubPot) {
+		if (treeADDBranchOrig.isReference()) {
+			return; // it follows its labeled branch
+		}
 		if (treeADDBranchOrig.getLeaf() == subPotToReplace) {
 			treeADDBranchNew.setLeaf(newSubPot);
 		} else if (treeADDBranchOrig.getSubtree() != null) {
