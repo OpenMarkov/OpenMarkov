@@ -358,6 +358,9 @@ Los \hyperref[err:659]{errores~659} a \hyperref[err:667]{667} y las \hyperref[no
 
 Los \hyperref[err:669]{errores~669} a \hyperref[err:683]{683} y las \hyperref[nota:220]{notas~220} y \hyperref[nota:221]{221} se vieron al revisar a fondo el diseño de los árboles, el 15 de diciembre de 2026.
 
+\paragraph{Errores de la versión en C++ y Qt añadidos el 16 de diciembre}
+Los \hyperref[err:685]{errores~685} a \hyperref[err:687]{687} se encontraron al llevar a la versión en C++ y Qt los commits de \texttt{c8c50e72} a \texttt{634e587f}, del 11 al 16 de diciembre: el \hyperref[err:685]{685}, al traer \texttt{163c0bb6}, el arreglo del \hyperref[err:536]{error~536}; el \hyperref[err:686]{686}, al traer \texttt{3ec847e3}, el del \hyperref[err:653]{653}; y el \hyperref[err:687]{687}, al traer \texttt{3da5e1b7}, el del \hyperref[err:669]{669}.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -411,9 +414,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{682 errores}; 538 de ellos son defectos nuevos: 133 encontrados al
-comprobar o corregir los demás, 156 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos y 15 al revisar a fondo el diseño de los árboles. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 616 pequeños, 64 medios y 1 grandes.
-De los 682, 543 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{685 errores}; 541 de ellos son defectos nuevos: 133 encontrados al
+comprobar o corregir los demás, 159 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos y 15 al revisar a fondo el diseño de los árboles. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 616 pequeños, 64 medios y 1 grandes.
+De los 685, 543 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 221 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -424,7 +427,7 @@ El apéndice recoge además 221 notas con lo que se comprobó y no entra en la l
 \ref{sec:potenciales}. Operaciones con potenciales & 3 \\
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 27 \\
-\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 65 \\
+\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 67 \\
 \ref{sec:restricciones}. Restricciones de red & 5 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 34 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 33 \\
@@ -434,7 +437,7 @@ El apéndice recoge además 221 notas con lo que se comprobó y no entra en la l
 \ref{sec:ficheros}. Abrir y guardar redes & 78 \\
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 62 \\
-\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 101 \\
+\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 102 \\
 \ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 51 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 36 \\
 \ref{sec:rendimiento}. Rendimiento & 5 \\
@@ -559,6 +562,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:653]{653} & \textcolor{corregidoverde}{\textbf{Corregido}} · Trazar un enlace hacia un riesgo o una exponencial borra sus coeficientes & \texttt{core} & S \hfill No\\
 \hyperref[err:659]{659} & \textcolor{corregidoverde}{\textbf{Corregido}} · Copiar y pegar un suceso con tabla de distribuciones deja su tabla leyendo los padres de la red original & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:669]{669} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un dominio estándar con el mismo número de estados rompe los árboles de los hijos & \texttt{core} & S \hfill No\\
+\hyperref[err:686]{686} & Trazar un enlace hacia una combinación lineal o una fórmula pierde su comentario, y la combinación lineal la incertidumbre de sus coeficientes & \texttt{core} & S \hfill No\\
+\hyperref[err:687]{687} & Cambiar los estados de un nodo por los mismos en otro orden devuelve los viejos a un subárbol que una referencia usa & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:restricciones}.\ Restricciones de red}}\\
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -1042,6 +1047,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:675]{675} & \textcolor{corregidoverde}{\textbf{Corregido}} · Los árboles de utilidad no se pueden construir en el editor: quedan preguntas sin ramas y hojas sin variables & \texttt{core}, \texttt{gui} & M \hfill No\\
 \hyperref[err:676]{676} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Set label» pliega el subárbol de la rama & \texttt{gui} & S \hfill No\\
 \hyperref[err:684]{684} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Remove label» y el «OK» de la ventana de un subárbol también pliegan el subárbol & \texttt{gui} & S \hfill No\\
+\hyperref[err:685]{685} & Cambiar la variable de tiempo de un riesgo de Weibull deja la incertidumbre de los coeficientes en las covariables equivocadas & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
 \hyperref[err:172]{172} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Edits history» deja un núcleo al cien por cien y puede colgar el programa & \texttt{full} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -6219,7 +6225,7 @@ Prueba: en la red de \emph{Medido}, escribir 40 como final de «medium» y desha
 \fichakey{Comprobado}En la ventana, con el código de \texttt{a4e978df} (15-12-2026): en \path{integrationTests/src/main/resources/networks_for_every_potential/Dynamic-LIMID-every-potential.pgmx}, abierta como la abre File > Open, se ponen coeficientes distintos de 0 en «WeibullHazard [0]», «ExponentialHazard [0]», «Exponential [0]» y «LinearCombination [0]» con «Edit probability ...» y se traza un enlace desde «Delta [0]» con la edición que hace la ventana al dibujarlo (\texttt{Add\allowbreak{}Link\allowbreak{}Edit}); después, Edit > Undo
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:477]{error~477}, \hyperref[err:536]{error~536}
+\fichakey{Relacionados}\hyperref[err:477]{error~477}, \hyperref[err:536]{error~536}, \hyperref[err:686]{error~686}
 \end{ficha}
 \paragraph{Qué pasa}
 Cuando un nodo gana un padre, \texttt{Add\allowbreak{}Link\allowbreak{}Edit} cambia su relación por la que devuelve su \texttt{add\allowbreak{}Variable} (línea 226). Las regresiones heredan de \texttt{GLMPotential}, que no lo redefine, así que usan el de \texttt{Potential} (líneas 603-620), que devuelve una relación uniforme nueva. «LinearCombination» sí lo redefine (\texttt{Linear\allowbreak{}Combination\allowbreak{}Potential}, líneas 151-176): añade el padre como covariable con coeficiente 0, y la relación da los mismos valores que antes. Los dos riesgos y la exponencial no: el usuario pierde, sin aviso, los coeficientes que había escrito. «Edit > Undo» los devuelve.
@@ -6300,7 +6306,7 @@ Prueba: copiar DES-illness entera y pegarla en una red nueva da los mismos núme
 \fichakey{Comprobado}Sin ventana, con el código de \texttt{4cb620f1} (15-12-2026): una red A → X, con A de estados «no, yes» y la relación de X un árbol que pregunta por A; se cambian los estados de A por «absent, present» con la misma edición que hace la pestaña «Domain» de las propiedades del nodo (\texttt{Node\allowbreak{}Replace\allowbreak{}States\allowbreak{}Edit}), se propaga, se pide la tabla de X, se guarda y se vuelve a abrir. Para comparar, el mismo cambio con la relación de X como tabla
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:24]{error~24}, \hyperref[err:243]{error~243}, \hyperref[err:293]{error~293}
+\fichakey{Relacionados}\hyperref[err:24]{error~24}, \hyperref[err:243]{error~243}, \hyperref[err:293]{error~293}, \hyperref[err:687]{error~687}
 \end{ficha}
 \paragraph{Qué pasa}
 \texttt{Variable\allowbreak{}State\allowbreak{}Operations.\allowbreak{}replace\allowbreak{}States} (líneas 76-104) solo pone uniformes las relaciones del nodo y de sus hijos cuando cambia el número de estados; con el mismo número las deja como están. A una tabla no le afecta, porque va por posiciones. A un árbol sí: cada rama guarda los estados por los que pregunta, y los nuevos son otros. La rama de «yes» ya no encuentra su estado en A, y todo lo que proyecta el árbol acaba en \texttt{Array\allowbreak{}Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}. Al guardar se escribe el estado viejo, y al abrir el fichero el lector lo rechaza: la red entera deja de abrirse.
@@ -6327,6 +6333,56 @@ Se vio al revisar a fondo el diseño de los árboles, el 15 de diciembre de 2026
 Que, con el mismo número de estados, los árboles de los hijos cambien cada estado viejo por el nuevo de la misma posición (\texttt{Potential.\allowbreak{}with\allowbreak{}The\allowbreak{}New\allowbreak{}States\allowbreak{}Of}, del \hyperref[err:661]{error~661}, ya lleva las ramas de unos estados a otros); o, si no, que los hijos con árbol se pongan uniformes, como cuando cambia el número.
 
 Prueba: tras el cambio, la propagación da los mismos números que antes, y la red guardada se abre.
+
+% ═════════════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{685}
+\subsection[Trazar un enlace hacia una combinación lineal o una fórmula pierde su comentario, y la combinación lineal la incertidumbre de sus coeficientes]{Desde \texttt{3ec847e3}, una regresión que gana un padre conserva su comentario, su criterio, sus propiedades y la matriz de la incertidumbre de sus coeficientes, con una fila de ceros más; pero «Linear combination» y «Function», que tienen su propio \texttt{add\allowbreak{}Variable}, se rehacen con su constructor: la combinación lineal pierde todo eso, y la fórmula, su comentario, su criterio y sus propiedades}\label{err:686}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.potential
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/LinearCombinationPotential.java:156-176} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/FunctionPotential.java:166-178} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/GLMPotential.java:377-392}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{7cfbe69a} (15-12-2026): una exponencial, una combinación lineal y una fórmula con un comentario y, las dos primeras, con una matriz de covarianzas, cada una con \texttt{add\allowbreak{}Variable}. Que se pierden el criterio y las propiedades está leído en el código. Las líneas citadas son las de \texttt{634e587f}, que no cambia esas clases
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:653]{error~653}
+\end{ficha}
+\paragraph{Qué pasa}
+Desde \texttt{3ec847e3}, el arreglo del \hyperref[err:653]{error~653}, \texttt{GLM\allowbreak{}Potential.\allowbreak{}add\allowbreak{}Variable} (líneas 377-392) parte de una copia del potencial, de modo que conserva lo que el potencial dice de sí mismo —comentario, criterio, propiedades—, y alarga la matriz de la incertidumbre de los coeficientes con una fila de ceros. Las dos clases de la familia que ya tenían su \texttt{add\allowbreak{}Variable} no pasan por él. \texttt{Linear\allowbreak{}Combination\allowbreak{}Potential.\allowbreak{}add\allowbreak{}Variable} (líneas 156-176) se rehace con su constructor y le pone las covariables y los coeficientes, sin comentario, criterio, propiedades ni matriz. \texttt{Function\allowbreak{}Potential.\allowbreak{}add\allowbreak{}Variable} (líneas 166-178) hace lo mismo con la fórmula.
+
+Medido: una exponencial con comentario y matriz los conserva al ganar un padre; una combinación lineal con los mismos sale con el comentario vacío y sin matriz; una fórmula, sin comentario. Un análisis de sensibilidad probabilístico deja de sortear los coeficientes de esa combinación lineal, y nada avisa.
+
+Se vio al llevar \texttt{3ec847e3} a la versión en C++ y Qt, el 16 de diciembre de 2026.
+\paragraph{Cómo arreglarlo}
+Que las dos partan de una copia del potencial, como \texttt{GLM\allowbreak{}Potential.\allowbreak{}add\allowbreak{}Variable}: la combinación lineal puede llamarlo sin más; la fórmula, cuya única covariable es la fórmula entera, solo tiene que cambiar la lista de variables de la copia.
+
+Prueba: una combinación lineal con comentario y matriz los conserva al ganar un padre, con una fila y una columna de ceros en la matriz; una fórmula con comentario lo conserva.
+
+% ═════════════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{686}
+\subsection[Cambiar los estados de un nodo por los mismos en otro orden devuelve los viejos a un subárbol que una referencia usa]{Desde \texttt{3da5e1b7}, cambiar los estados de un nodo por otros tantos da a los árboles de sus hijos el nuevo en el sitio de cada viejo; pero \texttt{Tree\allowbreak{}ADDQuestion.\allowbreak{}replace\allowbreak{}The\allowbreak{}States\allowbreak{}Of} baja por \texttt{get\allowbreak{}Subtree}, que sigue las referencias, y recorre dos veces el subárbol de una rama con etiqueta que otra rama referencia: con los mismos nombres en otro orden, la segunda pasada los vuelve a cambiar, y ese subárbol contesta para cada estado lo que tocaba al otro}\label{err:687}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.potential.treeadd; org.openmarkov.core.model.network
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeADDQuestion.java:350-360} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeADDBranch.java:192-195, 217-219} \newline \path{core/src/main/java/org/openmarkov/core/model/network/VariableStateOperations.java:105-111}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{6ff6eef0} (16-12-2026): un árbol hecho en código, los estados de su variable cambiados con \texttt{replace\allowbreak{}The\allowbreak{}States\allowbreak{}Of}, como hace \texttt{Variable\allowbreak{}State\allowbreak{}Operations.\allowbreak{}replace\allowbreak{}States}, y leídas después las ramas y la tabla del árbol. Las líneas citadas son las de \texttt{634e587f}, que no cambia esas clases
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:669]{error~669}, \hyperref[err:638]{error~638}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Variable\allowbreak{}State\allowbreak{}Operations.\allowbreak{}replace\allowbreak{}States} (líneas 105-111) llama a \texttt{replace\allowbreak{}The\allowbreak{}States\allowbreak{}Of} sobre cada árbol de cada hijo cuando los estados nuevos son tantos como los viejos. La pregunta (líneas 350-360) recorre sus ramas, cambia en cada una cada estado viejo por el nuevo de su sitio, buscándolo en la lista de los viejos, y baja por \texttt{branch.\allowbreak{}get\allowbreak{}Subtree(\allowbreak{})}. Desde \texttt{8f1bf802}, \texttt{get\allowbreak{}Subtree} (líneas 217-219) sigue las referencias, por \texttt{get\allowbreak{}Branch\allowbreak{}With\allowbreak{}The\allowbreak{}End} (líneas 192-195): una rama que es una referencia a otra con subárbol devuelve ese subárbol. Así, el subárbol de una rama con etiqueta se recorre dos veces, una por su rama y otra por cada referencia que lo usa.
+
+Con nombres nuevos del todo, como los de un dominio estándar, la segunda pasada no encuentra ninguno entre los viejos y no hace nada. Pero con los mismos nombres en otro orden —«yes, no» por «no, yes»— la segunda pasada toma los nuevos por viejos y los vuelve a cambiar, y las ramas del subárbol se quedan con los nombres de antes. El arreglo del \hyperref[err:669]{error~669} quiere que el estado nuevo de cada sitio se lleve los números del viejo de ese sitio, como en una tabla; ese subárbol, en cambio, contesta para cada estado lo que tocaba al otro, y ya no dice lo mismo que la tabla de la misma relación.
+
+Medido: el árbol de X pregunta por B; la rama «b0» tiene la etiqueta «L» y un subárbol que pregunta por A, con las ramas «no» y «yes»; la rama «b1» apunta a «L». Tras cambiar los estados de A por «yes, no», las ramas del subárbol siguen diciendo «no» y «yes», en su orden de antes, de modo que para «yes», que ahora está primero, el árbol da 0,2 y 0,8, y no los 0,9 y 0,1 del primer sitio. Sin la referencia, las ramas pasan a «yes» y «no».
+
+Se vio al llevar \texttt{3da5e1b7} a la versión en C++ y Qt, el 16 de diciembre de 2026, leyendo el recorrido junto a \texttt{8f1bf802}.
+\paragraph{Cómo arreglarlo}
+Cambiar los estados de todas las ramas, pero bajar solo al subárbol que la rama tiene de suyo, y no al que alcanza por una referencia, como hacen ya los métodos que recorren \texttt{own\allowbreak{}Branches}.
+
+Prueba: con el árbol de arriba, tras cambiar los estados de A por «yes, no», las ramas del subárbol dicen «yes» y «no», y para «yes» el árbol da 0,9 y 0,1.
 
 \section{Restricciones de red}\label{sec:restricciones}
 
@@ -28833,7 +28889,7 @@ Prueba: con el panel de «Fever», tras tres idas y vueltas el panel tiene a lo 
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{1d2aee5a} (2-12-2026): el panel \texttt{Weibull\allowbreak{}Potential\allowbreak{}Panel} construido sobre «Transition [1]» de \path{integrationTests/src/main/resources/networks/mid/chap.pgmx}, con el riesgo de Weibull de una rama de su árbol como relación, una vez con su variable de tiempo («Time in state [0]») y otra sin ella; se cambia el desplegable y se llama a \texttt{save\allowbreak{}Changes}, que es lo que hace «OK». Leído y no medido: que en la aplicación el error sale en la ventana «Unexpected error», y que el editor de árboles abre este panel para una rama (\texttt{Tree\allowbreak{}ADD\allowbreak{}Editor\allowbreak{}Panel}, línea 1241)
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:354]{error~354}, \hyperref[err:538]{error~538}
+\fichakey{Relacionados}\hyperref[err:354]{error~354}, \hyperref[err:538]{error~538}, \hyperref[err:685]{error~685}
 \end{ficha}
 \paragraph{Qué pasa}
 Desde la corrección del error~354, el riesgo de Weibull se edita en su propio panel, con un desplegable para la variable de tiempo. Elegir en él otra variable, o «-{}- No time variable», lanza \texttt{Array\allowbreak{}Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}. La tabla de covariables queda a medio borrar: vacía por dentro, con filas sueltas en lo que se ve. Si el usuario pulsa después «OK», la relación se guarda sin ninguna covariable: se pierden todos los coeficientes, también los de «Gamma» y «Constant», que son obligatorios.
@@ -30425,6 +30481,30 @@ Se vio al medir el \hyperref[err:676]{error~676}, el 16 de diciembre de 2026.
 Que todas las acciones del editor desplieguen las filas que quedan bajo la rama tras refrescarla, con una sola función.
 
 Prueba: tras «Remove label» y tras el «OK» de la ventana del subárbol se ven las nueve filas.
+
+% ═════════════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{684}
+\subsection[Cambiar la variable de tiempo de un riesgo de Weibull deja la incertidumbre de los coeficientes en las covariables equivocadas]{En la relación «Hazard (Weibull)», elegir otra variable de tiempo saca de la tabla de coeficientes la covariable de la variable elegida y añade al final la que lo era, pero la matriz de la incertidumbre de los coeficientes solo cambia de tamaño, quitando o añadiendo por el final: si la covariable que sale no es la última, los números que quedan pasan a ser de otras covariables, sin aviso}\label{err:685}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog.common
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/WeibullPotentialPanel.java:237-288}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{7cfbe69a} (15-12-2026): el panel sobre un riesgo de Weibull hecho en código, la variable de tiempo cambiada en su lista, y la matriz leída del potencial que guarda el panel. Las líneas citadas son las de \texttt{634e587f}, que no cambia el panel
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:536]{error~536}
+\end{ficha}
+\paragraph{Qué pasa}
+Al elegir otra variable de tiempo, \texttt{Weibull\allowbreak{}Potential\allowbreak{}Panel.\allowbreak{}item\allowbreak{}State\allowbreak{}Changed} (líneas 237-288) saca de la tabla de coeficientes la covariable de la variable elegida, con su coeficiente, y añade al final, con 0, la de la que era variable de tiempo. La tabla de la incertidumbre —la matriz de covarianzas o su descomposición de Cholesky— no se rehace con las covariables: \texttt{set\allowbreak{}Row\allowbreak{}Count} y \texttt{set\allowbreak{}Column\allowbreak{}Count} solo le quitan o le añaden filas y columnas por el final, y después se le cambian los rótulos y se ponen ceros en las casillas vacías. Si la covariable que sale no es la última, los números que quedan son los de las filas de arriba, y pasan a ser de otras covariables. Nada avisa, y un análisis de sensibilidad probabilístico sortea los coeficientes con esa matriz.
+
+Medido: con las covariables \{Age\}, Gamma y Constant y la matriz triangular de abajo [4; 2, 9; 1, 3, 16], elegir Age como variable de tiempo deja Gamma y Constant con [4; 2, 9], que son los números de Age y de Gamma; debían quedarse con [9; 3, 16].
+
+Se vio al llevar \texttt{163c0bb6}, el arreglo del \hyperref[err:536]{error~536}, a la versión en C++ y Qt, el 16 de diciembre de 2026.
+\paragraph{Cómo arreglarlo}
+Rehacer la matriz con las covariables: quitar la fila y la columna de la covariable que sale, conservar las demás con sus números, y añadir ceros para la que entra.
+
+Prueba: con la matriz de arriba, elegir Age como variable de tiempo deja [9; 3, 16].
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: menús, diálogos y herramientas}\label{sec:menus}
@@ -35630,6 +35710,9 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:648]{Error 648} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
 \hyperref[err:649]{Error 649} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
 \hyperref[err:650]{Error 650} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 11-12-2026 \\
+\hyperref[err:685]{Error 685} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 16-12-2026 \\
+\hyperref[err:686]{Error 686} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 16-12-2026 \\
+\hyperref[err:687]{Error 687} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 16-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
