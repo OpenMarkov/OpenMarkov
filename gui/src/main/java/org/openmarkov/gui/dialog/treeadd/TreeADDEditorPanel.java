@@ -214,7 +214,9 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         if (!newPosibleRootVariables.isEmpty()) {
             for (Variable variable : newPosibleRootVariables) {
                 JMenuItem posibleRootVariable = new JMenuItem(variable.getName());
-                posibleRootVariable.addActionListener(this);
+                if (!readOnlyMode) {
+                    posibleRootVariable.addActionListener(this);
+                }
                 posibleRootVariable.setActionCommand(ActionCommands.CHANGE_ROOT_VARIABLE);
                 changeRootVariable.add(posibleRootVariable);
             }
@@ -249,7 +251,9 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 // To add possible rootVariables popups
                 JMenuItem posibleRootVariable = new JMenuItem(variable.getName());
                 posibleRootVariable.setActionCommand(ActionCommands.ADD_SUBTREE);
-                posibleRootVariable.addActionListener(this);
+                if (!readOnlyMode) {
+                    posibleRootVariable.addActionListener(this);
+                }
                 addSubtree.add(posibleRootVariable);
             }
             contextualMenu.add(addSubtree);
@@ -1190,14 +1194,14 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             dummyProbNet.getNode(variable).setPotentials(originalPotentials);
             dummyProbNet.addLink(variable, conditionedVariable, true);
         }
-        PotentialEditDialog dialog = new PotentialEditDialog(ComponentUtilities.getOwner(this), dummy, false);
+        PotentialEditDialog dialog = new PotentialEditDialog(ComponentUtilities.getOwner(this), dummy, readOnlyMode);
         if (subtree != null) {
             Set<String> labelsAroundTheSubtree = new HashSet<>(rootTreeADDPotential.getLabeledBranches().keySet());
             labelsAroundTheSubtree.removeAll(((TreeADDPotential) potential).getLabeledBranches().keySet());
             Set<Variable> answered = branch == clicked ? variablesAnsweredAt(path) : Set.of();
             treeEditorIn(dialog).forEach(editor -> editor.showsASubtree(labelsAroundTheSubtree, answered));
         }
-        if (dialog.requestValues() == OkCancelDialog.ChosenOption.Ok) {
+        if (dialog.requestValues() == OkCancelDialog.ChosenOption.Ok && !readOnlyMode) {
             Potential retPotential = dummy.getPotentials().get(0);
             /*
             if (potential.isUtility()) {
@@ -1308,9 +1312,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Turns read-only mode on or off by removing or adding this panel as listener of the fixed entries of the context
-     * menus. The entries that add a subtree or change the root variable, and the double click that edits a leaf
-     * potential, keep working in read-only mode.
+     * Turns read-only mode on or off. In read-only mode no entry of the context menus changes the tree, and a double
+     * click shows the potential of a leaf in a window that does not let it change.
      */
     public void setReadOnly(boolean readOnly) {
         
