@@ -360,6 +360,7 @@ Los \hyperref[err:669]{errores~669} a \hyperref[err:683]{683} y las \hyperref[no
 
 \paragraph{Errores de la versión en C++ y Qt añadidos el 16 de diciembre}
 Los \hyperref[err:685]{errores~685} a \hyperref[err:687]{687} se encontraron al llevar a la versión en C++ y Qt los commits de \texttt{c8c50e72} a \texttt{634e587f}, del 11 al 16 de diciembre: el \hyperref[err:685]{685}, al traer \texttt{163c0bb6}, el arreglo del \hyperref[err:536]{error~536}; el \hyperref[err:686]{686}, al traer \texttt{3ec847e3}, el del \hyperref[err:653]{653}; y el \hyperref[err:687]{687}, al traer \texttt{3da5e1b7}, el del \hyperref[err:669]{669}.
+Los \hyperref[err:688]{errores~688} a \hyperref[err:690]{690} salieron el mismo día, al enseñar a la versión en C++ y Qt a mover un estado en las relaciones que aún no sabían, midiendo cada una contra el Java de \texttt{634e587f}: una distribución univariante, una normal o una Cauchy discretizada y una delta.
 
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
@@ -414,9 +415,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{685 errores}; 541 de ellos son defectos nuevos: 133 encontrados al
-comprobar o corregir los demás, 159 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos y 15 al revisar a fondo el diseño de los árboles. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 616 pequeños, 64 medios y 1 grandes.
-De los 685, 543 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{688 errores}; 544 de ellos son defectos nuevos: 133 encontrados al
+comprobar o corregir los demás, 162 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos y 15 al revisar a fondo el diseño de los árboles. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 616 pequeños, 64 medios y 1 grandes.
+De los 688, 543 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 221 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -427,7 +428,7 @@ El apéndice recoge además 221 notas con lo que se comprobó y no entra en la l
 \ref{sec:potenciales}. Operaciones con potenciales & 3 \\
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 27 \\
-\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 67 \\
+\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 70 \\
 \ref{sec:restricciones}. Restricciones de red & 5 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 34 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 33 \\
@@ -564,6 +565,9 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:669]{669} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un dominio estándar con el mismo número de estados rompe los árboles de los hijos & \texttt{core} & S \hfill No\\
 \hyperref[err:686]{686} & Trazar un enlace hacia una combinación lineal o una fórmula pierde su comentario, y la combinación lineal la incertidumbre de sus coeficientes & \texttt{core} & S \hfill No\\
 \hyperref[err:687]{687} & Cambiar los estados de un nodo por los mismos en otro orden devuelve los viejos a un subárbol que una referencia usa & \texttt{core} & S \hfill No\\
+\hyperref[err:688]{688} & Mover un estado del padre de una distribución univariante mueve sus fórmulas y no sus números & \texttt{core} & S \hfill No\\
+\hyperref[err:689]{689} & Mover los estados de un nodo con normal o Cauchy discretizada da un error inesperado & \texttt{core} & S \hfill No\\
+\hyperref[err:690]{690} & Una delta pierde su comentario al mover los estados de su variable & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:restricciones}.\ Restricciones de red}}\\
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -6383,6 +6387,78 @@ Se vio al llevar \texttt{3da5e1b7} a la versión en C++ y Qt, el 16 de diciembre
 Cambiar los estados de todas las ramas, pero bajar solo al subárbol que la rama tiene de suyo, y no al que alcanza por una referencia, como hacen ya los métodos que recorren \texttt{own\allowbreak{}Branches}.
 
 Prueba: con el árbol de arriba, tras cambiar los estados de A por «yes, no», las ramas del subárbol dicen «yes» y «no», y para «yes» el árbol da 0,9 y 0,1.
+
+% ═════════════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{687}
+\subsection[Mover un estado del padre de una distribución univariante mueve sus fórmulas y no sus números]{\texttt{Augmented\allowbreak{}Prob\allowbreak{}Table.\allowbreak{}reorder(\allowbreak{}Variable, State[])} mueve solo lo escrito en cada casilla, y deja donde estaban los números y la incertidumbre; \texttt{Univariate\allowbreak{}Distr\allowbreak{}Potential} lee el número de una casilla cuya fórmula es un número, así que, al mover un estado de un padre, cada estado se queda con la distribución del que estaba en su sitio}\label{err:688}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.potential
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/AugmentedProbTable.java:269-294} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/UnivariateDistrPotential.java:363-383, 529-534} \newline \path{io/src/main/java/org/openmarkov/io/probmodel/writer/PGMXWriter_1_0.java:275-283}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{634e587f} (16-12-2026): una red hecha en código, el primer estado del padre subido un puesto con \texttt{Variable\allowbreak{}State\allowbreak{}Operations.\allowbreak{}modify\allowbreak{}State}, y leídos después, para cada estado por su nombre, los parámetros de \texttt{prob\allowbreak{}Dens\allowbreak{}Function}, los números, las fórmulas y la incertidumbre. Lo del fichero está leído en el escritor
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:503]{error~503}
+\end{ficha}
+\paragraph{Qué pasa}
+La tabla de los parámetros de una distribución univariante guarda tres cosas por casilla: el número, cuánto se fía de él y lo que hay escrito, la fórmula, que casi siempre es el mismo número escrito. \texttt{Augmented\allowbreak{}Prob\allowbreak{}Table.\allowbreak{}reorder} (líneas 269-294) mueve solo lo escrito; a diferencia del de \texttt{Uncertain\allowbreak{}Table\allowbreak{}Potential}, del que hereda, no mueve los números ni la incertidumbre. \texttt{Univariate\allowbreak{}Distr\allowbreak{}Potential.\allowbreak{}reorder} (líneas 529-534) se lo encarga a esa tabla, y \texttt{prob\allowbreak{}Dens\allowbreak{}Function} (líneas 363-383) lee el número de cada casilla cuya fórmula es un número (línea 377). Así, después de mover un estado de un padre, cada estado se queda con la distribución del que estaba en su sitio. La ventana enseña las fórmulas, que sí se movieron, y dicen lo de antes; el análisis de sensibilidad probabilístico sortea la incertidumbre de otro estado; y al guardar, el escritor (líneas 275-283) pone en \texttt{Parameters} los números sin mover y en \texttt{Functions} las fórmulas movidas, que ya no dicen lo mismo. La tabla con fórmulas, \texttt{Augmented\allowbreak{}Prob\allowbreak{}Table\allowbreak{}Potential}, sale bien, porque solo lee las fórmulas.
+
+Medido: una normal hija de A con (1,~2), (10,~20) y (100,~200) para a0, a1 y a2. Tras subir a0 un puesto, a1 tiene (1,~2) y a0 (10,~20), y la incertidumbre de a0 pasa a a1; las fórmulas de a0 siguen siendo «1, 2».
+
+Se vio el 16 de diciembre de 2026, al enseñar a la versión en C++ y Qt a mover un estado en las relaciones que aún no sabían, midiendo cada una contra el Java.
+\paragraph{Cómo arreglarlo}
+Que \texttt{Augmented\allowbreak{}Prob\allowbreak{}Table.\allowbreak{}reorder} mueva los números y la incertidumbre con el mismo desplazamiento que las fórmulas, como hace \texttt{Uncertain\allowbreak{}Table\allowbreak{}Potential.\allowbreak{}reorder}.
+
+Prueba: con la normal de arriba, tras subir a0 un puesto, \texttt{prob\allowbreak{}Dens\allowbreak{}Function} da (1,~2) para a0 y (10,~20) para a1, y la incertidumbre de cada uno sigue con él.
+
+% ═════════════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{688}
+\subsection[Mover los estados de un nodo con normal o Cauchy discretizada da un error inesperado]{\texttt{Conditional\allowbreak{}Gaussian\allowbreak{}Potential.\allowbreak{}reorder} y \texttt{Discretized\allowbreak{}Cauchy\allowbreak{}Potential.\allowbreak{}reorder} piden también a la media y a la varianza, que son tablas sobre los padres, que muevan los estados del propio nodo, y \texttt{Table\allowbreak{}Potential.\allowbreak{}reorder} lanza \texttt{Array\allowbreak{}Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}; y aunque se pudiera, no sería un cambio de nombre}\label{err:689}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.potential
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/ConditionalGaussianPotential.java:276-283} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/DiscretizedCauchyPotential.java:272-279} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/TablePotential.java:756-786}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{634e587f} (16-12-2026): una normal y una Cauchy discretizadas hijas de A, con la media y la varianza sobre A como las escribe un fichero (\texttt{BN-\allowbreak{}conditional-\allowbreak{}gaussian.\allowbreak{}pgmx}), y el primer estado del hijo subido un puesto con \texttt{Variable\allowbreak{}State\allowbreak{}Operations.\allowbreak{}modify\allowbreak{}State}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:503]{error~503}
+\end{ficha}
+\paragraph{Qué pasa}
+Las dos clases mueven un estado (líneas 276-283 y 272-279) pidiendo lo mismo a sus dos parámetros, la media y la varianza, o la mediana y la escala. Son tablas sobre los padres: el nodo no está en ellas. Al mover un estado del propio nodo, \texttt{Table\allowbreak{}Potential.\allowbreak{}reorder} busca su posición, encuentra $-1$ y lee \texttt{get\allowbreak{}Offsets(\allowbreak{})[-1]} (línea 763): \texttt{Array\allowbreak{}Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}, una excepción que nadie espera, en vez de una negativa con su motivo. La red se queda como estaba, porque salta antes de instalar nada.
+
+Y aunque se pudiera, no sería un cambio de nombre: cada estado del hijo es el tramo de la recta entre dos umbrales —los límites de sus intervalos, o las mitades entre los índices—, en el orden de los estados, así que moverlo de sitio le daría otro tramo y otra probabilidad. Mover los estados de un padre sí sale bien.
+
+Se vio el 16 de diciembre de 2026, al enseñar a la versión en C++ y Qt a mover un estado en las relaciones que aún no sabían, midiendo cada una contra el Java.
+\paragraph{Cómo arreglarlo}
+Un \texttt{why\allowbreak{}States\allowbreak{}Cannot\allowbreak{}Be\allowbreak{}Reordered} en las dos clases que se niegue para el hijo, con su motivo, como el de \texttt{ICI\allowbreak{}Potential}.
+
+Prueba: con la red de arriba, subir el primer estado del hijo se niega con \texttt{Not\allowbreak{}Supported\allowbreak{}Operation\allowbreak{}Exception} y la red queda como estaba; subir el primero del padre mueve la media y la varianza.
+
+% ═════════════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{689}
+\subsection[Una delta pierde su comentario al mover los estados de su variable]{\texttt{Delta\allowbreak{}Potential.\allowbreak{}reorder}, cuando los estados que se mueven son los de su propia variable, hace la copia con su constructor y le pasa el estado, su índice, el número y las propiedades, pero no el comentario}\label{err:690}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.potential
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/DeltaPotential.java:273-292}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{634e587f} (16-12-2026): una delta sobre x1 con un comentario, y el primer estado de su variable subido un puesto con \texttt{Variable\allowbreak{}State\allowbreak{}Operations.\allowbreak{}modify\allowbreak{}State}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:686]{error~686}
+\end{ficha}
+\paragraph{Qué pasa}
+Cuando los estados que se mueven son los de su propia variable, \texttt{reorder} (líneas 273-292) hace la copia con \texttt{new Delta\allowbreak{}Potential(\allowbreak{}variables, role)} y le pasa el estado, su índice nuevo, el número y las propiedades, pero no el comentario. Al mover los estados de otra variable devuelve \texttt{copy(\allowbreak{})}, que sí lo conserva. Es de la familia del \hyperref[err:686]{error~686}.
+
+Medido: una delta sobre x1 con el comentario «said»; tras subir x0 un puesto, la delta sigue en x1, ahora en el sitio 0, y el comentario queda vacío.
+
+Se vio el 16 de diciembre de 2026, al enseñar a la versión en C++ y Qt a mover un estado en las relaciones que aún no sabían, midiendo cada una contra el Java.
+\paragraph{Cómo arreglarlo}
+Partir de \texttt{copy(\allowbreak{})} y cambiar en la copia el índice del estado.
+
+Prueba: con la delta de arriba, tras subir x0 un puesto, el comentario sigue siendo «said».
 
 \section{Restricciones de red}\label{sec:restricciones}
 
@@ -35713,6 +35789,9 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:685]{Error 685} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 16-12-2026 \\
 \hyperref[err:686]{Error 686} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 16-12-2026 \\
 \hyperref[err:687]{Error 687} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 16-12-2026 \\
+\hyperref[err:688]{Error 688} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 16-12-2026 \\
+\hyperref[err:689]{Error 689} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 16-12-2026 \\
+\hyperref[err:690]{Error 690} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 16-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
