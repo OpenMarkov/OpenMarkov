@@ -344,6 +344,22 @@ public class TreeADDQuestion {
     }
 
     /**
+     * Gives each branch on {@code variable}, from this question down, the state of {@code newStates} at the position
+     * that each of its states has in {@code oldStates}.
+     */
+    void replaceTheStatesOf(Variable variable, List<State> oldStates, State[] newStates) {
+        for (TreeADDBranch branch : branches) {
+            if (this.variable.equals(variable) && branch.getStates() != null) {
+                branch.setStates(new ArrayList<>(branch.getStates().stream().map(
+                        state -> oldStates.contains(state) ? newStates[oldStates.indexOf(state)] : state).toList()));
+            }
+            if (branch.getSubtree() != null) {
+                branch.getSubtree().replaceTheStatesOf(variable, oldStates, newStates);
+            }
+        }
+    }
+
+    /**
      * Stops asking for {@code variable} below this question, at any depth: a branch whose subtree asks for it ends in
      * what the branch of that subtree for its first state ends in, and the potential at the end of a branch loses it as
      * its {@link Potential#removeVariable} says.

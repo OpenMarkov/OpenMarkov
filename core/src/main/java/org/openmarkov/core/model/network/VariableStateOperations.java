@@ -13,6 +13,7 @@ import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.potential.UncertainTablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.operation.PotentialOperations;
@@ -66,7 +67,8 @@ public final class VariableStateOperations {
      * Replaces all states of the variable of {@code node}. When the number of states changes, the potentials of
      * the node and of its children are reset (a decision loses its imposed policy and a utility child gets a
      * default potential), the restrictions of its links are removed, and so are the revelation conditions of the
-     * links to its children. A discretized variable also gets a default partition for its new states. Nothing
+     * links to its children. With the same number of states, the trees of its children take the new state at the
+     * position of each old one. A discretized variable also gets a default partition for its new states. Nothing
      * happens if {@code newStates} is {@code null}.
      *
      * @param variable  not used: the variable modified is that of {@code node}
@@ -100,6 +102,14 @@ public final class VariableStateOperations {
                     }
                 }
                 resetLink(node);
+            } else {
+                for (Node child : probNet.getChildren(node)) {
+                    for (Potential potential : child.getPotentials()) {
+                        for (TreeADDPotential tree : TreeADDPotential.treesIn(potential)) {
+                            tree.replaceTheStatesOf(node.getVariable(), lastStates, newStates);
+                        }
+                    }
+                }
             }
 
             if (node.getVariable().getVariableType() == VariableType.DISCRETIZED) {

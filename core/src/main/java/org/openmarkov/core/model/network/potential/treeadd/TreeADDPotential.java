@@ -488,6 +488,14 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
         return variablesToAskFor;
     }
 
+    /**
+     * Gives each branch on {@code variable} the state of {@code newStates} at the position that each of its states has
+     * in {@code oldStates}.
+     */
+    public void replaceTheStatesOf(Variable variable, State[] oldStates, State[] newStates) {
+        root.replaceTheStatesOf(variable, List.of(oldStates), newStates);
+    }
+
     /** @return what is wrong with the shape of this tree, the problems that make it unusable first */
     public List<TreeProblem> problems() {
         return TreeProblems.of(this);

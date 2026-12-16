@@ -66,6 +66,9 @@ import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.DECPOMDPType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
@@ -226,6 +229,9 @@ final class EditUndoCases {
         cases.add(passes(NodeReplaceStatesEdit.class, "replacing the states",
                 () -> new NodeReplaceStatesEdit(bayesianNetwork().getNode("A"),
                         new State[] { new State("low"), new State("high") })));
+        cases.add(passes(NodeReplaceStatesEdit.class, "replacing the states of a parent asked for inside a subtree",
+                () -> new NodeReplaceStatesEdit(bayesianNetworkWithATree().getNode("A"),
+                        new State[] { new State("low"), new State("high") })));
         cases.add(passes(NodeStateEdit.class, "adding a state",
                 () -> new NodeStateEdit(bayesianNetwork().getNode("A"), StateAction.ADD, 0, "another")));
         cases.add(passes(NodeStateEdit.class, "renaming a state",
@@ -344,6 +350,30 @@ final class EditUndoCases {
 
         new AddLinkEdit(net, net.getVariable("A"), net.getVariable("C"), true).executeEdit();
         new AddLinkEdit(net, net.getVariable("B"), net.getVariable("C"), true).executeEdit();
+        return net;
+    }
+
+    /**
+     * The network of {@link #bayesianNetwork()} with a tree as the relation of C: it asks for B, and the branch of the
+     * first state of B goes on to ask for A.
+     */
+    static ProbNet bayesianNetworkWithATree() throws Exception {
+        ProbNet net = bayesianNetwork();
+        Variable a = net.getVariable("A");
+        Variable b = net.getVariable("B");
+        Variable c = net.getVariable("C");
+        List<TreeADDBranch> onA = new ArrayList<>();
+        for (State state : a.getStates()) {
+            onA.add(new TreeADDBranch(new ArrayList<>(List.of(state)),
+                                      new TablePotential(List.of(c), PotentialRole.CONDITIONAL_PROBABILITY)));
+        }
+        List<TreeADDBranch> onB = new ArrayList<>(List.of(
+                new TreeADDBranch(new ArrayList<>(List.of(b.getStates()[0])), new TreeADDQuestion(a, onA)),
+                new TreeADDBranch(new ArrayList<>(List.of(b.getStates()[1], b.getStates()[2])),
+                                  new TablePotential(List.of(c), PotentialRole.CONDITIONAL_PROBABILITY))));
+        new SetPotentialEdit(net.getNode(c), new TreeADDPotential(new ArrayList<>(List.of(c, a, b)), b,
+                                                                  PotentialRole.CONDITIONAL_PROBABILITY, onB))
+                .executeEdit();
         return net;
     }
 

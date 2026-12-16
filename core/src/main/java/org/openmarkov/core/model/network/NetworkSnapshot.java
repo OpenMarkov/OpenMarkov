@@ -218,8 +218,9 @@ public final class NetworkSnapshot {
         }
     }
 
+    /** Whether the fields of {@code type} are kept; those of a record are walked but, being final, never put back. */
     private static boolean isStateClass(Class<?> type) {
-        if (type.isEnum() || type.isRecord() || type.isArray()) {
+        if (type.isEnum() || type.isArray()) {
             return false;
         }
         String packageName = type.getPackageName();
