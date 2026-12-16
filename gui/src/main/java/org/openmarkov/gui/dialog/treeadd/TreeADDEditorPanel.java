@@ -54,6 +54,8 @@ import javax.swing.event.TreeWillExpandListener;
 import javax.swing.tree.ExpandVetoException;
 import javax.swing.tree.TreePath;
 import javax.swing.tree.TreeSelectionModel;
+import java.awt.Component;
+import java.awt.Container;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
@@ -108,6 +110,10 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     // Mouse event detection
     private int xx, yy;
     private final Node node;
+    /** When this editor shows a subtree of a larger tree: the labels of the rest of that tree. */
+    private Set<String> labelsAround = Set.of();
+    /** When this editor shows a subtree of a larger tree: the variables its branches above leave with one state. */
+    private Set<Variable> variablesAnsweredAbove = Set.of();
     
     /**
      * Creates the editor on a copy of the first potential of {@code node}, which must be a {@code TreeADDPotential}.
@@ -233,6 +239,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         changeInterval.removeAll();
         
         List<Variable> possibleRootVariables = possibleRootVariables(branch, branchPath, rootTreeADDPotential);
+        possibleRootVariables.removeAll(variablesAnsweredAbove);
         Variable askedVariable = askedVariableOf(branchPath);
         
         boolean endsInASubtree = branch.getEnd() instanceof BranchEnd.Subtree;
@@ -308,6 +315,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                                                                      askedVariableOf(branchPath));
         // Remove also those variables that a branch above has left with a single state
         addableVariables.removeAll(variablesLeftWithASingleState(branchPath, rootTreeADDPotential));
+        addableVariables.removeAll(variablesAnsweredAbove);
         
         contextualMenu.add(editPotential);
         contextualMenu.add(new JSeparator());
@@ -491,7 +499,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
      * removed, its own copy of the potential it used.
      */
     private void copyThePotentialOfReferencesWithoutLabel() {
-        if (rootTreeADDPotential.copyThePotentialOfReferencesWithoutLabel()) {
+        if (rootTreeADDPotential.copyThePotentialOfReferencesWithoutLabel(labelsAround)) {
             ((TreeADDModel) jTree.getModel()).notifyTreeStructureChanged(new TreePath(rootTreeADDPotential));
             for (int i = 0; i < jTree.getRowCount(); i++) {
                 jTree.expandRow(i);
@@ -1261,6 +1269,12 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             dummyProbNet.addLink(variable, conditionedVariable, true);
         }
         PotentialEditDialog dialog = new PotentialEditDialog(ComponentUtilities.getOwner(this), dummy, false);
+        if (subtree != null) {
+            Set<String> labelsAroundTheSubtree = new HashSet<>(rootTreeADDPotential.getLabeledBranches().keySet());
+            labelsAroundTheSubtree.removeAll(((TreeADDPotential) potential).getLabeledBranches().keySet());
+            Set<Variable> answered = branch == clicked ? variablesAnsweredAt(path) : Set.of();
+            treeEditorIn(dialog).forEach(editor -> editor.showsASubtree(labelsAroundTheSubtree, answered));
+        }
         if (dialog.requestValues() == OkCancelDialog.ChosenOption.Ok) {
             Potential retPotential = dummy.getPotentials().get(0);
             /*
@@ -1277,6 +1291,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             }
             if (retPotential instanceof TreeADDPotential editedTree) {
                 branch.setSubtree(editedTree.getRoot());
+                rootTreeADDPotential.updateReferences(rootTreeADDPotential.getLabeledBranches());
             } else {
                 branch.setLeaf(retPotential);
             }
@@ -1295,13 +1310,47 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
+     * Makes this editor show a subtree of a larger tree: its references to {@code labelsAround} stay references, it
+     * gives none of those labels to a branch, and it does not offer to ask again for {@code variablesAnsweredAbove}.
+     */
+    void showsASubtree(Set<String> labelsAround, Set<Variable> variablesAnsweredAbove) {
+        this.labelsAround = Set.copyOf(labelsAround);
+        this.variablesAnsweredAbove = Set.copyOf(variablesAnsweredAbove);
+    }
+
+    /** The variables that the branch at {@code branchPath} and the branches above it leave with a single state. */
+    private Set<Variable> variablesAnsweredAt(TreePath branchPath) {
+        Set<Variable> answered = new HashSet<>(variablesLeftWithASingleState(branchPath, rootTreeADDPotential));
+        answered.addAll(variablesAnsweredAbove);
+        Variable asked = askedVariableOf(branchPath);
+        if ((asked.getVariableType() == VariableType.FINITE_STATES || asked.getVariableType() == VariableType.DISCRETIZED)
+                && ((TreeADDBranch) branchPath.getLastPathComponent()).getBranchStates().size() == 1) {
+            answered.add(asked);
+        }
+        return answered;
+    }
+
+    /** The tree editors inside {@code container}. */
+    static List<TreeADDEditorPanel> treeEditorIn(Container container) {
+        List<TreeADDEditorPanel> editors = new ArrayList<>();
+        for (Component component : container.getComponents()) {
+            if (component instanceof TreeADDEditorPanel editor) {
+                editors.add(editor);
+            } else if (component instanceof Container inner) {
+                editors.addAll(treeEditorIn(inner));
+            }
+        }
+        return editors;
+    }
+
+    /**
      * Asks the user for a label and gives it to {@code branch} without the blanks at its ends, unless another branch of
      * the tree has it, in which case it warns the user.
      */
     private void setLabel(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         String typed = JOptionPane.showInputDialog(null, "Enter label name: ", "Set label", 1);
         String label = typed == null ? "" : typed.strip();
-        if (!label.isEmpty() && !rootTreeADDPotential.isLabelFreeFor(label, branch)) {
+        if (!label.isEmpty() && (!rootTreeADDPotential.isLabelFreeFor(label, branch) || labelsAround.contains(label))) {
             JOptionPane.showMessageDialog(this, "Another branch of the tree has the label " + label + ".", "Set label",
                                           JOptionPane.WARNING_MESSAGE);
         } else if (!label.isEmpty()) {

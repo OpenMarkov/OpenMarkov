@@ -567,7 +567,16 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
      * @return whether some branch was given a copy
      */
     public boolean copyThePotentialOfReferencesWithoutLabel() {
-        List<TreeADDBranch> referencesWithoutLabel = getReferencesWithoutLabel();
+        return copyThePotentialOfReferencesWithoutLabel(Set.of());
+    }
+
+    /**
+     * As {@link #copyThePotentialOfReferencesWithoutLabel()}, but a reference to one of {@code labelsAround}, labels of
+     * a larger tree that this one is a subtree of, stays a reference.
+     */
+    public boolean copyThePotentialOfReferencesWithoutLabel(Set<String> labelsAround) {
+        List<TreeADDBranch> referencesWithoutLabel = getReferencesWithoutLabel().stream()
+                .filter(reference -> !labelsAround.contains(reference.getReference())).toList();
         for (TreeADDBranch reference : referencesWithoutLabel) {
             copyTheEndOf(reference, reference);
         }
