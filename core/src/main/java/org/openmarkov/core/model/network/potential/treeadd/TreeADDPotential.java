@@ -24,6 +24,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.DESSimulablePotential;
+import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.StrategyTree;
@@ -69,10 +70,9 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
     }
 
     /**
-     * Creates a tree with {@code topVariable} at the root. If the top variable has states and the role is conditional
-     * probability, the tree gets one branch for each of {@code branchingStates}, in reverse order; with any other role
-     * it gets no branches. If the top variable is numeric, the tree gets a single branch that covers {@code interval}.
-     * Each branch holds a table over the first of {@code variables}.
+     * Creates a tree with {@code topVariable} at the root. If the top variable has states, the tree gets one branch for
+     * each of {@code branchingStates}, in reverse order; if it is numeric, a single branch that covers
+     * {@code interval}. Each branch ends in a {@link #newLeaf()}.
      *
      * @param variables the conditioned variable followed by its parents
      */
@@ -81,37 +81,30 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
         super(variables, role);
         this.root = new TreeADDQuestion(topVariable);
         VariableType variableType = topVariable.getVariableType();
-        List<Variable> potentialVariables;
-        // if topVariable is finite states or discretized, it creates a branch
-        // for each state
         if (variableType == VariableType.FINITE_STATES || variableType == VariableType.DISCRETIZED|| variableType==VariableType.EVENT) {
-
             for (int i = branchingStates.length - 1; i >= 0; i--) {
-                // if potential role of the treeADD is a conditional probability
-                // it is assigned an uniform potential
-                // to the conditioned variable which is always the first
-                // variable of the arrayList of variables
-                if (role == PotentialRole.CONDITIONAL_PROBABILITY) {
-                    Variable conditionedVariable = variables.get(0);
-                    potentialVariables = new ArrayList<>();
-                    potentialVariables.add(conditionedVariable);
-                    Potential potential = new TablePotential(potentialVariables, role);
-                    List<State> branchStates = new ArrayList<>();
-                    branchStates.add(branchingStates[i]);
-                    root.addBranch(new TreeADDBranch(branchStates, potential));
-                }
+                root.addBranch(new TreeADDBranch(new ArrayList<>(List.of(branchingStates[i])), newLeaf()));
             }
         }
-        // if topVariable is numeric, it creates a branch whose thresholds are
-        // the same as those defined for the variable
         if (variableType == VariableType.NUMERIC) {
             Threshold minimum = new Threshold(interval.getMin(), !interval.isLeftClosed());
             Threshold maximum = new Threshold(interval.getMax(), interval.isRightClosed());
-            potentialVariables = new ArrayList<>();
-            potentialVariables.add(variables.getFirst());
-            Potential potential = new TablePotential(potentialVariables, role);
-            root.addBranch(new TreeADDBranch(minimum, maximum, potential));
+            root.addBranch(new TreeADDBranch(minimum, maximum, newLeaf()));
         }
+    }
+
+    /** A new leaf for a branch of this tree, over its first variable: see {@link #newLeaf(List)}. */
+    public Potential newLeaf() {
+        return newLeaf(List.of(variables.getFirst()));
+    }
+
+    /**
+     * A new leaf for a branch of this tree over {@code variables}, the first of which is the variable of the tree: for
+     * a utility, whose role is unspecified, every value is 0; otherwise it is a uniform table.
+     */
+    public Potential newLeaf(List<Variable> variables) {
+        return role == PotentialRole.UNSPECIFIED ? new ExactDistrPotential(variables, role)
+                : new TablePotential(variables, role);
     }
 
     /** Creates a tree whose top variable is the second of {@code variables}, that is, the first parent. */

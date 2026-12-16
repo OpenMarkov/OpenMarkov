@@ -20,7 +20,6 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
-import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.treeadd.BranchEnd;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
@@ -814,7 +813,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Replaces the subtree of {@code branch} with a uniform potential.
+     * Replaces the subtree of {@code branch} with a new leaf of the tree.
      */
     private void removeSubtree(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         if (branch.getSubtree() == null) {
@@ -822,26 +821,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             throw new UnreachableException(new WrongClassException(TreeADDQuestion.class,
                                                                    leaf == null ? null : leaf.getClass()));
         }
-        List<Variable> potentialVariables = new ArrayList<Variable>();
-        if (rootTreeADDPotential.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY) {
-            Variable conditionedVariable = rootTreeADDPotential.getVariables().get(0);
-            potentialVariables.add(conditionedVariable);
-            //Empty else
-        /*    
-        } else if (parentTreeADD.isUtility()) {
-            // potentialVariables.add(parentTreeADD.getUtilityVariable());
-        }
-        */
-        }
-        //
-        UniformPotential newPotential = new UniformPotential(potentialVariables, rootTreeADDPotential.getPotentialRole());
-        /*
-        if (parentTreeADD.getPotentialRole() == PotentialRole.UTILITY) {
-            newPotential.setUtilityVariable(parentTreeADD.getUtilityVariable());
-        }
-        */
-        //
-        branch.setLeaf(newPotential);
+        branch.setLeaf(rootTreeADDPotential.newLeaf());
         TreeADDModel model = (TreeADDModel) jTree.getModel();
         model.notifyTreeStructureChanged(path);
         for (int i = 0; i < jTree.getRowCount(); i++) {
@@ -891,13 +871,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             for (Variable variable : variablesToEliminate) {
                 branchVariables.remove(variable);
             }
-            UniformPotential newPotential = new UniformPotential(branchVariables, rootTreeADDPotential.getPotentialRole());
-            /*
-            if (parentTreeADD.isUtility()) {
-                newPotential.setUtilityVariable(parentTreeADD.getUtilityVariable());
-            }
-            */
-            //
+            Potential newPotential = rootTreeADDPotential.newLeaf(branchVariables);
             branch.setLeaf(newPotential);
             model.notifyTreeInsert(path, newPotential);
             model.notifyTreeStructureChanged(path);
@@ -1037,8 +1011,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     
     /**
      * Makes the variable of the chosen menu entry the one {@code question} asks for, whose branches are replaced by one
-     * branch for each state, or by one branch over the whole domain for a numeric variable, all with a uniform
-     * potential.
+     * branch for each state, or by one branch over the whole domain for a numeric variable, each with a new leaf.
      */
     private void changeRootVariable(ActionEvent ae, TreeADDQuestion question, TreePath path) {
         List<Variable> variables = rootTreeADDPotential.getVariables();
@@ -1050,24 +1023,6 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 newRootVariable = variable;
             }
         }
-        List<Variable> potentialVariables = new ArrayList<Variable>();
-        if (rootTreeADDPotential.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY) {
-            potentialVariables.add(rootTreeADDPotential.getVariables().get(0));
-            // Empty else
-        /*    
-        } else if (treeADDPotential.isUtility()) {
-            // potentialVariables.add(treeADDPotential.getUtilityVariable());
-        }
-        */
-        }
-        //
-        UniformPotential potential = new UniformPotential(potentialVariables, rootTreeADDPotential.getPotentialRole());
-        /*
-        if (treeADDPotential.getPotentialRole() == PotentialRole.UTILITY) {
-            potential.setUtilityVariable(treeADDPotential.getUtilityVariable());
-        }
-        */
-        //
         question.setVariable(newRootVariable);
         List<TreeADDBranch> newBranches = new ArrayList<TreeADDBranch>();
         if (newRootVariable.getVariableType() == VariableType.FINITE_STATES
@@ -1077,7 +1032,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 List<State> branchStates = new ArrayList<State>();
                 // branchStates.add(state);
                 branchStates.add(newRootVariable.getStates()[i]);
-                newBranches.add(new TreeADDBranch(branchStates, potential));
+                newBranches.add(new TreeADDBranch(branchStates, rootTreeADDPotential.newLeaf()));
             }
         } else if (newRootVariable.getVariableType() == VariableType.NUMERIC) {
             // Top variable domain
@@ -1089,7 +1044,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             boolean minBelongsToLeftDomain = !isLeftClosed;
             boolean maxBelongsToLeftDomain = isRightClosed;
             newBranches.add(new TreeADDBranch(new Threshold(minDomainLimit, minBelongsToLeftDomain),
-                                              new Threshold(maxDomainLimit, maxBelongsToLeftDomain), potential));
+                                              new Threshold(maxDomainLimit, maxBelongsToLeftDomain),
+                                              rootTreeADDPotential.newLeaf()));
         }
         question.setBranches(newBranches);
         // treeADDPotential = newTree;
@@ -1149,49 +1105,15 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 }
             }
         }
-        TreeADDPotential newTreeADD = null;
         List<Variable> newTreeVariables = new ArrayList<Variable>(parentVariables);
-       /*
-        if (rootTreeADDPotential.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY) {
-            if((branchingStates != null && branchingStates.length != 0) || partitionedInterval !=  null){
-                newTreeADD = new TreeADDPotential(newTreeVariables,
-                        newRootVariable,
-                        branchingStates,
-                        partitionedInterval,
-                        rootTreeADDPotential.getPotentialRole());
-            } else {
-                newTreeADD = new TreeADDPotential(newTreeVariables,
-                        newRootVariable,
-                        rootTreeADDPotential.getPotentialRole());
-            }
-            
-        } else if (rootTreeADDPotential.getPotentialRole() == PotentialRole.UTILITY) {
-            if((branchingStates != null && branchingStates.length != 0) || partitionedInterval !=  null) {
-                newTreeADD = new TreeADDPotential(rootTreeADDPotential.getUtilityVariable(),
-                        newTreeVariables,
-                        newRootVariable,
-                        branchingStates,
-                        partitionedInterval);
-            } else {
-                newTreeADD = new TreeADDPotential(rootTreeADDPotential.getUtilityVariable(),
-                        newTreeVariables,
-                        newRootVariable);
-            }
+        TreeADDPotential newTreeADD;
+        if ((branchingStates != null && branchingStates.length != 0) || partitionedInterval != null) {
+            newTreeADD = new TreeADDPotential(newTreeVariables, newRootVariable, branchingStates, partitionedInterval,
+                                              rootTreeADDPotential.getPotentialRole());
+        } else {
+            newTreeADD = new TreeADDPotential(newTreeVariables, newRootVariable, rootTreeADDPotential.getPotentialRole());
         }
-        */
-        if ((rootTreeADDPotential.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY) || rootTreeADDPotential
-                .isAdditive()) {
-            if ((branchingStates != null && branchingStates.length != 0) || partitionedInterval != null) {
-                newTreeADD = new TreeADDPotential(newTreeVariables, newRootVariable, branchingStates,
-                                                  partitionedInterval, rootTreeADDPotential.getPotentialRole());
-            } else {
-                newTreeADD = new TreeADDPotential(newTreeVariables, newRootVariable,
-                                                  rootTreeADDPotential.getPotentialRole());
-            }
-        }
-        //
-        // set the question of the new tree to its owner branch
-        branch.setSubtree(newTreeADD == null ? null : newTreeADD.getRoot());
+        branch.setSubtree(newTreeADD.getRoot());
         // update the tree recursively bottom-up
         TreePath parentPath = path.getParentPath();
         Object previousParentPath = path.getLastPathComponent();
