@@ -70,8 +70,7 @@ import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
-import org.openmarkov.core.model.network.potential.treeadd.TreeWithEventsPotential;
-import org.openmarkov.core.model.network.potential.treeadd.TreeWithExcludedEventsPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeProblem;
 import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.core.model.network.type.plugin.NetworkTypeUtils;
 import org.openmarkov.io.probmodel.exception.PGMXParserException;
@@ -87,12 +86,10 @@ import java.net.URL;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.stream.Collectors;
-import java.util.Collection;
 import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.stream.Stream;
 
 /**
  * Reader of version 0.2 of ProbModelXML. It is also the base of {@link PGMXReader_1_0} and of
@@ -110,6 +107,9 @@ public class PGMXReader_0_2 {
      * parser of its nearest superclass that has one.
      */
     public final Map<Class<? extends Potential>, PotentialParser> potentialParsers;
+    
+    /** The node whose tree is being read, or null; a subtree written without its variables belongs to it. */
+    private String nodeOfTheTreeBeingRead;
     
     public PGMXReader_0_2() {
         this.potentialParsers = buildPotentialParsers();
@@ -984,7 +984,11 @@ public class PGMXReader_0_2 {
 
     /** @return how a message names the relation whose variables, its node first, are {@code variables} */
     static String relationOf(List<Variable> variables) {
-        return variables.isEmpty() ? "a relation" : "the relation of " + variables.getFirst().getName();
+        return variables.isEmpty() ? "a relation" : relationOf(variables.getFirst().getName());
+    }
+    
+    private static String relationOf(String nodeName) {
+        return "the relation of " + nodeName;
     }
     
     /** @return the name of {@code element}, which the message calls {@code description} if it has none */
@@ -1371,31 +1375,23 @@ public class PGMXReader_0_2 {
             List<Element> xmlPotentials = getPotentialsElements(xmlPotentialsRoot);
             for (Element xmlPotential : xmlPotentials) {
                 Potential potential = getPotential(xmlPotential, probNet);
-                checkEveryReferenceHasItsLabel(potential, xmlPotential);
+                checkTheTreesOf(potential, xmlPotential);
                 probNet.addPotential(potential);
             }
         }
     }
     
     /**
-     * @throws PGMXParserException.ReferenceWithoutLabel if a branch of a tree of {@code potential} references a label
-     *                                                   that no branch of that tree has
+     * @throws PGMXParserException.TreeNotWellFormed if a tree of {@code potential} has a problem that makes it unusable
      */
-    private static void checkEveryReferenceHasItsLabel(Potential potential, Element xmlPotential)
-            throws PGMXParserException.ReferenceWithoutLabel {
-        Collection<TreeADDPotential> trees = switch (potential) {
-            case TreeADDPotential tree -> List.of(tree);
-            case TreeWithEventsPotential treeWithEvents -> treeWithEvents.getTrees().values();
-            case TreeWithExcludedEventsPotential treeWithExcludedEvents ->
-                    Stream.ofNullable(treeWithExcludedEvents.getNoEventTree()).toList();
-            default -> List.of();
-        };
-        for (TreeADDPotential tree : trees) {
-            List<TreeADDBranch> referencesWithoutLabel = tree.getReferencesWithoutLabel();
-            if (!referencesWithoutLabel.isEmpty()) {
-                throw new PGMXParserException.ReferenceWithoutLabel(potential.getVariables().getFirst().getName(),
-                                                                    referencesWithoutLabel.getFirst().getReference(),
-                                                                    xmlPotential);
+    private static void checkTheTreesOf(Potential potential, Element xmlPotential)
+            throws PGMXParserException.TreeNotWellFormed {
+        for (TreeADDPotential tree : TreeADDPotential.treesIn(potential)) {
+            for (TreeProblem problem : tree.problems()) {
+                if (!problem.onlyWarns()) {
+                    throw new PGMXParserException.TreeNotWellFormed(potential.getVariables().getFirst().getName(),
+                                                                    problem, xmlPotential);
+                }
             }
         }
     }
@@ -1440,13 +1436,15 @@ public class PGMXReader_0_2 {
      * @throws PGMXParserException if the PGMX file cannot be parsed
      */
     protected List<TreeADDBranch> getTreeADDBranches(Element xmlPotential, ProbNet probNet, Variable rootVariable,
-                                                     PotentialRole xmlRole)
+                                                     PotentialRole xmlRole, String variableName)
             throws PGMXParserException {
-        return this.getBranches(xmlPotential.getChild(XMLTags.BRANCHES.toString()), probNet, rootVariable, xmlRole);
+        return this.getBranches(xmlPotential.getChild(XMLTags.BRANCHES.toString()), probNet, rootVariable, xmlRole,
+                                variableName);
     }
     
     /**
      * @param xmlRootBranches the element with the branches of a tree, or null if it has none
+     * @param variableName    the name of the node whose relation the tree is, for the messages
      *
      * @return the branches of the tree split on {@code rootVariable}; a subtree, which the file writes as a tree with
      * its own variables, is kept as a question without them
@@ -1454,7 +1452,19 @@ public class PGMXReader_0_2 {
      * @throws PGMXParserException if the PGMX file cannot be parsed
      */
     protected List<TreeADDBranch> getBranches(Element xmlRootBranches, ProbNet probNet, Variable rootVariable,
-                                              PotentialRole xmlRole)
+                                              PotentialRole xmlRole, String variableName)
+            throws PGMXParserException {
+        String enclosingNode = nodeOfTheTreeBeingRead;
+        nodeOfTheTreeBeingRead = variableName;
+        try {
+            return branchesOf(xmlRootBranches, probNet, rootVariable, xmlRole, variableName);
+        } finally {
+            nodeOfTheTreeBeingRead = enclosingNode;
+        }
+    }
+    
+    private List<TreeADDBranch> branchesOf(Element xmlRootBranches, ProbNet probNet, Variable rootVariable,
+                                           PotentialRole xmlRole, String variableName)
             throws PGMXParserException {
         List<TreeADDBranch> branches = new ArrayList<>();
         if (xmlRootBranches != null) {
@@ -1467,6 +1477,9 @@ public class PGMXReader_0_2 {
                 Potential potential = null;
                 TreeADDQuestion subtree = null;
                 String reference = null;
+                if (xmlSubpotential != null && xmlReference != null) {
+                    throw new PGMXParserException.TreeADDWithPotentialAndReference(variableName, xmlBranch);
+                }
                 if (xmlSubpotential != null) {
                     Potential read = getPotential(xmlSubpotential, probNet, xmlRole);
                     if (read instanceof TreeADDPotential tree) {
@@ -1477,7 +1490,7 @@ public class PGMXReader_0_2 {
                 } else if (xmlReference != null) {
                     reference = xmlReference.getText();
                 } else {
-                    throw new PGMXParserException.TreeADDWithoutPotentialOrReference(xmlBranch);
+                    throw new PGMXParserException.TreeADDWithoutPotentialOrReference(variableName, xmlBranch);
                 }
                 TreeADDBranch branch = null;
                 if (rootVariable.getVariableType() == VariableType.FINITE_STATES
@@ -1487,7 +1500,7 @@ public class PGMXReader_0_2 {
                             : (subtree != null) ? new TreeADDBranch(states, subtree)
                             : new TreeADDBranch(states, reference);
                 } else if (rootVariable.getVariableType() == VariableType.NUMERIC) {
-                    List<Threshold> thresholds = getThresholds(xmlBranch);
+                    List<Threshold> thresholds = getThresholds(xmlBranch, variableName);
                     branch = (potential != null) ? new TreeADDBranch(thresholds.get(0), thresholds.get(1), potential)
                             : (subtree != null) ? new TreeADDBranch(thresholds.get(0), thresholds.get(1), subtree)
                             : new TreeADDBranch(thresholds.get(0), thresholds.get(1), reference);
@@ -1509,19 +1522,23 @@ public class PGMXReader_0_2 {
     }
     
     /**
-     * @return the two thresholds of {@code <Thresholds>} of {@code xmlBranch}; empty if it has no such element
+     * @return the two thresholds of {@code <Thresholds>} of {@code xmlBranch}, a branch of the tree of the node
+     * {@code variableName}
      *
-     * @throws PGMXParserException.TreeADDWithoutTwoThresholds if that element does not have exactly two thresholds
+     * @throws PGMXParserException.TreeADDWithoutTwoThresholds if {@code xmlBranch} has no such element, or it does not
+     *                                                         have exactly two thresholds
      */
-    protected List<Threshold> getThresholds(Element xmlBranch)
+    protected List<Threshold> getThresholds(Element xmlBranch, String variableName)
             throws PGMXParserException.TreeADDWithoutTwoThresholds {
         List<Threshold> thresholds = new ArrayList<>();
         Element xmlRootThresholds = xmlBranch.getChild(XMLTags.THRESHOLDS.toString());
-        if (xmlRootThresholds != null) {
+        if (xmlRootThresholds == null) {
+            throw new PGMXParserException.TreeADDWithoutTwoThresholds(variableName, List.of(), xmlBranch);
+        } else {
             List<Element> xmlThresholds = getXMLChildren(xmlRootThresholds);
             int numThresholds = xmlThresholds.size();
             if (numThresholds != 2)
-                throw new PGMXParserException.TreeADDWithoutTwoThresholds(xmlThresholds, xmlBranch);
+                throw new PGMXParserException.TreeADDWithoutTwoThresholds(variableName, xmlThresholds, xmlBranch);
             for (int i = 0; i < numThresholds; i++) {
                 Element xmlThreshold = xmlThresholds.get(i);
                 double value = Double.parseDouble(xmlThreshold.getAttributeValue(XMLAttributes.VALUE.toString()));
@@ -1850,12 +1867,17 @@ public class PGMXReader_0_2 {
         // + xmlRole.toString()
         // + "not supported inside TreeADD potential", xmlPotential);
         // }
+        // A subtree written without its variables belongs to the tree being read
+        String nodeName = variables.isEmpty() && nodeOfTheTreeBeingRead != null ? nodeOfTheTreeBeingRead
+                                                                                : nodeOf(variables);
         Element xmlTopVariable = xmlPotential.getChild(XMLTags.TOP_VARIABLE.toString());
-        if (xmlTopVariable != null) {
-            topVariable = getVariable(xmlTopVariable, probNet, relationOf(variables));
+        if (xmlTopVariable == null) {
+            throw new PGMXParserException.DataMissing(relationOf(nodeName), XMLTags.TOP_VARIABLE.toString(),
+                                                      xmlPotential);
         }
+        topVariable = getVariable(xmlTopVariable, probNet, relationOf(variables));
         // Recursive reading of tree structure
-        List<TreeADDBranch> branches = getTreeADDBranches(xmlPotential, probNet, topVariable, xmlRole);
+        List<TreeADDBranch> branches = getTreeADDBranches(xmlPotential, probNet, topVariable, xmlRole, nodeName);
         // Builds the tree potential from the graph
         
         return new TreeADDPotential(variables, topVariable, xmlRole, branches);
@@ -1939,6 +1961,7 @@ public class PGMXReader_0_2 {
                 PotentialRole role = getPotentialRole(xmlPotential);
                 Potential potential = getPotentialWithRole(xmlPotential, probNet,
                         role == PotentialRole.CONDITIONAL_PROBABILITY ? PotentialRole.POLICY : role);
+                checkTheTreesOf(potential, xmlPotential);
                 probNet.addPotential(potential);
             }
         }

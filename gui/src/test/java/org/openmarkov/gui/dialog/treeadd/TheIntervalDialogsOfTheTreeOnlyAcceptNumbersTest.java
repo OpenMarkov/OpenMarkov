@@ -35,7 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * «Split interval» and «Change interval», in the editor of a tree, warn and stay open when a value is not a number,
- * instead of closing and giving an unexpected error (error 161).
+ * instead of closing and giving an unexpected error (error 161); «Change interval» does the same when the interval
+ * holds no value (error 552), and does not let a limit at a border of the domain be moved (error 583).
  *
  * @author Manuel Arias
  */
@@ -89,8 +90,18 @@ class TheIntervalDialogsOfTheTreeOnlyAcceptNumbersTest {
 
     /** The dialog of the branch from 0 to 2 of a numeric variable whose domain goes from 0 to {@code maximum}. */
     private ChangeIntervalDialog changeIntervalDialog(double maximum, double upperBound) throws Exception {
-        Variable time = new Variable("Time", true, 0, maximum, false, 0.1);
-        TreeADDBranch branch = new TreeADDBranch(new Threshold(0, false), new Threshold(upperBound, false), (Potential) null);
+        return changeIntervalDialog(0, maximum, upperBound);
+    }
+
+    /**
+     * The dialog of the branch from {@code minimum} to {@code upperBound} of a numeric variable whose domain goes from
+     * {@code minimum} to {@code maximum}.
+     */
+    private ChangeIntervalDialog changeIntervalDialog(double minimum, double maximum, double upperBound)
+            throws Exception {
+        Variable time = new Variable("Time", true, minimum, maximum, false, 0.1);
+        TreeADDBranch branch = new TreeADDBranch(new Threshold(minimum, false), new Threshold(upperBound, false),
+                                                 (Potential) null);
         SwingUtilities.invokeAndWait(
                 () -> dialog = new ChangeIntervalDialog(null, branch, new TreeADDQuestion(time, List.of(branch))));
         return (ChangeIntervalDialog) dialog;
@@ -140,5 +151,36 @@ class TheIntervalDialogsOfTheTreeOnlyAcceptNumbersTest {
         assertFalse(change.getChangeIntervalPanel().getMax().isEditable());
 
         assertNull(pressOk());
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"4, 3", "3, 3"})
+    void changeIntervalWarnsAndStaysOpenWhenTheIntervalHoldsNoValue(String limits) throws Exception {
+        ChangeIntervalDialog change = changeIntervalDialog(10, 5);
+        SwingUtilities.invokeAndWait(() -> {
+            change.getChangeIntervalPanel().getMin().setText(limits.split(", ")[0]);
+            change.getChangeIntervalPanel().getMax().setText(limits.split(", ")[1]);
+        });
+
+        assertEquals("The interval holds no value: its lower limit must be below its upper limit.", pressOk());
+        assertTrue(dialog.isDisplayable());
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0, 0.1, 2.7})
+    void aLimitAtTheBorderOfTheDomainCannotBeEdited(double minimum) throws Exception {
+        ChangeIntervalDialog change = changeIntervalDialog(minimum, 10, 5);
+
+        assertFalse(change.getChangeIntervalPanel().getMin().isEditable());
+        assertFalse(change.getChangeIntervalPanel().minBelongsToLeft().isEnabled());
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {10, 0.9, 2.7})
+    void anUpperLimitAtTheBorderOfTheDomainCannotBeEdited(double maximum) throws Exception {
+        ChangeIntervalDialog change = changeIntervalDialog(0, maximum, maximum);
+
+        assertFalse(change.getChangeIntervalPanel().getMax().isEditable());
+        assertFalse(change.getChangeIntervalPanel().maxBelongsToLeft().isEnabled());
     }
 }

@@ -36,10 +36,13 @@ public sealed interface BranchEnd {
         }
     }
 
-    /** The branch labeled {@code label}: {@code branch} once the tree has linked it, null before. */
+    /**
+     * The branch labeled {@code label}, kept without the blanks at its ends: {@code branch} once the tree has linked
+     * it, null before.
+     */
     record Reference(String label, TreeADDBranch branch) implements BranchEnd {
         public Reference {
-            Objects.requireNonNull(label);
+            label = Objects.requireNonNull(label).strip();
         }
 
         @Override public String toString() {

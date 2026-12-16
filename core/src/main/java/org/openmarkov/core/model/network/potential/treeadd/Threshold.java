@@ -61,6 +61,11 @@ public class Threshold implements Cloneable, ClassLocalizable {
 		return value < this.limit || (value == this.limit && belongsToLeft);
 	}
 
+	/** @return whether no value lies above {@code lower} and below {@code upper}, the bounds of an interval */
+	public static boolean leaveNoValueBetween(Threshold lower, Threshold upper) {
+		return lower.limit > upper.limit || lower.limit == upper.limit && (lower.belongsToLeft || !upper.belongsToLeft);
+	}
+
 	/**
 	 * Compares the limit and the side it belongs to, which is everything a threshold is.
 	 */

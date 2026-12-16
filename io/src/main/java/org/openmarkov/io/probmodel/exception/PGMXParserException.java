@@ -7,6 +7,7 @@ import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.ProbNetParserException;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.treeadd.TreeProblem;
 import org.openmarkov.io.probmodel.strings.XMLWords;
 
 import java.util.List;
@@ -22,6 +23,11 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
     
     public PGMXParserException(Element element) {
         this.element = element;
+    }
+    
+    /** @return the line of the file where {@code element} starts, or 0 if it is not known */
+    protected static int lineOf(Element element) {
+        return element instanceof LocatedElement located ? located.getLine() : 0;
     }
     
     @Override @Nullable public String getExceptionMessage() {
@@ -436,31 +442,53 @@ public abstract sealed class PGMXParserException extends ProbNetParserException 
     
     /** A branch of a tree that has neither a potential nor a reference to the label of another branch. */
     public static final class TreeADDWithoutPotentialOrReference extends PGMXParserException {
-        public TreeADDWithoutPotentialOrReference(Element element) {
-            super(element);
-        }
-    }
-    
-    /** A branch of a tree that references a label that no branch of that tree has. */
-    public static final class ReferenceWithoutLabel extends PGMXParserException {
-        public ReferenceWithoutLabel(String variableName, String reference, Element element) {
-            super(element);
+        public TreeADDWithoutPotentialOrReference(String variableName, Element xmlBranch) {
+            super(xmlBranch);
             this.variableName = variableName;
-            this.reference = reference;
+            this.line = lineOf(xmlBranch);
         }
         
         public final String variableName;
-        public final String reference;
+        public final int line;
+    }
+    
+    /** A branch of a tree that has both a potential and a reference. */
+    public static final class TreeADDWithPotentialAndReference extends PGMXParserException {
+        public TreeADDWithPotentialAndReference(String variableName, Element xmlBranch) {
+            super(xmlBranch);
+            this.variableName = variableName;
+            this.line = lineOf(xmlBranch);
+        }
+        
+        public final String variableName;
+        public final int line;
+    }
+    
+    /** A tree with a {@link TreeProblem} that makes it unusable, such as a reference to a label no branch has. */
+    public static final class TreeNotWellFormed extends PGMXParserException {
+        public TreeNotWellFormed(String variableName, TreeProblem problem, Element element) {
+            super(element);
+            this.variableName = variableName;
+            this.problem = problem.toString();
+        }
+        
+        public final String variableName;
+        /** What is wrong with the tree, as the message says it. */
+        public final String problem;
     }
     
     /** A branch of a tree on a numeric variable whose interval does not have exactly two thresholds. */
     public static final class TreeADDWithoutTwoThresholds extends PGMXParserException {
-        public TreeADDWithoutTwoThresholds(List<Element> thresholds, Element element) {
-            super(element);
+        public TreeADDWithoutTwoThresholds(String variableName, List<Element> thresholds, Element xmlBranch) {
+            super(xmlBranch);
+            this.variableName = variableName;
             this.thresholds = thresholds;
+            this.line = lineOf(xmlBranch);
         }
         
+        public final String variableName;
         public final List<Element> thresholds;
+        public final int line;
     }
     
     /** A branch of a tree, or a delta potential, that names a state that its variable does not have. */

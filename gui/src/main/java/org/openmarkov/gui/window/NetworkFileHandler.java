@@ -38,6 +38,9 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.potential.ColumnsThatDoNotAddUpToOne;
 import org.openmarkov.core.model.network.potential.DistributionsOfAColumn;
+import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeProblem;
 import org.openmarkov.gui.configuration.LastOpenFiles;
 import org.openmarkov.gui.configuration.StartupAction;
 import org.openmarkov.gui.configuration.UserPreferences;
@@ -306,6 +309,10 @@ public class NetworkFileHandler {
         if (!wrongDistributions.isEmpty()) {
             this.showColumns(netReadFrom, wrongDistributions, "DistributionsCannotGoTogether");
         }
+        List<String> statesWithoutABranch = warningsOfTheTreesOf(netReadFrom);
+        if (!statesWithoutABranch.isEmpty()) {
+            this.showColumns(netReadFrom, statesWithoutABranch, "TreesWithStatesWithoutABranch");
+        }
         // A file may hold a network that breaks the constraints of its type, a cycle in a Bayesian network say. It
         // opens, so that it can be corrected, with a warning (error 37 of the pending list)
         List<String> violations = constraintsNotMet(netReadFrom);
@@ -315,6 +322,21 @@ public class NetworkFileHandler {
         if (netReadFrom.getShowCommentWhenOpening()) {
             this.showNetworkComment(netReadFrom);
         }
+    }
+    
+    /** The problems of the trees of the network that only warn, a line for each, after the name of its node. */
+    static List<String> warningsOfTheTreesOf(ProbNet probNet) {
+        List<String> warnings = new ArrayList<>();
+        for (Potential potential : probNet.getPotentials()) {
+            for (TreeADDPotential tree : TreeADDPotential.treesIn(potential)) {
+                for (TreeProblem problem : tree.problems()) {
+                    if (problem.onlyWarns()) {
+                        warnings.add(potential.getVariables().getFirst().getName() + ": " + problem);
+                    }
+                }
+            }
+        }
+        return warnings;
     }
     
     /** What the network does not meet of the constraints of its type, a paragraph for each breach. */

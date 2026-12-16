@@ -178,9 +178,9 @@ class RemovingALabelInUseKeepsTheTreeThatUsesItTest {
         TreeADDPotential tree = (TreeADDPotential) net.getNode(c).getPotentials().getFirst();
         tree.getBranches().get(0).getSubtree().getBranches().get(0).setLabel(null);
 
-        var refused = assertThrows(PGMXParserException.ReferenceWithoutLabel.class, this::savedAndOpened);
+        var refused = assertThrows(PGMXParserException.TreeNotWellFormed.class, this::savedAndOpened);
 
-        assertEquals("The relation of C cannot be read: a branch of its tree uses the label shared, which no branch "
-                     + "of that tree has.", refused.getExceptionMessage());
+        assertEquals("The relation of C cannot be read: in its tree, the branch A = a1 uses the label shared, which no"
+                     + " branch of the tree has.", refused.getExceptionMessage());
     }
 }

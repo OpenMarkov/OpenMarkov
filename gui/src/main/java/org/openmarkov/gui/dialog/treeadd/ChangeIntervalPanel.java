@@ -36,8 +36,8 @@ import javax.swing.*;
 		min = treeBranch.getLowerBound();
 		max = treeBranch.getUpperBound();
         
-        float minDomainLimit = (float) parentQuestion.getVariable().getPartitionedInterval().getMin();
-        float maxDomainLimit = (float) parentQuestion.getVariable().getPartitionedInterval().getMax();
+        double minDomainLimit = parentQuestion.getVariable().getPartitionedInterval().getMin();
+        double maxDomainLimit = parentQuestion.getVariable().getPartitionedInterval().getMax();
 
 		boolean isLeftClosed = parentQuestion.getVariable().getPartitionedInterval().isLeftClosed(); // true -> [) 
 		boolean isRightClosed = parentQuestion.getVariable().getPartitionedInterval().isRightClosed();

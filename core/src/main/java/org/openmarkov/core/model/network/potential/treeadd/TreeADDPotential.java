@@ -44,6 +44,7 @@ import java.util.Map;
 import java.util.SequencedMap;
 import java.util.Set;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /**
  * A TreeADDPotential is a potential defined by the question at its root: a variable and its branches, each of which
@@ -485,6 +486,25 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
         List<Variable> variablesToAskFor = new ArrayList<>(variables);
         variablesToAskFor.remove(conditionedVariable);
         return variablesToAskFor;
+    }
+
+    /** @return what is wrong with the shape of this tree, the problems that make it unusable first */
+    public List<TreeProblem> problems() {
+        return TreeProblems.of(this);
+    }
+
+    /**
+     * @return the trees of {@code potential}: itself if it is a tree, those of a tree with events, or the one of a tree
+     * with excluded events
+     */
+    public static List<TreeADDPotential> treesIn(Potential potential) {
+        return switch (potential) {
+            case TreeADDPotential tree -> List.of(tree);
+            case TreeWithEventsPotential treeWithEvents -> new ArrayList<>(treeWithEvents.getTrees().values());
+            case TreeWithExcludedEventsPotential treeWithExcludedEvents ->
+                    Stream.ofNullable(treeWithExcludedEvents.getNoEventTree()).toList();
+            case null, default -> List.of();
+        };
     }
 
     /** Returns the branches of this tree, at any depth, that have a label, keyed by that label. */

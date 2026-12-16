@@ -17,7 +17,10 @@ import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 /**
@@ -273,8 +276,9 @@ public class TreeADDBranch implements ClassLocalizable {
         return this.label;
     }
 
+    /** Gives this branch {@code label} without the blanks at its ends; a blank label, or null, removes it. */
     public void setLabel(String label) {
-        this.label = label;
+        this.label = label == null || label.isBlank() ? null : label.strip();
     }
 
     public boolean isLabeled() {
@@ -313,9 +317,41 @@ public class TreeADDBranch implements ClassLocalizable {
         return toString("    ");
     }
 
-    /** Makes this branch a reference to {@code treeADDBranch}, whose label it takes; what it ended in is dropped. */
+    /**
+     * Makes this branch a reference to {@code treeADDBranch}, whose label it takes; what it ended in is dropped.
+     *
+     * @throws IllegalArgumentException if this branch cannot reference {@code treeADDBranch}; see {@link #canReference}
+     */
     public void setReferencedBranch(TreeADDBranch treeADDBranch) {
+        if (!canReference(treeADDBranch)) {
+            throw new IllegalArgumentException("The branch labeled " + treeADDBranch.getLabel()
+                                                       + " leads back to the branch that would reference it");
+        }
         end = new BranchEnd.Reference(treeADDBranch.getLabel(), treeADDBranch);
+    }
+
+    /**
+     * @return whether this branch can reference {@code labeledBranch}: following what {@code labeledBranch} ends in,
+     * through its subtrees and references, does not lead back to this branch
+     */
+    public boolean canReference(TreeADDBranch labeledBranch) {
+        return !leadsTo(labeledBranch, this, Collections.newSetFromMap(new IdentityHashMap<>()));
+    }
+
+    private static boolean leadsTo(TreeADDBranch from, TreeADDBranch to, Set<TreeADDBranch> visited) {
+        if (from == to) {
+            return true;
+        }
+        if (!visited.add(from)) {
+            return false;
+        }
+        return switch (from.end) {
+            case BranchEnd.Reference(String _, TreeADDBranch referenced) ->
+                    referenced != null && leadsTo(referenced, to, visited);
+            case BranchEnd.Subtree(TreeADDQuestion subtree) ->
+                    subtree.getBranches().stream().anyMatch(branch -> leadsTo(branch, to, visited));
+            case null, default -> false;
+        };
     }
 
     public boolean isIntervalBranch() {

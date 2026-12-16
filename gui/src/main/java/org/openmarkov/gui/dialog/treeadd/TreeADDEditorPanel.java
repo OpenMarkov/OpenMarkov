@@ -62,7 +62,6 @@ import java.io.Serial;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -284,13 +283,8 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             contextualMenu.add(removeLabel);
         }
         
-        Map<String, TreeADDBranch> labeledPotentials = rootTreeADDPotential.getLabeledBranches();
-        boolean suitableLabeledPotentialFound = false;
-        for (TreeADDBranch labeledBranch : labeledPotentials.values()) {
-            suitableLabeledPotentialFound |= new HashSet<>(rootTreeADDPotential.getVariables())
-                    .containsAll(variablesOfTheEndOf(labeledBranch, rootTreeADDPotential));
-        }
-        if (suitableLabeledPotentialFound) {
+        if (!SetReferenceDialog.labelsThatCanBeReferencedBy(branch, rootTreeADDPotential.getVariables(),
+                                                             rootTreeADDPotential).isEmpty()) {
             contextualMenu.add(new JSeparator());
             contextualMenu.add(setReference);
         }
@@ -1301,15 +1295,16 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     }
     
     /**
-     * Asks the user for a label and gives it to {@code branch}, unless another branch of the tree has it, in which case
-     * it warns the user.
+     * Asks the user for a label and gives it to {@code branch} without the blanks at its ends, unless another branch of
+     * the tree has it, in which case it warns the user.
      */
     private void setLabel(ActionEvent ae, TreeADDBranch branch, TreePath path) {
-        String label = JOptionPane.showInputDialog(null, "Enter label name: ", "Set label", 1);
-        if (label != null && !label.isEmpty() && !rootTreeADDPotential.isLabelFreeFor(label, branch)) {
+        String typed = JOptionPane.showInputDialog(null, "Enter label name: ", "Set label", 1);
+        String label = typed == null ? "" : typed.strip();
+        if (!label.isEmpty() && !rootTreeADDPotential.isLabelFreeFor(label, branch)) {
             JOptionPane.showMessageDialog(this, "Another branch of the tree has the label " + label + ".", "Set label",
                                           JOptionPane.WARNING_MESSAGE);
-        } else if (label != null && !label.isEmpty()) {
+        } else if (!label.isEmpty()) {
             branch.setLabel(label);
             TreeADDModel model = (TreeADDModel) jTree.getModel();
             model.notifyTreeStructureChanged(path);

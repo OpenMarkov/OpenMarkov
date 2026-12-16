@@ -462,6 +462,26 @@
                   value="threshold of limit {limit}"/>
     <Localization class="org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch"
                   value="TreeADDBranch with states {states}"/>
+    <Localization class="org.openmarkov.core.model.network.potential.treeadd.TreeProblem$AsksForAVariableItCannot"
+                  value="{where}there is a question for {variableName}, which is not one of the variables the tree can ask for"/>
+    <Localization class="org.openmarkov.core.model.network.potential.treeadd.TreeProblem$LimitThatIsNotANumber"
+                  value="a limit of the branch {branch} is not a number"/>
+    <Localization class="org.openmarkov.core.model.network.potential.treeadd.TreeProblem$IntervalWithoutValues"
+                  value="the branch {branch} holds no value"/>
+    <Localization class="org.openmarkov.core.model.network.potential.treeadd.TreeProblem$IntervalsThatShareValues"
+                  value="{where}the branches {interval} and {otherInterval} of {variableName} share values"/>
+    <Localization class="org.openmarkov.core.model.network.potential.treeadd.TreeProblem$StateInTwoBranches"
+                  value="{where}the state {stateName} of {variableName} is in two branches"/>
+    <Localization class="org.openmarkov.core.model.network.potential.treeadd.TreeProblem$RepeatedLabel"
+                  value="two branches have the label {label}"/>
+    <Localization class="org.openmarkov.core.model.network.potential.treeadd.TreeProblem$ReferenceWithoutLabel"
+                  value="the branch {branch} uses the label {label}, which no branch of the tree has"/>
+    <Localization class="org.openmarkov.core.model.network.potential.treeadd.TreeProblem$ReferenceThatLeadsBack"
+                  value="the branch {branch} uses the label {label}, which leads back to that branch"/>
+    <Localization class="org.openmarkov.core.model.network.potential.treeadd.TreeProblem$StatesWithoutABranch"
+                  value="{where}these states of {variableName} have no branch: {stateNames}"/>
+    <Localization class="org.openmarkov.core.model.network.potential.treeadd.TreeProblem$BranchWithoutStates"
+                  value="{where}a branch of {variableName} has no states"/>
     <Localization class="org.openmarkov.core.model.network.type.BayesianNetworkType" value="Bayesian"/>
     <Localization class="org.openmarkov.core.model.network.type.DECPOMDPType" value="Dec-POMDP"/>
     <Localization class="org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType" value="Decision analysis"/>

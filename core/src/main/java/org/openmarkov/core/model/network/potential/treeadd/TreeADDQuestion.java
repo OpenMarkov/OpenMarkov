@@ -393,11 +393,15 @@ public class TreeADDQuestion {
         }
     }
 
-    /** Links each branch, at any depth, that references a label of {@code labeledBranches} to the branch with it. */
+    /**
+     * Links each branch, at any depth, that references a label of {@code labeledBranches} to the branch with it, unless
+     * that branch leads back to it.
+     */
     void linkReferences(Map<String, TreeADDBranch> labeledBranches) {
         for (TreeADDBranch branch : branches) {
             switch (branch.getEnd()) {
-                case BranchEnd.Reference(String label, TreeADDBranch _) when labeledBranches.containsKey(label) ->
+                case BranchEnd.Reference(String label, TreeADDBranch _)
+                        when labeledBranches.containsKey(label) && branch.canReference(labeledBranches.get(label)) ->
                         branch.setReferencedBranch(labeledBranches.get(label));
                 case BranchEnd.Subtree(TreeADDQuestion subtree) -> subtree.linkReferences(labeledBranches);
                 case null, default -> { }

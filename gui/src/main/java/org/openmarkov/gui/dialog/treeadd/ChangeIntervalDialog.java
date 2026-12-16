@@ -7,6 +7,7 @@
 
 package org.openmarkov.gui.dialog.treeadd;
 
+import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
@@ -89,19 +90,28 @@ import java.awt.*;
 
 	/**
 	 * This method carries out the actions when the user press the Ok button
-	 * before hide the dialog: it is closed only if both limits are numbers.
+	 * before hide the dialog: it is closed only if both limits are numbers and the interval holds some value.
 	 *
 	 * @return true if the dialog box can be closed.
 	 */
 	@Override protected boolean doOkClickBeforeHide() {
 		ChangeIntervalPanel panel = getChangeIntervalPanel();
-		if (SplitIntervalDialog.isANumber(panel.getMin().getText())
-		    && SplitIntervalDialog.isANumber(panel.getMax().getText())) {
-			return true;
+		if (!SplitIntervalDialog.isANumber(panel.getMin().getText())
+		    || !SplitIntervalDialog.isANumber(panel.getMax().getText())) {
+			JOptionPane.showMessageDialog(this, "The limits of the interval must be numbers, such as 1.5.",
+			                              "Invalid number", JOptionPane.ERROR_MESSAGE);
+			return false;
 		}
-		JOptionPane.showMessageDialog(this, "The limits of the interval must be numbers, such as 1.5.", "Invalid number",
-		                              JOptionPane.ERROR_MESSAGE);
-		return false;
+		Threshold lower = new Threshold(Double.parseDouble(panel.getMin().getText()),
+		                                "(".equals(panel.minBelongsToLeft().getSelectedItem()));
+		Threshold upper = new Threshold(Double.parseDouble(panel.getMax().getText()),
+		                                "]".equals(panel.maxBelongsToLeft().getSelectedItem()));
+		if (Threshold.leaveNoValueBetween(lower, upper)) {
+			JOptionPane.showMessageDialog(this, "The interval holds no value: its lower limit must be below its upper"
+			                                    + " limit.", "Invalid interval", JOptionPane.ERROR_MESSAGE);
+			return false;
+		}
+		return true;
 	}
 
 	/**
