@@ -26,6 +26,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Random;
 import java.util.Set;
+import java.util.function.Function;
 
 /**
  * Sampler for deterministic sensitivity analysis. It builds copies of a
@@ -174,85 +175,126 @@ public class SystematicSampling extends Sampler {
 		return (!isExactDistrPotential)?(TablePotential)pot:((ExactDistrPotential)pot).getTablePotential();
 	}
 
+	/**
+	 * Returns a copy of {@code originalNet} in which each relation that holds some of {@code parameters} is replaced,
+	 * once, by a copy with the iteration variable of each of them, as
+	 * {@link #sampleNetwork(ProbNet, UncertainParameter, double, double, int, String)} says for one.
+	 */
 	private static ProbNet sampleNetwork(ProbNet originalNet, List<ParameterAnalysisInformation> parameters,
 			int numIntervals) {
 		ProbNet net = originalNet.copy();
-
-		UncertainParameter uncertainParameter;
-		int numPoints = numIntervals + 1;
-		List<Class<? extends ProbDensFunction>> functionTypes = initializeTypeFunctions();
-
+		Map<ParameterAnalysisInformation, Variable> iterationVariables = new LinkedHashMap<>();
 		for (ParameterAnalysisInformation parameter : parameters) {
-			uncertainParameter = parameter.uncertainParameter;
-			if (uncertainParameter != null) {
-				String iterationVariableName = parameter.iterationVariableName;
-				Variable iterVariable = new Variable(iterationVariableName, numPoints);
-				Potential originalPotential = uncertainParameter.potential;
-				Potential newPotential = originalPotential.copy();
-				Potential originalSubPotential = uncertainParameter.subPotential;
-                boolean isSubPotentialExactDistrPotential = originalSubPotential instanceof ExactDistrPotential;
-                TablePotential originalSubPotentialTable = getPotentialTable(originalSubPotential);
-                boolean isOriginalPotentialATreeADD = originalPotential instanceof TreeADDPotential;
-                Potential newSubPotential = isOriginalPotentialATreeADD ? originalSubPotential.copy() : newPotential;
-				int position = getPosition(originalSubPotentialTable, uncertainParameter.uncertainValue);
-				int posUncertainInColumn = calculatePositionUncertainInColumn(originalSubPotentialTable, position, isSubPotentialExactDistrPotential);
-				int originalValuesLength = originalSubPotentialTable.getTableSize();
-				TablePotential newTablePotential = addVariableReplicatingValuesAndUncertainValues(originalSubPotentialTable,
-						iterVariable);
-				List<Variable> newTablePotentialVariables = newTablePotential.getVariables();
-				List<Variable> newSubPotentialVariables = new ArrayList<>();
-				if (isSubPotentialExactDistrPotential) {
-					newSubPotentialVariables.add(originalSubPotential.getVariable(0));
-				}
-				newSubPotentialVariables.addAll(newTablePotentialVariables);
-				newSubPotential.setVariables(newSubPotentialVariables);
-				TablePotential newSubPotentialTable = newTablePotential;
-				if (newSubPotentialTable != newSubPotential) {
-					newSubPotentialTable.setVariables(newTablePotentialVariables);
-				}
-				double min = parameter.min;
-				double pointsDistance = (parameter.max - min) / numIntervals;
-				int numStates = numElementsInColumn(originalSubPotential);
-				int configurationBasePositionInitColumn = position - posUncertainInColumn;
-				List<UncertainValue> columnUncertainValues =
-						originalSubPotentialTable.getUncertainColumn(configurationBasePositionInitColumn, numStates);
-				Sampler sampler = new SystematicSampling();
-				double[] sampledConfigurationValues = sampler.generateSample(columnUncertainValues, numStates, functionTypes);
-				double[] auxSampledConfigurationValues = new double[numStates];
-				double auxValueToAssign = min;
-				double[] newSubpotentialTableValues = newSubPotentialTable.getValues();
-				for (int i = 0; i < numPoints; i++) {
-					System.arraycopy(sampledConfigurationValues, 0, auxSampledConfigurationValues, 0, numStates);
-					replaceValueAndRedistributeComplements(auxSampledConfigurationValues, sampler, posUncertainInColumn,
-							auxValueToAssign);
-					copyInArray(newSubpotentialTableValues, configurationBasePositionInitColumn + i * originalValuesLength,
-							auxSampledConfigurationValues);
-					//TODO Distribute the probability mass when changing one value
-					/*newSubPotential.getValues()[position + i * originalValuesLength] = min
-							+ i * pointsDistance;*/
-					auxValueToAssign += pointsDistance;
-				}
-                TablePotential auxTablePotential = getPotentialTable(newSubPotential);
-				auxTablePotential.setValues(newSubpotentialTableValues);
-				/*TODO When we sample a potential value, the uncertain values of the resulting potential is set to empty. In the future we could just set to the empty
-				the sampled parameter, and keep the rest of uncertain values parameters.
-				*/
-				auxTablePotential.setUncertainValues(new UncertainValue[newSubpotentialTableValues.length]);
-				if (isOriginalPotentialATreeADD) {
-					newPotential = newPotential.addVariable(iterVariable);
-					replace((TreeADDPotential)originalPotential, (TreeADDPotential) newPotential, originalSubPotential, newSubPotential);
-				}
-				net.removePotential(originalPotential);
-				net.addPotential(newPotential);
+			if (parameter.uncertainParameter != null) {
+				iterationVariables.put(parameter, new Variable(parameter.iterationVariableName, numIntervals + 1));
 			}
+		}
+		List<ParameterAnalysisInformation> sampled = new ArrayList<>(iterationVariables.keySet());
+		for (List<ParameterAnalysisInformation> sameRelation : groupedBy(sampled, parameter -> parameter.uncertainParameter.potential)) {
+			Potential originalPotential = sameRelation.getFirst().uncertainParameter.potential;
+			boolean isOriginalPotentialATreeADD = originalPotential instanceof TreeADDPotential;
+			Potential newPotential = originalPotential.copy();
+			if (isOriginalPotentialATreeADD) {
+				for (ParameterAnalysisInformation parameter : sameRelation) {
+					newPotential = newPotential.addVariable(iterationVariables.get(parameter));
+				}
+			}
+			for (List<ParameterAnalysisInformation> sameSubPotential :
+					groupedBy(sameRelation, parameter -> parameter.uncertainParameter.subPotential)) {
+				Potential originalSubPotential = sameSubPotential.getFirst().uncertainParameter.subPotential;
+				Potential newSubPotential = isOriginalPotentialATreeADD ? originalSubPotential.copy() : newPotential;
+				sampleSubPotential(originalSubPotential, newSubPotential, sameSubPotential,
+						sameSubPotential.stream().map(iterationVariables::get).toList(), numIntervals);
+				if (isOriginalPotentialATreeADD) {
+					replace((TreeADDPotential) originalPotential, (TreeADDPotential) newPotential, originalSubPotential,
+							newSubPotential);
+				}
+			}
+			net.removePotential(originalPotential);
+			net.addPotential(newPotential);
 		}
 		return net;
 	}
-	
+
 	/**
-	 * Returns a copy of {@code originalNet} in which the cell of each parameter takes the point number
-	 * {@code interval} of the {@code numIntervals + 1} equally spaced points from its minimum to its maximum.
+	 * Gives {@code newSubPotential} the table of {@code originalSubPotential} followed by {@code iterationVariables},
+	 * one for each of {@code parameters}: for each configuration of them, the column of each parameter takes its means,
+	 * with the cell of each of its parameters at the point of its iteration variable and the other cells readjusted.
 	 */
+	private static void sampleSubPotential(Potential originalSubPotential, Potential newSubPotential,
+			List<ParameterAnalysisInformation> parameters, List<Variable> iterationVariables, int numIntervals) {
+		int numPoints = numIntervals + 1;
+		boolean isSubPotentialExactDistrPotential = originalSubPotential instanceof ExactDistrPotential;
+		TablePotential originalSubPotentialTable = getPotentialTable(originalSubPotential);
+		int originalValuesLength = originalSubPotentialTable.getTableSize();
+		TablePotential newTablePotential = originalSubPotentialTable;
+		for (Variable iterationVariable : iterationVariables) {
+			newTablePotential = addVariableReplicatingValuesAndUncertainValues(newTablePotential, iterationVariable);
+		}
+		List<Variable> newSubPotentialVariables = new ArrayList<>();
+		if (isSubPotentialExactDistrPotential) {
+			newSubPotentialVariables.add(originalSubPotential.getVariable(0));
+		}
+		newSubPotentialVariables.addAll(newTablePotential.getVariables());
+		newSubPotential.setVariables(newSubPotentialVariables);
+		double[] newSubpotentialTableValues = newTablePotential.getValues();
+		int numStates = numElementsInColumn(originalSubPotential);
+		int numConfigurations = newSubpotentialTableValues.length / originalValuesLength;
+		Map<ParameterAnalysisInformation, Integer> positions = new LinkedHashMap<>();
+		for (ParameterAnalysisInformation parameter : parameters) {
+			positions.put(parameter, getPosition(originalSubPotentialTable, parameter.uncertainParameter.uncertainValue));
+		}
+		for (List<ParameterAnalysisInformation> sameColumn : groupedBy(parameters, parameter -> positions.get(parameter)
+				- calculatePositionUncertainInColumn(originalSubPotentialTable, positions.get(parameter),
+				isSubPotentialExactDistrPotential))) {
+			int position = positions.get(sameColumn.getFirst());
+			int configurationBasePositionInitColumn = position - calculatePositionUncertainInColumn(
+					originalSubPotentialTable, position, isSubPotentialExactDistrPotential);
+			List<UncertainValue> columnUncertainValues =
+					originalSubPotentialTable.getUncertainColumn(configurationBasePositionInitColumn, numStates);
+			Sampler sampler = new SystematicSampling();
+			double[] sampledConfigurationValues = sampler.generateSample(columnUncertainValues, numStates,
+					initializeTypeFunctions());
+			for (int configuration = 0; configuration < numConfigurations; configuration++) {
+				double[] auxSampledConfigurationValues = sampledConfigurationValues.clone();
+				Map<Integer, Double> valuesToAssign = new LinkedHashMap<>();
+				for (ParameterAnalysisInformation parameter : sameColumn) {
+					int point = configuration;
+					for (int k = 0; k < parameters.indexOf(parameter); k++) {
+						point /= numPoints;
+					}
+					point %= numPoints;
+					valuesToAssign.put(calculatePositionUncertainInColumn(originalSubPotentialTable,
+							positions.get(parameter), isSubPotentialExactDistrPotential),
+							parameter.min + point * (parameter.max - parameter.min) / numIntervals);
+				}
+				replaceValuesAndRedistributeComplements(auxSampledConfigurationValues, sampler, valuesToAssign);
+				copyInArray(newSubpotentialTableValues,
+						configurationBasePositionInitColumn + configuration * originalValuesLength,
+						auxSampledConfigurationValues);
+			}
+		}
+		TablePotential auxTablePotential = getPotentialTable(newSubPotential);
+		auxTablePotential.setValues(newSubpotentialTableValues);
+		auxTablePotential.setUncertainValues(new UncertainValue[newSubpotentialTableValues.length]);
+	}
+
+	/** Splits {@code parameters} into groups with the same key, the same object, in the order of their first one. */
+	private static List<List<ParameterAnalysisInformation>> groupedBy(List<ParameterAnalysisInformation> parameters,
+			Function<ParameterAnalysisInformation, Object> key) {
+		List<List<ParameterAnalysisInformation>> groups = new ArrayList<>();
+		for (ParameterAnalysisInformation parameter : parameters) {
+			Object itsKey = key.apply(parameter);
+			groups.stream().filter(group -> sameKey(key.apply(group.getFirst()), itsKey)).findFirst()
+				  .ifPresentOrElse(group -> group.add(parameter), () -> groups.add(new ArrayList<>(List.of(parameter))));
+		}
+		return groups;
+	}
+
+	private static boolean sameKey(Object one, Object other) {
+		return one instanceof Integer ? one.equals(other) : one == other;
+	}
+
 	private static ProbNet networkSample(ProbNet originalNet, List<ParameterAnalysisInformation> parameters, int numIntervals, int interval) {
 		
 		ProbNet net = originalNet.copy();
@@ -323,14 +365,28 @@ public class SystematicSampling extends Sampler {
 	 */
 	private static void replaceValueAndRedistributeComplements(double[] samples, Sampler sampler, int posToReplace,
 			double newValue) {
-		double oldValue = samples[posToReplace];
-		samples[posToReplace] = newValue;
+		replaceValuesAndRedistributeComplements(samples, sampler, Map.of(posToReplace, newValue));
+	}
+
+	/**
+	 * Puts each value of {@code newValues} in its position of the column and adjusts the rest so that the column keeps
+	 * its sum: the other Dirichlet in proportion, if one of the positions is a Dirichlet; the complements, otherwise.
+	 */
+	private static void replaceValuesAndRedistributeComplements(double[] samples, Sampler sampler,
+			Map<Integer, Double> newValues) {
+		double oldValue = 0;
+		double newValue = 0;
+		for (Map.Entry<Integer, Double> entry : newValues.entrySet()) {
+			oldValue += samples[entry.getKey()];
+			newValue += entry.getValue();
+			samples[entry.getKey()] = entry.getValue();
+		}
 		int[] dirichlets = sampler.samplerUncertainValues.indexesDirichlet;
-		if (Arrays.stream(dirichlets).anyMatch(index -> index == posToReplace)) {
-			double others = Arrays.stream(dirichlets).filter(index -> index != posToReplace)
+		if (Arrays.stream(dirichlets).anyMatch(newValues::containsKey)) {
+			double others = Arrays.stream(dirichlets).filter(index -> !newValues.containsKey(index))
 								  .mapToDouble(index -> samples[index]).sum();
 			for (int index : dirichlets) {
-				if (index != posToReplace) {
+				if (!newValues.containsKey(index)) {
 					samples[index] *= (others + oldValue - newValue) / others;
 				}
 			}
