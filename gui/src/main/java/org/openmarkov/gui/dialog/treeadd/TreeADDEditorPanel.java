@@ -426,8 +426,9 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
     
     /**
      * Runs the action of the context menu entry chosen, or of a double click, on the row where the mouse was. An action
-     * chosen on a potential acts on the branch above it, except changing the root variable of a tree. Afterwards, gives
-     * a copy of the potential to the branches whose reference has lost its label.
+     * chosen on a potential, or on the label that a reference shows, acts on the branch above it, except changing the
+     * root variable of a tree. Afterwards, gives a copy of the potential to the branches whose reference has lost its
+     * label.
      */
     @Override public void actionPerformed(ActionEvent ae) {
         String actionComand = ae.getActionCommand();
@@ -438,7 +439,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
         Object node = path.getLastPathComponent();
         // Most actions target a branch, not the leaf Potential — navigate to the parent branch.
         // Skip this for CHANGE_ROOT_VARIABLE which operates on the root TreeADDPotential itself.
-        if ((node instanceof Potential || node instanceof TreeADDQuestion)
+        if ((node instanceof Potential || node instanceof TreeADDQuestion || node instanceof String)
                 && !ActionCommands.CHANGE_ROOT_VARIABLE.equals(actionComand)) {
             path = path.getParentPath();
             if (path == null) {
@@ -1430,6 +1431,9 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                 Object node = path.getLastPathComponent();
                 if (node instanceof TreeADDBranch branch) {
                     treeADDEditorPanel.setContextualMenuBranch(e, branch, path);
+                } else if (node instanceof String
+                        && path.getParentPath().getLastPathComponent() instanceof TreeADDBranch reference) {
+                    treeADDEditorPanel.setContextualMenuBranch(e, reference, path.getParentPath());
                 } else if (node instanceof TreeADDQuestion question) {
                     treeADDEditorPanel.setContextualMenuTreeADD(e, question);
                 } else if (node instanceof Potential) {
