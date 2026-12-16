@@ -1295,17 +1295,15 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
             } else {
                 branch.setLeaf(retPotential);
             }
-            TreeADDModel model = (TreeADDModel) jTree.getModel();
-            if (branch == clicked) {
-                model.notifyTreeStructureChanged(path);
-                jTree.expandPath(path);
-                jTree.expandRow(jTree.getRowForPath(path));
-            } else {
-                model.notifyTreeStructureChanged(new TreePath(rootTreeADDPotential));
-                for (int i = 0; i < jTree.getRowCount(); i++) {
-                    jTree.expandRow(i);
-                }
-            }
+            refreshAndUnfold(branch == clicked ? path : new TreePath(rootTreeADDPotential));
+        }
+    }
+
+    /** Shows the rows below {@code path} as the tree is now, and unfolds every row. */
+    private void refreshAndUnfold(TreePath path) {
+        ((TreeADDModel) jTree.getModel()).notifyTreeStructureChanged(path);
+        for (int i = 0; i < jTree.getRowCount(); i++) {
+            jTree.expandRow(i);
         }
     }
     
@@ -1355,8 +1353,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                                           JOptionPane.WARNING_MESSAGE);
         } else if (!label.isEmpty()) {
             branch.setLabel(label);
-            TreeADDModel model = (TreeADDModel) jTree.getModel();
-            model.notifyTreeStructureChanged(path);
+            refreshAndUnfold(path);
         }
     }
     
@@ -1365,8 +1362,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
      */
     private void removeLabel(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         branch.setLabel(null);
-        TreeADDModel model = (TreeADDModel) jTree.getModel();
-        model.notifyTreeStructureChanged(path);
+        refreshAndUnfold(path);
     }
     
     /**
@@ -1377,8 +1373,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
                                                            rootTreeADDPotential.getVariables(), rootTreeADDPotential);
         dialog.setVisible(true);
         if (dialog.getSelectedOption() == OkCancelDialog.ChosenOption.Ok) {
-            TreeADDModel model = (TreeADDModel) jTree.getModel();
-            model.notifyTreeStructureChanged(path);
+            refreshAndUnfold(path);
         }
     }
     
@@ -1387,8 +1382,7 @@ public class TreeADDEditorPanel extends JScrollPane implements ActionListener {
      */
     private void removeReference(ActionEvent ae, TreeADDBranch branch, TreePath path) {
         rootTreeADDPotential.copyTheEndOf(branch, branch);
-        TreeADDModel model = (TreeADDModel) jTree.getModel();
-        model.notifyTreeStructureChanged(path);
+        refreshAndUnfold(path);
     }
     
     /**
