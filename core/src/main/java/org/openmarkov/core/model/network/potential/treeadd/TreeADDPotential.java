@@ -393,6 +393,33 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
         return sampleConditionedVariable(root, randomNumbers, parents);
     }
 
+    /** Samples the first variable with the leaf that the states of {@code sampledParents} reach. */
+    @Override
+    public int sampleConditionedVariable(Random randomGenerator, Map<Variable, Integer> sampledParents) {
+        return leafReachedBy(sampledParents).sampleConditionedVariable(randomGenerator, sampledParents);
+    }
+
+    /** The probability of the configuration {@code sampledStateIndexes} in the leaf that it reaches. */
+    @Override
+    public double getProbability(HashMap<Variable, Integer> sampledStateIndexes) throws NonProjectablePotentialException {
+        return leafReachedBy(sampledStateIndexes).getProbability(sampledStateIndexes);
+    }
+
+    /** The leaf that the states of {@code stateIndexes}, which must give one to each variable asked for, reach. */
+    private Potential leafReachedBy(Map<Variable, Integer> stateIndexes) {
+        TreeADDQuestion question = root;
+        while (true) {
+            Variable asked = question.getVariable();
+            State state = asked.getStates()[stateIndexes.get(asked)];
+            TreeADDBranch branch = question.getBranches().stream()
+                    .filter(candidate -> candidate.getBranchStates().contains(state)).findFirst().orElseThrow();
+            if (branch.getSubtree() == null) {
+                return branch.getLeaf();
+            }
+            question = branch.getSubtree();
+        }
+    }
+
     /** Samples the first variable with {@code question}, as {@link #sampleConditionedVariable(double[], EvidenceCase)} says. */
     private static double sampleConditionedVariable(TreeADDQuestion question, double[] randomNumbers,
                                                     EvidenceCase parents) throws OpenMarkovException {

@@ -646,16 +646,20 @@ public abstract class Potential implements Localizable {
     }
     
     /**
-     * Returns the probability for the given configuration of state indices. This default returns 0.
+     * Returns the probability for the given configuration of state indices.
+     *
+     * <p>Default implementation throws {@link UnsupportedOperationException}; subclasses that support
+     * it must override it.</p>
      *
      * @param sampledStateIndexes map from each variable to its state index
      *
      * @return the probability value for the configuration
      *
      * @throws NonProjectablePotentialException if the potential cannot compute the probability
+     * @throws UnsupportedOperationException if this potential does not support it.
      */
     public double getProbability(HashMap<Variable, Integer> sampledStateIndexes) throws NonProjectablePotentialException {
-        return 0;
+        throw new UnsupportedOperationException("getProbability not implemented for " + getClass().getSimpleName());
     }
     
     /**
