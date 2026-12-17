@@ -10,14 +10,18 @@ import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.Variable;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
 import org.openmarkov.core.model.network.NodeType;
+import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.learning.core.exception.StatesNotInModelNetException;
 import org.openmarkov.learning.core.exception.UnobservedVariablesException;
 import org.openmarkov.learning.core.util.ModelNetUse;
 
@@ -133,5 +137,60 @@ public class LearningManagerTest {
         assertNotSame(modelNet.getNode("A").getPotential(), learned.getNode("A").getPotential());
         learnedA.renameState(learnedA.getStates()[0], "never");
         assertEquals("0", modelA.getStateName(0));
+    }
+
+    private static final ModelNetUse START_FROM_IT = new ModelNetUse(true, true, true, false, false, false);
+
+    /** A model network A → B, with A discretized in two intervals. */
+    private static ProbNet modelNetWithADiscretized() {
+        Variable a = new Variable("A", new State[] {new State("low"), new State("high")},
+                new PartitionedInterval(new double[] {0, 5, 10}, new boolean[] {false, true, true}), 0.1);
+        Variable b = new Variable("B", "no", "yes");
+        ProbNet modelNet = new ProbNet();
+        modelNet.addNode(a, NodeType.CHANCE).setPotential(new TablePotential(List.of(a), PotentialRole.CONDITIONAL_PROBABILITY));
+        modelNet.addNode(b, NodeType.CHANCE).setPotential(new TablePotential(List.of(b, a), PotentialRole.CONDITIONAL_PROBABILITY));
+        modelNet.addLink(a, b, true);
+        return modelNet;
+    }
+
+    private static List<String> statesOf(Variable variable) {
+        return Arrays.stream(variable.getStates()).map(State::getName).toList();
+    }
+
+    /**
+     * An algorithm that takes a missing value as one more state gets it in the network too, where A keeps its two
+     * intervals; the cases follow the states of the network, also for a discretized variable.
+     */
+    @Test
+    public void aMissingValueIsALastStateOfTheLearnedNetwork() throws Exception {
+        CaseDatabase db = new CaseDatabase(
+                List.of(new Variable("A", "?", "high", "low"), new Variable("B", "no", "yes")),
+                new int[][] { { 0, 0 }, { 1, 1 }, { 2, 0 } });
+        ProbNet modelNet = modelNetWithADiscretized();
+
+        ProbNet learned = new LearningManager(db, DummyLearningAlgorithm.DESCRIPTION, modelNet, START_FROM_IT)
+                .getLearnedNet();
+
+        Variable a = learned.getVariable("A");
+        assertEquals(List.of("low", "high", "?"), statesOf(a));
+        assertArrayEquals(new double[] {0, 5, 10}, a.getPartitionedInterval().getLimits());
+        assertSame(a, db.getVariable("A"));
+        assertArrayEquals(new int[] {2, 1, 0}, db.getCases("A"));
+        assertArrayEquals(new int[] {0, 1, 0}, db.getCases("B"));
+        assertEquals(List.of("low", "high"), statesOf(modelNet.getVariable("A")));
+    }
+
+    /** A value that the model network does not know is refused, naming it, its variable and the known ones. */
+    @Test
+    public void aValueThatIsNotAStateOfTheModelNetworkIsRefused() {
+        CaseDatabase db = new CaseDatabase(
+                List.of(new Variable("A", "high", "low"), new Variable("B", "No", "Yes", "unused")),
+                new int[][] { { 0, 0 }, { 1, 1 } });
+
+        StatesNotInModelNetException refusal = assertThrows(StatesNotInModelNetException.class,
+                () -> new LearningManager(db, DummyLearningAlgorithm.DESCRIPTION, modelNetWithADiscretized(), START_FROM_IT));
+
+        assertEquals("Some values of the database are not states of the model network: "
+                + "No, Yes of B (its states are no, yes). Give them the same names in both.", refusal.getExceptionMessage());
     }
 }

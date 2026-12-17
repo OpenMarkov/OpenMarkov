@@ -91,4 +91,16 @@ class EMLearnsFromAModelNetworkTest {
         assertArrayEquals(new double[] {1, 0, 0.5, 0.5},
                 ((ICIPotential) model.getNode(y).getPotential()).getNoisyParameters(a));
     }
+
+    /** The probability of A is its frequency among the cases where it is observed, whatever the order of its states. */
+    @Test void aMissingValueIsNotCountedAsAState() throws Exception {
+        ProbNet model = new ProbNet();
+        addNode(model, new Variable("A", "yes", "no"), List.of(), 0.5, 0.5);
+        CaseDatabase database = new CaseDatabase(List.of(new Variable("A", "?", "no", "yes")),
+                new int[][] {{0}, {0}, {0}, {1}, {2}, {2}, {2}});
+
+        ProbNet learned = learn(database, model, 0);
+
+        assertArrayEquals(new double[] {0.75, 0.25}, table(learned, "A"), 1e-3);
+    }
 }

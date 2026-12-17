@@ -36,7 +36,10 @@ public interface LearningAlgorithmDescription<P extends LearningParameters> {
     /** Whether the algorithm learns a classifier around a class variable; such algorithms are listed apart. */
     boolean discriminative();
 
-    /** Whether the algorithm accepts a model network that has variables absent from the database. */
+    /**
+     * Whether the algorithm accepts a model network that has variables absent from the database, and takes the missing
+     * values of the others as unknown instead of as one more state.
+     */
     boolean supportsUnobservedVariables();
 
     /**

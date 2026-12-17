@@ -13,16 +13,17 @@ import org.openmarkov.core.exception.*;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
+import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmManager;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
 import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
+import org.openmarkov.learning.core.exception.StatesNotInModelNetException;
 import org.openmarkov.learning.core.exception.UnobservedVariablesException;
 import org.openmarkov.learning.core.util.ModelNetUse;
 
@@ -38,6 +39,9 @@ import java.util.*;
  * @version 1.0
  */
 public class LearningManager {
+    
+    /** Name of the state that stands for a missing value of the database. */
+    private static final String MISSING_VALUE = "?";
     
     /**
      * Learning algorithm
@@ -77,9 +81,12 @@ public class LearningManager {
      * @throws UnobservedVariablesException if the algorithm does not support unobserved variables and the model
      *                                      network has variables that are not in the database
      * @throws NodesWithoutProbabilityException if the algorithm does not learn links and a node has no table
+     * @throws StatesNotInModelNetException if learning starts from the model network and the database has values that
+     *                                      are not states of its variables
      */
     public LearningManager(CaseDatabase caseDatabase, Class<? extends LearningAlgorithm> algorithmName, ProbNet modelNet, ModelNetUse modelNetUse)
-            throws EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException {
+            throws EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException,
+            StatesNotInModelNetException {
         this(caseDatabase, LearningAlgorithmManager.info(algorithmName), modelNet, modelNetUse);
     }
 
@@ -90,7 +97,8 @@ public class LearningManager {
      */
     public LearningManager(CaseDatabase caseDatabase, @Nullable LearningAlgorithmDescription<?> algorithm, ProbNet modelNet,
                            ModelNetUse modelNetUse)
-            throws EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException {
+            throws EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException,
+            StatesNotInModelNetException {
         
         this.caseDatabase = caseDatabase;
         /* Check ModelNet is not null */
@@ -200,11 +208,14 @@ public class LearningManager {
      *
      * @throws UnobservedVariablesException if the algorithm does not support unobserved variables and the model
      *                                      network has variables that are not in the database
+     * @throws StatesNotInModelNetException if learning starts from the model network and the database has values that
+     *                                      are not states of its variables
      *
      * @return the network to be learned
      */
     private ProbNet applyModelNet(@Nullable LearningAlgorithmDescription<?> algorithm, CaseDatabase database,
-                                  ProbNet modelNet, ModelNetUse modelNetUse) throws UnobservedVariablesException {
+                                  ProbNet modelNet, ModelNetUse modelNetUse)
+            throws UnobservedVariablesException, StatesNotInModelNetException {
         
         ProbNet probNet = null;
         List<Variable> missingVariables = getMissingVariables(database.getVariables(), modelNet.getVariables());
@@ -237,7 +248,7 @@ public class LearningManager {
             
             // ModelNetworkConstraint
             probNet.addConstraint(new ModelNetworkConstraint(modelNet, modelNetUse.isLinkAdditionAllowed(), modelNetUse.isLinkRemovalAllowed(), modelNetUse.isLinkInversionAllowed()));
-            adaptDatabaseToNetwork(database, probNet);
+            adaptDatabaseToNetwork(database, probNet, algorithm.supportsUnobservedVariables());
         }
         
         return probNet;
@@ -293,50 +304,68 @@ public class LearningManager {
     }
     
     /**
-     * Replaces each variable of the case database with the variable of the same name of the network to be learned and,
-     * unless one of the two is discretized, renumbers the states of the cases to follow the order of that variable.
+     * Replaces each variable of the case database with the variable of the same name of the network to be learned, and
+     * renumbers the states of the cases to follow the order of that variable. If a variable has missing values, its
+     * last state is {@code "?"}: only in the database when {@code supportsUnobservedVariables}, and otherwise also in
+     * the network, as when learning without a model network.
      *
-     * @param database the case database to adapt
-     * @param probNet  the network to be learned
+     * @throws StatesNotInModelNetException if some case has a value that is not a state of the network
      */
-    private void adaptDatabaseToNetwork(CaseDatabase database, ProbNet probNet) {
-        
-        for (Variable modelNetVariable : probNet.getVariables()) {
-            Variable caseDatabaseVariable = database.getVariable(modelNetVariable.getName());
-            if (caseDatabaseVariable != null) {
-                int variableIndex = database.getVariables().indexOf(caseDatabaseVariable);
-                /* Check whether the variables are discretized or not before
-                 * copying the states order. If both are discretized, they
-                 * have to share the same intervals.
-                 */
-                if (caseDatabaseVariable.getVariableType() != VariableType.DISCRETIZED
-                        && modelNetVariable.getVariableType() != VariableType.DISCRETIZED) {
-                    updateCases(variableIndex, caseDatabaseVariable, modelNetVariable);
-                }
-                database.setVariable(variableIndex, modelNetVariable);
+    private static void adaptDatabaseToNetwork(CaseDatabase database, ProbNet probNet,
+                                               boolean supportsUnobservedVariables) throws StatesNotInModelNetException {
+        refuseUnknownStates(database, probNet);
+        for (int column = 0; column < database.getVariables().size(); column++) {
+            Variable databaseVariable = database.getVariables().get(column);
+            Node node = probNet.getNode(databaseVariable.getName());
+            Variable variable = node.getVariable();
+            if (databaseVariable.containsState(MISSING_VALUE) && !variable.containsState(MISSING_VALUE)) {
+                variable = withMissingValue(node, supportsUnobservedVariables);
             }
+            for (int i = 0; i < database.getNumCases(); i++) {
+                String stateName = databaseVariable.getStateName(database.getState(i, column));
+                database.setState(i, column, variable.getStateIndex(stateName));
+            }
+            database.setVariable(column, variable);
+        }
+    }
+    
+    /** Refuses a database with values, other than the missing one, that are not states of the network. */
+    private static void refuseUnknownStates(CaseDatabase database, ProbNet probNet) throws StatesNotInModelNetException {
+        Map<Variable, Set<String>> unknownStates = new LinkedHashMap<>();
+        for (int column = 0; column < database.getVariables().size(); column++) {
+            Variable databaseVariable = database.getVariables().get(column);
+            Variable variable = probNet.getVariable(databaseVariable.getName());
+            for (int i = 0; i < database.getNumCases(); i++) {
+                String stateName = databaseVariable.getStateName(database.getState(i, column));
+                if (!stateName.equals(MISSING_VALUE) && !variable.containsState(stateName)) {
+                    unknownStates.computeIfAbsent(variable, unknown -> new TreeSet<>()).add(stateName);
+                }
+            }
+        }
+        if (!unknownStates.isEmpty()) {
+            throw new StatesNotInModelNetException(unknownStates);
         }
     }
     
     /**
-     * Updates the cases in the case database for a specific variable by mapping the states
-     * from the original variable to the states of the same name in the model network variable. A case whose state
-     * has no namesake in the model network variable keeps its old index.
-     *
-     * @param variableIndex    index of the variable in the case database
-     * @param originalVariable the original variable whose states are to be mapped
-     * @param modelNetVariable the model network variable to which the states are mapped
+     * Returns the variable of {@code node} with one more state, {@code "?"}, after the others: a copy if
+     * {@code onlyInTheDatabase}; otherwise the variable itself, in which case the node and its children lose their
+     * probabilities.
      */
-    private void updateCases(int variableIndex, Variable originalVariable, Variable modelNetVariable) {
-        
-        State state;
-        
-        for (int j = 0; j < caseDatabase.getNumCases(); j++) {
-            state = originalVariable.getStates()[caseDatabase.getState(j, variableIndex)];
-            int stateIndex = modelNetVariable.getStateIndex(state.getName());
-            if (stateIndex == -1) continue;
-            caseDatabase.setState(j, variableIndex, stateIndex);
+    private static Variable withMissingValue(Node node, boolean onlyInTheDatabase) {
+        Variable variable = node.getVariable();
+        State[] states = Arrays.copyOf(variable.getStates(), variable.getNumStates() + 1);
+        states[states.length - 1] = new State(MISSING_VALUE);
+        if (onlyInTheDatabase) {
+            Variable databaseVariable = new Variable(variable);
+            databaseVariable.setStates(states);
+            return databaseVariable;
         }
+        // replaceStates gives a discretized variable the default intervals
+        PartitionedInterval intervals = variable.getPartitionedInterval();
+        variable.replaceStates(node, states);
+        variable.setPartitionedInterval(intervals);
+        return variable;
     }
     
 }

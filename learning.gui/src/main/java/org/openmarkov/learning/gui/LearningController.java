@@ -10,6 +10,7 @@ import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
+import org.openmarkov.learning.core.exception.StatesNotInModelNetException;
 import org.openmarkov.learning.core.exception.UnobservedVariablesException;
 import org.openmarkov.learning.core.preprocess.Discretization;
 import org.openmarkov.learning.core.preprocess.FilterDatabase;
@@ -70,7 +71,8 @@ public class LearningController {
             ConfiguredLearningAlgorithm<?> algorithm,
             ProbNet modelNet,
             ModelNetUse modelNetUse,
-            String classVariable) throws EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException {
+            String classVariable) throws EmptyModelNetException, UnobservedVariablesException,
+            NodesWithoutProbabilityException, StatesNotInModelNetException {
         LearningManager learningManager = new LearningManager(preprocessedDb, algorithm.description(), modelNet,
                                                               modelNetUse);
         LearningAlgorithm learningAlgorithm = algorithm.create(learningManager.getLearnedNet(), preprocessedDb);

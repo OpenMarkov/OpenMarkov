@@ -16,6 +16,7 @@ import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
+import org.openmarkov.learning.core.exception.StatesNotInModelNetException;
 import org.openmarkov.learning.core.exception.UnobservedVariablesException;
 
 import java.util.concurrent.CancellationException;
@@ -128,7 +129,8 @@ public class LearningEvaluator {
         LearningManager learningManager;
         try {
             learningManager = new LearningManager(trainDatabase, algorithm.description(), null, null);
-        } catch (EmptyModelNetException | UnobservedVariablesException | NodesWithoutProbabilityException e) {
+        } catch (EmptyModelNetException | UnobservedVariablesException | NodesWithoutProbabilityException
+                 | StatesNotInModelNetException e) {
             throw new UnreachableException(e);
         }
         LearningAlgorithm learningAlgorithm = algorithm.create(learningManager.getLearnedNet(), trainDatabase);
