@@ -267,6 +267,14 @@ public abstract class ClusterOfVariables {
         evidencePotentials.add(potential);
     }
     
+    /** Removes the evidence potentials, and the messages and the posterior potential computed with them. */
+    void removeEvidence() {
+        evidencePotentials.clear();
+        upgoingMessage = null;
+        downgoingMessage = null;
+        posteriorPotential = null;
+    }
+    
     public List<Variable> getSeparatorVariables() {
         return separatorVariables;
     }

@@ -33,6 +33,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
@@ -289,5 +290,32 @@ public class HuginPropagationTest {
                 assertEquals(tpD.getValues()[1], 0.6408, maxError);
             }
         }
-    }
 
+    /** The second evidence contradicts the first one, so nothing of the first one may remain. */
+    @Test
+    public void theNewEvidenceReplacesTheOldOne() throws Exception {
+        ProbNet probNet = BNAsia.buildBN_asia_java();
+        Variable xRay = probNet.getVariable("X-ray");
+        EvidenceCase positive = new EvidenceCase();
+        positive.addFinding(new Finding(xRay, xRay.getStateIndex("yes")));
+        EvidenceCase negative = new EvidenceCase();
+        negative.addFinding(new Finding(xRay, xRay.getStateIndex("no")));
+        for (StorageLevel storage : StorageLevel.values()) {
+            HuginPropagation reused = new HuginPropagation(probNet);
+            reused.setStorageLevel(storage);
+            for (EvidenceCase evidence : List.of(positive, negative, new EvidenceCase(), positive)) {
+                HuginPropagation created = new HuginPropagation(probNet);
+                created.setStorageLevel(storage);
+                created.setPostResolutionEvidence(evidence);
+                reused.setPostResolutionEvidence(evidence);
+
+                Map<Variable, TablePotential> expected = created.getPosteriorValues();
+                Map<Variable, TablePotential> posterior = reused.getPosteriorValues();
+
+                for (Variable variable : probNet.getVariables()) {
+                    assertArrayEquals(expected.get(variable).getValues(), posterior.get(variable).getValues(), 1e-12);
+                }
+            }
+        }
+    }
+}

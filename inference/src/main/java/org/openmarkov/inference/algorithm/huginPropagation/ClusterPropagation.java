@@ -32,8 +32,7 @@ import java.util.List;
  * evidence in its clusters and propagates it to obtain the posterior probability of each variable, or the joint
  * probability of variables that share a cluster. Subclasses choose the kind of forest.
  * <p>
- * The evidence must be set before the first result is asked for: later evidence is added to the findings already in
- * the clusters, and the messages stored by the earlier propagation are reused.
+ * The evidence can be set again: the new one replaces the old one, and the forest is built only once.
  *
  * @author Manuel Arias
  * @author fjdiez
@@ -228,6 +227,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
         if (!netCompiled) {
             compilePriorPotentials();
         }
+        clusterForest.getNodes().forEach(ClusterOfVariables::removeEvidence);
         introduceEvidence(evidence);
         isEvidencePropagated = false;
     }
@@ -251,8 +251,7 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
     
     /**
      * Adds to the cluster of the variable of each finding a potential that gives probability 1 to the state of the
-     * finding, keeping the evidence potentials already in the clusters. A finding whose variable has no cluster is
-     * ignored.
+     * finding. A finding whose variable has no cluster is ignored.
      */
     private void introduceEvidence(EvidenceCase evidenceCase) {
         // gets the evidence in an ArrayList<Potential>

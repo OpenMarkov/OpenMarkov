@@ -114,15 +114,11 @@ public class EMAlgorithm extends LearningAlgorithm {
     public void checkInitialNetwork() throws CasesWithZeroProbabilityException, NotEvaluableNetworkException.NotApplicableNetwork,
             ConstraintViolatedException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther,
             NonProjectablePotentialException {
-        Map<List<Integer>, Integer> timesOfEachCase = new LinkedHashMap<>();
-        for (int[] dataCase : caseDatabase.getCases()) {
-            timesOfEachCase.merge(Arrays.stream(dataCase).boxed().toList(), 1, Integer::sum);
-        }
         Map<String, Integer> reasons = new TreeMap<>();
-        for (Map.Entry<List<Integer>, Integer> entry : timesOfEachCase.entrySet()) {
-            int[] dataCase = entry.getKey().stream().mapToInt(Integer::intValue).toArray();
-            EvidenceCase evidence = evidenceOf(dataCase, caseDatabase.getVariables(), probNet);
-            if (hasProbabilityZero(evidence)) {
+        HuginPropagation propagation = new HuginPropagation(probNet);
+        for (Map.Entry<List<Integer>, Integer> entry : timesOfEachCase().entrySet()) {
+            EvidenceCase evidence = evidenceOf(entry.getKey(), caseDatabase.getVariables(), probNet);
+            if (hasProbabilityZero(evidence, propagation)) {
                 for (String reason : ImpossibleCases.reasons(probNet, evidence)) {
                     reasons.merge(reason, entry.getValue(), Integer::sum);
                 }
@@ -133,24 +129,32 @@ public class EMAlgorithm extends LearningAlgorithm {
         }
     }
     
-    private boolean hasProbabilityZero(EvidenceCase evidence) throws NotEvaluableNetworkException.NotApplicableNetwork,
-            ConstraintViolatedException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther,
-            NonProjectablePotentialException {
+    private boolean hasProbabilityZero(EvidenceCase evidence, HuginPropagation propagation)
+            throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         try {
-            new JointProbabilityCalculator(evidence, new HuginPropagation(probNet), probNet).call();
+            new JointProbabilityCalculator(evidence, propagation, probNet).call();
             return false;
         } catch (CannotNormalizePotentialException e) {
             return true;
         }
     }
     
+    /** Returns the different cases of the database, each one with the number of times that it appears. */
+    private Map<List<Integer>, Integer> timesOfEachCase() {
+        Map<List<Integer>, Integer> timesOfEachCase = new LinkedHashMap<>();
+        for (int[] dataCase : caseDatabase.getCases()) {
+            timesOfEachCase.merge(Arrays.stream(dataCase).boxed().toList(), 1, Integer::sum);
+        }
+        return timesOfEachCase;
+    }
+    
     /** Returns the findings of a case in {@code probNet}; a value {@code "?"} is not entered as a finding. */
-    private static EvidenceCase evidenceOf(int[] dataCase, List<Variable> variables, ProbNet probNet)
+    private static EvidenceCase evidenceOf(List<Integer> dataCase, List<Variable> variables, ProbNet probNet)
             throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
         EvidenceCase evidence = new EvidenceCase();
-        for (int j = 0; j < dataCase.length; ++j) {
+        for (int j = 0; j < dataCase.size(); ++j) {
             Variable variable = variables.get(j);
-            String stateName = variable.getStateName(dataCase[j]);
+            String stateName = variable.getStateName(dataCase.get(j));
             if (!stateName.equals("?")) {
                 evidence.addFinding(probNet, variable.getName(), stateName);
             }
@@ -182,10 +186,10 @@ public class EMAlgorithm extends LearningAlgorithm {
      */
     @Override
     public ProbNet parametricLearning() throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException {
-        int[][] cases = caseDatabase.getCases();
         List<Variable> variables = caseDatabase.getVariables();
+        Map<List<Integer>, Integer> timesOfEachCase = timesOfEachCase();
         
-        if (cases.length == 0) {
+        if (timesOfEachCase.isEmpty()) {
             // No data: there is nothing to learn, so leave the network untouched.
             return probNet;
         }
@@ -210,30 +214,27 @@ public class EMAlgorithm extends LearningAlgorithm {
         int iterations = 0;
         
         do {
-            Map<Potential, TablePotential> expectedCountsMap = new IdentityHashMap<>();
+            Map<Potential, double[]> expectedCountsMap = new IdentityHashMap<>();
+            for (TablePotential potential : potentials) {
+                expectedCountsMap.put(potential, new double[potential.getValues().length]);
+            }
             
-            // E-step: compute expected sufficient statistics for each case
-            for (int i = 0; i < cases.length; ++i) {
-                // A fresh inference engine per case. ClusterPropagation (StorageLevel.FULL)
-                // caches cluster messages and posteriors and does NOT invalidate them when
-                // new post-resolution evidence is set, so reusing one instance across cases
-                // would return the first case's joint for every case. Recreating it per case
-                // also picks up the M-step changes to the potentials from the previous
-                // iteration (ClusterPropagation copies the network internally).
-                HuginPropagation inferenceAlgorithm = new HuginPropagation(expandedNet);
-                inferenceAlgorithm.setStorageLevel(StorageLevel.FULL);
+            // E-step: compute expected sufficient statistics for each different case. The propagation multiplies the
+            // tables when it is built, so each iteration needs a new one.
+            HuginPropagation inferenceAlgorithm = new HuginPropagation(expandedNet);
+            inferenceAlgorithm.setStorageLevel(StorageLevel.FULL);
+            for (Map.Entry<List<Integer>, Integer> entry : timesOfEachCase.entrySet()) {
                 // Compute the joint of every conditional potential once for this case (keyed by
                 // its conditioned variable). Calling this once per potential instead would repeat
                 // the whole inference O(P) times per potential, i.e. O(P^2) per case.
                 Map<Variable, TablePotential> caseJointProbabilities =
-                        new JointProbabilityCalculator(evidenceOf(cases[i], variables, expandedNet),
+                        new JointProbabilityCalculator(evidenceOf(entry.getKey(), variables, expandedNet),
                                                        inferenceAlgorithm, expandedNet).call();
                 for (Potential potential : potentials) {
-                    TablePotential jointProbability = caseJointProbabilities.get(potential.getVariable(0));
-                    if (expectedCountsMap.containsKey(potential)) {
-                        sum(expectedCountsMap.get(potential), jointProbability);
-                    } else {
-                        expectedCountsMap.put(potential, jointProbability);
+                    double[] expectedCounts = expectedCountsMap.get(potential);
+                    double[] jointProbability = caseJointProbabilities.get(potential.getVariable(0)).getValues();
+                    for (int i = 0; i < expectedCounts.length; ++i) {
+                        expectedCounts[i] += entry.getValue() * jointProbability[i];
                     }
                 }
             }
@@ -245,7 +246,7 @@ public class EMAlgorithm extends LearningAlgorithm {
                 int childNumStates = childVariable.getNumStates();
                 double[] theta = potential.getValues();
                 double[] p_ijk = expertKnowledge.get(potential).getValues();
-                double[] expectedCounts = expectedCountsMap.get(potential).getValues();
+                double[] expectedCounts = expectedCountsMap.get(potential);
                 double[] expectedCountsParents = new double[expectedCounts.length / childNumStates];
                 
                 // Marginalize child variable: M[x,u] -> M[u]
@@ -342,15 +343,6 @@ public class EMAlgorithm extends LearningAlgorithm {
             for (int i = column; i < column + numStates; ++i) {
                 values[i] /= sum;
             }
-        }
-    }
-    
-    private static void sum(TablePotential tablePotential, TablePotential jointProbability) {
-        double[] tablePotentialValues = tablePotential.getValues();
-        double[] jointProbabilityValues = jointProbability.getValues();
-        
-        for (int i = 0; i < tablePotentialValues.length; ++i) {
-            tablePotentialValues[i] += jointProbabilityValues[i];
         }
     }
     
