@@ -52,8 +52,8 @@ import org.openmarkov.learning.core.LearningManager;
 import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmManager;
-import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.CasesWithZeroProbabilityException;
+import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
 import org.openmarkov.learning.core.exception.StatesNotInModelNetException;
 import org.openmarkov.learning.core.exception.UnobservedVariablesException;
@@ -227,11 +227,7 @@ public class LearningDialog extends JDialog {
         modelNetButtonGroup.add(modelNetTabPanel.fromFileRadioButton);
         modelNetButtonGroup.add(modelNetTabPanel.fromOpenMarkovRadioButton);
         modelNetButtonGroup.add(modelNetTabPanel.noModelNetRadioButton);
-
-        modelNetTabPanel.fromOpenMarkovRadioButton.setEnabled(MainGUI.INSTANCE.mainPanel.
-                                                     getMainPanelListenerAssistant().
-                                                     getCurrentNetworkEditorPanel() != null);
-
+        
         generalTabbedPane.addTab(stringDatabase.getString("Learning.ModelNet"), modelNetTabPanel);
 
         // --- Variables panel ---
@@ -665,7 +661,21 @@ public class LearningDialog extends JDialog {
 
 
     private static final List<String> ALLOWED_NET_FORMATS = List.of("pgmx", "xml", "elv");
-
+    
+    @Override public void setVisible(boolean b) {
+        if (b) {
+            boolean thereIsANetworkOpened = MainGUI.INSTANCE.mainPanel.
+                    getMainPanelListenerAssistant().
+                    getCurrentNetworkEditorPanel() != null;
+            modelNetTabPanel.fromOpenMarkovRadioButton.setEnabled(thereIsANetworkOpened);
+            if (modelNetTabPanel.fromOpenMarkovRadioButton.isSelected()) {
+                var radioButton = thereIsANetworkOpened ? modelNetTabPanel.fromOpenMarkovRadioButton : modelNetTabPanel.noModelNetRadioButton;
+                radioButton.doClick();
+            }
+        }
+        super.setVisible(b);
+    }
+    
     /**
      * @return whether a file format is supported or not
      */

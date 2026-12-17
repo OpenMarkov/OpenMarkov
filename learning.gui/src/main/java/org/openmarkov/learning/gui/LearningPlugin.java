@@ -6,6 +6,7 @@ import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 import org.openmarkov.gui.window.MainGUI;
+import org.openmarkov.java.initialization.Lazy;
 
 import javax.swing.JMenuItem;
 
@@ -14,6 +15,8 @@ import javax.swing.JMenuItem;
  * the multi-tab learning dialog for structure and parameter learning.
  */
 public final class LearningPlugin implements ToolPlugin {
+    
+    private static final Lazy<LearningDialog> LEARNING_DIALOG = Lazy.of(() -> new LearningDialog(MainGUI.INSTANCE));
     
     public @Nullable Character mnemonic() {
         var mnemonic = StringDatabase.getUniqueInstance().getString("Tools.Learning.Mnemonic");
@@ -31,7 +34,7 @@ public final class LearningPlugin implements ToolPlugin {
     
     @Override public JMenuItem toMenuItem() {
         return new JMenuItemBuilder(StringDatabase.getUniqueInstance().getString("Tools.Learning"))
-                .onClick(() -> new LearningDialog(MainGUI.INSTANCE).setVisible(true))
+                .onClick(() -> LEARNING_DIALOG.get().setVisible(true))
                 .build();
     }
 }
