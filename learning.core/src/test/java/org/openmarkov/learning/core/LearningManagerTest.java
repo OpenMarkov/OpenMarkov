@@ -190,7 +190,6 @@ public class LearningManagerTest {
         StatesNotInModelNetException refusal = assertThrows(StatesNotInModelNetException.class,
                 () -> new LearningManager(db, DummyLearningAlgorithm.DESCRIPTION, modelNetWithADiscretized(), START_FROM_IT));
 
-        assertEquals("Some values of the database are not states of the model network: "
-                + "No, Yes of B (its states are no, yes). Give them the same names in both.", refusal.getExceptionMessage());
+        assertEquals("No, Yes of B (its states are no, yes)", refusal.unknownStates);
     }
 }

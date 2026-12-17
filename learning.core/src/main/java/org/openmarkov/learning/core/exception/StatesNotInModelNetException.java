@@ -34,10 +34,10 @@ public class StatesNotInModelNetException extends OpenMarkovException {
         this.unknownStates = unknownStates.entrySet().stream()
                 .map(entry -> list(entry.getValue()) + " of " + entry.getKey().getName() + " (its states are "
                         + list(Arrays.stream(entry.getKey().getStates()).map(State::getName).toList()) + ")")
-                .collect(Collectors.joining("; "));
+                .collect(Collectors.joining("\n"));
     }
 
-    /** The unknown values of each variable, with the states that the variable has. */
+    /** The unknown values of each variable, with the states that the variable has, one variable per line. */
     public final String unknownStates;
 
     private static String list(Collection<String> names) {
