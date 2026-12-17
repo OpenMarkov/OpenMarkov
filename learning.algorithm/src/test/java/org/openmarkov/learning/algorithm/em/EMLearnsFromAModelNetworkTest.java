@@ -201,6 +201,44 @@ class EMLearnsFromAModelNetworkTest {
         }
     }
 
+    /** After drawing a link from H to a node that already has a table, its numbers are the same for each state of H. */
+    @Test void aHiddenVariableAddedToANetworkWithTablesIsLearned() throws Exception {
+        ProbNet model = new ProbNet();
+        Variable h = new Variable("H", "h0", "h1");
+        addNode(model, h, List.of(), 0.5, 0.5);
+        List<Variable> symptoms = new ArrayList<>();
+        for (int i = 0; i < 3; i++) {
+            addNode(model, new Variable("X" + i, "absent", "present"), List.of(h), 0.58, 0.42, 0.58, 0.42);
+            symptoms.add(new Variable("X" + i, "absent", "present"));
+        }
+
+        ProbNet learned = learn(new CaseDatabase(symptoms, casesOfTwoGroups()), model, 0);
+
+        for (int i = 0; i < 3; i++) {
+            double[] values = table(learned, "X" + i);
+            assertEquals(0.1, Math.min(values[1], values[3]), 0.01);
+            assertEquals(0.9, Math.max(values[1], values[3]), 0.01);
+        }
+    }
+
+    /** One table is enough to tell the states of H apart: h1 is the group in which X2 is present. */
+    @Test void theMeaningThatTheUserGivesToTheStatesOfAHiddenVariableIsKept() throws Exception {
+        for (boolean presentWithH1 : new boolean[] {true, false}) {
+            ProbNet model = modelWithUniformRelations(3);
+            double[] x2 = presentWithH1 ? new double[] {0.6, 0.4, 0.4, 0.6} : new double[] {0.4, 0.6, 0.6, 0.4};
+            model.getNode("X2").setPotential(new TablePotential(
+                    List.of(model.getVariable("X2"), model.getVariable("H")), PotentialRole.CONDITIONAL_PROBABILITY, x2));
+            List<Variable> symptoms = List.of(new Variable("X0", "absent", "present"),
+                    new Variable("X1", "absent", "present"), new Variable("X2", "absent", "present"));
+
+            ProbNet learned = learn(new CaseDatabase(symptoms, casesOfTwoGroups()), model, 0);
+
+            for (int i = 0; i < 3; i++) {
+                assertEquals(presentWithH1 ? 0.9 : 0.1, table(learned, "X" + i)[3], 0.01);
+            }
+        }
+    }
+
     /** B is always absent: the columns of X0 in which it is present are not learned, so they stay uniform. */
     @Test void theColumnsWithoutCasesKeepTheNumbersOfTheModelNetwork() throws Exception {
         ProbNet model = modelWithUniformRelations(3);
