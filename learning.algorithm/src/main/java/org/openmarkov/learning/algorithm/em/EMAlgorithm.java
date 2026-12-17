@@ -51,8 +51,8 @@ import java.util.concurrent.Callable;
  * expected log-likelihood</li>
  * </ul>
  * <p>
- * Convergence: the loop runs until the log-likelihood improvement falls below
- * {@link #EPSILON} or {@link #MAX_ITERATIONS} is reached.
+ * Convergence: the loop runs until no probability changes by more than {@link #MAX_CHANGE} in one iteration or
+ * {@link #MAX_ITERATIONS} is reached.
  * <p>
  * Only parametric learning is implemented; structural EM ({@code getBestEdit},
  * {@code getNextEdit}) returns null.
@@ -68,7 +68,7 @@ public class EMAlgorithm extends LearningAlgorithm {
     
     private static final Logger logger = LogManager.getLogger(EMAlgorithm.class);
     
-    private static final double EPSILON = 0.00001;
+    private static final double MAX_CHANGE = 0.0001;
     private static final int MAX_ITERATIONS = 100;
     
     /**
@@ -138,9 +138,7 @@ public class EMAlgorithm extends LearningAlgorithm {
             expertKnowledge.put(potential, new TablePotential(potential));
         }
         
-        double lastLogLikelihood = Double.NEGATIVE_INFINITY;
-        double currentLogLikelihood = Double.NEGATIVE_INFINITY;
-        boolean converged = false;
+        double largestChange;
         int iterations = 0;
         
         do {
@@ -172,6 +170,7 @@ public class EMAlgorithm extends LearningAlgorithm {
             }
             
             // M-step: update parameters to maximize expected log-likelihood
+            largestChange = 0;
             for (TablePotential potential : potentials) {
                 Variable childVariable = potential.getVariables().get(0);
                 int childNumStates = childVariable.getNumStates();
@@ -193,39 +192,20 @@ public class EMAlgorithm extends LearningAlgorithm {
                     // current parameters: dividing 0/0 would write NaN and the next iteration's
                     // inference would then propagate NaN across the whole CPT.
                     if (denominator != 0.0) {
-                        theta[i] = (expectedCounts[i] + alpha * p_ijk[i]) / denominator;
+                        double newTheta = (expectedCounts[i] + alpha * p_ijk[i]) / denominator;
+                        largestChange = Math.max(largestChange, Math.abs(newTheta - theta[i]));
+                        theta[i] = newTheta;
                     }
                 }
             }
             
-            // Convergence measure: the expected complete-data log-likelihood (the EM
-            // Q-function) evaluated at the updated parameters, sum over cells of
-            // expectedCounts * log(theta). This is the M-step objective, not the observed-data
-            // log-likelihood; it is used only to detect when successive iterations stop
-            // improving. Cells with zero expected count contribute 0 and are skipped (also
-            // avoiding log(0) for parameters legitimately driven to 0 by MLE).
-            currentLogLikelihood = 0.0;
-            for (TablePotential potential : potentials) {
-                TablePotential expectedCounts = expectedCountsMap.get(potential);
-                double[] theta = potential.getValues();
-                for (int i = 0; i < theta.length; ++i) {
-                    if (expectedCounts.getValues()[i] > 0) {
-                        currentLogLikelihood += expectedCounts.getValues()[i] * Math.log(theta[i]);
-                    }
-                }
-            }
-            
-            // Stop once the improvement drops below EPSILON. The quantity increases toward
-            // convergence, so a non-positive change (<= EPSILON) also stops the loop.
-            converged = (currentLogLikelihood - lastLogLikelihood) <= EPSILON;
-            lastLogLikelihood = currentLogLikelihood;
             ++iterations;
-            logger.debug("EM iteration {}: log-likelihood = {}", iterations, currentLogLikelihood);
+            logger.debug("EM iteration {}: largest change of a probability = {}", iterations, largestChange);
             
-        } while (!converged && iterations < MAX_ITERATIONS);
+        } while (largestChange > MAX_CHANGE && iterations < MAX_ITERATIONS);
         
-        logger.info("EM finished after {} iterations (converged={}, logLikelihood={})",
-                    iterations, converged, currentLogLikelihood);
+        logger.info("EM finished after {} iterations (converged={}, largest change of a probability={})",
+                    iterations, largestChange <= MAX_CHANGE, largestChange);
         
         for (ICIPotential iciPotential : iciSubpotentials.keySet()) {
             iciPotential.setNoisyPotentials(iciSubpotentials.get(iciPotential));

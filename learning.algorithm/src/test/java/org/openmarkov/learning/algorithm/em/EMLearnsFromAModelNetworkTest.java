@@ -23,6 +23,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Learning with EM as the learning window does, through {@link LearningManager} and starting from a model network.
@@ -102,5 +103,47 @@ class EMLearnsFromAModelNetworkTest {
         ProbNet learned = learn(database, model, 0);
 
         assertArrayEquals(new double[] {0.75, 0.25}, table(learned, "A"), 1e-3);
+    }
+
+    /**
+     * The expected log-likelihood goes down at the second iteration from these tables, but EM goes on until it finds
+     * that H, which is not in the database, makes each symptom either frequent or rare.
+     */
+    @Test void itGoesOnUntilTheHiddenVariableExplainsTheData() throws Exception {
+        ProbNet model = new ProbNet();
+        Variable h = new Variable("H", "h0", "h1");
+        addNode(model, h, List.of(), 0.6, 0.4);
+        List<Variable> symptoms = new ArrayList<>();
+        double[][] start = {{0.3, 0.7, 0.2, 0.8}, {0.3, 0.7, 0.1, 0.9}, {0.3, 0.7, 0.7, 0.3}};
+        for (int i = 0; i < start.length; i++) {
+            addNode(model, new Variable("X" + i, "absent", "present"), List.of(h), start[i]);
+            symptoms.add(new Variable("X" + i, "absent", "present"));
+        }
+
+        ProbNet learned = learn(new CaseDatabase(symptoms, casesOfTwoGroups()), model, 0);
+
+        for (int i = 0; i < start.length; i++) {
+            double[] values = table(learned, "X" + i);
+            assertEquals(0.1, Math.min(values[1], values[3]), 0.01);
+            assertEquals(0.9, Math.max(values[1], values[3]), 0.01);
+        }
+    }
+
+    /**
+     * 1000 cases of three symptoms: 600 of a group in which each symptom has probability 0.1 and 400 of another in
+     * which it has 0.9, in the exact proportions.
+     */
+    private static int[][] casesOfTwoGroups() {
+        List<int[]> cases = new ArrayList<>();
+        for (int configuration = 0; configuration < 8; configuration++) {
+            int[] values = {configuration & 1, configuration >> 1 & 1, configuration >> 2};
+            int present = Integer.bitCount(configuration);
+            long repetitions = Math.round(600 * Math.pow(0.1, present) * Math.pow(0.9, 3 - present)
+                                          + 400 * Math.pow(0.9, present) * Math.pow(0.1, 3 - present));
+            for (long i = 0; i < repetitions; i++) {
+                cases.add(values);
+            }
+        }
+        return cases.toArray(new int[0][]);
     }
 }
