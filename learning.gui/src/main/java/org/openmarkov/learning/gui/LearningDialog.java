@@ -927,7 +927,9 @@ public class LearningDialog extends JDialog {
             NetworkEditorPanel networkPanel = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant()
                                                                   .createNewFrame(probNet);
             networkPanel.getMainPanel().getMainPanelMenuAssistant().updateOptionsNetworkModified(false, false);
-            if (generalTabPanel.automaticLearningRadioButton.isSelected()) {
+            // An algorithm that does not learn the links proposes no edits to choose from
+            if (generalTabPanel.automaticLearningRadioButton.isSelected()
+                || !LearningAlgorithmManager.info(algorithm).learnsStructure()) {
                 learningManager.learn();
                 long elapsedTimeMillis = System.currentTimeMillis() - start;
                 System.out.print(stringDatabase.getString("Learning.LearningFinished") +
