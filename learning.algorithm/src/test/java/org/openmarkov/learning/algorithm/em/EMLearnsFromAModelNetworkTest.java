@@ -16,12 +16,14 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
 import org.openmarkov.learning.core.LearningManager;
 import org.openmarkov.learning.core.util.ModelNetUse;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
@@ -165,6 +167,69 @@ class EMLearnsFromAModelNetworkTest {
             assertEquals(0.1, Math.min(values[1], values[3]), 0.01);
             assertEquals(0.9, Math.max(values[1], values[3]), 0.01);
         }
+    }
+
+    /** A network just drawn: H is not in the database and every relation is uniform. */
+    private static ProbNet modelWithUniformRelations(int numSymptoms) {
+        ProbNet model = new ProbNet();
+        Variable h = new Variable("H", "h0", "h1");
+        model.addNode(h, NodeType.CHANCE).setPotential(
+                new UniformPotential(List.of(h), PotentialRole.CONDITIONAL_PROBABILITY));
+        for (int i = 0; i < numSymptoms; i++) {
+            Variable x = new Variable("X" + i, "absent", "present");
+            model.addNode(x, NodeType.CHANCE);
+            model.addLink(h, x, true);
+            model.getNode(x).setPotential(
+                    new UniformPotential(List.of(x, h), PotentialRole.CONDITIONAL_PROBABILITY));
+        }
+        return model;
+    }
+
+    @Test void aHiddenVariableIsLearnedFromUniformRelations() throws Exception {
+        List<Variable> symptoms = List.of(new Variable("X0", "absent", "present"),
+                new Variable("X1", "absent", "present"), new Variable("X2", "absent", "present"));
+        CaseDatabase database = new CaseDatabase(symptoms, casesOfTwoGroups());
+
+        ProbNet learned = learn(database, modelWithUniformRelations(3), 0);
+        ProbNet learnedAgain = learn(database, modelWithUniformRelations(3), 0);
+
+        for (int i = 0; i < 3; i++) {
+            double[] values = table(learned, "X" + i);
+            assertEquals(0.1, Math.min(values[1], values[3]), 0.01);
+            assertEquals(0.9, Math.max(values[1], values[3]), 0.01);
+            assertArrayEquals(values, table(learnedAgain, "X" + i), 1e-12);
+        }
+    }
+
+    /** B is always absent: the columns of X0 in which it is present are not learned, so they stay uniform. */
+    @Test void theColumnsWithoutCasesKeepTheNumbersOfTheModelNetwork() throws Exception {
+        ProbNet model = modelWithUniformRelations(3);
+        Variable b = new Variable("B", "absent", "present");
+        addNode(model, b, List.of(), 0.5, 0.5);
+        Variable x0 = model.getVariable("X0");
+        model.addLink(b, x0, true);
+        model.getNode(x0).setPotential(new UniformPotential(List.of(x0, model.getVariable("H"), b),
+                PotentialRole.CONDITIONAL_PROBABILITY));
+        List<Variable> columns = List.of(new Variable("X0", "absent", "present"),
+                new Variable("X1", "absent", "present"), new Variable("X2", "absent", "present"),
+                new Variable("B", "absent", "present"));
+        int[][] cases = Arrays.stream(casesOfTwoGroups()).map(values -> Arrays.copyOf(values, 4)).toArray(int[][]::new);
+
+        double[] values = table(learn(new CaseDatabase(columns, cases), model, 0), "X0");
+
+        assertEquals(0.1, Math.min(values[1], values[3]), 0.01);
+        assertArrayEquals(new double[] {0.5, 0.5, 0.5, 0.5}, Arrays.copyOfRange(values, 4, 8), 1e-12);
+    }
+
+    /** With a single child, H explains nothing that the frequency of the child does not. */
+    @Test void aHiddenVariableOfWhichTheDataSayNothingStaysUniform() throws Exception {
+        CaseDatabase database = new CaseDatabase(List.of(new Variable("X0", "absent", "present")),
+                new int[][] {{0}, {0}, {0}, {1}});
+
+        ProbNet learned = learn(database, modelWithUniformRelations(1), 0);
+
+        assertArrayEquals(new double[] {0.5, 0.5}, table(learned, "H"), 1e-12);
+        assertArrayEquals(new double[] {0.75, 0.25, 0.75, 0.25}, table(learned, "X0"), 1e-12);
     }
 
     /**

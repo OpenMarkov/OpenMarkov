@@ -17,6 +17,7 @@ import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.EvidenceCase;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
@@ -35,11 +36,15 @@ import org.openmarkov.learning.core.util.ModelNetUse;
 
 import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.IdentityHashMap;
+import java.util.Comparator;
 import java.util.HashMap;
+import java.util.HashSet;
+import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.concurrent.Callable;
 
@@ -58,6 +63,9 @@ import java.util.concurrent.Callable;
  * Convergence: the loop runs until no probability changes by more than {@link #MAX_CHANGE} in one iteration or
  * {@link #MAX_ITERATIONS} is reached.
  * <p>
+ * Starting point: the tables of the network, except the uniform tables of the children of a variable without values
+ * in the database, which start from random numbers, always the same ones.
+ * <p>
  * Only parametric learning is implemented; structural EM ({@code getBestEdit},
  * {@code getNextEdit}) returns null.
  *
@@ -74,6 +82,7 @@ public class EMAlgorithm extends LearningAlgorithm {
     
     private static final double MAX_CHANGE = 0.0001;
     private static final int MAX_ITERATIONS = 100;
+    private static final long RANDOM_SEED = 1;
     
     /**
      * Constructs an EM learning algorithm instance.
@@ -195,6 +204,7 @@ public class EMAlgorithm extends LearningAlgorithm {
         for (TablePotential potential : potentials) {
             expertKnowledge.put(potential, new TablePotential(potential));
         }
+        randomizeUniformTablesUnderHiddenVariables(expandedNet, potentials);
         
         double largestChange;
         int iterations = 0;
@@ -247,14 +257,13 @@ public class EMAlgorithm extends LearningAlgorithm {
                 for (int i = 0; i < theta.length; ++i) {
                     double denominator = expectedCountsParents[i / childNumStates] + alpha;
                     // A parent configuration never seen in the data (and with no Dirichlet prior,
-                    // alpha=0) has denominator 0. There is nothing to estimate for it, so keep its
-                    // current parameters: dividing 0/0 would write NaN and the next iteration's
-                    // inference would then propagate NaN across the whole CPT.
-                    if (denominator != 0.0) {
-                        double newTheta = (expectedCounts[i] + alpha * p_ijk[i]) / denominator;
-                        largestChange = Math.max(largestChange, Math.abs(newTheta - theta[i]));
-                        theta[i] = newTheta;
-                    }
+                    // alpha=0) has denominator 0. There is nothing to estimate for it, so it has the
+                    // parameters of the network that learning starts from: dividing 0/0 would write NaN
+                    // and the next iteration's inference would then propagate NaN across the whole CPT.
+                    double newTheta = denominator == 0.0 ? p_ijk[i]
+                            : (expectedCounts[i] + alpha * p_ijk[i]) / denominator;
+                    largestChange = Math.max(largestChange, Math.abs(newTheta - theta[i]));
+                    theta[i] = newTheta;
                 }
             }
             
@@ -275,6 +284,65 @@ public class EMAlgorithm extends LearningAlgorithm {
         }
         
         return probNet;
+    }
+    
+    /**
+     * Writes random numbers in the uniform tables of the children of the hidden variables: while those tables are
+     * uniform, the states of the hidden variable are interchangeable and EM never tells one from another. Leaves
+     * them uniform when the data say nothing about the hidden variable: when the child is the only node linked to it,
+     * or when neither the child nor its descendants have values.
+     */
+    private void randomizeUniformTablesUnderHiddenVariables(ProbNet expandedNet, List<TablePotential> potentials) {
+        Set<String> observedVariables = observedVariables();
+        Random random = new Random(RANDOM_SEED);
+        // Sorted by name, so that the numbers do not depend on the order of the nodes
+        potentials.stream()
+                  .filter(table -> isUniform(table) && hasData(expandedNet.getNode(table.getVariable(0)), observedVariables))
+                  .filter(table -> table.getVariables().stream().skip(1).anyMatch(
+                          parent -> !observedVariables.contains(parent.getName())
+                                  && expandedNet.getNode(parent).getNumNeighbors() > 1))
+                  .sorted(Comparator.comparing(table -> table.getVariable(0).getName()))
+                  .forEach(table -> randomize(table, random));
+    }
+    
+    /** Returns the names of the variables that have a value in some case. */
+    private Set<String> observedVariables() {
+        Set<String> observedVariables = new HashSet<>();
+        for (int j = 0; j < caseDatabase.getVariables().size(); ++j) {
+            Variable variable = caseDatabase.getVariables().get(j);
+            int column = j;
+            if (Arrays.stream(caseDatabase.getCases())
+                      .anyMatch(dataCase -> !variable.getStateName(dataCase[column]).equals("?"))) {
+                observedVariables.add(variable.getName());
+            }
+        }
+        return observedVariables;
+    }
+    
+    private static boolean hasData(Node node, Set<String> observedVariables) {
+        return observedVariables.contains(node.getName())
+                || node.getChildren().stream().anyMatch(child -> hasData(child, observedVariables));
+    }
+    
+    private static boolean isUniform(TablePotential table) {
+        double uniform = 1.0 / table.getVariable(0).getNumStates();
+        return Arrays.stream(table.getValues()).allMatch(value -> Math.abs(value - uniform) < 1e-9);
+    }
+    
+    /** Gives random numbers to each column of the table. None of them is close to zero. */
+    private static void randomize(TablePotential table, Random random) {
+        double[] values = table.getValues();
+        int numStates = table.getVariable(0).getNumStates();
+        for (int column = 0; column < values.length; column += numStates) {
+            double sum = 0;
+            for (int i = column; i < column + numStates; ++i) {
+                values[i] = 0.1 + random.nextDouble();
+                sum += values[i];
+            }
+            for (int i = column; i < column + numStates; ++i) {
+                values[i] /= sum;
+            }
+        }
     }
     
     private static void sum(TablePotential tablePotential, TablePotential jointProbability) {
