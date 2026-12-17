@@ -15,7 +15,9 @@ import org.openmarkov.core.localize.spi.LocalizeResourcesProvider;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.productTour.tour.ToursProvider;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
-import org.openmarkov.learning.algorithm.em.EMDescription;
+import org.openmarkov.learning.algorithm.em.EMAlgorithm;
+import org.openmarkov.learning.algorithm.hillclimbing.HillClimbingAlgorithm;
+import org.openmarkov.learning.algorithm.pc.PCAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmManager;
@@ -101,9 +103,7 @@ class EveryServiceProviderIsDeclaredInBothPlacesTest {
 
     @ParameterizedTest @MethodSource("services")
     void everyImplementationIsInTheModuleInfoOfItsModule(Class<?> service) throws IOException {
-        Set<String> implementations = implementations(service);
-        implementations.remove(EMDescription.class.getCanonicalName());
-        assertEquals(implementations, inModuleDescriptors(service));
+        assertEquals(implementations(service), inModuleDescriptors(service));
     }
 
     @Test
@@ -111,5 +111,12 @@ class EveryServiceProviderIsDeclaredInBothPlacesTest {
         assertEquals(implementations(LearningAlgorithm.class),
                      LearningAlgorithmManager.INSTANCE.getLearningAlgorithms().map(Class::getName)
                                                       .collect(Collectors.toCollection(TreeSet::new)));
+    }
+
+    /** The learning window selects the first algorithm, and shows the others in this order. */
+    @Test
+    void hillClimbingIsTheFirstAlgorithmOfferedAndEmTheLast() {
+        assertEquals(List.of(HillClimbingAlgorithm.class, PCAlgorithm.class, EMAlgorithm.class),
+                     LearningAlgorithmManager.INSTANCE.getGenerativeAlgorithms().toList());
     }
 }
