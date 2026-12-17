@@ -111,8 +111,8 @@ public class EMAlgorithm extends LearningAlgorithm {
     }
     
     /**
-     * Learns with EM the conditional probabilities of the network, including the noisy parameters
-     * of its ICI potentials, stores them in the network and returns the same network.
+     * Learns with EM the conditional probabilities of the network, including the noisy and leak
+     * parameters of its ICI potentials, stores them in the network and returns the same network.
      * With an empty database the network is left untouched.
      */
     @Override
@@ -128,8 +128,10 @@ public class EMAlgorithm extends LearningAlgorithm {
         // Init sigma
         List<TablePotential> potentials = new ArrayList<>();
         Map<ICIPotential, List<TablePotential>> iciSubpotentials = new IdentityHashMap<>();
+        Map<ICIPotential, TablePotential> leakyPotentials = new IdentityHashMap<>();
         List<TablePotential> tablesOfUniformNodes = new ArrayList<>();
-        ProbNet expandedNet = adaptNetwork(probNet, potentials, iciSubpotentials, tablesOfUniformNodes);
+        ProbNet expandedNet = adaptNetwork(probNet, potentials, iciSubpotentials, leakyPotentials,
+                                           tablesOfUniformNodes);
         
         // Keyed by identity: potentials hash the way they compare, and two potentials holding the
         // same numbers must still be told apart as two sets of parameters to learn.
@@ -207,9 +209,9 @@ public class EMAlgorithm extends LearningAlgorithm {
         logger.info("EM finished after {} iterations (converged={}, largest change of a probability={})",
                     iterations, largestChange <= MAX_CHANGE, largestChange);
         
-        for (ICIPotential iciPotential : iciSubpotentials.keySet()) {
-            iciPotential.setNoisyPotentials(iciSubpotentials.get(iciPotential));
-        }
+        iciSubpotentials.forEach(ICIPotential::setNoisyPotentials);
+        leakyPotentials.forEach((iciPotential, leakyPotential) ->
+                                        iciPotential.setLeakyParameters(leakyPotential.getValues().clone()));
         // The tables learned for the uniform nodes exist only in the copy: give them to the network returned
         for (TablePotential table : tablesOfUniformNodes) {
             probNet.getNode(table.getVariable(0)).setPotential(table);
@@ -231,11 +233,12 @@ public class EMAlgorithm extends LearningAlgorithm {
      * Returns a copy of the network, sharing its potentials, in which each uniform potential is replaced
      * by a uniform table and each ICI potential is expanded into one node per noisy table (plus the leaky
      * node, if any). Fills {@code potentials} with the tables to learn, {@code iciSubpotentials} with the
-     * noisy tables of each ICI potential and {@code tablesOfUniformNodes} with the tables that replace
-     * uniform potentials.
+     * noisy tables of each ICI potential, {@code leakyPotentials} with its leak table, if any, and
+     * {@code tablesOfUniformNodes} with the tables that replace uniform potentials.
      */
     private static ProbNet adaptNetwork(ProbNet probNet, List<TablePotential> potentials,
                                         Map<ICIPotential, List<TablePotential>> iciSubpotentials,
+                                        Map<ICIPotential, TablePotential> leakyPotentials,
                                         List<TablePotential> tablesOfUniformNodes) {
         ProbNet expandedNet = probNet.copy();
         for (Potential potential : expandedNet.getPotentials()) {
@@ -269,6 +272,8 @@ public class EMAlgorithm extends LearningAlgorithm {
                         }
                         TablePotential leakyPotential = iciPotential.getLeakyPotential();
                         if (leakyPotential != null) {
+                            leakyPotentials.put(iciPotential, leakyPotential);
+                            potentials.add(leakyPotential);
                             Variable leakyVariable = leakyPotential.getVariable(0);
                             expandedNet.addNode(leakyVariable, NodeType.CHANCE);
                             expandedNet.getNode(leakyVariable).setPotential(leakyPotential);

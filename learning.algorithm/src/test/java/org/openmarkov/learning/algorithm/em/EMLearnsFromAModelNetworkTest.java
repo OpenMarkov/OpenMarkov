@@ -8,6 +8,8 @@
 package org.openmarkov.learning.algorithm.em;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
@@ -91,6 +93,42 @@ class EMLearnsFromAModelNetworkTest {
 
         assertArrayEquals(new double[] {1, 0, 0.5, 0.5},
                 ((ICIPotential) model.getNode(y).getPotential()).getNoisyParameters(a));
+    }
+
+    /** The cases are in the exact proportions of a noisy OR with leak 0.2 and links 0.5 (A) and 0.75 (B). */
+    @ParameterizedTest @ValueSource(doubles = {0.5, 0.05})
+    void theLeakOfACanonicalModelIsLearned(double initialLeak) throws Exception {
+        ProbNet model = new ProbNet();
+        Variable a = new Variable("A", "no", "yes");
+        Variable b = new Variable("B", "no", "yes");
+        Variable y = new Variable("Y", "no", "yes");
+        addNode(model, a, List.of(), 0.5, 0.5);
+        addNode(model, b, List.of(), 0.5, 0.5);
+        model.addNode(y, NodeType.CHANCE);
+        model.addLink(a, y, true);
+        model.addLink(b, y, true);
+        MaxPotential max = new MaxPotential(List.of(y, a, b));
+        max.setNoisyParameters(a, new double[] {1, 0, 0.4, 0.6});
+        max.setNoisyParameters(b, new double[] {1, 0, 0.4, 0.6});
+        max.setLeakyParameters(new double[] {1 - initialLeak, initialLeak});
+        model.getNode(y).setPotential(max);
+        int[] casesWithoutYOfEachTen = {8, 4, 2, 1};
+        int[][] cases = new int[40][];
+        for (int i = 0; i < cases.length; i++) {
+            int parents = i / 10;
+            cases[i] = new int[] {parents & 1, parents >> 1, i % 10 < casesWithoutYOfEachTen[parents] ? 0 : 1};
+        }
+
+        ProbNet learned = learn(new CaseDatabase(List.of(new Variable("A", "no", "yes"),
+                new Variable("B", "no", "yes"), new Variable("Y", "no", "yes")), cases), model, 0);
+
+        ICIPotential potential = (ICIPotential) learned.getNode("Y").getPotential();
+        assertArrayEquals(new double[] {0.8, 0.2}, potential.getLeakyParameters(), 0.005);
+        assertArrayEquals(new double[] {1, 0, 0.5, 0.5},
+                potential.getNoisyParameters(learned.getVariable("A")), 0.005);
+        assertArrayEquals(new double[] {1, 0, 0.25, 0.75},
+                potential.getNoisyParameters(learned.getVariable("B")), 0.005);
+        assertArrayEquals(new double[] {1 - initialLeak, initialLeak}, max.getLeakyParameters());
     }
 
     /** The probability of A is its frequency among the cases where it is observed, whatever the order of its states. */
