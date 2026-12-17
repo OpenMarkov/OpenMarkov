@@ -64,7 +64,6 @@ public class InteractiveLearningDialog extends JDialog
     private final LearningManager learningManager;
     private boolean onlyAllowed = true, onlyPositive = true;
     private final BlockedEditDialog blockedEditDialog;
-    private boolean learningFinished = false;
     
     /**
      * Creates the dialog for the learning of {@code learningManager}: turns on undo in the learned network
@@ -331,9 +330,7 @@ public class InteractiveLearningDialog extends JDialog
     
     private void btnRunActionPerformed(ActionEvent evt) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {//GEN-FIRST:event_btnRunActionPerformed
         try {
-            if (!learningFinished) {
-                learningManager.learnFromTheCurrentState();
-            }
+            learningManager.learnFromTheCurrentState();
         } finally {
             dispose();
         }
@@ -344,7 +341,12 @@ public class InteractiveLearningDialog extends JDialog
         learningManager.getLearnedNet().getPNESupport().removeListener(this);
         try {
             learningManager.getLearningAlgorithm().runTillNextPhase();
+            learningManager.runParametricLearning();
             updateEditionsTable(onlyAllowed, onlyPositive, learningManager.getLearningAlgorithm().getBlockedEdits());
+        } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther | NonProjectablePotentialException |
+                 CannotNormalizePotentialException | NotEvaluableNetworkException.NotApplicableNetwork |
+                 ConstraintViolatedException e) {
+            throw new UnrecoverableException(e);
         } finally {
             // Also after a failure, so that the dialog keeps following the changes of the network
             learningManager.getLearnedNet().getPNESupport().addListener(this);
@@ -384,7 +386,7 @@ public class InteractiveLearningDialog extends JDialog
     
     /**
      * Refreshes the proposed and the blocked edits and the undo and redo buttons. When the algorithm proposes no
-     * edit, sets the type of the learned network to Bayesian network and marks the learning as finished.
+     * edit, sets the type of the learned network to Bayesian network.
      */
     public void updateUI() {
         updateEditionsTable(onlyAllowed, onlyPositive, learningManager.getLearningAlgorithm().getBlockedEdits());
@@ -419,13 +421,12 @@ public class InteractiveLearningDialog extends JDialog
             } catch (ConstraintViolatedException e) {
                 throw new UnreachableException(e);
             }
-            learningFinished = true;
         }
         if (blockedEditDialog != null) {
             List<LearningEditProposal> blockedEditProposals = new ArrayList<LearningEditProposal>(blockedEdits);
             blockedEditDialog.fill(blockedEditProposals);
         }
-        var isFinished = learningFinished && showableEditProposals.isEmpty();
+        var isFinished = showableEditProposals.isEmpty();
         btnNextPhase.setEnabled(!isFinished);
         btnEdit.setEnabled(!isFinished);
     }
