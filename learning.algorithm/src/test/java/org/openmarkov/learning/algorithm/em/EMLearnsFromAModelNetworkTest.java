@@ -14,8 +14,12 @@ import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.modelUncertainty.BetaFunction;
+import org.openmarkov.core.model.network.modelUncertainty.ComplementFunction;
+import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.potential.UncertainTablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
@@ -28,6 +32,8 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Learning with EM as the learning window does, through {@link LearningManager} and starting from a model network.
@@ -237,6 +243,24 @@ class EMLearnsFromAModelNetworkTest {
                 assertEquals(presentWithH1 ? 0.9 : 0.1, table(learned, "X" + i)[3], 0.01);
             }
         }
+    }
+
+    @Test void theDistributionsOfTheOldNumbersAreNotKept() throws Exception {
+        ProbNet model = new ProbNet();
+        Variable a = new Variable("A", "absent", "present");
+        UncertainTablePotential uncertainTable = new UncertainTablePotential(List.of(a),
+                PotentialRole.CONDITIONAL_PROBABILITY, new double[] {0.9, 0.1});
+        uncertainTable.setUncertainValues(new UncertainValue[] {
+                new UncertainValue(new BetaFunction(90, 10)), new UncertainValue(new ComplementFunction(1))});
+        model.addNode(a, NodeType.CHANCE).setPotential(uncertainTable);
+        CaseDatabase database = new CaseDatabase(List.of(new Variable("A", "absent", "present")),
+                new int[][] {{0}, {0}, {0}, {1}});
+
+        TablePotential learned = (TablePotential) learn(database, model, 0).getNode("A").getPotential();
+
+        assertArrayEquals(new double[] {0.75, 0.25}, learned.getValues(), 1e-12);
+        assertNull(learned.getUncertainValues());
+        assertNotNull(uncertainTable.getUncertainValues());
     }
 
     /** B is always absent: the columns of X0 in which it is present are not learned, so they stay uniform. */

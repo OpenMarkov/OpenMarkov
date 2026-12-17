@@ -25,6 +25,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.potential.UncertaintyCarrier;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.inference.algorithm.huginPropagation.ClusterPropagation.StorageLevel;
@@ -283,6 +284,12 @@ public class EMAlgorithm extends LearningAlgorithm {
         iciSubpotentials.forEach(ICIPotential::setNoisyPotentials);
         leakyPotentials.forEach((iciPotential, leakyPotential) ->
                                         iciPotential.setLeakyParameters(leakyPotential.getValues().clone()));
+        // The distributions of the uncertain values described the numbers that learning has replaced
+        for (TablePotential table : potentials) {
+            if (table instanceof UncertaintyCarrier uncertainTable) {
+                uncertainTable.setUncertainValues(null);
+            }
+        }
         // The tables learned for the uniform nodes exist only in the copy: give them to the network returned
         for (TablePotential table : tablesOfUniformNodes) {
             probNet.getNode(table.getVariable(0)).setPotential(table);
