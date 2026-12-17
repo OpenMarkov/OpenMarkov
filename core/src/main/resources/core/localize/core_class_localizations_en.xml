@@ -504,6 +504,8 @@
                   value="Algorithm {algorithmName} does not support unobserved variables, which are: {unobservedVariableNames}"/>
     <Localization class="org.openmarkov.learning.core.exception.NodesWithoutProbabilityException"
                   value="{algorithmName} does not learn links: it only learns the probabilities of a network that already has a table for each node, and these nodes have none: {nodeNames}. Choose a model network that has them and check «Start learning from model network»."/>
+    <Localization class="org.openmarkov.learning.core.exception.CasesWithZeroProbabilityException"
+                  value="Learning cannot start from a network that gives probability zero to some cases of the database:\n{reasons}\nChange those zeros in the model network."/>
     <Localization class="org.openmarkov.learning.core.exception.StatesNotInModelNetException"
                   value="Some values of the database are not states of the model network: {unknownStates}. Give them the same names in both."/>
     <Localization class="org.openmarkov.core.action.base.linkEdits.MultiAddLinkEdit"

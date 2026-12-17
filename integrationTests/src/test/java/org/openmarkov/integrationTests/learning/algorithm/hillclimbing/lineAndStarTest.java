@@ -22,6 +22,7 @@ import org.openmarkov.integrationTests.IntegrationTest;
 import org.openmarkov.learning.algorithm.hillclimbing.HillClimbingAlgorithm;
 import org.openmarkov.learning.core.LearningManager;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
+import org.openmarkov.learning.core.exception.CasesWithZeroProbabilityException;
 import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
 import org.openmarkov.learning.core.exception.StatesNotInModelNetException;
@@ -41,11 +42,11 @@ public class lineAndStarTest {
     
     @Test
     @Tag(TestSpeed.SLOW)
-    public void testLineAndStarXLSX() throws NoReaderForExtension, ParsingSourceException, IOException, EmptyDatabaseException, EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException, StatesNotInModelNetException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, DoEditException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, CannotNormalizePotentialException, ConstraintViolatedException {
+    public void testLineAndStarXLSX() throws NoReaderForExtension, ParsingSourceException, IOException, EmptyDatabaseException, EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException, StatesNotInModelNetException, CasesWithZeroProbabilityException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, DoEditException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, CannotNormalizePotentialException, ConstraintViolatedException {
         test();
     }
     
-    private static void test() throws NoReaderForExtension, IOException, ParsingSourceException, EmptyDatabaseException, EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException, StatesNotInModelNetException, DoEditException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, CannotNormalizePotentialException, ConstraintViolatedException {
+    private static void test() throws NoReaderForExtension, IOException, ParsingSourceException, EmptyDatabaseException, EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException, StatesNotInModelNetException, CasesWithZeroProbabilityException, DoEditException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, CannotNormalizePotentialException, ConstraintViolatedException {
         var xlsxReader = new CaseDatabaseManager().getReader("xlsx");
         String xlsxDatabase = IntegrationTest.class.getResource("/networks/learning/lineAndStar.xlsx").getPath();
         CaseDatabase cases = xlsxReader.load(new File(xlsxDatabase));

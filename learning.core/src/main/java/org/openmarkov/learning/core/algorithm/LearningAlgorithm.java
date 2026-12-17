@@ -17,6 +17,7 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
+import org.openmarkov.learning.core.exception.CasesWithZeroProbabilityException;
 import org.openmarkov.learning.core.util.LearningEditMotivation;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
@@ -134,6 +135,19 @@ public abstract class LearningAlgorithm {
      * Prepares the algorithm before learning starts. Does nothing here; subclasses override it.
      */
     public void init(ModelNetUse modelNetUse) {
+        // Do nothing
+    }
+    
+    /**
+     * Refuses the network that learning starts from if the algorithm cannot learn this database from it. Does nothing
+     * here; subclasses override it.
+     *
+     * @throws CasesWithZeroProbabilityException if the network gives probability zero to some case that needs a
+     *                                           positive one
+     */
+    public void checkInitialNetwork() throws CasesWithZeroProbabilityException, NotEvaluableNetworkException.NotApplicableNetwork,
+            ConstraintViolatedException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther,
+            NonProjectablePotentialException {
         // Do nothing
     }
     

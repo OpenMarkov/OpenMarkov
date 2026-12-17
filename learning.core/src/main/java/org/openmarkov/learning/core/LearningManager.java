@@ -22,6 +22,7 @@ import org.openmarkov.learning.core.algorithm.LearningAlgorithmManager;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
 import org.openmarkov.learning.core.exception.EmptyModelNetException;
+import org.openmarkov.learning.core.exception.CasesWithZeroProbabilityException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
 import org.openmarkov.learning.core.exception.StatesNotInModelNetException;
 import org.openmarkov.learning.core.exception.UnobservedVariablesException;
@@ -131,12 +132,19 @@ public class LearningManager {
     }
     
     /**
-     * Sets the learning algorithm and initializes it with the model network use given to the constructor.
+     * Sets the learning algorithm, initializes it with the model network use given to the constructor and checks that
+     * it can learn from the initial network.
+     *
+     * @throws CasesWithZeroProbabilityException if {@link LearningAlgorithm#checkInitialNetwork} refuses the network
      */
-    public void init(LearningAlgorithm learningAlgorithm) {
+    public void init(LearningAlgorithm learningAlgorithm)
+            throws CasesWithZeroProbabilityException, NotEvaluableNetworkException.NotApplicableNetwork,
+            ConstraintViolatedException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther,
+            NonProjectablePotentialException {
         
         this.learningAlgorithm = learningAlgorithm;
         learningAlgorithm.init(modelNetUse);
+        learningAlgorithm.checkInitialNetwork();
     }
     
     /**

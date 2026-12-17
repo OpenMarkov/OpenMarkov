@@ -15,6 +15,7 @@ import org.openmarkov.learning.core.LearningManager;
 import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.exception.EmptyModelNetException;
+import org.openmarkov.learning.core.exception.CasesWithZeroProbabilityException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
 import org.openmarkov.learning.core.exception.StatesNotInModelNetException;
 import org.openmarkov.learning.core.exception.UnobservedVariablesException;
@@ -137,7 +138,11 @@ public class LearningEvaluator {
         if (classVariableName != null) {
             learningAlgorithm.setClassVariableName(classVariableName);
         }
-        learningManager.init(learningAlgorithm);
+        try {
+            learningManager.init(learningAlgorithm);
+        } catch (CasesWithZeroProbabilityException e) {
+            throw new UnreachableException(e);
+        }
         learningManager.learn();
         return learningManager.getLearnedNet();
     }

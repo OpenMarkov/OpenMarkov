@@ -28,15 +28,19 @@ import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.inference.algorithm.huginPropagation.ClusterPropagation.StorageLevel;
 import org.openmarkov.inference.algorithm.huginPropagation.HuginPropagation;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
+import org.openmarkov.learning.core.exception.CasesWithZeroProbabilityException;
 import org.openmarkov.learning.core.util.LearningEditMotivation;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.IdentityHashMap;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 import java.util.concurrent.Callable;
 
 /**
@@ -91,6 +95,58 @@ public class EMAlgorithm extends LearningAlgorithm {
     public void init(ModelNetUse modelNetUse) {
         // Nothing here
         
+    }
+    
+    /**
+     * Refuses a network that gives probability zero to some case: the E-step cannot distribute that case among the
+     * values of the unobserved variables.
+     */
+    @Override
+    public void checkInitialNetwork() throws CasesWithZeroProbabilityException, NotEvaluableNetworkException.NotApplicableNetwork,
+            ConstraintViolatedException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther,
+            NonProjectablePotentialException {
+        Map<List<Integer>, Integer> timesOfEachCase = new LinkedHashMap<>();
+        for (int[] dataCase : caseDatabase.getCases()) {
+            timesOfEachCase.merge(Arrays.stream(dataCase).boxed().toList(), 1, Integer::sum);
+        }
+        Map<String, Integer> reasons = new TreeMap<>();
+        for (Map.Entry<List<Integer>, Integer> entry : timesOfEachCase.entrySet()) {
+            int[] dataCase = entry.getKey().stream().mapToInt(Integer::intValue).toArray();
+            EvidenceCase evidence = evidenceOf(dataCase, caseDatabase.getVariables(), probNet);
+            if (hasProbabilityZero(evidence)) {
+                for (String reason : ImpossibleCases.reasons(probNet, evidence)) {
+                    reasons.merge(reason, entry.getValue(), Integer::sum);
+                }
+            }
+        }
+        if (!reasons.isEmpty()) {
+            throw new CasesWithZeroProbabilityException(reasons);
+        }
+    }
+    
+    private boolean hasProbabilityZero(EvidenceCase evidence) throws NotEvaluableNetworkException.NotApplicableNetwork,
+            ConstraintViolatedException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther,
+            NonProjectablePotentialException {
+        try {
+            new JointProbabilityCalculator(evidence, new HuginPropagation(probNet), probNet).call();
+            return false;
+        } catch (CannotNormalizePotentialException e) {
+            return true;
+        }
+    }
+    
+    /** Returns the findings of a case in {@code probNet}; a value {@code "?"} is not entered as a finding. */
+    private static EvidenceCase evidenceOf(int[] dataCase, List<Variable> variables, ProbNet probNet)
+            throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
+        EvidenceCase evidence = new EvidenceCase();
+        for (int j = 0; j < dataCase.length; ++j) {
+            Variable variable = variables.get(j);
+            String stateName = variable.getStateName(dataCase[j]);
+            if (!stateName.equals("?")) {
+                evidence.addFinding(probNet, variable.getName(), stateName);
+            }
+        }
+        return evidence;
     }
     
     /**
@@ -160,7 +216,8 @@ public class EMAlgorithm extends LearningAlgorithm {
                 // its conditioned variable). Calling this once per potential instead would repeat
                 // the whole inference O(P) times per potential, i.e. O(P^2) per case.
                 Map<Variable, TablePotential> caseJointProbabilities =
-                        new JointProbabilityCalculator(variables, cases[i], inferenceAlgorithm, expandedNet).call();
+                        new JointProbabilityCalculator(evidenceOf(cases[i], variables, expandedNet),
+                                                       inferenceAlgorithm, expandedNet).call();
                 for (Potential potential : potentials) {
                     TablePotential jointProbability = caseJointProbabilities.get(potential.getVariable(0));
                     if (expectedCountsMap.containsKey(potential)) {
@@ -328,36 +385,26 @@ public class EMAlgorithm extends LearningAlgorithm {
     
     /**
      * Computes, for one case of the database, the joint probability of the variables of each conditional
-     * probability potential of the expanded network given the values observed in the case (a value
-     * {@code "?"} is not entered as a finding), keyed by the first variable of the potential.
+     * probability potential of the network given the values observed in the case, keyed by the first
+     * variable of the potential.
      */
     private static class JointProbabilityCalculator implements Callable<Map<Variable, TablePotential>> {
-        private List<Variable> variables;
-        private int[] dataCase;
-        private HuginPropagation inferenceAlgorithm;
-        private ProbNet expandedNet;
+        private final EvidenceCase caseEvidence;
+        private final HuginPropagation inferenceAlgorithm;
+        private final ProbNet probNet;
         
-        public JointProbabilityCalculator(List<Variable> variables, int[] dataCase, HuginPropagation inferenceAlgorithm,
-                                          ProbNet expandedNet) {
-            this.variables = variables;
-            this.dataCase = dataCase;
+        public JointProbabilityCalculator(EvidenceCase caseEvidence, HuginPropagation inferenceAlgorithm,
+                                          ProbNet probNet) {
+            this.caseEvidence = caseEvidence;
             this.inferenceAlgorithm = inferenceAlgorithm;
-            this.expandedNet = expandedNet;
+            this.probNet = probNet;
         }
         
         @Override
         public Map<Variable, TablePotential> call() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException {
             Map<Variable, TablePotential> jointProbabilities = new HashMap<>();
-            EvidenceCase caseEvidence = new EvidenceCase();
-            for (int j = 0; j < dataCase.length; ++j) {
-                Variable variable = variables.get(j);
-                String stateName = variable.getStateName(dataCase[j]);
-                if (!stateName.equals("?")) {
-                    caseEvidence.addFinding(expandedNet, variable.getName(), stateName);
-                }
-            }
             inferenceAlgorithm.setPostResolutionEvidence(caseEvidence);
-            for (Potential potential : expandedNet.getPotentials()) {
+            for (Potential potential : probNet.getPotentials()) {
                 if (potential.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY) {
                     Variable conditioningVariable = potential.getVariable(0);
                     // getJointProbability returns the joint in the junction-tree cluster's variable

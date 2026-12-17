@@ -1,5 +1,9 @@
 package org.openmarkov.learning.gui;
 
+import org.openmarkov.core.exception.ConstraintViolatedException;
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -9,6 +13,7 @@ import org.openmarkov.learning.core.LearningManager;
 import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.exception.EmptyModelNetException;
+import org.openmarkov.learning.core.exception.CasesWithZeroProbabilityException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
 import org.openmarkov.learning.core.exception.StatesNotInModelNetException;
 import org.openmarkov.learning.core.exception.UnobservedVariablesException;
@@ -72,7 +77,9 @@ public class LearningController {
             ProbNet modelNet,
             ModelNetUse modelNetUse,
             String classVariable) throws EmptyModelNetException, UnobservedVariablesException,
-            NodesWithoutProbabilityException, StatesNotInModelNetException {
+            NodesWithoutProbabilityException, StatesNotInModelNetException, CasesWithZeroProbabilityException,
+            NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException,
+            IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         LearningManager learningManager = new LearningManager(preprocessedDb, algorithm.description(), modelNet,
                                                               modelNetUse);
         LearningAlgorithm learningAlgorithm = algorithm.create(learningManager.getLearnedNet(), preprocessedDb);
