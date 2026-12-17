@@ -14,12 +14,13 @@ import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.learning.core.util.LearningEditMotivation;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 
-import javax.swing.*;
+import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableColumnModel;
-import java.awt.*;
+import java.awt.Component;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
@@ -150,7 +151,7 @@ public class EditProposalTable extends JTable {
             if (!rows.get(row).isAllowed) {
                 comp.setForeground(GUIColors.General.WRONG.getColor());
             } else if (isSelected) {
-                comp.setForeground(GUIColors.General.WRONG.getColor());
+                comp.setForeground(null);
             } else {
                 comp.setForeground(null);
             }

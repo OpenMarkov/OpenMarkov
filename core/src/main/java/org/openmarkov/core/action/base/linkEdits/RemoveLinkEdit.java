@@ -22,7 +22,6 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.operation.PotentialOperations;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
-import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -225,6 +224,6 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
     }
     
     public String toString() {
-        return "Remove link between " + variableFrom.getName() + (isDirected ? " -> " : " -- ") + variableTo.getName();
+        return "Remove link: " + variableFrom.getName() + (isDirected ? " --> " : " --- ") + variableTo.getName();
     }
 }

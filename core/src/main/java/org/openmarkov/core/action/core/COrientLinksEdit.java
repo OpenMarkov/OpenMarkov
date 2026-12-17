@@ -7,12 +7,13 @@
 
 package org.openmarkov.core.action.core;
 
-import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.action.base.CompoundPNEdit;
+import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.linkEdits.OrientLinkEdit;
+import org.openmarkov.core.model.network.ProbNet;
 
 import java.util.ArrayList;
+import java.util.stream.Collectors;
 
 /**
  * Compound edit that orients (directs) multiple undirected links at once.
@@ -54,4 +55,13 @@ import java.util.ArrayList;
         return sameInformation;
     }
     
+    @Override public String toString() {
+        var orients = this.orientLinkEdits.stream().map(orientLinkEdit -> {
+            if (!orientLinkEdit.isDirected()) {
+                return orientLinkEdit.getVariableFrom() + " --- " + orientLinkEdit.getVariableTo();
+            }
+            return orientLinkEdit.getVariableFrom() + " --> " + orientLinkEdit.getVariableTo();
+        }).collect(Collectors.joining(", "));
+        return "Orient links: " + orients;
+    }
 }

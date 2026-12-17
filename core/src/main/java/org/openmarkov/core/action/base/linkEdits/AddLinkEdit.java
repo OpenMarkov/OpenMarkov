@@ -10,8 +10,26 @@ package org.openmarkov.core.action.base.linkEdits;
 import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.graph.Link;
-import org.openmarkov.core.model.network.*;
-import org.openmarkov.core.model.network.constraint.*;
+import org.openmarkov.core.model.network.Node;
+import org.openmarkov.core.model.network.NodeType;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.PurposeType;
+import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.constraint.DistinctLinks;
+import org.openmarkov.core.model.network.constraint.EveryCycleHasAnEvent;
+import org.openmarkov.core.model.network.constraint.MaxNumParents;
+import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
+import org.openmarkov.core.model.network.constraint.NoAlwaysObservedDescendantOfDecision;
+import org.openmarkov.core.model.network.constraint.NoBackwardLink;
+import org.openmarkov.core.model.network.constraint.NoCycle;
+import org.openmarkov.core.model.network.constraint.NoMixedParents;
+import org.openmarkov.core.model.network.constraint.NoMultipleLinks;
+import org.openmarkov.core.model.network.constraint.NoSelfLoop;
+import org.openmarkov.core.model.network.constraint.NoUtilityParent;
+import org.openmarkov.core.model.network.constraint.OnlyDirectedLinks;
+import org.openmarkov.core.model.network.constraint.OnlyOneOrphanInitialEvent;
+import org.openmarkov.core.model.network.constraint.OnlySelfLoopsWithEventAndChanceNodes;
+import org.openmarkov.core.model.network.constraint.OnlyUndirectedLinks;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.operation.PotentialOperations;
@@ -287,5 +305,9 @@ public final class AddLinkEdit extends BaseLinkEdit {
     
     @Override public BaseLinkEdit getUndoEdit() {
         return new RemoveLinkEdit(getProbNet(), getVariableFrom(), getVariableTo(), isDirected());
+    }
+    
+    public String toString() {
+        return "Add link: " + variableFrom.getName() + "-->" + variableTo.getName();
     }
 }

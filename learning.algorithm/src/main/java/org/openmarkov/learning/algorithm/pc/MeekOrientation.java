@@ -14,7 +14,11 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.StringEditMotivation;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.HashSet;
+import java.util.List;
+import java.util.Set;
 
 /**
  * Implements the remaining-links orientation phase of the PC algorithm using
@@ -89,7 +93,7 @@ class MeekOrientation {
     }
 
     private LearningEditProposal meekR1Orient(Node nodeB, Node nodeC, boolean onlyAllowedEdits) {
-        return r1Orients(nodeB, nodeC) ? buildOrientProposal(nodeB, nodeC, "Meek R1", onlyAllowedEdits) : null;
+        return r1Orients(nodeB, nodeC) ? buildOrientProposal(nodeB, nodeC, "Meek rule 1", onlyAllowedEdits) : null;
     }
 
     /** Whether there is {@code A->B} with A not adjacent to C. */
@@ -118,7 +122,7 @@ class MeekOrientation {
     }
 
     private LearningEditProposal meekR2Orient(Node nodeA, Node nodeC, boolean onlyAllowedEdits) {
-        return r2Orients(nodeA, nodeC) ? buildOrientProposal(nodeA, nodeC, "Meek R2", onlyAllowedEdits) : null;
+        return r2Orients(nodeA, nodeC) ? buildOrientProposal(nodeA, nodeC, "Meek rule 2", onlyAllowedEdits) : null;
     }
 
     /** Whether there is a directed path {@code A=>C}. */
@@ -149,7 +153,7 @@ class MeekOrientation {
     }
 
     private LearningEditProposal meekR3Orient(Node nodeD, Node nodeA, boolean onlyAllowedEdits) {
-        return r3Orients(nodeD, nodeA) ? buildOrientProposal(nodeD, nodeA, "Meek R3", onlyAllowedEdits) : null;
+        return r3Orients(nodeD, nodeA) ? buildOrientProposal(nodeD, nodeA, "Meek rule 3", onlyAllowedEdits) : null;
     }
 
     /** Whether two parents B and C of A, not adjacent to each other, are both undirected siblings of D. */
