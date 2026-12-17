@@ -121,6 +121,7 @@ import java.util.List;
             data[i][1] = (i < coefficients.length) ? coefficients[i] : 0.0;
         }
         setData(data);
+        valuesTable.onStickyTable(table -> table.getColumnModel().getColumn(0).setPreferredWidth(270));
     }
     
     public double[] getCoefficients() {
