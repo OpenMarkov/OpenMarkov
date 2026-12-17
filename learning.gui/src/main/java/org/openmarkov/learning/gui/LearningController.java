@@ -9,11 +9,13 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.gui.graphic.VisualNode;
+import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.learning.core.LearningManager;
 import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
-import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.CasesWithZeroProbabilityException;
+import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
 import org.openmarkov.learning.core.exception.StatesNotInModelNetException;
 import org.openmarkov.learning.core.exception.UnobservedVariablesException;
@@ -97,20 +99,21 @@ public class LearningController {
     }
 
     /**
-     * Arranges all nodes of {@code probNet} in a circle, placing
+     * Arranges all nodes of {@code networkEditorPanel} in a circle, placing
      * {@code classVariable} first (at the top) when it is present.
      *
-     * @param probNet       the learned network whose nodes are to be positioned
+     * @param networkEditorPanel       the learned network whose nodes are to be positioned
      * @param classVariable class-variable name, or empty/null for generative models
      */
-    public static void placeNodesInCircle(ProbNet probNet, String classVariable) {
-        List<Node> nodes = new ArrayList<>();
+    public static void placeNodesInCircle(NetworkEditorPanel networkEditorPanel, String classVariable) {
+        List<VisualNode> nodes = new ArrayList<>();
         if (classVariable != null && !classVariable.isEmpty()) {
-            nodes.add(probNet.getNode(classVariable));
+            nodes.add(networkEditorPanel.getVisualNetwork()
+                                        .getVisualNodeOf(networkEditorPanel.getProbNet().getNode(classVariable)));
         }
-        nodes.addAll(probNet.getNodes()
+        nodes.addAll(networkEditorPanel.getVisualNetwork().getAllNodes()
                             .stream()
-                            .filter(node -> !node.getName().equals(classVariable))
+                                       .filter(node -> !node.getNode().getName().equals(classVariable))
                             .toList());
 
         double radius = 250 + nodes.size() * 2;
@@ -118,10 +121,14 @@ public class LearningController {
         Point2D center = new Point2D.Double(radius + margin, radius + margin);
         for (int i = 0; i < nodes.size(); ++i) {
             double rad = 2 * Math.PI * i / nodes.size();
-            Node node = nodes.get(i);
-            if (node != null) {
-                node.setCoordinateX(center.getX() + Math.sin(rad) * radius);
-                node.setCoordinateY(center.getY() - Math.cos(rad) * radius);
+            VisualNode visualNode = nodes.get(i);
+            if (visualNode != null) {
+                double posY = center.getY() - Math.cos(rad) * radius;
+                double posX = center.getX() + Math.sin(rad) * radius;
+                visualNode.setTemporalCoordinateX(posX);
+                visualNode.setTemporalCoordinateY(posY);
+                visualNode.getNode().setCoordinateX(posX);
+                visualNode.getNode().setCoordinateY(posY);
             }
         }
     }

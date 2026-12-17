@@ -10,9 +10,11 @@ package org.openmarkov.learning.gui.interactive;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.localize.StringDatabase;
+import org.openmarkov.core.model.network.Util;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.learning.core.util.LearningEditMotivation;
 import org.openmarkov.learning.core.util.LearningEditProposal;
+import org.openmarkov.learning.core.util.ScoreEditMotivation;
 
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
@@ -66,7 +68,7 @@ public class EditProposalTable extends JTable {
         this.addMouseListener(rowListener);
         this.setModel(tableModel);
         this.setDefaultRenderer(Object.class, new EditionsTableRenderer());
-        this.getColumnModel().getColumn(0).setPreferredWidth(90);
+        this.getColumnModel().getColumn(0).setMinWidth(300);
         setAutoResizeMode(AUTO_RESIZE_LAST_COLUMN);
     }
     
@@ -146,12 +148,17 @@ public class EditProposalTable extends JTable {
         @Override
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus,
                                                        int row, int col) {
-            Component comp = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, col);
+            Object displayValue = switch (col) {
+                case 1 -> Util.roundWithPrecision(((ScoreEditMotivation) value).getScore(), 2);
+                default -> value;
+            };
+            
+            Component comp = super.getTableCellRendererComponent(table, displayValue, isSelected, hasFocus, row, col);
             
             if (!rows.get(row).isAllowed) {
                 comp.setForeground(GUIColors.General.WRONG.getColor());
             } else if (isSelected) {
-                comp.setForeground(null);
+                comp.setForeground(GUIColors.Learning.EditTable.SELECTED_FOREGROUND.getColor());
             } else {
                 comp.setForeground(null);
             }

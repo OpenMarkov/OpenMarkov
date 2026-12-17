@@ -947,7 +947,7 @@ public class LearningDialog extends JDialog {
                 InteractiveLearningDialog interactiveLearningGUI = new InteractiveLearningDialog(
                         this.parent, false, learningManager, networkPanel);
                 if ((modelNetUse == null) || (!modelNetUse.isUseNodePositions())) {
-                    LearningController.placeNodesInCircle(learningManager.getLearnedNet(), selectedClassVariable);
+                    LearningController.placeNodesInCircle(networkPanel, selectedClassVariable);
                 }
                 interactiveLearningGUI.setVisible(true);
                 // The interactive dialog is not modal, so this runs as soon as it is shown:
@@ -958,7 +958,6 @@ public class LearningDialog extends JDialog {
                     learningManager.runParametricLearning();
                 }
             }
-
             this.setVisible(false);
         } catch (OutOfMemoryError e1) {
             throw new UnrecoverableException(new NotEnoughMemoryException(e1));

@@ -321,4 +321,10 @@ public class GUIColors {
         }
     }
     
+    public static final class Learning {
+        public static final class EditTable {
+            public static final GUIColor SELECTED_FOREGROUND = new GUIColor(new Color(255, 255, 255))
+                    .inDark(new Color(0, 0, 0));
+        }
+    }
 }
