@@ -16,6 +16,8 @@ import static org.junit.jupiter.api.Assertions.*;
 import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.learning.core.exception.UnobservedVariablesException;
 import org.openmarkov.learning.core.util.ModelNetUse;
 
@@ -112,5 +114,24 @@ public class LearningManagerTest {
 
         assertEquals("Algorithm Dummy does not support unobserved variables, which are: B, C",
                 thrown.getExceptionMessage());
+    }
+
+    /** What is done to the learned network, here renaming a state, does not reach the model network. */
+    @Test
+    public void theLearnedNetworkSharesNothingWithTheModelNetwork() throws Exception {
+        Variable modelA = new Variable("A", "0", "1");
+        ProbNet modelNet = new ProbNet();
+        modelNet.addNode(modelA, NodeType.CHANCE)
+                .setPotential(new TablePotential(List.of(modelA), PotentialRole.CONDITIONAL_PROBABILITY));
+        CaseDatabase db = new CaseDatabase(List.of(new Variable("A", "0", "1")), new int[][] { { 0 } });
+
+        ProbNet learned = new LearningManager(db, DummyLearningAlgorithm.DESCRIPTION, modelNet,
+                new ModelNetUse(true, true, true, false, false, false)).getLearnedNet();
+
+        Variable learnedA = learned.getVariable("A");
+        assertSame(learnedA, db.getVariable("A"));
+        assertNotSame(modelNet.getNode("A").getPotential(), learned.getNode("A").getPotential());
+        learnedA.renameState(learnedA.getStates()[0], "never");
+        assertEquals("0", modelA.getStateName(0));
     }
 }

@@ -189,9 +189,9 @@ public class LearningManager {
     /**
      * Builds the network to be learned from the model network. If node positions are to be used, it has one chance
      * node per variable of the database, placed where the model network places it. If learning starts from the model
-     * network, it is a copy of it plus a chance node for each database variable it lacks, with a
-     * {@link ModelNetworkConstraint} that limits the link changes; the database is then adapted to the variables of
-     * the model network.
+     * network, it is a copy of it, with its own variables and potentials, plus a chance node for each database
+     * variable it lacks, with a {@link ModelNetworkConstraint} that limits the link changes; the database is then
+     * adapted to the variables of that copy.
      *
      * @param algorithm      the learning algorithm
      * @param database       the case database
@@ -226,7 +226,7 @@ public class LearningManager {
             copyNodePositionsFromModelNet(modelNet, probNet);
         }
         if (modelNetUse.isStartFromModelNet()) {
-            probNet = modelNet.copy();
+            probNet = modelNet.deepCopy();
             
             // If the database includes variables that are not in the model net, add them
             for (Variable databaseVariable : database.getVariables()) {
@@ -237,7 +237,7 @@ public class LearningManager {
             
             // ModelNetworkConstraint
             probNet.addConstraint(new ModelNetworkConstraint(modelNet, modelNetUse.isLinkAdditionAllowed(), modelNetUse.isLinkRemovalAllowed(), modelNetUse.isLinkInversionAllowed()));
-            adaptDatabaseToModelNet(database, modelNet);
+            adaptDatabaseToNetwork(database, probNet);
         }
         
         return probNet;
@@ -293,15 +293,15 @@ public class LearningManager {
     }
     
     /**
-     * Replaces each variable of the case database with the model network variable of the same name and, unless one
-     * of the two is discretized, renumbers the states of the cases to follow the order of the model network variable.
+     * Replaces each variable of the case database with the variable of the same name of the network to be learned and,
+     * unless one of the two is discretized, renumbers the states of the cases to follow the order of that variable.
      *
      * @param database the case database to adapt
-     * @param modelNet the model network providing variable definitions
+     * @param probNet  the network to be learned
      */
-    private void adaptDatabaseToModelNet(CaseDatabase database, ProbNet modelNet) {
+    private void adaptDatabaseToNetwork(CaseDatabase database, ProbNet probNet) {
         
-        for (Variable modelNetVariable : modelNet.getVariables()) {
+        for (Variable modelNetVariable : probNet.getVariables()) {
             Variable caseDatabaseVariable = database.getVariable(modelNetVariable.getName());
             if (caseDatabaseVariable != null) {
                 int variableIndex = database.getVariables().indexOf(caseDatabaseVariable);
