@@ -362,6 +362,9 @@ Los \hyperref[err:669]{errores~669} a \hyperref[err:683]{683} y las \hyperref[no
 Los \hyperref[err:685]{errores~685} a \hyperref[err:687]{687} se encontraron al llevar a la versión en C++ y Qt los commits de \texttt{c8c50e72} a \texttt{634e587f}, del 11 al 16 de diciembre: el \hyperref[err:685]{685}, al traer \texttt{163c0bb6}, el arreglo del \hyperref[err:536]{error~536}; el \hyperref[err:686]{686}, al traer \texttt{3ec847e3}, el del \hyperref[err:653]{653}; y el \hyperref[err:687]{687}, al traer \texttt{3da5e1b7}, el del \hyperref[err:669]{669}.
 Los \hyperref[err:688]{errores~688} a \hyperref[err:690]{690} salieron el mismo día, al enseñar a la versión en C++ y Qt a mover un estado en las relaciones que aún no sabían, midiendo cada una contra el Java de \texttt{634e587f}: una distribución univariante, una normal o una Cauchy discretizada y una delta.
 
+\paragraph{Errores añadidos el 17 de diciembre}
+Los \hyperref[err:691]{errores~691} a \hyperref[err:694]{694} se vieron al comprobar si funciona el algoritmo EM, comparándolo con otro escrito aparte.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -415,9 +418,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{688 errores}; 544 de ellos son defectos nuevos: 133 encontrados al
-comprobar o corregir los demás, 162 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos y 15 al revisar a fondo el diseño de los árboles. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 616 pequeños, 64 medios y 1 grandes.
-De los 688, 543 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{692 errores}; 548 de ellos son defectos nuevos: 133 encontrados al
+comprobar o corregir los demás, 162 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles y 4 al comprobar el algoritmo EM. \textbf{83} necesitan antes una decisión del equipo. Por esfuerzo estimado: 628 pequeños, 63 medios y 1 grandes.
+De los 692, 543 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 221 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -437,7 +440,7 @@ El apéndice recoge además 221 notas con lo que se comprobó y no entra en la l
 \ref{sec:des}. Simulación de sucesos discretos & 46 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 78 \\
 \ref{sec:casos}. Bases de casos & 41 \\
-\ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 62 \\
+\ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 66 \\
 \ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 102 \\
 \ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 51 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 36 \\
@@ -949,6 +952,10 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:591]{591} & Aprendizaje interactivo: crear o quitar un nodo en el editor da un error no previsto, y tras crear uno el aprendizaje no avanza & \texttt{learning.\allowbreak{}gui}, \texttt{learning.\allowbreak{}metric}, \texttt{learning.\allowbreak{}algorithm}, \texttt{learning.\allowbreak{}core}, \texttt{gui} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:596]{596} & El ascenso de colinas con un máximo de padres puede no terminar nunca, y OpenMarkov se queda bloqueado & \texttt{core}, \texttt{learning.\allowbreak{}core}, \texttt{learning.\allowbreak{}algorithm}, \texttt{learning.\allowbreak{}gui}, \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
 \hyperref[err:623]{623} & Desde c9794b51, la ventana de aprender ofrece primero el EM, ya elegido, que sin red modelo no aprende & \texttt{learning.\allowbreak{}gui}, \texttt{learning.\allowbreak{}core}, \texttt{learning.\allowbreak{}algorithm}, \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
+\hyperref[err:691]{691} & EM se para a veces en la segunda vuelta, lejos de la solución, y da por terminado el aprendizaje & \texttt{learning.\allowbreak{}algorithm} & S \hfill No\\
+\hyperref[err:692]{692} & EM cambia también las tablas de la red modelo, que puede ser la que el usuario tiene abierta & \texttt{learning.\allowbreak{}core}, \texttt{learning.\allowbreak{}algorithm} & S \hfill No\\
+\hyperref[err:693]{693} & Desde 7738f063, el EM está oculto con módulos de Java, pero OpenMarkov.jar lo sigue ofreciendo, y el primero & \texttt{learning.\allowbreak{}algorithm}, \texttt{integrationTests} & S \hfill No\\
+\hyperref[err:694]{694} & EM no aprende nada de una variable oculta si parte de tablas uniformes, y no avisa & \texttt{learning.\allowbreak{}algorithm} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:editor}.\ Interfaz: editor de red y paneles de las relaciones}}\\
 \hyperref[err:150]{150} & \textcolor{corregidoverde}{\textbf{Corregido}} · Volver a elegir la clase de relación que ya tiene un nodo borra sus números & \texttt{gui} & S \hfill No\\
 \hyperref[err:151]{151} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una regresión, lo escrito como Cholesky se pierde al guardar la red & \texttt{gui} & S \hfill No\\
@@ -26153,6 +26160,146 @@ Ordenar los generativos como los discriminativos, con un \texttt{Priority\allowb
 
 Prueba: al abrir «Learning» con una base de casos, el desplegable ofrece PC, «Hill climbing» y EM, con el PC elegido, y «Learn» aprende una red; la validación cruzada ofrece PC y «Hill climbing», en ese orden.
 
+% ═════════════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{690}
+\subsection[EM se para a veces en la segunda vuelta, lejos de la solución, y da por terminado el aprendizaje]{EM decide si ha terminado con una cantidad que puede bajar de una vuelta a otra aunque el aprendizaje vaya bien, y se para la primera vez que no sube: con una variable oculta, muchas veces en la segunda vuelta, con unas tablas que no son las que mejor explican los datos y sin ningún aviso}\label{err:691}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}learning.algorithm
+\fichakey{Paquete}org.openmarkov.learning.algorithm.em
+\fichakey{Ficheros}\path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/em/EMAlgorithm.java:146-223}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{210141f7} (17-12-2026): \texttt{EMAlgorithm.\allowbreak{}parametric\allowbreak{}Learning} con 2000 casos sacados de una red conocida, comparado con un EM de referencia escrito aparte, que calcula las probabilidades enumerando todas las combinaciones. Con las mismas vueltas, las tablas de los dos coinciden hasta $10^{-14}$. La frecuencia del fallo está contada con la referencia y la regla de parada de OpenMarkov, desde tablas al azar
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:345]{error~345}
+\end{ficha}
+\paragraph{Qué pasa}
+Tras cada vuelta, EM compara una cantidad con la de la vuelta anterior y se para si no ha subido más de 0,00001 (línea 220). Esa cantidad es el logaritmo de la verosimilitud esperada de los datos completos (líneas 201-217): se calcula con los recuentos que EM ha estimado en esa vuelta, y los recuentos cambian en la siguiente, así que dos vueltas no se pueden comparar. Lo que EM garantiza que no baja es la verosimilitud de los datos observados.
+
+En el ejemplo, una variable H que no está en la base y cuatro síntomas que dependen de ella, la cantidad baja en la segunda vuelta y EM se para ahí, mientras la verosimilitud de los datos sigue subiendo mucho. Las tablas que devuelve dicen que el síntoma X0 casi no depende de H (0,46 y 0,37), cuando en la red de la que salen los datos son 0,9 y 0,1. El registro dice que ha convergido. Con valores que faltan repartidos por toda la base no ha pasado en ninguna de las 30 pruebas. Con todas las variables observadas no importa: la solución sale en la primera vuelta.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+H hidden, X0..X3 children of H, 2000 cases, alpha 0, one random start
+iteration   compared by EM   log-likelihood of the data   P(X0=1 | H)
+    1          -6638.05             -5465.28              0.456  0.376
+    2          -6690.83             -5411.51              0.460  0.368    <- OpenMarkov stops here, «converged=true»
+    3          -6627.87             -5300.60              0.497  0.313
+   50          -4880.99             -4617.48              0.912  0.097
+
+starts in which it stops at iteration 2 and the log-likelihood is more than 1 unit below that of 100 iterations
+                                             stops at 2     worse by more than 1
+H, strong relations (0.9 / 0.1)               22 of 200           29 of 200
+H, weak relations (0.6 / 0.4)                176 of 200          178 of 200
+Asia, LungCancer hidden                       20 of  60           20 of  60
+Asia, Smoker hidden                           48 of  60           10 of  60
+Asia, 20 % of the values missing               0 of  30            0 of  30
+\end{Verbatim}
+
+Se vio el 17 de diciembre de 2026, al comprobar si el algoritmo EM funciona.
+\paragraph{Cómo arreglarlo}
+Comparar la verosimilitud de los datos observados, que es la suma, caso por caso, del logaritmo de la probabilidad de la evidencia, más el término de la distribución a priori si el alfa no es 0; o, más sencillo, parar cuando ninguna probabilidad cambie más de un umbral.
+
+Coste: EM dará más vueltas. Con Asia, cada vuelta cuesta alrededor de 1 segundo por cada 10\,000 casos, así que las 100 vueltas del límite serían más de un minuto y medio. Hacer la inferencia una sola vez por cada caso distinto, y no por cada fila, lo bajaría mucho: con ocho variables de dos estados hay como mucho 256 casos distintos.
+
+Prueba: con el ejemplo de \emph{Medido}, EM llega a una verosimilitud de $-4617{,}48$, y P(X0 = 1 \textbar{} H) queda cerca de 0,9 para un estado de H y de 0,1 para el otro.
+
+% ═════════════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{691}
+\subsection[EM cambia también las tablas de la red modelo, que puede ser la que el usuario tiene abierta]{Al aprender con EM desde una red modelo con «Use the already open network» y «Start learning from model network», los números aprendidos se escriben también en la red que estaba abierta, sin aviso: la red aprendida y la red modelo comparten las tablas}\label{err:692}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}learning.core, learning.algorithm
+\fichakey{Paquete}org.openmarkov.learning.core; org.openmarkov.learning.algorithm.em
+\fichakey{Ficheros}\path{learning.core/src/main/java/org/openmarkov/learning/core/LearningManager.java:228-241} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/em/EMAlgorithm.java:176-198, 230-232, 260-299} \newline \path{learning.gui/src/main/java/org/openmarkov/learning/gui/LearningDialog.java:1034-1041} \newline \path{core/src/main/java/org/openmarkov/core/model/network/ProbNetCopier.java:33-64}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{210141f7} (17-12-2026): \texttt{Learning\allowbreak{}Controller.\allowbreak{}preprocess\allowbreak{}Database} y \texttt{Learning\allowbreak{}Manager}, como hace «Learn», con EM, alfa 0,5 y «Start learning from model network», sobre \path{learning.algorithm/src/test/resources/network/BN-asia10k.csv} y la red modelo \path{learning.algorithm/src/test/resources/network/BN-asia.pgmx}; se han leído las tablas de la red modelo antes y después. Que la ventana use como red modelo el mismo objeto que enseña el editor se ha leído en el código
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:345]{error~345}, \hyperref[err:472]{error~472}
+\end{ficha}
+\paragraph{Qué pasa}
+Con «Use the already open network», la ventana toma como red modelo la misma red que enseña el editor (\texttt{Learning\allowbreak{}Dialog}, línea 1036). \texttt{Learning\allowbreak{}Manager.\allowbreak{}apply\allowbreak{}Model\allowbreak{}Net} hace con ella \texttt{model\allowbreak{}Net.\allowbreak{}copy()} (línea 229), una copia que comparte las relaciones con la original, y EM escribe los números nuevos dentro de las mismas tablas (línea 196). Al terminar, la pestaña de la red modelo y la de la red aprendida tienen los mismos números. El usuario pierde los que tenía en la red abierta; si la guarda, también en el fichero. Y si repite el aprendizaje, la segunda vez no parte de las tablas de antes, sino de las aprendidas.
+
+Con una relación uniforme no pasa, porque EM crea para ella una tabla nueva (línea 264). Con un modelo canónico sí: EM cambia los parámetros del mismo objeto (línea 231).
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+BN-asia10k.csv, 10000 cases                 P(Smoker)           P(Bronchitis | Smoker)
+model network before learning          [0.5000, 0.5000]   [0.7000, 0.3000, 0.4000, 0.6000]
+learned network                        [0.4961, 0.5039]   [0.6920, 0.3080, 0.3963, 0.6037]
+model network after learning           [0.4961, 0.5039]   [0.6920, 0.3080, 0.3963, 0.6037]
+\end{Verbatim}
+
+Se vio el 17 de diciembre de 2026, al comprobar si el algoritmo EM funciona.
+\paragraph{Cómo arreglarlo}
+Que EM aprenda sobre copias de las tablas y las ponga al terminar en la red que devuelve, como ya hace con las de los nodos uniformes (líneas 234-236), y lo mismo con los modelos canónicos.
+
+Prueba: tras aprender como en \emph{Medido}, la red modelo conserva P(Smoker) = (0,5; 0,5) y la red aprendida tiene (0,4961; 0,5039).
+
+% ═════════════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{692}
+\subsection[Desde 7738f063, el EM está oculto con módulos de Java, pero OpenMarkov.jar lo sigue ofreciendo, y el primero]{\texttt{7738f063} quita el EM de los algoritmos que declara el \texttt{module-info.java} de \texttt{learning.algorithm}, pero no del fichero de \texttt{META-INF/services}, que es el que se lee al arrancar con \texttt{OpenMarkov.jar}: ahí la ventana «Learning» sigue ofreciendo el EM, el primero y ya elegido}\label{err:693}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}learning.algorithm, integrationTests
+\fichakey{Paquete}org.openmarkov.learning.algorithm
+\fichakey{Ficheros}\path{learning.algorithm/src/main/java/module-info.java:30-39} \newline \path{learning.algorithm/src/main/resources/META-INF/services/org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription:1} \newline \path{integrationTests/src/test/java/org/openmarkov/integrationTests/plugins/EveryServiceProviderIsDeclaredInBothPlacesTest.java:102-107} \newline \path{learning.gui/src/main/java/org/openmarkov/learning/gui/LearningDialog.java:1136-1145}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{210141f7} (17-12-2026): \texttt{Learning\allowbreak{}Algorithm\allowbreak{}Manager.\allowbreak{}INSTANCE.\allowbreak{}get\allowbreak{}Generative\allowbreak{}Algorithms()}, que es lo que llena el desplegable de la ventana, con el \texttt{OpenMarkov.jar} que construye \texttt{mvn package}, y después con los mismos módulos puestos en el \texttt{module path}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:623]{error~623}
+\end{ficha}
+\paragraph{Qué pasa}
+Java busca los servicios en un sitio u otro según cómo arranque el programa: en \texttt{module-info.java} si arranca con módulos, como en IntelliJ, y en \texttt{META-INF/services} si arranca desde el jar. Los algoritmos están declarados en los dos, y \texttt{7738f063} solo cambió el primero. Quien descarga \texttt{OpenMarkov.jar} sigue viendo lo que describe el \hyperref[err:623]{error~623}: el EM el primero, ya elegido.
+
+La prueba que vigila que los dos sitios digan lo mismo, \texttt{Every\allowbreak{}Service\allowbreak{}Provider\allowbreak{}Is\allowbreak{}Declared\allowbreak{}In\allowbreak{}Both\allowbreak{}Places\allowbreak{}Test}, habría avisado; \texttt{210141f7} le añadió una excepción para el EM.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+java -jar OpenMarkov.jar (META-INF/services)     Expectation maximization (EM), Hill climbing, PC
+module path (module-info.java)                   Hill climbing, PC
+\end{Verbatim}
+
+Se vio el 17 de diciembre de 2026, al comprobar si el algoritmo EM funciona.
+\paragraph{Cómo arreglarlo}
+Quitar también la línea del EM de \texttt{META-INF/services} y la excepción de la prueba, que debe dejar fuera el EM por estar oculto en los dos sitios. Hay que adaptar \texttt{EMIs\allowbreak{}Refused\allowbreak{}When\allowbreak{}ANode\allowbreak{}Has\allowbreak{}No\allowbreak{}Table\allowbreak{}Test.\allowbreak{}cross\allowbreak{}Validation\allowbreak{}Does\allowbreak{}Not\allowbreak{}Offer\allowbreak{}It} y el fichero \path{integrationTests/src/test/resources/plugins/what-each-registry-finds.txt}, que esperan encontrarlo.
+
+Prueba: con \texttt{OpenMarkov.jar}, el desplegable ofrece «Hill climbing» y PC.
+
+% ═════════════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{693}
+\subsection[EM no aprende nada de una variable oculta si parte de tablas uniformes, y no avisa]{Si la red modelo tiene una variable que no está en la base y sus tablas y las de sus hijos son uniformes, como las de una red recién dibujada, EM las deja sin relación con los datos y termina sin ningún aviso}\label{err:694}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}learning.algorithm
+\fichakey{Paquete}org.openmarkov.learning.algorithm.em
+\fichakey{Ficheros}\path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/em/EMAlgorithm.java:248-304}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{210141f7} (17-12-2026): \texttt{Learning\allowbreak{}Controller.\allowbreak{}preprocess\allowbreak{}Database} y \texttt{Learning\allowbreak{}Manager}, como hace «Learn», con EM, alfa 0,5 y «Start learning from model network», sobre los 2000 primeros casos de \path{learning.algorithm/src/test/resources/network/BN-asia10k.csv} sin la columna LungCancer, y la red modelo \path{learning.algorithm/src/test/resources/network/BN-asia.pgmx} con todas sus relaciones puestas a «Uniform»
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}\textcolor{decisionrojo}{\textbf{Sí.}} Si EM debe apartarse un poco de las tablas uniformes antes de empezar (por ejemplo, con números al azar), o avisar de que así no puede aprender las variables ocultas
+\fichakey{Relacionados}\hyperref[err:691]{error~691}, \hyperref[err:530]{error~530}
+\end{ficha}
+\paragraph{Qué pasa}
+No es un fallo de cálculo: le pasa a cualquier EM. Con todo uniforme, los estados de la variable oculta son intercambiables: ningún caso da más peso a uno que a otro, así que cada vuelta los deja iguales. EM termina en dos vueltas y LungCancer se queda en 0,5, dependa o no de Smoker; TuberculosisOrCancer sale igual para los dos estados de LungCancer. Es lo que encuentra quien dibuja la red, deja las relaciones como nacen y aprende.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+LungCancer not in the database, 2000 cases, every relation of the model network uniform
+learned: P(LungCancer | Smoker)                            [0.5000, 0.5000, 0.5000, 0.5000]
+         P(TuberculosisOrCancer | its parents)             [0.9414, 0.0586, 0.9414, 0.0586, 0.0156, 0.9844, 0.0156, 0.9844]
+         P(Smoker), which is in the database               [0.4955, 0.5045]
+\end{Verbatim}
+
+Se vio el 17 de diciembre de 2026, al comprobar si el algoritmo EM funciona.
+\paragraph{Cómo arreglarlo}
+Depende de la decisión. Si EM debe empezar con números al azar, solo en las tablas uniformes de las variables ocultas y de sus hijos, y con una semilla fija, para que dos aprendizajes iguales den lo mismo. Conviene arreglar antes el \hyperref[err:691]{error~691}: sin él, EM se pararía muchas veces en la segunda vuelta.
+
+Prueba: con la red y la base de \emph{Medido}, P(LungCancer \textbar{} Smoker) deja de ser 0,5, o sale el aviso.
+
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: editor de red y paneles de las relaciones}\label{sec:editor}
 
@@ -35792,6 +35939,10 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:688]{Error 688} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 16-12-2026 \\
 \hyperref[err:689]{Error 689} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 16-12-2026 \\
 \hyperref[err:690]{Error 690} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 16-12-2026 \\
+\hyperref[err:691]{Error 691} & hallazgo nuevo, al comprobar el algoritmo EM, el 17-12-2026 \\
+\hyperref[err:692]{Error 692} & hallazgo nuevo, al comprobar el algoritmo EM, el 17-12-2026 \\
+\hyperref[err:693]{Error 693} & hallazgo nuevo, al comprobar el algoritmo EM, el 17-12-2026 \\
+\hyperref[err:694]{Error 694} & hallazgo nuevo, al comprobar el algoritmo EM, el 17-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
