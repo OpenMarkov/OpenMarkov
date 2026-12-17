@@ -8,7 +8,6 @@
 package org.openmarkov.gui.window.edition.networkEditorPanel;
 
 
-import org.openmarkov.inference.algorithm.variableElimination.tasks.VEPropagation;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.action.base.PNEdit;
@@ -42,6 +41,7 @@ import org.openmarkov.gui.action.PasteEdit;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 import org.openmarkov.gui.dialog.inference.temporalevolution.TemporalEvolutionDialog;
+import org.openmarkov.gui.dialog.io.Redirections;
 import org.openmarkov.gui.dialog.network.NetworkPropertiesDialog;
 import org.openmarkov.gui.dialog.node.ImposePolicyDialog;
 import org.openmarkov.gui.dialog.node.NodePropertiesDialog;
@@ -71,6 +71,7 @@ import org.openmarkov.gui.window.edition.EditorPanelClipboardAssistant;
 import org.openmarkov.gui.window.edition.ZoomManager;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEEvaluation;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEExpectedUtilityDecision;
+import org.openmarkov.inference.algorithm.variableElimination.tasks.VEPropagation;
 import org.openmarkov.java.initialization.Lazy;
 import org.openmarkov.java.io.InputStreamUtils;
 import org.openmarkov.java.swing.ComponentUtilities;
@@ -95,6 +96,7 @@ import java.awt.Window;
 import java.awt.event.MouseEvent;
 import java.awt.geom.Rectangle2D;
 import java.io.File;
+import java.io.IOException;
 import java.io.Serial;
 import java.net.URL;
 import java.util.ArrayList;
@@ -1394,6 +1396,10 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
             
             @Override public boolean equals(Object other) {
                 return other instanceof SourceURL otherSource && Objects.equals(this.url, otherSource.url);
+            }
+            
+            public URL finalUrl() throws IOException {
+                return Redirections.finalAddressOf(this.url);
             }
         }
         

@@ -18,7 +18,7 @@ import java.net.URL;
  *
  * @author Manuel Arias
  */
-final class Redirections {
+public final class Redirections {
 
     private static final int MAXIMUM = 10;
     private static final int TIMEOUT_IN_MILLISECONDS = 15_000;
@@ -32,7 +32,7 @@ final class Redirections {
     }
 
     /** @return the address that has the file after following the redirections of {@code url}; itself if it is not http or https */
-    static URL finalAddressOf(URL url) throws IOException {
+    public static URL finalAddressOf(URL url) throws IOException {
         return finalAddressOf(url, Redirections::askTheServer);
     }
 

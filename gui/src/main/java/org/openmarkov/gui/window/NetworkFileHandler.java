@@ -267,7 +267,7 @@ public class NetworkFileHandler {
         if (source.isSpecific()) {
             List<String> schemaProblems = FormatManager.getInstance().schemaProblems(switch (source) {
                 case NetworkEditorPanel.NetworkSource.SourceFile sourceFile -> sourceFile.file().toURI().toURL();
-                case NetworkEditorPanel.NetworkSource.SourceURL sourceURL -> sourceURL.url();
+                case NetworkEditorPanel.NetworkSource.SourceURL sourceURL -> sourceURL.finalUrl();
                 case NetworkEditorPanel.NetworkSource.NoSource noSource -> null;
             });
             if (!schemaProblems.isEmpty()) {
