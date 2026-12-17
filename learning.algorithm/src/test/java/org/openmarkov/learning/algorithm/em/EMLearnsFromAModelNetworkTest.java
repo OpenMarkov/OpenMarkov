@@ -23,6 +23,8 @@ import org.openmarkov.core.model.network.potential.UncertainTablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.canonical.ICIPotential;
 import org.openmarkov.core.model.network.potential.canonical.MaxPotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.learning.core.LearningManager;
 import org.openmarkov.learning.core.util.ModelNetUse;
 
@@ -243,6 +245,32 @@ class EMLearnsFromAModelNetworkTest {
                 assertEquals(presentWithH1 ? 0.9 : 0.1, table(learned, "X" + i)[3], 0.01);
             }
         }
+    }
+
+    /** The tree of X asks for A, and only when A is present for B. No case has A present and B absent. */
+    @Test void aRelationGivenAsATreeIsLearnedAsATable() throws Exception {
+        ProbNet model = new ProbNet();
+        Variable a = new Variable("A", "absent", "present");
+        Variable b = new Variable("B", "absent", "present");
+        Variable x = new Variable("X", "absent", "present");
+        addNode(model, a, List.of(), 0.5, 0.5);
+        addNode(model, b, List.of(), 0.5, 0.5);
+        model.addNode(x, NodeType.CHANCE);
+        model.addLink(b, x, true);
+        model.addLink(a, x, true);
+        PotentialRole role = PotentialRole.CONDITIONAL_PROBABILITY;
+        model.getNode(x).setPotential(new TreeADDPotential(List.of(x, b, a), a, role, List.of(
+                new TreeADDBranch(List.of(a.getStates()[0]), new TablePotential(List.of(x), role, new double[] {0.5, 0.5})),
+                new TreeADDBranch(List.of(a.getStates()[1]),
+                                  new TablePotential(List.of(x, b), role, new double[] {0.6, 0.4, 0.2, 0.8})))));
+        CaseDatabase database = new CaseDatabase(List.of(new Variable("A", "absent", "present"),
+                new Variable("B", "absent", "present"), new Variable("X", "absent", "present")),
+                new int[][] {{0, 0, 0}, {0, 0, 0}, {0, 0, 0}, {0, 0, 1}, {0, 1, 1}, {1, 1, 0}, {1, 1, 1}});
+
+        TablePotential learned = (TablePotential) learn(database, model, 0).getNode("X").getPotential();
+
+        assertEquals(List.of("X", "B", "A"), learned.getVariables().stream().map(Variable::getName).toList());
+        assertArrayEquals(new double[] {0.75, 0.25, 0, 1, 0.6, 0.4, 0.5, 0.5}, learned.getValues(), 1e-12);
     }
 
     @Test void theDistributionsOfTheOldNumbersAreNotKept() throws Exception {

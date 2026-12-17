@@ -69,6 +69,8 @@ import java.util.concurrent.Callable;
  * Starting point: the tables of the network. If after the first iteration the data do not tell apart the states of a
  * variable without values in the database, the tables of its children are changed at random, always in the same way.
  * <p>
+ * The canonical models are learned as such; any other relation that is not a table is replaced by the table learned.
+ * <p>
  * Only parametric learning is implemented; structural EM ({@code getBestEdit},
  * {@code getNextEdit}) returns null.
  *
@@ -201,9 +203,9 @@ public class EMAlgorithm extends LearningAlgorithm {
         List<TablePotential> potentials = new ArrayList<>();
         Map<ICIPotential, List<TablePotential>> iciSubpotentials = new IdentityHashMap<>();
         Map<ICIPotential, TablePotential> leakyPotentials = new IdentityHashMap<>();
-        List<TablePotential> tablesOfUniformNodes = new ArrayList<>();
+        List<TablePotential> tablesOfOtherRelations = new ArrayList<>();
         ProbNet expandedNet = adaptNetwork(probNet, potentials, iciSubpotentials, leakyPotentials,
-                                           tablesOfUniformNodes);
+                                           tablesOfOtherRelations);
         
         // Keyed by identity: potentials hash the way they compare, and two potentials holding the
         // same numbers must still be told apart as two sets of parameters to learn.
@@ -290,8 +292,8 @@ public class EMAlgorithm extends LearningAlgorithm {
                 uncertainTable.setUncertainValues(null);
             }
         }
-        // The tables learned for the uniform nodes exist only in the copy: give them to the network returned
-        for (TablePotential table : tablesOfUniformNodes) {
+        // The tables learned for the relations that were not tables exist only in the copy: give them to the network returned
+        for (TablePotential table : tablesOfOtherRelations) {
             probNet.getNode(table.getVariable(0)).setPotential(table);
         }
         
@@ -401,16 +403,17 @@ public class EMAlgorithm extends LearningAlgorithm {
     }
     
     /**
-     * Returns a copy of the network, sharing its potentials, in which each uniform potential is replaced
-     * by a uniform table and each ICI potential is expanded into one node per noisy table (plus the leaky
-     * node, if any). Fills {@code potentials} with the tables to learn, {@code iciSubpotentials} with the
+     * Returns a copy of the network, sharing its potentials, in which each ICI potential is expanded into one
+     * node per noisy table (plus the leaky node, if any), and any other potential that is not a table, such as
+     * a uniform one or a tree, is replaced by its table. Fills {@code potentials} with the tables to learn, {@code iciSubpotentials} with the
      * noisy tables of each ICI potential, {@code leakyPotentials} with its leak table, if any, and
-     * {@code tablesOfUniformNodes} with the tables that replace uniform potentials.
+     * {@code tablesOfOtherRelations} with the tables that replace other potentials.
      */
     private static ProbNet adaptNetwork(ProbNet probNet, List<TablePotential> potentials,
                                         Map<ICIPotential, List<TablePotential>> iciSubpotentials,
                                         Map<ICIPotential, TablePotential> leakyPotentials,
-                                        List<TablePotential> tablesOfUniformNodes) {
+                                        List<TablePotential> tablesOfOtherRelations)
+            throws NonProjectablePotentialException {
         ProbNet expandedNet = probNet.copy();
         for (Potential potential : expandedNet.getPotentials()) {
             if (potential.getPotentialRole() == PotentialRole.CONDITIONAL_PROBABILITY) {
@@ -422,9 +425,7 @@ public class EMAlgorithm extends LearningAlgorithm {
                         // (setUniform()), which is exactly the EM starting point we want.
                         TablePotential newPotential = new TablePotential(uniformPotential.getVariables(),
                                                                          uniformPotential.getPotentialRole());
-                        potentials.add(newPotential);
-                        tablesOfUniformNodes.add(newPotential);
-                        expandedNet.getNode(potential.getVariable(0)).setPotential(newPotential);
+                        replaceRelation(expandedNet, newPotential, potentials, tablesOfOtherRelations);
                     }
                     case ICIPotential iciPotential -> {
                         List<TablePotential> noisyPotentials = iciPotential.getNoisyPotentials();
@@ -453,12 +454,20 @@ public class EMAlgorithm extends LearningAlgorithm {
                         expandedNet.getNode(conditioningVariable).setPotential(iciPotential.getFFunctionPotential());
                     }
                     case TablePotential tablePotential -> potentials.add(tablePotential);
-                    default -> {
-                    }
+                    default -> replaceRelation(expandedNet, new TablePotential(potential.getVariables(),
+                                                       potential.getPotentialRole(), potential.getCPT().getValues()),
+                                               potentials, tablesOfOtherRelations);
                 }
             }
         }
         return expandedNet;
+    }
+    
+    private static void replaceRelation(ProbNet expandedNet, TablePotential table, List<TablePotential> potentials,
+                                        List<TablePotential> tablesOfOtherRelations) {
+        potentials.add(table);
+        tablesOfOtherRelations.add(table);
+        expandedNet.getNode(table.getVariable(0)).setPotential(table);
     }
     
     /**
