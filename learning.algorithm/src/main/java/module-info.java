@@ -28,8 +28,8 @@ open module org.openmarkov.learning.algorithm {
     exports org.openmarkov.learning.algorithm.scoreAndSearch;
 
     provides org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription with
-            org.openmarkov.learning.algorithm.em.EMDescription,
             org.openmarkov.learning.algorithm.hillclimbing.HillClimbingDescription,
+            //org.openmarkov.learning.algorithm.em.EMDescription,
             org.openmarkov.learning.algorithm.naivebayes.NaiveBayesDescription,
             org.openmarkov.learning.algorithm.nbderived.fanb.ForestAugmentedNBDescription,
             org.openmarkov.learning.algorithm.nbderived.kdb.KDBDescription,
