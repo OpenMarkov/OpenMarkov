@@ -66,6 +66,11 @@ public class KDBAlgorithm extends DiscriminativeAlgorithm {
         unconditionedMetric.init(probNet, caseDatabase);
     }
     
+    @Override public void stopListening() {
+        super.stopListening();
+        unconditionedMetric.stopListening();
+    }
+    
     /**
      * Creates the algorithm and initializes {@code unconditioned} with the network and the database.
      *

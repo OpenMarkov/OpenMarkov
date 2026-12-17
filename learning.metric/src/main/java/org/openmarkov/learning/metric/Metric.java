@@ -95,6 +95,14 @@ public abstract class Metric implements PNEditListener {
     }
     
     /**
+     * Stops following the edits of the network, once the scores are no longer needed: from then on the cached
+     * scores are not kept up to date.
+     */
+    public void stopListening() {
+        probNet.getPNESupport().removeListener(this);
+    }
+    
+    /**
      * Scores the node based on a table potential with the absolute
      * frequencies of the values of the child node given the parent nodes.
      *

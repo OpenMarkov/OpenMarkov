@@ -334,6 +334,10 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
     // The guards below (lastColliderEdit / phase != INITIAL_PHASE) prevent
     // sub-edit notifications from overriding the phase set by the compound handler.
 
+    @Override public void stopListening() {
+        probNet.getPNESupport().removeListener(this);
+    }
+    
     @Override public void afterEditExecutes(@UnknownNullability PNEdit edit) {
         if (edit instanceof RemoveLinkEdit removeLinkEdit) {
             skeleton.onEditExecuted(removeLinkEdit);

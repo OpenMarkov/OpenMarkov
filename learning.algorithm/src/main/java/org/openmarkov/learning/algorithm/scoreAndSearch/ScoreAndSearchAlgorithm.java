@@ -44,4 +44,8 @@ public abstract class ScoreAndSearchAlgorithm extends LearningAlgorithm {
 		this.metric.init(probNet, caseDatabase);
 	}
 
+	@Override public void stopListening() {
+		metric.stopListening();
+	}
+
 }

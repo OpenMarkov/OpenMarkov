@@ -59,6 +59,11 @@ public class ForestAugmentedNBAlgorithm extends DiscriminativeAlgorithm {
         this.unconditionedMetric.init(probNet, caseDatabase);
     }
     
+    @Override public void stopListening() {
+        super.stopListening();
+        unconditionedMetric.stopListening();
+    }
+    
     
     @Override public LearningEditMotivation getMotivation(PNEdit edit) {
         return new ScoreEditMotivation(

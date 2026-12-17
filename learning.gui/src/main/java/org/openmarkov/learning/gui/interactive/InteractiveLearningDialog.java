@@ -68,7 +68,8 @@ public class InteractiveLearningDialog extends JDialog
     
     /**
      * Creates the dialog for the learning of {@code learningManager}: turns on undo in the learned network
-     * and follows its edits. The dialog closes when the network of {@code networkPanel} is closed.
+     * and follows its edits until the dialog is closed. The dialog closes when the network of {@code networkPanel}
+     * is closed.
      */
     public InteractiveLearningDialog(JFrame parent, boolean modal, LearningManager learningManager, NetworkEditorPanel networkPanel) {
         super(parent, modal);
@@ -332,10 +333,9 @@ public class InteractiveLearningDialog extends JDialog
         try {
             if (!learningFinished) {
                 learningManager.learnFromTheCurrentState();
-                this.setVisible(false);
             }
         } finally {
-            this.setVisible(false);
+            dispose();
         }
     }//GEN-LAST:event_btnRunActionPerformed
     
@@ -351,6 +351,13 @@ public class InteractiveLearningDialog extends JDialog
         }
         updateUI();
     }//GEN-LAST:event_btnNextPhaseActionPerformed
+    
+    /** Closes the dialog: from then on, neither the dialog nor the algorithm follows the edits of the learned network. */
+    @Override public void dispose() {
+        learningManager.getLearnedNet().getPNESupport().removeListener(this);
+        learningManager.getLearningAlgorithm().stopListening();
+        super.dispose();
+    }
     
     @Override
     public void editionPerformed(EditionEvent editionEvent) throws DoEditException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, CannotNormalizePotentialException, ConstraintViolatedException {

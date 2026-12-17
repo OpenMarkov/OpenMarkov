@@ -210,7 +210,11 @@ public class NetEvaluator {
     private double calculateScore(MeasureType type) {
         Metric metric = type.newMetric();
         metric.init(probNet, caseDatabase);
-        return metric.getScore();
+        try {
+            return metric.getScore();
+        } finally {
+            metric.stopListening();
+        }
     }
 
     // -------------------------------------------------------------------------

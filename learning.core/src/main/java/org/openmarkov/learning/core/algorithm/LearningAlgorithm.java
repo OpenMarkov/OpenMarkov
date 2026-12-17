@@ -132,6 +132,14 @@ public abstract class LearningAlgorithm {
     }
     
     /**
+     * Stops following the edits of the network, once the learning is over and the network is left to the user.
+     * Does nothing here; the algorithms that follow the edits override it.
+     */
+    public void stopListening() {
+        // Nothing follows the edits here
+    }
+    
+    /**
      * Prepares the algorithm before learning starts. Does nothing here; subclasses override it.
      */
     public void init(ModelNetUse modelNetUse) {

@@ -148,17 +148,27 @@ public class LearningManager {
     }
     
     /**
-     * Main method to launch the learning process.
+     * Main method to launch the learning process. Once it is over, the algorithm no longer follows the edits of the
+     * learned network.
      */
     public void learn() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
-        learningAlgorithm.run(modelNetUse);
+        try {
+            learningAlgorithm.run(modelNetUse);
+        } finally {
+            learningAlgorithm.stopListening();
+        }
     }
     
     /**
-     * Goes on learning from the network as it is, as the «Finish» button of the interactive learning does.
+     * Goes on learning from the network as it is, as the «Finish» button of the interactive learning does. Once it
+     * is over, the algorithm no longer follows the edits of the learned network.
      */
     public void learnFromTheCurrentState() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
-        learningAlgorithm.runFromTheCurrentState();
+        try {
+            learningAlgorithm.runFromTheCurrentState();
+        } finally {
+            learningAlgorithm.stopListening();
+        }
     }
     
     /**
