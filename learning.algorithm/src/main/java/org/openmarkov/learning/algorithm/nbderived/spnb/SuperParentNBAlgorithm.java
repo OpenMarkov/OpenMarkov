@@ -102,10 +102,10 @@ public class SuperParentNBAlgorithm extends DiscriminativeAlgorithm {
     
     
     /**
-     * Returns a link from the superparent with the highest accuracy to an orphan, and marks it as considered: with
-     * {@code onlyPositiveEdits}, the link that most improves the accuracy of the network as it is, if any. When the
-     * algorithm was created with {@code sp} true, it returns instead the links from that superparent to all the
-     * orphans, as one edit, provided the network has no superparent yet.
+     * Returns the link from the superparent with the highest accuracy to the orphan that gives the highest accuracy,
+     * and marks it as considered; with {@code onlyPositiveEdits}, only if it improves the accuracy of the network as
+     * it is. When the algorithm was created with {@code sp} true, it returns instead the links from that superparent
+     * to all the orphans, as one edit, provided the network has no superparent yet.
      *
      * @return the edit with its accuracy, or {@code null} if there is none
      */
@@ -124,7 +124,7 @@ public class SuperParentNBAlgorithm extends DiscriminativeAlgorithm {
         // The superparent is the candidate with the highest accuracy; what it adds must beat the current classifier
         while (true) {
             double bestParentScore = Double.NEGATIVE_INFINITY;
-            double bestPartialScore = currentAccuracy;
+            double bestPartialScore = onlyPositiveEdits ? currentAccuracy : Double.NEGATIVE_INFINITY;
             BaseLinkEdit bestEdit = null;
             Node bestParent = null;
             AddLinkEdit bestParentLink = null;
@@ -176,7 +176,7 @@ public class SuperParentNBAlgorithm extends DiscriminativeAlgorithm {
 
                 if (!isEditAlreadyConsidered(addLink) && !isBlocked(addLink)
                         && (!onlyAllowedEdits || addLink.getNodeFrom() == getRootNode() || isAllowed(addLink))
-                        && (addScore > bestPartialScore || !onlyPositiveEdits)
+                        && addScore > bestPartialScore
                 ) {
                     bestEdit = addLink;
                     bestPartialScore = addScore;
