@@ -19,9 +19,9 @@ import java.awt.event.HierarchyEvent;
 import java.io.File;
 
 /**
- * File chooser for case databases. When shown, it starts in the folder of the last database opened, selects the
- * filter of the extension of the file already chosen or, if none matches, of the last extension used, and puts the
- * keyboard focus on the list of files.
+ * File chooser for case databases. When shown, it starts in the folder of the last database opened, or of the last
+ * one saved if it is shown to save, selects the filter of the extension of the file already chosen or, if none
+ * matches, of the last extension used, and puts the keyboard focus on the list of files.
  */
 public abstract class CommonDBOMFileChooser extends OMFileChooser {
     
@@ -81,7 +81,7 @@ public abstract class CommonDBOMFileChooser extends OMFileChooser {
      */
     @Override
     public int showSaveDialog(Component parent) {
-        setCurrentDirectory(UserPreferences.LATEST_OPEN_DATASET_DIRECTORY.get());
+        setCurrentDirectory(UserPreferences.LATEST_SAVED_DATASET_DIRECTORY.get());
         autoPickFilter();
         int result = super.showSaveDialog(parent);
         if (result == JFileChooser.APPROVE_OPTION) {
