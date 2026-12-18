@@ -56,7 +56,7 @@ NodeExpansion                      -- -- -- -- -- -- -- m- m- m- -- -- -- -- -- 
 NodeContraction                    -- -- -- -- -- -- -- m- M- m- -- -- -- -- -- -- -- -- m- -- -- -- --
 NodeRemoveAllFindings              -- -- -- -- -- -- -- m- m- m- -- -- -- -- -- -- -- -- m- -- -- -- --
 ZoomIn                             -t -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -t
-ZoomOut                            -t -t -t -t -t -t -t -t -t -t -t -t -t -t -T -T -t -t -t -t -T -T -t
+ZoomOut                            -t -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -t
 ClipboardCut                       m- mt MT MT mt mt mt m- m- m- mt mt MT MT m- mt mt MT m- mt MT MT m-
 ClipboardCopy                      m- mt MT MT mt mt mt m- M- m- mt mt MT MT m- mt mt MT m- mt MT MT m-
 ClipboardPaste                     m- mt mt mt mt mt mt m- m- m- mt mt mt mt m- mt mt MT m- mt mt mt m-
@@ -72,11 +72,10 @@ Help.About                         M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- 
 Buttons of the toolbars without a command, by their name
 
 ChanceCreationMode                 -- -T -T -T -T -T -T -- -- -- -T -T -T -T -- -T -T -T -- -T -T -T --
-DecisionCreationMode               -- -t -t -t -t -t -t -- -- -- -T -T -T -T -- -T -t -t -- -T -T -T --
-EventCreationMode                  -- -t -t -t -t -t -t -- -- -- -T -t -t -t -- -t -t -t -- -T -t -t --
+DecisionCreationMode               -- -- -- -- -- -- -- -- -- -- -- -T -T -T -- -T -- -- -- -- -T -T --
 LinkCreationMode                   -- -T -T -T -T -T -T -- -- -- -T -T -T -T -- -T -T -T -- -T -T -T --
 ObjectSelectionMode                -- -T -T -T -T -T -T -- -- -- -T -T -T -T -- -T -T -T -- -T -T -T --
-UtilityCreationMode                -- -t -t -t -t -t -t -- -- -- -T -T -T -T -- -T -t -t -- -T -T -T --
+UtilityCreationMode                -- -- -- -- -- -- -- -- -- -- -- -T -T -T -- -T -- -- -- -- -T -T --
 
 Texts of the options whose text changes
 

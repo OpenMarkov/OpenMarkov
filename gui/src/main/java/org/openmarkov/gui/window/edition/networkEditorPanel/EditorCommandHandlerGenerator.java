@@ -660,23 +660,9 @@ public class EditorCommandHandlerGenerator {
                 
                 
                 BindingCommandGroup.of(Bindings.General.OPEN_CONTEXTUAL_MENU, Binding.MeetCondition.ON_GAIN, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_PRESSED))
-                                   .withAction((e, _) -> {
-                                       VisualElement selectedElement = this.visualNetwork.getElementInPosition(this.cursorPosition, this.graphics);
-                                       ContextualMenu contextualMenu;
-                                       if (selectedElement != null) {
-                                           contextualMenu = this.getContextualMenu(selectedElement, this.networkEditorPanel);
-                                           if (!this.visualNetwork.isSelected(selectedElement)) {
-                                               this.visualNetwork.setSelectedAllObjects(false);
-                                           }
-                                           this.visualNetwork.setSelectionOfElement(selectedElement, true);
-                                       } else {
-                                           boolean canBeExpanded = this.networkEditorPanel.getNetworkEditorPanel()
-                                                                                          .getProbNet()
-                                                                                          .thereAreTemporalNodes();
-                                           contextualMenu = this.contextualMenuFactory.getNetworkContextualMenu(canBeExpanded);
-                                       }
-                                       contextualMenu.show(this.networkEditorPanel, e.getX(), e.getY());
-                                   }),
+                                   .withAction((e, _) -> contextualMenuOf(
+                                           this.visualNetwork.getElementInPosition(this.cursorPosition, this.graphics))
+                                           .show(this.networkEditorPanel, e.getX(), e.getY())),
                 
                 BindingCommandGroup.of(Bindings.Network.MOVE_NODE_MOUSE, Binding.MeetCondition.HELD, false, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_DRAGGED, BindingCommandGroup.OnEvent.MOUSE_MOVED))
                                    .processIf((_, _) -> switch (this.selectionState) {
@@ -839,6 +825,23 @@ public class EditorCommandHandlerGenerator {
                        .orElse(null);
     }
     
+    /**
+     * Returns the contextual menu of {@code element}, which is left selected (alone, if it was not selected), or the
+     * contextual menu of the network when {@code element} is null.
+     */
+    public ContextualMenu contextualMenuOf(@Nullable VisualElement element) {
+        if (element == null) {
+            boolean canBeExpanded = this.networkEditorPanel.getNetworkEditorPanel().getProbNet().thereAreTemporalNodes();
+            return this.contextualMenuFactory.getNetworkContextualMenu(canBeExpanded);
+        }
+        ContextualMenu contextualMenu = this.getContextualMenu(element, this.networkEditorPanel);
+        if (!this.visualNetwork.isSelected(element)) {
+            this.visualNetwork.setSelectedAllObjects(false);
+        }
+        this.visualNetwork.setSelectionOfElement(element, true);
+        return contextualMenu;
+    }
+
     public VisualNode createNode(ProbNet currentNetwork, NodeType nodeType, Point2D.Double position, NetworkEditorPanel networkEditorPanel) {
         HashSet<String> existingNames = new HashSet<>();
         for (Node node : currentNetwork.getNodes()) {

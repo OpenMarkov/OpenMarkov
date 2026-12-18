@@ -21,6 +21,9 @@ import org.openmarkov.core.model.network.Point2D;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.configuration.UserPreference;
+import org.openmarkov.gui.graphic.VisualElement;
+import org.openmarkov.gui.graphic.VisualLink;
+import org.openmarkov.gui.graphic.VisualNode;
 import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.MainPanel;
@@ -42,6 +45,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Comparator;
 import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -53,8 +57,9 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.fail;
 
 /**
- * Checks, against a recorded table, which options of the main menu and of the toolbars are enabled in each situation
- * of the main window, the texts of the options whose text changes and the toggle buttons that are pressed.
+ * Checks, against recorded tables, which options of the main menu, of the toolbars and of the contextual menus are
+ * enabled in each situation of the main window, the texts of the options whose text changes and the toggle buttons
+ * that are pressed.
  *
  * @author Manuel Arias
  */
@@ -63,6 +68,7 @@ import static org.junit.jupiter.api.Assertions.fail;
 class TheOptionsOfTheMenusInEachSituationTest {
 
     private static final String RECORDED = "/gui/options-by-situation.txt";
+    private static final String RECORDED_CONTEXTUAL = "/gui/contextual-menus-by-situation.txt";
 
     /** The options whose text depends on the situation. */
     private static final List<ActionCommands> WITH_TEXT = List.of(ActionCommands.CHANGE_TO_EDITION_MODE,
@@ -91,10 +97,7 @@ class TheOptionsOfTheMenusInEachSituationTest {
 
     @Test @Timeout(value = 3, unit = TimeUnit.MINUTES)
     void theOptionsOfEachSituationAreTheRecordedOnes() throws Exception {
-        closeEverything();
-        NetworkEditorPanel bn = open("bn/BN-two-diseases.pgmx");
-        onTheWindow(() -> bn.getClipboardAssistant().copyToClipboard(null));
-        closeEverything();
+        NetworkEditorPanel bn = startFromAKnownState();
         record("no network open");
 
         NetworkEditorPanel bayesian = open("bn/BN-two-diseases.pgmx");
@@ -159,16 +162,124 @@ class TheOptionsOfTheMenusInEachSituationTest {
         onTheWindow(() -> bn.getClipboardAssistant().copyToClipboard(null));
         record("no network open, after closing the last tab");
 
-        String actual = table();
-        URL recorded = getClass().getResource(RECORDED);
+        compare(RECORDED, table());
+    }
+
+    @Test @Timeout(value = 3, unit = TimeUnit.MINUTES)
+    void theContextualMenusOfEachSituationAreTheRecordedOnes() throws Exception {
+        startFromAKnownState();
+        StringBuilder text = new StringBuilder(
+                "The options of each contextual menu: M enabled, m disabled, then its command and its text.\n");
+
+        NetworkEditorPanel bayesian = open("bn/BN-two-diseases.pgmx");
+        text.append(contextualMenu("Bayesian network, edition mode: the network", bayesian, null));
+        text.append(contextualMenu("Bayesian network, edition mode: a node", bayesian, node(bayesian, "Disease 1")));
+        text.append(contextualMenu("Bayesian network, edition mode: a link", bayesian, firstLink(bayesian)));
+        deselect(bayesian);
+        select(bayesian, "Disease 1");
+        act(ActionCommands.CLIPBOARD_COPY);
+        deselect(bayesian);
+        text.append(contextualMenu("Bayesian network, edition mode, after copying a node: the network", bayesian, null));
+        act(ActionCommands.CHANGE_WORKING_MODE);
+        text.append(contextualMenu("Bayesian network, inference mode: the network", bayesian, null));
+        text.append(contextualMenu("Bayesian network, inference mode: a node", bayesian, node(bayesian, "Disease 1")));
+        text.append(contextualMenu("Bayesian network, inference mode: a link", bayesian, firstLink(bayesian)));
+        closeEverything();
+
+        NetworkEditorPanel diagram = open("id/ID-decide-test.pgmx");
+        text.append(contextualMenu("influence diagram, edition mode: the network", diagram, null));
+        text.append(contextualMenu("influence diagram, edition mode: a chance node", diagram, node(diagram, "Disease")));
+        text.append(contextualMenu("influence diagram, edition mode: a decision", diagram, node(diagram, "Therapy")));
+        text.append(contextualMenu("influence diagram, edition mode: a utility", diagram, node(diagram, "Health state")));
+        text.append(contextualMenu("influence diagram, edition mode: a link", diagram, firstLink(diagram)));
+        deselect(diagram);
+        act(ActionCommands.CHANGE_WORKING_MODE);
+        text.append(contextualMenu("influence diagram, inference mode: a decision", diagram, node(diagram, "Therapy")));
+        text.append(contextualMenu("influence diagram, inference mode: a utility", diagram, node(diagram, "Health state")));
+        closeEverything();
+
+        NetworkEditorPanel markov = open("mid/MID-dmhee-2.5.pgmx");
+        String state = markov.getProbNet().getNodes().stream().map(Node::getName)
+                             .filter(name -> name.startsWith("State")).sorted().toList().getLast();
+        text.append(contextualMenu("Markov influence diagram, edition mode: the network", markov, null));
+        text.append(contextualMenu("Markov influence diagram, edition mode: a temporal node", markov, node(markov, state)));
+        closeEverything();
+
+        NetworkEditorPanel dan = open("dan/DAN-one-decision.pgmx");
+        text.append(contextualMenu("decision analysis network, edition mode: a decision", dan, node(dan, "D")));
+        text.append(contextualMenu("decision analysis network, edition mode: a link", dan, firstLink(dan)));
+        closeEverything();
+        onTheWindow(() -> bayesian.getClipboardAssistant().copyToClipboard(null));
+
+        compare(RECORDED_CONTEXTUAL, text.toString());
+    }
+
+    /** Fails, showing the lines that differ, if {@code actual} is not the text of the recorded resource. */
+    private void compare(String resource, String actual) throws Exception {
+        URL recorded = getClass().getResource(resource);
         String expected = recorded == null ? "" : Files.readString(Path.of(recorded.toURI()), StandardCharsets.UTF_8)
                                                        .replace("\r\n", "\n");
         if (!expected.equals(actual)) {
-            Path written = Files.writeString(Files.createTempFile("options-by-situation", ".txt"), actual,
-                                             StandardCharsets.UTF_8);
-            fail("The options of the window are not the recorded ones (" + RECORDED + "). What the window shows now "
+            String name = Path.of(resource).getFileName().toString().replace(".txt", "");
+            Path written = Files.writeString(Files.createTempFile(name, ".txt"), actual, StandardCharsets.UTF_8);
+            fail("The options of the window are not the recorded ones (" + resource + "). What the window shows now "
                  + "is in " + written + "\n" + differences(expected, actual));
         }
+    }
+
+    /**
+     * Leaves the window without networks, with an empty clipboard and with the texts that an option keeps from the
+     * last node selected set by a chance node, so that the tables do not depend on the tests run before.
+     */
+    private NetworkEditorPanel startFromAKnownState() throws Exception {
+        closeEverything();
+        NetworkEditorPanel network = open("bn/BN-two-diseases.pgmx");
+        select(network, "Disease 1");
+        deselect(network);
+        onTheWindow(() -> network.getClipboardAssistant().copyToClipboard(null));
+        closeEverything();
+        return network;
+    }
+
+    // ── the contextual menus ──
+
+    /** The contextual menu that a right click on {@code element} (on the network, if null) builds, as text. */
+    private static String contextualMenu(String situation, NetworkEditorPanel network, VisualElement element)
+            throws Exception {
+        StringBuilder text = new StringBuilder("\n").append(situation).append('\n');
+        onTheWindow(() -> {
+            if (element == null) {
+                network.setSelectedAllObjects(false);
+            }
+            describe(network.editorInputHandler().contextualMenuOf(element).getComponents(), "  ", text);
+        });
+        return text.toString();
+    }
+
+    private static void describe(Component[] components, String indent, StringBuilder text) {
+        for (Component component : components) {
+            if (component instanceof JMenuItem item && item.isVisible()) {
+                text.append(indent).append(item.isEnabled() ? "M " : "m ")
+                    .append(String.format("%-36s", item instanceof JMenu ? "(menu)" : item.getActionCommand()))
+                    .append(item.getText()).append('\n');
+                if (item instanceof JMenu menu) {
+                    describe(menu.getMenuComponents(), indent + "    ", text);
+                }
+            }
+        }
+    }
+
+    private static VisualNode node(NetworkEditorPanel network, String name) {
+        return network.getVisualNetwork().getAllNodes().stream()
+                      .filter(visualNode -> visualNode.getNode().getName().equals(name)).findFirst().orElseThrow();
+    }
+
+    /** The link of the network that comes first by the names of its nodes. */
+    private static VisualLink firstLink(NetworkEditorPanel network) {
+        return network.getVisualNetwork().getVisualLinks().stream()
+                      .min(Comparator.comparing((VisualLink link) -> link.getSourceNode().getNode().getName() + " -> "
+                                                                     + link.getDestinationNode().getNode().getName()))
+                      .orElseThrow();
     }
 
     // ── the table ──
@@ -304,8 +415,12 @@ class TheOptionsOfTheMenusInEachSituationTest {
         return null;
     }
 
+    /** The buttons inside {@code container} that are not hidden. */
     private static void collect(Container container, List<AbstractButton> found) {
         for (Component component : container.getComponents()) {
+            if (!component.isVisible()) {
+                continue;
+            }
             if (component instanceof AbstractButton button) {
                 found.add(button);
             }
@@ -332,8 +447,8 @@ class TheOptionsOfTheMenusInEachSituationTest {
     }
 
     /**
-     * Opens a copy of a network of the repository as File > Open does, and returns its editor. The copy does not ask
-     * for its comment to be shown when it opens, which would stop the test at a dialog.
+     * Opens a copy of a network of the repository as File > Open does, sets its zoom to 100 % and returns its editor.
+     * The copy does not ask for its comment to be shown when it opens, which would stop the test at a dialog.
      */
     private NetworkEditorPanel open(String network) throws Exception {
         Path file = folder.resolve(Path.of(network).getFileName().toString());
@@ -345,8 +460,13 @@ class TheOptionsOfTheMenusInEachSituationTest {
         }
         File toOpen = file.toFile();
         MainPanel mainPanel = MainGUI.INSTANCE.mainPanel;
-        onTheWindow(() -> mainPanel.getMainPanelListenerAssistant().getNetworkFileHandler().openNetworkSource(
-                new NetworkEditorPanel.NetworkSource.SourceFile(toOpen)));
+        onTheWindow(() -> {
+            mainPanel.getMainPanelListenerAssistant().getNetworkFileHandler().openNetworkSource(
+                    new NetworkEditorPanel.NetworkSource.SourceFile(toOpen));
+            // A network opens with the zoom that fits it in the window, which depends on the screen
+            mainPanel.getMainPanelListenerAssistant().actionPerformed(new ActionEvent(
+                    MainGUI.INSTANCE, ActionEvent.ACTION_PERFORMED, ActionCommands.getZoomActionCommandValue(1)));
+        });
         return mainPanel.getMainPanelMenuAssistant().getCurrentNetworkEditorPanel();
     }
 
