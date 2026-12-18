@@ -22,6 +22,7 @@ import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.configuration.UserPreference;
 import org.openmarkov.gui.window.MainGUI;
+import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
 import javax.swing.AbstractButton;
@@ -78,7 +79,7 @@ class ANumberOfCasesThatIsNotValidIsRefusedBeforeAskingWhereToSaveTest {
                 }
             };
             tab.set(MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().createNewFrame(net));
-            window.set(new DBGeneratorGUI(MainGUI.INSTANCE));
+            window.set(new DBGeneratorGUI(MainGUI.INSTANCE, MainPanel.getCurrentProbNet()));
             set(window.get(), "caseDBFileChooser", cancelling);
             ((AbstractButton) get(window.get(), "fromOpenMarkovRadioButton")).doClick();
             ((JComboBox<?>) get(window.get(), "caseNumber")).setSelectedItem("abc");

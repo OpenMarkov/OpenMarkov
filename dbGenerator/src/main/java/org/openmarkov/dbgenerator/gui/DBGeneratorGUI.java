@@ -8,6 +8,7 @@
 package org.openmarkov.dbgenerator.gui;
 
 import org.apache.commons.io.FilenameUtils;
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.core.exception.ProbNetParserException;
 import org.openmarkov.core.exception.UnrecoverableException;
@@ -26,9 +27,6 @@ import org.openmarkov.gui.dialog.io.NetsIO;
 import org.openmarkov.gui.dialog.io.NetworkOMFileChooser;
 import org.openmarkov.gui.exception.CorruptNetworkFile;
 import org.openmarkov.gui.loader.element.OpenMarkovLogoIcon;
-import org.openmarkov.gui.window.MainGUI;
-import org.openmarkov.gui.window.MainPanel;
-import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
 import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
@@ -72,6 +70,8 @@ public class DBGeneratorGUI extends JDialog {
     private static JTextPane netFilePathTextPane;
     protected StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     private ProbNet net;
+    /** The network that was in front in the main window when this dialog was created, {@code null} if none. */
+    private final @Nullable ProbNet openNetwork;
     /**
      * Network loaded with «Open», used when «Load Net from file» is chosen.
      */
@@ -87,12 +87,14 @@ public class DBGeneratorGUI extends JDialog {
     private ButtonGroup netButtonGroup;
 
     /**
-     * Creates the modal dialog. If a network is open, the network of the selected tab is chosen; otherwise the user
-     * must open one from a file.
+     * Creates the modal dialog. If a network is open, it is chosen; otherwise the user must open one from a file.
+     *
+     * @param openNetwork the network in front in the main window, {@code null} if there is none
      */
-    public DBGeneratorGUI(JFrame parent) {
+    public DBGeneratorGUI(JFrame parent, @Nullable ProbNet openNetwork) {
         super(parent, true);
         this.parent = parent;
+        this.openNetwork = openNetwork;
         initComponents();
         caseDbManager = new CaseDatabaseManager();
         setIconImage(OpenMarkovLogoIcon.getUniqueInstance().getOpenMarkovLogoIconImage16());
@@ -101,9 +103,9 @@ public class DBGeneratorGUI extends JDialog {
         netButtonGroup = new ButtonGroup();
         netButtonGroup.add(fromFileRadioButton);
         netButtonGroup.add(fromOpenMarkovRadioButton);
-        boolean isOpenNet = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().getCurrentNetworkEditorPanel() != null;
+        boolean isOpenNet = openNetwork != null;
         if (isOpenNet) {
-            net = MainPanel.getCurrentProbNet();
+            net = openNetwork;
             generateButton.setEnabled(true);
         }
         fromOpenMarkovRadioButton.setEnabled(isOpenNet);
@@ -164,7 +166,7 @@ public class DBGeneratorGUI extends JDialog {
                 fromOpenMarkovRadioButtonActionPerformed(evt);
             }
         });
-        if (MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().getCurrentNetworkEditorPanel() == null) {
+        if (openNetwork == null) {
             fromOpenMarkovRadioButton.setEnabled(false);
         }
         netFilePathTextPane.setEditable(false);
@@ -350,9 +352,7 @@ public class DBGeneratorGUI extends JDialog {
     private void fromOpenMarkovRadioButtonActionPerformed(
             java.awt.event.ActionEvent evt) {// GEN-FIRST:event_fromOpenMarkovRadioButtonActionPerformed
         if (fromOpenMarkovRadioButton.isSelected()) {
-            NetworkEditorPanel networkPanel = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant()
-                    .getCurrentNetworkEditorPanel();
-            net = networkPanel.getProbNet();
+            net = openNetwork;
             loadNetButton.setEnabled(false);
             generateButton.setEnabled(net != null);
         }
