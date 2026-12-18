@@ -24,8 +24,6 @@ import java.util.Collection;
  */
 public class SelectiveNBAlgorithm extends DiscriminativeAlgorithm {
     
-    private double currentAccuracy = 0.0;
-
     private boolean forward;
 
     /**
@@ -71,17 +69,17 @@ public class SelectiveNBAlgorithm extends DiscriminativeAlgorithm {
     /**
      * Returns the addition (forward) or removal (backward) of a link from the class to a feature that gives the
      * highest accuracy, and marks it as considered; with {@code onlyPositiveEdits}, only if it does not lower the
-     * accuracy to beat. The accuracy of the edit returned becomes the accuracy to beat.
+     * accuracy of the network as it is.
      *
      * @return the edit with its accuracy, or {@code null} if there is none
      */
     @Override
     protected LearningEditProposal getOptimalEdit(boolean onlyAllowedEdits,
                                                   boolean onlyPositiveEdits) {
-        double bestPartialScore = !onlyAllowedEdits && !onlyPositiveEdits ? 0.0 : currentAccuracy;
+        ((Accuracy) metric).resetCache();
+        double bestPartialScore = onlyPositiveEdits ? metric.getScore() : Double.NEGATIVE_INFINITY;
         BaseLinkEdit bestEdit = null;
         LearningEditProposal bestEditProposal = null;
-        ((Accuracy) metric).resetCache();
 
         // In the order of the network, so that every run tries the candidates in the same order
         Collection<Node> candidates = (!forward) ? getRootNode().getChildren() :
@@ -103,8 +101,7 @@ public class SelectiveNBAlgorithm extends DiscriminativeAlgorithm {
                     && (!onlyAllowedEdits || isAllowed(edit))
                     // The first candidate must not worsen the accuracy; another one replaces it only if it is
                     // better, so the first one wins a tie
-                    && (bestEdit == null ? (addScore >= bestPartialScore || !onlyPositiveEdits)
-                                         : addScore > bestPartialScore)
+                    && (bestEdit == null ? addScore >= bestPartialScore : addScore > bestPartialScore)
             ) {
                 bestEdit = edit;
                 bestPartialScore = addScore;
@@ -113,7 +110,6 @@ public class SelectiveNBAlgorithm extends DiscriminativeAlgorithm {
         if (bestEdit != null) {
             bestEditProposal = LearningEditProposal.scored(bestEdit, bestPartialScore);
             markEditAsConsidered(bestEdit);
-            currentAccuracy = bestPartialScore;
         }
         return bestEditProposal;
     }

@@ -325,9 +325,9 @@ public class Accuracy extends Metric {
 
 
     /**
-     * Builds the folds (the first time) and the count tables. For a naive Bayes network, caches the accuracy after
-     * adding and after removing the link from the class to each feature; for an augmented network, takes the accuracy
-     * of the network as it is as its score.
+     * Builds the folds (the first time) and the count tables, and takes the accuracy of the network as it is as its
+     * score. For a naive Bayes network, also caches the accuracy after adding and after removing the link from the
+     * class to each feature.
      */
     @Override
     protected void initCache() {
@@ -361,6 +361,8 @@ public class Accuracy extends Metric {
                 RemoveLinkEdit remEdit = new RemoveLinkEdit(probNet, getRootNode().getVariable(), node.getVariable(), true);
                 cache.cacheScore(remEdit,  this.score(remEdit, false));
             });
+            cachedScore = computeNBNetAccuracy(probNet.getLinks().stream().map(Link::getTo).map(Node::getVariable)
+                                                      .collect(Collectors.toSet()));
         }
     }
 
