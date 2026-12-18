@@ -8,7 +8,6 @@ import org.openmarkov.gui.configuration.versionControl.Commit;
 import org.openmarkov.gui.dialog.common.CommonOptions;
 import org.openmarkov.gui.dialog.common.OptionDialog;
 import org.openmarkov.gui.window.MainGUI;
-import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.java.swing.ComponentUtilities;
 
 import javax.swing.BorderFactory;
@@ -144,6 +143,24 @@ public class UpdateHandler {
     }
     
     private static void askAndUpdate() {
+        if (!theUserAcceptsTheUpdate()) {
+            return;
+        }
+        switch (OperatingSystem.CURRENT_OS) {
+            case WINDOWS -> downloadForWindows();
+            case LINUX -> {
+            }
+            case OTHER -> {
+            }
+        }
+    }
+    
+    /**
+     * Asks whether to update now and, if so, whether to save each network with unsaved changes.
+     *
+     * @return whether the update goes on: the user said yes and cancelled none of the questions about saving
+     */
+    static boolean theUserAcceptsTheUpdate() {
         OptionDialog<CommonOptions.YesNo> yesNoOptionDialog = new OptionDialog<>(MainGUI.INSTANCE,
                                                                                  "New update",
                                                                                  "<html>A new experimental update has been found.<br><br>"
@@ -151,27 +168,14 @@ public class UpdateHandler {
                                                                                          + "Do you want to update?</html>",
                                                                                  CommonOptions.YesNo.class);
         if (yesNoOptionDialog.request(CommonOptions.YesNo.NO) != CommonOptions.YesNo.YES) {
-            return;
+            return false;
         }
-        
-        List<NetworkEditorPanel> networkEditors = MainGUI.INSTANCE.mainPanel.getNetworkEditors();
-        for (var networkEditor : networkEditors) {
-            try {
-                MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant()
-                                          .getNetworkFileHandler()
-                                          .requestUserToSaveNetworkIfNeccesary(networkEditor);
-            } catch (WriterException e) {
-                throw new UnrecoverableException(e);
-            }
-        }
-        
-        
-        switch (OperatingSystem.CURRENT_OS) {
-            case WINDOWS -> downloadForWindows();
-            case LINUX -> {
-            }
-            case OTHER -> {
-            }
+        try {
+            return MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant()
+                                             .getNetworkFileHandler()
+                                             .askToSaveEveryNetwork();
+        } catch (WriterException e) {
+            throw new UnrecoverableException(e);
         }
     }
     

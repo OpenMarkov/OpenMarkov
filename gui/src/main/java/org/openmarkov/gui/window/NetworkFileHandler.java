@@ -519,6 +519,20 @@ public class NetworkFileHandler {
     }
     
     /**
+     * Asks the user whether to save each network with unsaved changes, without closing any.
+     *
+     * @return {@code false} as soon as the user cancels a question or a network that was to be saved is not
+     */
+    public boolean askToSaveEveryNetwork() throws WriterException {
+        for (NetworkEditorPanel networkPanel : this.mainPanel.getNetworkEditors()) {
+            if (!requestUserToSaveNetworkIfNeccesary(networkPanel)) {
+                return false;
+            }
+        }
+        return true;
+    }
+    
+    /**
      * Closes all the tabs, asking the user whether to save each network with unsaved changes, and ends the program. If
      * the user keeps a tab open, the program goes on. When the user chose to restore the last session at startup, the
      * files and addresses of the networks that were open are saved for the next start.
