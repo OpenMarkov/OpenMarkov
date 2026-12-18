@@ -97,8 +97,7 @@ class InferenceHandler {
      * Puts {@code networkPanel} in {@code newWorkingMode} and updates the toolbars and menus. When
      * going from edition to inference mode with a temporal or multicriteria network, first shows the inference options
      * dialog; if the user cancels it, the editor stays in edition mode. In inference mode, the probabilities and
-     * utilities of the nodes are computed. The editor changes its mode only if the list of network editors of the
-     * {@link NetworkFileHandler} is not empty.
+     * utilities of the nodes are computed.
      */
     void setWorkingMode(NetworkEditorPanel networkPanel, NetworkEditorPanel.WorkingMode currentWorkingMode, NetworkEditorPanel.WorkingMode newWorkingMode) throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         boolean performInference = true;

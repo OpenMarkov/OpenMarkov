@@ -47,9 +47,7 @@ import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -68,7 +66,6 @@ public class MainPanelListenerAssistant extends WindowAdapter
         implements ActionListener, CommandListener, PropertyNames {
     
     private final MainPanel mainPanel;
-    private final List<NetworkEditorPanel> networkPanels;
     
     private final NetworkFileHandler fileHandler;
     private final InferenceHandler inferenceHandler;
@@ -78,10 +75,9 @@ public class MainPanelListenerAssistant extends WindowAdapter
     public MainPanelListenerAssistant(MainPanel mainPanel) {
         this.mainPanel = mainPanel;
         this.mainPanel.setName(mainPanel.getName());
-        this.networkPanels = new ArrayList<>();
         StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
         
-        this.fileHandler = new NetworkFileHandler(mainPanel, networkPanels, stringDatabase);
+        this.fileHandler = new NetworkFileHandler(mainPanel, stringDatabase);
         this.inferenceHandler = new InferenceHandler(mainPanel, fileHandler);
         this.editAndViewHandler = new EditAndViewHandler(mainPanel);
         registerCommands();
@@ -443,10 +439,6 @@ public class MainPanelListenerAssistant extends WindowAdapter
         return fileHandler.createNewFrame(probNet, null);
     }
     
-    /** Returns the list, not a copy, of the network editors that are open. */
-    public List<NetworkEditorPanel> getNetworkEditorPanels() {
-        return networkPanels;
-    }
     
     public boolean closePanel(EditorPanel panel) {
         return panel.close();

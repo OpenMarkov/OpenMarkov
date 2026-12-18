@@ -94,12 +94,10 @@ import java.util.List;
 public class NetworkFileHandler {
     
     private final MainPanel mainPanel;
-    private final List<NetworkEditorPanel> networkPanels;
     private final StringDatabase stringDatabase;
     
-    NetworkFileHandler(MainPanel mainPanel, List<NetworkEditorPanel> networkPanels, StringDatabase stringDatabase) {
+    NetworkFileHandler(MainPanel mainPanel, StringDatabase stringDatabase) {
         this.mainPanel = mainPanel;
-        this.networkPanels = networkPanels;
         this.stringDatabase = stringDatabase;
     }
     
@@ -135,7 +133,7 @@ public class NetworkFileHandler {
     
     /**
      * Opens {@code probNet} in a new tab, selects it and updates the menus for it; {@code networkFile}, if not
-     * {@code null}, is the file the network comes from. The editor is added to {@link #getNetworkEditorPanels()}.
+     * {@code null}, is the file the network comes from.
      *
      * @return the editor of the new tab
      */
@@ -151,7 +149,6 @@ public class NetworkFileHandler {
         networkPanel.getEditorPanel().getVisualNetwork().addSelectionListener(mainPanel.getMainPanelMenuAssistant());
         mainPanel.getMainPanelMenuAssistant().refresh();
         networkPanel.requestFocusInWindow();
-        networkPanels.add(networkPanel);
         return networkPanel;
     }
     
@@ -668,10 +665,6 @@ public class NetworkFileHandler {
     }
     
     // ── Helpers ───────────────────────────────────────────────────
-    
-    List<NetworkEditorPanel> getNetworkEditorPanels() {
-        return networkPanels;
-    }
     
     private static String getDirectoryFileName(String fileName) {
         return (new File(fileName)).getAbsolutePath();

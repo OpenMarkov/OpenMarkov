@@ -1364,11 +1364,10 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
     
     /**
-     * Closes the panel without asking whether to save its network: takes it out of the open networks, removes its tab,
-     * closes its decision tree windows and runs the actions added with {@link #onNetworkClose(Consumer)}.
+     * Closes the panel without asking whether to save its network: removes its tab, closes its decision tree windows
+     * and runs the actions added with {@link #onNetworkClose(Consumer)}.
      */
     public void closeWithoutAsking() {
-        MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().getNetworkEditorPanels().remove(this);
         super.close();
         new ArrayList<>(this.decisionTreeEditors).forEach(DecisionTreeEditor::close);
         this.onNetworkClose.forEach(action -> action.accept(this));
