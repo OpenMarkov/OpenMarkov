@@ -69,7 +69,7 @@ class TheAbsorbOptionsFollowTheirValidatorsTest {
             VisualNode visualNode = tab.getVisualNetwork().getAllNodes().stream()
                                        .filter(visual -> visual.getNode().getName().equals(node))
                                        .findFirst().orElseThrow();
-            NodeContextualMenu menu = new NodeContextualMenu(_ -> { }, visualNode, tab);
+            NodeContextualMenu menu = new NodeContextualMenu((_, _) -> { }, visualNode, tab);
             for (Component component : menu.getComponents()) {
                 if (component instanceof JMenuItem item && command.equals(item.getActionCommand())) {
                     enabled.set(item.isEnabled());

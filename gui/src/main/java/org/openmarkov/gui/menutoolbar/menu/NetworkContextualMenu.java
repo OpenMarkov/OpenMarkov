@@ -16,7 +16,7 @@ import org.openmarkov.gui.loader.element.IconBind;
 import org.openmarkov.gui.localize.LocalizedMenuItem;
 import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.menutoolbar.common.MenuItemNames;
-import org.openmarkov.gui.window.MainPanel;
+import org.openmarkov.gui.window.CommandListener;
 import org.openmarkov.gui.window.WindowSituation;
 import org.openmarkov.gui.window.edition.networkEditorPanel.EditorInputHandler;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
@@ -28,7 +28,6 @@ import javax.swing.KeyStroke;
 import java.awt.event.ActionListener;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
-import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
@@ -59,17 +58,17 @@ public class NetworkContextualMenu extends ContextualMenu {
     private JMenuItem teCriterionMenuItem;
     
     private JMenuItem expandNetworCEkMenuItem;
-    private final boolean canBeExpanded;
+    private final NetworkEditorPanel networkEditorPanel;
     
     /**
-     * This constructor creates a new instance for the network of the selected tab.
+     * Creates the menu of the background of the network of {@code networkEditorPanel}. A network with temporal nodes
+     * also has the items 'Temporal evolution by criterion' and 'Expand Network'.
      *
-     * @param newListener object that listens to the menu events.
-     * @param canBeExpanded true to add the items 'Temporal evolution by criterion' and 'Expand Network'.
+     * @param newListener carries out the commands of the menu.
      */
-    public NetworkContextualMenu(ActionListener newListener, boolean canBeExpanded) {
+    public NetworkContextualMenu(CommandListener newListener, NetworkEditorPanel networkEditorPanel) {
         super(newListener);
-        this.canBeExpanded = canBeExpanded;
+        this.networkEditorPanel = networkEditorPanel;
         initialize();
     }
     
@@ -81,13 +80,13 @@ public class NetworkContextualMenu extends ContextualMenu {
         add(getPasteMenuItem());
         addSeparator();
         add(getNetworkPropertiesMenuItem());
-        if (canBeExpanded) {
+        if (this.networkEditorPanel.getProbNet().thereAreTemporalNodes()) {
             addSeparator();
             add(getTECriterionMenuItem());
             addSeparator();
             add(getExpandedNetworkMenuItem());
         }
-        follow(WindowSituation.of(MainPanel.getCurrentNetworkEditorPanel()));
+        setSituation(WindowSituation.of(this.networkEditorPanel));
     }
     
     record NodeMenuGenerator(NodeType nodeType, String title, String name, String tooltip, Icon icon, ActionCommands actionCommand) {
@@ -100,7 +99,6 @@ public class NetworkContextualMenu extends ContextualMenu {
      * menu was shown.
      */
     private JMenuItem getCreateElementsMenuItem() {
-        NetworkEditorPanel networkEditorPanel = Objects.requireNonNull(MainPanel.getCurrentNetworkEditorPanel());
         var currentNetwork = networkEditorPanel.getProbNet();
         
         
@@ -188,7 +186,6 @@ public class NetworkContextualMenu extends ContextualMenu {
         if (pasteMenuItem == null) {
             pasteMenuItem = new LocalizedMenuItem(MenuItemNames.EDIT_PASTE_MENUITEM, ActionCommands.CLIPBOARD_PASTE.getCommandName(),
                                                   IconBind.PASTE_ENABLED, KeyStroke.getKeyStroke(KeyEvent.VK_V, InputEvent.CTRL_DOWN_MASK));
-            NetworkEditorPanel networkEditorPanel = MainPanel.getCurrentNetworkEditorPanel();
             
             pasteMenuItem.addActionListener((ignored) -> {
                 try {

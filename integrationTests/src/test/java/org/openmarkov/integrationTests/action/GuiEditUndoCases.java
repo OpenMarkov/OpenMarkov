@@ -148,9 +148,7 @@ final class GuiEditUndoCases {
         cases.add(edit(RemoveLinkRestrictionEdit.class, "removing the restrictions of a link", () -> {
             Link<Node> link = linkWithRestrictions();
             new LinkRestrictionPotentialValueEdit(link, 0, 1, 1).executeEdit();
-            VisualNetwork visualNetwork = new VisualNetwork(link.getFrom().getProbNet(), null);
-            visualNetwork.setSelectedLink(link, true);
-            return new RemoveLinkRestrictionEdit(visualNetwork);
+            return new RemoveLinkRestrictionEdit(link.getFrom().getProbNet(), link);
         }));
         cases.add(edit(RevelationIntervalEdit.class, "adding a revealing interval", () -> {
             ProbNet net = new ProbNet(DecisionAnalysisNetworkType.getUniqueInstance());

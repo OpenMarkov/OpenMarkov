@@ -29,7 +29,7 @@
     <Localization class="org.openmarkov.gui.action.RemoveFindingEdit"
                   value="Remove {finding} on {evidenceCase} on {visualNode}."/>
     <Localization class="org.openmarkov.gui.action.RemoveLinkRestrictionEdit"
-                  value="Remove link restrictions of: {links}"/>
+                  value="Remove link restrictions of: {link}"/>
     <Localization class="org.openmarkov.gui.action.RemoveSelectedEdit"
                   value="Remove nodes: {nodesToRemove}\nRemove links: {linksToRemove};"/>
     <Localization class="org.openmarkov.gui.action.RevelationIntervalEdit"

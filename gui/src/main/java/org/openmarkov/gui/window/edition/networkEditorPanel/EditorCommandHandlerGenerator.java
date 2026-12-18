@@ -832,8 +832,8 @@ public class EditorCommandHandlerGenerator {
     public ContextualMenu contextualMenuOf(@Nullable VisualElement element) {
         ContextualMenu contextualMenu;
         if (element == null) {
-            boolean canBeExpanded = this.networkEditorPanel.getNetworkEditorPanel().getProbNet().thereAreTemporalNodes();
-            contextualMenu = this.contextualMenuFactory.getNetworkContextualMenu(canBeExpanded);
+            contextualMenu = this.contextualMenuFactory.getNetworkContextualMenu(
+                    this.networkEditorPanel.getNetworkEditorPanel());
         } else {
             if (!this.visualNetwork.isSelected(element)) {
                 this.visualNetwork.setSelectedAllObjects(false);

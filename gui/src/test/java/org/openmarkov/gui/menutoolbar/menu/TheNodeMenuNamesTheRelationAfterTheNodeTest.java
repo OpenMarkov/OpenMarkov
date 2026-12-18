@@ -84,7 +84,7 @@ class TheNodeMenuNamesTheRelationAfterTheNodeTest {
     }
 
     private JMenuItem relationEntryOf(Node node) {
-        var menu = new NodeContextualMenu(_ -> {
+        var menu = new NodeContextualMenu((_, _) -> {
         }, tab.getVisualNetwork().getVisualNodeOf(node), tab);
         for (Component component : menu.getComponents()) {
             if (component instanceof JMenuItem item

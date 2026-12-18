@@ -9,8 +9,6 @@ package org.openmarkov.gui.window;
 
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.ProbNetParserException;
-import org.openmarkov.core.exception.UnrecoverableException;
-import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.format.annotation.NoReaderForFileException;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.gui.configuration.GUIColors;
@@ -446,22 +444,12 @@ public class MainPanel extends JPanel {
                         
                         if (component instanceof NetworkEditorPanel networkPanel) {
                             JMenuItem saveButton = new JMenuItem("Save");
-                            saveButton.addActionListener(e1 -> {
-                                try {
-                                    MainPanel.this.mainPanelListenerAssistant.saveNetwork(networkPanel);
-                                } catch (WriterException ex) {
-                                    throw new UnrecoverableException(ex);
-                                }
-                            });
+                            saveButton.addActionListener(e1 -> MainPanel.this.mainPanelListenerAssistant.run(
+                                    ActionCommands.SAVE_NETWORK, WindowSituation.of(networkPanel)));
                             tabContextMenu.add(saveButton);
                             JMenuItem saveAsButton = new JMenuItem("Save as");
-                            saveAsButton.addActionListener(e1 -> {
-                                try {
-                                    MainPanel.this.mainPanelListenerAssistant.saveNetworkAs(networkPanel);
-                                } catch (WriterException ex) {
-                                    throw new UnrecoverableException(ex);
-                                }
-                            });
+                            saveAsButton.addActionListener(e1 -> MainPanel.this.mainPanelListenerAssistant.run(
+                                    ActionCommands.SAVEAS_NETWORK, WindowSituation.of(networkPanel)));
                             tabContextMenu.add(saveAsButton);
                             
                         }

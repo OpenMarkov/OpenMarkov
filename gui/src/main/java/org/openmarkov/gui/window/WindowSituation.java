@@ -13,6 +13,7 @@ import org.openmarkov.gui.graphic.VisualLink;
 import org.openmarkov.gui.graphic.VisualNode;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -62,6 +63,45 @@ public record WindowSituation(@Nullable EditorPanel editor, List<VisualNode> sel
         return hasNetwork() ? network().getWorkingMode() : NetworkEditorPanel.WorkingMode.EDITION;
     }
 
+    /**
+     * This situation as the contextual menu of {@code node} sees it: the node alone or, when it is part of the
+     * selection, the selection with the node last.
+     */
+    public WindowSituation clickedOn(VisualNode node) {
+        if (!this.selectedNodes.contains(node)) {
+            return new WindowSituation(this.editor, List.of(node), List.of());
+        }
+        return new WindowSituation(this.editor, withLast(this.selectedNodes, node), this.selectedLinks);
+    }
+    
+    /** This situation as the contextual menu of {@code link} sees it, as {@link #clickedOn(VisualNode)}. */
+    public WindowSituation clickedOn(VisualLink link) {
+        if (!this.selectedLinks.contains(link)) {
+            return new WindowSituation(this.editor, List.of(), List.of(link));
+        }
+        return new WindowSituation(this.editor, this.selectedNodes, withLast(this.selectedLinks, link));
+    }
+    
+    private static <T> List<T> withLast(List<T> elements, T last) {
+        List<T> reordered = new ArrayList<>(elements);
+        reordered.remove(last);
+        reordered.add(last);
+        return List.copyOf(reordered);
+    }
+    
+    /**
+     * The node that a command for one node acts on: the last one selected, which is the node whose contextual menu was
+     * opened when the command comes from one. {@code null} when no node is selected.
+     */
+    public @Nullable VisualNode node() {
+        return this.selectedNodes.isEmpty() ? null : this.selectedNodes.getLast();
+    }
+    
+    /** The link that a command for one link acts on, as {@link #node()}. */
+    public @Nullable VisualLink link() {
+        return this.selectedLinks.isEmpty() ? null : this.selectedLinks.getLast();
+    }
+    
     /** The selected node when the selection is one node and no link; otherwise {@code null}. */
     public @Nullable VisualNode onlyNode() {
         return hasNetwork() && this.selectedLinks.isEmpty() && this.selectedNodes.size() == 1

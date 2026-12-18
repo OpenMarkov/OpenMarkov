@@ -497,13 +497,6 @@ public class NetworkFileHandler {
     
     // ── Close ─────────────────────────────────────────────────────
     
-    /** Closes the selected tab as the close button of the tab does. */
-    void closeCurrentTab() {
-        if (mainPanel.getTabPanels().getSelectedComponent() instanceof EditorPanel editor) {
-            editor.close();
-        }
-    }
-    
     /** Does what {@link MainPanelListenerAssistant#networkCanBeClosed} says. */
     boolean networkCanBeClosed(NetworkEditorPanel networkPanel) throws WriterException {
         return requestUserToSaveNetworkIfNeccesary(networkPanel);

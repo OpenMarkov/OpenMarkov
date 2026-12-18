@@ -8,6 +8,7 @@
 package org.openmarkov.gui.menutoolbar.menu;
 
 import org.openmarkov.gui.window.WindowSituation;
+import org.openmarkov.gui.window.CommandListener;
 import org.openmarkov.gui.window.CommandRules;
 import javax.swing.JMenu;
 import org.openmarkov.core.localize.LocaleChangeEvent;
@@ -64,6 +65,11 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
     protected final ActionListener listener;
     
     /**
+     * The situation the options of this menu act on.
+     */
+    private WindowSituation situation;
+    
+    /**
      * Creates the menu and registers it to follow the changes of language.
      *
      * @param newListener listener that listen to the user's actions.
@@ -71,6 +77,16 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
     protected ContextualMenu(ActionListener newListener) {
         super();
         listener = newListener;
+        StringDatabase.getUniqueInstance().addLocaleChangeListener(this);
+    }
+    
+    /**
+     * Creates a menu whose options are commands of the main window: {@code commands} carries them out on the
+     * situation given to {@link #setSituation}.
+     */
+    protected ContextualMenu(CommandListener commands) {
+        super();
+        listener = event -> commands.run(event, this.situation);
         StringDatabase.getUniqueInstance().addLocaleChangeListener(this);
     }
     
@@ -318,10 +334,11 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
     
 
     /**
-     * Enables each option whose command has a rule as the rule says for {@code situation}, and sets the texts that
-     * depend on the situation.
+     * Sets the situation the options of this menu act on, enables each option whose command has a rule as the rule
+     * says for it, and sets the texts that depend on it.
      */
-    protected void follow(WindowSituation situation) {
+    protected void setSituation(WindowSituation situation) {
+        this.situation = situation;
         follow(getComponents(), situation);
     }
 

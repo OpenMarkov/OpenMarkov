@@ -10,13 +10,13 @@ package org.openmarkov.gui.menutoolbar.menu;
 import org.openmarkov.gui.graphic.VisualElement;
 import org.openmarkov.gui.graphic.VisualLink;
 import org.openmarkov.gui.graphic.VisualNode;
+import org.openmarkov.gui.window.CommandListener;
 import org.openmarkov.gui.window.decisiontree.DecisionTreeEditor;
 import org.openmarkov.gui.window.decisiontree.TreeContextualMenu;
 import org.openmarkov.gui.window.decisiontree.elements.DecisionTreeElementPanel;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
 import javax.swing.tree.TreePath;
-import java.awt.event.ActionListener;
 
 /**
  * Creates the contextual menus of a network (of the background, of a node or of a link) and of a decision tree.
@@ -73,16 +73,16 @@ public class ContextualMenuFactory {
     
     
     /**
-     * Listener for all the contextual menus.
+     * Carries out the commands of the contextual menus of a network.
      */
-    private final ActionListener listener;
+    private final CommandListener listener;
     
     /**
      * Creates a new instance.
      *
-     * @param newListener listener of the user's actions.
+     * @param newListener carries out the commands of the menus of a network.
      */
-    public ContextualMenuFactory(ActionListener newListener) {
+    public ContextualMenuFactory(CommandListener newListener) {
         listener = newListener;
     }
     
@@ -92,22 +92,20 @@ public class ContextualMenuFactory {
     
     
     /**
-     * Creates and registers a new contextual menu of the network background.
-     *
-     * @param canBeExpanded true to add the items 'Temporal evolution by criterion' and 'Expand Network'.
+     * Creates a new contextual menu of the background of the network of {@code panel}.
      *
      * @return the network panel contextual menu.
      */
-    public ContextualMenu getNetworkContextualMenu(boolean canBeExpanded) {
+    public ContextualMenu getNetworkContextualMenu(NetworkEditorPanel panel) {
         
-        networkContextualMenu = new NetworkContextualMenu(listener, canBeExpanded);
+        networkContextualMenu = new NetworkContextualMenu(listener, panel);
         networkContextualMenu.setName("networkContextualMenu");
         
         return networkContextualMenu;
     }
     
     /**
-     * Creates and registers a node contextual menu for the specified visual node.
+     * Creates a node contextual menu for the specified visual node.
      *
      * @param selectedNode the visual node that was right-clicked
      * @param panel        the editor panel containing the node
@@ -122,7 +120,7 @@ public class ContextualMenuFactory {
     }
     
     /**
-     * Creates and registers a link contextual menu for the specified visual link.
+     * Creates a link contextual menu for the specified visual link.
      *
      * @param selectedLink the visual link that was right-clicked
      * @param panel        the editor panel containing the link
@@ -137,7 +135,7 @@ public class ContextualMenuFactory {
     }
     
     /**
-     * Creates and registers a contextual menu for decision tree nodes.
+     * Creates a contextual menu for decision tree nodes.
      *
      * @param decisionTreeEditor
      * @param selectionPath
@@ -158,7 +156,7 @@ public class ContextualMenuFactory {
     
     
     /**
-     * Creates and registers the contextual menu of a node or of a link, in place of the previous one of its kind.
+     * Creates the contextual menu of a node or of a link.
      *
      * @return the contextual menu, or null if the element is neither a node nor a link.
      */

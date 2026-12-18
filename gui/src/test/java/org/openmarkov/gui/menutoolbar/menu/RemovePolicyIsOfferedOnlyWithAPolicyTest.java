@@ -72,7 +72,7 @@ class RemovePolicyIsOfferedOnlyWithAPolicyTest {
     }
 
     @Test void theMenuOfADecisionWithoutAPolicyHasRemovePolicyDisabled() {
-        var menu = new NodeContextualMenu(_ -> {
+        var menu = new NodeContextualMenu((_, _) -> {
         }, tab.getVisualNetwork().getVisualNodeOf(therapy), tab);
         for (Component component : menu.getComponents()) {
             if (component instanceof JMenuItem item

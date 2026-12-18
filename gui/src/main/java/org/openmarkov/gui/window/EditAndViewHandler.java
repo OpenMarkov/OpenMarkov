@@ -35,26 +35,26 @@ class EditAndViewHandler {
 
     // ── Undo / Redo ───────────────────────────────────────────────
 
-    /** Clears the selection of the network of the selected tab and undoes its last edit. */
-    void undo() {
+    /** Clears the selection of the network of {@code networkPanel} and undoes its last edit. */
+    void undo(NetworkEditorPanel networkPanel) {
         try {
-            undoRedo(true);
+            undoRedo(networkPanel, true);
         } catch (CannotUndoException e) {
             throw new UnrecoverableException(e);
         }
     }
 
-    /** Clears the selection of the network of the selected tab and redoes its last undone edit. */
-    void redo() {
+    /** Clears the selection of the network of {@code networkPanel} and redoes its last undone edit. */
+    void redo(NetworkEditorPanel networkPanel) {
         try {
-            undoRedo(false);
+            undoRedo(networkPanel, false);
         } catch (CannotRedoException e) {
             throw new UnrecoverableException(e);
         }
     }
 
-    private void undoRedo(boolean undoOperation) throws CannotUndoException, CannotRedoException {
-        NetworkEditorPanel networkPanel = getCurrentNetworkEditorPanel();
+    private void undoRedo(NetworkEditorPanel networkPanel, boolean undoOperation)
+            throws CannotUndoException, CannotRedoException {
         networkPanel.getEditorPanel().getVisualNetwork().setSelectedAllObjects(false);
         if (undoOperation) {
             networkPanel.getEditorPanel().getVisualNetwork().getProbNet().getPNESupport().undo();
@@ -65,15 +65,13 @@ class EditAndViewHandler {
 
     // ── Edition mode ──────────────────────────────────────────────
 
-    void activateEditionMode(String newEditionMode) {
-        NetworkEditorPanel networkPanel = getCurrentNetworkEditorPanel();
+    void activateEditionMode(NetworkEditorPanel networkPanel, String newEditionMode) {
         networkPanel.setBaseTool(newEditionMode);
     }
 
     // ── View: by title / by name ──────────────────────────────────
 
-    void activateByTitle(boolean byTitle) {
-        NetworkEditorPanel actualNetwork = getCurrentNetworkEditorPanel();
+    void activateByTitle(NetworkEditorPanel actualNetwork, boolean byTitle) {
         if (actualNetwork.getByTitle() != byTitle) {
             actualNetwork.setByTitle(byTitle);
             mainPanel.getMainPanelMenuAssistant().refresh();
@@ -111,8 +109,4 @@ class EditAndViewHandler {
     }
 
     // ── Helpers ───────────────────────────────────────────────────
-
-    private NetworkEditorPanel getCurrentNetworkEditorPanel() {
-        return mainPanel.getMainPanelMenuAssistant().getCurrentNetworkEditorPanel();
-    }
 }

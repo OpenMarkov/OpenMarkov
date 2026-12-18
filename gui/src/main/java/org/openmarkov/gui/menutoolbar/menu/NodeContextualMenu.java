@@ -20,6 +20,7 @@ import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.menutoolbar.common.MenuItemNames;
 import org.openmarkov.gui.validator.AbsorbNodeValidator;
 import org.openmarkov.gui.validator.AbsorbParentsValidator;
+import org.openmarkov.gui.window.CommandListener;
 import org.openmarkov.gui.window.WindowSituation;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NodesAlignment;
@@ -133,7 +134,7 @@ public class NodeContextualMenu extends ContextualMenu {
      * @param networkEditorPanel the editor panel that shows the node
      * @param selectedNode       the selected node
      */
-    public NodeContextualMenu(ActionListener newListener, VisualNode selectedNode, NetworkEditorPanel networkEditorPanel) {
+    public NodeContextualMenu(CommandListener newListener, VisualNode selectedNode, NetworkEditorPanel networkEditorPanel) {
         super(newListener);
         this.networkEditorPanel = networkEditorPanel;
         NetworkEditorPanel.WorkingMode workingMode = networkEditorPanel.getNetworkEditorPanel().getWorkingMode();
@@ -207,10 +208,7 @@ public class NodeContextualMenu extends ContextualMenu {
         
         add(getAddFindingMenuItem());
         add(getRemoveFindingMenuItem());
-        // The rules see the node of this menu as the selection, unless it is part of a larger one
-        follow(networkEditorPanel.getVisualNetwork().getSelectedNodes().contains(selectedNode)
-                       ? WindowSituation.of(networkEditorPanel.getNetworkEditorPanel())
-                       : new WindowSituation(networkEditorPanel.getNetworkEditorPanel(), List.of(selectedNode), List.of()));
+        setSituation(WindowSituation.of(networkEditorPanel.getNetworkEditorPanel()).clickedOn(selectedNode));
     }
     
     private JMenuItem getAlignmentMenuItem() {
