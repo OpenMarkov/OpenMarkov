@@ -149,7 +149,8 @@ public class EditProposalTable extends JTable {
         public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus,
                                                        int row, int col) {
             Object displayValue = switch (col) {
-                case 1 -> Util.roundWithPrecision(((ScoreEditMotivation) value).getScore(), 2);
+                case 1 -> value instanceof ScoreEditMotivation score ? Util.roundWithPrecision(score.getScore(), 2)
+                                                                      : value;
                 default -> value;
             };
             
