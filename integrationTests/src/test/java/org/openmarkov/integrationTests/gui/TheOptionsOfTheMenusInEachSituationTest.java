@@ -15,6 +15,7 @@ import org.junit.jupiter.api.Timeout;
 import org.junit.jupiter.api.condition.DisabledIf;
 import org.junit.jupiter.api.io.TempDir;
 import org.openmarkov.core.action.core.AddNodeEdit;
+import org.openmarkov.core.action.core.RemoveNodeEdit;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Point2D;
@@ -158,6 +159,30 @@ class TheOptionsOfTheMenusInEachSituationTest {
         NetworkEditorPanel dan = open("dan/DAN-one-decision.pgmx");
         select(dan, "D");
         record("decision analysis network, a decision selected");
+        closeEverything();
+
+        NetworkEditorPanel changed = open("bn/BN-two-diseases.pgmx");
+        act(ActionCommands.SELECT_ALL);
+        record("Bayesian network, everything selected");
+        deselect(changed);
+        Node childless = changed.getProbNet().getNodes().stream().filter(node -> node.getChildren().isEmpty())
+                                .min(Comparator.comparing(Node::getName)).orElseThrow();
+        onTheWindow(() -> new RemoveNodeEdit(changed.getProbNet(), childless).executeEdit());
+        act(ActionCommands.CHANGE_WORKING_MODE);
+        onTheWindow(() -> changed.getVisualNetwork().setSelectedLink(changed.getProbNet().getLinks().getFirst(), true));
+        record("changed Bayesian network, inference mode, one link selected");
+        deselect(changed);
+        NetworkEditorPanel untouched = open("id/ID-decide-test.pgmx");
+        record("unchanged influence diagram in front, the changed network in another tab");
+        bringToFront(changed);
+        record("changed Bayesian network in inference mode, in front again");
+        bringToFront(untouched);
+        onTheWindow(() -> MainGUI.INSTANCE.mainPanel.forceClose(untouched));
+        record("after closing the tab in front, the changed network is left");
+        closeEverything();
+
+        open("id/ID-CEA-minimal.pgmx");
+        record("influence diagram with two criteria");
         closeEverything();
         onTheWindow(() -> bn.getClipboardAssistant().copyToClipboard(null));
         record("no network open, after closing the last tab");
