@@ -19,5 +19,8 @@
  * listed in {@link PotentialPanelManager}, which creates the one for a given node; {@link org.openmarkov.gui.dialog.node.PotentialEditPanel} is the caller. The panels that
  * show the potential as a table, such as {@link TablePotentialPanel}, put in it a table of
  * {@link org.openmarkov.gui.component}.
+ *
+ * <p>{@link LongTask} runs a long computation in another thread and, when it takes long, shows a dialog with its
+ * progress and a button to stop it.
  */
 package org.openmarkov.gui.dialog.common;
