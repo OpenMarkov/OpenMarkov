@@ -31,16 +31,16 @@ public class KDBParametersDialog extends AlgorithmParametersDialog<KDBParameters
     }
 
     @Override protected KDBParameters readParameters(double alpha) {
-        Double k;
+        Integer k;
         try {
-            k = Double.parseDouble(kValueField.getText());
+            k = Integer.parseInt(kValueField.getText().trim());
         } catch (NumberFormatException e) {
             k = null;
         }
         if (k == null || k < 0) {
-            throw new InvalidArgumentException(k, "k", "must be higher or equal to 0");
+            throw new InvalidArgumentException(k, "k", "must be an integer higher or equal to 0");
         }
-        return new KDBParameters(alpha, Integer.parseInt(kValueField.getText()));
+        return new KDBParameters(alpha, k);
     }
 
     @Override
