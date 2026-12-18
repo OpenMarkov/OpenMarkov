@@ -7,13 +7,12 @@
 
 package org.openmarkov.bnEvaluation.plugins;
 
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.bnEvaluation.dialog.BNEvaluationDialog;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
 import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
-import org.openmarkov.gui.window.MainGUI;
-import org.openmarkov.java.initialization.Lazy;
 import org.openmarkov.java.swing.ComponentUtilities;
 
 import javax.swing.JMenuItem;
@@ -27,8 +26,15 @@ import javax.swing.JMenuItem;
 
 public class BNEvaluationPlugin implements ToolPlugin {
     
-    private static final Lazy<BNEvaluationDialog> BN_EVALUATION_DIALOG = Lazy.of(
-            () -> new BNEvaluationDialog(MainGUI.INSTANCE.mainPanel.getMainFrame()));
+    private static @Nullable BNEvaluationDialog dialog;
+
+    /** The dialog of this tool, which is built the first time it is asked for and keeps its values afterwards. */
+    private static BNEvaluationDialog dialog(ToolContext context) {
+        if (dialog == null) {
+            dialog = new BNEvaluationDialog(context.window());
+        }
+        return dialog;
+    }
     
     @Override public @NotNull ToolPluginGroup pluginGroup() {
         return ToolPluginGroup.PROCESSING;
@@ -41,8 +47,8 @@ public class BNEvaluationPlugin implements ToolPlugin {
     @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder("Bayesian network evaluation")
                 .onClick(() -> {
-                    BNEvaluationPlugin.BN_EVALUATION_DIALOG.get().reload();
-                    ComponentUtilities.showDialog(BNEvaluationPlugin.BN_EVALUATION_DIALOG.get());
+                    dialog(context).reload(context.probNet());
+                    ComponentUtilities.showDialog(dialog(context));
                 })
                 .build();
     }

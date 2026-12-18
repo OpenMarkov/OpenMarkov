@@ -29,7 +29,6 @@ import org.openmarkov.gui.dialog.common.OkCancelDialog;
 import org.openmarkov.gui.dialog.io.NetsIO;
 import org.openmarkov.gui.dialog.io.NetworkOMFileChooser;
 import org.openmarkov.gui.exception.CorruptNetworkFile;
-import org.openmarkov.gui.window.MainPanel;
 
 import javax.swing.AbstractButton;
 import javax.swing.BorderFactory;
@@ -66,6 +65,8 @@ import java.util.stream.Collectors;
 public final class BNEvaluationDialog extends OkCancelDialog {
     
     private @Nullable ProbNet probNet = null;
+    /** The network that was in front in the main window when this dialog was last asked for. */
+    private @Nullable ProbNet openNetwork = null;
     private CaseDatabase netdatabase = null;
     private Coherence coherence = null;
     
@@ -113,9 +114,12 @@ public final class BNEvaluationDialog extends OkCancelDialog {
      * network. "Network already open" is enabled only if that network can be evaluated; if that
      * option was selected or no network had been chosen, the open network is chosen when it can be
      * evaluated, and "Load net from file" is selected otherwise.
+     *
+     * @param openNetwork the network in front in the main window, {@code null} if there is none
      */
-    public void reload() {
-        if (MainPanel.getCurrentProbNet() == this.probNet) {
+    public void reload(@Nullable ProbNet openNetwork) {
+        this.openNetwork = openNetwork;
+        if (openNetwork == this.probNet) {
             return;
         }
         this.checkTheOpenNetwork();
@@ -213,7 +217,7 @@ public final class BNEvaluationDialog extends OkCancelDialog {
     }
     
     private void setProbnetToMainPanelProbNet() {
-        this.probNet = MainPanel.getCurrentProbNet();
+        this.probNet = this.openNetwork;
         this.checkMeasuresComponents(EnableMeasuresTriger.FromSettingProbNet);
     }
     
@@ -255,7 +259,6 @@ public final class BNEvaluationDialog extends OkCancelDialog {
      * says why in the tooltip of the option.
      */
     private void checkTheOpenNetwork() {
-        ProbNet openNetwork = MainPanel.getCurrentProbNet();
         String whyNot = null;
         try {
             BNEvaluationDialog.checkNetworkEvaluability(openNetwork);

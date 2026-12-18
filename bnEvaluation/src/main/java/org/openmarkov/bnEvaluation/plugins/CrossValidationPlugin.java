@@ -1,12 +1,11 @@
 package org.openmarkov.bnEvaluation.plugins;
 
+import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.bnEvaluation.dialog.CrossValidationDialog;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
 import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
-import org.openmarkov.gui.window.MainGUI;
-import org.openmarkov.java.initialization.Lazy;
 import org.openmarkov.java.swing.ComponentUtilities;
 
 import javax.swing.JMenuItem;
@@ -19,8 +18,15 @@ import javax.swing.JMenuItem;
  */
 public class CrossValidationPlugin implements ToolPlugin {
     
-    private static final Lazy<CrossValidationDialog> CROSS_VALIDATION_DIALOG = Lazy.of(
-            () -> new CrossValidationDialog(MainGUI.INSTANCE.mainPanel.getMainFrame()));
+    private static @Nullable CrossValidationDialog dialog;
+
+    /** The dialog of this tool, which is built the first time it is asked for and keeps its values afterwards. */
+    private static CrossValidationDialog dialog(ToolContext context) {
+        if (dialog == null) {
+            dialog = new CrossValidationDialog(context.window());
+        }
+        return dialog;
+    }
     
     @Override public @NotNull ToolPluginGroup pluginGroup() {
         return ToolPluginGroup.PROCESSING;
@@ -32,7 +38,7 @@ public class CrossValidationPlugin implements ToolPlugin {
     
     @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder("Cross-validation")
-                .onClick(() -> ComponentUtilities.showDialog(CROSS_VALIDATION_DIALOG.get()))
+                .onClick(() -> ComponentUtilities.showDialog(dialog(context)))
                 .build();
     }
     
