@@ -115,18 +115,19 @@ public class ForestAugmentedNBAlgorithmTest {
     // --- getOptimalEdit: subtree root selection ---
 
     @Test
-    public void testFirstEditSelectsSubtreeRoot() {
+    public void testFirstEditHangsFromTheSubtreeRoot() {
         TestableFANB fanb = createAlgorithm();
         fanb.init(null);
 
         LearningEditProposal proposal = fanb.getBestEdit(false, false);
         assertNotNull(proposal);
 
-        // First edit should be Class->F2 (highest unconditioned score = 12.0)
+        // The subtree root is F2 (highest unconditioned score = 12.0), which gets no feature parent; the only link
+        // above avgCMI (6.0) into another feature is F2->F1 (10.0)
         AddLinkEdit edit = (AddLinkEdit) proposal.getEdit();
-        assertEquals("Class", edit.getVariableFrom().getName());
-        assertEquals("F2", edit.getVariableTo().getName(),
+        assertEquals("F2", edit.getVariableFrom().getName(),
                 "Subtree root should be the feature with highest unconditioned score");
+        assertEquals("F1", edit.getVariableTo().getName());
     }
 
     // --- getOptimalEdit: avgCMI filtering ---

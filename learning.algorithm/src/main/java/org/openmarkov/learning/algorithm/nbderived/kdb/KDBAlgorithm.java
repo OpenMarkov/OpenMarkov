@@ -108,9 +108,9 @@ public class KDBAlgorithm extends DiscriminativeAlgorithm {
     }
     
     /**
-     * Returns the next link of the algorithm and marks it as considered. While the last feature taken still lacks
-     * feature parents, it is the best link to it from another feature taken; otherwise, it is the link from the class
-     * to the next feature to take (step 5.1), which is added to the features taken.
+     * Returns the next link of the algorithm and marks it as considered: the best link to the last feature taken from
+     * another feature taken, while the last feature still lacks feature parents. When it has them all, the next
+     * features are taken first (step 5.1), until one lacks feature parents.
      *
      * @return the link to add with its score, or {@code null} if there is none
      */
@@ -122,29 +122,28 @@ public class KDBAlgorithm extends DiscriminativeAlgorithm {
         LearningEditProposal bestEditProposal = null;
 
         Node xMaxWithPendingArcs = getLastXMaxWithPendingArcs();
-
-        if (needToComputeXMax(xMaxWithPendingArcs)) {
-            bestEdit = getNewXMaxFeatureEdit();
-            if (bestEdit != null) {
-                bestPartialScore = unconditionedMetric.getScore(bestEdit);
-                domainFeatures.add(bestEdit.getVariableTo().getName());
+        while (xMaxWithPendingArcs == null) {
+            Node newXMax = getNewXMaxFeature();
+            if (newXMax == null) {
+                return null;
             }
+            domainFeatures.add(newXMax.getVariable().getName());
+            xMaxWithPendingArcs = getLastXMaxWithPendingArcs();
+        }
 
-        } else {
-            for (String df : domainFeatures) {
-                if (df.equals(xMaxWithPendingArcs.getVariable().getName())) {
-                    continue;
-                }
-                AddLinkEdit addLink = new AddLinkEdit(probNet, probNet.getVariable(df), xMaxWithPendingArcs.getVariable(), true);
-                double addScore = metric.getScore(addLink);
+        for (String df : domainFeatures) {
+            if (df.equals(xMaxWithPendingArcs.getVariable().getName())) {
+                continue;
+            }
+            AddLinkEdit addLink = new AddLinkEdit(probNet, probNet.getVariable(df), xMaxWithPendingArcs.getVariable(), true);
+            double addScore = metric.getScore(addLink);
 
-                if ((addScore >= bestPartialScore) && !isEditAlreadyConsidered(addLink)
-                        && ((!onlyAllowedEdits || isAllowed(addLink))
-                        && (!onlyPositiveEdits || addScore >= 0) && !isBlocked(addLink))
-                ) {
-                    bestEdit = addLink;
-                    bestPartialScore = addScore;
-                }
+            if ((addScore >= bestPartialScore) && !isEditAlreadyConsidered(addLink)
+                    && ((!onlyAllowedEdits || isAllowed(addLink))
+                    && (!onlyPositiveEdits || addScore >= 0) && !isBlocked(addLink))
+            ) {
+                bestEdit = addLink;
+                bestPartialScore = addScore;
             }
         }
 
@@ -154,15 +153,6 @@ public class KDBAlgorithm extends DiscriminativeAlgorithm {
         }
         return bestEditProposal;
     }
-    
-    /**
-     * Checks whether we need to compute a new Xmax -- step 5.1. KDB algorithm: true when {@code xMax} is
-     * {@code null} or already has all its feature parents.
-     */
-    private boolean needToComputeXMax(Node xMax) {
-        return xMax == null || (xMax.getNumParents() - 1) >= Math.min(kDependence, domainFeatures.size() - 1);
-    }
-    
     
     /**
      * Returns the last node that has been added only if there are parent-connections pending for this node
@@ -178,12 +168,10 @@ public class KDBAlgorithm extends DiscriminativeAlgorithm {
     
     
     /**
-     * Returns the link from the class to the feature not yet taken whose link from the class gets the highest
-     * positive score of {@code unconditionedMetric}.
-     *
-     * @return Best Class-XMaxFeature edit, or {@code null} if no feature left has a positive score
+     * Returns the feature not yet taken whose link from the class gets the highest positive score of
+     * {@code unconditionedMetric}, or {@code null} if no feature left has a positive score.
      */
-    private BaseLinkEdit getNewXMaxFeatureEdit() {
+    private Node getNewXMaxFeature() {
         
         Node xMax = null;
         double maxScore = 0.0;
@@ -202,9 +190,7 @@ public class KDBAlgorithm extends DiscriminativeAlgorithm {
             }
         }
 
-        return xMax != null ?
-                new AddLinkEdit(probNet, this.getRootNode().getVariable(), xMax.getVariable(), true)
-                : null;
+        return xMax;
     }
     
     

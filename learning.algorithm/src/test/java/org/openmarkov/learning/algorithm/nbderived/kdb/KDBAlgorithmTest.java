@@ -29,9 +29,10 @@ import static org.junit.jupiter.api.Assertions.*;
  * Unit tests for {@link KDBAlgorithm}.
  *
  * <p>Uses a stub metric to control scores returned for each edit,
- * verifying KDB's two-phase proposal logic: first class-to-feature
- * edits (scored by unconditioned metric), then feature-to-feature
- * edits (scored by conditioned metric) up to K parents per feature.
+ * verifying KDB's proposal logic: the features are taken in the order
+ * of the unconditioned metric, without proposing their links from the
+ * class, and each one gets feature-to-feature edits (scored by the
+ * conditioned metric) up to K parents.
  *
  * @author Manuel Arias
  */
@@ -137,11 +138,11 @@ public class KDBAlgorithmTest {
         assertNotNull(proposal, "KDB should propose edits without needing a spanning tree");
     }
 
-    // --- getOptimalEdit: first call returns class-to-feature ---
+    // --- getOptimalEdit: the features are taken without proposing their links from the class ---
 
     @Test
-    public void testFirstEditIsClassToFeature() {
-        // unconditioned metric: Class->F2 scores highest
+    public void testFirstEditIsToTheSecondFeatureTaken() {
+        // unconditioned metric: F2 is taken first, then F1
         unconditioned.setScore("Class", "F1", 5.0);
         unconditioned.setScore("Class", "F2", 10.0);
         unconditioned.setScore("Class", "F3", 3.0);
@@ -154,10 +155,10 @@ public class KDBAlgorithmTest {
         assertInstanceOf(AddLinkEdit.class, proposal.getEdit());
 
         AddLinkEdit edit = (AddLinkEdit) proposal.getEdit();
-        assertEquals("Class", edit.getVariableFrom().getName(),
-                "First edit should be from Class");
-        assertEquals("F2", edit.getVariableTo().getName(),
-                "First edit should go to feature with highest unconditioned score (F2)");
+        assertEquals("F2", edit.getVariableFrom().getName(),
+                "The only feature taken before F1 is F2");
+        assertEquals("F1", edit.getVariableTo().getName(),
+                "F2, the first feature taken, needs no feature parent; F1, the second, needs one");
     }
 
     // --- Sequence of edits with K=1 ---
@@ -176,51 +177,22 @@ public class KDBAlgorithmTest {
         KDBAlgorithm kdb = createAlgorithm(1);
         kdb.init(null);
 
-        // Edit 1: Class->F2 (best unconditioned, adds F2 to domainFeatures)
-        // Note: init() already created all Class->Feature links, so these
-        // class-to-feature edits serve as ordering signals; the run() loop
-        // catches the duplicate-link exception on execution.
+        // Edit 1: F2->F1 (F2 and F1 are taken; F1 needs min(1,1)=1 feature parent)
         LearningEditProposal p1 = kdb.getBestEdit(false, false);
         assertNotNull(p1);
         AddLinkEdit e1 = (AddLinkEdit) p1.getEdit();
-        assertEquals("Class", e1.getVariableFrom().getName());
-        assertEquals("F2", e1.getVariableTo().getName());
+        assertEquals("F2", e1.getVariableFrom().getName(),
+                "Feature-to-feature: best domain feature for F1 is F2");
+        assertEquals("F1", e1.getVariableTo().getName());
 
-        // Edit 2: Class->F1 (next best unconditioned, adds F1 to domainFeatures)
-        // domainFeatures=["F2"], F2 needs min(1, 0)=0 extra parents → no pending
+        e1.executeEdit();
+
+        // Edit 2: F1 has its feature parent, so F3 is taken; its best domain feature is F2
         LearningEditProposal p2 = kdb.getBestEdit(false, false);
         assertNotNull(p2);
         AddLinkEdit e2 = (AddLinkEdit) p2.getEdit();
-        assertEquals("Class", e2.getVariableFrom().getName());
-        assertEquals("F1", e2.getVariableTo().getName());
-
-        // Edit 3: F2->F1 (feature-to-feature, K=1 parent needed for F1)
-        // domainFeatures=["F2","F1"], F1 has 1 parent (Class), needs min(1,1)=1 extra
-        LearningEditProposal p3 = kdb.getBestEdit(false, false);
-        assertNotNull(p3);
-        AddLinkEdit e3 = (AddLinkEdit) p3.getEdit();
-        assertEquals("F2", e3.getVariableFrom().getName(),
-                "Feature-to-feature: best domain feature for F1 is F2");
-        assertEquals("F1", e3.getVariableTo().getName());
-
-        // Execute the feature-to-feature edit (this one doesn't exist yet)
-        e3.executeEdit();
-
-        // Edit 4: Class->F3 (adds F3 to domainFeatures)
-        // F1 now has 2 parents, no more pending → next feature
-        LearningEditProposal p4 = kdb.getBestEdit(false, false);
-        assertNotNull(p4);
-        AddLinkEdit e4 = (AddLinkEdit) p4.getEdit();
-        assertEquals("Class", e4.getVariableFrom().getName());
-        assertEquals("F3", e4.getVariableTo().getName());
-
-        // Edit 5: best feature-to-feature for F3
-        // domainFeatures=["F2","F1","F3"], F3 has 1 parent, needs min(1,2)=1 extra
-        LearningEditProposal p5 = kdb.getBestEdit(false, false);
-        assertNotNull(p5);
-        AddLinkEdit e5 = (AddLinkEdit) p5.getEdit();
-        assertEquals("F3", e5.getVariableTo().getName());
-        assertEquals("F2", e5.getVariableFrom().getName(),
+        assertEquals("F3", e2.getVariableTo().getName());
+        assertEquals("F2", e2.getVariableFrom().getName(),
                 "Best conditioned score for F3 is F2 (4.0 > F1's 2.0)");
     }
 
@@ -291,7 +263,7 @@ public class KDBAlgorithmTest {
     }
 
     @Test
-    public void testDomainFeaturesAdvancesAcrossCalls() {
+    public void testAskingAgainWithoutApplyingGivesTheSameEdit() {
         unconditioned.setScore("Class", "F1", 5.0);
         unconditioned.setScore("Class", "F2", 10.0);
         unconditioned.setScore("Class", "F3", 3.0);
@@ -299,14 +271,10 @@ public class KDBAlgorithmTest {
         KDBAlgorithm kdb = createAlgorithm(1);
         kdb.init(null);
 
-        // First call adds F2 to domainFeatures
         LearningEditProposal p1 = kdb.getBestEdit(false, false);
-        assertEquals("F2", ((AddLinkEdit) p1.getEdit()).getVariableTo().getName());
-
-        // Second call: domainFeatures already has F2, so picks F1 next
         LearningEditProposal p2 = kdb.getBestEdit(false, false);
-        assertEquals("F1", ((AddLinkEdit) p2.getEdit()).getVariableTo().getName(),
-                "domainFeatures persists: second call should pick next best feature");
+        assertEquals(p1.getEdit().toString(), p2.getEdit().toString(),
+                "No feature is taken while the last one taken lacks feature parents");
     }
 
     // --- Only positive edits ---

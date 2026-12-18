@@ -92,10 +92,9 @@ public class ForestAugmentedNBAlgorithm extends DiscriminativeAlgorithm {
     
     
     /**
-     * Returns the next link to add and marks it as considered. The first call returns the link from the class to
-     * the feature chosen as the root of the tree; the following ones return the link of the tree with the highest
-     * score among those above the average score (any link between features when {@code onlyAllowedEdits} is
-     * false).
+     * Returns the next link to add and marks it as considered: the link of the tree with the highest score among
+     * those above the average score (any link between features when {@code onlyAllowedEdits} is false). The first
+     * call chooses the root of the tree.
      *
      * @return the link to add with its score, or {@code null} if there is none
      */
@@ -108,30 +107,28 @@ public class ForestAugmentedNBAlgorithm extends DiscriminativeAlgorithm {
         List<Node> nodes = getNonRootNodes();
 
         if (subtreeRoot == null) {
-            bestEdit = getBestRootForSubtree();
-            if (bestEdit == null) {
+            BaseLinkEdit rootEdit = getBestRootForSubtree();
+            if (rootEdit == null) {
                 // No feature is related to the class: there is no tree to hang, so nothing is proposed
                 return null;
             }
-            subtreeRoot = probNet.getNode(bestEdit.getVariableTo());
+            subtreeRoot = probNet.getNode(rootEdit.getVariableTo());
             mwst.redirect(subtreeRoot.getVariable(), probNet);
-            bestPartialScore = unconditionedMetric.getScore(bestEdit);
-        } else {
-            for (Node n1 : nodes) {
-                for (Node n2 : nodes) {
-                    if (n2 == n1 || n2 == subtreeRoot) {
-                        continue;
-                    }
-                    AddLinkEdit addLink = new AddLinkEdit(probNet, n1.getVariable(), n2.getVariable(), true);
-                    double addScore = metric.getScore(addLink);
+        }
+        for (Node n1 : nodes) {
+            for (Node n2 : nodes) {
+                if (n2 == n1 || n2 == subtreeRoot) {
+                    continue;
+                }
+                AddLinkEdit addLink = new AddLinkEdit(probNet, n1.getVariable(), n2.getVariable(), true);
+                double addScore = metric.getScore(addLink);
 
-                    if ((addScore >= bestPartialScore) && (addScore > avgCMI) && !isEditAlreadyConsidered(addLink)
-                            && ((!onlyAllowedEdits || isAllowed(addLink) && mwst.contains(n1.getVariable(), n2.getVariable()))
-                            && (!onlyPositiveEdits || addScore > 0) && !isBlocked(addLink))
-                    ) {
-                        bestEdit = addLink;
-                        bestPartialScore = addScore;
-                    }
+                if ((addScore >= bestPartialScore) && (addScore > avgCMI) && !isEditAlreadyConsidered(addLink)
+                        && ((!onlyAllowedEdits || isAllowed(addLink) && mwst.contains(n1.getVariable(), n2.getVariable()))
+                        && (!onlyPositiveEdits || addScore > 0) && !isBlocked(addLink))
+                ) {
+                    bestEdit = addLink;
+                    bestPartialScore = addScore;
                 }
             }
         }
