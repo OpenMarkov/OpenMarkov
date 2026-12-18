@@ -1346,9 +1346,9 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * Asks whether to save the network if it has unsaved changes, and closes the panel unless the user cancels or
-     * the network is not saved. On closing, also closes its decision tree windows and runs the actions added with
-     * {@link #onNetworkClose(Consumer)}. Returns whether the panel was closed.
+     * Asks whether to save the network if it has unsaved changes, and closes the panel as
+     * {@link #closeWithoutAsking()} does unless the user cancels or the network is not saved. Returns whether the
+     * panel was closed.
      */
     @Override
     public boolean close() {
@@ -1359,12 +1359,19 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         } catch (WriterException e) {
             throw new UnrecoverableException(e);
         }
-        boolean close = super.close();
-        if (close) {
-            new ArrayList<>(this.decisionTreeEditors).forEach(DecisionTreeEditor::close);
-            this.onNetworkClose.forEach(action -> action.accept(this));
-        }
-        return close;
+        this.closeWithoutAsking();
+        return true;
+    }
+    
+    /**
+     * Closes the panel without asking whether to save its network: takes it out of the open networks, removes its tab,
+     * closes its decision tree windows and runs the actions added with {@link #onNetworkClose(Consumer)}.
+     */
+    public void closeWithoutAsking() {
+        MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().getNetworkEditorPanels().remove(this);
+        super.close();
+        new ArrayList<>(this.decisionTreeEditors).forEach(DecisionTreeEditor::close);
+        this.onNetworkClose.forEach(action -> action.accept(this));
     }
 
     // TODO OOPN end

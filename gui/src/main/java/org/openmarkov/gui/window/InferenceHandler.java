@@ -234,7 +234,6 @@ class InferenceHandler {
         networkPanel.getEditorPanel()
                     .getEvidenceManager()
                     .setEvidence(expanded.evidence(), new ArrayList<>());
-        fileHandler.getNetworkEditorPanels().add(networkPanel);
     }
 
     /** @return the path the name of an expanded network is taken from: that of the file or of the address, or null */

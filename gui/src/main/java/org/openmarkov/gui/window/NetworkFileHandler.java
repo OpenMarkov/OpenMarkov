@@ -130,13 +130,13 @@ public class NetworkFileHandler {
         newNetwork.setName(networkName);
         newNetwork.getPNESupport().setWithUndo(true);
         newNetwork.getPNESupport().removeDoneEdits();
-        networkPanels.add(this.createNewFrame(newNetwork, null));
+        this.createNewFrame(newNetwork, null);
         newNetwork.getPNESupport().addListener(mainPanel.getMainPanelMenuAssistant());
     }
     
     /**
      * Opens {@code probNet} in a new tab, selects it and updates the menus for it; {@code networkFile}, if not
-     * {@code null}, is the file the network comes from. It does not add the editor to {@link #getNetworkEditorPanels()}.
+     * {@code null}, is the file the network comes from. The editor is added to {@link #getNetworkEditorPanels()}.
      *
      * @return the editor of the new tab
      */
@@ -155,6 +155,7 @@ public class NetworkFileHandler {
         mainPanel.getMainPanelMenuAssistant().updateOptionsNetworkDependent(networkPanel);
         mainPanel.getInferenceToolBar().setCurrentEvidenceCaseName(networkPanel.getCurrentCase());
         networkPanel.requestFocusInWindow();
+        networkPanels.add(networkPanel);
         return networkPanel;
     }
     
@@ -175,8 +176,7 @@ public class NetworkFileHandler {
     }
     
     void openNetwork(ProbNet probNet) {
-        NetworkEditorPanel newNetworkEditorPanel = this.createNewFrame(probNet, null);
-        networkPanels.add(newNetworkEditorPanel);
+        this.createNewFrame(probNet, null);
     }
     
     void openNetwork(@Nullable String fileName) throws NoReaderForFileException, ProbNetParserException, IOException, CorruptNetworkFile {
@@ -237,7 +237,7 @@ public class NetworkFileHandler {
                 return;
             }
         }
-        networksMatchingThisOne.forEach(networkEditor -> mainPanel.getTabPanels().remove(networkEditor));
+        networksMatchingThisOne.forEach(NetworkEditorPanel::closeWithoutAsking);
         NetworkEditorPanel networkPanel = this.createNewFrame(netReadFrom, networkFile);
         networkPanel.setSource(source);
         networkPanel.setWriter(probNetInfo.writer());
@@ -248,7 +248,6 @@ public class NetworkFileHandler {
             evidence.removeFirst();
             networkPanel.getEditorPanel().getEvidenceManager().setEvidence(preResolutionEvidence, evidence);
         }
-        networkPanels.add(networkPanel);
         switch (source) {
             case NetworkEditorPanel.NetworkSource.SourceFile sourceFile -> {
                 LastOpenFiles.setLastSource(source);
@@ -424,8 +423,8 @@ public class NetworkFileHandler {
     }
     
     /**
-     * Saves the network of {@code networkPanel} as {@link #saveNetwork} does and, unless the user cancelled, closes the
-     * network of the selected tab and opens again the file just saved.
+     * Saves the network of {@code networkPanel} as {@link #saveNetwork} does and, unless the user cancelled, closes
+     * {@code networkPanel} and opens again the file just saved.
      */
     void saveOpenNetwork(NetworkEditorPanel networkPanel) throws ProbNetParserException, IOException, NoReaderForFileException, CorruptNetworkFile, WriterException {
         String fileName = switch (networkPanel.source()) {
@@ -440,7 +439,7 @@ public class NetworkFileHandler {
             return;
         }
         var source = (NetworkEditorPanel.NetworkSource.SourceFile) networkPanel.source();
-        this.closeCurrentNetwork();
+        networkPanel.close();
         this.openNetworkSource(source);
     }
     
@@ -503,47 +502,16 @@ public class NetworkFileHandler {
     
     // ── Close ─────────────────────────────────────────────────────
     
-    /**
-     * Closes the selected tab. For a network, first asks the user whether to save its unsaved changes, and leaves the
-     * tab open if the user cancels; another tab is removed at once.
-     */
-    void closeCurrentTab() throws WriterException {
-        var selectedComponent = mainPanel.getTabPanels().getSelectedComponent();
-        switch (selectedComponent) {
-            case NetworkEditorPanel networkPanel -> this.closeCurrentNetwork();
-            case null -> {
-            }
-            default -> mainPanel.getTabPanels().remove(selectedComponent);
+    /** Closes the selected tab as the close button of the tab does. */
+    void closeCurrentTab() {
+        if (mainPanel.getTabPanels().getSelectedComponent() instanceof EditorPanel editor) {
+            editor.close();
         }
-    }
-    
-    private boolean closeCurrentNetwork() throws WriterException {
-        return this.closeNetwork(this.getCurrentNetworkEditorPanel());
-    }
-    
-    private boolean closeNetwork(NetworkEditorPanel currentNetworkEditorPanel) throws WriterException {
-        if (currentNetworkEditorPanel == null) {
-            return true;
-        }
-        boolean canClose = this.networkCanBeClosed(currentNetworkEditorPanel);
-        if (canClose) {
-            mainPanel.getTabPanels().remove(currentNetworkEditorPanel);
-            if (networkPanels.isEmpty()) {
-                mainPanel.getMainPanelMenuAssistant().updateOptionsAllNetworkClosed();
-                
-                mainPanel.updateFor(mainPanel.getMainPanelMenuAssistant().getCurrentNetworkEditorPanel());
-            }
-        }
-        return canClose;
     }
     
     /** Does what {@link MainPanelListenerAssistant#networkCanBeClosed} says. */
     boolean networkCanBeClosed(NetworkEditorPanel networkPanel) throws WriterException {
-        boolean canClose = requestUserToSaveNetworkIfNeccesary(networkPanel);
-        if (canClose) {
-            networkPanels.remove(networkPanel);
-        }
-        return canClose;
+        return requestUserToSaveNetworkIfNeccesary(networkPanel);
     }
     
     public boolean requestUserToSaveNetworkIfNeccesary(NetworkEditorPanel networkPanel) throws WriterException {
@@ -712,10 +680,6 @@ public class NetworkFileHandler {
     }
     
     // ── Helpers ───────────────────────────────────────────────────
-    
-    private NetworkEditorPanel getCurrentNetworkEditorPanel() {
-        return mainPanel.getMainPanelMenuAssistant().getCurrentNetworkEditorPanel();
-    }
     
     List<NetworkEditorPanel> getNetworkEditorPanels() {
         return networkPanels;

@@ -412,8 +412,7 @@ public class MainPanelListenerAssistant extends WindowAdapter
     
     /**
      * If the network of {@code networkPanel} has unsaved changes, asks the user whether to save them (and saves them if
-     * so). When the result is {@code true}, it also takes {@code networkPanel} out of the list returned by
-     * {@link #getNetworkEditorPanels()}; it does not remove its tab.
+     * so). It does not close {@code networkPanel}.
      *
      * @return {@code false} if the user cancelled the question or the choice of the file to save in
      */
@@ -422,8 +421,7 @@ public class MainPanelListenerAssistant extends WindowAdapter
     }
     
     /**
-     * Opens {@code probNet} in a new tab, without a file, and selects it. Unlike {@link #openNetwork(ProbNet)}, it does
-     * not add the editor to the list returned by {@link #getNetworkEditorPanels()}.
+     * Opens {@code probNet} in a new tab, without a file, and selects it.
      *
      * @return the editor of the new tab
      */
@@ -431,10 +429,7 @@ public class MainPanelListenerAssistant extends WindowAdapter
         return fileHandler.createNewFrame(probNet, null);
     }
     
-    /**
-     * Returns the list, not a copy, of the network editors that this object has opened (except those of
-     * {@link #createNewFrame}) and has not yet allowed to close (see {@link #networkCanBeClosed}).
-     */
+    /** Returns the list, not a copy, of the network editors that are open. */
     public List<NetworkEditorPanel> getNetworkEditorPanels() {
         return networkPanels;
     }

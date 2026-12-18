@@ -399,11 +399,9 @@ public class MainPanel extends JPanel {
         }
     }
     
-    /**
-     * Removes the tab of {@code networkPanel} without asking to save its network.
-     */
+    /** Closes {@code networkPanel} as {@link NetworkEditorPanel#closeWithoutAsking()} does. */
     public void forceClose(NetworkEditorPanel networkPanel) {
-        this.tabPanels.remove(networkPanel);
+        networkPanel.closeWithoutAsking();
     }
     
     /**
