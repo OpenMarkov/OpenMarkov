@@ -367,6 +367,11 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
         resetHistory();
     }
 
+    /** A redone edit leaves the algorithm as the edit did when it executed. */
+    @Override public void afterRedoingEdit(PNEdit edit) {
+        afterEditExecutes(edit);
+    }
+
     @Override public void afterUndoingEdit(PNEdit edit) {
         if (edit instanceof RemoveLinkEdit removeLinkEdit) {
             phase = Phase.INITIAL_PHASE;

@@ -406,6 +406,12 @@ public class InteractiveLearningDialog extends JDialog
         }
     }
     
+    @Override public void afterRedoingEdit(PNEdit edit) {
+        if (dontUpdateUIOnThisEdit != edit) {
+            updateUI();
+        }
+    }
+    
     private void updateEditionsTable(boolean onlyAllowed, boolean onlyPositive,
                                      List<LearningEditProposal> blockedEdits) {
         ArrayList<LearningEditProposal> showableEditProposals = new ArrayList<>();

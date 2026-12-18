@@ -293,6 +293,13 @@ public abstract class Metric implements PNEditListener {
     }
     
     /**
+     * Updates the cached scores after a link edit is redone, as after it executes; other edits are ignored.
+     */
+    @Override public void afterRedoingEdit(PNEdit edit) {
+        afterEditExecutes(edit);
+    }
+    
+    /**
      * Updates the cache after {@code edit} has been executed on the network: stores the scores of the nodes it changed
      * and recomputes the cached score of adding or removing every link into its destination node (and into its origin
      * node, for an inversion). If there is no cache, builds it instead of storing the node scores.
