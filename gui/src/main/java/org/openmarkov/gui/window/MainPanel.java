@@ -327,8 +327,8 @@ public class MainPanel extends JPanel {
         
         if (mainPanelMenuAssistant == null) {
             mainPanelMenuAssistant = new MainPanelMenuAssistant(
-                    new MenuToolBarBasic[]{mainMenu, standardToolBar, editionToolBar, this.getInferenceToolBar(),
-                            contextualMenuFactory}, new ZoomMenuToolBar[]{standardToolBar}, this);
+                    new MenuToolBarBasic[]{mainMenu, standardToolBar, editionToolBar, this.getInferenceToolBar()},
+                    new ZoomMenuToolBar[]{standardToolBar}, this);
             mainPanelMenuAssistant.refresh();
         }
         

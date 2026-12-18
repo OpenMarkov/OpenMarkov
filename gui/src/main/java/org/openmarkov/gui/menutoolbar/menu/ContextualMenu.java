@@ -7,6 +7,9 @@
 
 package org.openmarkov.gui.menutoolbar.menu;
 
+import org.openmarkov.gui.window.WindowSituation;
+import org.openmarkov.gui.window.CommandRules;
+import javax.swing.JMenu;
 import org.openmarkov.core.localize.LocaleChangeEvent;
 import org.openmarkov.core.localize.LocaleChangeListener;
 import org.openmarkov.core.localize.StringDatabase;
@@ -313,4 +316,30 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
         
     }
     
+
+    /**
+     * Enables each option whose command has a rule as the rule says for {@code situation}, and sets the texts that
+     * depend on the situation.
+     */
+    protected void follow(WindowSituation situation) {
+        follow(getComponents(), situation);
+    }
+
+    private static void follow(Component[] components, WindowSituation situation) {
+        for (Component component : components) {
+            if (component instanceof JMenu menu) {
+                follow(menu.getMenuComponents(), situation);
+            } else if (component instanceof JMenuItem item) {
+                ActionCommands command = ActionCommands.of(item.getActionCommand());
+                if (command != null && CommandRules.commands().contains(command)) {
+                    item.setEnabled(CommandRules.isOffered(command, situation));
+                }
+                if (command == ActionCommands.EDIT_POTENTIAL) {
+                    item.setText(CommandRules.potentialText(situation));
+                } else if (command == ActionCommands.NODE_ADD_FINDING) {
+                    item.setText(CommandRules.findingText(situation));
+                }
+            }
+        }
+    }
 }

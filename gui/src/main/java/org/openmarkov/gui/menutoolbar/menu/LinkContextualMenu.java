@@ -21,8 +21,10 @@ import org.openmarkov.gui.graphic.VisualLink;
 import org.openmarkov.gui.localize.LocalizedMenuItem;
 import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.menutoolbar.common.MenuItemNames;
+import org.openmarkov.gui.window.WindowSituation;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
+import java.util.List;
 import javax.swing.*;
 import java.awt.event.ActionListener;
 
@@ -116,9 +118,10 @@ class LinkContextualMenu extends ContextualMenu {
                 setOptionEnabled(ActionCommands.INVERT_LINK_AND_UPDATE_POTENTIALS, false);
             }
         }
-        
-        
-        
+        // The rules see the link of this menu as the selection, unless it is part of a larger one
+        follow(panel.getVisualNetwork().getSelectedLinks().contains(selectedLink)
+                       ? WindowSituation.of(panel.getNetworkEditorPanel())
+                       : new WindowSituation(panel.getNetworkEditorPanel(), List.of(), List.of(selectedLink)));
     }
     
     /**

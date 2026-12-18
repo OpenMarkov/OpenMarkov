@@ -10,8 +10,6 @@ package org.openmarkov.gui.menutoolbar.menu;
 import org.openmarkov.gui.graphic.VisualElement;
 import org.openmarkov.gui.graphic.VisualLink;
 import org.openmarkov.gui.graphic.VisualNode;
-import org.openmarkov.gui.menutoolbar.common.MenuAssistant;
-import org.openmarkov.gui.menutoolbar.common.MenuToolBarBasic;
 import org.openmarkov.gui.window.decisiontree.DecisionTreeEditor;
 import org.openmarkov.gui.window.decisiontree.TreeContextualMenu;
 import org.openmarkov.gui.window.decisiontree.elements.DecisionTreeElementPanel;
@@ -21,12 +19,11 @@ import javax.swing.tree.TreePath;
 import java.awt.event.ActionListener;
 
 /**
- * Creates the contextual menus of a network (of the background, of a node or of a link) and of a decision tree, and
- * registers them so that enabling or selecting an option by its action command reaches them.
+ * Creates the contextual menus of a network (of the background, of a node or of a link) and of a decision tree.
  *
  * @author jmendoza
  */
-public class ContextualMenuFactory implements MenuToolBarBasic {
+public class ContextualMenuFactory {
     
     /**
      * Constant that indentifies the network contextual menu.
@@ -74,10 +71,6 @@ public class ContextualMenuFactory implements MenuToolBarBasic {
     private ContextualMenu treeContextualMenu = null;
     
     
-    /**
-     * Assistant that manages all the contextual menus.
-     */
-    private MenuAssistant menuAssistant = null;
     
     /**
      * Listener for all the contextual menus.
@@ -91,21 +84,12 @@ public class ContextualMenuFactory implements MenuToolBarBasic {
      */
     public ContextualMenuFactory(ActionListener newListener) {
         listener = newListener;
-        initialize();
     }
     
     public ContextualMenuFactory() {
         listener = null;
-        initialize();
     }
     
-    /**
-     * This method initialises the instance.
-     */
-    private void initialize() {
-        
-        menuAssistant = new MenuAssistant();
-    }
     
     /**
      * Creates and registers a new contextual menu of the network background.
@@ -118,7 +102,6 @@ public class ContextualMenuFactory implements MenuToolBarBasic {
         
         networkContextualMenu = new NetworkContextualMenu(listener, canBeExpanded);
         networkContextualMenu.setName("networkContextualMenu");
-        menuAssistant.addMenu(networkContextualMenu);
         
         return networkContextualMenu;
     }
@@ -133,10 +116,8 @@ public class ContextualMenuFactory implements MenuToolBarBasic {
      */
     private ContextualMenu getNodeContextualMenu(VisualNode selectedNode, NetworkEditorPanel panel) {
         
-        menuAssistant.removeMenu(nodeContextualMenu);
         nodeContextualMenu = new NodeContextualMenu(listener, selectedNode, panel);
         nodeContextualMenu.setName("nodeContextualMenu");
-        menuAssistant.addMenu(nodeContextualMenu);
         return nodeContextualMenu;
     }
     
@@ -150,10 +131,8 @@ public class ContextualMenuFactory implements MenuToolBarBasic {
      */
     private ContextualMenu getLinkContextualMenu(VisualLink selectedLink, NetworkEditorPanel panel) {
         
-        menuAssistant.removeMenu(linkContextualMenu);
         linkContextualMenu = new LinkContextualMenu(listener, selectedLink, panel);
         linkContextualMenu.setName("linkContextualMenu");
-        menuAssistant.addMenu(linkContextualMenu);
         return linkContextualMenu;
     }
     
@@ -167,56 +146,16 @@ public class ContextualMenuFactory implements MenuToolBarBasic {
      * @return the tree contextual menu
      */
     private ContextualMenu getStandardTreeContextualMenu(DecisionTreeEditor decisionTreeEditor, DecisionTreeElementPanel selectedComponent, TreePath selectionPath, boolean enableShowCEP) {
-        menuAssistant.removeMenu(treeContextualMenu);
         treeContextualMenu = new TreeContextualMenu(decisionTreeEditor, selectedComponent, selectionPath, enableShowCEP);
         treeContextualMenu.setName("treeContextualMenu");
-        menuAssistant.addMenu(treeContextualMenu);
         return treeContextualMenu;
     }
     
     // TODO OOPN end
     
-    /**
-     * Enables or disables an option identified by an action command.
-     *
-     * @param actionCommand action command that identifies the option.
-     * @param b             true to enable the option, false to disable.
-     */
-    @Override public void setOptionEnabled(String actionCommand, boolean b) {
-        
-        menuAssistant.setOptionEnabled(actionCommand, b);
-    }
     
-    /**
-     * Selects or unselects an option identified by an action command. Only
-     * selects or unselects the components that are AbstractButton.
-     *
-     * @param actionCommand action command that identifies the option.
-     * @param b             true to select the option, false to unselect.
-     */
-    @Override public void setOptionSelected(String actionCommand, boolean b) {
-        
-        menuAssistant.setOptionSelected(actionCommand, b);
-    }
     
-    /**
-     * Passes the call to the registered contextual menus, which do not change their labels.
-     */
-    @Override public void addOptionText(String actionCommand, String text) {
-        
-        menuAssistant.addOptionText(actionCommand, text);
-    }
     
-    /**
-     * Changes the text of a menu item in the registered contextual menus.
-     *
-     * @param actionCommand action command that identifies the option.
-     * @param text          new text of the item; if null, the text does not change.
-     */
-    @Override public void setText(String actionCommand, String text) {
-        
-        menuAssistant.setText(actionCommand, text);
-    }
     
     /**
      * Creates and registers the contextual menu of a node or of a link, in place of the previous one of its kind.
