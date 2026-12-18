@@ -417,10 +417,11 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     }
     
     /**
-     * Records the latest done edit of the main history as the saved state. {@link #networkIsModified()} keeps
-     * its value until the next edit, undo or redo.
+     * Records the latest done edit of the main history as the saved state: the network is not modified until the
+     * next edit, or an undo or redo that leaves that state.
      */
     public void onSave() {
         this.lastDoneEditWhenSave = this.editsHistoryStacker.getMainEditsHistory().nextEditToUndo();
+        this.networkIsModified = false;
     }
 }

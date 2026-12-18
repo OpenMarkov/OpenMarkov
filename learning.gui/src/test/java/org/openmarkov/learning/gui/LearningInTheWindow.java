@@ -95,8 +95,7 @@ final class LearningInTheWindow {
 
     /** Closes the tab without asking whether to save the learned network. */
     static void close(NetworkEditorPanel tab) {
-        tab.setModified(false);
-        tab.close();
+        tab.closeWithoutAsking();
     }
 
     /** The dialog of the proposals opened last. */
