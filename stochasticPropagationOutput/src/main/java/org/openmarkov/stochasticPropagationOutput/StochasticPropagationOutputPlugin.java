@@ -5,8 +5,6 @@ import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
 import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
-import org.openmarkov.gui.window.MainGUI;
-import org.openmarkov.gui.window.MainPanel;
 
 import javax.swing.JMenuItem;
 
@@ -27,19 +25,20 @@ public class StochasticPropagationOutputPlugin implements ToolPlugin {
     /**
      * Checks whether this plugin should be enabled based on the presence of an open network.
      *
-     * @return {@code true} if a network is currently open, {@code false} otherwise
+     * @return {@code true} if the context has a network, {@code false} otherwise
      */
-    public boolean enabled() {
-        return MainPanel.getCurrentProbNet() != null;
+    public boolean enabled(ToolContext context) {
+        return context.network() != null;
     }
 
     @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder(
                 StringDatabase.getUniqueInstance()
                               .getString("StochasticPropagationOutput"))
-                .enabled(MainPanel.getCurrentProbNet() != null)
+                .enabled(enabled(context))
                 .onClick(() -> {
-                    StochasticPropagationOutputFrame frame = new StochasticPropagationOutputFrame(MainGUI.INSTANCE.mainPanel.getMainFrame());
+                    StochasticPropagationOutputFrame frame =
+                            new StochasticPropagationOutputFrame(context.window(), context.network());
                     Exception error = frame.boundError();
                     if (error != null) {
                         throw error;
