@@ -21,5 +21,18 @@ public class NetworkIsNotEvaluable extends OpenMarkovException {
         return super.toString();
     }
     
+    /** Thrown when some node of a Bayesian network has no probability table. */
+    public static class NodesWithoutTable extends NetworkIsNotEvaluable {
+        
+        /** The names of the nodes without table, separated by commas. */
+        public final String nodeNames;
+        
+        // These nodes have no probability table: {nodeNames}
+        public NodesWithoutTable(ProbNet networkToEvaluate, String nodeNames) {
+            super(networkToEvaluate);
+            this.nodeNames = nodeNames;
+        }
+    }
+    
     
 }

@@ -18,13 +18,12 @@ import org.openmarkov.bnEvaluation.component.MeasuresPanel;
 import org.openmarkov.bnEvaluation.exceptions.NetworkIsNotEvaluable;
 import org.openmarkov.bnEvaluation.measures.MeasuresSet;
 import org.openmarkov.bnEvaluation.view.BackgroundEvaluation;
-import org.openmarkov.core.developmentStaticAnalysis.ToCheck;
 import org.openmarkov.core.exception.ProbNetParserException;
 import org.openmarkov.core.io.format.annotation.NoReaderForFileException;
 import org.openmarkov.core.model.database.CaseDatabase;
+import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 import org.openmarkov.gui.dialog.io.NetsIO;
@@ -264,22 +263,19 @@ public final class BNEvaluationDialog extends OkCancelDialog {
     }
     
     /**
-     * Checks that the network exists and is a Bayesian network.
+     * Checks that the network exists, is a Bayesian network and every node has a probability table.
      *
      * @throws NetworkIsNotEvaluable if {@code networkToEvaluate} is {@code null} or not a Bayesian
-     *                               network
+     *                               network, or some node has no table
      */
-    private static void checkNetworkEvaluability(ProbNet networkToEvaluate) throws NetworkIsNotEvaluable {
-        //check that it is a Bayesian network and that it has defined potentials
+    static void checkNetworkEvaluability(ProbNet networkToEvaluate) throws NetworkIsNotEvaluable {
         if (networkToEvaluate == null || !(networkToEvaluate.getNetworkType() instanceof BayesianNetworkType)) {
             throw new NetworkIsNotEvaluable(networkToEvaluate);
         }
-        @ToCheck(reasonKind = ToCheck.ReasonKind.PROBABLE_BUG, reasonDescription =
-                "getPotentials always give a not null value. Did this mean to check whether the potentials list" +
-                        "has a size superior to 0?")
-        List<Potential> tabla = networkToEvaluate.getPotentials();
-        if (tabla == null) {
-            throw new NetworkIsNotEvaluable(networkToEvaluate);
+        List<String> withoutTable = networkToEvaluate.getNodes().stream().filter(node -> node.getPotential() == null)
+                                                     .map(Node::getName).toList();
+        if (!withoutTable.isEmpty()) {
+            throw new NetworkIsNotEvaluable.NodesWithoutTable(networkToEvaluate, String.join(", ", withoutTable));
         }
     }
     

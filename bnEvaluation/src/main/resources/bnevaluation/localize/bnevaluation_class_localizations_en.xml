@@ -2,4 +2,6 @@
 <ClassLocalizations>
     <Localization class="org.openmarkov.bnEvaluation.exceptions.NetworkIsNotEvaluable"
                   value="{networkToEvaluate} is not evaluable, as it should be of Bayesian type"/>
+    <Localization class="org.openmarkov.bnEvaluation.exceptions.NetworkIsNotEvaluable$NodesWithoutTable"
+                  value="These nodes have no probability table: {nodeNames}"/>
 </ClassLocalizations>
