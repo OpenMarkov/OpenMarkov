@@ -366,7 +366,7 @@ Los \hyperref[err:688]{errores~688} a \hyperref[err:690]{690} salieron el mismo 
 Los \hyperref[err:691]{errores~691} a \hyperref[err:694]{694} se vieron al comprobar si funciona el algoritmo EM, comparándolo con otro escrito aparte. El \hyperref[err:695]{error~695} se vio al corregir el 530. Los \hyperref[err:696]{errores~696} a \hyperref[err:700]{700} y la \hyperref[nota:222]{nota~222} salieron al probarlo a fondo: 84\,000 redes al azar, las 461 redes del repositorio como red modelo y la ventana real con los tres formatos de base de casos.
 
 \paragraph{Errores añadidos el 18 de diciembre}
-Los \hyperref[err:701]{errores~701} y \hyperref[err:702]{702} se vieron al comprobar en la ventana el arreglo de los errores 525 y 578. Los dos están en la tabla de propuestas del aprendizaje interactivo y aparecen con los commits \texttt{d52e9bad} y \texttt{40acc1d2}, del 17 de diciembre. El \hyperref[err:703]{error~703} se vio al corregir el 528.
+Los \hyperref[err:701]{errores~701} y \hyperref[err:702]{702} se vieron al comprobar en la ventana el arreglo de los errores 525 y 578. Los dos están en la tabla de propuestas del aprendizaje interactivo y aparecen con los commits \texttt{d52e9bad} y \texttt{40acc1d2}, del 17 de diciembre. El \hyperref[err:703]{error~703} se vio al corregir el 528. Los \hyperref[err:704]{errores~704} a \hyperref[err:706]{706} salen de la revisión del diseño de la ventana principal: se predijeron leyendo cómo se encienden y se apagan las entradas de los menús y se confirmaron en la ventana.
 
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
@@ -421,9 +421,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{701 errores}; 557 de ellos son defectos nuevos: 134 encontrados al
-comprobar o corregir los demás, 162 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578 y 1 al corregir el 528. \textbf{81} necesitan antes una decisión del equipo. Por esfuerzo estimado: 637 pequeños, 63 medios y 1 grandes.
-De los 701, 574 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{704 errores}; 560 de ellos son defectos nuevos: 134 encontrados al
+comprobar o corregir los demás, 162 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528 y 3 al revisar el diseño de la ventana principal. \textbf{81} necesitan antes una decisión del equipo. Por esfuerzo estimado: 640 pequeños, 63 medios y 1 grandes.
+De los 704, 574 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -445,7 +445,7 @@ El apéndice recoge además 222 notas con lo que se comprobó y no entra en la l
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 73 \\
 \ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 102 \\
-\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 51 \\
+\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 54 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 37 \\
 \ref{sec:rendimiento}. Rendimiento & 6 \\
 \ref{sec:amua}. Exportación a Amua & 11 \\
@@ -1121,6 +1121,9 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:644]{644} & En las propiedades de un nodo, la casilla «Always observed» o el propósito que la red rechaza se quedan puestos & \texttt{gui} & S \hfill No\\
 \hyperref[err:648]{648} & Dos entradas del menú del árbol de decisión no tienen letra para elegirlas con el teclado & \texttt{gui} & S \hfill No\\
 \hyperref[err:658]{658} & La estrategia óptima y la intervención de un análisis de coste-efectividad se ven como un recuadro en blanco & \texttt{gui} & S \hfill No\\
+\hyperref[err:704]{704} & Tras pasar por el modo inferencia o por un árbol de decisión, «Paste» se queda apagado & \texttt{gui} & S \hfill No\\
+\hyperref[err:705]{705} & Guardar una red desde el menú de su pestaña apaga «Save» para la red que está delante & \texttt{gui} & S \hfill No\\
+\hyperref[err:706]{706} & En el aprendizaje interactivo, con otra pestaña delante, «Undo» da un error inesperado & \texttt{gui}, \texttt{learning.\allowbreak{}gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:textos}.\ Textos y títulos que se ven mal}}\\
 \hyperref[err:177]{177} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ayuda de atajos da dos teclas equivocadas, y una cierra el programa & \texttt{gui} & S \hfill No\\
 \hyperref[err:178]{178} & \textcolor{corregidoverde}{\textbf{Corregido}} · Pegar un nodo de sucesos donde no se admite da «\texttt{\textgreater\textgreater\textgreater{}\ eventNode\ is\ null\ \textless\textless\textless}» & \texttt{core} & S \hfill No\\
@@ -33010,6 +33013,133 @@ Que las tres ventanas pongan su contenido en \texttt{get\allowbreak{}Components\
 Prueba: en las ventanas «Optimal strategy» e «Intervention», todas las filas del árbol quedan a la vista y nada se pinta encima.
 
 % ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{703}
+\subsection[Tras pasar por el modo inferencia o por un árbol de decisión, «Paste» se queda apagado]{Después de copiar o cortar, pasar al modo inferencia y volver, o pasar por la pestaña de un árbol de decisión y volver, deja «Paste» apagado en el menú «Edit» y en la barra, y Ctrl+V sin efecto, aunque el portapapeles sigue lleno; el «Paste» del menú contextual del lienzo sí funciona}\label{err:704}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.window; org.openmarkov.gui.menutoolbar.menu
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/MainPanelListenerAssistant.java:127-136} \newline \path{gui/src/main/java/org/openmarkov/gui/window/MainPanelMenuAssistant.java:157, 506, 589-592, 906} \newline \path{gui/src/main/java/org/openmarkov/gui/menutoolbar/menu/NetworkContextualMenu.java:193-208}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{6939fa6f} (18-12-2026): \path{0_miscellaneous/networks/bn/BN-asia.pgmx}, abierta como la abre File > Open; un nodo seleccionado, «Edit > Copy», el botón del modo inferencia dos veces (ida y vuelta) y «Edit > Paste». Después, otra vez «Copy», se abre \path{0_miscellaneous/networks/id/ID-decide-test.pgmx}, se pide su árbol de decisión y se vuelve a la pestaña de la primera red. Que Ctrl+V no hace nada y que el «Paste» del menú del lienzo funciona se ha leído en el código
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:625]{error~625}, \hyperref[err:630]{error~630}
+\end{ficha}
+\paragraph{Qué pasa}
+«Paste» solo se enciende en un sitio: al pulsar «Copy» o «Cut» (\texttt{Main\allowbreak{}Panel\allowbreak{}Listener\allowbreak{}Assistant.\allowbreak{}action\allowbreak{}Performed}, líneas 127-136). Se apaga en tres: al cerrar la última pestaña (\texttt{update\allowbreak{}Options\allowbreak{}All\allowbreak{}Network\allowbreak{}Closed}, línea 157), al pasar al modo inferencia (\texttt{update\allowbreak{}Options\allowbreak{}New\allowbreak{}Working\allowbreak{}Mode}, línea 506) y al pasar a la pestaña de un árbol de decisión (\texttt{update\allowbreak{}Options\allowbreak{}Decision\allowbreak{}Tree}, línea 906). Al volver al modo de edición o a la pestaña de la red nadie lo enciende: el método que lo haría, \texttt{set\allowbreak{}Edition\allowbreak{}Option} (líneas 589-592), no lo llama nadie.
+
+Quien copia un nodo, mira un resultado en modo inferencia y vuelve encuentra «Paste» apagado en el menú y en la barra. Ctrl+V es el atajo de esa entrada del menú, así que tampoco hace nada. Hay que copiar otra vez. El «Paste» del menú contextual del lienzo sí está activo, porque se calcula aparte al abrir el menú (\texttt{Network\allowbreak{}Contextual\allowbreak{}Menu.\allowbreak{}get\allowbreak{}Paste\allowbreak{}Menu\allowbreak{}Item}, línea 207): modo de edición y portapapeles con algo.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+-- after Edit > Copy (clipboard has data: true)
+   ClipboardPaste: menu true, toolbar true
+-- inference mode (INFERENCE)
+   ClipboardPaste: menu false, toolbar not shown
+-- back in edition mode (EDITION, clipboard has data: true)
+   ClipboardPaste: menu false, toolbar false
+   Edit > Paste pressed: nodes 8 -> 8
+== copied again
+   ClipboardPaste: menu true, toolbar true
+-- its decision tree in front
+   ClipboardPaste: menu false, toolbar not shown
+-- back in the tab of asia (clipboard has data: true)
+   ClipboardPaste: menu false, toolbar false
+\end{Verbatim}
+
+Se predijo al revisar el diseño de la ventana principal, leyendo cómo se encienden y se apagan las entradas de los menús, y se confirmó después en la ventana.
+\paragraph{Cómo arreglarlo}
+Que «Paste» se ofrezca con la misma regla en los tres sitios (menú, barra y menú del lienzo): hay una red delante en modo de edición y el portapapeles tiene algo; y que esa regla se vuelva a mirar al cambiar de modo y de pestaña.
+
+Prueba: copiar un nodo, pasar al modo inferencia y volver deja «Paste» encendido en el menú y en la barra, y pulsarlo pega el nodo; lo mismo tras pasar por la pestaña de un árbol de decisión.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{704}
+\subsection[Guardar una red desde el menú de su pestaña apaga «Save» para la red que está delante]{Con dos redes con cambios sin guardar, «Save» en el menú de la pestaña de la que no está delante la guarda y apaga «Save», en el menú «File» y en la barra, para la que sí está delante, que sigue sin guardar; se enciende de nuevo al cambiar de pestaña y volver}\label{err:705}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.window
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/NetworkFileHandler.java:450-464} \newline \path{gui/src/main/java/org/openmarkov/gui/window/MainPanelMenuAssistant.java:340-342} \newline \path{gui/src/main/java/org/openmarkov/gui/window/MainPanel.java:463-473}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{6939fa6f} (18-12-2026): \path{0_miscellaneous/networks/bn/BN-asia.pgmx} y \path{0_miscellaneous/networks/id/ID-decide-test.pgmx}, abiertas como las abre File > Open; un nodo de azar añadido a cada una, la pestaña de la primera delante, clic derecho en el título de la pestaña de la segunda y «Save» en su menú
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:625]{error~625}, \hyperref[err:171]{error~171}
+\end{ficha}
+\paragraph{Qué pasa}
+El clic derecho en el título de una pestaña abre un menú con «Save» y «Save as» para la red de esa pestaña, esté o no delante (\texttt{Main\allowbreak{}Panel.\allowbreak{}add\allowbreak{}Closeable\allowbreak{}Tab}, líneas 463-473). Tras escribir el fichero, \texttt{Network\allowbreak{}File\allowbreak{}Handler.\allowbreak{}save\allowbreak{}Network\allowbreak{}Actions} llama a \texttt{update\allowbreak{}Options\allowbreak{}Network\allowbreak{}Saved} (línea 458), que apaga «Save» sin mirar qué red se ha guardado (\texttt{Main\allowbreak{}Panel\allowbreak{}Menu\allowbreak{}Assistant}, líneas 340-342).
+
+La red de delante sigue con cambios, pero «Save» está apagado en el menú y en la barra. Al pasar a otra pestaña y volver, se enciende. «Save as» y cerrar la pestaña, que pregunta si guardar, siguen funcionando.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+== two modified networks, asia in front (asia modified true, ID modified true)
+   tabs [*BN-asia.pgmx, ID-decide-test.pgmx]
+   SaveNetwork: menu true, toolbar true
+-- after «Save» in the menu of the tab of the ID (asia modified true, ID modified false)
+   tabs [*BN-asia.pgmx, ID-decide-test.pgmx]
+   SaveNetwork: menu false, toolbar false
+-- after going to the other tab and back
+   SaveNetwork: menu true, toolbar true
+\end{Verbatim}
+
+Se predijo al revisar el diseño de la ventana principal, leyendo cómo se encienden y se apagan las entradas de los menús, y se confirmó después en la ventana.
+\paragraph{Cómo arreglarlo}
+Que «Save» se ofrezca según la red que está delante tenga o no cambios, y no según cuál fue lo último que se guardó. Es la misma regla que pide el \hyperref[err:625]{error~625}.
+
+Prueba: con dos redes con cambios, guardar desde el menú de su pestaña la que no está delante deja «Save» encendido para la otra.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{705}
+\subsection[En el aprendizaje interactivo, con otra pestaña delante, «Undo» da un error inesperado]{Durante el aprendizaje interactivo, si se pone delante la pestaña de un árbol de decisión, «Undo» y «Redo» de la ventana de propuestas acaban en la ventana de error no previsto y esa ventana no se refresca; con otra red delante, «Apply» enciende «Save» para esa red, que no tiene cambios}\label{err:706}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui, learning.gui
+\fichakey{Paquete}org.openmarkov.gui.window; org.openmarkov.learning.gui.interactive
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/MainPanelMenuAssistant.java:770-809} \newline \path{gui/src/main/java/org/openmarkov/gui/window/NetworkFileHandler.java:149} \newline \path{learning.gui/src/main/java/org/openmarkov/learning/gui/interactive/InteractiveLearningDialog.java:297-305, 326-334}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{6939fa6f} (18-12-2026): \path{0_miscellaneous/networks/id/ID-decide-test.pgmx}, abierta como la abre File > Open, y su árbol de decisión; después, «Tools > Learning» con una base de 1000 casos de cuatro variables, ascenso de colinas e «Interactive learning». En la ventana de propuestas, «Apply» con la red aprendida delante; se pone delante la pestaña de la primera red y «Apply» otra vez; se pone delante la del árbol y «Undo». «Redo» con el árbol delante se ha leído en el código
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:580]{error~580}, \hyperref[err:625]{error~625}, \hyperref[err:630]{error~630}
+\end{ficha}
+\paragraph{Qué pasa}
+La ventana de propuestas del aprendizaje interactivo no bloquea la ventana principal: se puede cambiar de pestaña mientras está abierta. El objeto que enciende y apaga los menús, \texttt{Main\allowbreak{}Panel\allowbreak{}Menu\allowbreak{}Assistant}, oye las ediciones de todas las redes abiertas (\texttt{Network\allowbreak{}File\allowbreak{}Handler.\allowbreak{}create\allowbreak{}New\allowbreak{}Frame}, línea 149), pero cuando una red cambia no mira cuál: toma la red de la pestaña que está delante (líneas 770-809).
+
+Con un árbol de decisión delante no hay red delante. Al aplicar una propuesta no pasa nada, porque \texttt{after\allowbreak{}Edit\allowbreak{}Executes} lo comprueba (línea 772); \texttt{after\allowbreak{}Undoing\allowbreak{}Edit} y \texttt{after\allowbreak{}Redoing\allowbreak{}Edit} no (líneas 790 y 801), y «Undo» y «Redo» de la ventana de propuestas acaban en «Unexpected error», con una \texttt{Null\allowbreak{}Pointer\allowbreak{}Exception}. El enlace sí se deshace, pero la excepción corta \texttt{Interactive\allowbreak{}Learning\allowbreak{}Dialog.\allowbreak{}btn\allowbreak{}Undo\allowbreak{}Action\allowbreak{}Performed} antes de que refresque la ventana (líneas 303-304): se queda con «Undo» encendido y «Redo» apagado.
+
+Con otra red delante no hay error, pero los menús se ponen con el estado de esa red y «Save» se enciende para ella aunque no tenga cambios (\texttt{update\allowbreak{}Options\allowbreak{}Network\allowbreak{}Modified}, línea 334).
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+== ID, its decision tree and the interactive learning (window of proposals open: true)
+   tabs [ID-decide-test.pgmx, DecisionTreeEditor, *dataset_learned]
+   Apply pressed with the learned network in front: links [A->B]
+-- the tab of the ID in front (ID modified false)
+   SaveNetwork: menu false, toolbar false
+   Apply pressed in the window of proposals: links of the learned network [A->B, B->C]
+-- after it (ID modified false)
+   SaveNetwork: menu true, toolbar true
+-- the decision tree in front
+   tabs [ID-decide-test.pgmx, *DecisionTreeEditor, dataset_learned]
+   Undo of the window of proposals enabled: true
+java.lang.NullPointerException: Cannot invoke "...NetworkEditorPanel.getProbNet()" because the return value of
+  "...MainPanelMenuAssistant.getCurrentNetworkEditorPanel()" is null
+    at ...MainPanelMenuAssistant.afterUndoingEdit(MainPanelMenuAssistant.java:790)
+    at ...InteractiveLearningDialog.btnUndoActionPerformed(InteractiveLearningDialog.java:302)
+   dialog: «Unexpected error» UnexpectedThrowableDialog
+   Undo pressed in the window of proposals: links of the learned network [A->B] · undo true, redo false
+\end{Verbatim}
+
+Se predijo al revisar el diseño de la ventana principal, leyendo cómo se encienden y se apagan las entradas de los menús, y se confirmó después en la ventana.
+\paragraph{Cómo arreglarlo}
+Que quien pone los menús reciba qué red ha cambiado y solo los toque si esa red es la que está delante; y que, sin red delante, no haga nada.
+
+Prueba: con el árbol de decisión de otra red delante, «Undo» y «Redo» de la ventana de propuestas deshacen y rehacen sin error y la ventana se refresca; con otra red sin cambios delante, «Apply» no enciende su «Save».
+
+% ══════════════════════════════════════════════════════════════════════
 \section{Textos y títulos que se ven mal}\label{sec:textos}
 
 Textos que la aplicación, en inglés, enseña equivocados, vacíos o con el nombre de una clave.
@@ -36232,6 +36362,9 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:701]{Error 701} & hallazgo nuevo, al comprobar en la ventana el arreglo de los errores 525 y 578, el 18-12-2026 \\
 \hyperref[err:702]{Error 702} & hallazgo nuevo, al comprobar en la ventana el arreglo de los errores 525 y 578, el 18-12-2026 \\
 \hyperref[err:703]{Error 703} & hallazgo nuevo, al corregir el error 528, el 18-12-2026 \\
+\hyperref[err:704]{Error 704} & hallazgo nuevo, al revisar el diseño de la ventana principal, el 18-12-2026 \\
+\hyperref[err:705]{Error 705} & hallazgo nuevo, al revisar el diseño de la ventana principal, el 18-12-2026 \\
+\hyperref[err:706]{Error 706} & hallazgo nuevo, al revisar el diseño de la ventana principal, el 18-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
