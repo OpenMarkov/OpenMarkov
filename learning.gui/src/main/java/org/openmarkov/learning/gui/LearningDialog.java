@@ -48,6 +48,7 @@ import org.openmarkov.learning.algorithm.nbderived.kdb.KDBAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.snb.SelectiveNBAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.spnb.SuperParentNBAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.treeaugmentednb.TreeAugmentedNBAlgorithm;
+import org.openmarkov.learning.algorithm.pc.PCAlgorithm;
 import org.openmarkov.learning.core.LearningManager;
 import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
@@ -81,6 +82,7 @@ import javax.swing.JSpinner;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
+import javax.swing.SwingUtilities;
 import javax.swing.WindowConstants;
 import javax.swing.event.ChangeEvent;
 import java.awt.Dimension;
@@ -171,48 +173,48 @@ public class LearningDialog extends JDialog {
     public LearningDialog(JFrame parent) {
         super(parent, true);
         this.parent = parent;
-        algorithmConfigurationManager = new AlgorithmConfigurationManager(parent);
-        caseDbManager = new CaseDatabaseManager();
-
-        databaseFileChooser = new DBReaderOMFileChooser(true); // COMMON_DB_READER_CHOOSER;
-        modelNetFileChooser = new NetworkOMFileChooser(); // COMMON_NETWORK_FILE_CHOOSER;
+        this.algorithmConfigurationManager = new AlgorithmConfigurationManager(parent);
+        this.caseDbManager = new CaseDatabaseManager();
+        
+        this.databaseFileChooser = new DBReaderOMFileChooser(true); // COMMON_DB_READER_CHOOSER;
+        this.modelNetFileChooser = new NetworkOMFileChooser(); // COMMON_NETWORK_FILE_CHOOSER;
         if (lastDatabaseDirectory != null) {
-            databaseFileChooser.setCurrentDirectory(lastDatabaseDirectory);
+            this.databaseFileChooser.setCurrentDirectory(lastDatabaseDirectory);
         }
         if (lastModelNetDirectory != null) {
-            modelNetFileChooser.setCurrentDirectory(lastModelNetDirectory);
+            this.modelNetFileChooser.setCurrentDirectory(lastModelNetDirectory);
         }
-        generalTabbedPane = new OMTabbedPane();
+        this.generalTabbedPane = new OMTabbedPane();
 
         // --- Build GeneralTabPanel ---
-        generalTabPanel = new GeneralTabPanel(stringDatabase);
+        this.generalTabPanel = new GeneralTabPanel(this.stringDatabase);
 
         // Wire listeners for generalTabPanel
-        generalTabPanel.loadCaseFileButton.addActionListener(this::loadCaseFileButtonActionPerformed);
-
-        generalTabPanel.generativeAlgorithmType.addActionListener(evt -> setAlgorithmDefaults());
-        generalTabPanel.discriminativeAlgorithmType.addActionListener(evt -> setAlgorithmDefaults());
+        this.generalTabPanel.loadCaseFileButton.addActionListener(this::loadCaseFileButtonActionPerformed);
+        
+        this.generalTabPanel.generativeAlgorithmType.addActionListener(evt -> setAlgorithmDefaults());
+        this.generalTabPanel.discriminativeAlgorithmType.addActionListener(evt -> setAlgorithmDefaults());
 
         setAlgorithmDefaults();
-        generalTabPanel.algorithmComboBox.addActionListener(this::algorithmComboBoxActionPerformed);
-
-        selectedAlgorithm = (Class<? extends LearningAlgorithm>) generalTabPanel.algorithmComboBox.getSelectedItem();
-        optionsGUI = algorithmConfigurationManager.instanciateForAlgorithm(selectedAlgorithm);
-        generalTabPanel.optionsButton.setEnabled(optionsGUI != null);
-        generalTabPanel.optionsTextArea.setText((optionsGUI != null) ? optionsGUI.getDescription() : "");
-
-        generalTabPanel.optionsButton.addActionListener(this::optionsButtonActionPerformed);
-
-        generalTabbedPane.addTab(stringDatabase.getString("Learning.General"), generalTabPanel);
+        this.generalTabPanel.algorithmComboBox.addActionListener(this::algorithmComboBoxActionPerformed);
+        
+        this.selectedAlgorithm = (Class<? extends LearningAlgorithm>) this.generalTabPanel.algorithmComboBox.getSelectedItem();
+        this.optionsGUI = this.algorithmConfigurationManager.instanciateForAlgorithm(this.selectedAlgorithm);
+        this.generalTabPanel.optionsButton.setEnabled(this.optionsGUI != null);
+        this.generalTabPanel.optionsTextArea.setText((this.optionsGUI != null) ? this.optionsGUI.getDescription() : "");
+        
+        this.generalTabPanel.optionsButton.addActionListener(this::optionsButtonActionPerformed);
+        
+        this.generalTabbedPane.addTab(this.stringDatabase.getString("Learning.General"), this.generalTabPanel);
 
         // --- Build ModelNetTabPanel ---
-        modelNetTabPanel = new ModelNetTabPanel(stringDatabase);
+        this.modelNetTabPanel = new ModelNetTabPanel(this.stringDatabase);
 
         // Wire listeners for modelNetTabPanel
-        modelNetTabPanel.noModelNetRadioButton.addActionListener(this::noModelNetRadioButtonActionPerformed);
-        modelNetTabPanel.fromFileRadioButton.addActionListener(this::fromFileRadioButtonActionPerformed);
-        modelNetTabPanel.fromOpenMarkovRadioButton.addActionListener(this::fromOpenMarkovRadioButtonActionPerformed);
-        modelNetTabPanel.loadModelNetButton.addActionListener(evt -> {
+        this.modelNetTabPanel.noModelNetRadioButton.addActionListener(this::noModelNetRadioButtonActionPerformed);
+        this.modelNetTabPanel.fromFileRadioButton.addActionListener(this::fromFileRadioButtonActionPerformed);
+        this.modelNetTabPanel.fromOpenMarkovRadioButton.addActionListener(this::fromOpenMarkovRadioButtonActionPerformed);
+        this.modelNetTabPanel.loadModelNetButton.addActionListener(evt -> {
             try {
                 loadModelNetButtonActionPerformed(evt);
             } catch (ProbNetParserException | IOException | NoReaderForFileException |
@@ -220,50 +222,50 @@ public class LearningDialog extends JDialog {
                 throw new UnrecoverableException(e);
             }
         });
-        modelNetTabPanel.startFromModelNetCheckBox.addActionListener(this::startFromModelNetCheckBoxActionPerformed);
+        this.modelNetTabPanel.startFromModelNetCheckBox.addActionListener(this::startFromModelNetCheckBoxActionPerformed);
 
         // Button groups for model net radio buttons
         ButtonGroup modelNetButtonGroup = new ButtonGroup();
-        modelNetButtonGroup.add(modelNetTabPanel.fromFileRadioButton);
-        modelNetButtonGroup.add(modelNetTabPanel.fromOpenMarkovRadioButton);
-        modelNetButtonGroup.add(modelNetTabPanel.noModelNetRadioButton);
+        modelNetButtonGroup.add(this.modelNetTabPanel.fromFileRadioButton);
+        modelNetButtonGroup.add(this.modelNetTabPanel.fromOpenMarkovRadioButton);
+        modelNetButtonGroup.add(this.modelNetTabPanel.noModelNetRadioButton);
         
-        generalTabbedPane.addTab(stringDatabase.getString("Learning.ModelNet"), modelNetTabPanel);
+        this.generalTabbedPane.addTab(this.stringDatabase.getString("Learning.ModelNet"), this.modelNetTabPanel);
 
         // --- Variables panel ---
         JPanel variablesPanel = new JPanel();
         JScrollPane jScrollPane4 = new JScrollPane();
         JPanel showVariablesPanel = new JPanel();
-        missingValuesPanel = new JPanel();
-        discretizePanel = new JPanel();
-        numIntervalsPanel = new JPanel();
-        varSelectionPanel = new JPanel();
-        missingValuesComboBox = new JComboBox<>();
+        this.missingValuesPanel = new JPanel();
+        this.discretizePanel = new JPanel();
+        this.numIntervalsPanel = new JPanel();
+        this.varSelectionPanel = new JPanel();
+        this.missingValuesComboBox = new JComboBox<>();
         JLabel jLabel6 = new JLabel();
         JLabel jLabel8 = new JLabel();
-        discretizeComboBox = new JComboBox<>();
+        this.discretizeComboBox = new JComboBox<>();
         JLabel jLabel3 = new JLabel();
         JLabel jLabel4 = new JLabel();
         JLabel jLabel5 = new JLabel();
         JLabel jLabel9 = new JLabel();
-        numIntervalsSpinner = new JSpinner(new SpinnerNumberModel(2, 2, 20, 1));
+        this.numIntervalsSpinner = new JSpinner(new SpinnerNumberModel(2, 2, 20, 1));
         JLabel jLabel10 = new JLabel();
-        numIntervalsCheckBox = new JCheckBox();
-        allVariablesRadioButton = new JRadioButton();
-        selectedVariablesRadioButton = new JRadioButton();
-        modelNetVariablesRadioButton = new JRadioButton();
-        selectDeselectCheckBox = new JCheckBox();
+        this.numIntervalsCheckBox = new JCheckBox();
+        this.allVariablesRadioButton = new JRadioButton();
+        this.selectedVariablesRadioButton = new JRadioButton();
+        this.modelNetVariablesRadioButton = new JRadioButton();
+        this.selectDeselectCheckBox = new JCheckBox();
 
         setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-        setTitle(stringDatabase.getString("Learning.Title"));
+        setTitle(this.stringDatabase.getString("Learning.Title"));
 
         jScrollPane4.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
 
         showVariablesPanel.setLayout(new GridBagLayout());
 
         org.jdesktop.layout.GroupLayout missingValuesPanelLayout = new org.jdesktop.layout.GroupLayout(
-                missingValuesPanel);
-        missingValuesPanel.setLayout(missingValuesPanelLayout);
+                this.missingValuesPanel);
+        this.missingValuesPanel.setLayout(missingValuesPanelLayout);
         missingValuesPanelLayout.setHorizontalGroup(
                 missingValuesPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                                         .add(0, 200, Short.MAX_VALUE));
@@ -277,10 +279,10 @@ public class LearningDialog extends JDialog {
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new Insets(4, 0, 4, 8);
-        showVariablesPanel.add(missingValuesPanel, gridBagConstraints);
-
-        org.jdesktop.layout.GroupLayout discretizePanelLayout = new org.jdesktop.layout.GroupLayout(discretizePanel);
-        discretizePanel.setLayout(discretizePanelLayout);
+        showVariablesPanel.add(this.missingValuesPanel, gridBagConstraints);
+        
+        org.jdesktop.layout.GroupLayout discretizePanelLayout = new org.jdesktop.layout.GroupLayout(this.discretizePanel);
+        this.discretizePanel.setLayout(discretizePanelLayout);
         discretizePanelLayout.setHorizontalGroup(
                 discretizePanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                                      .add(0, 150, Short.MAX_VALUE));
@@ -294,11 +296,11 @@ public class LearningDialog extends JDialog {
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new Insets(4, 0, 4, 8);
-        showVariablesPanel.add(discretizePanel, gridBagConstraints);
+        showVariablesPanel.add(this.discretizePanel, gridBagConstraints);
 
         org.jdesktop.layout.GroupLayout numIntervalsPanelLayout = new org.jdesktop.layout.GroupLayout(
-                numIntervalsPanel);
-        numIntervalsPanel.setLayout(numIntervalsPanelLayout);
+                this.numIntervalsPanel);
+        this.numIntervalsPanel.setLayout(numIntervalsPanelLayout);
         numIntervalsPanelLayout.setHorizontalGroup(
                 numIntervalsPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                                        .add(0, 50, Short.MAX_VALUE));
@@ -312,11 +314,11 @@ public class LearningDialog extends JDialog {
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.weighty = 1.0;
         gridBagConstraints.insets = new Insets(4, 0, 4, 0);
-        showVariablesPanel.add(numIntervalsPanel, gridBagConstraints);
+        showVariablesPanel.add(this.numIntervalsPanel, gridBagConstraints);
 
         org.jdesktop.layout.GroupLayout varSelectionPanelLayout = new org.jdesktop.layout.GroupLayout(
-                varSelectionPanel);
-        varSelectionPanel.setLayout(varSelectionPanelLayout);
+                this.varSelectionPanel);
+        this.varSelectionPanel.setLayout(varSelectionPanelLayout);
         varSelectionPanelLayout.setHorizontalGroup(
                 varSelectionPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                                        .add(0, 150, Short.MAX_VALUE));
@@ -329,71 +331,71 @@ public class LearningDialog extends JDialog {
         gridBagConstraints.gridy = 0;
         gridBagConstraints.fill = GridBagConstraints.BOTH;
         gridBagConstraints.insets = new Insets(4, 0, 4, 8);
-        showVariablesPanel.add(varSelectionPanel, gridBagConstraints);
+        showVariablesPanel.add(this.varSelectionPanel, gridBagConstraints);
 
         jScrollPane4.setViewportView(showVariablesPanel);
 
         //ausentValuesComboBox.setModel(new javax.swing.DefaultComboBoxModel(AbsentValues.getOptions()));
-        missingValuesComboBox.addItem(stringDatabase.getString("Learning.DefaultOption"));
-        missingValuesComboBox.addItem(stringDatabase.getString("Learning.MissingValues.KeepMissing"));
-        missingValuesComboBox.addItem(stringDatabase.getString("Learning.MissingValues.Eliminate"));
+        this.missingValuesComboBox.addItem(this.stringDatabase.getString("Learning.DefaultOption"));
+        this.missingValuesComboBox.addItem(this.stringDatabase.getString("Learning.MissingValues.KeepMissing"));
+        this.missingValuesComboBox.addItem(this.stringDatabase.getString("Learning.MissingValues.Eliminate"));
         //ausentValuesComboBox.insertItemAt(AbsentValues.defaultOption, 0);
-        missingValuesComboBox.setSelectedItem(0);
-        missingValuesComboBox.setPreferredSize(new Dimension(27, 20));
-        missingValuesComboBox.addActionListener(this::missingValuesComboBoxActionPerformed);
-
-        jLabel6.setText(stringDatabase.getString("Learning.TreatAbsentValues"));
-
-        jLabel8.setText(stringDatabase.getString("Learning.Discretize"));
+        this.missingValuesComboBox.setSelectedItem(0);
+        this.missingValuesComboBox.setPreferredSize(new Dimension(27, 20));
+        this.missingValuesComboBox.addActionListener(this::missingValuesComboBoxActionPerformed);
+        
+        jLabel6.setText(this.stringDatabase.getString("Learning.TreatAbsentValues"));
+        
+        jLabel8.setText(this.stringDatabase.getString("Learning.Discretize"));
 
         //discretizeComboBox.setModel(new javax.swing.DefaultComboBoxModel(Discretization.getOptions()));
-        discretizeComboBox.addItem(stringDatabase.getString("Learning.DefaultOption"));
-        discretizeComboBox.addItem(stringDatabase.getString("Learning.Discretize.NoDiscretize"));
-        discretizeComboBox.addItem(stringDatabase.getString("Learning.Discretize.SameFreq"));
-        discretizeComboBox.addItem(stringDatabase.getString("Learning.Discretize.SameWidth"));
-        discretizeComboBox.setPreferredSize(new Dimension(27, 20));
-        discretizeComboBox.setSelectedItem(0);
-        discretizeComboBox.addActionListener(this::discretizeComboBoxActionPerformed);
-
-        jLabel3.setText(stringDatabase.getString("Learning.Preprocessing"));
-
-        jLabel4.setText(stringDatabase.getString("Learning.AbsentValues"));
+        this.discretizeComboBox.addItem(this.stringDatabase.getString("Learning.DefaultOption"));
+        this.discretizeComboBox.addItem(this.stringDatabase.getString("Learning.Discretize.NoDiscretize"));
+        this.discretizeComboBox.addItem(this.stringDatabase.getString("Learning.Discretize.SameFreq"));
+        this.discretizeComboBox.addItem(this.stringDatabase.getString("Learning.Discretize.SameWidth"));
+        this.discretizeComboBox.setPreferredSize(new Dimension(27, 20));
+        this.discretizeComboBox.setSelectedItem(0);
+        this.discretizeComboBox.addActionListener(this::discretizeComboBoxActionPerformed);
+        
+        jLabel3.setText(this.stringDatabase.getString("Learning.Preprocessing"));
+        
+        jLabel4.setText(this.stringDatabase.getString("Learning.AbsentValues"));
         jLabel4.setHorizontalAlignment(SwingConstants.CENTER);
-
-        jLabel5.setText(stringDatabase.getString("Learning.Discretization"));
+        
+        jLabel5.setText(this.stringDatabase.getString("Learning.Discretization"));
         jLabel5.setHorizontalAlignment(SwingConstants.CENTER);
-
-        jLabel9.setText(stringDatabase.getString("Learning.IntervalCount"));
+        
+        jLabel9.setText(this.stringDatabase.getString("Learning.IntervalCount"));
         jLabel9.setHorizontalAlignment(SwingConstants.CENTER);
-
-        numIntervalsSpinner.setEnabled(false);
-        numIntervalsSpinner.addChangeListener(this::numIntervalsSpinnerStateChanged);
-
-        jLabel10.setText(stringDatabase.getString("Learning.Intervals"));
-
-        numIntervalsCheckBox.setText(stringDatabase.getString("Learning.SameIntervalNumber"));
-        numIntervalsCheckBox.setContentAreaFilled(false);
-        numIntervalsCheckBox.setMargin(new Insets(2, 2, 2, 0));
-        numIntervalsCheckBox.addActionListener(this::numIntervalsCheckBoxActionPerformed);
-
-        allVariablesRadioButton.setSelected(true);
-        allVariablesRadioButton.setText(stringDatabase.getString("Learning.UseAllVariables"));
-        allVariablesRadioButton.setEnabled(false);
-        allVariablesRadioButton.setPreferredSize(new Dimension(93, 20));
-        allVariablesRadioButton.addActionListener(this::allVariablesRadioButtonActionPerformed);
-
-        selectedVariablesRadioButton.setText(stringDatabase.getString("Learning.UseSelectedVariables"));
-        selectedVariablesRadioButton.setEnabled(false);
-        selectedVariablesRadioButton.setPreferredSize(new Dimension(93, 20));
-        selectedVariablesRadioButton.addActionListener(this::selectedVariablesRadioButtonActionPerformed);
-
-        modelNetVariablesRadioButton.setText(stringDatabase.getString("Learning.UseModelNetVariables"));
-        modelNetVariablesRadioButton.setEnabled(false);
-        modelNetVariablesRadioButton.addActionListener(this::modelNetVariablesRadioButtonActionPerformed);
-
-        selectDeselectCheckBox.setText(stringDatabase.getString("Learning.SelectAllVariables"));
-        selectDeselectCheckBox.setEnabled(false);
-        selectDeselectCheckBox.addActionListener(this::selectDeselectCheckBoxActionPerformed);
+        
+        this.numIntervalsSpinner.setEnabled(false);
+        this.numIntervalsSpinner.addChangeListener(this::numIntervalsSpinnerStateChanged);
+        
+        jLabel10.setText(this.stringDatabase.getString("Learning.Intervals"));
+        
+        this.numIntervalsCheckBox.setText(this.stringDatabase.getString("Learning.SameIntervalNumber"));
+        this.numIntervalsCheckBox.setContentAreaFilled(false);
+        this.numIntervalsCheckBox.setMargin(new Insets(2, 2, 2, 0));
+        this.numIntervalsCheckBox.addActionListener(this::numIntervalsCheckBoxActionPerformed);
+        
+        this.allVariablesRadioButton.setSelected(true);
+        this.allVariablesRadioButton.setText(this.stringDatabase.getString("Learning.UseAllVariables"));
+        this.allVariablesRadioButton.setEnabled(false);
+        this.allVariablesRadioButton.setPreferredSize(new Dimension(93, 20));
+        this.allVariablesRadioButton.addActionListener(this::allVariablesRadioButtonActionPerformed);
+        
+        this.selectedVariablesRadioButton.setText(this.stringDatabase.getString("Learning.UseSelectedVariables"));
+        this.selectedVariablesRadioButton.setEnabled(false);
+        this.selectedVariablesRadioButton.setPreferredSize(new Dimension(93, 20));
+        this.selectedVariablesRadioButton.addActionListener(this::selectedVariablesRadioButtonActionPerformed);
+        
+        this.modelNetVariablesRadioButton.setText(this.stringDatabase.getString("Learning.UseModelNetVariables"));
+        this.modelNetVariablesRadioButton.setEnabled(false);
+        this.modelNetVariablesRadioButton.addActionListener(this::modelNetVariablesRadioButtonActionPerformed);
+        
+        this.selectDeselectCheckBox.setText(this.stringDatabase.getString("Learning.SelectAllVariables"));
+        this.selectDeselectCheckBox.setEnabled(false);
+        this.selectDeselectCheckBox.addActionListener(this::selectDeselectCheckBoxActionPerformed);
 
         org.jdesktop.layout.GroupLayout variablesPanelLayout = new org.jdesktop.layout.GroupLayout(variablesPanel);
         variablesPanel.setLayout(variablesPanelLayout);
@@ -405,16 +407,16 @@ public class LearningDialog extends JDialog {
                                                                                                                .addContainerGap()
                                                                                                                .add(variablesPanelLayout
                                                                                                                             .createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
-                                                                                                                            .add(allVariablesRadioButton,
+                                                                                                                            .add(this.allVariablesRadioButton,
                                                                                                                                  org.jdesktop.layout.GroupLayout.PREFERRED_SIZE, 140,
                                                                                                                                  org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                                                                                                                             .add(variablesPanelLayout.createSequentialGroup()
-                                                                                                                                                     .add(selectedVariablesRadioButton,
+                                                                                                                                                     .add(this.selectedVariablesRadioButton,
                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
                                                                                                                                                           192,
                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                                                                                                                                                      .add(28, 28, 28)
-                                                                                                                                                     .add(selectDeselectCheckBox,
+                                                                                                                                                     .add(this.selectDeselectCheckBox,
                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
                                                                                                                                                           251,
                                                                                                                                                           org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
@@ -429,11 +431,11 @@ public class LearningDialog extends JDialog {
                                                                                                                                                                               .add(variablesPanelLayout
                                                                                                                                                                                            .createParallelGroup(
                                                                                                                                                                                                    org.jdesktop.layout.GroupLayout.LEADING)
-                                                                                                                                                                                           .add(discretizeComboBox,
+                                                                                                                                                                                           .add(this.discretizeComboBox,
                                                                                                                                                                                                 org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
                                                                                                                                                                                                 278,
                                                                                                                                                                                                 org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                                                                                                                                                                                           .add(missingValuesComboBox,
+                                                                                                                                                                                           .add(this.missingValuesComboBox,
                                                                                                                                                                                                 org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
                                                                                                                                                                                                 278,
                                                                                                                                                                                                 org.jdesktop.layout.GroupLayout.PREFERRED_SIZE))
@@ -442,13 +444,13 @@ public class LearningDialog extends JDialog {
                                                                                                                                                                                            .createParallelGroup(
                                                                                                                                                                                                    org.jdesktop.layout.GroupLayout.LEADING,
                                                                                                                                                                                                    false)
-                                                                                                                                                                                           .add(numIntervalsCheckBox)
+                                                                                                                                                                                           .add(this.numIntervalsCheckBox)
                                                                                                                                                                                            .add(variablesPanelLayout
                                                                                                                                                                                                         .createSequentialGroup()
                                                                                                                                                                                                         .add(5, 5, 5)
                                                                                                                                                                                                         .add(jLabel10)
                                                                                                                                                                                                         .add(10, 10, 10)
-                                                                                                                                                                                                        .add(numIntervalsSpinner,
+                                                                                                                                                                                                        .add(this.numIntervalsSpinner,
                                                                                                                                                                                                              org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
                                                                                                                                                                                                              48,
                                                                                                                                                                                                              org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)))))
@@ -478,7 +480,7 @@ public class LearningDialog extends JDialog {
                                                                                       .add(org.jdesktop.layout.GroupLayout.TRAILING,
                                                                                            variablesPanelLayout.createSequentialGroup()
                                                                                                                .add(10, 10, 10)
-                                                                                                               .add(modelNetVariablesRadioButton,
+                                                                                                               .add(this.modelNetVariablesRadioButton,
                                                                                                                     org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                                                     org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                                                     Short.MAX_VALUE))
@@ -496,7 +498,7 @@ public class LearningDialog extends JDialog {
                                                                                                                                      variablesPanelLayout.createSequentialGroup()
                                                                                                                                                          .add(variablesPanelLayout
                                                                                                                                                                       .createParallelGroup(org.jdesktop.layout.GroupLayout.BASELINE)
-                                                                                                                                                                      .add(discretizeComboBox,
+                                                                                                                                                                      .add(this.discretizeComboBox,
                                                                                                                                                                            org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
                                                                                                                                                                            org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                                                                                                            org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
@@ -505,32 +507,32 @@ public class LearningDialog extends JDialog {
                                                                                                                                                          .add(variablesPanelLayout
                                                                                                                                                                       .createParallelGroup(org.jdesktop.layout.GroupLayout.BASELINE)
                                                                                                                                                                       .add(jLabel6)
-                                                                                                                                                                      .add(missingValuesComboBox,
+                                                                                                                                                                      .add(this.missingValuesComboBox,
                                                                                                                                                                            org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
                                                                                                                                                                            org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                                                                                                            org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                                                                                                                                                                      .add(numIntervalsSpinner,
+                                                                                                                                                                      .add(this.numIntervalsSpinner,
                                                                                                                                                                            org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
                                                                                                                                                                            org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                                                                                                            org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)))
                                                                                                                                 .add(org.jdesktop.layout.GroupLayout.TRAILING,
                                                                                                                                      variablesPanelLayout.createSequentialGroup()
-                                                                                                                                                         .add(numIntervalsCheckBox)
+                                                                                                                                                         .add(this.numIntervalsCheckBox)
                                                                                                                                                          .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
                                                                                                                                                          .add(jLabel10)))
                                                                                                        .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
-                                                                                                       .add(allVariablesRadioButton, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
+                                                                                                       .add(this.allVariablesRadioButton, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
                                                                                                             org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                                             org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                                                                                                        .addPreferredGap(org.jdesktop.layout.LayoutStyle.UNRELATED)
-                                                                                                       .add(modelNetVariablesRadioButton)
+                                                                                                       .add(this.modelNetVariablesRadioButton)
                                                                                                        .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
                                                                                                        .add(variablesPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.BASELINE)
-                                                                                                                                .add(selectedVariablesRadioButton,
+                                                                                                                                .add(this.selectedVariablesRadioButton,
                                                                                                                                      org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
                                                                                                                                      org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                                                                      org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
-                                                                                                                                .add(selectDeselectCheckBox))
+                                                                                                                                .add(this.selectDeselectCheckBox))
                                                                                                        .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
                                                                                                        .add(variablesPanelLayout.createParallelGroup(org.jdesktop.layout.GroupLayout.BASELINE)
                                                                                                                                 .add(jLabel4)
@@ -545,15 +547,15 @@ public class LearningDialog extends JDialog {
         //generalTabbedPane.addTab("   " + stringDatabase.getString("Learning.Preprocessing") + "   ", variablesPanel);
 
         // --- Button panel ---
-        learnButton = new JButton();
+        this.learnButton = new JButton();
         JButton cancelButton = new JButton();
         JButton resetButton = new JButton();
         JPanel jPanel5 = new JPanel();
-
-        learnButton.setText(stringDatabase.getString("Learning.LearnNet"));
-        learnButton.setMnemonic(KeyEvent.VK_L);
-        learnButton.setEnabled(false);
-        learnButton.addActionListener(evt -> {
+        
+        this.learnButton.setText(this.stringDatabase.getString("Learning.LearnNet"));
+        this.learnButton.setMnemonic(KeyEvent.VK_L);
+        this.learnButton.setEnabled(false);
+        this.learnButton.addActionListener(evt -> {
             try {
                 learnButtonActionPerformed(evt);
             } catch (LearningException.NoDatabasePresent | LearningException.NoChosenVariables |
@@ -562,12 +564,12 @@ public class LearningDialog extends JDialog {
                 throw new UnrecoverableException(e);
             }
         });
-
-        cancelButton.setText(stringDatabase.getString("Learning.Cancel"));
+        
+        cancelButton.setText(this.stringDatabase.getString("Learning.Cancel"));
         cancelButton.setMnemonic(KeyEvent.VK_C);
         cancelButton.addActionListener(this::cancelButtonActionPerformed);
-
-        resetButton.setText(stringDatabase.getString("Learning.InitialValues"));
+        
+        resetButton.setText(this.stringDatabase.getString("Learning.InitialValues"));
         resetButton.setMnemonic(KeyEvent.VK_R);
         resetButton.addActionListener(this::resetButtonActionPerformed);
 
@@ -576,7 +578,7 @@ public class LearningDialog extends JDialog {
         jPanel5Layout.setHorizontalGroup(jPanel5Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                                                       .add(jPanel5Layout.createSequentialGroup()
                                                                         .addContainerGap()
-                                                                        .add(learnButton)
+                                                                        .add(this.learnButton)
                                                                         .add(14, 14, 14)
                                                                         .add(resetButton)
                                                                         .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED, 12, Short.MAX_VALUE)
@@ -586,7 +588,7 @@ public class LearningDialog extends JDialog {
                                                     .add(org.jdesktop.layout.GroupLayout.TRAILING, jPanel5Layout.createSequentialGroup()
                                                                                                                 .addContainerGap(org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                                                                                                                 .add(jPanel5Layout.createParallelGroup(org.jdesktop.layout.GroupLayout.BASELINE)
-                                                                                                                                  .add(learnButton)
+                                                                                                                                  .add(this.learnButton)
                                                                                                                                   .add(cancelButton, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
                                                                                                                                        org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                                                                                                        org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
@@ -599,7 +601,7 @@ public class LearningDialog extends JDialog {
         getContentPane().setLayout(layout);
         layout.setHorizontalGroup(layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                                         .add(layout.createSequentialGroup().addContainerGap()
-                                                   .add(generalTabbedPane, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, 600, Short.MAX_VALUE))
+                                                   .add(this.generalTabbedPane, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE, 600, Short.MAX_VALUE))
                                         .add(layout.createSequentialGroup()
                                                    .add(170, 170, 170)
                                                    .add(jPanel5, org.jdesktop.layout.GroupLayout.PREFERRED_SIZE,
@@ -608,7 +610,7 @@ public class LearningDialog extends JDialog {
                                                    .add(0, 0, Short.MAX_VALUE)));
         layout.setVerticalGroup(layout.createParallelGroup(org.jdesktop.layout.GroupLayout.LEADING)
                                       .add(layout.createSequentialGroup()
-                                                 .add(generalTabbedPane, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
+                                                 .add(this.generalTabbedPane, org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                       org.jdesktop.layout.GroupLayout.DEFAULT_SIZE,
                                                       org.jdesktop.layout.GroupLayout.PREFERRED_SIZE)
                                                  .addPreferredGap(org.jdesktop.layout.LayoutStyle.RELATED)
@@ -620,18 +622,18 @@ public class LearningDialog extends JDialog {
 
 
         setIconImage(OpenMarkovLogoIcon.getUniqueInstance().getOpenMarkovLogoIconImage16());
-        varSelectionPanel.setLayout(new GridLayout(0, 1, 0, 20));
-        missingValuesPanel.setLayout(new GridLayout(0, 1, 0, 20));
-        discretizePanel.setLayout(new GridLayout(0, 1, 0, 20));
-        numIntervalsPanel.setLayout(new GridLayout(0, 1, 0, 20));
+        this.varSelectionPanel.setLayout(new GridLayout(0, 1, 0, 20));
+        this.missingValuesPanel.setLayout(new GridLayout(0, 1, 0, 20));
+        this.discretizePanel.setLayout(new GridLayout(0, 1, 0, 20));
+        this.numIntervalsPanel.setLayout(new GridLayout(0, 1, 0, 20));
         setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
 
         ButtonGroup variablesButtonGroup = new ButtonGroup();
-        variablesButtonGroup.add(allVariablesRadioButton);
-        variablesButtonGroup.add(selectedVariablesRadioButton);
-        variablesButtonGroup.add(modelNetVariablesRadioButton);
-
-        modelNetVariablesRadioButton.setEnabled(modelNet != null);
+        variablesButtonGroup.add(this.allVariablesRadioButton);
+        variablesButtonGroup.add(this.selectedVariablesRadioButton);
+        variablesButtonGroup.add(this.modelNetVariablesRadioButton);
+        
+        this.modelNetVariablesRadioButton.setEnabled(this.modelNet != null);
         resetCaseDatabaseFile();
         pack();
         setMinimumSize(new Dimension(620, 522));
@@ -641,7 +643,7 @@ public class LearningDialog extends JDialog {
         addWindowListener(new WindowAdapter() {
             @Override
             public void windowOpened(WindowEvent e) {
-                generalTabPanel.loadCaseFileButton.requestFocusInWindow();
+                LearningDialog.this.generalTabPanel.loadCaseFileButton.requestFocusInWindow();
             }
         });
         /*
@@ -667,9 +669,9 @@ public class LearningDialog extends JDialog {
             boolean thereIsANetworkOpened = MainGUI.INSTANCE.mainPanel.
                     getMainPanelListenerAssistant().
                     getCurrentNetworkEditorPanel() != null;
-            modelNetTabPanel.fromOpenMarkovRadioButton.setEnabled(thereIsANetworkOpened);
-            if (modelNetTabPanel.fromOpenMarkovRadioButton.isSelected()) {
-                var radioButton = thereIsANetworkOpened ? modelNetTabPanel.fromOpenMarkovRadioButton : modelNetTabPanel.noModelNetRadioButton;
+            this.modelNetTabPanel.fromOpenMarkovRadioButton.setEnabled(thereIsANetworkOpened);
+            if (this.modelNetTabPanel.fromOpenMarkovRadioButton.isSelected()) {
+                var radioButton = thereIsANetworkOpened ? this.modelNetTabPanel.fromOpenMarkovRadioButton : this.modelNetTabPanel.noModelNetRadioButton;
                 radioButton.doClick();
             }
         }
@@ -695,16 +697,16 @@ public class LearningDialog extends JDialog {
     // </editor-fold>//GEN-END:initComponents
 
     private void loadCaseFileButtonActionPerformed(ActionEvent evt) {
-        databaseFileChooser.setDialogTitle(stringDatabase.getString("Learning.OpenDatabase"));
-        if (databaseFileChooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
+        this.databaseFileChooser.setDialogTitle(this.stringDatabase.getString("Learning.OpenDatabase"));
+        if (this.databaseFileChooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
             return;
         }
-        databasePath = databaseFileChooser.getSelectedFile().getAbsolutePath();
-        databaseName = databaseFileChooser.getSelectedFile().getName();
-        lastDatabaseDirectory = databaseFileChooser.getCurrentDirectory();
-        generalTabPanel.caseFileTextPane.setText(databaseName);
+        this.databasePath = this.databaseFileChooser.getSelectedFile().getAbsolutePath();
+        this.databaseName = this.databaseFileChooser.getSelectedFile().getName();
+        lastDatabaseDirectory = this.databaseFileChooser.getCurrentDirectory();
+        this.generalTabPanel.caseFileTextPane.setText(this.databaseName);
         try {
-            loadCaseFile(databaseFileChooser.getSelectedFile());
+            loadCaseFile(this.databaseFileChooser.getSelectedFile());
         } catch (ParsingSourceException | NoReaderForExtension | IOException | EmptyDatabaseException e) {
             throw new UnrecoverableException(e);
         } finally {
@@ -719,24 +721,24 @@ public class LearningDialog extends JDialog {
     private void updateVariableListCombobox() {
         boolean discriminativeAlgorithm = LearningAlgorithmManager.INSTANCE.getDiscriminativeAlgorithms()
                                                          .collect(Collectors.toSet())
-                                                         .contains((Class<? extends LearningAlgorithm>) generalTabPanel.algorithmComboBox.getSelectedItem());
+                                                                           .contains((Class<? extends LearningAlgorithm>) this.generalTabPanel.algorithmComboBox.getSelectedItem());
         //jScrollPane1.setVisible(!discriminativeAlgorithm);
         //optionsButton.setVisible(!discriminativeAlgorithm);
-        generalTabPanel.variableListCombobox.setEnabled(discriminativeAlgorithm);
-        generalTabPanel.variableListCombobox.setVisible(discriminativeAlgorithm);
-        generalTabPanel.variableListCombobox.setModel(new DefaultComboBoxModel(getSelectedVariables().toArray()));
+        this.generalTabPanel.variableListCombobox.setEnabled(discriminativeAlgorithm);
+        this.generalTabPanel.variableListCombobox.setVisible(discriminativeAlgorithm);
+        this.generalTabPanel.variableListCombobox.setModel(new DefaultComboBoxModel(getSelectedVariables().toArray()));
         //variableListCombobox.addActionListener(this::algorithmComboBoxActionPerformed);
-        generalTabPanel.jPanel3.revalidate();
-        generalTabPanel.variableListCombobox.revalidate();
+        this.generalTabPanel.jPanel3.revalidate();
+        this.generalTabPanel.variableListCombobox.revalidate();
     }
 
 
     private void missingValuesComboBoxActionPerformed(ActionEvent evt) {
         //GEN-FIRST:event_ausentValuesComboBoxActionPerformed
-        String selected = (String) missingValuesComboBox.getSelectedItem();
-
-        for (JComboBox<String> component : missingValuesComboBoxes) {
-            if (missingValuesComboBox.getSelectedIndex() == 0)
+        String selected = (String) this.missingValuesComboBox.getSelectedItem();
+        
+        for (JComboBox<String> component : this.missingValuesComboBoxes) {
+            if (this.missingValuesComboBox.getSelectedIndex() == 0)
                 component.setEnabled(true);
             else {
                 component.setSelectedItem(selected);
@@ -749,15 +751,15 @@ public class LearningDialog extends JDialog {
 
     private void loadCaseFile(File file) throws ParsingSourceException, IOException, NoReaderForExtension, EmptyDatabaseException {
         if (file == null) {
-            learnButton.setEnabled(false);
+            this.learnButton.setEnabled(false);
             return;
         }
-        if (databasePath == null) {
+        if (this.databasePath == null) {
             return;
         }
         try {
             // Load the database
-            CaseDatabaseReader reader = caseDbManager.getReader(FilenameUtils.getExtension(file.getName()));
+            CaseDatabaseReader reader = this.caseDbManager.getReader(FilenameUtils.getExtension(file.getName()));
             CaseDatabase loaded = CaseDatabaseLoading.load(this, reader, file);
             if (loaded == null) {
                 // The user chose not to open the file: it has cells with an error, or a byte order mark
@@ -765,14 +767,14 @@ public class LearningDialog extends JDialog {
                 resetCaseDatabaseFile();
                 return;
             }
-            database = loaded;
+            this.database = loaded;
             updateVariableSelectionPanel();
-            learnButton.setEnabled(true);
-            numIntervalsCheckBox.setSelected(false);
-            numIntervalsSpinner.setEnabled(false);
-            modelNetVariablesRadioButton.setEnabled(modelNet != null);
-            if (modelNet == null) {
-                allVariablesRadioButton.setSelected(true);
+            this.learnButton.setEnabled(true);
+            this.numIntervalsCheckBox.setSelected(false);
+            this.numIntervalsSpinner.setEnabled(false);
+            this.modelNetVariablesRadioButton.setEnabled(this.modelNet != null);
+            if (this.modelNet == null) {
+                this.allVariablesRadioButton.setSelected(true);
             }
         } catch (NoReaderForExtension | IOException | ParsingSourceException | EmptyDatabaseException |
                  RuntimeException e) {
@@ -782,31 +784,31 @@ public class LearningDialog extends JDialog {
     }
 
     private void resetCaseDatabaseFile() {
-        databaseFileChooser.setSelectedFile(null);
-        generalTabPanel.caseFileTextPane.setText(null);
-        learnButton.setEnabled(false);
-        allVariablesRadioButton.setEnabled(false);
-        selectedVariablesRadioButton.setEnabled(false);
-        modelNetVariablesRadioButton.setEnabled(false);
-        selectDeselectCheckBox.setEnabled(false);
+        this.databaseFileChooser.setSelectedFile(null);
+        this.generalTabPanel.caseFileTextPane.setText(null);
+        this.learnButton.setEnabled(false);
+        this.allVariablesRadioButton.setEnabled(false);
+        this.selectedVariablesRadioButton.setEnabled(false);
+        this.modelNetVariablesRadioButton.setEnabled(false);
+        this.selectDeselectCheckBox.setEnabled(false);
     }
     
     private void loadModelNetButtonActionPerformed(ActionEvent evt) throws ProbNetParserException, IOException, NoReaderForFileException, CorruptNetworkFile {
         //GEN-FIRST:event_loadModelNetButtonActionPerformed
-        if (!modelNetTabPanel.fromFileRadioButton.isSelected()) {
+        if (!this.modelNetTabPanel.fromFileRadioButton.isSelected()) {
             return;
         }
         File modelNetFilePath = requestNetworkFileToOpen();
         if (modelNetFilePath == null) {
             return;
         }
-        var filePath = modelNetFileChooser.getSelectedFile().getAbsolutePath();
-        var fileName = modelNetFileChooser.getSelectedFile().getName();
+        var filePath = this.modelNetFileChooser.getSelectedFile().getAbsolutePath();
+        var fileName = this.modelNetFileChooser.getSelectedFile().getName();
         if (!LearningDialog.isSupportedNetFormat(fileName)) {
             throw new UnrecoverableException(new FormatNotSupportedException(FilenameUtils.getExtension(filePath), LearningDialog.ALLOWED_NET_FORMATS));
         }
-        modelNetTabPanel.modelNetTextPane.setText(fileName);
-        modelNet = NetsIO.openNetworkFile(filePath).probNet();
+        this.modelNetTabPanel.modelNetTextPane.setText(fileName);
+        this.modelNet = NetsIO.openNetworkFile(filePath).probNet();
         modelNetSelected();
     }//GEN-LAST:event_loadModelNetButtonActionPerformed
 
@@ -816,24 +818,24 @@ public class LearningDialog extends JDialog {
      * @return complete path of the file, or null if the user selects cancel.
      */
     private File requestNetworkFileToOpen() {
-        modelNetFileChooser.setDialogTitle(stringDatabase.getString("OpenNetwork.Title"));
-        if (modelNetFileChooser.showOpenDialog(this.parent) != JFileChooser.APPROVE_OPTION) {
+        this.modelNetFileChooser.setDialogTitle(this.stringDatabase.getString("OpenNetwork.Title"));
+        if (this.modelNetFileChooser.showOpenDialog(this.parent) != JFileChooser.APPROVE_OPTION) {
             return null;
         }
-        lastModelNetDirectory = modelNetFileChooser.getCurrentDirectory();
-        return modelNetFileChooser.getSelectedFile();
+        lastModelNetDirectory = this.modelNetFileChooser.getCurrentDirectory();
+        return this.modelNetFileChooser.getSelectedFile();
     }
 
     private void discretizeComboBoxActionPerformed(ActionEvent evt) {
         //GEN-FIRST:event_discretizeComboBoxActionPerformed
-        String selected = (String) discretizeComboBox.getSelectedItem();
-
-        for (int i = 0; i < discretizeComboBoxes.size(); i++) {
-            JComboBox<String> variableDiscretizeComboBox = discretizeComboBoxes.get(i);
-            variableDiscretizeComboBox.setEnabled(discretizeComboBox.getSelectedIndex() == 0);
-            if (discretizeComboBox.getSelectedIndex() >= 0) {
-                variableDiscretizeComboBox.setSelectedItem((isNumeric[i]) ? selected : 0);
-                variableDiscretizeComboBox.setEnabled(isNumeric[i] && discretizeComboBox.getSelectedIndex() == 0);
+        String selected = (String) this.discretizeComboBox.getSelectedItem();
+        
+        for (int i = 0; i < this.discretizeComboBoxes.size(); i++) {
+            JComboBox<String> variableDiscretizeComboBox = this.discretizeComboBoxes.get(i);
+            variableDiscretizeComboBox.setEnabled(this.discretizeComboBox.getSelectedIndex() == 0);
+            if (this.discretizeComboBox.getSelectedIndex() >= 0) {
+                variableDiscretizeComboBox.setSelectedItem((this.isNumeric[i]) ? selected : 0);
+                variableDiscretizeComboBox.setEnabled(this.isNumeric[i] && this.discretizeComboBox.getSelectedIndex() == 0);
             }
         }
     }//GEN-LAST:event_discretizeComboBoxActionPerformed
@@ -842,11 +844,11 @@ public class LearningDialog extends JDialog {
 
     private Map<String, Integer> getSelectedNumIntervals() {
         Map<String, Integer> selectedNumIntervals = new HashMap<>();
-
-        for (int i = 0; i < varSelectionCheckBoxes.size(); ++i) {
-            JCheckBox checkBox = varSelectionCheckBoxes.get(i);
+        
+        for (int i = 0; i < this.varSelectionCheckBoxes.size(); ++i) {
+            JCheckBox checkBox = this.varSelectionCheckBoxes.get(i);
             if (checkBox.isSelected()) {
-                selectedNumIntervals.put(checkBox.getText(), (Integer) numIntervalsSpinners.get(i).getValue());
+                selectedNumIntervals.put(checkBox.getText(), (Integer) this.numIntervalsSpinners.get(i).getValue());
             }
         }
         return selectedNumIntervals;
@@ -854,11 +856,11 @@ public class LearningDialog extends JDialog {
 
     private Map<String, Discretization.Option> getSelectedDiscretizeOptions() {
         Map<String, Discretization.Option> selectedDiscretizeOptions = new HashMap<>();
-
-        for (int i = 0; i < varSelectionCheckBoxes.size(); ++i) {
-            JCheckBox checkBox = varSelectionCheckBoxes.get(i);
+        
+        for (int i = 0; i < this.varSelectionCheckBoxes.size(); ++i) {
+            JCheckBox checkBox = this.varSelectionCheckBoxes.get(i);
             if (checkBox.isSelected()) {
-                int selectedIndex = discretizeComboBoxes.get(i).getSelectedIndex();
+                int selectedIndex = this.discretizeComboBoxes.get(i).getSelectedIndex();
                 selectedDiscretizeOptions.put(checkBox.getText(), Discretization.Option.values()[selectedIndex]);
             }
         }
@@ -867,11 +869,11 @@ public class LearningDialog extends JDialog {
 
     private Map<String, MissingValues.Option> getSelectedMissingValuesOptions() {
         Map<String, MissingValues.Option> selectedPreprocessOptions = new HashMap<>();
-
-        for (int i = 0; i < varSelectionCheckBoxes.size(); ++i) {
-            JCheckBox checkBox = varSelectionCheckBoxes.get(i);
+        
+        for (int i = 0; i < this.varSelectionCheckBoxes.size(); ++i) {
+            JCheckBox checkBox = this.varSelectionCheckBoxes.get(i);
             if (checkBox.isSelected()) {
-                int selectedIndex = missingValuesComboBoxes.get(i).getSelectedIndex();
+                int selectedIndex = this.missingValuesComboBoxes.get(i).getSelectedIndex();
                 selectedPreprocessOptions.put(checkBox.getText(), MissingValues.Option.values()[selectedIndex]);
             }
         }
@@ -885,7 +887,7 @@ public class LearningDialog extends JDialog {
 
     private void learnButtonActionPerformed(
             ActionEvent evt) throws LearningException.NoDatabasePresent, LearningException.NoChosenVariables, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {// GEN-FIRST:event_learnButtonActionPerformed
-        if ((databasePath == null) || (databasePath.isEmpty())) {
+        if ((this.databasePath == null) || (this.databasePath.isEmpty())) {
             throw new LearningException.NoDatabasePresent();
         }
         List<Variable> selectedVariables = getSelectedVariables();
@@ -893,46 +895,46 @@ public class LearningDialog extends JDialog {
             throw new LearningException.NoChosenVariables();
         }
         ModelNetUse modelNetUse = null;
-        if (modelNet != null) {
-            modelNetUse = new ModelNetUse(true, modelNetTabPanel.useNodePositionsCheckBox.isSelected(),
-                                          modelNetTabPanel.startFromModelNetCheckBox.isSelected(), modelNetTabPanel.addLinkModelNet.isSelected(),
-                                          modelNetTabPanel.deleteLinksModelNet.isSelected(), modelNetTabPanel.invertLinksModelNet.isSelected());
+        if (this.modelNet != null) {
+            modelNetUse = new ModelNetUse(true, this.modelNetTabPanel.useNodePositionsCheckBox.isSelected(),
+                                          this.modelNetTabPanel.startFromModelNetCheckBox.isSelected(), this.modelNetTabPanel.addLinkModelNet.isSelected(),
+                                          this.modelNetTabPanel.deleteLinksModelNet.isSelected(), this.modelNetTabPanel.invertLinksModelNet.isSelected());
         }
-        Variable selectedItem = (Variable) generalTabPanel.variableListCombobox.getSelectedItem();
+        Variable selectedItem = (Variable) this.generalTabPanel.variableListCombobox.getSelectedItem();
         String classVariable = (selectedItem != null && !selectedItem.getName().isEmpty())
                 ? selectedItem.getName() : "";
         @SuppressWarnings("unchecked")
         Class<? extends LearningAlgorithm> algorithm =
-                (Class<? extends LearningAlgorithm>) generalTabPanel.algorithmComboBox.getSelectedItem();
+                (Class<? extends LearningAlgorithm>) this.generalTabPanel.algorithmComboBox.getSelectedItem();
 
         CaseDatabase preprocessedDb = LearningController.preprocessDatabase(
-                database, selectedVariables,
+                this.database, selectedVariables,
                 getSelectedMissingValuesOptions(), getSelectedDiscretizeOptions(), getSelectedNumIntervals(),
-                modelNet);
+                this.modelNet);
 
         try {
             LearningManager learningManager = LearningController.initLearning(
                     preprocessedDb,
-                    (optionsGUI != null) ? optionsGUI.configured()
+                    (this.optionsGUI != null) ? this.optionsGUI.configured()
                                          : ConfiguredLearningAlgorithm.withDefaults(LearningAlgorithmManager.info(algorithm)),
-                    modelNet, modelNetUse, classVariable);
-            selectedClassVariable = classVariable;
+                    this.modelNet, modelNetUse, classVariable);
+            this.selectedClassVariable = classVariable;
 
             long start = System.currentTimeMillis();
             
             ProbNet probNet = learningManager.getLearnedNet();
-            int dotIndex = databaseName.lastIndexOf('.');
-            String baseName = dotIndex >= 0 ? databaseName.substring(0, dotIndex) : databaseName;
-            probNet.setName(baseName + stringDatabase.getString("Learning.NetSuffix"));
+            int dotIndex = this.databaseName.lastIndexOf('.');
+            String baseName = dotIndex >= 0 ? this.databaseName.substring(0, dotIndex) : this.databaseName;
+            probNet.setName(baseName + this.stringDatabase.getString("Learning.NetSuffix"));
             NetworkEditorPanel networkPanel = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant()
                                                                   .createNewFrame(probNet);
             networkPanel.getMainPanel().getMainPanelMenuAssistant().updateOptionsNetworkModified(false, false);
             // An algorithm that does not learn the links proposes no edits to choose from
-            if (generalTabPanel.automaticLearningRadioButton.isSelected()
+            if (this.generalTabPanel.automaticLearningRadioButton.isSelected()
                 || !LearningAlgorithmManager.info(algorithm).learnsStructure()) {
                 learningManager.learn();
                 long elapsedTimeMillis = System.currentTimeMillis() - start;
-                System.out.print(stringDatabase.getString("Learning.LearningFinished") +
+                System.out.print(this.stringDatabase.getString("Learning.LearningFinished") +
                         LearningController.formatElapsedTime(elapsedTimeMillis) + "\n");
                 if (modelNetUse == null || !modelNetUse.isUseModelNet()) {
                     ProbNet learnedNet = learningManager.getLearnedNet();
@@ -947,7 +949,12 @@ public class LearningDialog extends JDialog {
                 InteractiveLearningDialog interactiveLearningGUI = new InteractiveLearningDialog(
                         this.parent, false, learningManager, networkPanel);
                 if ((modelNetUse == null) || (!modelNetUse.isUseNodePositions())) {
-                    LearningController.placeNodesInCircle(networkPanel, selectedClassVariable);
+                    LearningController.placeNodesInCircle(networkPanel, this.selectedClassVariable);
+                }
+                interactiveLearningGUI.setLocation(this.parent.getLocationOnScreen().x + this.parent.getSize().width - interactiveLearningGUI.getSize().width - 10,
+                                                   140 + this.parent.getLocationOnScreen().y);
+                if (learningManager.getLearningAlgorithm().getClass() == PCAlgorithm.class) {
+                    interactiveLearningGUI.setMinimumSize(new Dimension(800, interactiveLearningGUI.getMinimumSize().height));
                 }
                 interactiveLearningGUI.setVisible(true);
                 // The interactive dialog is not modal, so this runs as soon as it is shown:
@@ -957,13 +964,18 @@ public class LearningDialog extends JDialog {
                 if (needsParametricLearning) {
                     learningManager.runParametricLearning();
                 }
+                SwingUtilities.invokeLater(() -> {
+                    interactiveLearningGUI.toFront();
+                    interactiveLearningGUI.requestFocusInWindow();
+                    interactiveLearningGUI.requestFocus();
+                });
             }
             this.setVisible(false);
         } catch (OutOfMemoryError e1) {
             throw new UnrecoverableException(new NotEnoughMemoryException(e1));
         } catch (CannotNormalizePotentialException e) {
             JOptionPane.showMessageDialog(this,
-                    e.getExceptionMessage() + "\n" + stringDatabase.getString("Learning.Alpha.SmoothingAdvice"),
+                                          e.getExceptionMessage() + "\n" + this.stringDatabase.getString("Learning.Alpha.SmoothingAdvice"),
                     e.getExceptionTitle(), JOptionPane.ERROR_MESSAGE);
         } catch (UnobservedVariablesException | NodesWithoutProbabilityException | StatesNotInModelNetException
                  | CasesWithZeroProbabilityException e) {
@@ -976,109 +988,109 @@ public class LearningDialog extends JDialog {
 
     private void numIntervalsCheckBoxActionPerformed(
             ActionEvent evt) {//GEN-FIRST:event_numIntervalsCheckBoxActionPerformed
-        if (numIntervalsCheckBox.isSelected()) {
-            numIntervalsSpinner.setEnabled(true);
-            Integer selected = (Integer) numIntervalsSpinner.getValue();
-
-            for (JSpinner spinner : numIntervalsSpinners) {
+        if (this.numIntervalsCheckBox.isSelected()) {
+            this.numIntervalsSpinner.setEnabled(true);
+            Integer selected = (Integer) this.numIntervalsSpinner.getValue();
+            
+            for (JSpinner spinner : this.numIntervalsSpinners) {
                 spinner.setValue(selected);
                 spinner.setEnabled(false);
             }
         } else {
-            numIntervalsSpinner.setEnabled(false);
-            for (int i = 0; i < numIntervalsSpinners.size(); i++) {
-                numIntervalsSpinners.get(i).setEnabled(isNumeric[i]);
+            this.numIntervalsSpinner.setEnabled(false);
+            for (int i = 0; i < this.numIntervalsSpinners.size(); i++) {
+                this.numIntervalsSpinners.get(i).setEnabled(this.isNumeric[i]);
             }
         }
     }//GEN-LAST:event_numIntervalsCheckBoxActionPerformed
 
     private void startFromModelNetCheckBoxActionPerformed(ActionEvent evt) {
-        if (modelNetTabPanel.startFromModelNetCheckBox.isSelected()) {
-            modelNetTabPanel.addLinkModelNet.setEnabled(true);
-            modelNetTabPanel.addLinkModelNet.setSelected(true);
-            modelNetTabPanel.deleteLinksModelNet.setEnabled(true);
-            modelNetTabPanel.invertLinksModelNet.setEnabled(true);
+        if (this.modelNetTabPanel.startFromModelNetCheckBox.isSelected()) {
+            this.modelNetTabPanel.addLinkModelNet.setEnabled(true);
+            this.modelNetTabPanel.addLinkModelNet.setSelected(true);
+            this.modelNetTabPanel.deleteLinksModelNet.setEnabled(true);
+            this.modelNetTabPanel.invertLinksModelNet.setEnabled(true);
         } else {
-            modelNetTabPanel.addLinkModelNet.setEnabled(false);
-            modelNetTabPanel.addLinkModelNet.setSelected(false);
-            modelNetTabPanel.deleteLinksModelNet.setEnabled(false);
-            modelNetTabPanel.invertLinksModelNet.setEnabled(false);
+            this.modelNetTabPanel.addLinkModelNet.setEnabled(false);
+            this.modelNetTabPanel.addLinkModelNet.setSelected(false);
+            this.modelNetTabPanel.deleteLinksModelNet.setEnabled(false);
+            this.modelNetTabPanel.invertLinksModelNet.setEnabled(false);
         }
     }
 
     private void numIntervalsSpinnerStateChanged(
             ChangeEvent evt) {//GEN-FIRST:event_numIntervalsSpinnerStateChanged
-        Integer selected = (Integer) numIntervalsSpinner.getValue();
-
-        for (JSpinner spinner : numIntervalsSpinners) {
+        Integer selected = (Integer) this.numIntervalsSpinner.getValue();
+        
+        for (JSpinner spinner : this.numIntervalsSpinners) {
             spinner.setValue(selected);
         }
     }//GEN-LAST:event_numIntervalsSpinnerStateChanged
 
     private void resetButtonActionPerformed(
             ActionEvent evt) {//GEN-FIRST:event_resetButtonActionPerformed
-        databasePath = null;
-        databaseName = null;
-        database = null;
+        this.databasePath = null;
+        this.databaseName = null;
+        this.database = null;
         resetCaseDatabaseFile();
-        modelNetTabPanel.noModelNetRadioButton.setEnabled(true);
-        modelNetTabPanel.noModelNetRadioButton.setSelected(true);
+        this.modelNetTabPanel.noModelNetRadioButton.setEnabled(true);
+        this.modelNetTabPanel.noModelNetRadioButton.setSelected(true);
         noModelNetRadioButtonActionPerformed(evt);
         resetVariablePanel();
     }//GEN-LAST:event_resetButtonActionPerformed
 
     private void noModelNetRadioButtonActionPerformed(
             ActionEvent evt) {//GEN-FIRST:event_noModelNetRadioButtonActionPerformed
-        modelNet = null;
-        modelNetTabPanel.modelNetTextPane.setText(null);
-        modelNetTabPanel.loadModelNetButton.setEnabled(false);
-        modelNetTabPanel.useNodePositionsCheckBox.setSelected(false);
-        modelNetTabPanel.useNodePositionsCheckBox.setEnabled(false);
-        modelNetTabPanel.startFromModelNetCheckBox.setEnabled(false);
-        modelNetTabPanel.startFromModelNetCheckBox.setSelected(false);
-        modelNetTabPanel.addLinkModelNet.setSelected(false);
-        modelNetTabPanel.deleteLinksModelNet.setSelected(false);
-        modelNetTabPanel.invertLinksModelNet.setSelected(false);
-        modelNetTabPanel.addLinkModelNet.setEnabled(false);
-        modelNetTabPanel.deleteLinksModelNet.setEnabled(false);
-        modelNetTabPanel.invertLinksModelNet.setEnabled(false);
-        allVariablesRadioButton.setSelected(true);
+        this.modelNet = null;
+        this.modelNetTabPanel.modelNetTextPane.setText(null);
+        this.modelNetTabPanel.loadModelNetButton.setEnabled(false);
+        this.modelNetTabPanel.useNodePositionsCheckBox.setSelected(false);
+        this.modelNetTabPanel.useNodePositionsCheckBox.setEnabled(false);
+        this.modelNetTabPanel.startFromModelNetCheckBox.setEnabled(false);
+        this.modelNetTabPanel.startFromModelNetCheckBox.setSelected(false);
+        this.modelNetTabPanel.addLinkModelNet.setSelected(false);
+        this.modelNetTabPanel.deleteLinksModelNet.setSelected(false);
+        this.modelNetTabPanel.invertLinksModelNet.setSelected(false);
+        this.modelNetTabPanel.addLinkModelNet.setEnabled(false);
+        this.modelNetTabPanel.deleteLinksModelNet.setEnabled(false);
+        this.modelNetTabPanel.invertLinksModelNet.setEnabled(false);
+        this.allVariablesRadioButton.setSelected(true);
     }//GEN-LAST:event_noModelNetRadioButtonActionPerformed
 
     private void fromOpenMarkovRadioButtonActionPerformed(
             ActionEvent evt) {//GEN-FIRST:event_fromOpenMarkovRadioButtonActionPerformed
-        modelNet = MainGUI.INSTANCE.mainPanel.
+        this.modelNet = MainGUI.INSTANCE.mainPanel.
                 getMainPanelListenerAssistant().
                 getCurrentNetworkEditorPanel().getProbNet();
-        modelNetTabPanel.modelNetTextPane.setText(null);
-        modelNetTabPanel.loadModelNetButton.setEnabled(false);
+        this.modelNetTabPanel.modelNetTextPane.setText(null);
+        this.modelNetTabPanel.loadModelNetButton.setEnabled(false);
         modelNetSelected();
 
 
     }//GEN-LAST:event_fromOpenMarkovRadioButtonActionPerformed
 
     private void modelNetSelected() {
-        modelNetVariablesRadioButton.setSelected(true);
-        modelNetTabPanel.useNodePositionsCheckBox.setEnabled(true);
-        modelNetTabPanel.useNodePositionsCheckBox.setSelected(true);
-        modelNetTabPanel.startFromModelNetCheckBox.setEnabled(true);
+        this.modelNetVariablesRadioButton.setSelected(true);
+        this.modelNetTabPanel.useNodePositionsCheckBox.setEnabled(true);
+        this.modelNetTabPanel.useNodePositionsCheckBox.setSelected(true);
+        this.modelNetTabPanel.startFromModelNetCheckBox.setEnabled(true);
 
         updateVariableSelectionPanel();
-
-        discretizeComboBox.addItem(stringDatabase.getString("Learning.Discretize.ModelNet"));
-        discretizeComboBox.setSelectedItem(stringDatabase.getString("Learning.Discretize.ModelNet"));
+        
+        this.discretizeComboBox.addItem(this.stringDatabase.getString("Learning.Discretize.ModelNet"));
+        this.discretizeComboBox.setSelectedItem(this.stringDatabase.getString("Learning.Discretize.ModelNet"));
     }
 
     private void fromFileRadioButtonActionPerformed(
             ActionEvent evt) {//GEN-FIRST:event_fromFileRadioButtonActionPerformed
-        modelNetTabPanel.loadModelNetButton.setEnabled(true);
+        this.modelNetTabPanel.loadModelNetButton.setEnabled(true);
     }//GEN-LAST:event_fromFileRadioButtonActionPerformed
 
     private void allVariablesRadioButtonActionPerformed(
             ActionEvent evt) {//GEN-FIRST:event_allVariablesRadioButtonActionPerformed
-        selectDeselectCheckBox.setSelected(false);
-        selectDeselectCheckBox.setEnabled(false);
-        for (JCheckBox checkBox : varSelectionCheckBoxes) {
+        this.selectDeselectCheckBox.setSelected(false);
+        this.selectDeselectCheckBox.setEnabled(false);
+        for (JCheckBox checkBox : this.varSelectionCheckBoxes) {
             checkBox.setSelected(true);
             checkBox.setEnabled(false);
         }
@@ -1086,55 +1098,55 @@ public class LearningDialog extends JDialog {
 
     private void selectedVariablesRadioButtonActionPerformed(
             ActionEvent evt) {//GEN-FIRST:event_selectedVariablesRadioButtonActionPerformed
-        selectDeselectCheckBox.setEnabled(true);
-        for (JCheckBox checkBox : varSelectionCheckBoxes) {
+        this.selectDeselectCheckBox.setEnabled(true);
+        for (JCheckBox checkBox : this.varSelectionCheckBoxes) {
             checkBox.setEnabled(true);
         }
     }//GEN-LAST:event_selectedVariablesRadioButtonActionPerformed
 
     private void modelNetVariablesRadioButtonActionPerformed(
             ActionEvent evt) {//GEN-FIRST:event_modelNetVariablesRadioButtonActionPerformed
-        selectDeselectCheckBox.setSelected(false);
-        selectDeselectCheckBox.setEnabled(false);
+        this.selectDeselectCheckBox.setSelected(false);
+        this.selectDeselectCheckBox.setEnabled(false);
         updateVariableSelectionPanel();
     }//GEN-LAST:event_modelNetVariablesRadioButtonActionPerformed
 
     private void selectDeselectCheckBoxActionPerformed(
             ActionEvent evt) {//GEN-FIRST:event_selectDeselectCheckBoxActionPerformed
-        boolean value = selectDeselectCheckBox.isSelected();
-        for (JCheckBox checkBox : varSelectionCheckBoxes) {
+        boolean value = this.selectDeselectCheckBox.isSelected();
+        for (JCheckBox checkBox : this.varSelectionCheckBoxes) {
             checkBox.setSelected(value);
         }
     }//GEN-LAST:event_selectDeselectCheckBoxActionPerformed
 
     private void optionsButtonActionPerformed(
             ActionEvent evt) {//GEN-FIRST:event_optionsButtonActionPerformed
-        optionsGUI.setVisible(true);
-        generalTabPanel.optionsTextArea.setText(optionsGUI.getDescription());
+        this.optionsGUI.setVisible(true);
+        this.generalTabPanel.optionsTextArea.setText(this.optionsGUI.getDescription());
     }//GEN-LAST:event_optionsButtonActionPerformed
 
     private void algorithmComboBoxActionPerformed(ActionEvent evt) {
-        if (generalTabPanel.algorithmComboBox.getSelectedIndex() == -1) {
+        if (this.generalTabPanel.algorithmComboBox.getSelectedIndex() == -1) {
             return;
         }
-        Class<? extends LearningAlgorithm> selectedAlgorithm = (Class<? extends LearningAlgorithm>) generalTabPanel.algorithmComboBox.getSelectedItem();
-        optionsGUI = algorithmConfigurationManager.instanciateForAlgorithm(selectedAlgorithm);
-        generalTabPanel.optionsButton.setEnabled(optionsGUI != null);
-        generalTabPanel.optionsTextArea.setText((optionsGUI != null) ? optionsGUI.getDescription() : "");
+        Class<? extends LearningAlgorithm> selectedAlgorithm = (Class<? extends LearningAlgorithm>) this.generalTabPanel.algorithmComboBox.getSelectedItem();
+        this.optionsGUI = this.algorithmConfigurationManager.instanciateForAlgorithm(selectedAlgorithm);
+        this.generalTabPanel.optionsButton.setEnabled(this.optionsGUI != null);
+        this.generalTabPanel.optionsTextArea.setText((this.optionsGUI != null) ? this.optionsGUI.getDescription() : "");
         updateVariableListCombobox();
     }
 
     private void setAlgorithmDefaults() {
-        setDefaultAlgorithmConfiguration(generalTabPanel.discriminativeAlgorithmType.isSelected());
-        generalTabPanel.jPanel3.revalidate();
+        setDefaultAlgorithmConfiguration(this.generalTabPanel.discriminativeAlgorithmType.isSelected());
+        this.generalTabPanel.jPanel3.revalidate();
     }
 
     private void setDefaultAlgorithmConfiguration(boolean discriminative) {
-
-        generalTabPanel.variableListCombobox.setEnabled(discriminative);
-        generalTabPanel.variableListCombobox.setVisible(discriminative);
-        generalTabPanel.classVariableLabel.setVisible(discriminative);
-        generalTabPanel.algorithmComboBox.removeAllItems();
+        
+        this.generalTabPanel.variableListCombobox.setEnabled(discriminative);
+        this.generalTabPanel.variableListCombobox.setVisible(discriminative);
+        this.generalTabPanel.classVariableLabel.setVisible(discriminative);
+        this.generalTabPanel.algorithmComboBox.removeAllItems();
         
         Stream<Class<? extends LearningAlgorithm>> algorithms;
         if (discriminative) {
@@ -1150,127 +1162,127 @@ public class LearningDialog extends JDialog {
         } else {
             algorithms = LearningAlgorithmManager.INSTANCE.getGenerativeAlgorithms();
         }
-        algorithms.forEach(generalTabPanel.algorithmComboBox::addItem);
-
-        generalTabPanel.variableListCombobox.setModel(new DefaultComboBoxModel(getSelectedVariables().toArray()));
+        algorithms.forEach(this.generalTabPanel.algorithmComboBox::addItem);
+        
+        this.generalTabPanel.variableListCombobox.setModel(new DefaultComboBoxModel(getSelectedVariables().toArray()));
         if (!discriminative) {
-            generalTabPanel.variableListCombobox.setSelectedItem(null);
+            this.generalTabPanel.variableListCombobox.setSelectedItem(null);
         }
-        selectedAlgorithm = (Class<? extends LearningAlgorithm>) generalTabPanel.algorithmComboBox.getSelectedItem();
-        optionsGUI = algorithmConfigurationManager.instanciateForAlgorithm(selectedAlgorithm);
-        generalTabPanel.optionsButton.setEnabled(optionsGUI != null);
-        generalTabPanel.optionsTextArea.setText((optionsGUI != null) ? optionsGUI.getDescription() : "");
+        this.selectedAlgorithm = (Class<? extends LearningAlgorithm>) this.generalTabPanel.algorithmComboBox.getSelectedItem();
+        this.optionsGUI = this.algorithmConfigurationManager.instanciateForAlgorithm(this.selectedAlgorithm);
+        this.generalTabPanel.optionsButton.setEnabled(this.optionsGUI != null);
+        this.generalTabPanel.optionsTextArea.setText((this.optionsGUI != null) ? this.optionsGUI.getDescription() : "");
     }
 
 
     private void resetVariablePanel() {
-        discretizeComboBox.setSelectedIndex(0);
-        missingValuesComboBox.setSelectedIndex(0);
-        numIntervalsCheckBox.setSelected(false);
-        allVariablesRadioButton.setSelected(true);
-        numIntervalsSpinner.setValue(2);
-        numIntervalsSpinner.setEnabled(false);
-        varSelectionPanel.removeAll();
-        missingValuesPanel.removeAll();
-        discretizePanel.removeAll();
-        numIntervalsPanel.removeAll();
-        varSelectionCheckBoxes.clear();
-        missingValuesComboBoxes.clear();
-        discretizeComboBoxes.clear();
-        numIntervalsSpinners.clear();
+        this.discretizeComboBox.setSelectedIndex(0);
+        this.missingValuesComboBox.setSelectedIndex(0);
+        this.numIntervalsCheckBox.setSelected(false);
+        this.allVariablesRadioButton.setSelected(true);
+        this.numIntervalsSpinner.setValue(2);
+        this.numIntervalsSpinner.setEnabled(false);
+        this.varSelectionPanel.removeAll();
+        this.missingValuesPanel.removeAll();
+        this.discretizePanel.removeAll();
+        this.numIntervalsPanel.removeAll();
+        this.varSelectionCheckBoxes.clear();
+        this.missingValuesComboBoxes.clear();
+        this.discretizeComboBoxes.clear();
+        this.numIntervalsSpinners.clear();
     }
 
     private void updateVariableSelectionPanel() {
-        if (database == null) {
+        if (this.database == null) {
             return;
         }
-        varSelectionPanel.removeAll();
-        missingValuesPanel.removeAll();
-        discretizePanel.removeAll();
-        numIntervalsPanel.removeAll();
-        varSelectionCheckBoxes.clear();
-        missingValuesComboBoxes.clear();
-        discretizeComboBoxes.clear();
-        numIntervalsSpinners.clear();
-
-        allVariablesRadioButton.setEnabled(true);
-        selectedVariablesRadioButton.setEnabled(true);
-
-        isNumeric = new boolean[database.getVariables().size()];
+        this.varSelectionPanel.removeAll();
+        this.missingValuesPanel.removeAll();
+        this.discretizePanel.removeAll();
+        this.numIntervalsPanel.removeAll();
+        this.varSelectionCheckBoxes.clear();
+        this.missingValuesComboBoxes.clear();
+        this.discretizeComboBoxes.clear();
+        this.numIntervalsSpinners.clear();
+        
+        this.allVariablesRadioButton.setEnabled(true);
+        this.selectedVariablesRadioButton.setEnabled(true);
+        
+        this.isNumeric = new boolean[this.database.getVariables().size()];
 
         int rowHeight = new JComboBox<String>().getPreferredSize().height;
         int variableIndex = 0;
-        for (Variable variable : database.getVariables()) {
+        for (Variable variable : this.database.getVariables()) {
             /*JComboBox preprocessOptions = new JComboBox(new javax.swing.
                     DefaultComboBoxModel(AbsentValues.getOptions()));*/
             JComboBox<String> preprocessOptions = new JComboBox<>();
-            preprocessOptions.addItem(stringDatabase.getString("Learning.MissingValues.KeepMissing"));
-            preprocessOptions.addItem(stringDatabase.getString("Learning.MissingValues.Eliminate"));
+            preprocessOptions.addItem(this.stringDatabase.getString("Learning.MissingValues.KeepMissing"));
+            preprocessOptions.addItem(this.stringDatabase.getString("Learning.MissingValues.Eliminate"));
             preprocessOptions.setSelectedItem(0);
             preprocessOptions.setPreferredSize(new Dimension(225, rowHeight));
             JCheckBox varSelect = new JCheckBox(variable.getName());
             varSelect.setPreferredSize(new Dimension(175, rowHeight));
             varSelect.setEnabled(false);
             boolean select = true;
-            if (modelNetVariablesRadioButton.isSelected()) {
-                select = modelNet.containsVariable(variable.getName());
+            if (this.modelNetVariablesRadioButton.isSelected()) {
+                select = this.modelNet.containsVariable(variable.getName());
             }
             varSelect.setSelected(select);
             /*JComboBox discretizeOptions = new JComboBox(new javax.swing.
                     DefaultComboBoxModel(Discretization.getOptions()));*/
             JComboBox<String> discretizeOptions = new JComboBox<>(
                     new DefaultComboBoxModel<>());
-            discretizeOptions.addItem(stringDatabase.getString("Learning.Discretize.NoDiscretize"));
-            discretizeOptions.addItem(stringDatabase.getString("Learning.Discretize.SameFreq"));
-            discretizeOptions.addItem(stringDatabase.getString("Learning.Discretize.SameWidth"));
-            if (modelNet != null) {
-                discretizeOptions.addItem(stringDatabase.getString("Learning.Discretize.ModelNet"));
+            discretizeOptions.addItem(this.stringDatabase.getString("Learning.Discretize.NoDiscretize"));
+            discretizeOptions.addItem(this.stringDatabase.getString("Learning.Discretize.SameFreq"));
+            discretizeOptions.addItem(this.stringDatabase.getString("Learning.Discretize.SameWidth"));
+            if (this.modelNet != null) {
+                discretizeOptions.addItem(this.stringDatabase.getString("Learning.Discretize.ModelNet"));
             }
             discretizeOptions.setSelectedItem(0);
             discretizeOptions.setPreferredSize(new Dimension(175, rowHeight));
             discretizeOptions.addItemListener(e -> {
-                for (int i = 0; i < discretizeComboBoxes.size(); i++) {
-                    if (discretizeComboBoxes.get(i).equals(e.getSource())) {
-                        numIntervalsSpinners.get(i).setEnabled(
-                                isNumeric[i] && discretizeComboBoxes.get(i).getSelectedIndex() > 0
-                                        && !numIntervalsCheckBox.isSelected());
+                for (int i = 0; i < this.discretizeComboBoxes.size(); i++) {
+                    if (this.discretizeComboBoxes.get(i).equals(e.getSource())) {
+                        this.numIntervalsSpinners.get(i).setEnabled(
+                                this.isNumeric[i] && this.discretizeComboBoxes.get(i).getSelectedIndex() > 0
+                                        && !this.numIntervalsCheckBox.isSelected());
                         break;
                     }
                 }
             });
             JSpinner numIntervals = new JSpinner(new SpinnerNumberModel(2, 2, 20, 1));
             numIntervals.setPreferredSize(new Dimension(50, rowHeight));
-            isNumeric[variableIndex] = Discretization.isNumeric(variable);
-            discretizeOptions.setEnabled(isNumeric[variableIndex] && discretizeComboBox.getSelectedIndex() == 0);
+            this.isNumeric[variableIndex] = Discretization.isNumeric(variable);
+            discretizeOptions.setEnabled(this.isNumeric[variableIndex] && this.discretizeComboBox.getSelectedIndex() == 0);
             /* If there is a model net and the variable is in the model net
              * and is discretized, then the default option should be 'As in model'*/
-            if (modelNet != null && LearningController.isDiscretizedInModelNet(modelNet, variable)) {
-                discretizeOptions.setSelectedItem(stringDatabase.getString("Learning.Discretize.ModelNet"));
+            if (this.modelNet != null && LearningController.isDiscretizedInModelNet(this.modelNet, variable)) {
+                discretizeOptions.setSelectedItem(this.stringDatabase.getString("Learning.Discretize.ModelNet"));
             }
-            numIntervals.setEnabled(isNumeric[variableIndex] && discretizeOptions.getSelectedIndex() > 1);
-
-            varSelectionPanel.add(varSelect);
-            missingValuesPanel.add(preprocessOptions);
-            discretizePanel.add(discretizeOptions);
-            numIntervalsPanel.add(numIntervals);
-            varSelectionCheckBoxes.add(varSelect);
-            missingValuesComboBoxes.add(preprocessOptions);
-            discretizeComboBoxes.add(discretizeOptions);
-            numIntervalsSpinners.add(numIntervals);
+            numIntervals.setEnabled(this.isNumeric[variableIndex] && discretizeOptions.getSelectedIndex() > 1);
+            
+            this.varSelectionPanel.add(varSelect);
+            this.missingValuesPanel.add(preprocessOptions);
+            this.discretizePanel.add(discretizeOptions);
+            this.numIntervalsPanel.add(numIntervals);
+            this.varSelectionCheckBoxes.add(varSelect);
+            this.missingValuesComboBoxes.add(preprocessOptions);
+            this.discretizeComboBoxes.add(discretizeOptions);
+            this.numIntervalsSpinners.add(numIntervals);
             variableIndex++;
         }
-
-        varSelectionPanel.revalidate();
-        missingValuesPanel.revalidate();
-        discretizePanel.revalidate();
-        numIntervalsPanel.revalidate();
+        
+        this.varSelectionPanel.revalidate();
+        this.missingValuesPanel.revalidate();
+        this.discretizePanel.revalidate();
+        this.numIntervalsPanel.revalidate();
     }
 
     private List<Variable> getSelectedVariables() {
-        return varSelectionCheckBoxes.stream()
-                                     .filter(JCheckBox::isSelected)
-                                     .map(cb -> database.getVariable(cb.getText()))
-                                     .collect(Collectors.toList());
+        return this.varSelectionCheckBoxes.stream()
+                                          .filter(JCheckBox::isSelected)
+                                          .map(cb -> this.database.getVariable(cb.getText()))
+                                          .collect(Collectors.toList());
     }
 
     // End of variables declaration//GEN-END:variables

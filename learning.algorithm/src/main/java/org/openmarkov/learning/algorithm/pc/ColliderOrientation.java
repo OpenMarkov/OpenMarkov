@@ -7,14 +7,17 @@
 
 package org.openmarkov.learning.algorithm.pc;
 
-import org.openmarkov.core.action.core.COrientLinksEdit;
 import org.openmarkov.core.action.base.linkEdits.OrientLinkEdit;
+import org.openmarkov.core.action.core.COrientLinksEdit;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.learning.algorithm.pc.util.NodePair;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.StringEditMotivation;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.Optional;
 
 /**
  * Implements the head-to-head orientation phase (collider detection) of the PC algorithm.
@@ -132,8 +135,8 @@ class ColliderOrientation {
 
         COrientLinksEdit compoundEdit = new COrientLinksEdit(pc.net(), edits);
         StringEditMotivation motivation = new StringEditMotivation(
-                "Sep. set (" + nodeX.getName() + ", " + nodeZ.getName() +
-                        ") does not contain variable: " + nodeY.getName());
+                "Sep. set {" + nodeX.getName() + ", " + nodeZ.getName() +
+                        "} does not contain variable: " + nodeY.getName());
 
         LearningEditProposal proposal = new LearningEditProposal(compoundEdit, motivation);
 

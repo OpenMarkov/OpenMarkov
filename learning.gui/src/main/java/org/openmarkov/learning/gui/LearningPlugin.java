@@ -7,6 +7,7 @@ import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.java.initialization.Lazy;
+import org.openmarkov.java.swing.ComponentUtilities;
 
 import javax.swing.JMenuItem;
 
@@ -34,7 +35,7 @@ public final class LearningPlugin implements ToolPlugin {
     
     @Override public JMenuItem toMenuItem() {
         return new JMenuItemBuilder(StringDatabase.getUniqueInstance().getString("Tools.Learning"))
-                .onClick(() -> LEARNING_DIALOG.get().setVisible(true))
+                .onClick(() -> ComponentUtilities.showDialog(LearningPlugin.LEARNING_DIALOG.get()))
                 .build();
     }
 }

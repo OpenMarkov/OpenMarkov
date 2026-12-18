@@ -53,7 +53,7 @@
             <BlockedEdits value="Blocked edits"/>
             <Score value="Score"/>
             <Undo value="Undo"/>
-            <EditDescription value="Edit description"/>
+            <EditDescription value="Edit"/>
             <BlockEdit value="Block edit"/>
             <ApplyEdit value="Apply edit"/>
             <UnblockEdit value="Unblock edit"/>

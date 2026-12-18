@@ -10,28 +10,33 @@ package org.openmarkov.learning.algorithm.pc;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.jetbrains.annotations.UnknownNullability;
-import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.PNEditListener;
-import org.openmarkov.core.action.core.COrientLinksEdit;
-import org.openmarkov.core.model.database.CaseDatabase;
-import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
 import org.openmarkov.core.action.base.linkEdits.BaseLinkEdit;
 import org.openmarkov.core.action.base.linkEdits.OrientLinkEdit;
 import org.openmarkov.core.action.base.linkEdits.RemoveLinkEdit;
+import org.openmarkov.core.action.core.COrientLinksEdit;
+import org.openmarkov.core.exception.DoEditException;
+import org.openmarkov.core.model.database.CaseDatabase;
+import org.openmarkov.core.model.graph.Link;
+import org.openmarkov.core.model.network.Node;
+import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.learning.algorithm.pc.independencetester.CausalDirectionTester;
 import org.openmarkov.learning.algorithm.pc.independencetester.IndependenceTester;
+import org.openmarkov.learning.algorithm.pc.util.NodePair;
 import org.openmarkov.learning.core.util.LearningEditMotivation;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
 import org.openmarkov.learning.core.util.StringEditMotivation;
-import org.openmarkov.learning.algorithm.pc.util.NodePair;
 
-import org.openmarkov.core.model.graph.Link;
-
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * PC (Peter-Clark) Algorithm for learning Bayesian Network structure.
@@ -310,7 +315,7 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
                                                                             .findFirst()
                                                                             .get()).getVariableFrom());
             motivation = new StringEditMotivation(
-                    "Sep. set (" + nodeX.getName() + ", " + nodeY.getName() + ") does not contain variable: "
+                    "Sep. set {" + nodeX.getName() + ", " + nodeY.getName() + "} does not contain variable: "
                             + nodeZ.getName());
         }
         if (edit instanceof OrientLinkEdit) {

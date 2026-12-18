@@ -19,8 +19,8 @@ import java.util.Objects;
 public class ScoreEditMotivation extends LearningEditMotivation {
 
 	private final double score;
-    
-    private static final int DEFAULT_NUM_DECIMALS = 6;
+	
+	private static final int DEFAULT_NUM_DECIMALS = 2;
 	private final int numDecimals;
 
 	// Constructor

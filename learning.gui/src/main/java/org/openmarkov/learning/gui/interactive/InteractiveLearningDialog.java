@@ -11,20 +11,37 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnknownNullability;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.PNEditListener;
-import org.openmarkov.core.exception.*;
+import org.openmarkov.core.exception.CannotNormalizePotentialException;
+import org.openmarkov.core.exception.ConstraintViolatedException;
+import org.openmarkov.core.exception.DoEditException;
+import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.UnreachableException;
+import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
+import org.openmarkov.java.swing.ComponentUtilities;
 import org.openmarkov.learning.core.LearningManager;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.gui.interactive.EditProposalTable.EditSelectionListener;
 import org.openmarkov.learning.gui.interactive.EditProposalTable.EditionEvent;
 
-import javax.swing.*;
+import javax.swing.GroupLayout;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JDialog;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.LayoutStyle;
+import javax.swing.WindowConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 import javax.swing.table.DefaultTableModel;
-import java.awt.*;
+import java.awt.Dimension;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.KeyEvent;
@@ -80,17 +97,21 @@ public class InteractiveLearningDialog extends JDialog
         initComponents();
         jScrollPane1.setViewportView(editionsTable);
         updateEditionsTable(onlyAllowed, onlyPositive, learningManager.getLearningAlgorithm().getBlockedEdits());
-        if (parent != null) {
-            this.setLocation(parent.getLocationOnScreen().x + parent.getSize().width - this.getSize().width,
-                             140 + parent.getLocationOnScreen().y);
-        }
         this.blockedEditDialog = new BlockedEditDialog(this, false);
+        ComponentUtilities
+                .findComponents(this, JButton.class, _ -> true)
+                .forEach(jButton -> jButton.setRequestFocusEnabled(false));
         networkPanel.onNetworkClose(np->{
             this.blockedEditDialog.setVisible(false);
             this.blockedEditDialog.dispose();
             this.setVisible(false);
             this.dispose();
         });
+    }
+    
+    @Override public void requestFocus() {
+        super.requestFocus();
+        this.editionsTable.requestFocus();
     }
     
     /**
