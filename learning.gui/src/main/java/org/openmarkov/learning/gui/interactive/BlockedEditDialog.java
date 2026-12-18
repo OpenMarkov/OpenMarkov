@@ -22,6 +22,7 @@ import java.util.List;
 @SuppressWarnings("serial") public class BlockedEditDialog extends javax.swing.JDialog {
 
     private javax.swing.JScrollPane jScrollPane1;
+    private final javax.swing.JButton btnUnblockEdit = new javax.swing.JButton();
     private final EditProposalTable editionsTable;
 	private final InteractiveLearningDialog parent;
 
@@ -44,7 +45,6 @@ import java.util.List;
 	private void initComponents() {
 
         // Variables declaration - do not modify//GEN-BEGIN:variables
-        javax.swing.JButton btnUnblockEdit = new javax.swing.JButton();
 		jScrollPane1 = new javax.swing.JScrollPane();
         javax.swing.JTable jTable1 = new javax.swing.JTable();
 
@@ -60,6 +60,7 @@ import java.util.List;
 		});
 
 		btnUnblockEdit.setText(StringDatabase.getUniqueInstance().getString("Learning.Interactive.UnblockEdit"));
+		btnUnblockEdit.setEnabled(false);
 		btnUnblockEdit.addActionListener(new java.awt.event.ActionListener() {
 			@Override public void actionPerformed(java.awt.event.ActionEvent evt) {
 				btnUnblockEditActionPerformed(evt);
@@ -96,6 +97,7 @@ import java.util.List;
 	/** Shows {@code blockedEditions} in the table, in place of the edits shown before. */
 	public void fill(List<LearningEditProposal> blockedEditions) {
 		editionsTable.fill(blockedEditions);
+		btnUnblockEdit.setEnabled(!blockedEditions.isEmpty());
 	}
 	// End of variables declaration//GEN-END:variables
 

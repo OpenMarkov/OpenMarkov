@@ -129,7 +129,9 @@ public class EditProposalTable extends JTable {
         for (EditionsTableRow row : rows)
             tableModel.addRow(row.toArray());
         
-        getSelectionModel().setSelectionInterval(0, 0);
+        if (!rows.isEmpty()) {
+            getSelectionModel().setSelectionInterval(0, 0);
+        }
     }
     
     @SuppressWarnings("unchecked") private void sortTable(boolean sortMode) {

@@ -429,5 +429,6 @@ public class InteractiveLearningDialog extends JDialog
         var isFinished = showableEditProposals.isEmpty();
         btnNextPhase.setEnabled(!isFinished);
         btnEdit.setEnabled(!isFinished);
+        btnBlockEdit.setEnabled(!isFinished);
     }
 }
