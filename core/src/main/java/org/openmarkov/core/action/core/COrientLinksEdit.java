@@ -58,9 +58,9 @@ import java.util.stream.Collectors;
     @Override public String toString() {
         var orients = this.orientLinkEdits.stream().map(orientLinkEdit -> {
             if (!orientLinkEdit.isDirected()) {
-                return orientLinkEdit.getVariableFrom() + " --- " + orientLinkEdit.getVariableTo();
+                return orientLinkEdit.getVariableFrom().getName() + " --- " + orientLinkEdit.getVariableTo().getName();
             }
-            return orientLinkEdit.getVariableFrom() + " --> " + orientLinkEdit.getVariableTo();
+            return orientLinkEdit.getVariableFrom().getName() + " --> " + orientLinkEdit.getVariableTo().getName();
         }).collect(Collectors.joining(", "));
         return "Orient links: " + orients;
     }
