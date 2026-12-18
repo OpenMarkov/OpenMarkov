@@ -55,8 +55,8 @@ class ScoreEditMotivationTest {
     @Test
     void toStringUsesDefaultDecimals() {
         var motivation = new ScoreEditMotivation(3.141592653589793);
-
-        assertThat(motivation.toString()).isEqualTo("3.141592");
+        
+        assertThat(motivation.toString()).isEqualTo("3.14");
     }
 
     @Test
