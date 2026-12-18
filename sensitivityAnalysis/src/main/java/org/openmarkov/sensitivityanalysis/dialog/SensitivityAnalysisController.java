@@ -20,6 +20,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.modelUncertainty.SystematicSampling;
 import org.openmarkov.core.model.network.modelUncertainty.AxisVariation;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainParameter;
+import org.openmarkov.gui.dialog.common.LongTask;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VECEPSA;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEPropagation;
@@ -204,7 +205,7 @@ public class SensitivityAnalysisController {
 			sensitivityAnalysisResultsDialog = new CEProbabilisticDialog(owner,
 					"OpenMarkov - " + StringDatabase.getUniqueInstance().getString("SensitivityAnalysis.Title")
 							+ " - " + probNet.getName(),
-					probabilisticCEAnalysis(probNet, evidence, sensitivityAnalysisModel));
+					probabilisticCEAnalysis(owner, probNet, evidence, sensitivityAnalysisModel));
         } else if (sensitivityAnalysisType == AnalysisType.SPIDER_CE) {
 			sensitivityAnalysisResultsDialog = new CESpiderDialog(owner, probNet, evidence,
 					sensitivityAnalysisModel);
@@ -228,10 +229,13 @@ public class SensitivityAnalysisController {
 
 	/**
 	 * Runs the probabilistic cost-effectiveness analysis of the decision of {@code model}, with its number of
-	 * simulations, its seed and, if it asks for them, several threads.
+	 * simulations, its seed and, if it asks for them, several threads. It runs as a {@link LongTask}: when it takes
+	 * long, the user sees how many simulations are done and can stop it.
+	 *
+	 * @param owner window that owns the dialog with the progress
 	 */
-	public static CEPSAResults probabilisticCEAnalysis(ProbNet probNet, EvidenceCase preResolutionEvidence,
-														SensitivityAnalysisModel model)
+	public static CEPSAResults probabilisticCEAnalysis(Window owner, ProbNet probNet,
+														EvidenceCase preResolutionEvidence, SensitivityAnalysisModel model)
 			throws NonProjectablePotentialException, IncompatibleEvidenceException,
 			NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
 		VECEPSA analysis = new VECEPSA(probNet);
@@ -240,7 +244,18 @@ public class SensitivityAnalysisController {
 		analysis.setNumSimulations(model.getNumberOfIterationsSimulations());
 		analysis.setUseMultithreading(model.isMultithreading());
 		analysis.setSeed(model.getSeed());
-		return CEPSAResults.fromPotentials(model.getDecisionVariable(), analysis.getCEPPotentials());
+		try {
+			return LongTask.run(owner, StringDatabase.getUniqueInstance().getString("SensitivityAnalysis.Title"),
+								analysis.getProgress(),
+								() -> CEPSAResults.fromPotentials(model.getDecisionVariable(),
+																  analysis.getCEPPotentials()));
+		} catch (NonProjectablePotentialException | IncompatibleEvidenceException
+				 | NotEvaluableNetworkException.NotApplicableNetwork | ConstraintViolatedException
+				 | RuntimeException failure) {
+			throw failure;
+		} catch (Exception failure) {
+			throw new IllegalStateException(failure);
+		}
 	}
 
 	/** Reads again the pre-resolution evidence that the network of the window has now. */

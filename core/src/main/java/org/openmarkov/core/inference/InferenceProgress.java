@@ -19,7 +19,7 @@ public class InferenceProgress {
 
     /** The parts of an inference that take time. */
     public enum Stage {
-        OPTIMAL_STRATEGY, PROPAGATION
+        OPTIMAL_STRATEGY, PROPAGATION, SIMULATIONS
     }
 
     private volatile Stage stage = Stage.PROPAGATION;

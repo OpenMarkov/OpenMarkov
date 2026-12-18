@@ -8,6 +8,7 @@
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.openmarkov.core.exception.*;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.inference.tasks.CEAnalysis;
 import org.openmarkov.core.inference.tasks.CE_PSA;
 import org.openmarkov.core.model.network.Node;
@@ -65,6 +66,7 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
             throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         List<GTablePotential> results = new ArrayList<>();
         progress = 0;
+        getProgress().start(InferenceProgress.Stage.SIMULATIONS);
         Random randomGenerator = new XORShiftRandom();
         if (seed != null) {
             randomGenerator.setSeed(seed);
@@ -86,6 +88,13 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
                         results.add(result.get());
                         progress = simulationIndex * 100 / numSimulations;
                         simulationIndex++;
+                        getProgress().advanceTo((double) simulationIndex / numSimulations);
+                        try {
+                            getProgress().checkNotStopped();
+                        } catch (InferenceStoppedException stopped) {
+                            executor.shutdownNow();
+                            throw stopped;
+                        }
                     }
                     success = true;
                 } catch (InterruptedException | ExecutionException e) {
@@ -102,6 +111,8 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
                 veEvaluation.setDecisionVariable(this.decisionVariable);
                 results.add(veEvaluation.getUtility());
                 progress = i * 100 / numSimulations;
+                getProgress().advanceTo((i + 1.0) / numSimulations);
+                getProgress().checkNotStopped();
             }
         }
         this.ceaResults = results;
