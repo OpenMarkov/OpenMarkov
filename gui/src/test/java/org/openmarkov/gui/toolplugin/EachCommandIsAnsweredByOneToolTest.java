@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class EachCommandIsAnsweredByOneToolTest {
 
     private record Answering(ActionCommands command) implements CommandTool {
-        @Override public JMenuItem toMenuItem() {
+        @Override public JMenuItem toMenuItem(ToolContext context) {
             return new JMenuItem();
         }
 
@@ -40,7 +40,7 @@ class EachCommandIsAnsweredByOneToolTest {
             return 0;
         }
 
-        @Override public void run() {
+        @Override public void run(ToolContext context) {
         }
     }
 

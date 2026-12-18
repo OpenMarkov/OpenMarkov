@@ -10,6 +10,7 @@ package org.openmarkov.bnEvaluation.plugins;
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.bnEvaluation.dialog.BNEvaluationDialog;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.java.initialization.Lazy;
@@ -37,7 +38,7 @@ public class BNEvaluationPlugin implements ToolPlugin {
         return 4;
     }
     
-    @Override public JMenuItem toMenuItem() {
+    @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder("Bayesian network evaluation")
                 .onClick(() -> {
                     BNEvaluationPlugin.BN_EVALUATION_DIALOG.get().reload();

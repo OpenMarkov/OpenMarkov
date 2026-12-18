@@ -16,7 +16,7 @@ import javax.swing.JMenuItem;
 
 /**
  * A tool offered in the {@code Tools} menu of OpenMarkov. {@link ToolPluginManager} creates each tool with its public
- * constructor without arguments; the menu shows the item given by {@link #toMenuItem()}, in the place given by
+ * constructor without arguments; the menu shows the item given by {@link #toMenuItem}, in the place given by
  * {@link #pluginGroup()} and {@link #priorityInGroup()}.
  * <p>
  * A new tool is declared in two places of its module: in {@code module-info.java}, with
@@ -33,9 +33,11 @@ public interface ToolPlugin {
     
     /**
      * Returns the menu item of this tool. The {@code Tools} menu calls it each time it is opened, so the item can be
-     * enabled or not from the network open at that moment.
+     * enabled or not from the network in front at that moment, which is the one the tool works with.
+     *
+     * @param context the main window and the network in front when the menu is opened
      */
-    JMenuItem toMenuItem();
+    JMenuItem toMenuItem(ToolContext context);
     
     /** Returns the group of the {@code Tools} menu where the item of this tool goes. */
     @NotNull ToolPluginGroup pluginGroup();

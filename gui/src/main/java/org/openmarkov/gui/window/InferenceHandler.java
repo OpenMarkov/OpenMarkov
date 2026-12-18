@@ -327,7 +327,8 @@ class InferenceHandler {
             return;
         }
 
-        ToolPluginManager.getInstance().toolFor(ActionCommands.COST_EFFECTIVENESS_DETERMINISTIC).orElseThrow().run();
+        ToolPluginManager.getInstance().toolFor(ActionCommands.COST_EFFECTIVENESS_DETERMINISTIC).orElseThrow()
+                         .run(this.mainPanel.toolContext(networkPanel));
     }
 
     // ── Helpers ───────────────────────────────────────────────────

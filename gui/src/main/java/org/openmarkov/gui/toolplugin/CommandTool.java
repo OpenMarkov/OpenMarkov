@@ -20,6 +20,6 @@ public interface CommandTool extends ToolPlugin {
     /** The command of the main window that this tool carries out. */
     ActionCommands command();
 
-    /** Carries out the command on the network of the selected tab. */
-    void run() throws Exception;
+    /** Carries out the command on the network of the context. */
+    void run(ToolContext context) throws Exception;
 }

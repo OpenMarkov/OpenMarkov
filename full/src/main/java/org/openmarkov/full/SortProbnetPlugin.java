@@ -12,6 +12,7 @@ import org.openmarkov.gui.action.MoveNodeEdit;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
 import org.openmarkov.gui.graphic.VisualNetwork;
 import org.openmarkov.gui.graphic.VisualNode;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 import org.openmarkov.gui.window.MainPanel;
 
@@ -51,7 +52,7 @@ public class SortProbnetPlugin implements ToolPlugin {
     private static final int TOP_LEFT_CORNER_SIZE = 30;
     private static final int BOTTOM_RIGHT_CORNER_SIZE = 50;
     
-    @Override public JMenuItem toMenuItem() {
+    @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder("Sort probnet")
                 .enabled(MainPanel.getCurrentNetworkEditorPanel() != null
                                  && !MainPanel.getCurrentNetworkEditorPanel().getProbNet().getLinks().isEmpty())

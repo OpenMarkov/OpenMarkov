@@ -5,6 +5,7 @@ import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
 import org.openmarkov.gui.dialog.io.OMFileChooser;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.MainPanel;
@@ -39,7 +40,7 @@ public class SaveProbnetImagePlugin implements ToolPlugin {
         return MainPanel.getCurrentProbNet() != null;
     }
     
-    @Override public JMenuItem toMenuItem() {
+    @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder("Save network as image")
                 .enabled(MainPanel.getCurrentProbNet() != null)
                 .onClick(SaveProbnetImagePlugin::action)

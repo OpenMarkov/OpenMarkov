@@ -34,6 +34,7 @@ import org.openmarkov.gui.menutoolbar.common.MenuToolBarBasic;
 import org.openmarkov.gui.menutoolbar.common.MenuToolBarBasicImpl;
 import org.openmarkov.gui.productTour.tour.TourManager;
 import org.openmarkov.gui.productTour.tour.action.UserActionRequester;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 import org.openmarkov.gui.toolplugin.ToolPluginManager;
 import org.openmarkov.gui.window.MainGUI;
@@ -397,7 +398,7 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
             JMenu menu = MainMenu.createMenu(MenuItemNames.TOOLS_MENU);
             this.toolsMenu = menu;
             fillToolsMenu(menu);
-            // Each plugin decides whether its entry is enabled from the network it sees when the menu opens
+            // Each plugin decides whether its entry is enabled from the network in front when the menu opens
             menu.addMenuListener(new MenuListener() {
                 @Override public void menuSelected(MenuEvent e) {
                     menu.removeAll();
@@ -416,6 +417,7 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
 
     private void fillToolsMenu(JMenu menu) {
         ToolPluginManager toolsMenuManager = ToolPluginManager.getInstance();
+        ToolContext context = this.mainPanel.toolContext();
         var pluginsByGroupIterator
                 = new TreeMap<>(toolsMenuManager.getAllToolPlugins().stream()
                                                 .filter(plugin -> !plugin.isDeveloperTool()
@@ -423,7 +425,7 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
                                                 .collect(Collectors.groupingBy(ToolPlugin::pluginGroup)))
                 .entrySet().iterator();
         while (pluginsByGroupIterator.hasNext()) {
-            for (JMenuItem item : itemsInMenuOrder(pluginsByGroupIterator.next().getValue())) {
+            for (JMenuItem item : itemsInMenuOrder(pluginsByGroupIterator.next().getValue(), context)) {
                 menu.add(toolItem(item));
             }
             if (pluginsByGroupIterator.hasNext()) {
@@ -433,11 +435,11 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
     }
     
     /** The items of the tools of one group, by priority and, between equal priorities, by their text. */
-    static List<JMenuItem> itemsInMenuOrder(List<? extends ToolPlugin> plugins) {
+    static List<JMenuItem> itemsInMenuOrder(List<? extends ToolPlugin> plugins, ToolContext context) {
         record Entry(int priority, JMenuItem item) {
         }
         return plugins.stream()
-                      .map(plugin -> new Entry(plugin.priorityInGroup(), plugin.toMenuItem()))
+                      .map(plugin -> new Entry(plugin.priorityInGroup(), plugin.toMenuItem(context)))
                       .sorted(Comparator.comparingInt(Entry::priority)
                                         .thenComparing(entry -> entry.item().getText(),
                                                        Comparator.nullsFirst(String.CASE_INSENSITIVE_ORDER)))

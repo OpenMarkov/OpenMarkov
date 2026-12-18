@@ -4,6 +4,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.java.initialization.Lazy;
@@ -33,7 +34,7 @@ public final class LearningPlugin implements ToolPlugin {
         return 2;
     }
     
-    @Override public JMenuItem toMenuItem() {
+    @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder(StringDatabase.getUniqueInstance().getString("Tools.Learning"))
                 .onClick(() -> ComponentUtilities.showDialog(LearningPlugin.LEARNING_DIALOG.get()))
                 .build();

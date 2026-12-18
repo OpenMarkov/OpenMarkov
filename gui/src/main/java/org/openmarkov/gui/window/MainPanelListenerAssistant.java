@@ -304,8 +304,9 @@ public class MainPanelListenerAssistant extends WindowAdapter
         // ── Tools and help ────────────────────────────────
         onNetwork(ActionCommands.COST_EFFECTIVENESS_DETERMINISTIC,
                   inferenceHandler::showCostEffectivenessDeterministic);
-        always(ActionCommands.SENSITIVITY_ANALYSIS,
-               () -> ToolPluginManager.getInstance().toolFor(ActionCommands.SENSITIVITY_ANALYSIS).orElseThrow().run());
+        onNetwork(ActionCommands.SENSITIVITY_ANALYSIS,
+                  network -> ToolPluginManager.getInstance().toolFor(ActionCommands.SENSITIVITY_ANALYSIS).orElseThrow()
+                                              .run(this.mainPanel.toolContext(network)));
         always(ActionCommands.OPEN_SETTINGS,
                () -> ComponentUtilities.showDialog(new SettingsDialog(this.mainPanel.getMainFrame())));
         always(ActionCommands.HELP_CHANGE_LANGUAGE, editAndViewHandler::showLanguageChangeDialog);

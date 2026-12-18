@@ -9,6 +9,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.loader.element.IconBind;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.MainPanel;
@@ -41,7 +42,7 @@ public class EditsHistoryPlugin implements ToolPlugin {
         return true;
     }
 
-    @Override public JMenuItem toMenuItem() {
+    @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder("Edits history (Developers' tool)")
                 .onClick(EditsHistoryPlugin::action)
                 .build();

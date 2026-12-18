@@ -3,6 +3,7 @@ package org.openmarkov.bnEvaluation.plugins;
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.bnEvaluation.dialog.SplitDatasetDialog;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.java.initialization.Lazy;
@@ -29,7 +30,7 @@ public class SplitDatasetPlugin implements ToolPlugin {
         return 1;
     }
     
-    @Override public JMenuItem toMenuItem() {
+    @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder("Split Dataset")
                 .onClick(() -> ComponentUtilities.showDialog(SPLIT_DATASET_DIALOG.get()))
                 .build();
