@@ -1,0 +1,154 @@
+Each cell says whether the option is in the main menu (M enabled, m disabled, - absent) and in the
+toolbars shown (T enabled, t disabled, - absent). The columns are the situations, in this order:
+
+01  no network open
+02  Bayesian network, edition mode, nothing selected
+03  Bayesian network, one node selected
+04  Bayesian network, two nodes selected
+05  Bayesian network, one link selected
+06  Bayesian network, after adding a node
+07  Bayesian network, after undoing it
+08  Bayesian network, inference mode, nothing selected
+09  Bayesian network, inference mode, one node selected
+10  Bayesian network, inference mode, two evidence cases
+11  Bayesian network, back in edition mode
+12  influence diagram, edition mode, nothing selected
+13  influence diagram, a decision selected
+14  influence diagram, a utility selected
+15  the decision tree of the influence diagram in front
+16  influence diagram, back from its decision tree
+17  Bayesian network in front again, the influence diagram in another tab
+18  Bayesian network, one node selected, after copying it
+19  Bayesian network, inference mode, after copying
+20  Bayesian network, back in edition mode, after copying
+21  Markov influence diagram, a temporal node selected
+22  decision analysis network, a decision selected
+23  no network open, after closing the last tab
+
+                                   01 02 03 04 05 06 07 08 09 10 11 12 13 14 15 16 17 18 19 20 21 22 23
+NewNetwork                         MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT
+OpenNetwork                        MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT MT
+OpenNetworkURL                     M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M-
+SaveNetwork                        mt mt mt mt mt MT MT mt mt mt mt mt mt mt mt mt mt mt mt mt mt mt mt
+SaveOpenNetwork                    m- M- M- M- M- M- M- M- M- M- M- M- M- M- m- M- M- M- M- M- M- M- m-
+SaveAsNetwork                      m- M- M- M- M- M- M- M- M- M- M- M- M- M- m- M- M- M- M- M- M- M- m-
+CloseNetwork                       m- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- m-
+LoadEvidence                       m- M- M- M- M- M- M- M- M- M- M- M- M- M- m- M- M- M- M- M- M- M- m-
+NetworkProperties                  m- M- M- M- M- M- M- M- M- M- M- M- M- M- m- M- M- M- M- M- M- M- m-
+ExitApplication                    M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M-
+SelectAll                          m- M- M- M- M- M- M- M- M- M- M- M- M- M- m- M- M- M- M- M- M- M- m-
+AutoArrange                        m- M- M- M- M- M- M- M- M- M- M- M- M- M- m- M- M- M- M- M- M- M- m-
+ChangeWorkingMode                  -t -T -T -T -T -T -T -T -T -T -T -T -T -T -t -T -T -T -T -T -T -T -t
+ChangeToEditionMode                m- M- M- M- M- M- M- M- M- M- M- M- M- M- m- M- M- M- M- M- M- M- m-
+CreateNewEvidenceCase              -- -- -- -- -- -- -- MT MT MT -- -- -- -- -- -- -- -- MT -- -- -- --
+GoToFirstEvidenceCase              -- -- -- -- -- -- -- mt mt MT -- -- -- -- -- -- -- -- MT -- -- -- --
+GoToPreviousEvidenceCase           -- -- -- -- -- -- -- mt mt MT -- -- -- -- -- -- -- -- MT -- -- -- --
+GoToNextEvidenceCase               -- -- -- -- -- -- -- mt mt mt -- -- -- -- -- -- -- -- mt -- -- -- --
+GoToLastEvidenceCase               -- -- -- -- -- -- -- mt mt mt -- -- -- -- -- -- -- -- mt -- -- -- --
+ClearOutAllEvidenceCases           -- -- -- -- -- -- -- mt mt MT -- -- -- -- -- -- -- -- MT -- -- -- --
+Undo                               m- mt mt mt mt MT mt m- m- m- mt mt mt mt m- mt mt mt m- mt mt mt m-
+Redo                               m- mt mt mt mt mt MT m- m- m- MT mt mt mt m- mt MT MT m- MT mt mt m-
+NodeProperties                     m- m- M- m- m- m- m- m- M- m- m- m- M- M- m- m- m- M- m- m- M- M- m-
+NodePotential                      m- m- M- m- m- m- m- m- M- m- m- m- m- M- m- m- m- M- m- m- M- m- m-
+DecisionTree                       -t -t -t -t -t -t -t -t -t -t -t -T -T -T -t -T -t -t -t -t -t -T -t
+ShowOptimalStrategy                -t -t -t -t -t -t -t -t -t -t -t -T -T -T -t -T -t -t -t -t -T -T -t
+NodeExpansion                      -- -- -- -- -- -- -- m- m- m- -- -- -- -- -- -- -- -- m- -- -- -- --
+NodeContraction                    -- -- -- -- -- -- -- m- M- m- -- -- -- -- -- -- -- -- m- -- -- -- --
+NodeRemoveAllFindings              -- -- -- -- -- -- -- m- m- m- -- -- -- -- -- -- -- -- m- -- -- -- --
+ZoomIn                             -t -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -T -t
+ZoomOut                            -t -t -t -t -t -t -t -t -t -t -t -t -t -t -T -T -t -t -t -t -T -T -t
+ClipboardCut                       m- mt MT MT mt mt mt m- m- m- mt mt MT MT m- mt mt MT m- mt MT MT m-
+ClipboardCopy                      m- mt MT MT mt mt mt m- M- m- mt mt MT MT m- mt mt MT m- mt MT MT m-
+ClipboardPaste                     m- mt mt mt mt mt mt m- m- m- mt mt mt mt m- mt mt MT m- mt mt mt m-
+ObjectRemoval                      m- mt MT MT MT mt mt m- m- m- mt mt MT MT m- mt mt MT m- mt MT MT m-
+Tools.CostEffectivenessDeterministic mt mt mt mt mt mt mt mt mt mt mt mt mt mt mt mt mt mt mt mt MT mt mt
+Tools.SensitivityAnalysis          -t -t -t -t -t -t -t -t -t -t -t -T -T -T -t -t -t -t -t -t -t -t -t
+OpenSettings                       M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M-
+PropagationOptions                 m- M- M- M- M- M- M- M- M- M- M- M- M- M- m- m- m- m- m- m- M- M- m-
+InferenceOptions                   m- m- m- m- m- m- m- m- m- m- m- m- m- m- m- m- m- m- m- m- M- m- m-
+Help.Shortcuts                     M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M-
+Help.About                         M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M- M-
+
+Buttons of the toolbars without a command, by their name
+
+ChanceCreationMode                 -- -T -T -T -T -T -T -- -- -- -T -T -T -T -- -T -T -T -- -T -T -T --
+DecisionCreationMode               -- -t -t -t -t -t -t -- -- -- -T -T -T -T -- -T -t -t -- -T -T -T --
+EventCreationMode                  -- -t -t -t -t -t -t -- -- -- -T -t -t -t -- -t -t -t -- -T -t -t --
+LinkCreationMode                   -- -T -T -T -T -T -T -- -- -- -T -T -T -T -- -T -T -T -- -T -T -T --
+ObjectSelectionMode                -- -T -T -T -T -T -T -- -- -- -T -T -T -T -- -T -T -T -- -T -T -T --
+UtilityCreationMode                -- -t -t -t -t -t -t -- -- -- -T -T -T -T -- -T -t -t -- -T -T -T --
+
+Texts of the options whose text changes
+
+01  ChangeToEditionMode    Switch to inference mode
+01  NodePotential          Edit probability ...
+02  ChangeToEditionMode    Switch to inference mode
+02  NodePotential          Edit probability ...
+03  ChangeToEditionMode    Switch to inference mode
+03  NodePotential          Edit probability ...
+04  ChangeToEditionMode    Switch to inference mode
+04  NodePotential          Edit probability ...
+05  ChangeToEditionMode    Switch to inference mode
+05  NodePotential          Edit probability ...
+06  ChangeToEditionMode    Switch to inference mode
+06  NodePotential          Edit probability ...
+07  ChangeToEditionMode    Switch to inference mode
+07  NodePotential          Edit probability ...
+08  ChangeToEditionMode    Switch to edition mode
+08  NodePotential          Edit probability ...
+09  ChangeToEditionMode    Switch to edition mode
+09  NodePotential          View probability ...
+10  ChangeToEditionMode    Switch to edition mode
+10  NodePotential          View probability ...
+11  ChangeToEditionMode    Switch to inference mode
+11  NodePotential          View probability ...
+12  ChangeToEditionMode    Switch to inference mode
+12  NodePotential          View probability ...
+13  ChangeToEditionMode    Switch to inference mode
+13  NodePotential          Edit probability ...
+14  ChangeToEditionMode    Switch to inference mode
+14  NodePotential          Edit utility ...
+15  ChangeToEditionMode    Switch to inference mode
+15  NodePotential          Edit utility ...
+16  ChangeToEditionMode    Switch to inference mode
+16  NodePotential          Edit utility ...
+17  ChangeToEditionMode    Switch to inference mode
+17  NodePotential          Edit utility ...
+18  ChangeToEditionMode    Switch to inference mode
+18  NodePotential          Edit probability ...
+19  ChangeToEditionMode    Switch to edition mode
+19  NodePotential          Edit probability ...
+20  ChangeToEditionMode    Switch to inference mode
+20  NodePotential          Edit probability ...
+21  ChangeToEditionMode    Switch to inference mode
+21  NodePotential          Edit probability ...
+22  ChangeToEditionMode    Switch to inference mode
+22  NodePotential          Edit probability ...
+23  ChangeToEditionMode    Switch to inference mode
+23  NodePotential          Edit probability ...
+
+Toggle buttons pressed
+
+01  
+02  ObjectSelectionMode
+03  ObjectSelectionMode
+04  ObjectSelectionMode
+05  ObjectSelectionMode
+06  ObjectSelectionMode
+07  ObjectSelectionMode
+08  ChangeWorkingMode
+09  ChangeWorkingMode
+10  ChangeWorkingMode
+11  ObjectSelectionMode
+12  ObjectSelectionMode
+13  ObjectSelectionMode
+14  ObjectSelectionMode
+15  
+16  ObjectSelectionMode
+17  ObjectSelectionMode
+18  ObjectSelectionMode
+19  ChangeWorkingMode
+20  ObjectSelectionMode
+21  ObjectSelectionMode
+22  ObjectSelectionMode
+23  
