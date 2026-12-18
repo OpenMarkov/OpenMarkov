@@ -14,6 +14,7 @@ import org.junit.jupiter.api.condition.DisabledIf;
 import org.junit.jupiter.api.io.TempDir;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.configuration.UserPreference;
+import org.openmarkov.gui.toolplugin.ToolContext;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -57,7 +58,7 @@ class ResettingTheLearningWindowDisablesLearnTest {
         SwingUtilities.invokeAndWait(() -> {
             JFrame owner = new JFrame();
             try {
-                LearningDialog dialog = new LearningDialog(owner);
+                LearningDialog dialog = new LearningDialog(new ToolContext(owner, null, learned -> null));
                 load(dialog, dataset);
                 JButton learn = (JButton) field(dialog, "learnButton");
                 enabledAfterLoading.set(learn.isEnabled());

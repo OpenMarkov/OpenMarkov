@@ -72,7 +72,7 @@ class EMLearnsWithoutTheInteractiveWindowTest {
         AtomicBoolean interactiveWindow = new AtomicBoolean();
         SwingUtilities.invokeAndWait(() -> {
             NetworkEditorPanel modelTab = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().createNewFrame(model);
-            LearningDialog dialog = new LearningDialog(MainGUI.INSTANCE);
+            LearningDialog dialog = new LearningDialog(MainGUI.INSTANCE.mainPanel.toolContext());
             try {
                 load(dialog, dataset);
                 ModelNetTabPanel modelNetTab = (ModelNetTabPanel) field(dialog, "modelNetTabPanel");
