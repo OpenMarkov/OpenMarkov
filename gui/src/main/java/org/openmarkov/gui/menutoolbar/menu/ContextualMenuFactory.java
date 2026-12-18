@@ -50,26 +50,6 @@ public class ContextualMenuFactory {
      */
     public static final int TREE = 4;
     
-    /**
-     * Contextual menu that has the options of a whole network.
-     */
-    private ContextualMenu networkContextualMenu = null;
-    
-    /**
-     * Contextual menu that has the options of a node.
-     */
-    private ContextualMenu nodeContextualMenu = null;
-    
-    /**
-     * Contextual menu that has the options of a link.
-     */
-    private ContextualMenu linkContextualMenu = null;
-    
-    /**
-     * Contextual menu that has the options of a node in a decision tree.
-     */
-    private ContextualMenu treeContextualMenu = null;
-    
     
     
     /**
@@ -98,7 +78,7 @@ public class ContextualMenuFactory {
      */
     public ContextualMenu getNetworkContextualMenu(NetworkEditorPanel panel) {
         
-        networkContextualMenu = new NetworkContextualMenu(listener, panel);
+        ContextualMenu networkContextualMenu = new NetworkContextualMenu(listener, panel);
         networkContextualMenu.setName("networkContextualMenu");
         
         return networkContextualMenu;
@@ -114,7 +94,7 @@ public class ContextualMenuFactory {
      */
     private ContextualMenu getNodeContextualMenu(VisualNode selectedNode, NetworkEditorPanel panel) {
         
-        nodeContextualMenu = new NodeContextualMenu(listener, selectedNode, panel);
+        ContextualMenu nodeContextualMenu = new NodeContextualMenu(listener, selectedNode, panel);
         nodeContextualMenu.setName("nodeContextualMenu");
         return nodeContextualMenu;
     }
@@ -129,7 +109,7 @@ public class ContextualMenuFactory {
      */
     private ContextualMenu getLinkContextualMenu(VisualLink selectedLink, NetworkEditorPanel panel) {
         
-        linkContextualMenu = new LinkContextualMenu(listener, selectedLink, panel);
+        ContextualMenu linkContextualMenu = new LinkContextualMenu(listener, selectedLink, panel);
         linkContextualMenu.setName("linkContextualMenu");
         return linkContextualMenu;
     }
@@ -144,7 +124,7 @@ public class ContextualMenuFactory {
      * @return the tree contextual menu
      */
     private ContextualMenu getStandardTreeContextualMenu(DecisionTreeEditor decisionTreeEditor, DecisionTreeElementPanel selectedComponent, TreePath selectionPath, boolean enableShowCEP) {
-        treeContextualMenu = new TreeContextualMenu(decisionTreeEditor, selectedComponent, selectionPath, enableShowCEP);
+        ContextualMenu treeContextualMenu = new TreeContextualMenu(decisionTreeEditor, selectedComponent, selectionPath, enableShowCEP);
         treeContextualMenu.setName("treeContextualMenu");
         return treeContextualMenu;
     }

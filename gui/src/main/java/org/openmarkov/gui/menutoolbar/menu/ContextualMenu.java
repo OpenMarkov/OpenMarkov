@@ -11,13 +11,9 @@ import org.openmarkov.gui.window.WindowSituation;
 import org.openmarkov.gui.window.CommandListener;
 import org.openmarkov.gui.window.CommandRules;
 import javax.swing.JMenu;
-import org.openmarkov.core.localize.LocaleChangeEvent;
-import org.openmarkov.core.localize.LocaleChangeListener;
-import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.layout.radial.RadialLayout;
 import org.openmarkov.gui.layout.radial.RadialPanel;
-import org.openmarkov.gui.localize.UpdateLocalizationInComponents;
 import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.menutoolbar.common.MenuToolBarBasic;
 import org.openmarkov.gui.menutoolbar.common.MenuToolBarBasicImpl;
@@ -45,15 +41,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Base of the contextual menus of the application. Its options are found by their action commands, it follows the
- * changes of language, and {@link #show} can show it as a ring of icon buttons while the user keeps the right button
- * pressed.
+ * Base of the contextual menus of the application. Its options are found by their action commands, and
+ * {@link #show} can show it as a ring of icon buttons while the user keeps the right button pressed.
  *
  * @author jmendoza
  * @author jlgozalo
  * @version 1.1
  */
-public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBasic, LocaleChangeListener {
+public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBasic {
     
     /**
      * Serialization ID
@@ -70,14 +65,13 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
     private WindowSituation situation;
     
     /**
-     * Creates the menu and registers it to follow the changes of language.
+     * Creates the menu.
      *
      * @param newListener listener that listen to the user's actions.
      */
     protected ContextualMenu(ActionListener newListener) {
         super();
         listener = newListener;
-        StringDatabase.getUniqueInstance().addLocaleChangeListener(this);
     }
     
     /**
@@ -87,13 +81,11 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
     protected ContextualMenu(CommandListener commands) {
         super();
         listener = event -> commands.run(event, this.situation);
-        StringDatabase.getUniqueInstance().addLocaleChangeListener(this);
     }
     
     protected ContextualMenu() {
         super();
         this.listener = null;
-        StringDatabase.getUniqueInstance().addLocaleChangeListener(this);
     }
     
     /**
@@ -308,15 +300,6 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
         horizontalMenu.add(radialPanel);
         horizontalMenu.show(invoker, x - (horizontalMenu.getPreferredSize().width / 2), y - (horizontalMenu.getPreferredSize().height / 2));
         return true;
-    }
-    
-    /**
-     * process a change in the String Resource Locale, settings all the labels
-     * menus, and strings in the component to the new selected language
-     */
-    @Override public void processLocaleChange(LocaleChangeEvent event) {
-        UpdateLocalizationInComponents.allComponentsUpdateSetText(this);
-        repaint();
     }
     
     /**
