@@ -86,12 +86,6 @@ public final class BNEvaluationDialog extends OkCancelDialog {
         this.setTitle("Bayesian network evaluation");
         this.setMinimumSize(new Dimension(480, 390));
         this.setLocationRelativeTo(owner);
-        try {
-            BNEvaluationDialog.checkNetworkEvaluability(MainPanel.getCurrentProbNet());
-            this.currentlyOpenNetIsElegible = true;
-        } catch (NetworkIsNotEvaluable ignored) {
-            this.currentlyOpenNetIsElegible = false;
-        }
         
         this.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         
@@ -116,21 +110,15 @@ public final class BNEvaluationDialog extends OkCancelDialog {
     
     /**
      * Updates the dialog for the network open in the main window, unless it is already the chosen
-     * network. "Network already open" is enabled only if that network is a Bayesian network; if that
-     * option was selected or no network had been chosen, the open network is chosen when it is a
-     * Bayesian network, and "Load net from file" is selected otherwise.
+     * network. "Network already open" is enabled only if that network can be evaluated; if that
+     * option was selected or no network had been chosen, the open network is chosen when it can be
+     * evaluated, and "Load net from file" is selected otherwise.
      */
     public void reload() {
         if (MainPanel.getCurrentProbNet() == this.probNet) {
             return;
         }
-        try {
-            BNEvaluationDialog.checkNetworkEvaluability(MainPanel.getCurrentProbNet());
-            this.currentlyOpenNetIsElegible = true;
-        } catch (NetworkIsNotEvaluable ignored) {
-            this.currentlyOpenNetIsElegible = false;
-        }
-        this.fromOpenMarkovRadioButton.setEnabled(this.currentlyOpenNetIsElegible);
+        this.checkTheOpenNetwork();
         if (this.fromOpenMarkovRadioButton.isSelected() || this.probNet == null) {
             if (currentlyOpenNetIsElegible) {
                 this.fromOpenMarkovRadioButton.setSelected(true);
@@ -164,7 +152,7 @@ public final class BNEvaluationDialog extends OkCancelDialog {
         this.fromFileRadioButton.setEnabled(true);
         this.fromOpenMarkovRadioButton.setText("Network already open");
         this.fromOpenMarkovRadioButton.addItemListener(this::fromOpenMarkovRadioButtonActionPerformed);
-        this.fromOpenMarkovRadioButton.setEnabled(this.currentlyOpenNetIsElegible);
+        this.checkTheOpenNetwork();
         
         this.modelNetTextPane.setEditable(false);
         this.modelNetTextPane.setEnabled(false);
@@ -260,6 +248,23 @@ public final class BNEvaluationDialog extends OkCancelDialog {
         this.probNet = newNetwork;
         this.modelNetTextPane.setText(this.probNet.getName());
         this.checkMeasuresComponents(EnableMeasuresTriger.FromSettingProbNet);
+    }
+    
+    /**
+     * Enables "Network already open" only if the network open in the main window can be evaluated and, if it cannot,
+     * says why in the tooltip of the option.
+     */
+    private void checkTheOpenNetwork() {
+        ProbNet openNetwork = MainPanel.getCurrentProbNet();
+        String whyNot = null;
+        try {
+            BNEvaluationDialog.checkNetworkEvaluability(openNetwork);
+        } catch (NetworkIsNotEvaluable notEvaluable) {
+            whyNot = openNetwork == null ? "No network is open" : ErrorText.of(notEvaluable);
+        }
+        this.currentlyOpenNetIsElegible = whyNot == null;
+        this.fromOpenMarkovRadioButton.setEnabled(this.currentlyOpenNetIsElegible);
+        this.fromOpenMarkovRadioButton.setToolTipText(whyNot);
     }
     
     /**
