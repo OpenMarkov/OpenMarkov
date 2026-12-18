@@ -180,8 +180,9 @@ public class Discretization {
     /**
      * This function makes the discretization of a variable taking the
      * information from a model net: the states and intervals of the model network variable of the same name, plus a
-     * "?" state if the variable has missing values. Returns {@code oldVariable} itself if {@code modelNet} is
-     * {@code null}.
+     * "?" state if the variable has missing values and, when the model network variable has no intervals, the states
+     * of {@code oldVariable} that it lacks. Returns {@code oldVariable} itself if {@code modelNet} is {@code null} or
+     * lacks the variable.
      *
      * @param oldVariable {@code Variable} variable to discretize
      * @param modelNet    {@code ProbNet} net from which to tak the
@@ -189,10 +190,11 @@ public class Discretization {
      */
     private static Variable discretizeFromModelNet(Variable oldVariable, ProbNet modelNet) {
         
+        Variable modelNetVariable = (modelNet != null && modelNet.containsVariable(oldVariable.getName()))
+                ? modelNet.getVariable(oldVariable.getName()) : null;
         Variable newVariable = oldVariable;
         
-        if (modelNet != null) {
-            Variable modelNetVariable = modelNet.getVariable(oldVariable.getName());
+        if (modelNetVariable != null) {
             
             boolean missingValuesInDB = oldVariable.containsState("?");
             boolean missingValuesInModelNet = modelNetVariable.containsState("?");
@@ -216,7 +218,13 @@ public class Discretization {
                 newVariable = new Variable(oldVariable.getName(), newStates,
                                            new PartitionedInterval(limits, belongsToLeftSide), 0.001);
             } else {
-                newVariable = new Variable(oldVariable.getName(), newStates);
+                List<State> states = new ArrayList<>(Arrays.asList(newStates));
+                for (State state : oldVariable.getStates()) {
+                    if (states.stream().noneMatch(known -> known.getName().equals(state.getName()))) {
+                        states.add(state);
+                    }
+                }
+                newVariable = new Variable(oldVariable.getName(), states.toArray(State[]::new));
             }
         }
         
@@ -753,7 +761,8 @@ public class Discretization {
 
     /**
      * This function updates the database cases to adapt them to the new
-     * states of the discretized variables.
+     * states of the discretized variables. A column whose new variable has no intervals keeps its values, matched by
+     * state name.
      *
      * @param database          the original database
      * @param newVariables the new variables
@@ -777,7 +786,7 @@ public class Discretization {
             
             for (int i = 0; i < oldCases.length; i++) {
                 
-                if (isNumeric) {
+                if (isNumeric && newIntervals != null) {
                     switch (discretizeOptions.get(oldVariable.getName())) {
                         case NONE:
                             State state = oldVariable.getStates()[oldCases[i][j]];
