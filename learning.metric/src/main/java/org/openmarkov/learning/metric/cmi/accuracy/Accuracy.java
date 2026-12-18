@@ -13,7 +13,6 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.learning.metric.cache.Cache;
 import org.openmarkov.learning.metric.Metric;
 import org.openmarkov.learning.metric.annotation.MetricType;
-import org.openmarkov.learning.core.util.Util;
 import org.openmarkov.learning.metric.cmi.util.MetricUtils;
 
 import java.util.*;
@@ -24,16 +23,13 @@ import static org.openmarkov.learning.metric.cmi.util.MetricUtils.*;
 
 /**
  * Metric that scores a classifier network by its accuracy: the fraction of the cases of the database whose class it
- * predicts right. The cases are split into {@value #KFOLD} folds, and the feature counts used to predict a case come
- * from the training set of its fold. It scores naive Bayes networks or, after {@link #setAugmentedNet(boolean)},
+ * predicts right. The cases are split into {@value #KFOLD} folds, and the counts used to predict a case come from the
+ * training set of its fold. It scores naive Bayes networks or, after {@link #setAugmentedNet(boolean)},
  * naive Bayes networks with links between features.
  */
 @MetricType(name = "Accuracy", classConditionedMetric = true)
 public class Accuracy extends Metric {
 
-
-    //Frequencies of each value for the class variable
-    private double[] freqRootNode;
 
     //Frequencies two-dimensional crosstab for an attribute and the class variable
     private Map<String, double[][][]> crossTabs = new HashMap<>();
@@ -244,36 +240,55 @@ public class Accuracy extends Metric {
     }
 
     /**
-     * Returns the index of the most probable class state for a case under an augmented NB model
+     * Returns the index of the most probable class state for a case under an augmented NB model; ties go to the
+     * lowest index
      * @param row the case
      * @param van pairs {child, parent} of the links between features
-     * @param it fold of the case: the feature counts come from its training set
+     * @param it fold of the case: only its training set is used
      */
     public int predictClassValueAugmentedNB(int[] row, List<Variable[]> van, int it){
-        double[] probs = getProbRootNode();
-        
+        double[] classCounts = getTrainingClassCounts(it);
+        int trainingSize = dataset.getTraining()[it].length;
+        double[] logProbs = new double[classCounts.length];
+        for(int j=0; j<classCounts.length; j++){
+            logProbs[j] = Math.log(classCounts[j]/trainingSize);
+        }
+
         // The child of a link takes part only through the factor of the link, as in the learned network
         Set<String> children = van.stream().map(arc -> arc[0].getName()).collect(Collectors.toSet());
 
-        for (String variable : getNonRootNodes().stream().map(Node::getVariable).map(Variable::getName).toList()) {
-            if(children.contains(variable)){
+        for (Variable variable : getNonRootNodes().stream().map(Node::getVariable).toList()) {
+            if(children.contains(variable.getName())){
                 continue;
             }
             int index = getIndexVariable(variable);
-            for(int i=0; i<freqRootNode.length;i++){
-                probs[i]*= ((crossTabs.get(variable)[it][row[index]][i]+ alpha)/(freqRootNode[i]+ alpha*getNonRootNodes().size()))
-                ;
+            double[][] crossTab = crossTabs.get(variable.getName())[it];
+            for(int j=0; j<classCounts.length; j++){
+                if(classCounts[j] > 0){
+                    logProbs[j] += Math.log((crossTab[row[index]][j] + alpha)/(classCounts[j] + alpha*variable.getNumStates()));
+                }
             }
         }
 
         // Each link weighs every class with the counts of that class, not only the class of the case
-        van.forEach(arc->{
-            for(int i=0; i<probs.length; i++){
-                probs[i] *= getProb(arc[0], arc[1], row, it, i);
+        for (Variable[] arc : van) {
+            for(int j=0; j<classCounts.length; j++){
+                if(classCounts[j] > 0){
+                    logProbs[j] += Math.log(getProb(arc[0], arc[1], row, it, j));
+                }
             }
-        });
+        }
 
-        return getIndexOfMaxValue(probs);
+        // A class whose probability is undefined (no training case with its parent value, and alpha 0) never wins
+        int predictedClass = 0;
+        double best = Double.NEGATIVE_INFINITY;
+        for(int j=0; j<logProbs.length; j++){
+            if(logProbs[j] > best){
+                best = logProbs[j];
+                predictedClass = j;
+            }
+        }
+        return predictedClass;
     }
 
 
@@ -287,7 +302,7 @@ public class Accuracy extends Metric {
             count+=ct[it][i][row[getIndexVariable(parent)]][classValue];
         }
         
-        return (value + alpha) / (count + alpha * getNonRootNodes().size());
+        return (value + alpha) / (count + alpha * child.getNumStates());
     }
 
 
@@ -312,19 +327,6 @@ public class Accuracy extends Metric {
 
 
     /**
-     * Computes the probabilities for each class value: their relative frequencies in the whole database
-     * @return array with probability values
-     */
-    private double[] getProbRootNode(){
-        double[] freq = Util.getAbsoluteFreq(probNet, caseDatabase, getRootNode()).getValues();
-        for(int i =0; i<freq.length;i++){
-            freq[i]=freq[i]/caseDatabase.getNumCases();
-        }
-        return freq;
-    }
-
-
-    /**
      * Builds the folds (the first time) and the count tables, and takes the accuracy of the network as it is as its
      * score. For a naive Bayes network, also caches the accuracy after adding and after removing the link from the
      * class to each feature.
@@ -337,7 +339,6 @@ public class Accuracy extends Metric {
         cachedNodeScores = new HashMap<>();
         cache.flush(probNet);
         cachedScore = 0;
-        this.freqRootNode=(this.freqRootNode==null)?Util.getAbsoluteFreq(probNet, caseDatabase, getRootNode()).getValues():this.freqRootNode;
         this.training=dataset.getTraining()[0];
         this.test=dataset.getTest()[0];
 
