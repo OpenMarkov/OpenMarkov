@@ -928,7 +928,6 @@ public class LearningDialog extends JDialog {
             probNet.setName(baseName + this.stringDatabase.getString("Learning.NetSuffix"));
             NetworkEditorPanel networkPanel = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant()
                                                                   .createNewFrame(probNet);
-            networkPanel.getMainPanel().getMainPanelMenuAssistant().updateOptionsNetworkModified(false, false);
             // An algorithm that does not learn the links proposes no edits to choose from
             if (this.generalTabPanel.automaticLearningRadioButton.isSelected()
                 || !LearningAlgorithmManager.info(algorithm).learnsStructure()) {

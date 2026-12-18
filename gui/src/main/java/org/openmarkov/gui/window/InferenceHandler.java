@@ -123,13 +123,9 @@ class InferenceHandler {
             }
         }
 
-        mainPanel.changeWorkingModeButton(newWorkingMode);
-        if (!fileHandler.getNetworkEditorPanels().isEmpty()) {
-            getCurrentNetworkEditorPanel().setWorkingMode(newWorkingMode);
-            mainPanel.updateFor(getCurrentNetworkEditorPanel());
-        }
+        getCurrentNetworkEditorPanel().setWorkingMode(newWorkingMode);
         getCurrentNetworkEditorPanel().setSelectedAllObjects(false);
-        mainPanel.getMainPanelMenuAssistant().updateOptionsNetworkDependent(getCurrentNetworkEditorPanel());
+        mainPanel.getMainPanelMenuAssistant().refresh();
 
         try {
             if (performInference) {
@@ -146,16 +142,14 @@ class InferenceHandler {
         } finally {
             getCurrentNetworkEditorPanel().updateNodesExpansionState(newWorkingMode);
         }
-        mainPanel.getMainPanelMenuAssistant().updateOptionsNewWorkingMode(newWorkingMode, getCurrentNetworkEditorPanel());
-        mainPanel.getMainMenu().reInitialize();
+        mainPanel.getMainPanelMenuAssistant().refresh();
         SwingUtilities.invokeLater(MainGUI.INSTANCE::revalidate);
     }
     void setNewExpansionThreshold(Double newValue) {
         getCurrentNetworkEditorPanel().setExpansionThreshold(newValue);
         getCurrentNetworkEditorPanel().setSelectedAllNodes(false);
-        mainPanel.getMainPanelMenuAssistant()
-                 .updateOptionsNewWorkingMode(NetworkEditorPanel.WorkingMode.INFERENCE, getCurrentNetworkEditorPanel());
         getCurrentNetworkEditorPanel().updateNodesExpansionState(NetworkEditorPanel.WorkingMode.INFERENCE);
+        mainPanel.getMainPanelMenuAssistant().refresh();
     }
 
     // ── Evidence cases ────────────────────────────────────────────
@@ -174,8 +168,7 @@ class InferenceHandler {
             case "GO_TO_LAST_EVIDENCE_CASE" -> getCurrentNetworkEditorPanel().goToLastEvidenceCase();
             case "CLEAR_OUT_ALL_EVIDENCE_CASES" -> getCurrentNetworkEditorPanel().clearOutAllEvidenceCases();
         }
-        mainPanel.getMainPanelMenuAssistant().updateOptionsEvidenceCasesNavigation(getCurrentNetworkEditorPanel());
-        mainPanel.getMainPanelMenuAssistant().updateOptionsPropagationTypeDependent(getCurrentNetworkEditorPanel());
+        mainPanel.getMainPanelMenuAssistant().refresh();
     }
 
     // ── Propagation & inference options ───────────────────────────
@@ -185,7 +178,7 @@ class InferenceHandler {
         new PropagationOptionsDialog(ComponentUtilities.getOwner(networkPanel.getEditorPanel()), networkPanel.getEditorPanel(),
                                      networkPanel.getMainPanel().getInferenceToolBar())
                 .setVisible(true);
-        mainPanel.getMainPanelMenuAssistant().updatePropagateEvidenceButton();
+        mainPanel.getMainPanelMenuAssistant().refresh();
     }
 
     /**
@@ -222,8 +215,6 @@ class InferenceHandler {
                 TemporalNetOperations.expandNetwork(probNet, preResolutionEvidence, fileName);
         
         NetworkEditorPanel networkPanel = fileHandler.createNewFrame(expanded.probNet(), null);
-        mainPanel.getMainPanelMenuAssistant()
-                 .setOptionEnabled(ActionCommands.SAVE_OPEN_NETWORK.getCommandName(), false);
         
         if (networkPanelMID.source() instanceof NetworkEditorPanel.NetworkSource.SourceFile sourceFile) {
             networkPanel.setSource(new NetworkEditorPanel.NetworkSource.SourceFile(sourceFile.file()
@@ -279,8 +270,8 @@ class InferenceHandler {
             
             DecisionTreeEditor decisionTree = new DecisionTreeEditor(networkPanel);
             mainPanel.addCloseableTab("Decision tree for " + networkPanel.getProbNet().getName(), decisionTree);
-            mainPanel.getMainPanelMenuAssistant().updateOptionsDecisionTree(decisionTree);
             mainPanel.getTabPanels().setSelectedComponent(decisionTree);
+            mainPanel.getMainPanelMenuAssistant().refresh();
         } catch (OutOfMemoryError e) {
             throw new NotEnoughMemoryException(e);
         }

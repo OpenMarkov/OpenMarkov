@@ -180,6 +180,21 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
     }
     
     /** Adds the item 'Propagate evidence' to the Inference menu, once that menu has been built. */
+    /**
+     * Shows or hides the Inference menu, with or without its option to propagate the evidence now; does nothing if
+     * the menu bar is already so.
+     */
+    public void showInferenceMenu(boolean shown, boolean withPropagateNow) {
+        boolean isShown = this.inferenceMenu != null && this.inferenceMenu.getParent() == this;
+        if (shown != isShown) {
+            reInitialize();
+        }
+        if (shown && this.inferenceMenu.isMenuComponent(this.items.get(ActionCommands.PROPAGATE_EVIDENCE))
+                     != withPropagateNow) {
+            rebuildInferenceMenu(withPropagateNow);
+        }
+    }
+
     public void addPropagateNowItem() {
         if (this.inferenceMenu != null) rebuildInferenceMenu(true);
     }

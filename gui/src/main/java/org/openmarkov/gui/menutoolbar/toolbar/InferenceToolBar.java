@@ -343,6 +343,16 @@ public class InferenceToolBar extends ToolBarBasic implements MouseMotionListene
      * This method adds the button 'Propagate evidence' on this tool bar. It is
      * placed at the most left position.
      */
+    /** Shows or hides the button that propagates the evidence now; does nothing if the toolbar is already so. */
+    public void showPropagateNowButton(boolean shown) {
+        boolean isShown = this.propagateEvidenceButton != null && this.propagateEvidenceButton.getParent() == this;
+        if (shown && !isShown) {
+            addPropagateNowButton();
+        } else if (!shown && isShown) {
+            removePropagateNowButton();
+        }
+    }
+
     public void addPropagateNowButton() {
         removeAll();
         propagateEvidenceButton = null;

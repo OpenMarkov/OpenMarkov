@@ -152,25 +152,7 @@ public class MainPanel extends JPanel {
         this.mainPanelListenerAssistant = new MainPanelListenerAssistant(this);
         this.mainMenu = new MainMenu(this, mainPanelListenerAssistant);
         
-        this.tabPanels.getjTabbedPane().addChangeListener(e -> {
-            var selectedComponent = this.tabPanels.getSelectedComponent();
-            switch (selectedComponent) {
-                case NetworkEditorPanel networkPanel -> {
-                    this.getMainPanelMenuAssistant().updateOptionsNetworkDependent(networkPanel);
-                    this.getInferenceToolBar().setCurrentEvidenceCaseName(networkPanel.getCurrentCase());
-                    this.getMainPanelMenuAssistant().updateOptionsWindowSelected(true);
-                    this.getMainPanelMenuAssistant().setOptionEnabled(ActionCommands.CLOSE_TAB, true);
-                }
-                case DecisionTreeEditor decisionTreeEditor -> {
-                    this.getMainPanelMenuAssistant().updateOptionsWindowSelected(false);
-                    this.getMainPanelMenuAssistant().updateOptionsDecisionTree(decisionTreeEditor);
-                    this.getMainPanelMenuAssistant().setOptionEnabled(ActionCommands.CLOSE_TAB, true);
-                }
-                case null, default -> {
-                }
-            }
-            this.mainMenu.reInitialize();
-        });
+        this.tabPanels.getjTabbedPane().addChangeListener(e -> this.getMainPanelMenuAssistant().refresh());
         this.updateFor(null);
     }
     
@@ -280,7 +262,8 @@ public class MainPanel extends JPanel {
     
     /**
      * Shows the toolbars that fit {@code currentNetworkEditorPanel}: the standard toolbar and, for a network editor,
-     * also the edition or the inference toolbar, according to its working mode; then lays out the panel again.
+     * also the edition or the inference toolbar, according to its working mode; lays out the panel again if the
+     * toolbars shown change.
      *
      * @param currentNetworkEditorPanel the editor of the selected tab, or {@code null} if no tab is open
      */
@@ -290,18 +273,18 @@ public class MainPanel extends JPanel {
             case NetworkEditorPanel networkEditorPanel -> switch (networkEditorPanel.getWorkingMode()) {
                 case EDITION -> List.of(getStandardToolBar(), getEditionToolBar());
                 case INFERENCE -> {
-                    getInferenceToolBar().setExpansionThreshold(this.getMainPanelListenerAssistant().
-                                                                    getCurrentNetworkEditorPanel()
-                                                                    .getExpansionThreshold());
+                    getInferenceToolBar().setExpansionThreshold(networkEditorPanel.getExpansionThreshold());
                     yield List.of(getStandardToolBar(), getInferenceToolBar());
                 }
             };
             case null -> List.of(getStandardToolBar());
         };
-        getToolBarPanel().removeAll();
-        toolbars.forEach(toolBarPanel::add);
+        if (!List.<Component>of(getToolBarPanel().getComponents()).equals(toolbars)) {
+            getToolBarPanel().removeAll();
+            toolbars.forEach(toolBarPanel::add);
+            initialize();
+        }
         toolbars.forEach(toolBarBasic -> toolBarBasic.updateFor(currentNetworkEditorPanel));
-        initialize();
     }
     
     /**
@@ -346,7 +329,7 @@ public class MainPanel extends JPanel {
             mainPanelMenuAssistant = new MainPanelMenuAssistant(
                     new MenuToolBarBasic[]{mainMenu, standardToolBar, editionToolBar, this.getInferenceToolBar(),
                             contextualMenuFactory}, new ZoomMenuToolBar[]{standardToolBar}, this);
-            mainPanelMenuAssistant.updateOptionsAllNetworkClosed();
+            mainPanelMenuAssistant.refresh();
         }
         
         return mainPanelMenuAssistant;

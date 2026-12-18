@@ -131,7 +131,6 @@ public class NetworkFileHandler {
         newNetwork.getPNESupport().setWithUndo(true);
         newNetwork.getPNESupport().removeDoneEdits();
         this.createNewFrame(newNetwork, null);
-        newNetwork.getPNESupport().addListener(mainPanel.getMainPanelMenuAssistant());
     }
     
     /**
@@ -146,14 +145,11 @@ public class NetworkFileHandler {
         if (networkFile != null) {
             networkPanel.setSource(new NetworkEditorPanel.NetworkSource.SourceFile(new File(networkFile)));
         }
-        probNet.getPNESupport().addListener(mainPanel.getMainPanelMenuAssistant());
         mainPanel.addCloseableTab(probNet.getName(), networkPanel);
         mainPanel.getTabPanels().setSelectedComponent(networkPanel);
         networkPanel.setContextualMenuFactory(mainPanel.getContextualMenuFactory());
         networkPanel.getEditorPanel().getVisualNetwork().addSelectionListener(mainPanel.getMainPanelMenuAssistant());
-        mainPanel.getMainPanelMenuAssistant().updateOptionsNewNetworkOpen();
-        mainPanel.getMainPanelMenuAssistant().updateOptionsNetworkDependent(networkPanel);
-        mainPanel.getInferenceToolBar().setCurrentEvidenceCaseName(networkPanel.getCurrentCase());
+        mainPanel.getMainPanelMenuAssistant().refresh();
         networkPanel.requestFocusInWindow();
         networkPanels.add(networkPanel);
         return networkPanel;
@@ -208,7 +204,6 @@ public class NetworkFileHandler {
                     new ProbNetInfo(new ProbNet(), new ArrayList<>(), new PGMXReader(), new PGMXWriter_1_0());
         };
         ProbNet netReadFrom = probNetInfo.probNet();
-        netReadFrom.getPNESupport().addListener(mainPanel.getMainPanelMenuAssistant());
         netReadFrom.getPNESupport().setWithUndo(true);
         netReadFrom.setName((switch (source) {
             case NetworkEditorPanel.NetworkSource.SourceFile sourceFile -> sourceFile.file().getName();
@@ -455,7 +450,7 @@ public class NetworkFileHandler {
         networkPanel.setSource(sourceFile);
         networkPanel.getProbNet().setName(sourceFile.file().getName());
         
-        mainPanel.getMainPanelMenuAssistant().updateOptionsNetworkSaved();
+        mainPanel.getMainPanelMenuAssistant().refresh();
         LastOpenFiles.setLastSource(sourceFile);
         UserPreferences.LATEST_SAVED_DIRECTORY.set(new File(fileName).getAbsoluteFile());
         OpenMarkovLogger.LOGGER.debug(stringDatabase.getString("NetworkSaved.Text"));

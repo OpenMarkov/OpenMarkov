@@ -126,13 +126,11 @@ public class MainPanelListenerAssistant extends WindowAdapter
             // ── Edit ──────────────────────────────────────────
             case ActionCommands.CLIPBOARD_COPY -> {
                 getCurrentNetworkEditorPanel().exportToClipboard(false);
-                mainPanel.getMainPanelMenuAssistant()
-                         .setOptionEnabled(ActionCommands.CLIPBOARD_PASTE.getCommandName(), true);
+                mainPanel.getMainPanelMenuAssistant().refresh();
             }
             case ActionCommands.CLIPBOARD_CUT -> {
                 getCurrentNetworkEditorPanel().exportToClipboard(true);
-                mainPanel.getMainPanelMenuAssistant()
-                         .setOptionEnabled(ActionCommands.CLIPBOARD_PASTE.getCommandName(), true);
+                mainPanel.getMainPanelMenuAssistant().refresh();
             }
             case ActionCommands.CLIPBOARD_PASTE ->
                     GUIUtils.executeUIAction(() -> getCurrentNetworkEditorPanel().pasteFromClipboard(null));

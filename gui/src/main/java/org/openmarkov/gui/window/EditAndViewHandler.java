@@ -76,7 +76,7 @@ class EditAndViewHandler {
         NetworkEditorPanel actualNetwork = getCurrentNetworkEditorPanel();
         if (actualNetwork.getByTitle() != byTitle) {
             actualNetwork.setByTitle(byTitle);
-            mainPanel.getMainPanelMenuAssistant().setByTitle(byTitle);
+            mainPanel.getMainPanelMenuAssistant().refresh();
         }
     }
 
@@ -93,8 +93,7 @@ class EditAndViewHandler {
     /** Sets the zoom of {@code panel} to {@code value} and shows, in the menus and toolbars, the zoom it takes. */
     void setZoom(EditorPanel panel, double value) {
         panel.setZoom(value);
-        double newZoom = panel.getZoom();
-        mainPanel.getMainPanelMenuAssistant().setZoom(newZoom);
+        mainPanel.getMainPanelMenuAssistant().refresh();
     }
 
     // ── Dialog launchers ──────────────────────────────────────────
