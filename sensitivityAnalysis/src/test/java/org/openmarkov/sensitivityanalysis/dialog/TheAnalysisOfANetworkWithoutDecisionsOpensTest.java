@@ -15,6 +15,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.configuration.UserPreference;
 import org.openmarkov.gui.window.MainGUI;
+import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.sensitivityanalysis.model.ScopeType;
 
@@ -132,7 +133,8 @@ class TheAnalysisOfANetworkWithoutDecisionsOpensTest {
         // A message is modal, so the dialog is not waited for
         SwingUtilities.invokeLater(() -> {
             try {
-                SensitivityAnalysisController controller = new SensitivityAnalysisController(MainGUI.INSTANCE);
+                SensitivityAnalysisController controller = new SensitivityAnalysisController(MainGUI.INSTANCE,
+                MainPanel.getCurrentNetworkEditorPanel());
                 controller.getConfiguration().setIsUnicriterion(unicriterion);
                 opened.controller.set(controller);
                 opened.dialog.set(new org.openmarkov.sensitivityanalysis.dialog.SensitivityAnalysisDialog(MainGUI.INSTANCE, controller));

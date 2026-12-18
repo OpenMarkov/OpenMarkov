@@ -144,7 +144,8 @@ class AFailedSensitivityAnalysisLeavesTheScenarioFreeTest {
         SwingUtilities.invokeAndWait(() -> {
             MainPanel mainPanel = MainGUI.INSTANCE.mainPanel;
             tab = mainPanel.getMainPanelListenerAssistant().createNewFrame(net);
-            SensitivityAnalysisController controller = new SensitivityAnalysisController(MainGUI.INSTANCE) {
+            SensitivityAnalysisController controller = new SensitivityAnalysisController(MainGUI.INSTANCE,
+                MainPanel.getCurrentNetworkEditorPanel()) {
                 @Override public void runAnalysis(EvidenceCase evidence) {
                     evidence.getFindings().forEach(finding -> analysed.add(finding.getVariable().getName() + "="
                                                                            + finding.getState()));

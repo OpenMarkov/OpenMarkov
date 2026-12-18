@@ -7,6 +7,7 @@
 
 package org.openmarkov.sensitivityanalysis.dialog;
 
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
@@ -21,7 +22,7 @@ import org.openmarkov.core.model.network.modelUncertainty.SystematicSampling;
 import org.openmarkov.core.model.network.modelUncertainty.AxisVariation;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainParameter;
 import org.openmarkov.gui.dialog.common.LongTask;
-import org.openmarkov.gui.window.MainGUI;
+import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VECEPSA;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEPropagation;
 import org.openmarkov.sensitivityanalysis.exceptions.UncertainParameterException;
@@ -39,7 +40,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Controller of the sensitivity analysis dialog: it holds the network of the current editor, its findings before the
+ * Controller of the sensitivity analysis dialog: it holds the network it was opened for, its findings before the
  * resolution, its named uncertain parameters and the analysis model, and opens the dialogs with the results.
  *
  * @author jperez-martin
@@ -86,27 +87,27 @@ public class SensitivityAnalysisController {
 	 */
 	private Window owner;
 
+	/** Editor of the network of the analysis, {@code null} if it was built without one. */
+	private final @Nullable NetworkEditorPanel network;
+
 	/**
-	 * Reads the network of the current editor, a copy of its findings before the resolution and its named uncertain
-	 * parameters; without an open network they stay {@code null} or empty.
+	 * Reads the network of the given editor, a copy of its findings before the resolution and its named uncertain
+	 * parameters; without a network they stay {@code null} or empty.
 	 *
 	 * @param owner window that owns the dialogs with the results
+	 * @param network editor of the network to analyse, which the analysis keeps even if another one comes to the front
 	 */
-	public SensitivityAnalysisController(Window owner) {
+	public SensitivityAnalysisController(Window owner, @Nullable NetworkEditorPanel network) {
 		this.owner = owner;
+		this.network = network;
 		this.sensitivityAnalysisModel = new SensitivityAnalysisModel();
 		this.configuration = new SensitivityAnalysisConfiguration();
 		this.uncertainParameters = new HashMap<>();
 		this.sensitivityAnalysisPlots = new ArrayList<>();
-        
-        boolean isOpenNet = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().getCurrentNetworkEditorPanel()
-				!= null;
-		if (isOpenNet) {
-            this.probNet = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().getCurrentNetworkEditorPanel()
-                                                     .getProbNet();
-            this.preResolutionEvidence = new EvidenceCase(
-                    MainGUI.INSTANCE.mainPanel.getMainPanelMenuAssistant().getCurrentNetworkEditorPanel().getEditorPanel()
-                                              .getEvidenceManager().getPreResolutionEvidence());
+
+		if (network != null) {
+			this.probNet = network.getProbNet();
+			readPreResolutionEvidenceFromNetwork();
             this.configuration.setIsUnicriterion(this.probNet.getInferenceOptions()
                                                              .getMultiCriteriaOptions()
                                                              .getMulticriteriaType() == MulticriteriaOptions.Type.UNICRITERION);
@@ -258,11 +259,10 @@ public class SensitivityAnalysisController {
 		}
 	}
 
-	/** Reads again the pre-resolution evidence that the network of the window has now. */
+	/** Reads again the pre-resolution evidence that the network of the analysis has now. */
 	public void readPreResolutionEvidenceFromNetwork() {
 		this.preResolutionEvidence = new EvidenceCase(
-				MainGUI.INSTANCE.mainPanel.getMainPanelMenuAssistant().getCurrentNetworkEditorPanel().
-						getEditorPanel().getEvidenceManager().getPreResolutionEvidence());
+				this.network.getEditorPanel().getEvidenceManager().getPreResolutionEvidence());
 	}
 
 	public EvidenceCase getPreResolutionEvidence() {

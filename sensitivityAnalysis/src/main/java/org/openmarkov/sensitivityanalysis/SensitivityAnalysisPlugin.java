@@ -7,8 +7,6 @@ import org.openmarkov.sensitivityanalysis.dialog.SensitivityAnalysisFrameGenerat
 import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.CommandTool;
-import org.openmarkov.gui.window.MainGUI;
-import org.openmarkov.gui.window.MainPanel;
 
 import javax.swing.JMenuItem;
 
@@ -26,13 +24,13 @@ public final class SensitivityAnalysisPlugin implements CommandTool {
         return 1;
     }
     
-    public boolean enabled() {
-        return MainPanel.getCurrentProbNet() != null;
+    public boolean enabled(ToolContext context) {
+        return context.network() != null;
     }
     
     @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder(StringDatabase.getUniqueInstance().getString("Tools.SensitivityAnalysis"))
-                .enabled(MainPanel.getCurrentProbNet() != null)
+                .enabled(enabled(context))
                 .onClick(() -> run(context))
                 .build();
     }
@@ -41,9 +39,9 @@ public final class SensitivityAnalysisPlugin implements CommandTool {
         return ActionCommands.SENSITIVITY_ANALYSIS;
     }
     
-    /** Opens the dialog of the sensitivity analysis of the network of the selected tab. */
+    /** Opens the dialog of the sensitivity analysis of the network of the context. */
     @Override public void run(ToolContext context) {
-        var dialog = SensitivityAnalysisFrameGenerator.create(MainGUI.INSTANCE.mainPanel.getMainFrame());
+        var dialog = SensitivityAnalysisFrameGenerator.create(context);
         if (dialog != null) {
             dialog.setVisible(true);
         }
