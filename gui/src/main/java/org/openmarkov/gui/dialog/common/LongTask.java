@@ -26,15 +26,15 @@ import java.awt.GraphicsEnvironment;
 import java.awt.Window;
 
 /**
- * Runs a long computation without leaving the application unresponsive: when it takes more than two seconds, a dialog
- * shows how far it has got and lets the user stop it.
+ * Runs a long computation without leaving the application unresponsive: when it takes more than half a second, a
+ * dialog shows how far it has got and lets the user stop it.
  *
  * @author Manuel Arias
  */
 public final class LongTask {
 
     /** How long a computation may take before the dialog is shown. */
-    static final int MILLISECONDS_BEFORE_SHOWING = 2000;
+    static final int MILLISECONDS_BEFORE_SHOWING = 500;
 
     private static final int MILLISECONDS_BETWEEN_UPDATES = 200;
 
