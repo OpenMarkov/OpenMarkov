@@ -10,6 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.testTags.TestSpeed;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 
 import javax.swing.JMenuItem;
@@ -27,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class ToolsWithTheSamePriorityAreInAlphabeticalOrderTest {
 
     private record Tool(String text, int priorityInGroup) implements ToolPlugin {
-        @Override public JMenuItem toMenuItem() {
+        @Override public JMenuItem toMenuItem(ToolContext context) {
             return new JMenuItem(this.text);
         }
 
@@ -37,7 +38,7 @@ class ToolsWithTheSamePriorityAreInAlphabeticalOrderTest {
     }
 
     private static List<String> texts(List<Tool> tools) {
-        return MainMenu.itemsInMenuOrder(tools).stream().map(JMenuItem::getText).toList();
+        return MainMenu.itemsInMenuOrder(tools, null).stream().map(JMenuItem::getText).toList();
     }
 
     @Test void theOrderDoesNotDependOnTheOrderInWhichTheToolsAreFound() {

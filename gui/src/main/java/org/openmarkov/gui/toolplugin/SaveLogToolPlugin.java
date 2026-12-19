@@ -24,7 +24,7 @@ import java.util.List;
 public class SaveLogToolPlugin implements ToolPlugin {
     
     
-    @Override public JMenuItem toMenuItem() {
+    @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder("Save log file")
                 .onClick(() -> SaveLogToolPlugin.requestSaveLog(MainGUI.INSTANCE, SaveLogToolPlugin.generateDefaultLogFileName()))
                 .build();

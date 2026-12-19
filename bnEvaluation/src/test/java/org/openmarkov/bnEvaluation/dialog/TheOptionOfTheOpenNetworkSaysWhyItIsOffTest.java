@@ -68,12 +68,13 @@ class TheOptionOfTheOpenNetworkSaysWhyItIsOffTest {
             SwingUtilities.invokeAndWait(() -> {
                 tabs.add(mainPanel.getMainPanelListenerAssistant().createNewFrame(network("A")));
                 dialog[0] = new BNEvaluationDialog(MainGUI.INSTANCE);
+                dialog[0].reload(MainPanel.getCurrentProbNet());
                 AbstractButton option = openNetworkOption(dialog[0]);
                 assertFalse(option.isEnabled());
                 assertEquals("These nodes have no probability table: B", option.getToolTipText());
 
                 tabs.add(mainPanel.getMainPanelListenerAssistant().createNewFrame(network("A", "B")));
-                dialog[0].reload();
+                dialog[0].reload(MainPanel.getCurrentProbNet());
                 assertTrue(option.isEnabled());
                 assertNull(option.getToolTipText());
             });

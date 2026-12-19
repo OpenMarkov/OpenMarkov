@@ -5,8 +5,8 @@ import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.dbgenerator.gui.DBGeneratorGUI;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
-import org.openmarkov.gui.window.MainGUI;
 
 import javax.swing.JMenuItem;
 
@@ -30,9 +30,9 @@ public final class DBGeneratorPlugin implements ToolPlugin {
         return 0;
     }
     
-    @Override public JMenuItem toMenuItem() {
+    @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder(StringDatabase.getUniqueInstance().getString("Tools.DBGenerator"))
-                .onClick(() -> new DBGeneratorGUI(MainGUI.INSTANCE.mainPanel.getMainFrame()).setVisible(true))
+                .onClick(() -> new DBGeneratorGUI(context.window(), context.probNet()).setVisible(true))
                 .build();
     }
 }

@@ -9,7 +9,6 @@ package org.openmarkov.gui.window;
 
 import org.openmarkov.core.exception.ProbNetParserException;
 import org.openmarkov.core.io.format.annotation.NoReaderForFileException;
-import org.openmarkov.gui.component.FrameMirror;
 import org.openmarkov.gui.configuration.StartupAction;
 import org.openmarkov.gui.configuration.UserPreferences;
 import org.openmarkov.gui.dialog.common.WindowDimensions;
@@ -46,8 +45,6 @@ public class MainGUI extends JFrame {
     
     public final MainPanel mainPanel;
     
-    private final FrameMirror frameMirror;
-    
     /**
      * Creates the window with the size of the screen minus its insets, or with the size and position saved in the user
      * preferences when the user chose to restore them at startup.
@@ -65,7 +62,6 @@ public class MainGUI extends JFrame {
         setTitle("OpenMarkov");
         setName("MainGUI");
         setMinimumSize(new Dimension(700, 250));
-        this.frameMirror = new FrameMirror(this);
         if (UserPreferences.STARTUP_ACTIONS.get()
                                            .contains(StartupAction.RESTORE_LAST_GUI_DIMENSIONS) && UserPreferences.LATEST_MAIN_GUI_DIMENSIONS.isSet()) {
             UserPreferences.LATEST_MAIN_GUI_DIMENSIONS.get().set(this);
@@ -105,22 +101,6 @@ public class MainGUI extends JFrame {
                         WindowDimensions.of(this, UserPreferences.LATEST_MAIN_GUI_DIMENSIONS.get()) :
                         WindowDimensions.of(this)
         );
-    }
-    
-    /**
-     * Does nothing: the call to {@link FrameMirror#freeze()} is disabled.
-     */
-    public void freeze() {
-        if (true) return;
-        this.frameMirror.freeze();
-    }
-
-    /**
-     * Does nothing: the call to {@link FrameMirror#unfreeze()} is disabled.
-     */
-    public void unfreeze() {
-        if (true) return;
-        this.frameMirror.unfreeze();
     }
     
     /**

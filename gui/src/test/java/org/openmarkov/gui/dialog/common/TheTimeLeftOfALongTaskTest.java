@@ -4,7 +4,7 @@
  * this code is distributed on an "AS IS" basis,
  * WITHOUT WARRANTIES OF ANY KIND.
  */
-package org.openmarkov.gui.dialog.inference.common;
+package org.openmarkov.gui.dialog.common;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -18,17 +18,17 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * @author Manuel Arias
  */
 @Tag(TestSpeed.FAST)
-class TheTimeLeftOfAPropagationTest {
+class TheTimeLeftOfALongTaskTest {
 
     @Test void aQuarterDoneInTenSecondsLeavesThirty() {
-        assertEquals(30, PropagationProgressDialog.secondsLeft(10_000, 0.25));
+        assertEquals(30, LongTask.secondsLeft(10_000, 0.25));
     }
 
     @Test void withAlmostNothingDoneItIsNotTold() {
-        assertEquals(-1, PropagationProgressDialog.secondsLeft(10_000, 0.01));
+        assertEquals(-1, LongTask.secondsLeft(10_000, 0.01));
     }
 
     @Test void whenAllIsDoneItIsNotTold() {
-        assertEquals(-1, PropagationProgressDialog.secondsLeft(10_000, 1));
+        assertEquals(-1, LongTask.secondsLeft(10_000, 1));
     }
 }

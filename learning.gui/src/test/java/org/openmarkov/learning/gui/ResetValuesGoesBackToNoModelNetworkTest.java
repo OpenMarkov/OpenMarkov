@@ -17,6 +17,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.configuration.UserPreference;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
@@ -60,7 +61,7 @@ class ResetValuesGoesBackToNoModelNetworkTest {
             NetworkEditorPanel tab = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().createNewFrame(net);
             JFrame owner = new JFrame();
             try {
-                LearningDialog dialog = new LearningDialog(owner);
+                LearningDialog dialog = new LearningDialog(new ToolContext(owner, tab, learned -> null));
                 ModelNetTabPanel modelNetTab = modelNetTabOf(dialog);
                 modelNetTab.fromOpenMarkovRadioButton.doClick();
                 assertTrue(modelNetTab.useNodePositionsCheckBox.isEnabled(), "with the open network chosen");

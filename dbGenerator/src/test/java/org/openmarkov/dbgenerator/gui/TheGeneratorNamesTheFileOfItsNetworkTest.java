@@ -21,6 +21,7 @@ import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.configuration.UserPreference;
 import org.openmarkov.gui.dialog.io.NetworkOMFileChooser;
 import org.openmarkov.gui.window.MainGUI;
+import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.io.probmodel.writer.PGMXWriter_1_0;
 
 import javax.swing.AbstractButton;
@@ -81,7 +82,7 @@ class TheGeneratorNamesTheFileOfItsNetworkTest {
         SwingUtilities.invokeAndWait(() -> {
             // On the Swing thread, as every Swing component: built outside, it failed once inside Swing (error 449)
             AnsweringChooser chooser = new AnsweringChooser();
-            DBGeneratorGUI window = new DBGeneratorGUI(MainGUI.INSTANCE);
+            DBGeneratorGUI window = new DBGeneratorGUI(MainGUI.INSTANCE, MainPanel.getCurrentProbNet());
             try {
                 set(window, "netFileChooser", chooser);
                 get(window, "fromFileRadioButton", AbstractButton.class).doClick();

@@ -4,9 +4,8 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
-import org.openmarkov.gui.window.MainGUI;
-import org.openmarkov.java.initialization.Lazy;
 import org.openmarkov.java.swing.ComponentUtilities;
 
 import javax.swing.JMenuItem;
@@ -17,7 +16,17 @@ import javax.swing.JMenuItem;
  */
 public final class LearningPlugin implements ToolPlugin {
     
-    private static final Lazy<LearningDialog> LEARNING_DIALOG = Lazy.of(() -> new LearningDialog(MainGUI.INSTANCE));
+    private static @Nullable LearningDialog dialog;
+
+    /** The dialog of this tool, which keeps its values between uses, told the network that is in front now. */
+    private static LearningDialog dialog(ToolContext context) {
+        if (dialog == null) {
+            dialog = new LearningDialog(context);
+        } else {
+            dialog.setContext(context);
+        }
+        return dialog;
+    }
     
     public @Nullable Character mnemonic() {
         var mnemonic = StringDatabase.getUniqueInstance().getString("Tools.Learning.Mnemonic");
@@ -33,9 +42,9 @@ public final class LearningPlugin implements ToolPlugin {
         return 2;
     }
     
-    @Override public JMenuItem toMenuItem() {
+    @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder(StringDatabase.getUniqueInstance().getString("Tools.Learning"))
-                .onClick(() -> ComponentUtilities.showDialog(LearningPlugin.LEARNING_DIALOG.get()))
+                .onClick(() -> ComponentUtilities.showDialog(dialog(context)))
                 .build();
     }
 }

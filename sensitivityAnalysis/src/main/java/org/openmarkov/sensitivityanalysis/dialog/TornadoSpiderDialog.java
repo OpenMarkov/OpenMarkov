@@ -46,13 +46,13 @@ import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.gui.commonComponents.JComboBoxFunctionRender;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.loader.element.OpenMarkovLogoIcon;
-import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.OMTabbedPane;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEEvaluation;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VESensAnTornadoSpider;
 import org.openmarkov.sensitivityanalysis.model.SensitivityAnalysisModel;
 import org.openmarkov.sensitivityanalysis.model.TornadoBar;
 
+import javax.swing.UIManager;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
@@ -434,8 +434,8 @@ public class TornadoSpiderDialog extends JDialog {
         // Set the category Axis
         CategoryAxis categoryAxis = new CategoryAxis();
         categoryAxis.setLabel(stringDatabase.getString("SensitivityAnalysis.General.Parameters"));
-        categoryAxis.setLabelFont(MainGUI.INSTANCE.mainPanel.getFont().deriveFont(14.0f));
-        categoryAxis.setTickLabelFont(MainGUI.INSTANCE.mainPanel.getFont().deriveFont(12.0f));
+        categoryAxis.setLabelFont(UIManager.getFont("Panel.font").deriveFont(14.0f));
+        categoryAxis.setTickLabelFont(UIManager.getFont("Panel.font").deriveFont(12.0f));
         
         // The margins shrink as bars are added. JFreeChart takes a negative one, and draws the bars at the ends out of
         // the chart, so from 16 bars on they keep a small one, and the bars keep apart by a fifth of the chart

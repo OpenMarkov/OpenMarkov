@@ -3,6 +3,7 @@ package org.openmarkov.full;
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 import org.openmarkov.gui.window.MainPanel;
 
@@ -26,7 +27,7 @@ public class BreakPointPlugin implements ToolPlugin {
         return true;
     }
     
-    @Override public JMenuItem toMenuItem() {
+    @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder("Break-point (Developers' tool)")
                 .onClick(() -> {
                     ProbNet currentProbNet = MainPanel.getCurrentProbNet();

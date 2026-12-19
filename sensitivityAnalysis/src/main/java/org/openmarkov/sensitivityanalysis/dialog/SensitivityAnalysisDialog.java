@@ -21,13 +21,13 @@ import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.dialog.ExceptionDialog;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 import org.openmarkov.gui.loader.element.OpenMarkovLogoIcon;
-import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.sensitivityanalysis.exceptions.ScopeException;
 import org.openmarkov.sensitivityanalysis.exceptions.UncertainParameterException;
 import org.openmarkov.sensitivityanalysis.model.AnalysisType;
 import org.openmarkov.sensitivityanalysis.model.ParameterType;
 import org.openmarkov.sensitivityanalysis.model.SensitivityAnalysisConfiguration;
 
+import javax.swing.UIManager;
 import javax.swing.BoxLayout;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
@@ -169,7 +169,7 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
         // Panel show
         getComponentsPanel().add(jScrollPane);
         
-        openMarkovFont = MainGUI.INSTANCE.mainPanel.getFont();
+        openMarkovFont = UIManager.getFont("Panel.font");
         
         if (controller.getProbNet() != null) {
             getContentFrame();

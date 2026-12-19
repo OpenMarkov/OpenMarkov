@@ -69,7 +69,7 @@ final class LearningInTheWindow {
 
     /** Presses «Learn» in a new learning window and returns the tab of the learned network. */
     static NetworkEditorPanel startLearning(File dataset, boolean automatic) {
-        LearningDialog dialog = new LearningDialog(MainGUI.INSTANCE);
+        LearningDialog dialog = new LearningDialog(MainGUI.INSTANCE.mainPanel.toolContext());
         try {
             for (var entry : List.of(List.of("databasePath", dataset.getAbsolutePath()),
                                      List.of("databaseName", dataset.getName()))) {

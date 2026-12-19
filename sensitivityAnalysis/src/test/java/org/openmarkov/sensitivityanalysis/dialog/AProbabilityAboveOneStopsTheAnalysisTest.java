@@ -18,6 +18,7 @@ import org.openmarkov.core.model.network.modelUncertainty.UncertainParameter;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.configuration.UserPreference;
 import org.openmarkov.gui.window.MainGUI;
+import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.io.probmodel.reader.PGMXReader;
 import org.openmarkov.sensitivityanalysis.exceptions.UncertainParameterException;
 import org.openmarkov.sensitivityanalysis.model.AnalysisType;
@@ -75,7 +76,8 @@ class AProbabilityAboveOneStopsTheAnalysisTest {
         try {
             ProbNet probNet = network();
             SensitivityAnalysisController[] controller = new SensitivityAnalysisController[1];
-            SwingUtilities.invokeAndWait(() -> controller[0] = new SensitivityAnalysisController(MainGUI.INSTANCE));
+            SwingUtilities.invokeAndWait(() -> controller[0] = new SensitivityAnalysisController(MainGUI.INSTANCE,
+                MainPanel.getCurrentNetworkEditorPanel()));
             controller[0].setProbNet(probNet);
             SensitivityAnalysisModel model = controller[0].getSensitivityAnalysisModel();
             model.setAnalysisType(AnalysisType.PLOT);

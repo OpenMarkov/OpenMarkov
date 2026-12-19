@@ -4,6 +4,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
 import org.openmarkov.gui.configuration.UserPreferences;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.ToolPlugin;
 
 import javax.swing.JMenuItem;
@@ -32,7 +33,7 @@ public class HoverLoggerPlugin implements ToolPlugin {
         return true;
     }
     
-    @Override public JMenuItem toMenuItem() {
+    @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder("Hover GUI logger (Developers' tool)")
                 .asCheckbox()
                 .selected(UserPreferences.HOVER_LOGGER_ENABLED.get())

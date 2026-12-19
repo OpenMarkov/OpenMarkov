@@ -8,6 +8,7 @@
 package org.openmarkov.stochasticPropagationOutput;
 
 
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.*;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -21,7 +22,6 @@ import org.openmarkov.gui.dialog.common.CommonOptions;
 import org.openmarkov.gui.dialog.common.OptionDialog;
 import org.openmarkov.gui.dialog.io.OMFileChooser;
 import org.openmarkov.gui.exception.NoNetOpenedException;
-import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.inference.algorithm.huginPropagation.ClusterPropagation;
 import org.openmarkov.inference.algorithm.huginPropagation.HuginPropagation;
@@ -75,21 +75,19 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
     final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     
     /**
-     * Creates the dialog for the network of the selected tab and its evidence. If there is no network, or
+     * Creates the dialog for the network of the given editor and its evidence. If there is no network, or
      * {@link #boundError()} finds a problem in it, the dialog is left empty: callers must check {@link #boundError()}
      * before showing it.
      *
      * @param owner window that owns the dialog.
+     * @param networkPanel editor of the network, {@code null} if there is none
      */
-    public StochasticPropagationOutputFrame(JFrame owner) {
+    public StochasticPropagationOutputFrame(JFrame owner, @Nullable NetworkEditorPanel networkPanel) {
         super(owner);
         this.setTitle(stringDatabase.getString("StochasticPropagationOutput.Window"));
         
         // Get data from the net
         
-        NetworkEditorPanel networkPanel = MainGUI.INSTANCE.mainPanel
-                                             .getMainPanelListenerAssistant()
-                                             .getCurrentNetworkEditorPanel();
         if (networkPanel == null) {
             return;
         }
@@ -272,7 +270,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
             public void approveSelection() {
                 File f = getSelectedFile();
                 if (f.exists() && getDialogType() == SAVE_DIALOG) {
-                    OptionDialog<CommonOptions.YesNoCancel> dialog = new OptionDialog<>(MainGUI.INSTANCE,
+                    OptionDialog<CommonOptions.YesNoCancel> dialog = new OptionDialog<>(StochasticPropagationOutputFrame.this.getOwner(),
                                                                                         stringDatabase.getString("Warnings.OverwriteTitle"),
                                                                                         stringDatabase.getString("Warnings.Overwrite"),
                                                                                         CommonOptions.YesNoCancel.class);

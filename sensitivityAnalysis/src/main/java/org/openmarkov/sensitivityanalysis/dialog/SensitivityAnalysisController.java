@@ -7,6 +7,7 @@
 
 package org.openmarkov.sensitivityanalysis.dialog;
 
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
@@ -20,7 +21,8 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.modelUncertainty.SystematicSampling;
 import org.openmarkov.core.model.network.modelUncertainty.AxisVariation;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainParameter;
-import org.openmarkov.gui.window.MainGUI;
+import org.openmarkov.gui.dialog.common.LongTask;
+import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VECEPSA;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEPropagation;
 import org.openmarkov.sensitivityanalysis.exceptions.UncertainParameterException;
@@ -38,7 +40,7 @@ import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
- * Controller of the sensitivity analysis dialog: it holds the network of the current editor, its findings before the
+ * Controller of the sensitivity analysis dialog: it holds the network it was opened for, its findings before the
  * resolution, its named uncertain parameters and the analysis model, and opens the dialogs with the results.
  *
  * @author jperez-martin
@@ -85,27 +87,27 @@ public class SensitivityAnalysisController {
 	 */
 	private Window owner;
 
+	/** Editor of the network of the analysis, {@code null} if it was built without one. */
+	private final @Nullable NetworkEditorPanel network;
+
 	/**
-	 * Reads the network of the current editor, a copy of its findings before the resolution and its named uncertain
-	 * parameters; without an open network they stay {@code null} or empty.
+	 * Reads the network of the given editor, a copy of its findings before the resolution and its named uncertain
+	 * parameters; without a network they stay {@code null} or empty.
 	 *
 	 * @param owner window that owns the dialogs with the results
+	 * @param network editor of the network to analyse, which the analysis keeps even if another one comes to the front
 	 */
-	public SensitivityAnalysisController(Window owner) {
+	public SensitivityAnalysisController(Window owner, @Nullable NetworkEditorPanel network) {
 		this.owner = owner;
+		this.network = network;
 		this.sensitivityAnalysisModel = new SensitivityAnalysisModel();
 		this.configuration = new SensitivityAnalysisConfiguration();
 		this.uncertainParameters = new HashMap<>();
 		this.sensitivityAnalysisPlots = new ArrayList<>();
-        
-        boolean isOpenNet = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().getCurrentNetworkEditorPanel()
-				!= null;
-		if (isOpenNet) {
-            this.probNet = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().getCurrentNetworkEditorPanel()
-                                                     .getProbNet();
-            this.preResolutionEvidence = new EvidenceCase(
-                    MainGUI.INSTANCE.mainPanel.getMainPanelMenuAssistant().getCurrentNetworkEditorPanel().getEditorPanel()
-                                              .getEvidenceManager().getPreResolutionEvidence());
+
+		if (network != null) {
+			this.probNet = network.getProbNet();
+			readPreResolutionEvidenceFromNetwork();
             this.configuration.setIsUnicriterion(this.probNet.getInferenceOptions()
                                                              .getMultiCriteriaOptions()
                                                              .getMulticriteriaType() == MulticriteriaOptions.Type.UNICRITERION);
@@ -204,7 +206,7 @@ public class SensitivityAnalysisController {
 			sensitivityAnalysisResultsDialog = new CEProbabilisticDialog(owner,
 					"OpenMarkov - " + StringDatabase.getUniqueInstance().getString("SensitivityAnalysis.Title")
 							+ " - " + probNet.getName(),
-					probabilisticCEAnalysis(probNet, evidence, sensitivityAnalysisModel));
+					probabilisticCEAnalysis(owner, probNet, evidence, sensitivityAnalysisModel));
         } else if (sensitivityAnalysisType == AnalysisType.SPIDER_CE) {
 			sensitivityAnalysisResultsDialog = new CESpiderDialog(owner, probNet, evidence,
 					sensitivityAnalysisModel);
@@ -228,10 +230,13 @@ public class SensitivityAnalysisController {
 
 	/**
 	 * Runs the probabilistic cost-effectiveness analysis of the decision of {@code model}, with its number of
-	 * simulations, its seed and, if it asks for them, several threads.
+	 * simulations, its seed and, if it asks for them, several threads. It runs as a {@link LongTask}: when it takes
+	 * long, the user sees how many simulations are done and can stop it.
+	 *
+	 * @param owner window that owns the dialog with the progress
 	 */
-	public static CEPSAResults probabilisticCEAnalysis(ProbNet probNet, EvidenceCase preResolutionEvidence,
-														SensitivityAnalysisModel model)
+	public static CEPSAResults probabilisticCEAnalysis(Window owner, ProbNet probNet,
+														EvidenceCase preResolutionEvidence, SensitivityAnalysisModel model)
 			throws NonProjectablePotentialException, IncompatibleEvidenceException,
 			NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
 		VECEPSA analysis = new VECEPSA(probNet);
@@ -240,14 +245,24 @@ public class SensitivityAnalysisController {
 		analysis.setNumSimulations(model.getNumberOfIterationsSimulations());
 		analysis.setUseMultithreading(model.isMultithreading());
 		analysis.setSeed(model.getSeed());
-		return CEPSAResults.fromPotentials(model.getDecisionVariable(), analysis.getCEPPotentials());
+		try {
+			return LongTask.run(owner, StringDatabase.getUniqueInstance().getString("SensitivityAnalysis.Title"),
+								analysis.getProgress(),
+								() -> CEPSAResults.fromPotentials(model.getDecisionVariable(),
+																  analysis.getCEPPotentials()));
+		} catch (NonProjectablePotentialException | IncompatibleEvidenceException
+				 | NotEvaluableNetworkException.NotApplicableNetwork | ConstraintViolatedException
+				 | RuntimeException failure) {
+			throw failure;
+		} catch (Exception failure) {
+			throw new IllegalStateException(failure);
+		}
 	}
 
-	/** Reads again the pre-resolution evidence that the network of the window has now. */
+	/** Reads again the pre-resolution evidence that the network of the analysis has now. */
 	public void readPreResolutionEvidenceFromNetwork() {
 		this.preResolutionEvidence = new EvidenceCase(
-				MainGUI.INSTANCE.mainPanel.getMainPanelMenuAssistant().getCurrentNetworkEditorPanel().
-						getEditorPanel().getEvidenceManager().getPreResolutionEvidence());
+				this.network.getEditorPanel().getEvidenceManager().getPreResolutionEvidence());
 	}
 
 	public EvidenceCase getPreResolutionEvidence() {

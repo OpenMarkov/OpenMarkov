@@ -48,7 +48,7 @@ class TheProbabilisticAnalysisUsesSeveralThreadsWhenAskedTest {
         model.setSeed(SEED);
         model.setMultithreading(severalThreads);
 
-        CEPSAResults fromTheDialog = SensitivityAnalysisController.probabilisticCEAnalysis(probNet, new EvidenceCase(),
+        CEPSAResults fromTheDialog = SensitivityAnalysisController.probabilisticCEAnalysis(null, probNet, new EvidenceCase(),
                                                                                            model);
 
         VECEPSA direct = new VECEPSA(probNet);

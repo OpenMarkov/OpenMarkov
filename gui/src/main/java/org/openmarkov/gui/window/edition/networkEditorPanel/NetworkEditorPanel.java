@@ -530,14 +530,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
      */
     private static boolean requestNodePropertiesToUser2(Window owner, NetworkEditorPanel networkEditorPanel, VisualNode node, boolean newNode) throws ThereIsNoPotentialInNodeException {
         NodePropertiesDialog nodePropertiesDialog = new NodePropertiesDialog(owner, networkEditorPanel, node, newNode, networkEditorPanel.workingMode != WorkingMode.EDITION);
-        if (owner instanceof MainGUI gui) {
-            gui.freeze();
-        }
-        boolean result = nodePropertiesDialog.requestProperties() == OkCancelDialog.ChosenOption.Ok;
-        if (owner instanceof MainGUI gui) {
-            gui.unfreeze();
-        }
-        return result;
+        return nodePropertiesDialog.requestProperties() == OkCancelDialog.ChosenOption.Ok;
     }
 
     private boolean requestPotentialValues(Window owner, Node node, boolean readOnly) throws ThereIsNoPotentialInNodeException {

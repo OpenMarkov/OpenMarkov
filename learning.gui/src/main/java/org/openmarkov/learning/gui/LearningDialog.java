@@ -37,7 +37,7 @@ import org.openmarkov.gui.exception.CorruptNetworkFile;
 import org.openmarkov.gui.exception.NotEnoughMemoryException;
 import org.openmarkov.gui.layout.bayesian.StressLayout;
 import org.openmarkov.gui.loader.element.OpenMarkovLogoIcon;
-import org.openmarkov.gui.window.MainGUI;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.window.OMTabbedPane;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.java.function.PriorityComparator;
@@ -159,6 +159,8 @@ public class LearningDialog extends JDialog {
 
 
     private final JFrame parent;
+    /** The main window and the network that was in front when the dialog was last asked for. */
+    private ToolContext context;
     private final AlgorithmConfigurationManager algorithmConfigurationManager;
     private final CaseDatabaseManager caseDbManager;
     
@@ -167,12 +169,13 @@ public class LearningDialog extends JDialog {
     private final ModelNetTabPanel modelNetTabPanel;
 
     /**
-     * Creates the learning dialog, modal over {@code parent}. Using the network open in OpenMarkov as model
-     * network is possible only if a network is open at that moment.
+     * Creates the learning dialog, modal over the main window. Using the network open in OpenMarkov as model
+     * network is possible only if the context has a network.
      */
-    public LearningDialog(JFrame parent) {
-        super(parent, true);
-        this.parent = parent;
+    public LearningDialog(ToolContext context) {
+        super(context.window(), true);
+        this.context = context;
+        this.parent = context.window();
         this.algorithmConfigurationManager = new AlgorithmConfigurationManager(parent);
         this.caseDbManager = new CaseDatabaseManager();
         
@@ -664,11 +667,14 @@ public class LearningDialog extends JDialog {
 
     private static final List<String> ALLOWED_NET_FORMATS = List.of("pgmx", "xml", "elv");
     
+    /** Tells the dialog, which is kept between uses, the network that is in front now. */
+    public void setContext(ToolContext context) {
+        this.context = context;
+    }
+
     @Override public void setVisible(boolean b) {
         if (b) {
-            boolean thereIsANetworkOpened = MainGUI.INSTANCE.mainPanel.
-                    getMainPanelListenerAssistant().
-                    getCurrentNetworkEditorPanel() != null;
+            boolean thereIsANetworkOpened = this.context.network() != null;
             this.modelNetTabPanel.fromOpenMarkovRadioButton.setEnabled(thereIsANetworkOpened);
             if (this.modelNetTabPanel.fromOpenMarkovRadioButton.isSelected()) {
                 var radioButton = thereIsANetworkOpened ? this.modelNetTabPanel.fromOpenMarkovRadioButton : this.modelNetTabPanel.noModelNetRadioButton;
@@ -926,8 +932,7 @@ public class LearningDialog extends JDialog {
             int dotIndex = this.databaseName.lastIndexOf('.');
             String baseName = dotIndex >= 0 ? this.databaseName.substring(0, dotIndex) : this.databaseName;
             probNet.setName(baseName + this.stringDatabase.getString("Learning.NetSuffix"));
-            NetworkEditorPanel networkPanel = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant()
-                                                                  .createNewFrame(probNet);
+            NetworkEditorPanel networkPanel = this.context.open(probNet);
             // An algorithm that does not learn the links proposes no edits to choose from
             if (this.generalTabPanel.automaticLearningRadioButton.isSelected()
                 || !LearningAlgorithmManager.info(algorithm).learnsStructure()) {
@@ -1058,9 +1063,7 @@ public class LearningDialog extends JDialog {
 
     private void fromOpenMarkovRadioButtonActionPerformed(
             ActionEvent evt) {//GEN-FIRST:event_fromOpenMarkovRadioButtonActionPerformed
-        this.modelNet = MainGUI.INSTANCE.mainPanel.
-                getMainPanelListenerAssistant().
-                getCurrentNetworkEditorPanel().getProbNet();
+        this.modelNet = this.context.probNet();
         this.modelNetTabPanel.modelNetTextPane.setText(null);
         this.modelNetTabPanel.loadModelNetButton.setEnabled(false);
         modelNetSelected();

@@ -81,7 +81,7 @@ class TheOptionSelectorsShowTheNameTest {
             model.setNumberOfIterationsSimulations(20);
             model.setSeed(1L);
             return new CEProbabilisticDialog(MainGUI.INSTANCE, "",
-                    SensitivityAnalysisController.probabilisticCEAnalysis(net, new EvidenceCase(), model));
+                    SensitivityAnalysisController.probabilisticCEAnalysis(null, net, new EvidenceCase(), model));
         });
     }
 

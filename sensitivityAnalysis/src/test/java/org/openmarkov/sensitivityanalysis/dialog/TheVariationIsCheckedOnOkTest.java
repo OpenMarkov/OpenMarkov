@@ -18,6 +18,7 @@ import org.openmarkov.core.model.network.modelUncertainty.DeterministicAxisVaria
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.configuration.UserPreference;
 import org.openmarkov.gui.window.MainGUI;
+import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.sensitivityanalysis.model.AnalysisType;
 
@@ -168,7 +169,8 @@ class TheVariationIsCheckedOnOkTest {
         AtomicReference<org.openmarkov.sensitivityanalysis.dialog.SensitivityAnalysisDialog> dialog = new AtomicReference<>();
         AtomicReference<SensitivityAnalysisController> controller = new AtomicReference<>();
         SwingUtilities.invokeAndWait(() -> {
-            controller.set(new SensitivityAnalysisController(MainGUI.INSTANCE));
+            controller.set(new SensitivityAnalysisController(MainGUI.INSTANCE,
+                MainPanel.getCurrentNetworkEditorPanel()));
             dialog.set(new org.openmarkov.sensitivityanalysis.dialog.SensitivityAnalysisDialog(MainGUI.INSTANCE, controller.get()));
             write.accept(dialog.get());
         });

@@ -21,6 +21,7 @@ import org.openmarkov.gui.menutoolbar.menu.MainMenu;
 import org.openmarkov.gui.menutoolbar.toolbar.EditionToolBar;
 import org.openmarkov.gui.menutoolbar.toolbar.InferenceToolBar;
 import org.openmarkov.gui.menutoolbar.toolbar.StandardToolBar;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.window.decisiontree.DecisionTreeEditor;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
@@ -347,6 +348,16 @@ public class MainPanel extends JPanel {
     public JFrame getMainFrame() {
         
         return mainFrame;
+    }
+    
+    /** What a tool launched now receives: this window, the network in front and how to open another one. */
+    public ToolContext toolContext() {
+        return toolContext(tabPanels.getSelectedComponent() instanceof NetworkEditorPanel network ? network : null);
+    }
+    
+    /** What a tool launched for the given network receives: this window, that network and how to open another one. */
+    public ToolContext toolContext(@Nullable NetworkEditorPanel network) {
+        return new ToolContext(mainFrame, network, probNet -> mainPanelListenerAssistant.createNewFrame(probNet));
     }
     
     /**

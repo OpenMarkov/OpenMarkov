@@ -22,9 +22,8 @@ import org.openmarkov.gui.dialog.costeffectiveness.CEPDialog;
 import org.openmarkov.gui.dialog.inference.common.InferenceOptionsDialog;
 import org.openmarkov.gui.dialog.inference.common.ScopeSelectorPanel;
 import org.openmarkov.gui.menutoolbar.common.ActionCommands;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.CommandTool;
-import org.openmarkov.gui.window.MainGUI;
-import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.ceanalysis.DANDecompositionIntoSymmetricDANsCEA;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VECEAnalysis;
 
@@ -50,7 +49,7 @@ public final class CostEffectivenessPlugin implements CommandTool {
      * The item sends the command of the button «Cost-effectiveness analysis» of the toolbar, so it does what the button
      * does, which with a network of events is the simulation, and is enabled when the button is.
      */
-    @Override public JMenuItem toMenuItem() {
+    @Override public JMenuItem toMenuItem(ToolContext context) {
         return new JMenuItemBuilder(StringDatabase.getUniqueInstance().getString("Tools.CostEffectiveness"))
                 .withActionCommand(command().getCommandName())
                 .build();
@@ -62,21 +61,17 @@ public final class CostEffectivenessPlugin implements CommandTool {
     
     /**
      * What the button does with a network that is not of events. It runs the cost-effectiveness
-     * analysis of the network of the selected tab with its pre-resolution evidence, after asking for the inference
+     * analysis of the network of the context with its pre-resolution evidence, after asking for the inference
      * options and the scope, and shows the results for the chosen decision or for the whole network. Nothing is shown
      * if the user cancels either dialog.
      *
      * @throws IncompatibleEvidenceException if the evidence is impossible
      */
-    @Override public void run() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
-        JFrame parent = MainGUI.INSTANCE.mainPanel.getMainFrame();
-        ProbNet probNet = MainPanel.getCurrentProbNet();
-        EvidenceCase preResolutionEvidence = MainGUI.INSTANCE.mainPanel
-                                                      .getMainPanelMenuAssistant()
-                                                      .getCurrentNetworkEditorPanel()
-                                                      .getEditorPanel()
-                .getEvidenceManager()
-                                                      .getPreResolutionEvidence();
+    @Override public void run(ToolContext context) throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
+        JFrame parent = context.window();
+        ProbNet probNet = context.probNet();
+        EvidenceCase preResolutionEvidence = context.network().getEditorPanel().getEvidenceManager()
+                                                    .getPreResolutionEvidence();
         InferenceOptionsDialog inferenceOptionsDialog =
                 new InferenceOptionsDialog(probNet, parent, MulticriteriaOptions.Type.COST_EFFECTIVENESS);
         if (inferenceOptionsDialog.getSelectedOption() != OkCancelDialog.ChosenOption.Ok) {
