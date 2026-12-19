@@ -19,9 +19,6 @@ import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.modelUncertainty.XORShiftRandom;
 import org.openmarkov.core.model.network.potential.Potential;
 
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
@@ -39,8 +36,6 @@ import java.util.concurrent.Future;
  * @author jperez-martin
  */
 public class VECEPSA extends VariableElimination implements CE_PSA {
-
-    private static final Logger logger = LogManager.getLogger(VECEPSA.class);
 
     private Collection<GTablePotential> ceaResults;
 
@@ -72,35 +67,26 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
             randomGenerator.setSeed(seed);
         }
         if (useMultithreading) {
-            int numThreads = Runtime.getRuntime().availableProcessors();
-            boolean success = false;
-            while (!success && numThreads > 0) {
-                try (ExecutorService executor = Executors.newFixedThreadPool(numThreads)) {
-                    List<Future<GTablePotential>> list = new ArrayList<>();
-                    for (int i = 0; i < numSimulations; ++i) {
-                        Random ofTheSimulation = new XORShiftRandom();
-                        ofTheSimulation.setSeed(randomGenerator.nextLong());
-                        Simulation simulation = new Simulation(probNet, ofTheSimulation);
-                        list.add(executor.submit(simulation));
-                    }
+            try (ExecutorService executor = Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors())) {
+                List<Future<GTablePotential>> list = new ArrayList<>();
+                for (int i = 0; i < numSimulations; ++i) {
+                    Random ofTheSimulation = new XORShiftRandom();
+                    ofTheSimulation.setSeed(randomGenerator.nextLong());
+                    Simulation simulation = new Simulation(probNet, ofTheSimulation);
+                    list.add(executor.submit(simulation));
+                }
+                try {
                     int simulationIndex = 0;
                     for (Future<GTablePotential> result : list) {
-                        results.add(result.get());
+                        results.add(resultOf(result));
                         progress = simulationIndex * 100 / numSimulations;
                         simulationIndex++;
                         getProgress().advanceTo((double) simulationIndex / numSimulations);
-                        try {
-                            getProgress().checkNotStopped();
-                        } catch (InferenceStoppedException stopped) {
-                            executor.shutdownNow();
-                            throw stopped;
-                        }
+                        getProgress().checkNotStopped();
                     }
-                    success = true;
-                } catch (InterruptedException | ExecutionException e) {
-                    logger.warn("PSA failed with {} threads: {}", numThreads, e.getMessage(), e);
-                    results.clear();
-                    numThreads /= 2;
+                } finally {
+                    // After a failure or a stop, the simulations left are not made
+                    executor.shutdownNow();
                 }
             }
         } else {
@@ -117,6 +103,27 @@ public class VECEPSA extends VariableElimination implements CE_PSA {
         }
         this.ceaResults = results;
         progress = 100;
+    }
+    
+    /** Waits for the result of a simulation; if the simulation failed, throws its exception. */
+    private static GTablePotential resultOf(Future<GTablePotential> simulation)
+            throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
+        try {
+            return simulation.get();
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            throw new InferenceStoppedException();
+        } catch (ExecutionException e) {
+            switch (e.getCause()) {
+                case NonProjectablePotentialException failure -> throw failure;
+                case IncompatibleEvidenceException failure -> throw failure;
+                case NotEvaluableNetworkException.NotApplicableNetwork failure -> throw failure;
+                case ConstraintViolatedException failure -> throw failure;
+                case RuntimeException failure -> throw failure;
+                case Error failure -> throw failure;
+                case null, default -> throw new UnreachableException(e);
+            }
+        }
     }
     
     public void setUseMultithreading(boolean useMultithreading) {
