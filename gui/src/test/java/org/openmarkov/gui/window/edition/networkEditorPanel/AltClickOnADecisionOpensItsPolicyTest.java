@@ -54,7 +54,7 @@ class AltClickOnADecisionOpensItsPolicyTest {
         ignoreStorage = UserPreference.IGNORE_STORAGE;
         UserPreference.IGNORE_STORAGE = true;
         // The program follows the keys from the first event it handles; alone, this test's first key would be lost
-        GlobalInputTracker.getHeldKeyCodes();
+        GlobalInputTracker.start();
     }
 
     @AfterAll static void restoreTheStoredPreferences() {
