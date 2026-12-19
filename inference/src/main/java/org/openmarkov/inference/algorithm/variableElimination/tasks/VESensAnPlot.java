@@ -86,9 +86,8 @@ public class VESensAnPlot implements SensitivityAnalysis {
         
         TablePotential globalUtility = veEvaluation.getUtility();
         
-        if (decisionVariable != null && globalUtility != null) {
-            globalUtility = globalUtility.reorder(variablesConditioning);
-
+        if (globalUtility != null) {
+            globalUtility = UtilityTables.over(variablesConditioning, globalUtility);
         }
         
         uncertainParametersPotentials.put(uncertainParameter, globalUtility);

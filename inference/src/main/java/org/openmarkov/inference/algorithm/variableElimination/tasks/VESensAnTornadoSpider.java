@@ -94,8 +94,8 @@ public class VESensAnTornadoSpider implements SensitivityAnalysis {
             
             TablePotential globalUtility = veEvaluation.getUtility();
             
-            if (decisionVariable != null && globalUtility != null) {
-                globalUtility = globalUtility.reorder(conditioningVariables);
+            if (globalUtility != null) {
+                globalUtility = UtilityTables.over(conditioningVariables, globalUtility);
             }
             
             uncertainParametersPotentials.put(uncertainParameter, globalUtility);
