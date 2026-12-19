@@ -84,6 +84,17 @@ class ALinkToARegressionKeepsItsCoefficientsTest {
                                           linked.getCholeskyDecomposition(), 1e-12));
     }
 
+    @Test void twoNewParentsLeaveTheUncertaintyOfTheOtherCoefficients() throws Exception {
+        WeibullHazardPotential regression = new WeibullHazardPotential(List.of(RISK, SEX), PotentialRole.CONDITIONAL_PROBABILITY,
+                                                                       new double[] {1.5, -2.0, 0.7},
+                                                                       new double[] {4, 2, 9, 1, 3, 16});
+
+        GLMPotential linked = (GLMPotential) regression.addVariable(PARENT)
+                                                       .addVariable(new Variable("Other parent", "absent", "present")).copy();
+
+        assertArrayEquals(Arrays.copyOf(regression.getCholeskyDecomposition(), 15), linked.getCholeskyDecomposition(), 1e-12);
+    }
+
     @Test void drawingTheLinkKeepsTheCoefficientsAndUndoingItRemovesTheParent() throws Exception {
         ProbNet net = new ProbNet(MIDType.getUniqueInstance());
         net.addNode(SEX, NodeType.CHANCE);

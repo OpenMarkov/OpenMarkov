@@ -130,7 +130,9 @@ public abstract class GLMPotential extends Potential {
                         for (int k = 0; k < j; ++k) {
                             sumOfMul += cholesky[firstIndexOfRow[i] + k] * cholesky[firstIndexOfRow[j] + k];
                         }
-                        cholesky[index] = (covarianceMatrix[index] - sumOfMul) / diagonals[j];
+                        double rest = covarianceMatrix[index] - sumOfMul;
+                        // A coefficient without uncertainty has a zero in the diagonal
+                        cholesky[index] = rest == 0 ? 0 : rest / diagonals[j];
                     }
                     sumOfSquares += Math.pow(cholesky[index], 2);
                     ++index;
