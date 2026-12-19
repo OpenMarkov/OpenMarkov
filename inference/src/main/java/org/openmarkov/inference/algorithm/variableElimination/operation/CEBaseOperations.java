@@ -383,9 +383,10 @@ public class CEBaseOperations {
     }
     
     /**
-     * Algorithm 1: creates a CEP given a set of interventions. It starts with the cheapest intervention and,
-     * in each step, moves to the one with the lowest incremental cost-effectiveness ratio among those more
-     * effective than the current one; the thresholds of the partition are those ratios.
+     * Algorithm 1: creates a CEP given a set of interventions. It starts with the cheapest intervention, the most
+     * effective one of those that cost the same, and, in each step, moves to the one with the lowest incremental
+     * cost-effectiveness ratio among those more effective than the current one; the thresholds of the partition
+     * are those ratios.
      * All the arrays should have the same size, one element per intervention.
      *
      * @return A Cost-Effectiveness Partition, with an interval for each intervention chosen.
@@ -396,11 +397,7 @@ public class CEBaseOperations {
         
         // Get sigma[0] (we call it sigmaIminus1)
         for (int i = 0; i < costs.length; i++) {
-            if (costs[i] < minCost || (
-                    costs[i] == minCost && (
-                            i > 0 || effectivities[i] > effectivities[sigmaIminus1]
-                    )
-            )) {
+            if (costs[i] < minCost || (costs[i] == minCost && effectivities[i] >= effectivities[sigmaIminus1])) {
                 minCost = costs[i];
                 sigmaIminus1 = i;
             }
