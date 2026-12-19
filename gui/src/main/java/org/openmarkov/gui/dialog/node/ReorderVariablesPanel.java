@@ -61,8 +61,7 @@ import java.util.List;
 	/**
 	 * Returns one row per variable to reorder: the variables of the first potential
 	 * of the node (of its table, for distribution potentials), without the first one
-	 * when the potential is a conditional probability that is not an exact
-	 * distribution, or when the node has a policy.
+	 * when it is not a parent.
 	 *
 	 * @param node The node to extract the data from.
 	 */
@@ -78,8 +77,7 @@ import java.util.List;
         List<Variable> variables = potentialForTakingVariables.getVariables();
 			
 		//CMF
-		if (isConditionalProbabilityNotExactDistrPotential(nodePotential) 
-				|| node.hasPolicy()) {
+		if (firstVariableIsNotAParent(node, nodePotential)) {
 			variables.remove(0);
 		}
 		Object[][] data = new Object[variables.size()][1];
@@ -88,6 +86,15 @@ import java.util.List;
 			data[i][0] = variables.get(i).getName();
 		}
 		return data;
+	}
+
+	/**
+	 * Whether the first variable of the table is not a parent: in a conditional probability that is not an exact
+	 * distribution, in a policy and in a «Probability distribution».
+	 */
+	private static boolean firstVariableIsNotAParent(Node node, Potential potential) {
+		return isConditionalProbabilityNotExactDistrPotential(potential) || node.hasPolicy()
+				|| potential instanceof UnivariateDistrPotential;
 	}
 
 	private static boolean isConditionalProbabilityNotExactDistrPotential(Potential potential) {
@@ -145,7 +152,7 @@ import java.util.List;
 			}
 		}
 		//Collections.reverse(newVariables);
-		if (isConditionalProbabilityNotExactDistrPotential(potential) || node.hasPolicy()) {
+		if (firstVariableIsNotAParent(node, potential)) {
 			newVariables.add(0, potential.getVariables().get(0));
 		}
 		return newVariables;
