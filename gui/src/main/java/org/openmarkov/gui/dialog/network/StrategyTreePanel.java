@@ -35,7 +35,10 @@ import java.awt.*;
  */
 @SuppressWarnings("serial") public class StrategyTreePanel extends JScrollPane {
 
-    /** Creates the view of {@code strategyTree}, whose variables are those of {@code probNet}, fully expanded. */
+    /**
+     * Creates the view of {@code strategyTree}, fully expanded. Each of its variables is drawn as the node of
+     * {@code probNet} with its name.
+     */
     public StrategyTreePanel(ProbNet probNet, StrategyTree strategyTree) {
         TreeModel model = new StrategyTreeModel(strategyTree);
         JTree jTree = new JTree(model);
@@ -134,7 +137,7 @@ import java.awt.*;
             if (value instanceof StrategyTree strategy) {
                 Variable variable = strategy.getRootVariable();
                 leftLabel.setIcon(new ComponentIcon(DecisionTreeNodePanel.visualNodePanel(
-                        probNet.getNode(variable).getNodeType(), variable.getName())));
+                        probNet.getNode(variable.getName()).getNodeType(), variable.getName())));
             } else if (value instanceof StrategyBranch branch) {
                 if (branch.getNext() != null && !expanded) {
                     rightLabel.setText("    ...");
