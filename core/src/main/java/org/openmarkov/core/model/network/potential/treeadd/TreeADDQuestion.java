@@ -345,7 +345,7 @@ public class TreeADDQuestion {
 
     /**
      * Gives each branch on {@code variable}, from this question down, the state of {@code newStates} at the position
-     * that each of its states has in {@code oldStates}.
+     * that each of its states has in {@code oldStates}. A subtree that several branches share is changed once.
      */
     void replaceTheStatesOf(Variable variable, List<State> oldStates, State[] newStates) {
         for (TreeADDBranch branch : branches) {
@@ -353,7 +353,7 @@ public class TreeADDQuestion {
                 branch.setStates(new ArrayList<>(branch.getStates().stream().map(
                         state -> oldStates.contains(state) ? newStates[oldStates.indexOf(state)] : state).toList()));
             }
-            if (branch.getSubtree() != null) {
+            if (branch.hasAnEnd() && branch.getSubtree() != null) {
                 branch.getSubtree().replaceTheStatesOf(variable, oldStates, newStates);
             }
         }
