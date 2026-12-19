@@ -16,6 +16,7 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 
 import java.util.Arrays;
 import java.util.Collections;
@@ -265,6 +266,10 @@ public class AugmentedProbTable extends UncertainTablePotential {
         return newPotential;
     }
 
+    /**
+     * Returns a copy with the states of {@code variable} in the new order: the expression, the number and the
+     * uncertainty of each cell go with its state.
+     */
     @Override
     public AugmentedProbTable reorder(Variable variable, State[] newOrder) {
         AugmentedProbTable copyPotential = new AugmentedProbTable(this);
@@ -274,6 +279,10 @@ public class AugmentedProbTable extends UncertainTablePotential {
         }
         VariableExpression[] orig = functionValues;
         VariableExpression[] copy = copyPotential.getFunctionValues();
+        double[] numbers = getValues();
+        double[] copyOfNumbers = copyPotential.getValues();
+        UncertainValue[] copyOfUncertainty = copyPotential.uncertainValues;
+        UncertainValue[] uncertainty = (copyOfUncertainty == null) ? null : copyOfUncertainty.clone();
         int offset = offsets[variableIndex];
         State[] oldOrder = variable.getStates();
         int[] displacements = new int[newOrder.length];
@@ -289,6 +298,10 @@ public class AugmentedProbTable extends UncertainTablePotential {
             int indexOfState = (i / offset) % variable.getNumStates();
             int newIndex = i + (displacements[indexOfState] * offset);
             copy[newIndex] = orig[i];
+            copyOfNumbers[newIndex] = numbers[i];
+            if (uncertainty != null) {
+                copyOfUncertainty[newIndex] = uncertainty[i];
+            }
         }
         return copyPotential;
     }
