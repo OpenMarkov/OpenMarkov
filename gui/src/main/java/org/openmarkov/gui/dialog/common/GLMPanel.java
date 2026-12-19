@@ -19,11 +19,11 @@ import javax.swing.table.DefaultTableCellRenderer;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
-import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.IntStream;
 
 /**
  * Table panel for editing covariates and their coefficients in a
@@ -32,7 +32,7 @@ import java.util.List;
  */
 @SuppressWarnings("serial") public class GLMPanel extends KeyTablePanel {
     
-    private final List<ActionListener> listeners;
+    private final List<CovariatesListener> listeners;
     private GLMPotential potential = null;
     
     public GLMPanel() {
@@ -49,8 +49,7 @@ import java.util.List;
     
     /**
      * Invoked when the button 'add' is pressed: asks for the expression of a new covariate and inserts it, with
-     * coefficient 0, below the selected row (at the top if no row is selected). The listeners are told even if the
-     * user cancels.
+     * coefficient 0, below the selected row (at the top if no row is selected).
      */
     @Override protected void actionPerformedAddValue(ActionEvent e) {
         ArithmeticExpressionDialog expressionDialog = new ArithmeticExpressionDialog(null, potential.getVariables(), null);
@@ -61,8 +60,9 @@ import java.util.List;
             tableModel.addRow(new Object[]{new VariableExpression(potential.getVariables(), expressionDialog.getExpression()), 0.0});
             tableModel.moveRow(rowCount, rowCount, selectedRow + 1);
             valuesTable.setRowSelectionInterval(selectedRow + 1, selectedRow + 1);
+            notifyListeners(IntStream.rangeClosed(0, rowCount)
+                                     .map(row -> row <= selectedRow ? row : row == selectedRow + 1 ? -1 : row - 1));
         }
-        notifyActionListeners(new ActionEvent(this, 1, "Add"));
     }
     
     /**
@@ -70,41 +70,44 @@ import java.util.List;
      */
     @Override
     protected void actionPerformedRemoveValue(ActionEvent e) throws DoEditException {
+        int removedRow = valuesTable.getSelectedRow();
+        int rowCount = valuesTable.getRowCount();
         super.actionPerformedRemoveValue(e);
-        notifyActionListeners(new ActionEvent(this, 2, "Remove"));
+        notifyListeners(IntStream.range(0, rowCount).filter(row -> row != removedRow));
     }
     
     /**
      * Invoked when the button 'up' is pressed.
      */
     @Override protected void actionPerformedUpValue(ActionEvent e) throws DoEditException {
+        int row = valuesTable.getSelectedRow();
         super.actionPerformedUpValue(e);
-        notifyActionListeners(new ActionEvent(this, 3, "Up"));
+        notifyOfSwap(row, row - 1);
     }
     
     /**
      * Invoked when the button 'down' is pressed.
      */
     @Override protected void actionPerformedDownValue(ActionEvent e) throws DoEditException {
+        int row = valuesTable.getSelectedRow();
         super.actionPerformedDownValue(e);
-        notifyActionListeners(new ActionEvent(this, 4, "Down"));
+        notifyOfSwap(row, row + 1);
     }
     
-    /**
-     * Adds a listener that is told, with the commands {@code Add}, {@code Remove}, {@code Up} and {@code Down}, when
-     * the user presses the buttons of the panel.
-     */
-    public void addActionListener(ActionListener listener) {
+    /** Adds a listener that is told when the user adds, removes or moves a covariate with the buttons of the panel. */
+    public void addCovariatesListener(CovariatesListener listener) {
         listeners.add(listener);
     }
     
-    public boolean removeActionListener(ActionListener listener) {
-        return listeners.remove(listener);
+    private void notifyOfSwap(int oneRow, int otherRow) {
+        notifyListeners(IntStream.range(0, valuesTable.getRowCount())
+                                 .map(row -> row == oneRow ? otherRow : row == otherRow ? oneRow : row));
     }
     
-    private void notifyActionListeners(ActionEvent event) {
-        for (ActionListener listener : listeners) {
-            listener.actionPerformed(event);
+    private void notifyListeners(IntStream previousRows) {
+        int[] rows = previousRows.toArray();
+        for (CovariatesListener listener : listeners) {
+            listener.covariatesChanged(rows);
         }
     }
     

@@ -31,15 +31,13 @@ import java.awt.event.ActionListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.util.ArrayList;
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 
 /**
  * Panel for editing a {@link WeibullHazardPotential}, including shape/scale parameters,
  * time variable selection, covariates, and an optional uncertainty matrix.
  */
-@SuppressWarnings("serial") public class WeibullPotentialPanel extends PotentialPanel implements ItemListener, ActionListener {
+@SuppressWarnings("serial") public class WeibullPotentialPanel extends PotentialPanel implements ItemListener {
     
     private static final String MATRIX_TYPE_COVARIANCE = "Covariance matrix";
     private static final String MATRIX_TYPE_CHOLESKY = "Cholesky decomposition";
@@ -82,7 +80,7 @@ import java.util.Map;
         JPanel centerPanel = new JPanel();
         centerPanel.setBorder(new TitledBorder("Coefficients"));
         regressionPanel = new GLMPanel();
-        regressionPanel.addActionListener(this);
+        regressionPanel.addCovariatesListener(this::covariatesChanged);
         regressionPanel.setPreferredSize(new Dimension(600, 200));
         centerPanel.add(regressionPanel);
         deterministicPanel.add(centerPanel, BorderLayout.CENTER);
@@ -231,8 +229,8 @@ import java.util.Map;
     
     /**
      * When the user chooses another time variable, removes the covariate with its name from the table of
-     * coefficients, adds back the previous time variable, if any, as a covariate with coefficient 0, and resizes the
-     * uncertainty matrix to the new covariates, filling its empty cells with zeros.
+     * coefficients and adds back the previous time variable, if any, as a covariate with coefficient 0. The other
+     * covariates keep their rows and columns of the uncertainty matrix.
      */
     @Override public void itemStateChanged(ItemEvent e) {
         if (e.getSource().equals(timeVariableComboBox) && timeVariableComboBox.getSelectedItem() != null
@@ -245,78 +243,31 @@ import java.util.Map;
             }
             String newTimeCovariate = selectedTimeVariable == null ? null
                     : node.getProbNet().getVariable(selectedTimeVariable).asVariableExpression().toString();
-            Map<Object, Double> coefficients = new LinkedHashMap<>();
             DefaultTableModel dtm = (DefaultTableModel) regressionPanel.getValuesTable().getModel();
-            
+            List<Integer> previousRows = new ArrayList<>();
+            List<Object[]> rows = new ArrayList<>();
             for (int i = 0; i < dtm.getRowCount(); ++i) {
                 Object covariate = dtm.getValueAt(i, 0);
                 if (!covariate.toString().equals(newTimeCovariate)) {
-                    coefficients.put(covariate, Double.parseDouble(dtm.getValueAt(i, 1).toString()));
+                    previousRows.add(i);
+                    rows.add(new Object[]{covariate, Double.parseDouble(dtm.getValueAt(i, 1).toString())});
                 }
             }
-            
-            // Clear table
-            dtm.setRowCount(0);
-            List<Object> covariates = new ArrayList<>(coefficients.keySet());
-            for (Object covariate : covariates) {
-                dtm.addRow(new Object[]{covariate, coefficients.get(covariate)});
-            }
-            
             if (oldTimeVariable != null) {
-                VariableExpression oldTimeCovariate = node.getProbNet().getVariable(oldTimeVariable).asVariableExpression();
-                dtm.addRow(new Object[]{oldTimeCovariate, 0.0});
-                covariates.add(oldTimeCovariate);
+                previousRows.add(-1);
+                rows.add(new Object[]{node.getProbNet().getVariable(oldTimeVariable).asVariableExpression(), 0.0});
             }
-            
-            DefaultTableModel uncertaintyTableModel = (DefaultTableModel) uncertaintyTable.getModel();
-            
-            uncertaintyTableModel.setRowCount(covariates.size() + 1);
-            uncertaintyTableModel.setColumnCount(covariates.size() + 1);
-            for (int i = 0; i < covariates.size(); ++i) {
-                uncertaintyTableModel.setValueAt(covariates.get(i), i + 1, 0);
-                uncertaintyTableModel.setValueAt(covariates.get(i), 0, i + 1);
-            }
-            
-            // Fill the empty cells with zeros
-            for (int i = 1; i < uncertaintyTableModel.getRowCount(); ++i) {
-                for (int j = 1; j <= i; ++j) {
-                    if (uncertaintyTableModel.getValueAt(i, j) == null) {
-                        uncertaintyTableModel.setValueAt(0.0, i, j);
-                    }
-                }
-            }
-            
+            dtm.setRowCount(0);
+            rows.forEach(dtm::addRow);
+            covariatesChanged(previousRows.stream().mapToInt(Integer::intValue).toArray());
         }
     }
     
-    /**
-     * When the table of coefficients reports a change, resizes the uncertainty matrix to its covariates, labels its
-     * rows and columns with them and fills its empty cells with zeros.
-     */
-    @Override public void actionPerformed(ActionEvent e) {
-        if (e.getSource().equals(regressionPanel)) {
-            DefaultTableModel covariateTableModel = (DefaultTableModel) regressionPanel.getValuesTable().getModel();
-            int numCovariates = covariateTableModel.getRowCount();
-            
-            // update uncertainty matrix
-            DefaultTableModel uncertaintyTableModel = (DefaultTableModel) uncertaintyTable.getModel();
-            uncertaintyTableModel.setRowCount(numCovariates + 1);
-            uncertaintyTableModel.setColumnCount(numCovariates + 1);
-            for (int i = 0; i < numCovariates; ++i) {
-                Object covariate = covariateTableModel.getValueAt(i, 0);
-                uncertaintyTableModel.setValueAt(covariate, i + 1, 0);
-                uncertaintyTableModel.setValueAt(covariate, 0, i + 1);
-            }
-            
-            // Fill the empty cells with zeros
-            for (int i = 1; i < uncertaintyTableModel.getRowCount(); ++i) {
-                for (int j = 1; j <= i; ++j) {
-                    if (uncertaintyTableModel.getValueAt(i, j) == null) {
-                        uncertaintyTableModel.setValueAt(0.0, i, j);
-                    }
-                }
-            }
-        }
+    /** Gives each covariate its row and its column of the uncertainty matrix after a change in their table. */
+    private void covariatesChanged(int[] previousRows) {
+        UncertaintyTable.follow((DefaultTableModel) uncertaintyTable.getModel(), regressionPanel.getCovariates(),
+                                previousRows, MATRIX_TYPE_COVARIANCE.equals(currentMatrixType)
+                                        ? MatrixType.COVARIANCE : MatrixType.CHOLESKY);
     }
     
     private static class CovarianceTableModel extends DefaultTableModel {

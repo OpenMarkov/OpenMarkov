@@ -11,6 +11,7 @@ import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.expression.VariableExpression;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.potential.GLMPotential;
+import org.openmarkov.core.model.network.potential.GLMPotential.MatrixType;
 import org.openmarkov.core.model.network.potential.WeibullHazardPotential;
 import org.openmarkov.gui.configuration.GUIColors;
 
@@ -32,7 +33,7 @@ import java.awt.event.ActionListener;
  * coefficients give the logarithm of the rate.
  */
 @SuppressWarnings("serial") public class GLMPotentialPanel
-        extends PotentialPanel implements ActionListener {
+        extends PotentialPanel {
     
     private static final String MATRIX_TYPE_COVARIANCE = "Covariance matrix";
     private static final String MATRIX_TYPE_CHOLESKY = "Cholesky decomposition";
@@ -60,7 +61,7 @@ import java.awt.event.ActionListener;
         JPanel northPanel = new JPanel();
         northPanel.setBorder(new TitledBorder("Coefficients"));
         regressionPanel = new GLMPanel();
-        regressionPanel.addActionListener(this);
+        regressionPanel.addCovariatesListener(this::covariatesChanged);
         regressionPanel.setPreferredSize(new Dimension(600, 200));
         northPanel.add(regressionPanel);
         deterministicPanel.add(northPanel, BorderLayout.NORTH);
@@ -189,30 +190,11 @@ import java.awt.event.ActionListener;
     
     }
     
-    @Override public void actionPerformed(ActionEvent e) {
-        if (e.getSource().equals(regressionPanel)) {
-            DefaultTableModel covariateTableModel = (DefaultTableModel) regressionPanel.getValuesTable().getModel();
-            int numCovariates = covariateTableModel.getRowCount();
-            
-            // update uncertainty matrix
-            DefaultTableModel uncertaintyTableModel = (DefaultTableModel) uncertaintyTable.getModel();
-            uncertaintyTableModel.setRowCount(numCovariates + 1);
-            uncertaintyTableModel.setColumnCount(numCovariates + 1);
-            for (int i = 0; i < numCovariates; ++i) {
-                Object covariate = covariateTableModel.getValueAt(i, 0);
-                uncertaintyTableModel.setValueAt(covariate, i + 1, 0);
-                uncertaintyTableModel.setValueAt(covariate, 0, i + 1);
-            }
-            
-            // Fill the empty cells with zeros
-            for (int i = 1; i < uncertaintyTableModel.getRowCount(); ++i) {
-                for (int j = 1; j <= i; ++j) {
-                    if (uncertaintyTableModel.getValueAt(i, j) == null) {
-                        uncertaintyTableModel.setValueAt(0.0, i, j);
-                    }
-                }
-            }
-        }
+    /** Gives each covariate its row and its column of the uncertainty matrix after a change in their table. */
+    private void covariatesChanged(int[] previousRows) {
+        UncertaintyTable.follow((DefaultTableModel) uncertaintyTable.getModel(), regressionPanel.getCovariates(),
+                                previousRows, MATRIX_TYPE_COVARIANCE.equals(currentMatrixType)
+                                        ? MatrixType.COVARIANCE : MatrixType.CHOLESKY);
     }
     
     private static class CovarianceTableModel extends DefaultTableModel {
