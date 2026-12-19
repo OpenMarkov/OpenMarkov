@@ -271,12 +271,11 @@ public class UnivariateDistrPotential extends TableWithEvents
         initializeAugmentedProbTable();
     }
     
-    /**
-     * Sets every cell of the distribution table to the default initialization expression.
-     */
+    /** Sets every cell of the distribution table to the expression 1 and to the number 1. */
     protected void initializeAugmentedProbTable() {
         VariableExpression[] functionValues = distributionTable.getFunctionValues();
         Arrays.fill(functionValues, INITIALIZATION_VALUE);
+        Arrays.fill(distributionTable.getValues(), 1);
     }
     
     /** Sets the numbers of the parameters, and the expression of each parameter that is not a formula. */
