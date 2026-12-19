@@ -140,25 +140,21 @@ public class TemporalNetOperations {
      * Assigns nodes to slices in a collection of slices. Each slice is a
      * collection of nodes.
      *
-     * @return the temporal nodes of {@code probNet}: element i holds the nodes of slice i
+     * @return the temporal nodes of {@code probNet}: element i holds the nodes of slice i, and is empty if it has none
      */
     private static List<List<Node>> classifyNodesbySlices(ProbNet probNet, List<Variable> variables) {
-        int firstSliceIndex = Integer.MAX_VALUE;
-        int lastSliceIndex = Integer.MIN_VALUE;
-        // find the indexes of the first and last slice
+        int lastSliceIndex = 0;
+        // find the index of the last slice
         int timeSlice;
         for (Variable variable : variables) {
             if (variable.isTemporal()) {
                 timeSlice = variable.getTimeSlice();
-                if (timeSlice < firstSliceIndex) {
-                    firstSliceIndex = timeSlice;
-                }
                 if (timeSlice > lastSliceIndex) {
                     lastSliceIndex = timeSlice;
                 }
             }
         }
-        int numSlices = lastSliceIndex - firstSliceIndex + 1;
+        int numSlices = lastSliceIndex + 1;
         // initializes the variable classifiedNodes
         List<List<Node>> classifiedNodes = new ArrayList<>(numSlices);
         for (int slice = 0; slice < numSlices; slice++) {
