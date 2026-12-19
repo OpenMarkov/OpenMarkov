@@ -281,11 +281,8 @@ public class DeltaPotential extends Potential implements Projectable, Scalable, 
                     break;
                 }
             }
-            DeltaPotential copy = new DeltaPotential(variables, role);
-            copy.state = this.state;
+            DeltaPotential copy = new DeltaPotential(this);
             copy.stateIndex = newIndex >= 0 ? newIndex : this.stateIndex;
-            copy.numericValue = this.numericValue;
-            copy.properties.putAll(this.properties);
             return copy;
         }
         return copy();

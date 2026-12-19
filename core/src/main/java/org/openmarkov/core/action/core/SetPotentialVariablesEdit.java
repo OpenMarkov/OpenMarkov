@@ -36,13 +36,14 @@ public class SetPotentialVariablesEdit extends PNEdit {
 
 	/**
 	 * Replaces the potentials of the node with the copy of the first one returned by
-	 * {@link Potential#reorder(List)}. If {@code reorder()}
+	 * {@link Potential#reorder(List)}, with the same comment. If {@code reorder()}
 	 * returns {@code null}, changes the order of the variables of the potential itself, without reordering its
 	 * values, which are then in the wrong order.
 	 */
 	@Override protected void doEdit() {
 		Potential reordered = oldPotential.reorder(newVariables);
 		if (reordered != null) {
+			reordered.setComment(oldPotential.getComment());
 			node.setPotential(reordered);
 		} else {
 			oldPotential.setVariables(newVariables); // fallback: broken but doesn't crash
