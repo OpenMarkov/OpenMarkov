@@ -7,11 +7,11 @@
 
 package org.openmarkov.gui.dialog.inference.temporalevolution;
 
-import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
+import org.openmarkov.gui.dialog.inference.common.InferenceOptionsDialog;
 import org.openmarkov.gui.dialog.inference.common.ScopeSelectorPanel;
 
 import javax.swing.*;
@@ -152,15 +152,10 @@ public class TemporalEvolutionDialog extends OkCancelDialog {
      * Adds the scenario to the pre-resolution findings, stores the number of cycles in the network's temporal options
      * and opens the temporal evolution of the node, or of the criteria of the network when there is no node.
      */
-    @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
     @Override protected boolean doOkClickBeforeHide() throws Exception {
+        numSlices = InferenceOptionsDialog.numberOfCyclesIn(numSlicesTextField);
         preResolutionEvidence.addFindings(scopeSelectorPanel.getSelectedFindings());
-        try {
-            numSlices = Integer.parseInt(numSlicesTextField.getText());
-            probNet.getInferenceOptions().getTemporalOptions().setHorizon(numSlices);
-        } catch (NumberFormatException e) {
-            throw new InvalidArgumentException("Slices number", numSlicesTextField.getText(), "is not a valid number, as it must be a number between " + Integer.MIN_VALUE + " and " + Integer.MAX_VALUE);
-        }
+        probNet.getInferenceOptions().getTemporalOptions().setHorizon(numSlices);
 
 //        /*
 //        Window owner, Node node, EvidenceCase evidence,

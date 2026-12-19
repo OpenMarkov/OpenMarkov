@@ -1035,7 +1035,6 @@ public class InferenceOptionsDialog extends OkCancelDialog {
      * Applies the options to the network: the criteria and the multicriteria options through an edit, only when they
      * have changed; the temporal and the Monte Carlo options directly.
      */
-    @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
     @Override protected boolean doOkClickBeforeHide() throws Exception {
         super.doOkClickBeforeHide();
         // If the is user is editing a cell, stop the edition to save the data
@@ -1050,44 +1049,66 @@ public class InferenceOptionsDialog extends OkCancelDialog {
                 throw new UnrecoverableException(notValid);
             }
         }
+        boolean hasCycles = isTemporal && !(probNet.getNetworkType() instanceof DESNetworkType);
+        int numSlices = hasCycles ? numberOfCyclesIn(numSlicesTextField) : 0;
+        
+        // One operation, closed even if an edit fails, so that no sub-history is left open
         probNet.getPNESupport().openNewSubEditHistory();
-        if (isMulticriteria) {
-            boolean decisionCriteriaIsTheSame = ReflectionEquality.areEquals(probNet.getDecisionCriteria(), decisionCriteria);
-            boolean multiCriteriaOptionsIsTheSame = ReflectionEquality.areEquals(probNet.getInferenceOptions().getMultiCriteriaOptions(), multicriteriaOptions);
-            
-            if(!decisionCriteriaIsTheSame || !multiCriteriaOptionsIsTheSame) {
-                MulticriteriaEdit editMulticriteria = new MulticriteriaEdit(probNet, decisionCriteria, multicriteriaOptions);
-                editMulticriteria.executeEdit();
-            }
-        }
-        if (isTemporal&& !(probNet.getNetworkType() instanceof DESNetworkType)) {
-            int numSlices;
-            try {
-                numSlices = Integer.parseInt(numSlicesTextField.getText());
-            } catch (NumberFormatException e) {
-                throw new InvalidArgumentException("Slices number", numSlicesTextField.getText(), "is not a valid number, as it must be a number between " + Integer.MIN_VALUE + " and " + Integer.MAX_VALUE);
-            }
-            this.temporalOptions.setHorizon(numSlices);
-            if(!expandNetwork && !isMonteCarloSimulation) {
-                if (beginningOfCycleButton.isSelected()) {
-                    this.temporalOptions.setTransition(TemporalOptions.TransitionTime.BEGINNING);
-                } else if (halfCycleButton.isSelected()) {
-                    this.temporalOptions.setTransition(TemporalOptions.TransitionTime.HALF);
-                } else if (endOfCycleButton.isSelected()) {
-                    this.temporalOptions.setTransition(TemporalOptions.TransitionTime.END);
+        boolean done = false;
+        try {
+            if (isMulticriteria) {
+                boolean decisionCriteriaIsTheSame = ReflectionEquality.areEquals(probNet.getDecisionCriteria(), decisionCriteria);
+                boolean multiCriteriaOptionsIsTheSame = ReflectionEquality.areEquals(probNet.getInferenceOptions().getMultiCriteriaOptions(), multicriteriaOptions);
+                
+                if(!decisionCriteriaIsTheSame || !multiCriteriaOptionsIsTheSame) {
+                    MulticriteriaEdit editMulticriteria = new MulticriteriaEdit(probNet, decisionCriteria, multicriteriaOptions);
+                    editMulticriteria.executeEdit();
                 }
             }
-            probNet.getInferenceOptions().setTemporalOptions(temporalOptions);
-
+            if (hasCycles) {
+                this.temporalOptions.setHorizon(numSlices);
+                if(!expandNetwork && !isMonteCarloSimulation) {
+                    if (beginningOfCycleButton.isSelected()) {
+                        this.temporalOptions.setTransition(TemporalOptions.TransitionTime.BEGINNING);
+                    } else if (halfCycleButton.isSelected()) {
+                        this.temporalOptions.setTransition(TemporalOptions.TransitionTime.HALF);
+                    } else if (endOfCycleButton.isSelected()) {
+                        this.temporalOptions.setTransition(TemporalOptions.TransitionTime.END);
+                    }
+                }
+                probNet.getInferenceOptions().setTemporalOptions(temporalOptions);
+            }
+            
+            if (isMonteCarloSimulation) {
+                probNet.getInferenceOptions().setMonteCarloOptions(monteCarloOptions);
+            }
+            done = true;
+        } finally {
+            if (done) {
+                probNet.getPNESupport().closeSubEditHistory();
+            } else {
+                probNet.getPNESupport().cancelLastSubEditHistory();
+            }
         }
-        
-        if (isMonteCarloSimulation) {
-            probNet.getInferenceOptions().setMonteCarloOptions(monteCarloOptions);
-        }
-        
-        probNet.getPNESupport().closeSubEditHistory();
         
         return super.doOkClickBeforeHide();
+    }
+    
+    /**
+     * Returns the number of cycles written in {@code field}.
+     *
+     * @throws UnrecoverableException if it is not a whole number; its cause says it to the user
+     */
+    @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
+    public static int numberOfCyclesIn(JTextField field) {
+        String written = field.getText().strip();
+        try {
+            return Integer.parseInt(written);
+        } catch (NumberFormatException e) {
+            throw new UnrecoverableException(new InvalidArgumentException(
+                    written, StringDatabase.getUniqueInstance().getString("CostEffectiveness.NumberOfCycles"),
+                    "it must be a whole number, " + Integer.MAX_VALUE + " at most"));
+        }
     }
     
     /**
