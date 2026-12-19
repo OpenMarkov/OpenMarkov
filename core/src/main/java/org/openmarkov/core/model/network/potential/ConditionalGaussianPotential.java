@@ -10,6 +10,7 @@ import cern.jet.random.Normal;
 import cern.jet.random.engine.MersenneTwister;
 import cern.jet.random.engine.RandomEngine;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.inference.InferenceOptions;
@@ -19,6 +20,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -272,8 +274,32 @@ public class ConditionalGaussianPotential extends Potential
         return copy;
     }
 
+    /**
+     * The conditioned variable has a reason: each of its states takes the probability of an interval of numbers, in
+     * the order of the states. A parent has the reason of the mean or of the variance, when they have one.
+     */
+    @Override public @Nullable String whyStatesCannotBeReordered(Variable variable) {
+        if (variables.indexOf(variable) == 0) {
+            return "the states of " + variable.getName() + " cannot be put in another order while it has a relation of"
+                    + " type " + PotentialUtils.getPotentialName(getClass()) + ", because that relation gives each"
+                    + " state the probability of an interval of numbers, in the order of the states, so its meaning"
+                    + " depends on the order of its states";
+        }
+        String why = this.mean.whyStatesCannotBeReordered(variable);
+        return (why != null) ? why : this.variance.whyStatesCannotBeReordered(variable);
+    }
+
+    /**
+     * Returns a copy in which the mean and the variance follow the new order of the states of the parent
+     * {@code variable}; throws {@link NotSupportedOperationException} with the reason given by
+     * {@link #whyStatesCannotBeReordered}.
+     */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
+        String why = whyStatesCannotBeReordered(variable);
+        if (why != null) {
+            throw new NotSupportedOperationException(why);
+        }
         ConditionalGaussianPotential copy = new ConditionalGaussianPotential(this);
         Potential reorderedMean = this.mean.reorder(variable, newOrder);
         copy.mean = (reorderedMean != null) ? reorderedMean : this.mean.copy();
