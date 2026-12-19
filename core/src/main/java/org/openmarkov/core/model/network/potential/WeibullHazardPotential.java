@@ -9,6 +9,7 @@ package org.openmarkov.core.model.network.potential;
 
 import org.openmarkov.core.expression.ReferencedExpression;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
@@ -22,6 +23,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
@@ -458,9 +460,23 @@ public class WeibullHazardPotential extends GLMPotential implements DESSimulable
         return copy();
     }
     
-    /** Expression-based potential; variable-name-based, not index-based; returns a copy. */
+    /**
+     * The conditioned variable has a reason: the probability of the event goes to its second state. A parent has a
+     * reason when one of its states is not named with a number: its value is then its position.
+     */
+    @Override public @Nullable String whyStatesCannotBeReordered(Variable variable) {
+        if (variable != getConditionedVariable()) {
+            return whyTheStatesOfAParentCannotBeReordered(variable);
+        }
+        return "the states of " + variable.getName() + " cannot be put in another order while it has a relation of"
+                + " type " + PotentialUtils.getPotentialName(getClass()) + ", because that relation gives the"
+                + " probability of the event to the second state of " + variable.getName() + ", so its meaning"
+                + " depends on the order of its states";
+    }
+
+    /** Returns a copy, unless {@link #whyStatesCannotBeReordered} gives a reason. */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
-        return copy();
+        return copyIfTheStatesCanBeReordered(variable);
     }
 }

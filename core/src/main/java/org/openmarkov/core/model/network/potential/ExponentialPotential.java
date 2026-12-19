@@ -8,6 +8,7 @@ package org.openmarkov.core.model.network.potential;
 
 import org.openmarkov.core.expression.ReferencedExpression;
 import org.openmarkov.core.exception.InvalidArgumentException;
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.expression.VariableExpression;
@@ -155,10 +156,15 @@ public class ExponentialPotential extends GLMPotential {
         return copy();
     }
 
-    /** Expression-based potential; variable-name-based, not index-based; returns a copy. */
+    /** A parent has a reason when one of its states is not named with a number: its value is then its position. */
+    @Override public @Nullable String whyStatesCannotBeReordered(Variable variable) {
+        return whyTheStatesOfAParentCannotBeReordered(variable);
+    }
+
+    /** Returns a copy, unless {@link #whyStatesCannotBeReordered} gives a reason. */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
-        return copy();
+        return copyIfTheStatesCanBeReordered(variable);
     }
     
 }

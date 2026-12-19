@@ -8,8 +8,10 @@ package org.openmarkov.core.model.network.potential;
 
 import org.openmarkov.core.expression.ReferencedExpression;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.expression.VariableExpression;
 import org.openmarkov.core.inference.InferenceOptions;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -18,6 +20,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.modelUncertainty.NormalFunction;
+import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -499,7 +502,45 @@ public abstract class GLMPotential extends Potential {
         
         return potential;
     }
-    
+
+    /**
+     * Why the states of a parent cannot be put in another order in a relation that takes the position of a state that
+     * is not named with a number as its value; {@code null} when they can, and for a variable that is not a parent.
+     */
+    protected @Nullable String whyTheStatesOfAParentCannotBeReordered(Variable variable) {
+        if (variables.indexOf(variable) < 1 || variable.getVariableType() == VariableType.NUMERIC
+                || Arrays.stream(variable.getStates()).allMatch(state -> isANumber(state.getName()))) {
+            return null;
+        }
+        return "the states of " + variable.getName() + " cannot be put in another order while "
+                + getConditionedVariable().getName() + " has a relation of type "
+                + PotentialUtils.getPotentialName(getClass()) + ", because that relation takes the position of a"
+                + " state that is not named with a number as its value, so its result depends on the order of the"
+                + " states of " + variable.getName();
+    }
+
+    private static boolean isANumber(String name) {
+        try {
+            Double.parseDouble(name);
+            return true;
+        } catch (NumberFormatException notANumber) {
+            return false;
+        }
+    }
+
+    /**
+     * Returns a copy: the covariates name the variables and do not change with the order of the states.
+     *
+     * @throws NotSupportedOperationException with the reason given by {@link #whyStatesCannotBeReordered}, if any.
+     */
+    protected Potential copyIfTheStatesCanBeReordered(Variable variable) {
+        String why = whyStatesCannotBeReordered(variable);
+        if (why != null) {
+            throw new NotSupportedOperationException(why);
+        }
+        return copy();
+    }
+
     /** How the uncertainty matrix given to a constructor is read: as a covariance matrix or as its Cholesky decomposition. */
     public enum MatrixType {
         COVARIANCE, CHOLESKY
