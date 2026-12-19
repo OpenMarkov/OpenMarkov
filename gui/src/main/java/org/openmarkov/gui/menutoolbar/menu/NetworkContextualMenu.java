@@ -11,14 +11,13 @@ import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Point2D;
-import org.openmarkov.core.model.network.constraint.NoEventNodes;
-import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.gui.componentBuilder.JMenuItemBuilder;
 import org.openmarkov.gui.loader.element.IconBind;
 import org.openmarkov.gui.localize.LocalizedMenuItem;
 import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.menutoolbar.common.MenuItemNames;
-import org.openmarkov.gui.window.MainPanel;
+import org.openmarkov.gui.window.CommandListener;
+import org.openmarkov.gui.window.WindowSituation;
 import org.openmarkov.gui.window.edition.networkEditorPanel.EditorInputHandler;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
@@ -29,7 +28,6 @@ import javax.swing.KeyStroke;
 import java.awt.event.ActionListener;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
-import java.util.Objects;
 import java.util.stream.Stream;
 
 /**
@@ -60,17 +58,17 @@ public class NetworkContextualMenu extends ContextualMenu {
     private JMenuItem teCriterionMenuItem;
     
     private JMenuItem expandNetworCEkMenuItem;
-    private final boolean canBeExpanded;
+    private final NetworkEditorPanel networkEditorPanel;
     
     /**
-     * This constructor creates a new instance for the network of the selected tab.
+     * Creates the menu of the background of the network of {@code networkEditorPanel}. A network with temporal nodes
+     * also has the items 'Temporal evolution by criterion' and 'Expand Network'.
      *
-     * @param newListener object that listens to the menu events.
-     * @param canBeExpanded true to add the items 'Temporal evolution by criterion' and 'Expand Network'.
+     * @param newListener carries out the commands of the menu.
      */
-    public NetworkContextualMenu(ActionListener newListener, boolean canBeExpanded) {
+    public NetworkContextualMenu(CommandListener newListener, NetworkEditorPanel networkEditorPanel) {
         super(newListener);
-        this.canBeExpanded = canBeExpanded;
+        this.networkEditorPanel = networkEditorPanel;
         initialize();
     }
     
@@ -82,48 +80,43 @@ public class NetworkContextualMenu extends ContextualMenu {
         add(getPasteMenuItem());
         addSeparator();
         add(getNetworkPropertiesMenuItem());
-        if (canBeExpanded) {
+        if (this.networkEditorPanel.getProbNet().thereAreTemporalNodes()) {
             addSeparator();
             add(getTECriterionMenuItem());
             addSeparator();
             add(getExpandedNetworkMenuItem());
         }
+        setSituation(WindowSituation.of(this.networkEditorPanel));
     }
     
-    record NodeMenuGenerator(NodeType nodeType, String title, String name, String tooltip, Icon icon, ActionCommands actionCommand,
-                             boolean enabled) {
+    record NodeMenuGenerator(NodeType nodeType, String title, String name, String tooltip, Icon icon, ActionCommands actionCommand) {
     }
     
     ;
     
     /**
      * Returns the submenu 'Add' with an item per node type that creates a node of that type at the point where the
-     * menu was shown. The items are enabled only in edition mode and for the node types the network allows.
+     * menu was shown.
      */
     private JMenuItem getCreateElementsMenuItem() {
-        NetworkEditorPanel networkEditorPanel = Objects.requireNonNull(MainPanel.getCurrentNetworkEditorPanel());
         var currentNetwork = networkEditorPanel.getProbNet();
-        boolean isEditionMode = networkEditorPanel
-                .getEditorPanel()
-                .getVisualNetwork()
-                .getWorkingMode() == NetworkEditorPanel.WorkingMode.EDITION;
         
         
         return new JMenuItemBuilder("Add")
                 .withItems(
                         Stream.of(
                                 new NodeMenuGenerator(NodeType.CHANCE, "Chance node", "jmenuItemCreateChanceNode", "Create a chance node", IconBind.CHANCE_ENABLED.icon(),
-                                                      ActionCommands.CHANCE_CREATION, true),
+                                                      ActionCommands.CHANCE_CREATION),
                                 new NodeMenuGenerator(NodeType.DECISION, "Decision node", "jmenuItemCreateDecisionNode","Create a decision node",
                                                       IconBind.DECISION_ENABLED.icon(),
-                                                      ActionCommands.DECISION_CREATION, !currentNetwork.hasConstraintOfClass(OnlyChanceNodes.class)),
+                                                      ActionCommands.DECISION_CREATION),
                                 new NodeMenuGenerator(NodeType.UTILITY, "Utility node", "jmenuItemCreateUtilityNode","Create a utility node",
                                                       IconBind.UTILITY_ENABLED.icon(),
-                                                      ActionCommands.UTILITY_CREATION, !currentNetwork.hasConstraintOfClass(OnlyChanceNodes.class)),
+                                                      ActionCommands.UTILITY_CREATION),
                                 
                                 new NodeMenuGenerator(NodeType.EVENT, "Event node", "jmenuItemCreateEventNode","Create an event node",
                                                       IconBind.EVENT_ENABLED.icon(),
-                                                      ActionCommands.EVENT_CREATION, !currentNetwork.hasConstraintOfClass(OnlyChanceNodes.class) && !currentNetwork.hasConstraintOfClass(NoEventNodes.class))
+                                                      ActionCommands.EVENT_CREATION)
                         
                         
                         ).map(nodeMenuGenerator -> new JMenuItemBuilder(nodeMenuGenerator.title)
@@ -131,7 +124,6 @@ public class NetworkContextualMenu extends ContextualMenu {
                                 .withIcon(nodeMenuGenerator.icon)
                                 .withActionCommand(nodeMenuGenerator.actionCommand)
                                 .withTooltip(nodeMenuGenerator.tooltip)
-                                .enabled(isEditionMode && nodeMenuGenerator.enabled)
                                 .onClick(e -> EditorInputHandler.createNode(currentNetwork, nodeMenuGenerator.nodeType,
                                                                             new Point2D.Double(this.getRelativeShownLocationX(), this.getRelativeShownLocationY()), networkEditorPanel))
                                 .build())
@@ -194,7 +186,6 @@ public class NetworkContextualMenu extends ContextualMenu {
         if (pasteMenuItem == null) {
             pasteMenuItem = new LocalizedMenuItem(MenuItemNames.EDIT_PASTE_MENUITEM, ActionCommands.CLIPBOARD_PASTE.getCommandName(),
                                                   IconBind.PASTE_ENABLED, KeyStroke.getKeyStroke(KeyEvent.VK_V, InputEvent.CTRL_DOWN_MASK));
-            NetworkEditorPanel networkEditorPanel = MainPanel.getCurrentNetworkEditorPanel();
             
             pasteMenuItem.addActionListener((ignored) -> {
                 try {
@@ -204,10 +195,6 @@ public class NetworkContextualMenu extends ContextualMenu {
                 }
             });
             ;
-            pasteMenuItem.setEnabled(networkEditorPanel.hasPasteContents() && networkEditorPanel
-                                              .getEditorPanel()
-                                              .getVisualNetwork()
-                                              .getWorkingMode() == NetworkEditorPanel.WorkingMode.EDITION);
         }
         return pasteMenuItem;
     }

@@ -86,17 +86,14 @@ public abstract sealed class EditorPanel extends JPanel permits DecisionTreeEdit
     }
     
     /**
-     * Removes the tab of this panel from the main window and, if no tab is left, updates the toolbars and menus for no
-     * open network.
+     * Removes the tab of this panel from the main window and brings the toolbars and menus in step with the tab left
+     * in front, if any.
      *
      * @return whether the panel was closed: always {@code true} here; a subclass may ask the user and refuse
      */
     public boolean close() {
         MainGUI.INSTANCE.mainPanel.getTabPanels().remove(this);
-        if (MainGUI.INSTANCE.mainPanel.getTabPanels().getTabCount() == 0) {
-            MainGUI.INSTANCE.mainPanel.updateFor(null);
-            MainGUI.INSTANCE.mainPanel.getMainPanelMenuAssistant().updateOptionsAllNetworkClosed();
-        }
+        MainGUI.INSTANCE.mainPanel.getMainPanelMenuAssistant().refresh();
         return true;
     }
     

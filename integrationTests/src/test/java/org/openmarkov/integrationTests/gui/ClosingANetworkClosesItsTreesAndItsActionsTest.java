@@ -59,23 +59,23 @@ class ClosingANetworkClosesItsTreesAndItsActionsTest {
     @Test void fileClose() throws Exception {
         NetworkEditorPanel network = open();
         withATreeAndAnAction(network, ActionCommands.CLOSE_TAB);
-        assertFalse(MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().getNetworkEditorPanels().contains(network));
+        assertFalse(MainGUI.INSTANCE.mainPanel.getNetworkEditors().contains(network));
     }
 
     @Test void openingTheSameFileAgain() throws Exception {
         NetworkEditorPanel network = open();
         NetworkEditorPanel again = withATreeAndAnAction(network, null);
-        var open = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().getNetworkEditorPanels();
+        var open = MainGUI.INSTANCE.mainPanel.getNetworkEditors();
         assertFalse(open.contains(network));
         assertTrue(open.contains(again));
         act(ActionCommands.CLOSE_TAB);
-        assertFalse(open.contains(again));
+        assertFalse(MainGUI.INSTANCE.mainPanel.getNetworkEditors().contains(again));
     }
 
     @Test void saveAndReopen() throws Exception {
         NetworkEditorPanel network = open();
         NetworkEditorPanel reopened = withATreeAndAnAction(network, ActionCommands.SAVE_OPEN_NETWORK);
-        assertFalse(MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().getNetworkEditorPanels().contains(network));
+        assertFalse(MainGUI.INSTANCE.mainPanel.getNetworkEditors().contains(network));
         SwingUtilities.invokeAndWait(() -> MainGUI.INSTANCE.mainPanel.forceClose(reopened));
     }
 

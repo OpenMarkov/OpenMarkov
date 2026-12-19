@@ -42,6 +42,7 @@ class PNEditEventHandler implements PNEditListener {
             visualNode.setPreResolutionFinding(isPreResolution);
         }
         this.networkEditorPanel.readjustAndRepaint();
+        refreshTheWindow();
     }
     
     @Override
@@ -65,6 +66,7 @@ class PNEditEventHandler implements PNEditListener {
             }
         }
         this.networkEditorPanel.readjustAndRepaint();
+        refreshTheWindow();
     }
     
     @Override public void onEditFailed(PNEdit edit, DoEditException exception) {
@@ -78,5 +80,11 @@ class PNEditEventHandler implements PNEditListener {
     
     @Override public void afterRedoingEdit(PNEdit edit) {
         this.networkEditorPanel.readjustAndRepaint();
+        refreshTheWindow();
+    }
+
+    /** The menus and toolbars of the main window follow the network as the edit has left it. */
+    private void refreshTheWindow() {
+        this.networkEditorPanel.getMainPanel().getMainPanelMenuAssistant().refresh();
     }
 }

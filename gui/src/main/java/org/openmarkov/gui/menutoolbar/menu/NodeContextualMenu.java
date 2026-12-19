@@ -20,6 +20,8 @@ import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.menutoolbar.common.MenuItemNames;
 import org.openmarkov.gui.validator.AbsorbNodeValidator;
 import org.openmarkov.gui.validator.AbsorbParentsValidator;
+import org.openmarkov.gui.window.CommandListener;
+import org.openmarkov.gui.window.WindowSituation;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NodesAlignment;
 
@@ -132,7 +134,7 @@ public class NodeContextualMenu extends ContextualMenu {
      * @param networkEditorPanel the editor panel that shows the node
      * @param selectedNode       the selected node
      */
-    public NodeContextualMenu(ActionListener newListener, VisualNode selectedNode, NetworkEditorPanel networkEditorPanel) {
+    public NodeContextualMenu(CommandListener newListener, VisualNode selectedNode, NetworkEditorPanel networkEditorPanel) {
         super(newListener);
         this.networkEditorPanel = networkEditorPanel;
         NetworkEditorPanel.WorkingMode workingMode = networkEditorPanel.getNetworkEditorPanel().getWorkingMode();
@@ -206,7 +208,7 @@ public class NodeContextualMenu extends ContextualMenu {
         
         add(getAddFindingMenuItem());
         add(getRemoveFindingMenuItem());
-        
+        setSituation(WindowSituation.of(networkEditorPanel.getNetworkEditorPanel()).clickedOn(selectedNode));
     }
     
     private JMenuItem getAlignmentMenuItem() {
@@ -237,24 +239,20 @@ public class NodeContextualMenu extends ContextualMenu {
     }
     
     private JMenuItem getCreateLinkParentMenuItem() {
-        var isWorkingMode = networkEditorPanel.getWorkingMode() == NetworkEditorPanel.WorkingMode.EDITION;
         return new JMenuItemBuilder("Create link (parent)")
                 .withIcon(IconBind.LINK_PARENT_ENABLED.icon())
                 .withName("NodeContextualMenuCreateLink")
                 .withActionCommand(ActionCommands.LINK_CREATION)
-                .enabled(isWorkingMode)
                 .onClick(e -> networkEditorPanel.getEditorPanel().editorInputHandler().startLinkCreation(
                         new Point2D.Double(this.getRelativeShownLocationX(), this.getRelativeShownLocationY()), VisualNetwork.LinkCreationSourceDirection.PARENT))
                 .build();
     }
     
     private JMenuItem getCreateLinkChildMenuItem() {
-        var isWorkingMode = networkEditorPanel.getWorkingMode() == NetworkEditorPanel.WorkingMode.EDITION;
         return new JMenuItemBuilder("Create link (child)")
                 .withIcon(IconBind.LINK_CHILD_ENABLED.icon())
                 .withName("NodeContextualMenuCreateLink")
                 .withActionCommand(ActionCommands.LINK_CREATION)
-                .enabled(isWorkingMode)
                 .onClick(e -> networkEditorPanel.getEditorPanel().editorInputHandler().startLinkCreation(
                         new Point2D.Double(this.getRelativeShownLocationX(), this.getRelativeShownLocationY()), VisualNetwork.LinkCreationSourceDirection.CHILD))
                 .build();
@@ -304,7 +302,6 @@ public class NodeContextualMenu extends ContextualMenu {
         if (cutMenuItem == null) {
             cutMenuItem = new LocalizedMenuItem(MenuItemNames.EDIT_CUT_MENUITEM, ActionCommands.CLIPBOARD_CUT.getCommandName());
             cutMenuItem.setIcon(IconBind.CUT_ENABLED.icon());
-            cutMenuItem.setEnabled(networkEditorPanel.getWorkingMode() == NetworkEditorPanel.WorkingMode.EDITION);
             cutMenuItem.addActionListener(listener);
         }
         return cutMenuItem;
@@ -333,7 +330,6 @@ public class NodeContextualMenu extends ContextualMenu {
         if (removeMenuItem == null) {
             removeMenuItem = new LocalizedMenuItem(MenuItemNames.EDIT_REMOVE_MENUITEM, ActionCommands.OBJECT_REMOVAL.getCommandName());
             removeMenuItem.setIcon(IconBind.REMOVE_ENABLED.icon());
-            removeMenuItem.setEnabled(networkEditorPanel.getWorkingMode() == NetworkEditorPanel.WorkingMode.EDITION);
             removeMenuItem.addActionListener(listener);
         }
         return removeMenuItem;
@@ -438,7 +434,6 @@ public class NodeContextualMenu extends ContextualMenu {
         if (removePolicyMenuItem == null) {
             removePolicyMenuItem = new LocalizedMenuItem(MenuItemNames.DECISION_REMOVE_POLICY_MENUITEM,
                                                          ActionCommands.DECISION_REMOVE_POLICY.getCommandName());
-            removePolicyMenuItem.setEnabled(!selectedNode.getNode().getPotentials().isEmpty());
             removePolicyMenuItem.addActionListener(listener);
         }
         return removePolicyMenuItem;

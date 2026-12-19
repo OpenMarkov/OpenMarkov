@@ -144,9 +144,7 @@ public class EvidenceManager {
         this.networkEditorPanel.getNetworkEditorPanel().getMainPanel()
                                .getInferenceToolBar()
                                .setCurrentEvidenceCaseName(this.currentCase);
-        this.networkEditorPanel.getNetworkEditorPanel().getMainPanel()
-                               .getMainPanelMenuAssistant()
-                               .updateOptionsFindingsDependent(this.networkEditorPanel.getNetworkEditorPanel());
+        this.networkEditorPanel.getNetworkEditorPanel().getMainPanel().getMainPanelMenuAssistant().refresh();
     }
     
     /**
@@ -202,9 +200,7 @@ public class EvidenceManager {
             this.networkEditorPanel.getNetworkEditorPanel().getMainPanel()
                                    .getInferenceToolBar()
                                    .setCurrentEvidenceCaseName(this.currentCase);
-            this.networkEditorPanel.getNetworkEditorPanel().getMainPanel()
-                                   .getMainPanelMenuAssistant()
-                                   .updateOptionsFindingsDependent(this.networkEditorPanel.getNetworkEditorPanel());
+            this.networkEditorPanel.getNetworkEditorPanel().getMainPanel().getMainPanelMenuAssistant().refresh();
             this.networkEditorPanel.getVisualNetwork().setSelectedAllNodes(false);
             this.networkEditorPanel.repaint();
         }
@@ -423,9 +419,7 @@ public class EvidenceManager {
                                    .getInferenceToolBar()
                                    .setCurrentEvidenceCaseName(this.currentCase);
             this.networkEditorPanel.getVisualNetwork().setSelectedAllNodes(false);
-            this.networkEditorPanel.getNetworkEditorPanel().getMainPanel()
-                                   .getMainPanelMenuAssistant()
-                                   .updateOptionsFindingsDependent(this.networkEditorPanel.getNetworkEditorPanel());
+            this.networkEditorPanel.getNetworkEditorPanel().getMainPanel().getMainPanelMenuAssistant().refresh();
         }
     }
     
@@ -469,9 +463,7 @@ public class EvidenceManager {
             throw e;
         } finally {
             this.networkEditorPanel.getVisualNetwork().setSelectedAllNodes(false);
-            this.networkEditorPanel.getNetworkEditorPanel().getMainPanel()
-                                   .getMainPanelMenuAssistant()
-                                   .updateOptionsFindingsDependent(this.networkEditorPanel.getNetworkEditorPanel());
+            this.networkEditorPanel.getNetworkEditorPanel().getMainPanel().getMainPanelMenuAssistant().refresh();
             this.networkEditorPanel.repaint();
         }
     }
@@ -568,11 +560,7 @@ public class EvidenceManager {
             visualNode.setPostResolutionFinding(alreadyHasFinding);
             throw e;
         } finally {
-            this.networkEditorPanel.getNetworkEditorPanel().getMainPanel()
-                                   .getMainPanelMenuAssistant()
-                                   .updateOptionsFindingsDependent(this.networkEditorPanel.getNetworkEditorPanel());
-            this.networkEditorPanel.getNetworkEditorPanel().getMainPanel().getMainPanelMenuAssistant()
-                                   .updateOptionsPropagationTypeDependent(this.networkEditorPanel.getNetworkEditorPanel());// ..
+            this.networkEditorPanel.getNetworkEditorPanel().getMainPanel().getMainPanelMenuAssistant().refresh();
             this.networkEditorPanel.repaint();
         }
         
@@ -886,9 +874,7 @@ public class EvidenceManager {
                                    .setCurrentEvidenceCaseName(this.currentCase);
             this.updateNodesFindingState(this.postResolutionEvidence.get(this.currentCase));
         }
-        mainPanelMenuAssistant.updateOptionsEvidenceCasesNavigation(this.networkEditorPanel.getNetworkEditorPanel());
-        mainPanelMenuAssistant.updateOptionsPropagationTypeDependent(this.networkEditorPanel.getNetworkEditorPanel());
-        mainPanelMenuAssistant.updateOptionsFindingsDependent(this.networkEditorPanel.getNetworkEditorPanel());
+        mainPanelMenuAssistant.refresh();
     }
     
 }

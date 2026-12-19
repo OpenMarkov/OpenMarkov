@@ -29,17 +29,17 @@ class TheDecisionTreeIsOfferedOnlyForNetworksThatHaveOneTest {
 
     @Test
     void anInfluenceDiagramAndADecisionAnalysisNetworkOfferIt() {
-        assertTrue(MainPanelMenuAssistant.canShowDecisionTree(new ProbNet(InfluenceDiagramType.getUniqueInstance())));
-        assertTrue(MainPanelMenuAssistant.canShowDecisionTree(new ProbNet(DecisionAnalysisNetworkType.getUniqueInstance())));
+        assertTrue(CommandRules.canShowDecisionTree(new ProbNet(InfluenceDiagramType.getUniqueInstance())));
+        assertTrue(CommandRules.canShowDecisionTree(new ProbNet(DecisionAnalysisNetworkType.getUniqueInstance())));
     }
 
     @Test
     void aMarkovInfluenceDiagramDoesNotOfferIt() {
-        assertFalse(MainPanelMenuAssistant.canShowDecisionTree(new ProbNet(MIDType.getUniqueInstance())));
+        assertFalse(CommandRules.canShowDecisionTree(new ProbNet(MIDType.getUniqueInstance())));
     }
 
     @Test
     void aBayesianNetworkDoesNotOfferIt() {
-        assertFalse(MainPanelMenuAssistant.canShowDecisionTree(new ProbNet(BayesianNetworkType.getUniqueInstance())));
+        assertFalse(CommandRules.canShowDecisionTree(new ProbNet(BayesianNetworkType.getUniqueInstance())));
     }
 }

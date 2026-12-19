@@ -1,0 +1,196 @@
+The options of each contextual menu: M enabled, m disabled, then its command and its text.
+
+Bayesian network, edition mode: the network
+  M (menu)                              Add
+      M Edit.Mode.Chance                    Chance node
+      m Edit.Mode.Decision                  Decision node
+      m Edit.Mode.Utility                   Utility node
+      m Edit.Mode.Event                     Event node
+  m ClipboardPaste                      Paste
+  M NetworkProperties                   Network properties...
+
+Bayesian network, edition mode: a node
+  M ClipboardCut                        Cut
+  M ClipboardCopy                       Copy
+  M ObjectRemoval                       Remove
+  M Edit.Mode.Link                      Create link (parent)
+  M Edit.Mode.Link                      Create link (child)
+  m AbsorbNode                          Absorb this node
+  m AbsorbParents                       Absorb parents
+  M NodeProperties                      Node properties...
+  M NodePotential                       Edit probability ...
+  M NodeAddFinding                      Add Finding
+  m NodeRemoveFinding                   Remove Finding
+
+Bayesian network, edition mode: a link
+  M ObjectRemoval                       Remove
+  m LinkRestrictionEditProperties       Add restrictions
+  m LinkRestrictionDisableProperties    Remove restrictions
+  m RevelationArcProperties             Edit revelation conditions
+  M InvertLinkAndUpdatePotentials       Invert link
+
+Bayesian network, edition mode, after copying a node: the network
+  M (menu)                              Add
+      M Edit.Mode.Chance                    Chance node
+      m Edit.Mode.Decision                  Decision node
+      m Edit.Mode.Utility                   Utility node
+      m Edit.Mode.Event                     Event node
+  M ClipboardPaste                      Paste
+  M NetworkProperties                   Network properties...
+
+Bayesian network, inference mode: the network
+  M (menu)                              Add
+      m Edit.Mode.Chance                    Chance node
+      m Edit.Mode.Decision                  Decision node
+      m Edit.Mode.Utility                   Utility node
+      m Edit.Mode.Event                     Event node
+  m ClipboardPaste                      Paste
+  M NetworkProperties                   Network properties...
+
+Bayesian network, inference mode: a node
+  m ClipboardCut                        Cut
+  M ClipboardCopy                       Copy
+  m ObjectRemoval                       Remove
+  m Edit.Mode.Link                      Create link (parent)
+  m Edit.Mode.Link                      Create link (child)
+  M NodeProperties                      Node properties...
+  M NodePotential                       View probability ...
+  m NodeExpansion                       Expand node(s)
+  M NodeContraction                     Contract node(s)
+  M NodeAddFinding                      Add Finding
+  m NodeRemoveFinding                   Remove Finding
+
+Bayesian network, inference mode: a link
+  m ObjectRemoval                       Remove
+  m LinkRestrictionEditProperties       Add restrictions
+  m LinkRestrictionDisableProperties    Remove restrictions
+  m RevelationArcProperties             Edit revelation conditions
+  m InvertLinkAndUpdatePotentials       Invert link
+
+influence diagram, edition mode: the network
+  M (menu)                              Add
+      M Edit.Mode.Chance                    Chance node
+      M Edit.Mode.Decision                  Decision node
+      M Edit.Mode.Utility                   Utility node
+      m Edit.Mode.Event                     Event node
+  M ClipboardPaste                      Paste
+  M NetworkProperties                   Network properties...
+
+influence diagram, edition mode: a chance node
+  M ClipboardCut                        Cut
+  M ClipboardCopy                       Copy
+  M ObjectRemoval                       Remove
+  M Edit.Mode.Link                      Create link (parent)
+  M Edit.Mode.Link                      Create link (child)
+  m AbsorbNode                          Absorb this node
+  M NodeProperties                      Node properties...
+  M NodePotential                       Edit probability ...
+  M NodeAddFinding                      Add Finding
+  m NodeRemoveFinding                   Remove Finding
+
+influence diagram, edition mode: a decision
+  M ClipboardCut                        Cut
+  M ClipboardCopy                       Copy
+  M ObjectRemoval                       Remove
+  M Edit.Mode.Link                      Create link (parent)
+  M Edit.Mode.Link                      Create link (child)
+  m AbsorbNode                          Absorb this node
+  m AbsorbParents                       Absorb parents
+  M NodeProperties                      Node properties...
+  M ImposePolicy                        Impose policy
+  m RemovePolicy                        Remove policy
+  M NodeAddFinding                      Add Finding
+  m NodeRemoveFinding                   Remove Finding
+
+influence diagram, edition mode: a utility
+  M ClipboardCut                        Cut
+  M ClipboardCopy                       Copy
+  M ObjectRemoval                       Remove
+  M Edit.Mode.Link                      Create link (parent)
+  M Edit.Mode.Link                      Create link (child)
+  m AbsorbNode                          Absorb this node
+  m AbsorbParents                       Absorb parents
+  M NodeProperties                      Node properties...
+  M NodePotential                       Edit utility ...
+  m NodeAddFinding                      Add Finding
+  m NodeRemoveFinding                   Remove Finding
+
+influence diagram, edition mode: a link
+  M ObjectRemoval                       Remove
+  m LinkRestrictionEditProperties       Add restrictions
+  m LinkRestrictionDisableProperties    Remove restrictions
+  m RevelationArcProperties             Edit revelation conditions
+  m InvertLinkAndUpdatePotentials       Invert link
+
+influence diagram, inference mode: a decision
+  m ClipboardCut                        Cut
+  M ClipboardCopy                       Copy
+  m ObjectRemoval                       Remove
+  m Edit.Mode.Link                      Create link (parent)
+  m Edit.Mode.Link                      Create link (child)
+  M NodeProperties                      Node properties...
+  m NodeExpansion                       Expand node(s)
+  M NodeContraction                     Contract node(s)
+  M ShowExpectedUtility                 Show expected utility
+  M ShowOptimalPolicy                   Show optimal policy
+  M NodeAddFinding                      Add Finding
+  m NodeRemoveFinding                   Remove Finding
+
+influence diagram, inference mode: a utility
+  m ClipboardCut                        Cut
+  M ClipboardCopy                       Copy
+  m ObjectRemoval                       Remove
+  m Edit.Mode.Link                      Create link (parent)
+  m Edit.Mode.Link                      Create link (child)
+  M NodeProperties                      Node properties...
+  M NodePotential                       View utility ...
+  m NodeExpansion                       Expand node(s)
+  M NodeContraction                     Contract node(s)
+  m NodeAddFinding                      Add Finding
+  m NodeRemoveFinding                   Remove Finding
+
+Markov influence diagram, edition mode: the network
+  M (menu)                              Add
+      M Edit.Mode.Chance                    Chance node
+      M Edit.Mode.Decision                  Decision node
+      M Edit.Mode.Utility                   Utility node
+      m Edit.Mode.Event                     Event node
+  M ClipboardPaste                      Paste
+  M NetworkProperties                   Network properties...
+  M CostEffectiveness.TemporalEvolutionByCriterionTemporal evolution by criterion 
+  M CostEffectiveness.ExpandNetwork     Expand Network
+
+Markov influence diagram, edition mode: a temporal node
+  M ClipboardCut                        Cut
+  M ClipboardCopy                       Copy
+  M ObjectRemoval                       Remove
+  M Edit.Mode.Link                      Create link (parent)
+  M Edit.Mode.Link                      Create link (child)
+  m AbsorbNode                          Absorb this node
+  m AbsorbParents                       Absorb parents
+  M Temporal.Evolution                  Temporal Evolution
+  M Edit.NextSliceNode                  Create node in next slice
+  M NodeProperties                      Node properties...
+  M NodePotential                       Edit probability ...
+  m NodeAddFinding                      Add Finding
+  m NodeRemoveFinding                   Remove Finding
+
+decision analysis network, edition mode: a decision
+  M ClipboardCut                        Cut
+  M ClipboardCopy                       Copy
+  M ObjectRemoval                       Remove
+  M Edit.Mode.Link                      Create link (parent)
+  M Edit.Mode.Link                      Create link (child)
+  M AbsorbNode                          Absorb this node
+  M NodeProperties                      Node properties...
+  M ImposePolicy                        Impose policy
+  m RemovePolicy                        Remove policy
+  M NodeAddFinding                      Add Finding
+  m NodeRemoveFinding                   Remove Finding
+
+decision analysis network, edition mode: a link
+  M ObjectRemoval                       Remove
+  M LinkRestrictionEditProperties       Add restrictions
+  m LinkRestrictionDisableProperties    Remove restrictions
+  m RevelationArcProperties             Edit revelation conditions
+  m InvertLinkAndUpdatePotentials       Invert link

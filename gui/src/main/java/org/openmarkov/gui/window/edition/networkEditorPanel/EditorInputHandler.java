@@ -636,10 +636,8 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
             }
             visualNetwork.setSelectionOfElement(selectedElement, true);
         } else {
-            boolean canBeExpanded = this.networkEditorPanel.getNetworkEditorPanel()
-                                                           .getProbNet()
-                                                           .thereAreTemporalNodes();
-            contextualMenu = this.contextualMenuFactory.getNetworkContextualMenu(canBeExpanded);
+            contextualMenu = this.contextualMenuFactory.getNetworkContextualMenu(
+                    this.networkEditorPanel.getNetworkEditorPanel());
         }
         contextualMenu.show(this.networkEditorPanel, e.getX(), e.getY());
     }

@@ -3,35 +3,25 @@ package org.openmarkov.gui.action;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
-import org.openmarkov.gui.graphic.VisualLink;
-import org.openmarkov.gui.graphic.VisualNetwork;
-
-import java.util.List;
+import org.openmarkov.core.model.network.ProbNet;
 
 /**
- * Edit that removes the restriction potential of the first selected link.
+ * Edit that removes the restriction potential of a link.
  */
 public class RemoveLinkRestrictionEdit extends PNEdit {
 
-    private final VisualNetwork visualNetwork;
-    final List<VisualLink> links;
+    private final Link<Node> link;
 
     /**
-     * Creates a new edit that will remove the restriction potential from the first selected link.
-     *
-     * @param visualNetwork the visual network containing the selected links; at least one link must be selected
+     * Creates a new edit that will remove the restriction potential of {@code link}, a link of {@code probNet}.
      */
-    public RemoveLinkRestrictionEdit(VisualNetwork visualNetwork) {
-        super(visualNetwork.getNetwork());
-        this.visualNetwork = visualNetwork;
-        this.links = visualNetwork.getSelectedLinks();
+    public RemoveLinkRestrictionEdit(ProbNet probNet, Link<Node> link) {
+        super(probNet);
+        this.link = link;
     }
 
     @Override
     protected void doEdit() {
-        if (!links.isEmpty()) {
-            Link<Node> link = links.getFirst().getLink();
-            link.setRestrictionsPotential(null);
-        }
+        this.link.setRestrictionsPotential(null);
     }
 }

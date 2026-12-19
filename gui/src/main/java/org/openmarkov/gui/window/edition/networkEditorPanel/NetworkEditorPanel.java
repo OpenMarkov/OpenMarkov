@@ -912,10 +912,6 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     private String networkFile = null;
 
     /**
-     * Indicates if the network has been modified.
-     */
-    private boolean modified = false;
-    /**
      * This variable indicates in which mode is the network currently working It
      * is initially set to Edition Mode
      */
@@ -958,44 +954,32 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * Returns the modification state of the network.
-     *
-     * @return true if the network has been modified; otherwise, false.
+     * Returns whether the network has been edited since it was last saved, as its edit history says.
      */
     public boolean getModified() {
-        return modified;
+        return this.getProbNet().getPNESupport().networkIsModified();
     }
 
-    /** Adds an action that runs every time the modification state is set, and after saving. */
+    /** Adds an action that runs after every edit, undo or redo of the network, and after saving it. */
     public void addOnModification(Consumer<NetworkEditorPanel> action) {
         this.onModificationListener.add(action);
     }
 
-    /**
-     * Sets the modification state of the network to a new value and runs the
-     * actions added with {@link #addOnModification(Consumer)}.
-     *
-     * @param value new value of the modification state of the network.
-     */
-    public void setModified(boolean value) {
-        modified = value;
+    private void tellTheNetworkMayHaveChanged() {
         for (Consumer<NetworkEditorPanel> onModification : this.onModificationListener) {
             onModification.accept(this);
         }
     }
-
+    
     /**
-     * Marks the network as saved: records the save in the edit history, clears the modification state and runs the
-     * actions added with {@link #addOnModification(Consumer)}.
+     * Marks the network as saved: records the save in the edit history and runs the actions added with
+     * {@link #addOnModification(Consumer)}.
      */
     public void onSave() {
         this.getProbNet().getPNESupport().onSave();
-        modified = false;
-        for (Consumer<NetworkEditorPanel> onModification : this.onModificationListener) {
-            onModification.accept(this);
-        }
+        tellTheNetworkMayHaveChanged();
     }
-
+    
     /**
      * Returns {@code null}: nothing sets this file name. The file or address of
      * the network is given by {@link #source()}.
@@ -1234,7 +1218,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     @Override
     public void afterEditExecutes(PNEdit edit) {
         this.repaint();
-        this.setModified(this.getProbNet().getPNESupport().networkIsModified());
+        tellTheNetworkMayHaveChanged();
     }
 
     @Override
@@ -1245,13 +1229,13 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     @Override
     public void afterUndoingEdit(PNEdit edit) {
         this.repaint();
-        this.setModified(this.getProbNet().getPNESupport().networkIsModified());
+        tellTheNetworkMayHaveChanged();
     }
 
     @Override
     public void afterRedoingEdit(PNEdit edit) {
         this.repaint();
-        this.setModified(this.getProbNet().getPNESupport().networkIsModified());
+        tellTheNetworkMayHaveChanged();
     }
 
     /**
@@ -1364,11 +1348,10 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
     
     /**
-     * Closes the panel without asking whether to save its network: takes it out of the open networks, removes its tab,
-     * closes its decision tree windows and runs the actions added with {@link #onNetworkClose(Consumer)}.
+     * Closes the panel without asking whether to save its network: removes its tab, closes its decision tree windows
+     * and runs the actions added with {@link #onNetworkClose(Consumer)}.
      */
     public void closeWithoutAsking() {
-        MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().getNetworkEditorPanels().remove(this);
         super.close();
         new ArrayList<>(this.decisionTreeEditors).forEach(DecisionTreeEditor::close);
         this.onNetworkClose.forEach(action -> action.accept(this));

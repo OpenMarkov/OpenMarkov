@@ -94,12 +94,10 @@ import java.util.List;
 public class NetworkFileHandler {
     
     private final MainPanel mainPanel;
-    private final List<NetworkEditorPanel> networkPanels;
     private final StringDatabase stringDatabase;
     
-    NetworkFileHandler(MainPanel mainPanel, List<NetworkEditorPanel> networkPanels, StringDatabase stringDatabase) {
+    NetworkFileHandler(MainPanel mainPanel, StringDatabase stringDatabase) {
         this.mainPanel = mainPanel;
-        this.networkPanels = networkPanels;
         this.stringDatabase = stringDatabase;
     }
     
@@ -131,12 +129,11 @@ public class NetworkFileHandler {
         newNetwork.getPNESupport().setWithUndo(true);
         newNetwork.getPNESupport().removeDoneEdits();
         this.createNewFrame(newNetwork, null);
-        newNetwork.getPNESupport().addListener(mainPanel.getMainPanelMenuAssistant());
     }
     
     /**
      * Opens {@code probNet} in a new tab, selects it and updates the menus for it; {@code networkFile}, if not
-     * {@code null}, is the file the network comes from. The editor is added to {@link #getNetworkEditorPanels()}.
+     * {@code null}, is the file the network comes from.
      *
      * @return the editor of the new tab
      */
@@ -146,16 +143,12 @@ public class NetworkFileHandler {
         if (networkFile != null) {
             networkPanel.setSource(new NetworkEditorPanel.NetworkSource.SourceFile(new File(networkFile)));
         }
-        probNet.getPNESupport().addListener(mainPanel.getMainPanelMenuAssistant());
         mainPanel.addCloseableTab(probNet.getName(), networkPanel);
         mainPanel.getTabPanels().setSelectedComponent(networkPanel);
         networkPanel.setContextualMenuFactory(mainPanel.getContextualMenuFactory());
         networkPanel.getEditorPanel().getVisualNetwork().addSelectionListener(mainPanel.getMainPanelMenuAssistant());
-        mainPanel.getMainPanelMenuAssistant().updateOptionsNewNetworkOpen();
-        mainPanel.getMainPanelMenuAssistant().updateOptionsNetworkDependent(networkPanel);
-        mainPanel.getInferenceToolBar().setCurrentEvidenceCaseName(networkPanel.getCurrentCase());
+        mainPanel.getMainPanelMenuAssistant().refresh();
         networkPanel.requestFocusInWindow();
-        networkPanels.add(networkPanel);
         return networkPanel;
     }
     
@@ -208,7 +201,6 @@ public class NetworkFileHandler {
                     new ProbNetInfo(new ProbNet(), new ArrayList<>(), new PGMXReader(), new PGMXWriter_1_0());
         };
         ProbNet netReadFrom = probNetInfo.probNet();
-        netReadFrom.getPNESupport().addListener(mainPanel.getMainPanelMenuAssistant());
         netReadFrom.getPNESupport().setWithUndo(true);
         netReadFrom.setName((switch (source) {
             case NetworkEditorPanel.NetworkSource.SourceFile sourceFile -> sourceFile.file().getName();
@@ -455,7 +447,7 @@ public class NetworkFileHandler {
         networkPanel.setSource(sourceFile);
         networkPanel.getProbNet().setName(sourceFile.file().getName());
         
-        mainPanel.getMainPanelMenuAssistant().updateOptionsNetworkSaved();
+        mainPanel.getMainPanelMenuAssistant().refresh();
         LastOpenFiles.setLastSource(sourceFile);
         UserPreferences.LATEST_SAVED_DIRECTORY.set(new File(fileName).getAbsoluteFile());
         OpenMarkovLogger.LOGGER.debug(stringDatabase.getString("NetworkSaved.Text"));
@@ -502,13 +494,6 @@ public class NetworkFileHandler {
     
     // ── Close ─────────────────────────────────────────────────────
     
-    /** Closes the selected tab as the close button of the tab does. */
-    void closeCurrentTab() {
-        if (mainPanel.getTabPanels().getSelectedComponent() instanceof EditorPanel editor) {
-            editor.close();
-        }
-    }
-    
     /** Does what {@link MainPanelListenerAssistant#networkCanBeClosed} says. */
     boolean networkCanBeClosed(NetworkEditorPanel networkPanel) throws WriterException {
         return requestUserToSaveNetworkIfNeccesary(networkPanel);
@@ -531,6 +516,20 @@ public class NetworkFileHandler {
             case CommonOptions.YesNoCancel.NO -> true;
             case CommonOptions.YesNoCancel.CANCEL -> false;
         };
+    }
+    
+    /**
+     * Asks the user whether to save each network with unsaved changes, without closing any.
+     *
+     * @return {@code false} as soon as the user cancels a question or a network that was to be saved is not
+     */
+    public boolean askToSaveEveryNetwork() throws WriterException {
+        for (NetworkEditorPanel networkPanel : this.mainPanel.getNetworkEditors()) {
+            if (!requestUserToSaveNetworkIfNeccesary(networkPanel)) {
+                return false;
+            }
+        }
+        return true;
     }
     
     /**
@@ -680,10 +679,6 @@ public class NetworkFileHandler {
     }
     
     // ── Helpers ───────────────────────────────────────────────────
-    
-    List<NetworkEditorPanel> getNetworkEditorPanels() {
-        return networkPanels;
-    }
     
     private static String getDirectoryFileName(String fileName) {
         return (new File(fileName)).getAbsolutePath();

@@ -95,15 +95,18 @@ public class ExpansionThresholdComboBox extends JComboBox implements ItemListene
 	}
 
 	/**
-	 * When the selected value differs from the current one, makes it the current value and sends
+	 * When the user selects a value that differs from the current one, makes it the current value and sends
 	 * {@link ActionCommands#SET_NEW_EXPANSION_THRESHOLD} to the listener, with the new value as the source.
 	 *
 	 * @param e event information.
 	 */
 	@Override public void itemStateChanged(ItemEvent e) {
+		if (e.getStateChange() != ItemEvent.SELECTED) {
+			return;
+		}
 		double newValue = (Double) e.getItem();
         if (newValue != currentValue) {
-			setExpansionThreshold(newValue);
+			currentValue = newValue;
             listener.actionPerformed(new ActionEvent(newValue, 0, ActionCommands.SET_NEW_EXPANSION_THRESHOLD.getCommandName()));
 		}
 	}
@@ -118,15 +121,15 @@ public class ExpansionThresholdComboBox extends JComboBox implements ItemListene
 	}
 
 	/**
-	 * Selects the value rounded down, if it is between 0 and 10; otherwise nothing changes. Once the combo box is
-	 * built, a change of value is also sent to the listener, as {@link #itemStateChanged} does.
+	 * Shows the value rounded down, if it is between 0 and 10; otherwise nothing changes. Nothing is sent to the
+	 * listener.
 	 *
 	 * @param value new value for the Expansion Threshold.
 	 */
 	public void setExpansionThreshold(double value) {
 		if ((value >= 0.0) && (value <= 10.0)) {
-			comboModel.setSelectedItem(Math.floor(value));
-			currentValue = (Double) comboModel.getSelectedItem();
+			currentValue = Math.floor(value);
+			comboModel.setSelectedItem(currentValue);
 		}
 	}
 

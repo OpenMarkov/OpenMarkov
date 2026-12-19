@@ -7,13 +7,13 @@
 
 package org.openmarkov.gui.menutoolbar.menu;
 
-import org.openmarkov.core.localize.LocaleChangeEvent;
-import org.openmarkov.core.localize.LocaleChangeListener;
-import org.openmarkov.core.localize.StringDatabase;
+import org.openmarkov.gui.window.WindowSituation;
+import org.openmarkov.gui.window.CommandListener;
+import org.openmarkov.gui.window.CommandRules;
+import javax.swing.JMenu;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.layout.radial.RadialLayout;
 import org.openmarkov.gui.layout.radial.RadialPanel;
-import org.openmarkov.gui.localize.UpdateLocalizationInComponents;
 import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.menutoolbar.common.MenuToolBarBasic;
 import org.openmarkov.gui.menutoolbar.common.MenuToolBarBasicImpl;
@@ -41,15 +41,14 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Base of the contextual menus of the application. Its options are found by their action commands, it follows the
- * changes of language, and {@link #show} can show it as a ring of icon buttons while the user keeps the right button
- * pressed.
+ * Base of the contextual menus of the application. Its options are found by their action commands, and
+ * {@link #show} can show it as a ring of icon buttons while the user keeps the right button pressed.
  *
  * @author jmendoza
  * @author jlgozalo
  * @version 1.1
  */
-public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBasic, LocaleChangeListener {
+public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBasic {
     
     /**
      * Serialization ID
@@ -61,20 +60,32 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
     protected final ActionListener listener;
     
     /**
-     * Creates the menu and registers it to follow the changes of language.
+     * The situation the options of this menu act on.
+     */
+    private WindowSituation situation;
+    
+    /**
+     * Creates the menu.
      *
      * @param newListener listener that listen to the user's actions.
      */
     protected ContextualMenu(ActionListener newListener) {
         super();
         listener = newListener;
-        StringDatabase.getUniqueInstance().addLocaleChangeListener(this);
+    }
+    
+    /**
+     * Creates a menu whose options are commands of the main window: {@code commands} carries them out on the
+     * situation given to {@link #setSituation}.
+     */
+    protected ContextualMenu(CommandListener commands) {
+        super();
+        listener = event -> commands.run(event, this.situation);
     }
     
     protected ContextualMenu() {
         super();
         this.listener = null;
-        StringDatabase.getUniqueInstance().addLocaleChangeListener(this);
     }
     
     /**
@@ -292,15 +303,6 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
     }
     
     /**
-     * process a change in the String Resource Locale, settings all the labels
-     * menus, and strings in the component to the new selected language
-     */
-    @Override public void processLocaleChange(LocaleChangeEvent event) {
-        UpdateLocalizationInComponents.allComponentsUpdateSetText(this);
-        repaint();
-    }
-    
-    /**
      * Changes the text of a menu item
      *
      * @param actionCommand action command that identifies the option.
@@ -313,4 +315,31 @@ public abstract class ContextualMenu extends JPopupMenu implements MenuToolBarBa
         
     }
     
+
+    /**
+     * Sets the situation the options of this menu act on, enables each option whose command has a rule as the rule
+     * says for it, and sets the texts that depend on it.
+     */
+    protected void setSituation(WindowSituation situation) {
+        this.situation = situation;
+        follow(getComponents(), situation);
+    }
+
+    private static void follow(Component[] components, WindowSituation situation) {
+        for (Component component : components) {
+            if (component instanceof JMenu menu) {
+                follow(menu.getMenuComponents(), situation);
+            } else if (component instanceof JMenuItem item) {
+                ActionCommands command = ActionCommands.of(item.getActionCommand());
+                if (command != null && CommandRules.commands().contains(command)) {
+                    item.setEnabled(CommandRules.isOffered(command, situation));
+                }
+                if (command == ActionCommands.EDIT_POTENTIAL) {
+                    item.setText(CommandRules.potentialText(situation));
+                } else if (command == ActionCommands.NODE_ADD_FINDING) {
+                    item.setText(CommandRules.findingText(situation));
+                }
+            }
+        }
+    }
 }

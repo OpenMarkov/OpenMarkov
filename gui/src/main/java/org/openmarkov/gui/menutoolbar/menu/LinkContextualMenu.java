@@ -21,8 +21,11 @@ import org.openmarkov.gui.graphic.VisualLink;
 import org.openmarkov.gui.localize.LocalizedMenuItem;
 import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.menutoolbar.common.MenuItemNames;
+import org.openmarkov.gui.window.CommandListener;
+import org.openmarkov.gui.window.WindowSituation;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
+import java.util.List;
 import javax.swing.*;
 import java.awt.event.ActionListener;
 
@@ -83,7 +86,7 @@ class LinkContextualMenu extends ContextualMenu {
      * @param panel        the editor panel whose working mode decides which options are enabled
      * @param selectedLink the selected link
      */
-    public LinkContextualMenu(ActionListener newListener, VisualLink selectedLink, NetworkEditorPanel panel) {
+    public LinkContextualMenu(CommandListener newListener, VisualLink selectedLink, NetworkEditorPanel panel) {
         super(newListener);
         link = selectedLink.getLink();
         boolean linkRestrictionEnabled = LinkRestrictionValidator.validate(link);
@@ -116,9 +119,7 @@ class LinkContextualMenu extends ContextualMenu {
                 setOptionEnabled(ActionCommands.INVERT_LINK_AND_UPDATE_POTENTIALS, false);
             }
         }
-        
-        
-        
+        setSituation(WindowSituation.of(panel.getNetworkEditorPanel()).clickedOn(selectedLink));
     }
     
     /**

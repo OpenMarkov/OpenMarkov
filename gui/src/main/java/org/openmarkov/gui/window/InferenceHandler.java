@@ -78,34 +78,33 @@ class InferenceHandler {
      * @throws ConstraintViolatedException if the network breaks a constraint of its type
      * @throws ThereIsNoPotentialInNodeException if a node that is not a decision has no potential
      */
-    void toggleWorkingMode() throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
-        if (getCurrentNetworkEditorPanel().getWorkingMode() == NetworkEditorPanel.WorkingMode.EDITION) {
+    void toggleWorkingMode(NetworkEditorPanel networkPanel) throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
+        if (networkPanel.getWorkingMode() == NetworkEditorPanel.WorkingMode.EDITION) {
             // A network that breaks the constraints of its type is not evaluated (error 37 of the pending list): the
             // message says which
-            getCurrentNetworkEditorPanel().getProbNet().checkConstraints();
+            networkPanel.getProbNet().checkConstraints();
         }
-       emptyPotentialChecker();
-        NetworkEditorPanel.WorkingMode currentWorkingMode = getCurrentNetworkEditorPanel().getWorkingMode();
+        emptyPotentialChecker(networkPanel.getProbNet());
+        NetworkEditorPanel.WorkingMode currentWorkingMode = networkPanel.getWorkingMode();
         NetworkEditorPanel.WorkingMode newWorkingMode = switch (currentWorkingMode) {
             case EDITION -> NetworkEditorPanel.WorkingMode.INFERENCE;
             case INFERENCE -> NetworkEditorPanel.WorkingMode.EDITION;
         };
-        setWorkingMode(currentWorkingMode, newWorkingMode);
+        setWorkingMode(networkPanel, currentWorkingMode, newWorkingMode);
     }
     
     /**
-     * Puts the network editor of the selected tab in {@code newWorkingMode} and updates the toolbars and menus. When
+     * Puts {@code networkPanel} in {@code newWorkingMode} and updates the toolbars and menus. When
      * going from edition to inference mode with a temporal or multicriteria network, first shows the inference options
      * dialog; if the user cancels it, the editor stays in edition mode. In inference mode, the probabilities and
-     * utilities of the nodes are computed. The editor changes its mode only if the list of network editors of the
-     * {@link NetworkFileHandler} is not empty.
+     * utilities of the nodes are computed.
      */
-    void setWorkingMode(NetworkEditorPanel.WorkingMode currentWorkingMode, NetworkEditorPanel.WorkingMode newWorkingMode) throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
+    void setWorkingMode(NetworkEditorPanel networkPanel, NetworkEditorPanel.WorkingMode currentWorkingMode, NetworkEditorPanel.WorkingMode newWorkingMode) throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         boolean performInference = true;
         boolean isTemporal;
         boolean isMulticriteria = false;
 
-        ProbNet probNet = getCurrentNetworkEditorPanel().getProbNet();
+        ProbNet probNet = networkPanel.getProbNet();
 
         isTemporal = !probNet.hasConstraintOfClass(OnlyAtemporalVariables.class);
         if (probNet.getDecisionCriteria() != null && probNet.getDecisionCriteria().size() > 1) {
@@ -123,13 +122,9 @@ class InferenceHandler {
             }
         }
 
-        mainPanel.changeWorkingModeButton(newWorkingMode);
-        if (!fileHandler.getNetworkEditorPanels().isEmpty()) {
-            getCurrentNetworkEditorPanel().setWorkingMode(newWorkingMode);
-            mainPanel.updateFor(getCurrentNetworkEditorPanel());
-        }
-        getCurrentNetworkEditorPanel().setSelectedAllObjects(false);
-        mainPanel.getMainPanelMenuAssistant().updateOptionsNetworkDependent(getCurrentNetworkEditorPanel());
+        networkPanel.setWorkingMode(newWorkingMode);
+        networkPanel.setSelectedAllObjects(false);
+        mainPanel.getMainPanelMenuAssistant().refresh();
 
         try {
             if (performInference) {
@@ -137,55 +132,32 @@ class InferenceHandler {
                     case EDITION -> {
                     }
                     case INFERENCE -> {
-                        getCurrentNetworkEditorPanel().updateIndividualProbabilitiesAndUtilities();
+                        networkPanel.updateIndividualProbabilitiesAndUtilities();
                         mainPanel.getInferenceToolBar()
-                                 .setCurrentEvidenceCaseName(getCurrentNetworkEditorPanel().getCurrentCase());
+                                 .setCurrentEvidenceCaseName(networkPanel.getCurrentCase());
                     }
                 }
             }
         } finally {
-            getCurrentNetworkEditorPanel().updateNodesExpansionState(newWorkingMode);
+            networkPanel.updateNodesExpansionState(newWorkingMode);
         }
-        mainPanel.getMainPanelMenuAssistant().updateOptionsNewWorkingMode(newWorkingMode, getCurrentNetworkEditorPanel());
-        mainPanel.getMainMenu().reInitialize();
+        mainPanel.getMainPanelMenuAssistant().refresh();
         SwingUtilities.invokeLater(MainGUI.INSTANCE::revalidate);
     }
-    void setNewExpansionThreshold(Double newValue) {
-        getCurrentNetworkEditorPanel().setExpansionThreshold(newValue);
-        getCurrentNetworkEditorPanel().setSelectedAllNodes(false);
-        mainPanel.getMainPanelMenuAssistant()
-                 .updateOptionsNewWorkingMode(NetworkEditorPanel.WorkingMode.INFERENCE, getCurrentNetworkEditorPanel());
-        getCurrentNetworkEditorPanel().updateNodesExpansionState(NetworkEditorPanel.WorkingMode.INFERENCE);
-    }
-
-    // ── Evidence cases ────────────────────────────────────────────
-    
-    /**
-     * Carries out, on the network editor of the selected tab, the evidence case action named by {@code command} (the
-     * name of a constant of {@link ActionCommands}, such as {@code "GO_TO_NEXT_EVIDENCE_CASE"}), and updates the menus.
-     * An unknown name only updates the menus.
-     */
-    void evidenceCasesNavigationOption(String command) throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
-        switch (command) {
-            case "CREATE_NEW_EVIDENCE_CASE" -> getCurrentNetworkEditorPanel().createNewEvidenceCase();
-            case "GO_TO_FIRST_EVIDENCE_CASE" -> getCurrentNetworkEditorPanel().goToFirstEvidenceCase();
-            case "GO_TO_PREVIOUS_EVIDENCE_CASE" -> getCurrentNetworkEditorPanel().goToPreviousEvidenceCase();
-            case "GO_TO_NEXT_EVIDENCE_CASE" -> getCurrentNetworkEditorPanel().goToNextEvidenceCase();
-            case "GO_TO_LAST_EVIDENCE_CASE" -> getCurrentNetworkEditorPanel().goToLastEvidenceCase();
-            case "CLEAR_OUT_ALL_EVIDENCE_CASES" -> getCurrentNetworkEditorPanel().clearOutAllEvidenceCases();
-        }
-        mainPanel.getMainPanelMenuAssistant().updateOptionsEvidenceCasesNavigation(getCurrentNetworkEditorPanel());
-        mainPanel.getMainPanelMenuAssistant().updateOptionsPropagationTypeDependent(getCurrentNetworkEditorPanel());
+    void setNewExpansionThreshold(NetworkEditorPanel networkPanel, Double newValue) {
+        networkPanel.setExpansionThreshold(newValue);
+        networkPanel.setSelectedAllNodes(false);
+        networkPanel.updateNodesExpansionState(NetworkEditorPanel.WorkingMode.INFERENCE);
+        mainPanel.getMainPanelMenuAssistant().refresh();
     }
 
     // ── Propagation & inference options ───────────────────────────
 
-    void setPropagationOptions() {
-        NetworkEditorPanel networkPanel = getCurrentNetworkEditorPanel();
+    void setPropagationOptions(NetworkEditorPanel networkPanel) {
         new PropagationOptionsDialog(ComponentUtilities.getOwner(networkPanel.getEditorPanel()), networkPanel.getEditorPanel(),
                                      networkPanel.getMainPanel().getInferenceToolBar())
                 .setVisible(true);
-        mainPanel.getMainPanelMenuAssistant().updatePropagateEvidenceButton();
+        mainPanel.getMainPanelMenuAssistant().refresh();
     }
 
     /**
@@ -201,14 +173,16 @@ class InferenceHandler {
     // ── Network expansion ─────────────────────────────────────────
 
     /**
-     * Unless the user cancels the inference options dialog, opens in a new tab the influence diagram that expands
-     * {@code probNet}, a Markov influence diagram, with the findings of {@code preResolutionEvidence} on its variables
-     * as evidence. If the network of the selected tab comes from a file, the new tab is given, as its file, one in the
-     * same folder named after that file; nothing is written.
+     * Unless the user cancels the inference options dialog, opens in a new tab the influence diagram that expands the
+     * network of {@code networkPanelMID}, a Markov influence diagram, with its pre-resolution findings as evidence. If
+     * the network comes from a file, the new tab is given, as its file, one in the same folder named after that file;
+     * nothing is written.
      */
-    void expandNetwork(ProbNet probNet, EvidenceCase preResolutionEvidence) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, ThereIsNoPotentialInNodeException {
-        emptyPotentialChecker();
-        NetworkEditorPanel networkPanelMID = getCurrentNetworkEditorPanel();
+    void expandNetwork(NetworkEditorPanel networkPanelMID) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, ThereIsNoPotentialInNodeException {
+        ProbNet probNet = networkPanelMID.getProbNet();
+        EvidenceCase preResolutionEvidence = networkPanelMID.getEditorPanel().getEvidenceManager()
+                                                            .getPreResolutionEvidence();
+        emptyPotentialChecker(probNet);
         InferenceOptionsDialog costEffectivenessDialog = new InferenceOptionsDialog(probNet,
                                                                                     ComponentUtilities.getOwner(mainPanel), null);
         costEffectivenessDialog.getMulticriteriaPanel().setEnabled(false);
@@ -222,8 +196,6 @@ class InferenceHandler {
                 TemporalNetOperations.expandNetwork(probNet, preResolutionEvidence, fileName);
         
         NetworkEditorPanel networkPanel = fileHandler.createNewFrame(expanded.probNet(), null);
-        mainPanel.getMainPanelMenuAssistant()
-                 .setOptionEnabled(ActionCommands.SAVE_OPEN_NETWORK.getCommandName(), false);
         
         if (networkPanelMID.source() instanceof NetworkEditorPanel.NetworkSource.SourceFile sourceFile) {
             networkPanel.setSource(new NetworkEditorPanel.NetworkSource.SourceFile(sourceFile.file()
@@ -272,15 +244,15 @@ class InferenceHandler {
      * @throws NotEnoughMemoryException if the memory runs out while building the tree
      */
     void showDecisionTree(NetworkEditorPanel networkPanel) throws IncompatibleEvidenceException, NotEvaluableNetworkException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotEnoughMemoryException, ThereIsNoPotentialInNodeException {
-        emptyPotentialChecker();
+        emptyPotentialChecker(networkPanel.getProbNet());
         try {
             InferenceOptionsDialog costEffectivenessDialog = new InferenceOptionsDialog(networkPanel.getProbNet(),
                                                                                         ComponentUtilities.getOwner(mainPanel), null);
             
             DecisionTreeEditor decisionTree = new DecisionTreeEditor(networkPanel);
             mainPanel.addCloseableTab("Decision tree for " + networkPanel.getProbNet().getName(), decisionTree);
-            mainPanel.getMainPanelMenuAssistant().updateOptionsDecisionTree(decisionTree);
             mainPanel.getTabPanels().setSelectedComponent(decisionTree);
+            mainPanel.getMainPanelMenuAssistant().refresh();
         } catch (OutOfMemoryError e) {
             throw new NotEnoughMemoryException(e);
         }
@@ -291,7 +263,7 @@ class InferenceHandler {
      * evidence. For a decision analysis network with nothing to decide, tells the user so instead.
      */
     void showOptimalStrategy(NetworkEditorPanel networkPanel) throws IncompatibleEvidenceException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, PotentialOperationException.DifferentSizesInPotentialsAndStates, ThereIsNoPotentialInNodeException {
-        emptyPotentialChecker();
+        emptyPotentialChecker(networkPanel.getProbNet());
         if (networkPanel.getModified()) {
         }
 
@@ -343,15 +315,15 @@ class InferenceHandler {
     }
 
     /**
-     * Starts the cost-effectiveness analysis of the network of the selected tab: a simulation for a discrete-event
-     * simulation network, and otherwise the tool that answers the command of the cost-effectiveness button.
-     * {@code networkPanel} is not used.
+     * Starts the cost-effectiveness analysis of the network of {@code networkPanel}: a simulation for a discrete-event
+     * simulation network, and otherwise the tool that answers the command of the cost-effectiveness button, which
+     * works on the network of the selected tab.
      */
     void showCostEffectivenessDeterministic(NetworkEditorPanel networkPanel) throws Exception {
-        emptyPotentialChecker();
+        emptyPotentialChecker(networkPanel.getProbNet());
 
-        if (getCurrentNetworkEditorPanel().getProbNet().getNetworkType() instanceof DESNetworkType){
-            monteCarloSimulation();
+        if (networkPanel.getProbNet().getNetworkType() instanceof DESNetworkType){
+            monteCarloSimulation(networkPanel);
             return;
         }
 
@@ -360,18 +332,15 @@ class InferenceHandler {
 
     // ── Helpers ───────────────────────────────────────────────────
 
-    private NetworkEditorPanel getCurrentNetworkEditorPanel() {
-        return mainPanel.getMainPanelMenuAssistant().getCurrentNetworkEditorPanel();
-    }
     /**
-     * Unless the user cancels the inference options dialog, runs in another thread the simulation of the network of the
-     * selected tab, with a progress monitor.
+     * Unless the user cancels the inference options dialog, runs in another thread the simulation of the network of
+     * {@code networkPanel}, with a progress monitor.
      */
-    protected void monteCarloSimulation() {
+    protected void monteCarloSimulation(NetworkEditorPanel networkPanel) {
         boolean performInference = true;
 
-        InferenceOptionsDialog dialog = new InferenceOptionsDialog(getCurrentNetworkEditorPanel().getProbNet(), SwingUtilities.getWindowAncestor(mainPanel), MulticriteriaOptions.Type.COST_EFFECTIVENESS);
-        ProbNet probNet = getCurrentNetworkEditorPanel().getProbNet();
+        InferenceOptionsDialog dialog = new InferenceOptionsDialog(networkPanel.getProbNet(), SwingUtilities.getWindowAncestor(mainPanel), MulticriteriaOptions.Type.COST_EFFECTIVENESS);
+        ProbNet probNet = networkPanel.getProbNet();
         if (dialog.getSelectedOption() == OkCancelDialog.ChosenOption.Cancel) {
             performInference = false;
         }
@@ -395,12 +364,11 @@ class InferenceHandler {
     }
 
     /**
-     * Throws {@link ThereIsNoPotentialInNodeException} for the first node of the network of the selected tab that is
+     * Throws {@link ThereIsNoPotentialInNodeException} for the first node of {@code probNet} that is
      * not a decision and has no potential.
      */
-    private void emptyPotentialChecker() throws ThereIsNoPotentialInNodeException {
-        getCurrentNetworkEditorPanel().getProbNet().getNodes();
-        for (Node node : getCurrentNetworkEditorPanel().getProbNet().getNodes()) {
+    private static void emptyPotentialChecker(ProbNet probNet) throws ThereIsNoPotentialInNodeException {
+        for (Node node : probNet.getNodes()) {
             if (node.getPotential() == null && node.getNodeType() != NodeType.DECISION)
                 throw new ThereIsNoPotentialInNodeException(node.getName());
         }

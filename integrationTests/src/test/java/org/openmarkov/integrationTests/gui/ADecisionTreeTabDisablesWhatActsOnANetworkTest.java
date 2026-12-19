@@ -114,7 +114,9 @@ class ADecisionTreeTabDisablesWhatActsOnANetworkTest {
     /** With no network open, as when OpenMarkov starts or its last network is closed, «Auto-arrange network» is off. */
     @Test void autoArrangeWithNoNetworkOpen() throws Exception {
         SwingUtilities.invokeAndWait(() -> {
-            MainGUI.INSTANCE.mainPanel.getMainPanelMenuAssistant().updateOptionsAllNetworkClosed();
+            MainPanel mainPanel = MainGUI.INSTANCE.mainPanel;
+            mainPanel.getNetworkEditors().forEach(mainPanel::forceClose);
+            mainPanel.getMainPanelMenuAssistant().refresh();
             assertFalse(item(ActionCommands.AUTO_ARRANGE).isEnabled());
         });
     }

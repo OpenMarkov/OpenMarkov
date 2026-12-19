@@ -52,11 +52,10 @@ class WithNoNetworkTheMenuOffersInferenceModeTest {
         MainPanelMenuAssistant menuAssistant = mainPanel.getMainPanelMenuAssistant();
         NetworkEditorPanel tab = mainPanel.getMainPanelListenerAssistant().createNewFrame(net);
         tab.setWorkingMode(NetworkEditorPanel.WorkingMode.INFERENCE);
-        menuAssistant.updateOptionsNetworkDependent(tab);
+        menuAssistant.refresh();
         assertEquals("Switch to edition mode", mainPanel.getMainMenu().getSwitchWorkingMode().getText());
 
         mainPanel.forceClose(tab);
-        menuAssistant.updateOptionsAllNetworkClosed();
         assertEquals("Switch to inference mode", mainPanel.getMainMenu().getSwitchWorkingMode().getText());
     }
 }

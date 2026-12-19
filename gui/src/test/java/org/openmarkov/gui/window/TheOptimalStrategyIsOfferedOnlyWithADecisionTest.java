@@ -34,8 +34,8 @@ class TheOptimalStrategyIsOfferedOnlyWithADecisionTest {
         influenceDiagram.addNode(new Variable("Disease", 2), NodeType.CHANCE);
         influenceDiagram.addNode(new Variable("U"), NodeType.UTILITY);
 
-        assertFalse(MainPanelMenuAssistant.canShowOptimalStrategy(influenceDiagram));
-        assertFalse(MainPanelMenuAssistant.canShowOptimalStrategy(decisionAnalysisNetwork));
+        assertFalse(CommandRules.canShowOptimalStrategy(influenceDiagram));
+        assertFalse(CommandRules.canShowOptimalStrategy(decisionAnalysisNetwork));
     }
 
     @Test
@@ -43,7 +43,7 @@ class TheOptimalStrategyIsOfferedOnlyWithADecisionTest {
         ProbNet influenceDiagram = new ProbNet(InfluenceDiagramType.getUniqueInstance());
         influenceDiagram.addNode(new Variable("D", 2), NodeType.DECISION);
 
-        assertTrue(MainPanelMenuAssistant.canShowOptimalStrategy(influenceDiagram));
+        assertTrue(CommandRules.canShowOptimalStrategy(influenceDiagram));
     }
 
     @Test
@@ -51,6 +51,6 @@ class TheOptimalStrategyIsOfferedOnlyWithADecisionTest {
         ProbNet bayesianNetwork = new ProbNet(BayesianNetworkType.getUniqueInstance());
         bayesianNetwork.addNode(new Variable("A", 2), NodeType.CHANCE);
 
-        assertFalse(MainPanelMenuAssistant.canShowOptimalStrategy(bayesianNetwork));
+        assertFalse(CommandRules.canShowOptimalStrategy(bayesianNetwork));
     }
 }

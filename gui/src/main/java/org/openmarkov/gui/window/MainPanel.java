@@ -9,8 +9,6 @@ package org.openmarkov.gui.window;
 
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.ProbNetParserException;
-import org.openmarkov.core.exception.UnrecoverableException;
-import org.openmarkov.core.exception.WriterException;
 import org.openmarkov.core.io.format.annotation.NoReaderForFileException;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.gui.configuration.GUIColors;
@@ -47,7 +45,6 @@ import java.awt.event.MouseEvent;
 import java.awt.event.MouseListener;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.Comparator;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -111,6 +108,13 @@ public class MainPanel extends JPanel {
         return this.tabPanels;
     }
     
+    /** The editors of all the tabs, in the order of the tabs. */
+    public List<EditorPanel> getEditors() {
+        return IntStream.range(0, this.tabPanels.getTabCount())
+                        .mapToObj(index -> (EditorPanel) this.tabPanels.getComponentAt(index))
+                        .toList();
+    }
+    
     public List<NetworkEditorPanel> getNetworkEditors() {
         return IntStream.range(0, this.tabPanels.getTabCount())
                         .mapToObj(this.tabPanels::getComponentAt)
@@ -152,25 +156,7 @@ public class MainPanel extends JPanel {
         this.mainPanelListenerAssistant = new MainPanelListenerAssistant(this);
         this.mainMenu = new MainMenu(this, mainPanelListenerAssistant);
         
-        this.tabPanels.getjTabbedPane().addChangeListener(e -> {
-            var selectedComponent = this.tabPanels.getSelectedComponent();
-            switch (selectedComponent) {
-                case NetworkEditorPanel networkPanel -> {
-                    this.getMainPanelMenuAssistant().updateOptionsNetworkDependent(networkPanel);
-                    this.getInferenceToolBar().setCurrentEvidenceCaseName(networkPanel.getCurrentCase());
-                    this.getMainPanelMenuAssistant().updateOptionsWindowSelected(true);
-                    this.getMainPanelMenuAssistant().setOptionEnabled(ActionCommands.CLOSE_TAB, true);
-                }
-                case DecisionTreeEditor decisionTreeEditor -> {
-                    this.getMainPanelMenuAssistant().updateOptionsWindowSelected(false);
-                    this.getMainPanelMenuAssistant().updateOptionsDecisionTree(decisionTreeEditor);
-                    this.getMainPanelMenuAssistant().setOptionEnabled(ActionCommands.CLOSE_TAB, true);
-                }
-                case null, default -> {
-                }
-            }
-            this.mainMenu.reInitialize();
-        });
+        this.tabPanels.getjTabbedPane().addChangeListener(e -> this.getMainPanelMenuAssistant().refresh());
         this.updateFor(null);
     }
     
@@ -280,7 +266,8 @@ public class MainPanel extends JPanel {
     
     /**
      * Shows the toolbars that fit {@code currentNetworkEditorPanel}: the standard toolbar and, for a network editor,
-     * also the edition or the inference toolbar, according to its working mode; then lays out the panel again.
+     * also the edition or the inference toolbar, according to its working mode; lays out the panel again if the
+     * toolbars shown change.
      *
      * @param currentNetworkEditorPanel the editor of the selected tab, or {@code null} if no tab is open
      */
@@ -290,18 +277,18 @@ public class MainPanel extends JPanel {
             case NetworkEditorPanel networkEditorPanel -> switch (networkEditorPanel.getWorkingMode()) {
                 case EDITION -> List.of(getStandardToolBar(), getEditionToolBar());
                 case INFERENCE -> {
-                    getInferenceToolBar().setExpansionThreshold(this.getMainPanelListenerAssistant().
-                                                                    getCurrentNetworkEditorPanel()
-                                                                    .getExpansionThreshold());
+                    getInferenceToolBar().setExpansionThreshold(networkEditorPanel.getExpansionThreshold());
                     yield List.of(getStandardToolBar(), getInferenceToolBar());
                 }
             };
             case null -> List.of(getStandardToolBar());
         };
-        getToolBarPanel().removeAll();
-        toolbars.forEach(toolBarPanel::add);
+        if (!List.<Component>of(getToolBarPanel().getComponents()).equals(toolbars)) {
+            getToolBarPanel().removeAll();
+            toolbars.forEach(toolBarPanel::add);
+            initialize();
+        }
         toolbars.forEach(toolBarBasic -> toolBarBasic.updateFor(currentNetworkEditorPanel));
-        initialize();
     }
     
     /**
@@ -344,9 +331,9 @@ public class MainPanel extends JPanel {
         
         if (mainPanelMenuAssistant == null) {
             mainPanelMenuAssistant = new MainPanelMenuAssistant(
-                    new MenuToolBarBasic[]{mainMenu, standardToolBar, editionToolBar, this.getInferenceToolBar(),
-                            contextualMenuFactory}, new ZoomMenuToolBar[]{standardToolBar}, this);
-            mainPanelMenuAssistant.updateOptionsAllNetworkClosed();
+                    new MenuToolBarBasic[]{mainMenu, standardToolBar, editionToolBar, this.getInferenceToolBar()},
+                    new ZoomMenuToolBar[]{standardToolBar}, this);
+            mainPanelMenuAssistant.refresh();
         }
         
         return mainPanelMenuAssistant;
@@ -463,28 +450,18 @@ public class MainPanel extends JPanel {
                         
                         if (component instanceof NetworkEditorPanel networkPanel) {
                             JMenuItem saveButton = new JMenuItem("Save");
-                            saveButton.addActionListener(e1 -> {
-                                try {
-                                    MainPanel.this.mainPanelListenerAssistant.saveNetwork(networkPanel);
-                                } catch (WriterException ex) {
-                                    throw new UnrecoverableException(ex);
-                                }
-                            });
+                            saveButton.addActionListener(e1 -> MainPanel.this.mainPanelListenerAssistant.run(
+                                    ActionCommands.SAVE_NETWORK, WindowSituation.of(networkPanel)));
                             tabContextMenu.add(saveButton);
                             JMenuItem saveAsButton = new JMenuItem("Save as");
-                            saveAsButton.addActionListener(e1 -> {
-                                try {
-                                    MainPanel.this.mainPanelListenerAssistant.saveNetworkAs(networkPanel);
-                                } catch (WriterException ex) {
-                                    throw new UnrecoverableException(ex);
-                                }
-                            });
+                            saveAsButton.addActionListener(e1 -> MainPanel.this.mainPanelListenerAssistant.run(
+                                    ActionCommands.SAVEAS_NETWORK, WindowSituation.of(networkPanel)));
                             tabContextMenu.add(saveAsButton);
                             
                         }
                         
                         JMenuItem closeThisTab = new JMenuItem("Close this tab");
-                        closeThisTab.addActionListener(e2 -> multiClose(List.of(tabIndex)));
+                        closeThisTab.addActionListener(e2 -> closeTabs(List.of(component)));
                         tabContextMenu.add(closeThisTab);
                         
                         
@@ -494,22 +471,13 @@ public class MainPanel extends JPanel {
                         tabContextMenu.add(closeAllTab);
                         
                         JMenuItem closeAllTabsButThis = new JMenuItem("Close all tabs but this");
-                        closeAllTabsButThis.addActionListener(e2 -> multiClose(Stream.concat(
-                                IntStream.range(0, tabIndex).boxed(),
-                                IntStream.range(tabIndex + 1, MainPanel.this.tabPanels.getTabCount()).boxed()
-                        ).toList()));
+                        closeAllTabsButThis.addActionListener(e2 -> closeAllTabsBut(component));
                         tabContextMenu.add(closeAllTabsButThis);
                         JMenuItem closeTabsToTheLeft = new JMenuItem("Close tabs to the left");
-                        closeTabsToTheLeft.addActionListener(e2 -> {
-                            multiClose(IntStream.range(0, tabIndex).boxed().toList());
-                        });
+                        closeTabsToTheLeft.addActionListener(e2 -> closeTabsToTheLeftOf(component));
                         tabContextMenu.add(closeTabsToTheLeft);
                         JMenuItem closeTabsToTheRight = new JMenuItem("Close tabs to the right");
-                        closeTabsToTheRight.addActionListener(e2 -> {
-                            multiClose(IntStream.range(tabIndex + 1, MainPanel.this.tabPanels.getTabCount())
-                                                .boxed()
-                                                .toList());
-                        });
+                        closeTabsToTheRight.addActionListener(e2 -> closeTabsToTheRightOf(component));
                         tabContextMenu.add(closeTabsToTheRight);
                         tabContextMenu.show(tabComponent, e.getX(), e.getY());
                     }
@@ -533,43 +501,59 @@ public class MainPanel extends JPanel {
     }
     
     /**
-     * Closes all the tabs as {@link #multiClose} does.
+     * Closes all the tabs as {@link #closeTabs} does.
      *
      * @return {@code true} if all the tabs were closed; {@code false} if the user kept one open, for example by
      * cancelling the question about saving a modified network
      */
     public boolean closeAllTabs() {
-        List<Integer> tabsToClose = IntStream.range(0, MainPanel.this.tabPanels.getTabCount())
-                                             .boxed()
-                                             .toList();
-        var closedTabs = multiClose(tabsToClose);
-        return tabsToClose.size() == closedTabs.size();
+        List<EditorPanel> editors = getEditors();
+        return closeTabs(editors).size() == editors.size();
+    }
+    
+    /** Closes, as {@link #closeTabs} does, all the tabs except that of {@code editor}. */
+    public void closeAllTabsBut(EditorPanel editor) {
+        closeTabs(getEditors().stream().filter(other -> other != editor).toList());
+    }
+    
+    /** Closes, as {@link #closeTabs} does, the tabs to the left of that of {@code editor}. */
+    public void closeTabsToTheLeftOf(EditorPanel editor) {
+        List<EditorPanel> editors = getEditors();
+        closeTabs(editors.subList(0, editors.indexOf(editor)));
+    }
+    
+    /** Closes, as {@link #closeTabs} does, the tabs to the right of that of {@code editor}. */
+    public void closeTabsToTheRightOf(EditorPanel editor) {
+        List<EditorPanel> editors = getEditors();
+        closeTabs(editors.subList(editors.indexOf(editor) + 1, editors.size()));
     }
     
     /**
-     * Closes the tabs at {@code tabIndexesToClose}, from the last to the first, as their close buttons do, and stops at
-     * the first one that is not closed. If all were closed and the tab selected before was not among them, selects
-     * again the index it had.
+     * Closes the tabs of {@code editors}, from the last tab to the first, as their close buttons do, and stops at the
+     * first one that is not closed. If all were closed and the tab selected before is still open, selects it again.
      *
-     * @return the indexes of the tabs closed
+     * @return the editors whose tabs are closed
      */
-    public ArrayList<Integer> multiClose(List<Integer> tabIndexesToClose) {
-        tabIndexesToClose = tabIndexesToClose.stream().distinct().sorted(Comparator.reverseOrder()).toList();
-        ArrayList<Integer> closedTabs = new ArrayList<>(tabIndexesToClose.size());
-        int initialTab = MainPanel.this.tabPanels.getSelectedIndex();
-        boolean initialTabClosed = false;
-        for (int tabIndexToClose : tabIndexesToClose) {
-            MainPanel.this.tabPanels.setSelectedIndex(tabIndexToClose);
-            if (!((EditorPanel) MainPanel.this.tabPanels.getSelectedComponent()).close()) {
-                return closedTabs;
+    public List<EditorPanel> closeTabs(List<EditorPanel> editors) {
+        Component selected = this.tabPanels.getSelectedComponent();
+        List<EditorPanel> closed = new ArrayList<>(editors.size());
+        for (EditorPanel editor : getEditors().reversed()) {
+            if (!editors.contains(editor)) {
+                continue;
             }
-            closedTabs.add(tabIndexToClose);
-            initialTabClosed = initialTabClosed || initialTab == tabIndexToClose;
+            // Closing a network closes the tabs of its decision trees too
+            if (getEditors().contains(editor)) {
+                this.tabPanels.setSelectedComponent(editor);
+                if (!editor.close()) {
+                    return closed;
+                }
+            }
+            closed.add(editor);
         }
-        if (!initialTabClosed) {
-            MainPanel.this.tabPanels.setSelectedIndex(initialTab);
+        if (getEditors().contains(selected)) {
+            this.tabPanels.setSelectedComponent(selected);
         }
-        return closedTabs;
+        return closed;
     }
     
     private String getUniqueTitle(String title, @Nullable Set<Integer> tabIndexesToSkip) {
