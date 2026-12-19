@@ -233,8 +233,8 @@ public class AugmentedProbTable extends UncertainTablePotential {
     
     
     /**
-     * Returns a copy of this potential with its variables (and the corresponding function
-     * expression cells) rearranged into the given order.
+     * Returns a copy with the variables in the given order: the expression, the number and the uncertainty of each
+     * cell go with its configuration.
      */
     @Override
     public AugmentedProbTable reorder(List<Variable> newOrderOfVariables) {
@@ -244,12 +244,21 @@ public class AugmentedProbTable extends UncertainTablePotential {
         int[] potentialDimensions = getDimensions();
         VariableExpression[] valuesOrigPotential = getFunctionValues();
         VariableExpression[] valuesNewPotential = newPotential.getFunctionValues();
+        double[] numbers = getValues();
+        double[] newNumbers = newPotential.getValues();
+        UncertainValue[] uncertainty = uncertainValues;
+        UncertainValue[] newUncertainty = (uncertainty == null) ? null : new UncertainValue[uncertainty.length];
+        newPotential.uncertainValues = newUncertainty;
         
         int copyTablePosition = 0;
         int numVariables = newOrderOfVariables.size();
         int incrementedVariable, i;
         for (i = 0; i < valuesOrigPotential.length - 1; i++) {
             valuesNewPotential[copyTablePosition] = valuesOrigPotential[i];
+            newNumbers[copyTablePosition] = numbers[i];
+            if (newUncertainty != null) {
+                newUncertainty[copyTablePosition] = uncertainty[i];
+            }
             
             for (incrementedVariable = 0; incrementedVariable < numVariables; incrementedVariable++) {
                 potentialPositions[incrementedVariable]++;
@@ -262,6 +271,10 @@ public class AugmentedProbTable extends UncertainTablePotential {
             copyTablePosition += accOffsets[incrementedVariable];
         }
         valuesNewPotential[copyTablePosition] = valuesOrigPotential[i];
+        newNumbers[copyTablePosition] = numbers[i];
+        if (newUncertainty != null) {
+            newUncertainty[copyTablePosition] = uncertainty[i];
+        }
         newPotential.properties.putAll(properties);
         return newPotential;
     }
