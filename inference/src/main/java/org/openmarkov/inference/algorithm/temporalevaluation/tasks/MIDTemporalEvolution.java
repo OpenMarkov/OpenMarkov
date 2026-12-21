@@ -282,8 +282,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
             evaluate();
         } catch (NotAllNodesHavePoliciesException | NonProjectablePotentialException |
                  IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther | CannotNormalizePotentialException e) {
-            //TODO: Maybe this can actually happen
-            throw new UnreachableException(e);
+            throw new UnrecoverableException(e);
         }
     }
     
