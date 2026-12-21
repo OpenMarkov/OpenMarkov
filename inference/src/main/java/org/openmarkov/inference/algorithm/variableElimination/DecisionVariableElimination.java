@@ -39,7 +39,8 @@ public class DecisionVariableElimination {
      * Eliminates a decision variable by maximizing the total utility over the decision's states
      * and computing the optimal policy. The options that the evidence makes impossible are left out,
      * and the probability that remains is that of the options chosen; in a cost-effectiveness analysis,
-     * which has no policy, it is the highest probability among the options.
+     * which has no policy, it is the highest probability among the options. Without utility potentials, all
+     * the possible options are optimal and no utility remains.
      *
      * @param variableToDelete       the decision variable to eliminate
      * @param probPotentials         probability potentials that depend on the variable
@@ -93,6 +94,21 @@ public class DecisionVariableElimination {
 			throw new IllegalStateException(
 					"Unsupported utility potential type in decision VE: " + totalUtility.getClass().getSimpleName());
 		}
+		if (inputUtilityPotentials.isEmpty()) {
+			utility = null;
+		}
+	}
+
+	/**
+	 * Eliminates a decision variable on which no cost and no effectiveness depends, in a cost-effectiveness analysis:
+	 * the probability that remains is the highest among the options, and there is neither utility nor policy.
+	 *
+	 * @param variableToDelete the decision variable to eliminate
+	 * @param probPotentials   probability potentials that depend on the variable
+	 */
+	public DecisionVariableElimination(Variable variableToDelete, List<TablePotential> probPotentials) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
+		projectedProbability = probPotentials.isEmpty() ? DiscretePotentialOperations.createUnityProbabilityPotential()
+				: highestProbability(variableToDelete, DiscretePotentialOperations.multiply(probPotentials));
 	}
 
 	/** Whether the probability changes with the option of the decision, as it does with a finding that depends on it. */
@@ -153,7 +169,7 @@ public class DecisionVariableElimination {
 	/**
 	 * Returns the maximized utility potential after eliminating the decision variable.
 	 *
-	 * @return the maximized utility potential
+	 * @return the maximized utility potential, or {@code null} if no utility depends on the decision
 	 */
 	public Potential getUtility() {
 		return utility;

@@ -215,9 +215,13 @@ public class VariableEliminationCore {
             }
             
         } else {
-            DecisionVariableElimination elimination = new DecisionVariableElimination(variableToDelete, probPotentials, utilityPotentials);
+            DecisionVariableElimination elimination = !isUnicriterion && utilityPotentials.isEmpty()
+                    ? new DecisionVariableElimination(variableToDelete, probPotentials)
+                    : new DecisionVariableElimination(variableToDelete, probPotentials, utilityPotentials);
             markovDecisionNetwork.addPotential(elimination.getProjectedProbability());
-            markovDecisionNetwork.addPotential(elimination.getUtility());
+            if (elimination.getUtility() != null) {
+                markovDecisionNetwork.addPotential(elimination.getUtility());
+            }
             optimalPolicies.put(variableToDelete, elimination.getOptimalPolicy());
         }
     }
