@@ -847,12 +847,7 @@ public class EditorCommandHandlerGenerator {
     public VisualNode createNode(ProbNet currentNetwork, NodeType nodeType, Point2D.Double position, NetworkEditorPanel networkEditorPanel) {
         HashSet<String> existingNames = new HashSet<>();
         for (Node node : currentNetwork.getNodes()) {
-            String name = node.getName();
-            if (name.contains("[")) {
-                existingNames.add(name.substring(0, name.indexOf(" [")));
-            } else {
-                existingNames.add(node.getName());
-            }
+            existingNames.add(node.getVariable().getBaseName());
         }
         // The letter of the events is kept for them only where there can be events
         String nodeName = Util.getNextNodeName(nodeType, existingNames,
