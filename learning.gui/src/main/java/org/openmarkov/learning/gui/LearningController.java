@@ -48,7 +48,8 @@ public class LearningController {
      * @param discretizeOptions   per-variable discretization strategy
      * @param numIntervals        per-variable number of intervals (for discretization)
      * @param modelNet            optional model network (may be null)
-     * @return the preprocessed, discretized {@link CaseDatabase}
+     * @return the preprocessed, discretized {@link CaseDatabase}, which shares no variable with {@code database} nor
+     * with {@code modelNet}
      */
     public static CaseDatabase preprocessDatabase(
             CaseDatabase database,
@@ -59,7 +60,13 @@ public class LearningController {
             ProbNet modelNet) {
         CaseDatabase preprocessed = FilterDatabase.filter(database, selectedVariables);
         preprocessed = MissingValues.process(preprocessed, missingValuesOptions);
-        return Discretization.process(preprocessed, discretizeOptions, numIntervals, modelNet);
+        preprocessed = Discretization.process(preprocessed, discretizeOptions, numIntervals, modelNet);
+        // The learned network takes its variables from here, and no other network can have the same ones
+        List<Variable> variables = preprocessed.getVariables();
+        for (int column = 0; column < variables.size(); column++) {
+            preprocessed.setVariable(column, new Variable(variables.get(column)));
+        }
+        return preprocessed;
     }
 
     /**
