@@ -663,14 +663,16 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
      * and the owner, if it is a {@link PotentialEditPanel}, reloads its potential panel.
      */
     public void showUncertaintyDialog() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, ThereIsNoPotentialInNodeException, DoEditException, NonProjectablePotentialException {
+        getValuesTable().stopCellEditing(); // puts in the node the number that the user is still writing
         // Generates the evidence based on the column
         // selected on the JTable object
         evidenceCase = getEvidenceCaseFromSelectedColumn();
         UncertainValuesDialog uncertDialog;
-        if (isExactDistrPotential) {
-            uncertDialog = new UncertainValuesDialog(ComponentUtilities.getOwner(this), evidenceCase, (ExactDistrPotential) potential);
+        // Each number written gives the node another potential, so the one in the field may be out of date
+        if (node.getPotential() instanceof ExactDistrPotential exactDistr) {
+            uncertDialog = new UncertainValuesDialog(ComponentUtilities.getOwner(this), evidenceCase, exactDistr);
         } else {
-            uncertDialog = new UncertainValuesDialog(ComponentUtilities.getOwner(this), evidenceCase, tablePotential);
+            uncertDialog = new UncertainValuesDialog(ComponentUtilities.getOwner(this), evidenceCase, (TablePotential) node.getPotential());
         }
         uncertDialog.refuseTheNamesOfTheOtherParameters(node.getProbNet());
         var button = uncertDialog.requestUncertainValues();
