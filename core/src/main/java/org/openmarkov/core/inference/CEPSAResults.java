@@ -80,14 +80,20 @@ public final class CEPSAResults {
         return samples.get(sample)[option];
     }
 
-    /** Whether the cost or the effectiveness of some option changes with the willingness to pay. */
+    /** Whether the option is possible with the findings in some sample. */
+    public boolean isPossible(int option) {
+        return samples.isEmpty() || samples.stream().anyMatch(sample -> !sample[option].isZero());
+    }
+
+    /** Whether the cost or the effectiveness of some possible option changes with the willingness to pay. */
     public boolean dependsOnWillingnessToPay() {
-        return samples.stream().flatMap(Arrays::stream).anyMatch(cep -> cep.getNumIntervals() != 1);
+        return samples.stream().flatMap(Arrays::stream).anyMatch(cep -> !cep.isZero() && cep.getNumIntervals() != 1);
     }
 
     /**
      * For each option, the fraction of the samples in which it has the greatest net monetary benefit at {@code wtp}
-     * among the options that {@code shown} marks; 0 for the others. A tie goes to the first option.
+     * among the options that {@code shown} marks and are possible in the sample; 0 for the others. A tie goes to the
+     * first option.
      */
     public double[] probabilityOfBeingCostEffective(double wtp, boolean[] shown) {
         double[] wins = new double[getNumOptions()];
@@ -95,7 +101,7 @@ public final class CEPSAResults {
             int best = -1;
             double greatestBenefit = Double.NEGATIVE_INFINITY;
             for (int option = 0; option < sample.length; option++) {
-                if (shown[option]) {
+                if (shown[option] && !sample[option].isZero()) {
                     double benefit = sample[option].getNetMonetaryBenefit(wtp);
                     if (benefit > greatestBenefit) {
                         greatestBenefit = benefit;

@@ -53,6 +53,7 @@ import java.text.NumberFormat;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.stream.IntStream;
 
 /**
  * The scatter plot on the cost-effectiveness plane and the acceptability curve of the results of a probabilistic
@@ -86,6 +87,9 @@ public class CEProbabilisticPanel extends JPanel {
 
     private JComboBox<String> relativeDecisionSelector;
 
+    /** The options that {@link #relativeDecisionSelector} offers: those that are possible with the findings. */
+    private final List<Integer> referenceOptions;
+
     private ChartPanel ceChartPanel;
 
     private ChartPanel ceacChartPanel;
@@ -106,13 +110,17 @@ public class CEProbabilisticPanel extends JPanel {
         super(new BorderLayout());
         this.results = results;
         this.selectedStates = new boolean[results.getNumOptions()];
+        this.referenceOptions = IntStream.range(0, results.getNumOptions()).filter(results::isPossible).boxed().toList();
         OMTabbedPane tabbedPane = new OMTabbedPane();
         tabbedPane.addTab(stringDatabase.getString("SensitivityAnalysis.Type.CEPlane"), null, getCEPlanePanel(), null);
         tabbedPane.addTab(stringDatabase.getString("SensitivityAnalysis.Type.AcceptabilityCurve"), null,
                           getAcceptabilityCurvePanel(), null);
         add(tabbedPane, BorderLayout.CENTER);
-        relativeRadioButton.setSelected(true);
-        relativeDecisionSelector.setEnabled(true);
+        // With a single possible option there is no other one to compare it with
+        boolean comparable = referenceOptions.size() > 1;
+        relativeRadioButton.setEnabled(comparable);
+        relativeRadioButton.setSelected(comparable);
+        relativeDecisionSelector.setEnabled(comparable);
         refreshChartPanels();
     }
 
@@ -285,8 +293,8 @@ public class CEProbabilisticPanel extends JPanel {
         buttonGroup.add(relativeRadioButton);
 
         relativeDecisionSelector = new JComboBox<>();
-        for (String option : results.getOptionNames()) {
-            relativeDecisionSelector.addItem(option);
+        for (int option : referenceOptions) {
+            relativeDecisionSelector.addItem(results.getOptionNames().get(option));
         }
         relativeDecisionSelector.setEnabled(false);
         relativeDecisionSelector.addActionListener(e -> refreshChartPanels());
@@ -298,8 +306,8 @@ public class CEProbabilisticPanel extends JPanel {
     }
 
     /**
-     * Returns the scroll pane with a check box for each option, all of them selected. Hiding an option hides it in
-     * both tabs.
+     * Returns the scroll pane with a check box for each option, all of them selected except those that are impossible
+     * with the findings, which are disabled. Hiding an option hides it in both tabs.
      */
     private JScrollPane getShowHidePanel() {
         // TODO - LOCALIZE
@@ -318,8 +326,10 @@ public class CEProbabilisticPanel extends JPanel {
                 }
                 refreshChartPanels();
             });
-            optionCheckbox.setSelected(true);
-            selectedStates[option] = true;
+            boolean possible = results.isPossible(option);
+            optionCheckbox.setSelected(possible);
+            optionCheckbox.setEnabled(possible);
+            selectedStates[option] = possible;
             showHideCheckBoxes.add(optionCheckbox);
             showHidePanel.add(optionCheckbox);
         }
@@ -342,7 +352,8 @@ public class CEProbabilisticPanel extends JPanel {
 
     /**
      * Get cost-effectiveness plane chart: for each option shown, a point for each sample with its effectiveness and
-     * cost at the evaluation WTP, absolute or minus those of the reference option
+     * cost at the evaluation WTP, absolute or minus those of the reference option. A sample in which the option or the
+     * reference is impossible has no point
      */
     private ChartPanel getCEPlaneChartPanel() {
         XYSeriesCollection dataset = new XYSeriesCollection();
@@ -352,14 +363,20 @@ public class CEProbabilisticPanel extends JPanel {
             }
             XYSeries series = new XYSeries(results.getOptionNames().get(option));
             for (int sample = 0; sample < results.getNumSamples(); sample++) {
+                CEP cep = results.get(sample, option);
+                if (cep.isZero()) {
+                    continue;
+                }
                 double baseCost = 0;
                 double baseEffectiveness = 0;
                 if (relativeRadioButton.isSelected()) {
-                    CEP reference = results.get(sample, relativeDecisionSelector.getSelectedIndex());
+                    CEP reference = results.get(sample, referenceOptions.get(relativeDecisionSelector.getSelectedIndex()));
+                    if (reference.isZero()) {
+                        continue;
+                    }
                     baseCost = reference.getCost(evaluationWTP);
                     baseEffectiveness = reference.getEffectiveness(evaluationWTP);
                 }
-                CEP cep = results.get(sample, option);
                 series.add(cep.getEffectiveness(evaluationWTP) - baseEffectiveness,
                            cep.getCost(evaluationWTP) - baseCost);
             }

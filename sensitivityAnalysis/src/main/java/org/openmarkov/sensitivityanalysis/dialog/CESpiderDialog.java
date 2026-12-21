@@ -69,7 +69,7 @@ import java.awt.Window;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
-import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Locale;
@@ -314,9 +314,12 @@ public class CESpiderDialog extends JDialog {
         decisionSelectorPanel = new JPanel();
         decisionSelectorPanel.setBorder(BorderFactory.createEmptyBorder(10,10,10,10));
         decisionSelectorPanel.setLayout(new BoxLayout(decisionSelectorPanel, BoxLayout.Y_AXIS));
+        List<State> possibleOptions = possibleOptions();
+        // With a single possible option there is no other one to compare it with
+        boolean comparable = possibleOptions.size() > 1;
         // Options for interventions and values
         if (interventionDecisionSelector == null) {
-            interventionDecisionSelector = createComboBox(decisionVariable.getStates().length > 1 ? 1 : 0);
+            interventionDecisionSelector = createComboBox(possibleOptions, comparable ? 1 : 0);
         }
         
         decisionSelectorPanel.add(createLabel("Decision"));
@@ -334,8 +337,9 @@ public class CESpiderDialog extends JDialog {
         decisionSelectorPanel.add(generateSeparator(JSeparator.HORIZONTAL, 20));
         decisionSelectorPanel.add(createLabel("values"));
 
-        absoluteRadioButton = createRadioButton("absolute", false);
-        relativeToRadioButton = createRadioButton("relativeTo", true);
+        absoluteRadioButton = createRadioButton("absolute", !comparable);
+        relativeToRadioButton = createRadioButton("relativeTo", comparable);
+        relativeToRadioButton.setEnabled(comparable);
         
         JPanel relativenessPanel = new JPanel(new VerticalLayout());
         relativenessPanel.add(absoluteRadioButton);
@@ -347,11 +351,25 @@ public class CESpiderDialog extends JDialog {
         valuesDecisionSelector.add(absoluteRadioButton);
         valuesDecisionSelector.add(relativeToRadioButton);
         
-        relativeDecisionSelector = createComboBox(0);
+        relativeDecisionSelector = createComboBox(possibleOptions, 0);
+        relativeDecisionSelector.setEnabled(comparable);
         decisionSelectorPanel.add(relativeDecisionSelector);
         
         optionsChartPanel.add(decisionSelectorPanel, BorderLayout.NORTH);
         return optionsChartPanel;
+    }
+    
+    /** The states of the decision that are possible with the findings at some point of the analysis. */
+    private List<State> possibleOptions() {
+        List<GTablePotential> points = uncertainParametersPotentials.values().stream().flatMap(List::stream).toList();
+        return Arrays.stream(decisionVariable.getStates())
+                     .filter(state -> points.isEmpty() || points.stream()
+                             .anyMatch(point -> !partition(point, decisionVariable.getStateIndex(state)).isZero()))
+                     .toList();
+    }
+    
+    private static CEP partition(GTablePotential point, int option) {
+        return (CEP) point.elementTable.get(option);
     }
     
     private static @NotNull JSeparator generateSeparator(int direction, int size) {
@@ -415,7 +433,8 @@ public class CESpiderDialog extends JDialog {
     }
     
     /**
-     * Setting sensitivity analysis data in the chart
+     * Setting sensitivity analysis data in the chart. A point in which the intervention or the reference is impossible
+     * is left out
      */
     private void createDataset() {
         // Setting reference values for referenced chart
@@ -424,9 +443,9 @@ public class CESpiderDialog extends JDialog {
         double maxCost = 0;
         double costWTP = 0;
         
-        // Index of intervention and reference states of the decision
-        int relativeDecisionIndex = relativeDecisionSelector.getSelectedIndex();
-        int interventionDecisionIndex = interventionDecisionSelector.getSelectedIndex();
+        // Index of intervention and reference states of the decision; -1 if there is no reference
+        int relativeDecisionIndex = relativeToRadioButton.isSelected() ? selectedOption(relativeDecisionSelector) : -1;
+        int interventionDecisionIndex = selectedOption(interventionDecisionSelector);
         
         // For each parameter we get the cost and effectiveness in the uncertainty interval
         for (UncertainParameter uncertainParameter : uncertainParameters) {
@@ -446,17 +465,23 @@ public class CESpiderDialog extends JDialog {
                 XYSeries series = new XYSeries(uncertainParameter.getLabel());
                 
                 for (GTablePotential gTablePotential : uncertParamPotentials) {
-                    ArrayList<CEP> cepsForDecision = (ArrayList<CEP>) gTablePotential.elementTable;
+                    // Potentials of the parameter considered
+                    CEP cep = partition(gTablePotential, cepIndex);
+                    if (cep.isZero()) {
+                        continue;
+                    }
                     // Reference state potentials
                     if (relativeToRadioButton.isSelected()) {
-                        baseCost = cepsForDecision.get(relativeDecisionIndex).getCost(evaluationWTP);
-                        baseEffectiveness = cepsForDecision.get(relativeDecisionIndex).getEffectiveness(evaluationWTP);
+                        CEP reference = partition(gTablePotential, relativeDecisionIndex);
+                        if (reference.isZero()) {
+                            continue;
+                        }
+                        baseCost = reference.getCost(evaluationWTP);
+                        baseEffectiveness = reference.getEffectiveness(evaluationWTP);
                     } else {
                         baseCost = 0;
                         baseEffectiveness = 0;
                     }
-                    // Potentials of the parameter considered
-                    CEP cep = cepsForDecision.get(cepIndex);
                     double cost = cep.getCost(evaluationWTP);
                     cost -= baseCost;
                     // WTP line (setting the line to cover the highest value of the cost of all series)
@@ -574,20 +599,23 @@ public class CESpiderDialog extends JDialog {
         }
     }
     
-    private JComboBox<State> createComboBox(int selectedState) {
+    /** The index in the decision of the state selected in {@code selector}. */
+    private int selectedOption(JComboBox<State> selector) {
+        return decisionVariable.getStateIndex((State) selector.getSelectedItem());
+    }
+    
+    private JComboBox<State> createComboBox(List<State> options, int selectedOption) {
         JComboBox<State> comboBox = new JComboBox<>();
         comboBox.setRenderer(new JComboBoxFunctionRender<>(State::getName));
-        for (State state : decisionVariable.getStates()) {
-            comboBox.addItem(state);
-        }
-        comboBox.setSelectedIndex(selectedState);
+        options.forEach(comboBox::addItem);
+        comboBox.setSelectedIndex(selectedOption);
         comboBox.setEnabled(true);
         comboBox.addActionListener(e -> {
             @SuppressWarnings("unchecked")
             JComboBox<State> source = (JComboBox<State>) e.getSource();
             JComboBox<State> other = (source == interventionDecisionSelector) ? relativeDecisionSelector
                     : interventionDecisionSelector;
-            if (source.getSelectedIndex() == other.getSelectedIndex()) {
+            if (source.getSelectedIndex() == other.getSelectedIndex() && other.getItemCount() > 1) {
                 other.setSelectedIndex((other.getSelectedIndex() + 1) % other.getItemCount());
             }
             refreshChartPanels();

@@ -117,7 +117,7 @@ public class CEAlgebra {
         int pPosition = 0;
         int incrementedVariable = 0;
 
-        while (incrementedVariable != numVariablesResult) {
+        do {
             result.elementTable.add(probability.getValues()[pPosition] == 0.0
                     ? CEP.getZeroPartition() : gPotential.elementTable.get(gPosition));
             for (incrementedVariable = 0; incrementedVariable < numVariablesResult; incrementedVariable++) {
@@ -133,7 +133,7 @@ public class CEAlgebra {
                 pPosition += accOffPPot[incrementedVariable];
                 incrementedVariable = 0;
             }
-        }
+        } while (incrementedVariable != numVariablesResult);
         return result;
     }
 

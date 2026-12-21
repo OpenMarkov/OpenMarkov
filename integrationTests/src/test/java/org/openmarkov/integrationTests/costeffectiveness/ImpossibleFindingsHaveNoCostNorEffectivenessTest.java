@@ -32,8 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The cost-effectiveness analysis of a network with findings that are impossible together gives the partition of
- * probability zero, for the whole network and for each option of a decision. In the network, the result of the test is
- * «not-performed» only if the test is not done.
+ * probability zero, for the whole network and for each option of a decision; if they are impossible only with some
+ * option, that option has it. In the network, the result of the test is «not-performed» only if the test is not done.
  *
  * @author Manuel Arias
  */
@@ -47,10 +47,15 @@ class ImpossibleFindingsHaveNoCostNorEffectivenessTest {
                               .probNet();
     }
 
-    /** @param decision the decision whose options are analysed, or {@code null} for the whole network */
+    /**
+     * @param decision   the decision whose options are analysed, or {@code null} for the whole network
+     * @param testIsDone the finding on the decision about the test, or {@code null} if there is none
+     */
     private List<CEP> partitions(String decision, String testIsDone, String result) throws Exception {
         EvidenceCase evidence = new EvidenceCase();
-        evidence.addFinding(finding("Dec:Test", testIsDone));
+        if (testIsDone != null) {
+            evidence.addFinding(finding("Dec:Test", testIsDone));
+        }
         evidence.addFinding(finding("Test", result));
         VECEAnalysis analysis = new VECEAnalysis(net);
         analysis.setPreResolutionEvidence(evidence);
@@ -76,6 +81,14 @@ class ImpossibleFindingsHaveNoCostNorEffectivenessTest {
             assertEquals(numPartitions, partitions.size());
             assertTrue(partitions.stream().allMatch(CEP::isZero));
         }
+    }
+
+    @Test void aFindingThatRulesOutOneOption() throws Exception {
+        List<CEP> partitions = partitions("Dec:Test", null, "negative");
+
+        assertEquals(List.of(true, false), partitions.stream().map(CEP::isZero).toList());
+        assertEquals(150, partitions.get(1).getCost(0), 1e-6);
+        assertEquals(9.848611, partitions.get(1).getEffectiveness(0), 1e-6);
     }
 
     @Test void possibleFindings() throws Exception {

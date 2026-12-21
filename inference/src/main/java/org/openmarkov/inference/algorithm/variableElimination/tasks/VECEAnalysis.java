@@ -20,9 +20,9 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.inference.algorithm.variableElimination.VariableEliminationCore;
+import org.openmarkov.inference.algorithm.variableElimination.operation.CEAlgebra;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -70,8 +70,9 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 		VariableEliminationCore variableEliminationCore = new VariableEliminationCore(markovNetworkInference, heuristic,
 				false);
 
-		utility = variableEliminationCore.getUtility();
 		probability = variableEliminationCore.getProbability();
+		// An option that is impossible with the findings has the partition of probability zero, not a cost of its own
+		utility = CEAlgebra.discardImpossibleOptions(variableEliminationCore.getUtility(), probability);
 
 		// The following lines are a kludge for the exceptional case in which utility does not depend on the decision
 		if (decision != null && utility.elementTable.size() != decision.getNumStates()) {
@@ -79,11 +80,6 @@ public class VECEAnalysis extends VariableElimination implements CEAnalysis {
 			for (int i = 0; i < diff; i++) {
 			   utility.elementTable.add(utility.elementTable.get(0));
 			}
-		}
-
-		// Findings that are impossible with every option have the partition of probability zero, not a cost of its own
-		if (Arrays.stream(probability.getValues()).allMatch(value -> value == 0.0)) {
-			utility.elementTable.replaceAll(partition -> CEP.getZeroPartition());
 		}
 
 		solved = true;

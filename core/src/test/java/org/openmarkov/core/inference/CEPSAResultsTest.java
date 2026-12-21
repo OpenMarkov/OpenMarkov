@@ -88,6 +88,23 @@ class CEPSAResultsTest {
         assertEquals(20, results.get(0, 1).getCost(6000.0));
     }
 
+    /** The first option has the greatest net monetary benefit in both samples, but it is possible only in the first. */
+    @Test void anImpossibleOptionNeitherWinsNorTakesPart() {
+        CEP best = new CEP.CEPBuilder().build(null, 0, 5);
+        CEP worse = new CEP.CEPBuilder().build(null, 100, 1);
+        CEPSAResults results = new CEPSAResults.Builder(List.of("a", "b", "c"), "cost", "effectiveness")
+                .addSample(new CEP[] { best, worse, CEP.getZeroPartition() })
+                .addSample(new CEP[] { CEP.getZeroPartition(), worse, CEP.getZeroPartition() })
+                .build();
+
+        assertTrue(results.isPossible(0));
+        assertTrue(results.isPossible(1));
+        assertFalse(results.isPossible(2));
+        assertFalse(results.dependsOnWillingnessToPay());
+        assertArrayEquals(new double[] { 0.5, 0.5, 0 },
+                          results.probabilityOfBeingCostEffective(1000, new boolean[] { true, true, true }));
+    }
+
     @Test void aSampleNeedsOneValuePerOption() {
         CEPSAResults.Builder builder = twoOptions();
 
