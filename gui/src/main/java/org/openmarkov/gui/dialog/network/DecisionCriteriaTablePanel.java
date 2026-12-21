@@ -10,6 +10,7 @@ package org.openmarkov.gui.dialog.network;
 import org.openmarkov.core.action.base.StateAction;
 import org.openmarkov.core.action.core.DecisionCriteriaEdit;
 import org.openmarkov.core.action.core.DecisionCriterionUnitEdit;
+import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.localize.StringDatabase;
@@ -42,6 +43,9 @@ import java.awt.event.ActionListener;
     
     private final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     
+    /** Whether a cell is getting back the name that its criterion has, which is not a change of the network. */
+    private boolean restoringName = false;
+    
     /**
      * Creates an empty table, with the given column names, for the criteria of {@code probNet}; the dialog of standard
      * criteria opens over {@code owner}.
@@ -53,11 +57,14 @@ import java.awt.event.ActionListener;
         this.owner = owner;
     }
     
-    /** Applies to the network the change of the name (column 1) or of the unit (column 2) of a criterion. */
+    /**
+     * Applies to the network the change of the name (column 1) or of the unit (column 2) of the criterion of the row.
+     * When the network refuses the name, the user is told why and the cell gets back the old one.
+     */
     @Override public void tableChanged(TableModelEvent tableEvent) {
         int column = tableEvent.getColumn();
         int row = tableEvent.getLastRow();
-        if (tableEvent.getType() != TableModelEvent.UPDATE) {
+        if (tableEvent.getType() != TableModelEvent.UPDATE || restoringName) {
             return;
         }
         try {
@@ -65,16 +72,23 @@ import java.awt.event.ActionListener;
                 case 1 -> {
                     String newCriterionName = (String) ((OMTableModel) tableEvent.getSource())
                             .getValueAt(row, column);
-                    new DecisionCriteriaEdit(probNet, StateAction.RENAME,
-                                             probNet.getDecisionCriteria().get(row), newCriterionName).executeEdit();
-                    
+                    Criterion criterion = probNet.getDecisionCriteria().get(row);
+                    try {
+                        new DecisionCriteriaEdit(probNet, StateAction.RENAME, criterion, newCriterionName).executeEdit();
+                    } catch (DoEditException.CannotDoEditException refused) {
+                        if (!(refused.originException instanceof ConstraintViolatedException)) {
+                            throw refused;
+                        }
+                        // The cell loses the focus with the warning, and then writes what it has again
+                        warnCriterionRenameRejected(refused.getExceptionMessage());
+                        restoreName(criterion.getCriterionName(), row, column);
+                    }
                 }
                 case 2 -> {
-                    String oldCriterionName = (String) ((OMTableModel) tableEvent.getSource())
-                            .getValueAt(row, column - 1);
                     String newUnitName = (String) ((OMTableModel) tableEvent.getSource())
                             .getValueAt(row, column);
-                    new DecisionCriterionUnitEdit(probNet, oldCriterionName, newUnitName).executeEdit();
+                    new DecisionCriterionUnitEdit(probNet, probNet.getDecisionCriteria().get(row), newUnitName)
+                            .executeEdit();
                 }
                 default -> {
                 }
@@ -82,6 +96,23 @@ import java.awt.event.ActionListener;
         } catch (DoEditException ex) {
             throw new UnrecoverableException(ex);
         }
+    }
+    
+    /** Writes the name in the model of the table and in the part of the table that shows it. */
+    private void restoreName(String name, int row, int column) {
+        restoringName = true;
+        try {
+            valuesTable.getModel().setValueAt(name, row, column);
+            valuesTable.setValueAt(name, row, column, valuesTable.getModel());
+        } finally {
+            restoringName = false;
+        }
+    }
+    
+    /** Tells the user that the new name of a criterion was refused, and why. Tests override it to silence the dialog. */
+    protected void warnCriterionRenameRejected(String reason) {
+        JOptionPane.showMessageDialog(this, reason, stringDatabase.getString("CriterionNotRenamed.Title"),
+                                      JOptionPane.WARNING_MESSAGE);
     }
     
     @Override protected void actionPerformedAddValue(ActionEvent e) throws DoEditException {

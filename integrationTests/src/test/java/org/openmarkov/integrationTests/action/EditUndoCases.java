@@ -314,7 +314,7 @@ final class EditUndoCases {
         }));
         cases.add(passes(DecisionCriterionUnitEdit.class, "changing the unit of a criterion", () -> {
             ProbNet net = influenceDiagram();
-            return new DecisionCriterionUnitEdit(net, net.getDecisionCriteria().getFirst().getCriterionName(), "euro");
+            return new DecisionCriterionUnitEdit(net, net.getDecisionCriteria().getFirst(), "euro");
         }));
         cases.add(passes(NetworkCurrencyEdit.class, "changing the currency of the network",
                 () -> new NetworkCurrencyEdit(influenceDiagram(), new NetworkCurrency("USD", "$"))));

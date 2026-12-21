@@ -22,24 +22,16 @@ public class DecisionCriterionUnitEdit extends PNEdit {
     
     private final String oldUnit;
     private final String newUnit;
-    private Criterion criterion;
+    private final Criterion criterion;
 
 	/**
-	 * The network must have a decision criterion named {@code criterionName}.
+	 * @param criterion one of the decision criteria of the network
 	 */
-	public DecisionCriterionUnitEdit(ProbNet probnet, String criterionName, String newUnit) {
+	public DecisionCriterionUnitEdit(ProbNet probnet, Criterion criterion, String newUnit) {
 		super(probnet);
+        this.criterion = criterion;
         this.newUnit = newUnit;
-
-		// Search the criterion in where we want set the new unit of measure
-		for (Criterion criterion : probnet.getDecisionCriteria()) {
-			if (criterion.getCriterionName() != null && criterion.isNamed(criterionName)) {
-				this.criterion = criterion;
-				break;
-			}
-		}
-		this.oldUnit = this.criterion.getCriterionUnit();
-
+		this.oldUnit = criterion.getCriterionUnit();
 	}
 	
 	@Override protected void doEdit() {

@@ -88,7 +88,7 @@ class TheCurrencyOfANetworkIsChosenInTheTabOfItsCriteriaTest {
     }
 
     @Test void aCostInAnotherUnitIsShownAndKept() throws Exception {
-        new DecisionCriterionUnitEdit(net, "Cost", "£").executeEdit();
+        new DecisionCriterionUnitEdit(net, net.getDecisionCriteria().getFirst(), "£").executeEdit();
 
         JComboBox<?> selector = theSelectorOfTheTab();
 

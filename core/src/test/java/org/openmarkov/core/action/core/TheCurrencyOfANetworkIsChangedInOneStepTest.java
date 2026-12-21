@@ -87,7 +87,7 @@ class TheCurrencyOfANetworkIsChangedInOneStepTest {
     }
 
     @Test void aCostMeasuredInAnotherUnitIsInNoCurrency() throws Exception {
-        new DecisionCriterionUnitEdit(net, "Cost", "£").executeEdit();
+        new DecisionCriterionUnitEdit(net, net.getDecisionCriteria().getFirst(), "£").executeEdit();
 
         assertEquals(Optional.empty(), NetworkCurrency.of(net));
         assertEquals(Optional.of("£"), NetworkCurrency.costUnitOf(net));
