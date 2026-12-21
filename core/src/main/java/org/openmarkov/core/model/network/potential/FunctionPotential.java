@@ -8,6 +8,7 @@ package org.openmarkov.core.model.network.potential;
 
 import org.openmarkov.core.expression.ReferencedExpression;
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.expression.VariableExpression;
@@ -19,6 +20,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -226,10 +228,22 @@ public class FunctionPotential extends GLMPotential implements DESSimulablePoten
         return copy();
     }
     
-    /** Expression-based potential; variable-name-based, not index-based; returns a copy. */
+    /** A parent that the formula names has a reason: the formula takes the position of its state as its value. */
+    @Override public @Nullable String whyStatesCannotBeReordered(Variable variable) {
+        if (variable.getVariableType() == VariableType.NUMERIC || !covariates[0].references().contains(variable)) {
+            return null;
+        }
+        return "the states of " + variable.getName() + " cannot be put in another order while "
+                + getConditionedVariable().getName() + " has a relation of type "
+                + PotentialUtils.getPotentialName(getClass()) + " that names " + variable.getName()
+                + ", because its formula takes the position of a state as its value, so its result depends on the order"
+                + " of the states of " + variable.getName();
+    }
+
+    /** Returns a copy, unless {@link #whyStatesCannotBeReordered} gives a reason. */
     @Override
     public Potential reorder(Variable variable, State[] newOrder) {
-        return copy();
+        return copyIfTheStatesCanBeReordered(variable);
     }
     
 }
