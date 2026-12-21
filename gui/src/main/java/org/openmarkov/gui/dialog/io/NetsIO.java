@@ -165,11 +165,17 @@ public class NetsIO {
      * @param url address of the file where the network is saved
      *
      * @return a ProbNetInfo object with the information of the network.
+     * @throws ProbNetParserException.CannotOpenFile if the server does not answer or a redirection is not followed
      * @throws CorruptNetworkFile if the reader fails with an unexpected error while reading the file
      */
     public static ProbNetInfo openNetworkURL(URL url) throws IOException, ProbNetParserException, NoReaderForFileException, CorruptNetworkFile {
         // The reader, and the name of the network, are those of the address that has the file
-        URL finalUrl = Redirections.finalAddressOf(url);
+        URL finalUrl;
+        try {
+            finalUrl = Redirections.finalAddressOf(url);
+        } catch (IOException e) {
+            throw new ProbNetParserException.CannotOpenFile(url.toString(), e);
+        }
         FormatManager formatManager = FormatManager.getInstance();
         ProbNetReader probNetReader = formatManager.getProbNetReader(finalUrl);
         try {

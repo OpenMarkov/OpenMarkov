@@ -12,6 +12,7 @@ import java.io.IOException;
 import java.net.HttpURLConnection;
 import java.net.URISyntaxException;
 import java.net.URL;
+import java.net.UnknownHostException;
 
 /**
  * Follows the redirections of a web address to the address that finally has the file.
@@ -31,7 +32,10 @@ public final class Redirections {
         @Nullable String redirectionOf(URL url) throws IOException;
     }
 
-    /** @return the address that has the file after following the redirections of {@code url}; itself if it is not http or https */
+    /**
+     * @return the address that has the file after following the redirections of {@code url}; itself if it is not http or https
+     * @throws IOException if a server cannot be reached or a redirection is not followed; the message says which
+     */
     public static URL finalAddressOf(URL url) throws IOException {
         return finalAddressOf(url, Redirections::askTheServer);
     }
@@ -39,7 +43,12 @@ public final class Redirections {
     static URL finalAddressOf(URL url, Server server) throws IOException {
         URL current = url;
         for (int followed = 0; isWeb(current); followed++) {
-            String location = server.redirectionOf(current);
+            String location;
+            try {
+                location = server.redirectionOf(current);
+            } catch (UnknownHostException e) {
+                throw new IOException("The server " + current.getHost() + " cannot be found", e);
+            }
             if (location == null) {
                 return current;
             }
