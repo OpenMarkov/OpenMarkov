@@ -30,8 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
- * The panel of a «Conditional Gaussian» or a «Discretized Cauchy» offers to edit its two parameters if the node has
- * parents; without them the parameters have no table, and the panel is accepted and closed all the same.
+ * The panel of a «Conditional Gaussian» or a «Discretized Cauchy» offers to edit its two parameters, whether or not the
+ * node has parents, and it can be accepted without editing them.
  *
  * @author Manuel Arias
  */
@@ -43,7 +43,7 @@ class ThePanelOfAGaussianOrCauchyWithoutParentsIsAcceptedTest {
         List<Variable> variables = variables(withParent);
         Node node = node(variables, new ConditionalGaussianPotential(variables, PotentialRole.CONDITIONAL_PROBABILITY));
 
-        assertButtonsAndAccept(new ConditionalGaussianPotentialPanel(node), withParent);
+        assertButtonsAndAccept(new ConditionalGaussianPotentialPanel(node));
         assertInstanceOf(ConditionalGaussianPotential.class, node.getPotentials().getFirst());
     }
 
@@ -52,7 +52,7 @@ class ThePanelOfAGaussianOrCauchyWithoutParentsIsAcceptedTest {
         List<Variable> variables = variables(withParent);
         Node node = node(variables, new DiscretizedCauchyPotential(variables, PotentialRole.CONDITIONAL_PROBABILITY));
 
-        assertButtonsAndAccept(new DiscretizedCauchyPotentialPanel(node), withParent);
+        assertButtonsAndAccept(new DiscretizedCauchyPotentialPanel(node));
         assertInstanceOf(DiscretizedCauchyPotential.class, node.getPotentials().getFirst());
     }
 
@@ -67,9 +67,9 @@ class ThePanelOfAGaussianOrCauchyWithoutParentsIsAcceptedTest {
         return net.addPotential(relation);
     }
 
-    private static void assertButtonsAndAccept(PotentialPanel panel, boolean enabled) throws Exception {
+    private static void assertButtonsAndAccept(PotentialPanel panel) throws Exception {
         List<JButton> buttons = buttons(panel, new ArrayList<>());
-        assertEquals(List.of(enabled, enabled), buttons.stream().map(Component::isEnabled).toList());
+        assertEquals(List.of(true, true), buttons.stream().map(Component::isEnabled).toList());
         panel.saveChanges();
         panel.close();
     }

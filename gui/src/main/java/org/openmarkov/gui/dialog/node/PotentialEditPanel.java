@@ -307,6 +307,12 @@ public class PotentialEditPanel extends JPanel {
         this.getPotentialTypeJCombobox().setEnabled(enable);
     }
     
+    /** Hides the selector of the type of relation, for a node whose relation can only be of the type it has. */
+    void hidePotentialType() throws ThereIsNoPotentialInNodeException {
+        this.getPotentialTypeJLabel().setVisible(false);
+        this.getPotentialTypeJCombobox().setVisible(false);
+    }
+    
     /**
      * Gets the panel that matches the type of potential to be edited
      *
@@ -598,13 +604,7 @@ public class PotentialEditPanel extends JPanel {
         if (this.readOnly) {
             return false;
         }
-        switch (this.getPotentialPanel()) {
-            case ICIPotentialsTablePanel iciPotentialsTablePanel ->
-                    iciPotentialsTablePanel.getICIValuesTable().stopCellEditing();
-            case TablePotentialPanel tablePotentialPanel -> tablePotentialPanel.getValuesTable().stopCellEditing();
-            default -> {
-            }
-        }
+        this.stopCellEditing();
         this.getPotentialPanel().saveChanges();
         if (this.commentPane.isChanged()) {
             // check if the comment is empty
@@ -619,6 +619,17 @@ public class PotentialEditPanel extends JPanel {
             this.node.getProbNet().getPNESupport().cancelLastSubEditHistory();
         }
         return true;
+    }
+    
+    /** Puts in the potential of the node what the user is writing in a cell of its table, if it has one. */
+    void stopCellEditing() {
+        switch (this.getPotentialPanel()) {
+            case ICIPotentialsTablePanel iciPotentialsTablePanel ->
+                    iciPotentialsTablePanel.getICIValuesTable().stopCellEditing();
+            case TablePotentialPanel tablePotentialPanel -> tablePotentialPanel.getValuesTable().stopCellEditing();
+            default -> {
+            }
+        }
     }
     
     /**
