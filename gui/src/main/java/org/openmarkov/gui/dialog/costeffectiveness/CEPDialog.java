@@ -134,13 +134,23 @@ import java.util.EventObject;
             setColumnCellRenderer(jtableCEP, CEPColumns.EFFECTIVENESS.ordinal());
             setColumnCellRenderer(jtableCEP, CEPColumns.INTERVENTION.ordinal(), Color.decode(CLICKABLE_COLUMN_COLOR),
                                   stringDatabase.getString("CostEffectivenessResults.Intervals.InterventionTooltip"));
+            // An interval without intervention has nothing to show, so its cell does not look clickable
+            TableColumn interventions = jtableCEP.getColumnModel().getColumn(CEPColumns.INTERVENTION.ordinal());
+            TableCellRenderer clickable = interventions.getCellRenderer();
+            TableCellRenderer notClickable = getDoubleCellRenderer();
+            interventions.setCellRenderer((table, value, isSelected, hasFocus, row, column) ->
+                    (cep.getStrategyTrees()[row] == null ? notClickable : clickable)
+                            .getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column));
             
             jtableCEP.addMouseListener(new MouseAdapter() {
                 @Override public void mouseClicked(MouseEvent event) {
                     int column = jtableCEP.columnAtPoint(event.getPoint());
                     if (column == CEPColumns.INTERVENTION.ordinal()) {
                         int row = jtableCEP.rowAtPoint(event.getPoint());
-                        new InterventionDialog(getOwner(), probNet, cep.getStrategyTrees()[row]).setVisible(true);
+                        StrategyTree intervention = cep.getStrategyTrees()[row];
+                        if (intervention != null) {
+                            new InterventionDialog(getOwner(), probNet, intervention).setVisible(true);
+                        }
                     }
                 }
             });
