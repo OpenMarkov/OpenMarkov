@@ -180,7 +180,9 @@ public class DiscretizedCauchyPotential extends Potential {
     }
     
     private Potential getDefaultMedianPotential() {
-        return new TablePotential(parents(), PotentialRole.CONDITIONAL_PROBABILITY);
+        TablePotential medianPotential = new TablePotential(parents(), PotentialRole.CONDITIONAL_PROBABILITY);
+        Arrays.fill(medianPotential.getValues(), 0);
+        return medianPotential;
     }
     
     private Potential getDefaultScalePotential() {

@@ -190,9 +190,11 @@ public class ConditionalGaussianPotential extends Potential
     private Potential getDefaultMeanPotential() {
         // TODO use next line for something or remove it
         // Variable meanVariable = new Variable("Mean");
-        return new TablePotential(parents(), PotentialRole.CONDITIONAL_PROBABILITY);
-        //return new TablePotential(meanVariable, meanPotentialVariables);
-        
+        //TablePotential meanPotential = new TablePotential(meanVariable, meanPotentialVariables);
+        TablePotential meanPotential = new TablePotential(parents(), PotentialRole.CONDITIONAL_PROBABILITY);
+        // Set the mean to 0 for every configuration
+        Arrays.fill(meanPotential.getValues(), 0);
+        return meanPotential;
     }
     
     private Potential getDefaultVariancePotential() {

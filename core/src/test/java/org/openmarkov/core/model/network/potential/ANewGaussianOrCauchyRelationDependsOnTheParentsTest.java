@@ -7,6 +7,7 @@
 package org.openmarkov.core.model.network.potential;
 
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -15,6 +16,7 @@ import org.openmarkov.core.testTags.TestSpeed;
 
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
@@ -49,6 +51,20 @@ class ANewGaussianOrCauchyRelationDependsOnTheParentsTest {
         assertEquals(VARIABLES.subList(1, numParents + 1), cauchy.getMedian().getVariables());
         assertEquals(VARIABLES.subList(1, numParents + 1), cauchy.getScale().getVariables());
         assertEveryDistributionAddsUpToOne(cauchy.tableProject(new EvidenceCase(), null));
+    }
+
+    /** The number of parents, their order and their number of states do not change the mean nor the median. */
+    @Test
+    void theMeanAndTheMedianStartAtZero() {
+        Variable x = VARIABLES.getFirst(), p = VARIABLES.get(1), q = VARIABLES.get(2);
+        for (List<Variable> variables : List.of(List.of(x), List.of(x, p), List.of(x, q), List.of(x, p, q), List.of(x, q, p))) {
+            var gaussian = new ConditionalGaussianPotential(variables, PotentialRole.CONDITIONAL_PROBABILITY);
+            var cauchy = new DiscretizedCauchyPotential(variables, PotentialRole.CONDITIONAL_PROBABILITY);
+            double[] zeros = new double[((TablePotential) gaussian.getVariance()).getValues().length];
+
+            assertArrayEquals(zeros, ((TablePotential) gaussian.getMean()).getValues(), variables.toString());
+            assertArrayEquals(zeros, ((TablePotential) cauchy.getMedian()).getValues(), variables.toString());
+        }
     }
 
     private static void assertEveryDistributionAddsUpToOne(TablePotential table) {
