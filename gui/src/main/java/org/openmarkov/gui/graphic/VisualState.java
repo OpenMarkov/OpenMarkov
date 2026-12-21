@@ -78,18 +78,17 @@ public final class VisualState extends VisualElement {
      * @param number     order number to be assigned to this State inside the inner
      *                   box.
      * @param name       name of this state.
-     * @param numValues  Number of values that has to have each visual state.
+     * @param numValues  Number of values that has to have each visual state: one per evidence case.
      */
     public VisualState(VisualNode visualNode, int number, String name, int numValues) {
         this.visualNode = visualNode;
         this.stateIndex = number;
         this.stateName = name;
         this.stateValues = new ArrayList<Double>(numValues);
+        this.evidence = new ArrayList<>(numValues);
         for (int i = 0; i < numValues; i++) {
-            this.stateValues.add(0.0);
+            createNewStateValue();
         }
-        this.evidence = new ArrayList<>();
-        this.evidence.add(false);
         this.currentStateValue = 0;
     }
     
