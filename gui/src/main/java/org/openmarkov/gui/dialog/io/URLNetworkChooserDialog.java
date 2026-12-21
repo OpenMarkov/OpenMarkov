@@ -8,6 +8,8 @@
 package org.openmarkov.gui.dialog.io;
 
 import org.jetbrains.annotations.Nullable;
+import org.openmarkov.core.exception.InvalidArgumentException;
+import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 
 import javax.swing.BorderFactory;
@@ -20,6 +22,7 @@ import java.awt.GridLayout;
 import java.awt.Window;
 import java.io.IOException;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
 import java.net.URI;
 import java.net.URL;
 
@@ -131,14 +134,36 @@ public class URLNetworkChooserDialog extends OkCancelDialog {
      * Keeps the URL typed by the user, which {@link #getNetworkURL()} returns afterwards; null if the field is empty.
      *
      * @return always true, so the dialog closes
-     * @throws IOException if the URL names a protocol that Java cannot open
+     * @throws UnrecoverableException if what was typed is not a complete address; the dialog stays open
      */
-    @Override protected boolean doOkClickBeforeHide() throws IOException {
+    @Override protected boolean doOkClickBeforeHide() {
         networkURL = null;
-        if (!urlTextField.getText().isEmpty()) {
-            networkURL = URI.create(urlTextField.getText().trim()).toURL();
-        }
+        networkURL = urlWritten(urlTextField.getText());
         return true;
+    }
+    
+    /**
+     * Returns the URL that {@code text} is, or null if it is blank.
+     *
+     * @throws UnrecoverableException if it is not a complete address; its cause says it to the user
+     */
+    @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
+    static @Nullable URL urlWritten(String text) {
+        String written = text.strip();
+        if (written.isEmpty()) {
+            return null;
+        }
+        try {
+            URL url = URI.create(written).toURL();
+            if (url.getProtocol().startsWith("http") && url.getHost().isEmpty()) {
+                throw new MalformedURLException("no host: " + written);
+            }
+            return url;
+        } catch (IllegalArgumentException | MalformedURLException e) {
+            throw new UnrecoverableException(new InvalidArgumentException(
+                    written, "Network URL",
+                    "it must be a complete address, with https:// or http:// at the beginning and without spaces"));
+        }
     }
     
     /**
