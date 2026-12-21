@@ -632,7 +632,7 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
         
         // Extracts the configuration of the parents from configuration
         // It is the same for every cell of the selected column
-        int initialIndex = (node.getNodeType() == NodeType.UTILITY) ? 0 : 1;
+        int initialIndex = isExactDistrPotential ? 0 : 1; // the table of an ExactDistrPotential has only the parents
         int[] parentsConfiguration = null;
         
         int parentsSize = parents.size();
