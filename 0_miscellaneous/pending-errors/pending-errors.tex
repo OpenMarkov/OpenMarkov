@@ -371,6 +371,9 @@ Los \hyperref[err:701]{errores~701} y \hyperref[err:702]{702} se vieron al compr
 \paragraph{Errores añadidos el 19 de diciembre}
 El \hyperref[err:712]{error~712} se vio al escribir la prueba del arreglo del 495: una red de prueba sin nodos en el ciclo 0 no se desplegaba. El \hyperref[err:713]{error~713} se vio al pasar la batería completa antes de subir ese arreglo; ya había pasado una vez el día 18. Los \hyperref[err:714]{errores~714} y \hyperref[err:715]{715} se vieron al corregir el 688: la tabla de parámetros tiene otro \texttt{reorder}, el que usa «Reorder variables», y al medirlo salió también lo que le pasa a una utilidad. El \hyperref[err:716]{error~716} salió en la ejecución del servidor que siguió a subir esos arreglos: falló una prueba que no tiene que ver con ellos. El \hyperref[err:717]{error~717} se vio al corregir el 714: «Reorder variables» borra además el comentario de la relación. El \hyperref[err:718]{error~718} se vio al corregir el 538: una covariable nueva en medio de la matriz es una fila de ceros, y la descomposición de Cholesky no la admitía. El \hyperref[err:719]{error~719} se vio al comprobar el arreglo del 712: una prueba de ventana falla si se lanza sola. El defecto es de la prueba, no del programa. El \hyperref[err:720]{error~720} se vio al medir el arreglo del 561 en la evolución temporal de \texttt{MID-mammography}. El \hyperref[err:721]{error~721} se vio al medir el del 516, con una dirección bien escrita cuyo servidor no existe. El \hyperref[err:722]{error~722} se vio al medir el del 498, con una red pequeña hecha para la prueba, y después se buscó en las redes del repositorio. El \hyperref[err:723]{error~723} se vio al corregir el 722, al comparar todos los análisis con el programa de antes; y los errores \hyperref[err:724]{724}, \hyperref[err:725]{725} y \hyperref[err:726]{726} al medir en la ventana el arreglo del 473. El \hyperref[err:727]{error~727} se vio al buscar cómo enseñar la media de una gaussiana, en el arreglo del 726.
 
+\paragraph{Errores de la versión en C++ y Qt añadidos el 21 de diciembre}
+Los \hyperref[err:728]{errores~728} a \hyperref[err:732]{732} se encontraron al llevar a la versión en C++ y Qt los commits de \texttt{634e587f} a \texttt{c692cb55}, del 16 al 21 de diciembre: el \hyperref[err:728]{728} y el \hyperref[err:729]{729}, al traer los arreglos de los errores \hyperref[err:668]{668} y \hyperref[err:717]{717} y medir otra vez cada relación contra el Java; el \hyperref[err:730]{730}, al traer \texttt{9be67897}; el \hyperref[err:731]{731}, al traer \texttt{d8eaaf48}, el arreglo del \hyperref[err:722]{722}; y el \hyperref[err:732]{732}, al traer \texttt{c692cb55}, el del \hyperref[err:473]{473}.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -424,9 +427,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{725 errores}; 581 de ellos son defectos nuevos: 150 encontrados al
-comprobar o corregir los demás, 162 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{81} necesitan antes una decisión del equipo. Por esfuerzo estimado: 659 pequeños, 65 medios y 1 grandes.
-De los 725, 624 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{730 errores}; 586 de ellos son defectos nuevos: 150 encontrados al
+comprobar o corregir los demás, 167 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{81} necesitan antes una decisión del equipo. Por esfuerzo estimado: 664 pequeños, 65 medios y 1 grandes.
+De los 730, 624 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -436,17 +439,17 @@ El apéndice recoge además 222 notas con lo que se comprobó y no entra en la l
 \midrule
 \ref{sec:potenciales}. Operaciones con potenciales & 3 \\
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
-\ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 30 \\
-\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 73 \\
+\ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 31 \\
+\ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 75 \\
 \ref{sec:restricciones}. Restricciones de red & 5 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 34 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 34 \\
 \ref{sec:temporal}. Modelos temporales y evolución temporal & 25 \\
-\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 53 \\
+\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 54 \\
 \ref{sec:des}. Simulación de sucesos discretos & 46 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 79 \\
 \ref{sec:casos}. Bases de casos & 41 \\
-\ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 73 \\
+\ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 74 \\
 \ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 104 \\
 \ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 57 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 37 \\
@@ -509,6 +512,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:718]{718} & \textcolor{corregidoverde}{\textbf{Corregido}} · Dos coeficientes sin incertidumbre en una regresión dejan uno sin valor al sortearlos & \texttt{core} & S \hfill No\\
 \hyperref[err:724]{724} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un hallazgo en un nodo «Conditional Gaussian» o «Discretized Cauchy» con padres hace fallar la propagación & \texttt{core} & S \hfill No\\
 \hyperref[err:725]{725} & \textcolor{corregidoverde}{\textbf{Corregido}} · Reordenar los padres en el diálogo de la media y cambiar un número deja las medias cambiadas de sitio & \texttt{core} & S \hfill No\\
+\hyperref[err:732]{732} & La media con que nace una «Conditional Gaussian» depende de cuántos estados tiene el primer padre & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:ediciones}.\ Ediciones de la red: deshacer, cancelar y pegar}}\\
 \hyperref[err:24]{24} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un dominio estándar de otro tamaño borra tablas que «Cancel» no devuelve & \texttt{core} & M \hfill No\\
 \hyperref[err:25]{25} & \textcolor{corregidoverde}{\textbf{Corregido}} · Restringir un enlace cambia la tabla del hijo y deshacer no la devuelve & \texttt{gui} & S \hfill No\\
@@ -583,6 +587,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:714]{714} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Reorder variables» deja una «Probability distribution» de un nodo de azar calculando con 0,5 en todos sus parámetros & \texttt{core} & S \hfill No\\
 \hyperref[err:715]{715} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Reorder variables» quita a una «Probability distribution» de una utilidad la variable de la utilidad y uno de sus padres & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:717]{717} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Reorder variables» borra el comentario de la relación & \texttt{core} & S \hfill No\\
+\hyperref[err:728]{728} & Mover un estado de un padre cambia lo que contesta una fórmula («Function»), sin avisar & \texttt{core} & S \hfill No\\
+\hyperref[err:729]{729} & Reordenar las variables de una «Exact», una distribución o una tabla con fórmulas pierde sus propiedades & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:restricciones}.\ Restricciones de red}}\\
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -738,6 +744,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:711]{711} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con el diálogo del análisis de sensibilidad abierto, «OK» toma los hallazgos de la red que esté delante, y falla si no queda ninguna & \texttt{sensitivityAnalysis} & S \hfill No\\
 \hyperref[err:722]{722} & \textcolor{corregidoverde}{\textbf{Corregido}} · El coste-efectividad da números con algunos hallazgos imposibles, sin avisar & \texttt{inference}, \texttt{cost\allowbreak{}Effectiveness} & S \hfill No\\
 \hyperref[err:723]{723} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una opción que los hallazgos descartan sale con números o hace fallar las ventanas de sensibilidad & \texttt{inference}, \texttt{sensitivity\allowbreak{}Analysis}, \texttt{gui} & S \hfill No\\
+\hyperref[err:731]{731} & El coste-efectividad dice que los hallazgos son imposibles si nada depende de alguna decisión & \texttt{inference}, \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:des}.\ Simulación de sucesos discretos}}\\
 \hyperref[err:95]{95} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una utilidad acumulativa vale cero hasta el primer suceso que la alcanza & \texttt{gui}, \texttt{inference.\allowbreak{}des} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:96]{96} & \textcolor{corregidoverde}{\textbf{Corregido}} · La simulación se cae si un nodo espera a un padre de un suceso no ocurrido & \texttt{gui} & S \hfill No\\
@@ -981,6 +988,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:701]{701} & \textcolor{corregidoverde}{\textbf{Corregido}} · Aprendizaje interactivo con el PC: al llegar a las orientaciones, cada vez que se pinta la tabla sale «Unexpected error» & \texttt{learning.\allowbreak{}gui} & S \hfill No\\
 \hyperref[err:702]{702} & \textcolor{corregidoverde}{\textbf{Corregido}} · Las propuestas de orientar enlaces nombran cada variable con su descripción completa & \texttt{core} & S \hfill No\\
 \hyperref[err:703]{703} & \textcolor{corregidoverde}{\textbf{Corregido}} · En «Bayesian network evaluation», la opción de usar la red abierta se apaga sin decir por qué & \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
+\hyperref[err:730]{730} & Dos redes aprendidas de la misma base de casos comparten sus variables & \texttt{learning.\allowbreak{}gui}, \texttt{learning.\allowbreak{}core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:editor}.\ Interfaz: editor de red y paneles de las relaciones}}\\
 \hyperref[err:150]{150} & \textcolor{corregidoverde}{\textbf{Corregido}} · Volver a elegir la clase de relación que ya tiene un nodo borra sus números & \texttt{gui} & S \hfill No\\
 \hyperref[err:151]{151} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una regresión, lo escrito como Cholesky se pierde al guardar la red & \texttt{gui} & S \hfill No\\
@@ -3731,6 +3739,35 @@ El método \texttt{reorder} de la propia relación, para cambiar el orden de sus
 Que \texttt{table\allowbreak{}Project} ponga la media y la varianza en el orden de los padres de la relación antes de recorrerlas (\texttt{Table\allowbreak{}Potential.\allowbreak{}reorder}), en las dos relaciones. Así vale también para un fichero. La otra manera, reordenarlas en el panel al copiarlas, deja fuera los ficheros.
 
 Prueba: con tres padres de probabilidades distintas, la relación da lo mismo con la media en un orden y en otro.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{731}
+\subsection[La media con que nace una «Conditional Gaussian» depende de cuántos estados tiene el primer padre]{Al elegir «Conditional Gaussian» o «Discretized Cauchy», la media (o la mediana) empieza en uno partido por el número de estados del primer padre: 0,5 si tiene dos, 0,33 si tiene tres y 0 si el nodo no tiene padres}\label{err:732}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.potential
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/ConditionalGaussianPotential.java:193-199} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/DiscretizedCauchyPotential.java:185-187}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c692cb55} (21-12-2026): las dos relaciones recién hechas para X, de tres estados, sin padres, con P (dos estados) y con P y Q; la red guardada, y la media leída en el fichero. La de la gaussiana, medida otra vez con \texttt{76d62e40}, también con un primer padre de tres estados: sale igual
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:473]{error~473}, \hyperref[err:726]{error~726}
+\end{ficha}
+\paragraph{Qué pasa}
+La media por omisión es una \texttt{Table\allowbreak{}Potential} con papel de probabilidad, y a esa tabla nadie le pone números, así que se queda con los de una tabla uniforme. La varianza y la escala sí tienen un número elegido, 1. Hasta el arreglo del \hyperref[err:473]{error~473} no se notaba, porque estas relaciones recién elegidas no se podían propagar.
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+parents of X    default mean                  P(X) with variance 1
+none            0.0                           [0.6915, 0.2417, 0.0668]
+P               0.5 0.5                       [0.5, 0.3413, 0.1587]
+P, Q            0.5 0.5 0.5 0.5 0.5 0.5       [0.5, 0.3413, 0.1587]
+\end{Verbatim}
+
+Con un primer padre de tres estados son 0.333. Son números para cambiarlos, y desde \texttt{76d62e40} (\hyperref[err:726]{error~726}) se pueden cambiar en la ventana, pero la media de partida no debería depender de los padres ni de su orden.
+\paragraph{Cómo arreglarlo}
+Llenar la media y la mediana de ceros, como la varianza y la escala se llenan de unos.
+
+Prueba: la media por omisión es 0 en todas las configuraciones, con cero, uno y dos padres.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Ediciones de la red: deshacer, cancelar y pegar}\label{sec:ediciones}
@@ -6702,6 +6739,55 @@ K, a chance node, normal on A and B, comment «said»
 Que la copia que devuelve \texttt{reorder(\allowbreak{}List)} conserve el comentario de la relación.
 
 Prueba: con la tabla de arriba, tras cambiar A y B de sitio, el comentario sigue siendo «said».
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{727}
+\subsection[Mover un estado de un padre cambia lo que contesta una fórmula («Function»), sin avisar]{En la simulación de una red de sucesos, la fórmula de una relación «Function» toma como valor de un padre de estados el puesto de su estado; al subir o bajar un estado, los puestos cambian y la fórmula se copia tal cual, así que cada estado pasa a dar el número de otro. A diferencia de las demás regresiones, pasa también cuando los estados se llaman todos con números}\label{err:728}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.potential
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/FunctionPotential.java:229-233}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{b35d4381} (21-12-2026): dos redes hechas en código, con Y = 2·\{A\} + 1 y tres estados en A, llamados a0, a1 y a2 en una y 0, 1 y 2 en la otra; el primer estado de A subido un puesto con \texttt{Variable\allowbreak{}State\allowbreak{}Operations.\allowbreak{}modify\allowbreak{}State}, y leído después lo que la relación da en la simulación para cada estado, por su nombre
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:668]{error~668}, \hyperref[err:503]{error~503}
+\end{ficha}
+\paragraph{Qué pasa}
+Es lo que \texttt{3b837afd} corrigió para «Linear combination», «Exponential» y los dos riesgos (\hyperref[err:668]{error~668}), negándose a mover el estado. «Function» quedó fuera, y la ficha de ese error lo dice, leído y sin medir. Medido, es algo peor: en las otras, un padre cuyos estados se llaman todos con números se mueve sin cambiar nada, porque su valor es el número de su nombre; aquí la simulación toma el puesto en todos los casos.
+
+\texttt{Function\allowbreak{}Potential.\allowbreak{}reorder(Variable, State[])} (líneas 229-233) devuelve \texttt{copy()}, y la clase no redefine \texttt{why\allowbreak{}States\allowbreak{}Cannot\allowbreak{}Be\allowbreak{}Reordered}, así que nadie se opone.
+
+Medido, con Y = 2·\{A\} + 1, tras subir un puesto el primer estado:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+A [a0, a1, a2]:  before a0=1 a1=3 a2=5   after a1=1 a0=3 a2=5
+A [0, 1, 2]:     before 0=1  1=3  2=5    after 1=1  0=3  2=5
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que su \texttt{why\allowbreak{}States\allowbreak{}Cannot\allowbreak{}Be\allowbreak{}Reordered} dé una razón para cualquier padre de estados que la fórmula nombre, también si sus estados se llaman con números, mientras la simulación siga leyendo el puesto. La otra manera es que la simulación tome el número del nombre, como las demás regresiones, y que la negativa sea la misma que la de ellas; cambia lo que contestan las redes de sucesos que ya hay.
+
+Prueba: con las dos redes de arriba, o se rechaza el cambio, o cada estado sigue dando su número.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{728}
+\subsection[Reordenar las variables de una «Exact», una distribución o una tabla con fórmulas pierde sus propiedades]{\texttt{reorder(List<Variable>)} de \texttt{Exact\allowbreak{}Distr\allowbreak{}Potential}, \texttt{Univariate\allowbreak{}Distr\allowbreak{}Potential} y \texttt{Augmented\allowbreak{}Prob\allowbreak{}Table\allowbreak{}Potential} hace la relación de nuevo y no copia sus propiedades adicionales}\label{err:729}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.potential
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/ExactDistrPotential.java:291-299} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/UnivariateDistrPotential.java:532-547} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/AugmentedProbTablePotential.java:208-217}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{b35d4381} (21-12-2026): una relación de cada una de las tres clases, con una propiedad y dos padres, reordenada con \texttt{Set\allowbreak{}Potential\allowbreak{}Variables\allowbreak{}Edit}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:717]{error~717}, \hyperref[err:686]{error~686}
+\end{ficha}
+\paragraph{Qué pasa}
+Las tres clases construyen una relación nueva con las variables en su orden y le ponen los números, pero no las propiedades adicionales de la de antes. En el mismo sitio se perdía el comentario, que \texttt{17ac8f96} conserva desde la edición (\hyperref[err:717]{error~717}). Se nota poco: de los formatos que OpenMarkov lee, solo el de Elvira trae propiedades en una relación.
+\paragraph{Cómo arreglarlo}
+Copiar las propiedades en los tres métodos, o en \texttt{Set\allowbreak{}Potential\allowbreak{}Variables\allowbreak{}Edit}, junto al comentario.
+
+Prueba: con las tres relaciones de arriba, la propiedad sigue después de reordenar.
 
 \section{Restricciones de red}\label{sec:restricciones}
 
@@ -14441,6 +14527,40 @@ Medido, sin ventana: de 6036 análisis, 144, repartidos en ocho redes, dan núme
 Las dos cosas a la vez, porque la primera sola haría fallar las ventanas de sensibilidad con más redes. Que \texttt{VECEAnalysis} ponga la partición de probabilidad cero en cada opción cuya probabilidad es 0, con \texttt{CEAlgebra.\allowbreak{}discard\allowbreak{}Impossible\allowbreak{}Options} (que hoy devuelve una tabla vacía si no queda ninguna variable: su bucle tiene que dar al menos una vuelta). Y que las dos ventanas dejen fuera la opción imposible y no la ofrezcan como referencia, como \texttt{CEDecision\allowbreak{}Results}.
 
 Prueba: con los casos de arriba, la tabla dice que «no» es imposible en las dos redes, y las dos ventanas de sensibilidad se abren sin esa opción.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{730}
+\subsection[El coste-efectividad dice que los hallazgos son imposibles si nada depende de alguna decisión]{Desde \texttt{d8eaaf48}, el análisis de coste-efectividad de una red con una decisión de la que no depende ningún coste ni ninguna efectividad dice que los hallazgos son imposibles y no enseña nada, aunque sean posibles o no haya ninguno; antes daba su resultado}\label{err:731}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}inference, core
+\fichakey{Paquete}org.openmarkov.inference.algorithm.variableElimination; org.openmarkov.core.model.network.potential.operation
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VECEAnalysis.java:73-75} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/DecisionVariableElimination.java:50-80} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/operation/TablePotentialArithmetic.java:192-195}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{76d62e40}, con el de \texttt{c692cb55} y con el de \texttt{b35d4381} (21-12-2026): \texttt{VECEAnalysis}, con ámbito global, sobre una red hecha para esto, sin hallazgos y con uno. Después, con \texttt{c692cb55} y sin hallazgos, sobre las 111 redes del repositorio con dos criterios o más que el análisis admite. Que la ventana avisa al recibir esa partición está leído (\texttt{Cost\allowbreak{}Effectiveness\allowbreak{}Plugin}, línea 111)
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:722]{error~722}, \hyperref[err:723]{error~723}
+\end{ficha}
+\paragraph{Qué pasa}
+Es la \hyperref[nota:187]{nota~187}, que no tenía consecuencias a la vista y ahora sí. Al eliminar una decisión de la que no depende ninguna utilidad, \texttt{Decision\allowbreak{}Variable\allowbreak{}Elimination} suma una lista vacía, \texttt{Table\allowbreak{}Potential\allowbreak{}Arithmetic.\allowbreak{}sum} la convierte en un cero con papel de probabilidad, y la probabilidad de los hallazgos sale 0 aunque sean posibles. Hasta \texttt{d8eaaf48}, el arreglo del \hyperref[err:722]{error~722}, nadie miraba esa probabilidad. Desde ese commit, si es 0 con todas las opciones, el resultado se cambia por la partición de probabilidad cero, y la ventana dice que los hallazgos son imposibles. Con \texttt{a8a5f6e7}, el arreglo del \hyperref[err:723]{error~723}, que lo hace opción por opción, sale lo mismo.
+
+La red de la prueba tiene una decisión, «Therapy», de la que dependen el coste y la efectividad, y otra, «Do test?», de la que solo depende el resultado de la prueba:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+                            b35d4381                                 c692cb55 and 76d62e40
+no findings                 no: 0, 0.8 | 28000 | yes: 14000, 1.3     zero partition
+Result = not done           the same                                 zero partition
+Result = negative           the same                                 zero partition
+Result = positive           the same                                 zero partition
+Result = positive,
+  Do test? = yes            the same                                 the same
+\end{Verbatim}
+
+Ninguna de las 111 redes del repositorio tiene una decisión así, y todas dan su resultado. Es un caso que se da mientras se construye una red: la decisión ya está puesta y su coste, todavía no.
+\paragraph{Cómo arreglarlo}
+Corregir la causa: cuando ninguna utilidad depende de la decisión que se elimina, no hay nada que maximizar, y \texttt{Decision\allowbreak{}Variable\allowbreak{}Elimination} no tiene que devolver ninguna utilidad. La versión en C++ y Qt lo hace así en este análisis. Debería corregir también la probabilidad que da \texttt{VEEvaluation} en \texttt{DAN-dating} y \texttt{DAN-reactor}. La otra manera, que \texttt{sum} de una lista vacía sea una utilidad, toca a todos los que la llaman.
+
+Prueba: la red de arriba da los mismos dos tramos sin hallazgos y con cada resultado, y con hallazgos imposibles sigue dando la partición de probabilidad cero.
 
 \section{Simulación de sucesos discretos}\label{sec:des}
 
@@ -26966,6 +27086,28 @@ Decir la razón junto a la opción apagada, por ejemplo en su texto de ayuda, co
 Prueba: con la red A → B sin la tabla de B abierta, la opción apagada dice «These nodes have no probability table: B».
 
 % ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{729}
+\subsection[Dos redes aprendidas de la misma base de casos comparten sus variables]{Desde \texttt{9be67897}, la ventana de aprender guarda la base cargada de una vez a otra, y sin red de referencia \texttt{Learning\allowbreak{}Manager} pone en la red aprendida las variables de la base; quien aprende dos veces de la misma base tiene en dos pestañas dos redes con las mismas variables, y cambiar un estado en una lo cambia en la otra, que puede quedarse con un estado más del que tiene su tabla}\label{err:730}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}learning.gui, learning.core
+\fichakey{Paquete}org.openmarkov.learning.gui; org.openmarkov.learning.core
+\fichakey{Ficheros}\path{learning.core/src/main/java/org/openmarkov/learning/core/LearningManager.java:111-115} \newline \path{learning.gui/src/main/java/org/openmarkov/learning/gui/LearningPlugin.java:19-29}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{b35d4381} (21-12-2026): dos y tres redes aprendidas de la misma base con \texttt{Learning\allowbreak{}Manager}, y los estados de la primera cambiados después con las ediciones de la ventana del nodo. Que la ventana guarda la base está leído
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:692]{error~692}
+\end{ficha}
+\paragraph{Qué pasa}
+Hasta \texttt{9be67897} (17-12-2026), cada ventana de aprender cargaba la base otra vez, así que cada red aprendida tenía sus variables. Desde ese commit la ventana es la misma toda la sesión y guarda la base. Con las opciones que trae puestas, preparar la base no copia sus variables, y sin red de referencia \texttt{Learning\allowbreak{}Manager} las pone tal cual en la red. La segunda red que se aprende de la misma base tiene, por tanto, \textbf{las mismas variables} que la primera, y las dos las de la base.
+
+Medido: al llamar «si» al estado «no» de A en la primera red, sale «si» en la segunda y en la que se aprenda después. Al añadir a B el estado «quizas» en la primera, B queda en la segunda con tres estados y una tabla de dos números: una red que nadie ha tocado deja de poderse calcular.
+\paragraph{Cómo arreglarlo}
+Que \texttt{Learning\allowbreak{}Manager} ponga en la red copias de las variables de la base y dé esas copias a la base con la que se aprende, como hace desde \texttt{21ab5524} (\hyperref[err:692]{error~692}) cuando se parte de una red de referencia.
+
+Prueba: dos redes aprendidas de la misma base no comparten ninguna variable, y cambiar los estados de una deja la otra como estaba.
+
+% ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: editor de red y paneles de las relaciones}\label{sec:editor}
 
 El lienzo donde se dibuja la red, el diálogo de propiedades de un nodo y los paneles con que se edita cada tipo de relación.
@@ -37117,6 +37259,11 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:725]{Error 725} & hallazgo nuevo, al corregir el error 473, el 21-12-2026 \\
 \hyperref[err:726]{Error 726} & hallazgo nuevo, al corregir el error 473, el 21-12-2026 \\
 \hyperref[err:727]{Error 727} & hallazgo nuevo, al corregir el error 726, el 21-12-2026 \\
+\hyperref[err:728]{Error 728} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 21-12-2026 \\
+\hyperref[err:729]{Error 729} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 21-12-2026 \\
+\hyperref[err:730]{Error 730} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 21-12-2026 \\
+\hyperref[err:731]{Error 731} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 21-12-2026 \\
+\hyperref[err:732]{Error 732} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 21-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
