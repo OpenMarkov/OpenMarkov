@@ -35,6 +35,8 @@ import java.awt.*;
 @SuppressWarnings("serial") public class ConditionalGaussianPotentialPanel
         extends PotentialPanel implements PNEditListener {
 
+    private JButton editMeanButton;
+    private JButton editVarianceButton;
     private final ProbNet probNet;
     private Node meanDummyNode = null;
     private Node varianceDummyNode = null;
@@ -55,7 +57,7 @@ import java.awt.*;
     private void initComponents() {
         setLayout(new BorderLayout());
         JPanel buttonPanel = new JPanel();
-        JButton editMeanButton = new JButton("Edit mean potential");
+        editMeanButton = new JButton("Edit mean potential");
         editMeanButton.addActionListener(e -> {
             try {
                 editMeanPotential();
@@ -63,7 +65,7 @@ import java.awt.*;
                 throw new UnrecoverableException(ex);
             }
         });
-        JButton editVarianceButton = new JButton("Edit variance potential");
+        editVarianceButton = new JButton("Edit variance potential");
         editVarianceButton.addActionListener(e -> {
             try {
                 editVariancePotential();
@@ -108,7 +110,8 @@ import java.awt.*;
     
     /**
      * Puts the mean and the variance of the copy being edited each in a network of its own, which the edit dialogs
-     * show, and listens to the edits done in them. The argument is not used.
+     * show, and listens to the edits done in them. If one of them has no variables, as in a node without parents, there
+     * is no table to edit and its button is disabled. The argument is not used.
      */
     @Override public void setData(Node node) {
         ProbNet meanDummyNet = new ProbNet(probNet.getNetworkType());
@@ -118,11 +121,18 @@ import java.awt.*;
         ProbNet varianceDummyNet = new ProbNet(probNet.getNetworkType());
         varianceDummyNode = varianceDummyNet.addPotential(newPotential.getVariance());
         varianceDummyNet.getPNESupport().addListener(this);
+        
+        editMeanButton.setEnabled(meanDummyNode != null);
+        editVarianceButton.setEnabled(varianceDummyNode != null);
     }
     
     @Override public void close() {
-        meanDummyNode.getProbNet().getPNESupport().removeListener(this);
-        varianceDummyNode.getProbNet().getPNESupport().removeListener(this);
+        if (meanDummyNode != null) {
+            meanDummyNode.getProbNet().getPNESupport().removeListener(this);
+        }
+        if (varianceDummyNode != null) {
+            varianceDummyNode.getProbNet().getPNESupport().removeListener(this);
+        }
     }
     
     @Override
@@ -142,8 +152,12 @@ import java.awt.*;
     @Override public void afterEditExecutes(@UnknownNullability PNEdit edit) {
         // Update new potential
         if (edit instanceof PotentialChangeEdit pcEdit) {
-            newPotential.setMean(meanDummyNode.getPotentials().get(0));
-            newPotential.setVariance(varianceDummyNode.getPotentials().get(0));
+            if (meanDummyNode != null) {
+                newPotential.setMean(meanDummyNode.getPotentials().get(0));
+            }
+            if (varianceDummyNode != null) {
+                newPotential.setVariance(varianceDummyNode.getPotentials().get(0));
+            }
             //update();
         }
     }

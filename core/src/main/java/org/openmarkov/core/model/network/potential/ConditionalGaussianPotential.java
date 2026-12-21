@@ -185,13 +185,15 @@ public class ConditionalGaussianPotential extends Potential
         return new ConditionalGaussianPotential(this);
     }
 
+    /** @return the variables on which the mean and the variance depend */
+    private List<Variable> parents() {
+        return new ArrayList<>(variables.subList(1, variables.size()));
+    }
+    
     private Potential getDefaultMeanPotential() {
         // TODO use next line for something or remove it
         // Variable meanVariable = new Variable("Mean");
-        List<Variable> meanPotentialVariables = new ArrayList<>(variables);
-        // Remove conditioned variable
-        // meanPotentialVariables.remove(0);
-        return new TablePotential(meanPotentialVariables, PotentialRole.CONDITIONAL_PROBABILITY);
+        return new TablePotential(parents(), PotentialRole.CONDITIONAL_PROBABILITY);
         //return new TablePotential(meanVariable, meanPotentialVariables);
         
     }
@@ -199,12 +201,8 @@ public class ConditionalGaussianPotential extends Potential
     private Potential getDefaultVariancePotential() {
         // TODO use next line for something or remove it
         // Variable varianceVariable = new Variable("Variance");
-        List<Variable> variancePotentialVariables = new ArrayList<>(variables);
-        // Remove conditioned variable
-        //variancePotentialVariables.remove(0);
         //TablePotential variancePotential = new TablePotential(varianceVariable, variancePotentialVariables);
-        TablePotential variancePotential = new TablePotential(variancePotentialVariables,
-                                                              PotentialRole.CONDITIONAL_PROBABILITY);
+        TablePotential variancePotential = new TablePotential(parents(), PotentialRole.CONDITIONAL_PROBABILITY);
         // Set the variance to 1 for every configuration
         Arrays.fill(variancePotential.getValues(), 1);
         return variancePotential;

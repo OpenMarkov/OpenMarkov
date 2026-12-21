@@ -89,7 +89,8 @@ public class DiscretizedCauchyPotentialPanel extends PotentialPanel implements P
     
     /**
      * Puts the median and the scale of the copy being edited each in a network of its own, which the edit dialogs
-     * show, and listens to the edits done in them. The argument is not used.
+     * show, and listens to the edits done in them. If one of them has no variables, as in a node without parents, there
+     * is no table to edit and its button is disabled. The argument is not used.
      */
     @Override
     public void setData(Node node) {
@@ -100,12 +101,19 @@ public class DiscretizedCauchyPotentialPanel extends PotentialPanel implements P
         ProbNet scaleDummyNet = new ProbNet(probNet.getNetworkType());
         scaleDummyNode = scaleDummyNet.addPotential(newPotential.getScale());
         scaleDummyNet.getPNESupport().addListener(this);
+        
+        editMedianButton.setEnabled(medianDummyNode != null);
+        editScaleButton.setEnabled(scaleDummyNode != null);
     }
     
     @Override
     public void close() {
-        medianDummyNode.getProbNet().getPNESupport().removeListener(this);
-        scaleDummyNode.getProbNet().getPNESupport().removeListener(this);
+        if (medianDummyNode != null) {
+            medianDummyNode.getProbNet().getPNESupport().removeListener(this);
+        }
+        if (scaleDummyNode != null) {
+            scaleDummyNode.getProbNet().getPNESupport().removeListener(this);
+        }
     }
     
     @Override
@@ -127,8 +135,12 @@ public class DiscretizedCauchyPotentialPanel extends PotentialPanel implements P
     public void afterEditExecutes(@UnknownNullability PNEdit edit) {
         // Update new potential
         if (edit instanceof PotentialChangeEdit pcEdit) {
-            newPotential.setMedian(medianDummyNode.getPotentials().get(0));
-            newPotential.setScale(scaleDummyNode.getPotentials().get(0));
+            if (medianDummyNode != null) {
+                newPotential.setMedian(medianDummyNode.getPotentials().get(0));
+            }
+            if (scaleDummyNode != null) {
+                newPotential.setScale(scaleDummyNode.getPotentials().get(0));
+            }
             
             //update();
         }

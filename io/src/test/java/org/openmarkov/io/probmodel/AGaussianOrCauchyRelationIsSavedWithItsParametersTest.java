@@ -98,12 +98,12 @@ class AGaussianOrCauchyRelationIsSavedWithItsParametersTest {
         Node nodeX = probNet.addNode(x, NodeType.CHANCE);
         probNet.addLink(p, x, true);
         var gaussian = new ConditionalGaussianPotential(List.of(x, p), PotentialRole.CONDITIONAL_PROBABILITY);
-        ((TablePotential) gaussian.getMean()).setValues(new double[] { 1, 2, 3, 4 });
+        ((TablePotential) gaussian.getMean()).setValues(new double[] { 1, 2 });
         nodeX.setPotential(gaussian);
 
         var after = (ConditionalGaussianPotential) savedAndOpened(probNet, version).getNode("X").getPotential();
 
-        assertArrayEquals(new double[] { 1, 2, 3, 4 }, values(after.getMean()));
+        assertArrayEquals(new double[] { 1, 2 }, values(after.getMean()));
         assertArrayEquals(values(gaussian.getVariance()), values(after.getVariance()));
     }
 

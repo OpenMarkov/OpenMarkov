@@ -177,15 +177,17 @@ public class DiscretizedCauchyPotential extends Potential {
         return new DiscretizedCauchyPotential(this);
     }
 
+    /** @return the variables on which the median and the scale depend */
+    private List<Variable> parents() {
+        return new ArrayList<>(variables.subList(1, variables.size()));
+    }
+    
     private Potential getDefaultMedianPotential() {
-        List<Variable> medianPotentialVariables = new ArrayList<>(variables);
-        return new TablePotential(medianPotentialVariables, PotentialRole.CONDITIONAL_PROBABILITY);
+        return new TablePotential(parents(), PotentialRole.CONDITIONAL_PROBABILITY);
     }
     
     private Potential getDefaultScalePotential() {
-        List<Variable> scalePotentialVariables = new ArrayList<>(variables);
-        TablePotential scalePotential = new TablePotential(scalePotentialVariables,
-                                                           PotentialRole.CONDITIONAL_PROBABILITY);
+        TablePotential scalePotential = new TablePotential(parents(), PotentialRole.CONDITIONAL_PROBABILITY);
         Arrays.fill(scalePotential.getValues(), 1);
         return scalePotential;
     }
