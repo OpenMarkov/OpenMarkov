@@ -1,15 +1,19 @@
 package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.model.network.CEP;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VECEAnalysis;
@@ -30,8 +34,8 @@ public class DANConditionalSymmetricInference extends DANInference {
     /**
      * Evaluates {@code dan} with the findings of {@code evidenceCase} (which may be {@code null}) and keeps
      * {@code conditioningVariables} as variables of the result. If the evidence cannot be expressed with the
-     * variables of {@code dan}, as when one of them lacks the state of a finding, the probability and the utility
-     * are 0.
+     * variables of {@code dan}, as when one of them lacks the state of a finding, the probability is 0 and so is the
+     * utility, which in a cost-effectiveness analysis is the partition of probability zero.
      *
      * @throws NotEvaluableNetworkException.UnsatisfiedConstraints if {@code dan} does not meet the constraints of
      *                                                             variable elimination
@@ -54,7 +58,7 @@ public class DANConditionalSymmetricInference extends DANInference {
                  IncompatibleEvidenceException.FindingVariableIsMissingAState e) {
             // The evidence of this branch cannot happen, so the branch weighs zero.
             probability = DiscretePotentialOperations.createZeroProbabilityPotential();
-            utility = DiscretePotentialOperations.createZeroUtilityPotential(dan);
+            utility = isCEAnalysis ? zeroPartition() : DiscretePotentialOperations.createZeroUtilityPotential(dan);
             callInference = false;
         } catch (ConstraintViolatedException e) {
             // The network does not meet what the algorithm requires: that is not a branch worth
@@ -74,6 +78,11 @@ public class DANConditionalSymmetricInference extends DANInference {
         }
         setProbability(probability);
         setUtility(utility);
+    }
+    
+    private static GTablePotential<CEP> zeroPartition() {
+        return new GTablePotential<>(new ArrayList<>(), PotentialRole.UNSPECIFIED,
+                                     new ArrayList<>(List.of(CEP.getZeroPartition())));
     }
     
 }
