@@ -241,9 +241,11 @@ class InferenceHandler {
      * inference options dialog first when the network is temporal or multicriteria, but goes on even if the user
      * cancels it.
      *
+     * @throws ConstraintViolatedException if the network breaks a constraint of its type
      * @throws NotEnoughMemoryException if the memory runs out while building the tree
      */
-    void showDecisionTree(NetworkEditorPanel networkPanel) throws IncompatibleEvidenceException, NotEvaluableNetworkException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotEnoughMemoryException, ThereIsNoPotentialInNodeException {
+    void showDecisionTree(NetworkEditorPanel networkPanel) throws IncompatibleEvidenceException, NotEvaluableNetworkException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotEnoughMemoryException, ThereIsNoPotentialInNodeException, ConstraintViolatedException {
+        networkPanel.getProbNet().checkConstraints();
         emptyPotentialChecker(networkPanel.getProbNet());
         try {
             InferenceOptionsDialog costEffectivenessDialog = new InferenceOptionsDialog(networkPanel.getProbNet(),
@@ -261,8 +263,11 @@ class InferenceHandler {
     /**
      * Shows a dialog with the optimal strategy of the network of {@code networkPanel}, given its pre-resolution
      * evidence. For a decision analysis network with nothing to decide, tells the user so instead.
+     *
+     * @throws ConstraintViolatedException if the network breaks a constraint of its type
      */
-    void showOptimalStrategy(NetworkEditorPanel networkPanel) throws IncompatibleEvidenceException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, PotentialOperationException.DifferentSizesInPotentialsAndStates, ThereIsNoPotentialInNodeException {
+    void showOptimalStrategy(NetworkEditorPanel networkPanel) throws IncompatibleEvidenceException, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, PotentialOperationException.DifferentSizesInPotentialsAndStates, ThereIsNoPotentialInNodeException, ConstraintViolatedException {
+        networkPanel.getProbNet().checkConstraints();
         emptyPotentialChecker(networkPanel.getProbNet());
         if (networkPanel.getModified()) {
         }
@@ -318,6 +323,8 @@ class InferenceHandler {
      * Starts the cost-effectiveness analysis of the network of {@code networkPanel}: a simulation for a discrete-event
      * simulation network, and otherwise the tool that answers the command of the cost-effectiveness button, which
      * works on the network of the selected tab.
+     *
+     * @throws ConstraintViolatedException if the network, not being of events, breaks a constraint of its type
      */
     void showCostEffectivenessDeterministic(NetworkEditorPanel networkPanel) throws Exception {
         emptyPotentialChecker(networkPanel.getProbNet());
@@ -327,6 +334,7 @@ class InferenceHandler {
             return;
         }
 
+        networkPanel.getProbNet().checkConstraints();
         ToolPluginManager.getInstance().toolFor(ActionCommands.COST_EFFECTIVENESS_DETERMINISTIC).orElseThrow()
                          .run(this.mainPanel.toolContext(networkPanel));
     }

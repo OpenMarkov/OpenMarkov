@@ -880,6 +880,7 @@ public class ProbNetOperations {
                 parentlessDecisions.clear();
                 for (Node decisionNode : decisionNodes) {
                     boolean hasParentDecisions = false;
+                    Set<Node> visited = new HashSet<>();
                     Deque<Node> parentNodes = new ArrayDeque<>();
                     parentNodes.push(decisionNode);
                     while (!hasParentDecisions && !parentNodes.isEmpty()) {
@@ -891,7 +892,9 @@ public class ProbNetOperations {
                             boolean isDecision = parentNode.getNodeType() == NodeType.DECISION;
                             if (!isDecision || decisionNodes.contains(parentNode)) {
                                 hasParentDecisions |= isDecision;
-                                parentNodes.push(parentNode);
+                                if (visited.add(parentNode)) {
+                                    parentNodes.push(parentNode);
+                                }
                             }
                         }
                     }
@@ -989,6 +992,7 @@ public class ProbNetOperations {
         List<Node> parentlessDecisions = new ArrayList<>();
         for (Node parent : probNet.getNodes(NodeType.DECISION)) {
             boolean hasParentDecisions = false;
+            Set<Node> visited = new HashSet<>();
             Deque<Node> parentNodes = new ArrayDeque<>();
             parentNodes.push(parent);
             while (!hasParentDecisions && !parentNodes.isEmpty()) {
@@ -998,7 +1002,9 @@ public class ProbNetOperations {
                 while (i < parents.size() && !hasParentDecisions) {
                     Node parentNode = parents.get(i++);
                     hasParentDecisions |= parentNode.getNodeType() == NodeType.DECISION;
-                    parentNodes.push(parentNode);
+                    if (visited.add(parentNode)) {
+                        parentNodes.push(parentNode);
+                    }
                 }
             }
             if (!hasParentDecisions) {
@@ -1034,6 +1040,7 @@ public class ProbNetOperations {
      * @return True if the node has a predecessor decision
      */
     public static boolean hasPredecessorDecision(Node node, ProbNet probNet) {
+        Set<Node> visited = new HashSet<>();
         Deque<Node> predecessors = new ArrayDeque<>();
         predecessors.add(node);
         boolean found = false;
@@ -1041,24 +1048,29 @@ public class ProbNetOperations {
             Node predecessor = predecessors.pop();
             found = !predecessor.equals(node) && predecessor.getNodeType() == NodeType.DECISION;
             for (Node parent : predecessor.getParents()) {
-                predecessors.push(parent);
+                if (visited.add(parent)) {
+                    predecessors.push(parent);
+                }
             }
         }
         return found;
     }
     
     /**
-     * Returns the decisions that are ancestors of {@code node} through paths with no other decision in between. A
-     * decision reached through several such paths appears once for each.
+     * Returns the decisions that are ancestors of {@code node} through paths with no other decision in between, each
+     * of them once.
      *
      * @param probNet Network, which is not used
      */
     public static List<Node> getPredecessorDecisions(Node node, ProbNet probNet) {
         List<Node> predecessorDecisions = new ArrayList<>();
+        Set<Node> visited = new HashSet<>();
         Deque<Node> predecessors = new ArrayDeque<>();
         // push first the parents of node
         for (Node parent : node.getParents()) {
-            predecessors.push(parent);
+            if (visited.add(parent)) {
+                predecessors.push(parent);
+            }
         }
         // loop until we have processed all predecessors
         while (!predecessors.isEmpty()) {
@@ -1067,7 +1079,9 @@ public class ProbNetOperations {
                 predecessorDecisions.add(predecessor);
             } else {
                 for (Node parent : predecessor.getParents()) {
-                    predecessors.push(parent);
+                    if (visited.add(parent)) {
+                        predecessors.push(parent);
+                    }
                 }
             }
         }
