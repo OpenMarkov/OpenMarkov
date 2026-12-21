@@ -102,49 +102,46 @@ public class DiscretizedCauchyPotential extends Potential {
     /**
      * Projects this potential to a table by discretizing a Cauchy distribution: for each parent
      * configuration it builds a {@code CauchyDistribution} from the projected median and scale
-     * potentials and assigns each conditioned state the probability mass between consecutive
-     * thresholds.
+     * potentials, whatever the order of their variables, and assigns each conditioned state the probability mass
+     * between consecutive thresholds. With a finding on the conditioned variable, only that of its state remains.
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> projectedPotentials) throws NonProjectablePotentialException {
-        List<Variable> unobservedVariables = new ArrayList<>(variables);
+        List<Variable> unobservedParents = parents();
         if (evidenceCase != null) {
-            unobservedVariables.removeAll(evidenceCase.getVariables());
+            unobservedParents.removeAll(evidenceCase.getVariables());
         }
-        // Create projected potential
-        TablePotential projectedPotential = new TablePotential(unobservedVariables, role);
-        // If there is no unobserved variables, the resulting potential is constant
-        if (unobservedVariables.isEmpty()) {// Projection = constant potential
-            // For the time being no utility potentials are supported
-            projectedPotential.getValues()[0] = 1.0;
-        } else {
-            // Project median and scale potentials
-            TablePotential projectedMedianPotential = median
-                    .tableProject(evidenceCase, inferenceOptions, projectedPotentials);
-            TablePotential projectedScalePotential = scale
-                    .tableProject(evidenceCase, inferenceOptions, projectedPotentials);
-            
-            int numConfigurations = projectedMedianPotential.tableSize;
-            int numStates = getConditionedVariable().getNumStates();
-            // TODO define thresholds
-            double[] thresholds = getThresholds();
-            for (int configuration = 0; configuration < numConfigurations; configuration++) {
-                int configurationIndex = configuration * numStates;
-                double median = projectedMedianPotential.getValues()[configuration];
-                double scale = projectedScalePotential.getValues()[configuration];
-                org.apache.commons.math3.distribution.CauchyDistribution dist = new org.apache.commons.math3.distribution.CauchyDistribution(
-                        median, scale);
-                double lastCdf = 0;
-                for (int i = 0; i < numStates - 1; i++) {
-                    double cdf = dist.cumulativeProbability(thresholds[i]);
-                    projectedPotential.getValues()[configurationIndex + i] = cdf - lastCdf;
-                    lastCdf = cdf;
-                }
-                // The remaining probability is assigned to the last state
-                projectedPotential.getValues()[configurationIndex + (numStates - 1)] = 1 - lastCdf;
+        List<Variable> tableVariables = new ArrayList<>(unobservedParents);
+        tableVariables.addFirst(getConditionedVariable());
+        // The table of the conditioned variable, whether or not it has a finding, given the parents without one
+        TablePotential table = new TablePotential(tableVariables, role);
+        // Project median and scale potentials
+        TablePotential projectedMedianPotential = median
+                .tableProject(evidenceCase, inferenceOptions, projectedPotentials);
+        TablePotential projectedScalePotential = scale
+                .tableProject(evidenceCase, inferenceOptions, projectedPotentials);
+        
+        int numStates = getConditionedVariable().getNumStates();
+        int numConfigurations = table.tableSize / numStates;
+        // TODO define thresholds
+        double[] thresholds = getThresholds();
+        for (int configuration = 0; configuration < numConfigurations; configuration++) {
+            int configurationIndex = configuration * numStates;
+            int[] states = table.getConfiguration(configurationIndex);
+            double median = projectedMedianPotential.getValue(tableVariables, states);
+            double scale = projectedScalePotential.getValue(tableVariables, states);
+            org.apache.commons.math3.distribution.CauchyDistribution dist = new org.apache.commons.math3.distribution.CauchyDistribution(
+                    median, scale);
+            double lastCdf = 0;
+            for (int i = 0; i < numStates - 1; i++) {
+                double cdf = dist.cumulativeProbability(thresholds[i]);
+                table.getValues()[configurationIndex + i] = cdf - lastCdf;
+                lastCdf = cdf;
             }
+            // The remaining probability is assigned to the last state
+            table.getValues()[configurationIndex + (numStates - 1)] = 1 - lastCdf;
         }
-        return projectedPotential;
+        return table.tableProject(evidenceCase, inferenceOptions, projectedPotentials);
     }
     
     /**

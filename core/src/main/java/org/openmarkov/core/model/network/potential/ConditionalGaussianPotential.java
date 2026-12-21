@@ -107,51 +107,48 @@ public class ConditionalGaussianPotential extends Potential
     /**
      * Projects this potential to a table by discretizing a normal distribution: for each parent
      * configuration it builds a {@code Normal} distribution from the projected mean and variance
-     * potentials and assigns each conditioned state the probability mass between consecutive
-     * thresholds.
+     * potentials, whatever the order of their variables, and assigns each conditioned state the probability mass
+     * between consecutive thresholds. With a finding on the conditioned variable, only that of its state remains.
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> projectedPotentials) throws NonProjectablePotentialException {
-        List<Variable> unobservedVariables = new ArrayList<>(variables);
+        List<Variable> unobservedParents = parents();
         if (evidenceCase != null) {
-            unobservedVariables.removeAll(evidenceCase.getVariables());
+            unobservedParents.removeAll(evidenceCase.getVariables());
         }
-        // Create projected potential
-        TablePotential projectedPotential = new TablePotential(unobservedVariables, role);
-        // If there is no unobserved variables, the resulting potential is constant
-        if (unobservedVariables.isEmpty()) {// Projection = constant potential
-            // For the time being no utility potentials are supported
-            projectedPotential.getValues()[0] = 1.0;
-        } else {
-            // Project mean and variance potentials
-            TablePotential projectedMeanPotential = mean.tableProject(evidenceCase, inferenceOptions, projectedPotentials);
-            TablePotential projectedVariancePotential = variance.tableProject(evidenceCase, inferenceOptions, projectedPotentials);
-            
-            int numConfigurations = projectedMeanPotential.tableSize;
-            int numStates = getConditionedVariable().getNumStates();
-            // TODO define thresholds
-            double[] thresholds = getThresholds();
-            // Only the cumulative distribution function is used below, which is deterministic,
-            // so a single engine shared by every configuration is enough.
-            RandomEngine randomEngine = new MersenneTwister();
-            for (int configuration = 0; configuration < numConfigurations; configuration++) {
-                int configurationIndex = configuration * numStates;
-                double mean = projectedMeanPotential.getValues()[configuration];
-                double variance = projectedVariancePotential.getValues()[configuration];
-                // Colt's second parameter is the standard deviation, not the variance.
-                double standardDeviation = Math.sqrt(variance);
-                Normal dist = new Normal(mean, standardDeviation, randomEngine);
-                double lastCdf = 0;
-                for (int i = 0; i < numStates - 1; i++) {
-                    double cdf = dist.cdf(thresholds[i]);
-                    projectedPotential.getValues()[configurationIndex + i] = cdf - lastCdf;
-                    lastCdf = cdf;
-                }
-                // The remaining probability is assigned to the last state
-                projectedPotential.getValues()[configurationIndex + (numStates - 1)] = 1 - lastCdf;
+        List<Variable> tableVariables = new ArrayList<>(unobservedParents);
+        tableVariables.addFirst(getConditionedVariable());
+        // The table of the conditioned variable, whether or not it has a finding, given the parents without one
+        TablePotential table = new TablePotential(tableVariables, role);
+        // Project mean and variance potentials
+        TablePotential projectedMeanPotential = mean.tableProject(evidenceCase, inferenceOptions, projectedPotentials);
+        TablePotential projectedVariancePotential = variance.tableProject(evidenceCase, inferenceOptions, projectedPotentials);
+        
+        int numStates = getConditionedVariable().getNumStates();
+        int numConfigurations = table.tableSize / numStates;
+        // TODO define thresholds
+        double[] thresholds = getThresholds();
+        // Only the cumulative distribution function is used below, which is deterministic,
+        // so a single engine shared by every configuration is enough.
+        RandomEngine randomEngine = new MersenneTwister();
+        for (int configuration = 0; configuration < numConfigurations; configuration++) {
+            int configurationIndex = configuration * numStates;
+            int[] states = table.getConfiguration(configurationIndex);
+            double mean = projectedMeanPotential.getValue(tableVariables, states);
+            double variance = projectedVariancePotential.getValue(tableVariables, states);
+            // Colt's second parameter is the standard deviation, not the variance.
+            double standardDeviation = Math.sqrt(variance);
+            Normal dist = new Normal(mean, standardDeviation, randomEngine);
+            double lastCdf = 0;
+            for (int i = 0; i < numStates - 1; i++) {
+                double cdf = dist.cdf(thresholds[i]);
+                table.getValues()[configurationIndex + i] = cdf - lastCdf;
+                lastCdf = cdf;
             }
+            // The remaining probability is assigned to the last state
+            table.getValues()[configurationIndex + (numStates - 1)] = 1 - lastCdf;
         }
-        return projectedPotential;
+        return table.tableProject(evidenceCase, inferenceOptions, projectedPotentials);
     }
     
     /**
