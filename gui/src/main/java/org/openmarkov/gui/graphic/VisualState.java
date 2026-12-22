@@ -11,7 +11,6 @@ import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.configuration.GUIFonts;
-import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -318,11 +317,7 @@ public final class VisualState extends VisualElement {
         }
         Shape baseShape = getShape(g);
         Rectangle2D translatedShape = this.boundsWithTranslate(baseShape.getBounds2D(), g);
-        double zoom = 1;
-        if (this.getVisualNode().getVisualNetwork().networkEditorPanel() instanceof NetworkEditorPanel editorPanel) {
-            zoom = editorPanel.getZoom();
-        }
-        this.drawnBounds = VisualElement.boundsAddingXandY(translatedShape, 0, (yFirstBar + ((getStatePosition() - 1) * 14)) / zoom);
+        this.drawnBounds = VisualElement.boundsAddingXandY(translatedShape, 0, yFirstBar);
         
         g.setColor(GUIColors.Inference.BOX_TEXT.getColor());
         g.setFont(STATES_FONT);

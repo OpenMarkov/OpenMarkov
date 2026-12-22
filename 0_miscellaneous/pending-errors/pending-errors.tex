@@ -377,6 +377,9 @@ Los \hyperref[err:728]{errores~728} a \hyperref[err:732]{732} se encontraron al 
 \paragraph{Errores añadidos el 22 de diciembre}
 El \hyperref[err:744]{error~744} se vio al corregir la incidencia 714 de GitHub, sobre la unidad de tiempo de las redes de sucesos. Los \hyperref[err:745]{errores~745} a \hyperref[err:747]{747} se encontraron el mismo día, al llevar \texttt{bbbd7bde} a la versión en C++ y Qt; y el \hyperref[err:748]{748}, al comprobar el arreglo del 745.
 
+\paragraph{Errores añadidos el 23 de diciembre}
+Los \hyperref[err:749]{errores~749} y \hyperref[err:750]{750} se encontraron al revisar \texttt{8fa82f0a} para llevarlo a la versión en C++ y Qt.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -430,9 +433,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{746 errores}; 602 de ellos son defectos nuevos: 156 encontrados al
-comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 680 pequeños, 65 medios y 1 grandes.
-De los 746, 645 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{748 errores}; 604 de ellos son defectos nuevos: 158 encontrados al
+comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 682 pequeños, 65 medios y 1 grandes.
+De los 748, 646 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -453,7 +456,7 @@ El apéndice recoge además 222 notas con lo que se comprobó y no entra en la l
 \ref{sec:ficheros}. Abrir y guardar redes & 79 \\
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 74 \\
-\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 113 \\
+\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 115 \\
 \ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 58 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 37 \\
 \ref{sec:rendimiento}. Rendimiento & 6 \\
@@ -1112,6 +1115,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:740]{740} & Las distribuciones de una «DistributionTable» se ofrecen sin orden & \texttt{gui} & S \hfill No\\
 \hyperref[err:741]{741} & \textcolor{corregidoverde}{\textbf{Corregido}} · A un nodo con una tabla con incertidumbre se le ofrece dos veces «Table of probabilities», y elegir la otra borra sus números & \texttt{gui} & S \hfill No\\
 \hyperref[err:742]{742} & Pasar a tabla un «Cycle length shift» de estados finitos da un error no previsto & \texttt{gui}, \texttt{core} & S \hfill No\\
+\hyperref[err:749]{749} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo inferencia, el doble clic en un estado pone el hallazgo en otro estado o en ninguno & \texttt{gui} & S \hfill No\\
+\hyperref[err:750]{750} & Con la interfaz a escala 2, el doble clic en un estado no pone el hallazgo & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
 \hyperref[err:172]{172} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Edits history» deja un núcleo al cien por cien y puede colgar el programa & \texttt{full} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -31758,6 +31763,41 @@ El selector tiene previsto que una relación no se pueda pasar a tabla, y entonc
 Que \texttt{find\allowbreak{}Potential\allowbreak{}By\allowbreak{}Variable} lance una \texttt{Non\allowbreak{}Projectable\allowbreak{}Potential\allowbreak{}Exception} cuando no encuentra la tabla, si quien la llama la tiene prevista. Si no, que el selector no pida la tabla a una relación que depende de otras.
 
 Prueba: elegir «Table of probabilities» en un nodo con «Cycle length shift» deja una tabla uniforme sobre el nodo y sus padres.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{748}
+\subsection[En modo inferencia, el doble clic en un estado pone el hallazgo en otro estado o en ninguno]{\textcolor{corregidoverde}{[Corregido]} En modo inferencia, el doble clic en un estado de un nodo abierto pone el hallazgo en otro estado, o en ninguno, según el aumento de la red}\label{err:749}
+\begin{ficha}
+\fichakey{Estado}Corregido el 23-12-2026. La zona de cada estado se calculaba desplazada: al 100 \% solo respondía bien el primero, y ninguno al 50 \%. Ahora está donde se dibuja el estado, sea cual sea el aumento. Prueba: \texttt{AClick\allowbreak{}On\allowbreak{}AState\allowbreak{}Finds\allowbreak{}That\allowbreak{}State\allowbreak{}Test}
+\fichakey{Relacionados}\hyperref[err:750]{error~750}
+\end{ficha}
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{749}
+\subsection[Con la interfaz a escala 2, el doble clic en un estado no pone el hallazgo]{Con la interfaz a escala 2, el doble clic en un estado de un nodo abierto no pone el hallazgo: abre las propiedades del nodo o no hace nada}\label{err:750}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.graphic
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/graphic/VisualElement.java:207-219}
+\fichakey{Comprobado}En la ventana, abierta en una pantalla aparte, con dobles clics del ratón y \texttt{sun.\allowbreak{}java2d.\allowbreak{}ui\allowbreak{}Scale} a 2, que es lo que pone la escala de los ajustes. Con el código de \texttt{94c7bb69} (22-12-2026), con el de antes de \texttt{8fa82f0a} y con el arreglo del error 749. No se ha medido en Windows, que admite escalas como 1,25; en Linux, 1,25 y 1,5 se toman como 1
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:749]{error~749}
+\end{ficha}
+\paragraph{Qué pasa}
+Una red con un nodo de cuatro estados, al 100 \%:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+scale 1:  s3 -> s3        s2 -> s2        s1 -> s1        s0 -> s0
+scale 2:  s3 -> nothing   s2 -> nothing   s1 -> nothing   s0 -> nothing
+\end{Verbatim}
+
+La zona de cada estado se toma del desplazamiento con el que se está dibujando, que lleva dentro el aumento de la red y la escala de la pantalla. \texttt{Visual\allowbreak{}Element.\allowbreak{}bounds\allowbreak{}With\allowbreak{}Translate} lo divide solo por el aumento.
+\paragraph{Cómo arreglarlo}
+Calcular la zona desde la posición del nodo en la red, y no desde lo que se dibuja; o dividir también por la escala de la pantalla.
+
+Prueba: la del error 749, dibujando con una escala de 2.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: menús, diálogos y herramientas}\label{sec:menus}
