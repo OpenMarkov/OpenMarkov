@@ -256,7 +256,7 @@ public class PotentialEditPanel extends JPanel {
             if (node.getPotential() == null){
                 setPotentialInNode(PotentialUtils.generateDefaultPotential(node));
             }
-            Class<? extends Potential> potentialClass = this.node.getPotential().getClass();
+            Class<? extends Potential> potentialClass = relationTypeOf(this.node.getPotential().getClass());
             List<Class<? extends Potential>> filteredPotentialNames = new ArrayList<>(PotentialUtils.getFilteredPotentialClasses(this.node));
             // A type without an editing panel is not offered; a node that already has one still shows it
             filteredPotentialNames.removeIf(availablePotentialClass -> !ClassUtils.isConcrete(availablePotentialClass)
@@ -288,14 +288,22 @@ public class PotentialEditPanel extends JPanel {
      * block {@code relationType} of the selectables, the one for utility nodes if {@code node} is one and there is one.
      */
     public static String relationTypeName(Class<? extends Potential> relationType, Node node) {
-        Class<?> annotated = relationType;
-        while (PotentialUtils.getNames(annotated).isEmpty() && annotated.getSuperclass() != null) {
-            annotated = annotated.getSuperclass();
-        }
-        String block = "relationType." + annotated.getSimpleName() + ".";
+        String block = "relationType." + relationTypeOf(relationType).getSimpleName() + ".";
         StringDatabase strings = StringDatabase.getUniqueInstance();
         String name = node.getNodeType() == NodeType.UTILITY ? strings.getNullableString(block + "UtilityNode") : null;
         return name != null ? name : strings.getString(block + "Text");
+    }
+    
+    /**
+     * The type of relation that {@code potentialClass} is for the user: itself or, when it has no name of its own, as a
+     * table with uncertainty, the nearest superclass that has one.
+     */
+    private static Class<? extends Potential> relationTypeOf(Class<? extends Potential> potentialClass) {
+        Class<? extends Potential> named = potentialClass;
+        while (PotentialUtils.getNames(named).isEmpty() && named != Potential.class) {
+            named = named.getSuperclass().asSubclass(Potential.class);
+        }
+        return named;
     }
     
     /**
@@ -542,7 +550,7 @@ public class PotentialEditPanel extends JPanel {
         Class<? extends Potential> potentialType = (Class<? extends Potential>) this.potentialTypeComboBox.getSelectedItem();
         Potential newPotential = null;
         var currentPotential = this.node.getPotential();
-        if (currentPotential != null && potentialType == currentPotential.getClass()) {
+        if (currentPotential != null && potentialType == relationTypeOf(currentPotential.getClass())) {
             return;
         }
         if (potentialType == TablePotential.class && (currentPotential instanceof TablePotential || currentPotential instanceof UniformPotential)) {
@@ -702,7 +710,7 @@ public class PotentialEditPanel extends JPanel {
                 Potential potential = this.node.getPotentials().getFirst();
                 // TODO definir el comportamiento para los demás tipos de potenciales
                 if (potential instanceof UniformPotential || potential instanceof TablePotential) {
-                    this.getPotentialTypeJCombobox().setSelectedItem(potential.getClass());
+                    this.getPotentialTypeJCombobox().setSelectedItem(relationTypeOf(potential.getClass()));
                 }
             }
         }

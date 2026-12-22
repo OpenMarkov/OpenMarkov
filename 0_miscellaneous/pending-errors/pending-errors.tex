@@ -432,7 +432,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{746 errores}; 602 de ellos son defectos nuevos: 156 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 680 pequeños, 65 medios y 1 grandes.
-De los 746, 644 están ya corregidos y 2 están cerrados sin arreglo.
+De los 746, 645 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -1110,7 +1110,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:738]{738} & La cabecera de las tablas de una red de sucesos lleva la descripción de cada variable, y no su nombre & \texttt{gui} & S \hfill No\\
 \hyperref[err:739]{739} & En las tablas de una red de sucesos, la primera columna de números sale pintada de cabecera & \texttt{gui} & S \hfill No\\
 \hyperref[err:740]{740} & Las distribuciones de una «DistributionTable» se ofrecen sin orden & \texttt{gui} & S \hfill No\\
-\hyperref[err:741]{741} & A un nodo con una tabla con incertidumbre se le ofrece dos veces «Table of probabilities», y elegir la otra borra sus números & \texttt{gui} & S \hfill No\\
+\hyperref[err:741]{741} & \textcolor{corregidoverde}{\textbf{Corregido}} · A un nodo con una tabla con incertidumbre se le ofrece dos veces «Table of probabilities», y elegir la otra borra sus números & \texttt{gui} & S \hfill No\\
 \hyperref[err:742]{742} & Pasar a tabla un «Cycle length shift» de estados finitos da un error no previsto & \texttt{gui}, \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
@@ -31725,28 +31725,10 @@ Prueba: las entradas del desplegable salen por orden alfabético.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{740}
-\subsection[A un nodo con una tabla con incertidumbre se le ofrece dos veces «Table of probabilities», y elegir la otra borra sus números]{Si alguna columna de la tabla de un nodo tiene incertidumbre, el selector del tipo de relación enseña dos entradas iguales, «Table of probabilities»; elegir la que no está puesta deja una tabla uniforme, sin los números ni la incertidumbre}\label{err:741}
+\subsection[A un nodo con una tabla con incertidumbre se le ofrece dos veces «Table of probabilities», y elegir la otra borra sus números]{\textcolor{corregidoverde}{[Corregido]} Si alguna columna de la tabla de un nodo tiene incertidumbre, el selector del tipo de relación enseña dos entradas iguales, «Table of probabilities»; elegir la que no está puesta deja una tabla uniforme, sin los números ni la incertidumbre}\label{err:741}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}gui
-\fichakey{Paquete}org.openmarkov.gui.dialog.node
-\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:259-266, 545-554}
-\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{f81288ae} (21-12-2026): las entradas del selector, y lo que queda en el nodo al elegir la otra, en los nodos con incertidumbre de varias redes, entre ellas «New test» de \texttt{ID-\allowbreak{}CEA-\allowbreak{}test-\allowbreak{}2therapies-\allowbreak{}new-\allowbreak{}test.\allowbreak{}pgmx}
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:150]{error~150}
+\fichakey{Estado}Corregido el 22-12-2026. A un nodo cuya tabla tenía incertidumbre se le ofrecía dos veces «Table of probabilities», y elegir la otra borraba sus números. Ahora sale una sola vez, y volver a elegirla no cambia nada. Prueba: \texttt{Choosing\allowbreak{}The\allowbreak{}Relation\allowbreak{}Type\allowbreak{}A\allowbreak{}Node\allowbreak{}Already\allowbreak{}Has\allowbreak{}Keeps\allowbreak{}Its\allowbreak{}Numbers\allowbreak{}Test}
 \end{ficha}
-\paragraph{Qué pasa}
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-offered to Disease:  ... TablePotential = Table of probabilities,  UncertainTablePotential = Table of probabilities, ...
-after choosing the first one in New test:  0.3333333333333333 in every cell
-\end{Verbatim}
-
-La lista se hace con las clases que valen para el nodo, y la de su relación se añade si no está. Una tabla con incertidumbre es de otra clase, \texttt{Uncertain\allowbreak{}Table\allowbreak{}Potential}, así que se añade, con el mismo nombre. Por lo mismo, elegir la otra entrada no se reconoce como la que ya tiene (línea 545), y se le pone una tabla nueva (líneas 548-554). El \hyperref[err:150]{error~150} evitó eso para la misma clase.
-\paragraph{Cómo arreglarlo}
-Tratar las dos clases como un solo tipo: no añadir la de la relación si es una tabla y ya está \texttt{Table\allowbreak{}Potential}, y no hacer nada al elegir la que ya tiene.
-
-Prueba: en un nodo con incertidumbre hay una sola entrada «Table of probabilities», y volver a elegirla no cambia nada.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{741}
