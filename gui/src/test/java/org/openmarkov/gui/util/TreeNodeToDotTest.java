@@ -18,6 +18,7 @@ import org.openmarkov.core.model.network.Variable;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * In the Graphviz drawing of a decision tree, a node whose scenario cannot happen says so instead of its utility, and
@@ -46,6 +47,20 @@ class TreeNodeToDotTest {
                                                 .filter(line -> line.contains("label") && !line.contains("shape")).toList();
 
         assertEquals(List.of("0 -> 1 [label=<<b>no</b>>];", "0 -> 2 [label=<<b>yes</b>>];"), links);
+    }
+
+    @Test
+    void theNamesAreWrittenAsTextInsideTheLabels() {
+        Variable result = new Variable("R & D", "<5", ">=5");
+        DecisionTreeNode root = new DecisionTreeNode(new Node(null, result, NodeType.DECISION));
+        DecisionTreeBranch branch = new DecisionTreeBranch(result.getStates()[0]);
+        branch.setChild(new DecisionTreeNode(new Node(null, new Variable("U"), NodeType.UTILITY)));
+        root.addChild(branch);
+
+        String graph = new TreeNodeToDot().graphOf(root);
+
+        assertTrue(graph.contains("<b>R &amp; D</b>"), graph);
+        assertTrue(graph.contains("0 -> 1 [label=<<b>&lt;5</b>>];"), graph);
     }
 
     private static DecisionTreeNode node(double probability) {

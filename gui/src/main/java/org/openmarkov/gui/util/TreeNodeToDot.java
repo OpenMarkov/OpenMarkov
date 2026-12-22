@@ -79,7 +79,7 @@ public class TreeNodeToDot {
         }
         
         private String buildLabel() {
-            return "<b>" + this.nodeName + "</b><br/><font color=\"red\">" + this.utilityText + "</font>";
+            return "<b>" + escaped(this.nodeName) + "</b><br/><font color=\"red\">" + escaped(this.utilityText) + "</font>";
         }
         
         @Override
@@ -120,9 +120,9 @@ public class TreeNodeToDot {
         
         private String buildLabel() {
             if (this.sourceNode.getType() == NodeType.CHANCE) {
-                return "<b>" + this.branchState + "</b><br/>P=" + df.format(this.probability);
+                return "<b>" + escaped(this.branchState) + "</b><br/>P=" + df.format(this.probability);
             }
-            return "<b>" + this.branchState + "</b>";
+            return "<b>" + escaped(this.branchState) + "</b>";
         }
         
         @Override
@@ -165,6 +165,11 @@ public class TreeNodeToDot {
         try (FileWriter fw = new FileWriter(chooser.getSelectedFile())) {
             fw.write(graph);
         }
+    }
+    
+    /** The text as it is written inside a label, which Graphviz reads as HTML. */
+    private static String escaped(String text) {
+        return text.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
     
     /** The DOT text of the tree with this root. */
