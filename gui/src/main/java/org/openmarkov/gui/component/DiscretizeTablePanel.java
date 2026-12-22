@@ -933,7 +933,11 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
             }
             return;
         }
-        
+        boolean isNumericOrDiscrete = node.getVariable().getVariableType() == VariableType.NUMERIC || node.getVariable()
+                                                                                                          .getVariableType() == VariableType.DISCRETIZED;
+        if (!isNumericOrDiscrete) {
+            return;
+        }
         var newValue = ModifiedValue.of(value);
         Variable variable = node.getVariable();
         if (newValue == null) {
