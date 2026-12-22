@@ -43,9 +43,6 @@ import java.awt.event.ActionListener;
     
     private final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
     
-    /** Whether a cell is getting back the name that its criterion has, which is not a change of the network. */
-    private boolean restoringName = false;
-    
     /**
      * Creates an empty table, with the given column names, for the criteria of {@code probNet}; the dialog of standard
      * criteria opens over {@code owner}.
@@ -95,17 +92,6 @@ import java.awt.event.ActionListener;
             }
         } catch (DoEditException ex) {
             throw new UnrecoverableException(ex);
-        }
-    }
-    
-    /** Writes the name in the model of the table and in the part of the table that shows it. */
-    private void restoreName(String name, int row, int column) {
-        restoringName = true;
-        try {
-            valuesTable.getModel().setValueAt(name, row, column);
-            valuesTable.setValueAt(name, row, column, valuesTable.getModel());
-        } finally {
-            restoringName = false;
         }
     }
     

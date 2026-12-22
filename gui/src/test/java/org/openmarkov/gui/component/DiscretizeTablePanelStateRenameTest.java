@@ -9,6 +9,8 @@ package org.openmarkov.gui.component;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
@@ -16,11 +18,15 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 
+import javax.swing.JTable;
+import javax.swing.SwingUtilities;
+import javax.swing.text.JTextComponent;
 import java.util.Arrays;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -47,9 +53,16 @@ class DiscretizeTablePanelStateRenameTest {
             super(COLUMNS, node);
         }
 
+        /** As the dialog of the warning, takes the focus from the cell, which writes its text again. */
         @Override protected void warnStateRenameRejected(String reason) {
             warnings++;
             this.reason = reason;
+            shown().stopCellEditing();
+        }
+
+        /** The part of the table that shows the names. */
+        private OMJTable shown() {
+            return (OMJTable) valuesTable.getViewport().getView();
         }
     }
 
@@ -98,6 +111,21 @@ class DiscretizeTablePanelStateRenameTest {
         assertArrayEquals(new String[]{"a", "b"}, stateNames());
         assertEquals("b", panel.getValuesTable().getModel().getValueAt(0, 1));
         assertTrue(panel.reason.contains("The name of a state of X cannot be empty"), panel.reason);
+    }
+
+    @ParameterizedTest @ValueSource(strings = { "a", "" })
+    void aRefusedNameTypedInTheCellIsReplacedByTheOldOne(String refused) throws Exception {
+        SwingUtilities.invokeAndWait(() -> {
+            JTable table = panel.shown();
+            assertTrue(table.editCellAt(0, 0));
+            ((JTextComponent) table.getEditorComponent()).setText(refused);
+            table.getCellEditor().stopCellEditing();
+        });
+        assertFalse(panel.shown().isEditing());
+        assertEquals(1, panel.warnings);
+        assertEquals("b", panel.shown().getValueAt(0, 0));
+        assertEquals("b", panel.getValuesTable().getModel().getValueAt(0, 1));
+        assertArrayEquals(new String[]{"a", "b"}, stateNames());
     }
 
     @Test

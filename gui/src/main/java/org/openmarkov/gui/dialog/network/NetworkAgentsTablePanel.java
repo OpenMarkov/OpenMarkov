@@ -16,6 +16,7 @@ import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.gui.action.NetworkAgentEdit;
 import org.openmarkov.gui.exception.AlreadyExistingAgentException;
 
+import javax.swing.JOptionPane;
 import javax.swing.event.TableModelEvent;
 import javax.swing.table.TableModel;
 import java.awt.event.ActionEvent;
@@ -42,12 +43,11 @@ import java.util.stream.Collectors;
     }
     
     /**
-     * Renames the agent of the edited row with the name typed in the table.
-     *
-     * @throws org.openmarkov.core.exception.UnrecoverableException if another agent already has that name
+     * Renames the agent of the edited row with the name typed in the table. When another agent already has that name,
+     * the user is told and the cell gets back the old one.
      */
     @Override public void tableChanged(TableModelEvent tableEvent) {
-        if (tableEvent.getType() == TableModelEvent.UPDATE) {
+        if (tableEvent.getType() == TableModelEvent.UPDATE && !restoringName) {
             int column = tableEvent.getColumn();
             int row = tableEvent.getLastRow();
             if (column == -1 || row == -1) {
@@ -62,7 +62,10 @@ import java.util.stream.Collectors;
                                                    .collect(Collectors.toSet()));
             agentsNames.remove(originalAgentName);
             if (agentsNames.contains(newName)) {
-                throw new UnrecoverableException(new AlreadyExistingAgentException(newName));
+                // The cell loses the focus with the warning, and then writes what it has again
+                warnAgentRenameRejected(new AlreadyExistingAgentException(newName).getExceptionMessage());
+                restoreName(originalAgentName, row, column);
+                return;
             }
             Object[][] dataTable = agentsArray();
             NetworkAgentEdit networkAgentEdit =
@@ -80,6 +83,12 @@ import java.util.stream.Collectors;
             
             }
         }
+    }
+    
+    /** Tells the user that the new name of an agent was refused, and why. Tests override it to silence the dialog. */
+    protected void warnAgentRenameRejected(String reason) {
+        JOptionPane.showMessageDialog(this, reason, stringDatabase.getString("AgentNotRenamed.Title"),
+                                      JOptionPane.WARNING_MESSAGE);
     }
     
     private Object[][] agentsArray() {

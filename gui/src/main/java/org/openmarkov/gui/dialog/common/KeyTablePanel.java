@@ -104,12 +104,26 @@ public class KeyTablePanel extends JPanel implements ActionListener, ListSelecti
     
     private final boolean firstColumnHidden;
 
+    /** Whether a cell is getting back the name that its element has, which is not a change of the network. */
+    protected boolean restoringName = false;
+
     /**
      * Tells the user that renaming a state was refused, and why. Tests override it to silence the dialog.
      */
     protected void warnStateRenameRejected(String reason) {
         JOptionPane.showMessageDialog(this, reason, stringDatabase.getString("StateNotRenamed.Title"),
                                       JOptionPane.WARNING_MESSAGE);
+    }
+    
+    /** Writes the name in the model of the table and in the part of the table that shows it. */
+    protected final void restoreName(String name, int row, int column) {
+        restoringName = true;
+        try {
+            valuesTable.getModel().setValueAt(name, row, column);
+            valuesTable.setValueAt(name, row, column, valuesTable.getModel());
+        } finally {
+            restoringName = false;
+        }
     }
     
     /**

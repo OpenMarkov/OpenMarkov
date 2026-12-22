@@ -99,6 +99,9 @@
     <CriterionNotRenamed>
         <Title value="Criterion not renamed"/>
     </CriterionNotRenamed>
+    <AgentNotRenamed>
+        <Title value="Agent not renamed"/>
+    </AgentNotRenamed>
     <LimitNotANumber>
         <Title value="Not a number"/>
         <Text value="«%s» is not a number, so the limit is left as it was. Decimals are written after a point, as in 36.5"/>

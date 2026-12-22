@@ -903,7 +903,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         int row = tableEvent.getLastRow();
         // We save the index of the modified state
         int indexState = node.getVariable().getNumStates() - row - 1;
-        if (tableEvent.getType() != TableModelEvent.UPDATE) {
+        if (tableEvent.getType() != TableModelEvent.UPDATE || restoringName) {
             return;
         }
         if (this.valuesTable.getRowMoveTransferHandler() instanceof RowMoveTransferHandler rowMoveTransferHandler && rowMoveTransferHandler.isMovingRows()) {
@@ -921,14 +921,17 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
                     propagateNodeStateEditRelatedVariables(StateAction.RENAME, row, newName);
                     //
                 } catch (DoEditException e) {
-                    // The cell keeps the old name. A name that is empty or that another state has is told to the user
-                    String oldState = node.getVariable().getStateName(indexState);
-                    valuesTable.setValueAt(oldState, row, column, tableEvent.getSource());
-                    if (!(e instanceof DoEditException.CannotDoEditException refused
-                            && refused.originException instanceof ConstraintViolatedException)) {
+                    // A name that is empty or that another state has is told to the user
+                    boolean refusedByTheNetwork = e instanceof DoEditException.CannotDoEditException refused
+                            && refused.originException instanceof ConstraintViolatedException;
+                    if (refusedByTheNetwork) {
+                        warnStateRenameRejected(e.getExceptionMessage());
+                    }
+                    // The cell loses the focus with the warning, and then writes what it has again
+                    restoreName(node.getVariable().getStateName(indexState), row, column);
+                    if (!refusedByTheNetwork) {
                         throw new UnrecoverableException(e);
                     }
-                    warnStateRenameRejected(e.getExceptionMessage());
                 }
             }
             return;

@@ -432,7 +432,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{746 errores}; 602 de ellos son defectos nuevos: 156 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 680 pequeños, 65 medios y 1 grandes.
-De los 746, 642 están ya corregidos y 2 están cerrados sin arreglo.
+De los 746, 644 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -664,7 +664,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:489]{489} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras rechazarse el nombre nuevo de un criterio, cambiar la unidad de esa fila cambia la de otro criterio, o falla & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:490]{490} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una red de análisis de decisiones con un ciclo, «Decision tree» y «Show optimal strategy» no terminan nunca & \texttt{core}, \texttt{inference}, \texttt{gui} & S \hfill No\\
 \hyperref[err:491]{491} & Cancel en las opciones de inferencia no detiene el árbol de decisión & \texttt{gui} & S \hfill No\\
-\hyperref[err:492]{492} & Tras rechazar un nombre repetido de agente o de criterio, la tabla se queda con él y la siguiente edición cambia otro & \texttt{gui} & S \hfill No\\
+\hyperref[err:492]{492} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras rechazar un nombre repetido de agente o de criterio, la tabla se queda con él y la siguiente edición cambia otro & \texttt{gui} & S \hfill No\\
 \hyperref[err:571]{571} & \textcolor{corregidoverde}{\textbf{Corregido}} · En las ventanas de la estrategia óptima y de la intervención, el botón derecho o el doble clic en una rama da un error no previsto & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:647]{647} & Desde 980ba8ab, la ventana del árbol de decisión ya no puede ampliar el árbol más allá de los cinco niveles con que se abre & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:649]{649} & «Expand all children» se apaga con los hijos abiertos aunque los nietos estén plegados & \texttt{gui} & S \hfill No\\
@@ -1105,7 +1105,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:727]{727} & \textcolor{corregidoverde}{\textbf{Corregido}} · La tabla de valores de un nodo de azar numérico con algún padre no se puede abrir ni elegir & \texttt{gui} & S \hfill No\\
 \hyperref[err:733]{733} & \textcolor{corregidoverde}{\textbf{Corregido}} · Asignar incertidumbre a una columna en la que se acaba de escribir un número pierde ese número & \texttt{gui} & S \hfill No\\
 \hyperref[err:734]{734} & El selector ofrece «Table of values» a un nodo de estados finitos con un padre numérico, y no se puede usar & \texttt{core}, \texttt{gui} & S \hfill Sí\\
-\hyperref[err:736]{736} & Tras rechazarse el nombre nuevo de un estado, la tabla de los estados sigue enseñando el nombre rechazado & \texttt{gui} & S \hfill No\\
+\hyperref[err:736]{736} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras rechazarse el nombre nuevo de un estado, la tabla de los estados sigue enseñando el nombre rechazado & \texttt{gui} & S \hfill No\\
 \hyperref[err:737]{737} & En una tabla con fórmulas, «1/0» se acepta y después no se puede escribir en su columna & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:738]{738} & La cabecera de las tablas de una red de sucesos lleva la descripción de cada variable, y no su nombre & \texttt{gui} & S \hfill No\\
 \hyperref[err:739]{739} & En las tablas de una red de sucesos, la primera columna de números sale pintada de cabecera & \texttt{gui} & S \hfill No\\
@@ -10372,56 +10372,10 @@ En \texttt{show\allowbreak{}Decision\allowbreak{}Tree}, tras construir el diálo
 Prueba: con \path{id/ID-CEA-minimal.pgmx}, «Decision tree» y Cancel no abren ninguna pestaña; con OK, se abre el árbol.
 
 \setcounter{subsection}{491}
-\subsection[Tras rechazar un nombre repetido de agente o de criterio, la tabla se queda con él y la siguiente edición cambia otro]{En las pestañas de agentes y de criterios de las propiedades de la red, un nombre repetido se rechaza, pero la tabla se queda enseñándolo, y la siguiente edición de la pestaña se hace con lo que dice la tabla: renombra otro agente o cambia la unidad de otro criterio}\label{err:492}
+\subsection[Tras rechazar un nombre repetido de agente o de criterio, la tabla se queda con él y la siguiente edición cambia otro]{\textcolor{corregidoverde}{[Corregido]} En las pestañas de agentes y de criterios de las propiedades de la red, un nombre repetido se rechaza, pero la tabla se queda enseñándolo, y la siguiente edición de la pestaña se hace con lo que dice la tabla: renombra otro agente o cambia la unidad de otro criterio}\label{err:492}
 \begin{ficha}
-\fichakey{Estado}Presente en parte. Lo de los criterios lo corrige \texttt{c89221de} (21-12-2026), con el \hyperref[err:489]{error~489}. Queda lo de los agentes
-\fichakey{Módulo}gui
-\fichakey{Paquete}org.openmarkov.gui.dialog.network
-\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/network/NetworkAgentsTablePanel.java:49-91, 113-126, 140-162} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/network/DecisionCriteriaTablePanel.java:58-86}
-\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): el \texttt{Network\allowbreak{}Agents\allowbreak{}Panel} real sobre \path{io/src/test/resources/test-decpomdp-manual.pgmx}, con la sub-historia que abre el diálogo de propiedades, y el nombre escrito en la celda con el editor de la tabla, como lo escribe el usuario; y un \texttt{Decision\allowbreak{}Criteria\allowbreak{}Table\allowbreak{}Panel} sobre \path{0_miscellaneous/networks/id/ID-arthronet-ce.pgmx}. Qué ventana de error sale se ha visto con \texttt{OMException\allowbreak{}Handler.\allowbreak{}typeOf}, sin pintarla; lo que pasaría al quitar la segunda fila está leído
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:61]{error~61}
+\fichakey{Estado}Corregido el 22-12-2026; lo de los criterios, el 21-12-2026, con el \hyperref[err:489]{error~489}. Tras rechazarse un nombre repetido, la tabla de los agentes se quedaba con él y la siguiente edición cambiaba otro agente; ahora sale el aviso «Agent not renamed» y la casilla recupera el nombre que tenía. Prueba: \texttt{An\allowbreak{}Agent\allowbreak{}Keeps\allowbreak{}Its\allowbreak{}Name\allowbreak{}When\allowbreak{}The\allowbreak{}New\allowbreak{}One\allowbreak{}Is\allowbreak{}Taken\allowbreak{}Test}
 \end{ficha}
-\paragraph{Qué pasa}
-En File → «Network properties\ldots» (Ctrl+D), la pestaña de agentes sale en las redes que tienen agentes, como las de tipo Dec-POMDP (proceso de decisión de Markov parcialmente observable descentralizado). Si el usuario escribe en una fila el nombre de otro agente, sale la ventana de error normal, «There already is an agent by name Agent 1.», y la red conserva sus nombres. Pero la tabla ya tiene el texto nuevo: \texttt{table\allowbreak{}Changed} (líneas 49-83) lanza la excepción sin reponer la celda. La tabla enseña dos «Agent 1» mientras la red tiene «Agent 1» y «Agent 2», y la celda se queda en edición, porque la excepción corta el final de la edición de la \texttt{JTable}.
-
-La siguiente operación de la pestaña lee la tabla. Renombrar y subir o bajar construyen la lista nueva de agentes con los nombres de todas las filas (\texttt{agents\allowbreak{}Array}, líneas 85-91); quitar toma de la tabla el nombre de la fila elegida (líneas 113-126). Después del nombre rechazado, renombrar el primer agente a «X» deja la lista {[}X, Agent 1{]}, y es la decisión del segundo agente la que pasa a «X»; «Agent 2» desaparece. «OK» lo deja así; «Cancel» lo deshace todo (medido). Quitar la segunda fila quitaría «Agent 1», el primero (leído).
-
-La pestaña de criterios hace lo mismo (\texttt{Decision\allowbreak{}Criteria\allowbreak{}Table\allowbreak{}Panel.\allowbreak{}table\allowbreak{}Changed}, líneas 58-86): la edición rechaza el nombre repetido, la celda se lo queda, y cambiar después la unidad de esa fila cambia la del criterio que tiene el nombre enseñado, que es el otro.
-
-Medido:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-Con el editor de la celda, como escribe el usuario:
-columnas fijas: 1, columna de la tabla visible: 0
-al terminar de editar: UnrecoverableException(AlreadyExistingAgentException)
-celda sigue en edicion: true
-tabla: [[null0, Agent 1], [null1, Agent 1]]
-agentes de la red: [Agent 1, Agent 2]
-
-Lo mismo, y despues el cambio de nombre siguiente:
-excepcion: UnrecoverableException(AlreadyExistingAgentException)  ventana: EXPECTED  titulo: Already existing agent  mensaje: There already is an agent by name Agent 1.
-tabla despues: [[null0, Agent 1], [null1, Agent 1]]
-agentes de la red despues: [Agent 1, Agent 2]
-  decisiones: D1 [0]=Agent 1 D2 [0]=Agent 2 D1 [1]=Agent 1 D2 [1]=Agent 2
-renombrar despues la fila 1 a X -> tabla: [[null0, X], [null1, Agent 1]]
-agentes de la red: [X, Agent 1]
-  decisiones: D1 [0]=Agent 1 D2 [0]=X D1 [1]=Agent 1 D2 [1]=X
-Cancel de las propiedades -> agentes de la red: [Agent 1, Agent 2]
-
-Criterios:
-criterios de la red: [coste (€), efectividad (AVAC)]
-renombrar la fila 2 a "coste": CriterionNameIsAlreadyPresent
-tabla despues: [[null0, coste, €], [null1, coste, AVAC]]
-criterios de la red: [coste (€), efectividad (AVAC)]
-cambiar despues la unidad de la fila 2 -> tabla: [[null0, coste, €], [null1, coste, nueva unidad]]
-criterios de la red: [coste (nueva unidad), efectividad (AVAC)]
-\end{Verbatim}
-\paragraph{Cómo arreglarlo}
-En los dos paneles, cuando el cambio de nombre se rechaza, volver a llenar la tabla desde la red (\texttt{set\allowbreak{}Data\allowbreak{}From\allowbreak{}Advanced\allowbreak{}Properties} o \texttt{set\allowbreak{}Data\allowbreak{}From\allowbreak{}Criteria}) antes de avisar. Además, que las ediciones tomen de la red, por el número de fila, el agente o el criterio sobre el que actúan (la unidad, con \texttt{prob\allowbreak{}Net.\allowbreak{}get\allowbreak{}Decision\allowbreak{}Criteria(\allowbreak{}).\allowbreak{}get(\allowbreak{}row)}; quitar, con \texttt{prob\allowbreak{}Net.\allowbreak{}get\allowbreak{}Agents(\allowbreak{}).\allowbreak{}get(\allowbreak{}row)}), y no del texto de la tabla.
-
-Prueba: en las dos pestañas, tras un nombre rechazado, la tabla coincide con la lista de la red; y el siguiente cambio de nombre o de unidad afecta solo al agente o criterio de su fila.
 
 \setcounter{subsection}{570}
 \subsection[En las ventanas de la estrategia óptima y de la intervención, el botón derecho o el doble clic en una rama da un error no previsto]{\textcolor{corregidoverde}{[Corregido]} Las ventanas «Optimal strategy» e «Intervention», que enseñan el resultado de evaluar la red, abren el árbol en el editor de árboles como editable: el clic derecho o el doble clic en casi cualquier rama lanza NullPointerException, porque las ramas de un árbol de estrategia no guardan sus variables padre o no llevan hoja; donde sí sale el menú, lo que cambia es una copia, y el resultado del análisis sigue igual}\label{err:571}
@@ -31669,34 +31623,10 @@ Prueba: el selector de un nodo de estados finitos con un padre numérico no ofre
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{735}
-\subsection[Tras rechazarse el nombre nuevo de un estado, la tabla de los estados sigue enseñando el nombre rechazado]{En la pestaña de dominio de las propiedades de un nodo, si se rechaza el nombre nuevo de un estado, porque está vacío o lo tiene otro, sale el aviso y el nodo conserva el nombre, pero la casilla sigue enseñando el rechazado}\label{err:736}
+\subsection[Tras rechazarse el nombre nuevo de un estado, la tabla de los estados sigue enseñando el nombre rechazado]{\textcolor{corregidoverde}{[Corregido]} En la pestaña de dominio de las propiedades de un nodo, si se rechaza el nombre nuevo de un estado, porque está vacío o lo tiene otro, sale el aviso y el nodo conserva el nombre, pero la casilla sigue enseñando el rechazado}\label{err:736}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}gui
-\fichakey{Paquete}org.openmarkov.gui.component
-\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/DiscretizeTablePanel.java:909-926} \newline \path{gui/src/main/java/org/openmarkov/gui/component/OMJTable.java:66-83}
-\fichakey{Comprobado}En la ventana principal, abierta en una pantalla aparte, con el programa de \texttt{0441f673} (21-12-2026): en \path{0_miscellaneous/networks/bn/BN-asia.pgmx}, el estado «yes» de Smoker, escribiendo «no» en una prueba y nada en otra
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:489]{error~489}, \hyperref[err:492]{error~492}
+\fichakey{Estado}Corregido el 22-12-2026. Tras rechazarse el nombre nuevo de un estado, la casilla seguía enseñando el rechazado. Ahora recupera el que tenía al cerrarse el aviso. Prueba: \texttt{Discretize\allowbreak{}Table\allowbreak{}Panel\allowbreak{}State\allowbreak{}Rename\allowbreak{}Test}
 \end{ficha}
-\paragraph{Qué pasa}
-En Smoker, de estados no y yes, se escribe «no» en la casilla de «yes». Sale el aviso «State not renamed» y el nodo conserva sus estados, pero al cerrarlo la tabla enseña dos «no». Con el nombre vacío, la casilla se queda en blanco. Si después se mueve ese estado con «Down», el aviso sale otra vez. No se guarda nada equivocado: al pulsar «OK», el nodo sigue con sus dos estados.
-
-Medido:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-rows «yes» «no»; writing «no» in the first; dialog «State not renamed»
-after: rows «no» «no»; states of the node: no, yes
-rows «yes» «no»; writing nothing in the first; dialog «State not renamed»
-after: rows «» «no»; states of the node: no, yes
-\end{Verbatim}
-
-Por qué pasa: \texttt{table\allowbreak{}Changed} repone el nombre en la casilla y después abre el aviso. El aviso le quita el foco a la casilla, que sigue abierta, y \texttt{OMJTable} termina entonces su edición: vuelve a escribir en ella lo que el usuario había puesto. La prueba que hay, \texttt{Discretize\allowbreak{}Table\allowbreak{}Panel\allowbreak{}State\allowbreak{}Rename\allowbreak{}Test}, no lo ve porque cambia el aviso por otro que no quita el foco.
-\paragraph{Cómo arreglarlo}
-Reponer el nombre después del aviso, como hace \texttt{c89221de} en la tabla de los criterios.
-
-Prueba: la de los estados, con un aviso que termine la edición de la casilla, como hace la de los criterios: tras el rechazo, la casilla enseña el nombre que tiene el estado.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{736}
