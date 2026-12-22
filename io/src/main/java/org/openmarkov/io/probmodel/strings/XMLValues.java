@@ -27,6 +27,8 @@ public enum XMLValues implements Serializable {
     TABLE_RELATION("Table"), // type of a relation that is a table
     GENERALIZED_MAX("GeneralizedMax"), // old name of the canonical model of the maximum
     GENERALIZED_MIN("GeneralizedMin"), // old name of the canonical model of the minimum
+    EXACT_IN_0_5("exact"), // distribution of a table of values in format 0.5
+    TREE_WITH_EXCLUDED_EVENTS_IN_0_5("Tree with Exclued Events"), // type of that tree in format 0.5
     POLICY("Policy"),
     ONLY_DISCRETE("Only discrete"), // <VariableType> of a network with only discrete variables
     ONLY_CONTINUOUS("Only continuous"); // <VariableType> of a network with only continuous variables

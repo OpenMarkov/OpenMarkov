@@ -10,7 +10,8 @@
  *
  * <p>{@link PGMXReader} is the entry point: it checks the root element of the file and, through
  * {@link ReaderFactory}, reads the network with the reader of the {@link Version} that the file declares.
- * {@link PGMXReader_0_2} reads version 0.2 and is the base of {@link PGMXReader_1_0}; each potential type is read by
+ * {@link PGMXReader_0_2} reads version 0.2 and is the base of {@link PGMXReader_1_0}, on which {@link PGMXReader_0_5}
+ * is built; each potential type is read by
  * a {@link PotentialParser}. The writers of the same versions are in {@link org.openmarkov.io.probmodel.writer}.
  */
 package org.openmarkov.io.probmodel.reader;

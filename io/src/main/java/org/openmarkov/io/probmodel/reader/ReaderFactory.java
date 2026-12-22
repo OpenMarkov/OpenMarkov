@@ -33,6 +33,7 @@ public class ReaderFactory {
                                 .orElse(null);
         return switch (version) {
             case V02 -> new PGMXReader_0_2();
+            case V05 -> new PGMXReader_0_5();
             case V10 -> new PGMXReader_1_0();
             case null -> throw new ProbNetParserException.WrongVersion(strVersion);
         };

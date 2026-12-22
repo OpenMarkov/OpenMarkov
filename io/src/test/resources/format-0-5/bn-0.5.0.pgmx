@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProbModelXML formatVersion="0.5.0">
+  <ProbNet type="BayesianNetwork">
+    <DecisionCriteria>
+      <Criterion name="---" unit="---" />
+    </DecisionCriteria>
+    <Properties />
+    <Variables>
+      <Variable name="X" type="finiteStates" role="chance">
+        <Coordinates x="100" y="100" />
+        <States>
+          <State name="no" />
+          <State name="yes" />
+        </States>
+      </Variable>
+      <Variable name="Y" type="finiteStates" role="chance">
+        <Coordinates x="100" y="100" />
+        <States>
+          <State name="no" />
+          <State name="yes" />
+        </States>
+      </Variable>
+      <Variable name="Age" type="numeric" role="chance">
+        <Coordinates x="100" y="100" />
+        <Unit />
+        <Precision>1.0</Precision>
+        <Thresholds>
+          <Threshold value="0.0" belongsTo="left" />
+          <Threshold value="120.0" belongsTo="left" />
+        </Thresholds>
+      </Variable>
+      <Variable name="Weight" type="numeric" role="chance">
+        <Coordinates x="100" y="100" />
+        <Unit />
+        <Precision>1.0</Precision>
+        <Thresholds>
+          <Threshold value="0.0" belongsTo="left" />
+          <Threshold value="200.0" belongsTo="left" />
+        </Thresholds>
+      </Variable>
+      <Variable name="Z" type="finiteStates" role="chance">
+        <Coordinates x="100" y="100" />
+        <States>
+          <State name="no" />
+          <State name="yes" />
+        </States>
+      </Variable>
+    </Variables>
+    <Links>
+      <Link directed="true">
+        <Variable name="X" />
+        <Variable name="Y" />
+      </Link>
+      <Link directed="true">
+        <Variable name="X" />
+        <Variable name="Weight" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Age" />
+        <Variable name="Weight" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Age" />
+        <Variable name="Z" />
+      </Link>
+    </Links>
+    <Potentials>
+      <Potential type="UnivariateDistr" distribution="exact">
+        <Variables>
+          <Variable name="X" />
+        </Variables>
+        <Values>0.3 0.7</Values>
+      </Potential>
+      <Potential type="UnivariateDistr" distribution="exact">
+        <Variables>
+          <Variable name="Y" />
+          <Variable name="X" />
+        </Variables>
+        <Values>0.9 0.1 0.2 0.8</Values>
+      </Potential>
+      <Potential type="UnivariateDistr" distribution="exact">
+        <Variables>
+          <Variable name="Age" />
+        </Variables>
+        <Values>50.0</Values>
+      </Potential>
+      <Potential type="UnivariateDistr" distribution="Normal" parametrization="mu, sigma">
+        <Variables>
+          <Variable name="Weight" />
+          <Variable name="X" />
+          <Variable name="Age" />
+        </Variables>
+        <UncertainValues>
+          <UncertParam type="Function">{Age} + 20</UncertParam>
+          <UncertParam type="Function">5</UncertParam>
+          <UncertParam type="Function">70</UncertParam>
+          <UncertParam type="Function">{Age}/10</UncertParam>
+        </UncertainValues>
+        <Parameters>0.5 0.5 0.5 0.5</Parameters>
+      </Potential>
+      <Potential type="Table">
+        <Variables>
+          <Variable name="Z" />
+          <Variable name="Age" />
+        </Variables>
+        <UncertainValues>
+          <UncertParam type="Function">1-{Age}/100</UncertParam>
+          <UncertParam type="Function">{Age}/100</UncertParam>
+        </UncertainValues>
+      </Potential>
+    </Potentials>
+  </ProbNet>
+  <InferenceOptions>
+    <MulticriteriaOptions>
+      <SelectedAnalysisType>UNICRITERION</SelectedAnalysisType>
+      <Unicriterion>
+        <Scales>
+          <Scale Criterion="---" Value="1.0" />
+        </Scales>
+      </Unicriterion>
+      <CostEffectiveness>
+        <Scales>
+          <Scale Criterion="---" Value="1.0" />
+        </Scales>
+        <CE_Criteria>
+          <CE_Criterion Criterion="---" Value="Cost" />
+        </CE_Criteria>
+      </CostEffectiveness>
+    </MulticriteriaOptions>
+  </InferenceOptions>
+</ProbModelXML>

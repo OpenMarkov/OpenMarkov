@@ -9,6 +9,7 @@
             <xs:simpleType>
                 <xs:restriction base="xs:string">
                     <xs:enumeration value="0.2.0"/>
+                    <xs:enumeration value="0.5.0"/>
                     <xs:enumeration value="1.0.0"/>
                 </xs:restriction>
             </xs:simpleType>

@@ -43,6 +43,9 @@ class TheDensityOfEachDistributionTest {
             "Triangular; 0 4 1; 5; 0",
             "Range; 2 6; 3; 0.25",
             "Range; 2 6; 7; 0",
+            // lambda e^(-lambda x)
+            "Exponential; 0.5; 2; 0.18393972058572117",
+            "Exponential; 0.5; -1; 0",
             // distributions of probabilities, not of a numeric value
             "Dirichlet; 1; 0.5; NaN",
             "Complement; 1; 0.5; NaN" })

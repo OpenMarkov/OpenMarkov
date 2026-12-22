@@ -1,0 +1,307 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ProbModelXML formatVersion="0.5.0">
+  <ProbNet type="DESNet">
+    <DecisionCriteria>
+      <Criterion name="cost" unit="€" />
+      <Criterion name="effectiveness" unit="QALY" />
+    </DecisionCriteria>
+    <TimeUnit unit="YEAR" Value="1.0" />
+    <Properties />
+    <Variables>
+      <Variable name="Therapy" type="finiteStates" role="decision">
+        <Coordinates x="60" y="60" />
+        <States>
+          <State name="none" />
+          <State name="drug" />
+        </States>
+      </Variable>
+      <Variable name="Sex" type="finiteStates" role="chance">
+        <Coordinates x="60" y="200" />
+        <States>
+          <State name="male" />
+          <State name="female" />
+        </States>
+      </Variable>
+      <Variable name="Onset" type="event" role="event">
+        <Coordinates x="260" y="130" />
+        <Properties>
+          <Property name="AlwaysAppend" value="false" />
+        </Properties>
+      </Variable>
+      <Variable name="Ill" type="finiteStates" role="chance">
+        <Coordinates x="440" y="130" />
+        <States>
+          <State name="no" />
+          <State name="yes" />
+        </States>
+      </Variable>
+      <Variable name="Checkup" type="event" role="event">
+        <Coordinates x="260" y="280" />
+        <Properties>
+          <Property name="AlwaysAppend" value="false" />
+        </Properties>
+      </Variable>
+      <Variable name="Death" type="event" role="event">
+        <Coordinates x="620" y="130" />
+        <Properties>
+          <Property name="Purpose" value="terminalEvent" />
+          <Property name="AlwaysAppend" value="false" />
+        </Properties>
+      </Variable>
+      <Variable name="QALY" type="numeric" role="utility">
+        <Coordinates x="440" y="300" />
+        <Unit />
+        <Precision>0.0</Precision>
+        <Criterion name="effectiveness" />
+      </Variable>
+      <Variable name="CareCost" type="numeric" role="utility">
+        <Coordinates x="600" y="300" />
+        <Unit />
+        <Precision>0.0</Precision>
+        <Criterion name="cost" />
+      </Variable>
+      <Variable name="Monitoring" type="numeric" role="utility">
+        <Coordinates x="60" y="380" />
+        <Unit />
+        <Precision>0.0</Precision>
+        <Criterion name="cost" />
+      </Variable>
+      <Variable name="TreatmentCost" type="numeric" role="utility">
+        <Coordinates x="260" y="400" />
+        <Unit />
+        <Precision>0.0</Precision>
+        <Criterion name="cost" />
+      </Variable>
+      <Variable name="CheckupCost" type="numeric" role="utility">
+        <Coordinates x="440" y="420" />
+        <Unit />
+        <Precision>0.0</Precision>
+        <Criterion name="cost" />
+      </Variable>
+      <Variable name="Drug cost" type="numeric" role="utility">
+        <Coordinates x="100" y="100" />
+        <Unit />
+        <Precision>0.0</Precision>
+        <Criterion name="cost" />
+      </Variable>
+      <Variable name="Visit cost" type="numeric" role="utility">
+        <Coordinates x="100" y="100" />
+        <Unit />
+        <Precision>0.0</Precision>
+        <Criterion name="cost" />
+      </Variable>
+    </Variables>
+    <Links>
+      <Link directed="true">
+        <Variable name="Therapy" />
+        <Variable name="Onset" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Therapy" />
+        <Variable name="Monitoring" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Therapy" />
+        <Variable name="TreatmentCost" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Sex" />
+        <Variable name="Onset" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Sex" />
+        <Variable name="Visit cost" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Onset" />
+        <Variable name="Ill" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Onset" />
+        <Variable name="Checkup" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Onset" />
+        <Variable name="Death" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Onset" />
+        <Variable name="TreatmentCost" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Onset" />
+        <Variable name="Visit cost" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Ill" />
+        <Variable name="Death" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Ill" />
+        <Variable name="QALY" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Ill" />
+        <Variable name="CareCost" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Checkup" />
+        <Variable name="Checkup" />
+      </Link>
+      <Link directed="true">
+        <Variable name="Checkup" />
+        <Variable name="CheckupCost" />
+      </Link>
+    </Links>
+    <Potentials>
+      <Potential type="UnivariateDistr" distribution="exact">
+        <Variables>
+          <Variable name="Sex" />
+        </Variables>
+        <Values>0.5 0.5</Values>
+      </Potential>
+      <Potential type="DistributionTable">
+        <Variables>
+          <Variable name="Onset" />
+          <Variable name="Therapy" />
+          <Variable name="Sex" />
+        </Variables>
+        <Value distribution="Exact" parametrization="Nu" />
+        <Values>2.0 5.0 3.0 6.0</Values>
+      </Potential>
+      <Potential type="TransitionTable">
+        <Variables>
+          <Variable name="Ill" />
+          <Variable name="Onset" />
+        </Variables>
+        <Values>0.0 1.0</Values>
+      </Potential>
+      <Potential type="DistributionTable">
+        <Variables>
+          <Variable name="Checkup" />
+          <Variable name="Onset" />
+          <Variable name="Checkup" />
+        </Variables>
+        <Value distribution="Exact" parametrization="Nu" />
+        <Values>1.2 1.2</Values>
+      </Potential>
+      <Potential type="DistributionTable">
+        <Variables>
+          <Variable name="Death" />
+          <Variable name="Onset" />
+          <Variable name="Ill" />
+        </Variables>
+        <Value distribution="Exact" parametrization="Nu" />
+        <Values>8.0 3.0</Values>
+      </Potential>
+      <Potential type="UnivariateDistr" distribution="exact">
+        <Variables>
+          <Variable name="QALY" />
+          <Variable name="Ill" />
+        </Variables>
+        <Values>1.0 0.6</Values>
+      </Potential>
+      <Potential type="UnivariateDistr" distribution="exact">
+        <Variables>
+          <Variable name="CareCost" />
+          <Variable name="Ill" />
+        </Variables>
+        <Values>100.0 2000.0</Values>
+      </Potential>
+      <Potential type="UnivariateDistr" distribution="exact">
+        <Variables>
+          <Variable name="Monitoring" />
+          <Variable name="Therapy" />
+        </Variables>
+        <Values>10.0 40.0</Values>
+      </Potential>
+      <Potential type="UnivariateDistr" distribution="exact">
+        <Variables>
+          <Variable name="TreatmentCost" />
+          <Variable name="Therapy" />
+        </Variables>
+        <Values>0.0 500.0</Values>
+      </Potential>
+      <Potential type="Delta">
+        <Variables>
+          <Variable name="CheckupCost" />
+        </Variables>
+        <NumericValue>30.0</NumericValue>
+      </Potential>
+      <Potential type="UnivariateDistr" distribution="exact">
+        <Variables>
+          <Variable name="Drug cost" />
+        </Variables>
+        <Values>50.0</Values>
+        <UncertainValues>
+          <Value distribution="Exponential">0.02</Value>
+        </UncertainValues>
+      </Potential>
+      <Potential type="Tree with Exclued Events">
+        <Variables>
+          <Variable name="Visit cost" />
+          <Variable name="Onset" />
+          <Variable name="Sex" />
+        </Variables>
+        <TopVariable name="Sex" />
+        <Branches>
+          <Branch>
+            <States>
+              <State name="male" />
+            </States>
+            <Potential type="UnivariateDistr" distribution="exact">
+              <Variables>
+                <Variable name="Visit cost" />
+              </Variables>
+              <Values>20.0</Values>
+            </Potential>
+          </Branch>
+          <Branch>
+            <States>
+              <State name="female" />
+            </States>
+            <Potential type="UnivariateDistr" distribution="exact">
+              <Variables>
+                <Variable name="Visit cost" />
+              </Variables>
+              <Values>30.0</Values>
+            </Potential>
+          </Branch>
+        </Branches>
+      </Potential>
+    </Potentials>
+  </ProbNet>
+  <InferenceOptions>
+    <MulticriteriaOptions>
+      <SelectedAnalysisType>UNICRITERION</SelectedAnalysisType>
+      <Unicriterion>
+        <Scales>
+          <Scale Criterion="cost" Value="1.0" />
+          <Scale Criterion="effectiveness" Value="1.0" />
+        </Scales>
+      </Unicriterion>
+      <CostEffectiveness>
+        <Scales>
+          <Scale Criterion="cost" Value="1.0" />
+          <Scale Criterion="effectiveness" Value="1.0" />
+        </Scales>
+        <CE_Criteria>
+          <CE_Criterion Criterion="cost" Value="Cost" />
+          <CE_Criterion Criterion="effectiveness" Value="Effectiveness" />
+        </CE_Criteria>
+      </CostEffectiveness>
+    </MulticriteriaOptions>
+    <TemporalOptions>
+      <Slices>7</Slices>
+      <Transition>BEGINNING</Transition>
+      <DiscountRates>
+        <DiscountRate Criterion="cost" value="0.03" unit="YEAR" />
+        <DiscountRate Criterion="effectiveness" value="0.0" unit="YEAR" />
+      </DiscountRates>
+    </TemporalOptions>
+    <MonteCarlo>
+      <NumberOfSimulations>3</NumberOfSimulations>
+      <NumberOfSeries>2</NumberOfSeries>
+    </MonteCarlo>
+  </InferenceOptions>
+</ProbModelXML>

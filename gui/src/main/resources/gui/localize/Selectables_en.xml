@@ -120,6 +120,10 @@
             <Text value="Exact"/>
             <Parametrization value="nu"/>
         </ExactFunction>
+        <ExponentialFunction>
+            <Text value="Exponential"/>
+            <Parametrization value="lambda"/>
+        </ExponentialFunction>
         <GammaFunction>
             <Text value="Gamma"/>
             <Parametrization value="k, theta"/>

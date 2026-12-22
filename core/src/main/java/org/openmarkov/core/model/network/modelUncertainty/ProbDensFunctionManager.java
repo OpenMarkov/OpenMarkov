@@ -28,6 +28,7 @@ public class ProbDensFunctionManager {
             ComplementFunction.class,
             DirichletFunction.class,
             ExactFunction.class,
+            ExponentialFunction.class,
             GammaFunction.class,
             GammamvFunction.class,
             LogNormalFunction.class,

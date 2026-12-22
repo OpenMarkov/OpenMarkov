@@ -432,7 +432,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{746 errores}; 602 de ellos son defectos nuevos: 156 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 680 pequeños, 65 medios y 1 grandes.
-De los 746, 640 están ya corregidos y 2 están cerrados sin arreglo.
+De los 746, 641 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -812,7 +812,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:202]{202} & \textcolor{corregidoverde}{\textbf{Corregido}} · El aviso de agente desconocido no dice de qué ciclo es la variable & \texttt{io} & S \hfill No\\
 \hyperref[err:235]{235} & \textcolor{corregidoverde}{\textbf{Corregido}} · Guardar una red de sucesos en formato 0.2 pierde sus relaciones y luego no se abre & \texttt{io}, \texttt{gui} & S \hfill No\\
 \hyperref[err:236]{236} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un árbol con sucesos mal escrito en el fichero se abre sin aviso, con el árbol por omisión & \texttt{io} & S \hfill No\\
-\hyperref[err:237]{237} & Los ficheros guardados con la versión de la rama de sucesos no se abren & \texttt{io}, \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:237]{237} & \textcolor{corregidoverde}{\textbf{Corregido}} · Los ficheros guardados con la versión de la rama de sucesos no se abren & \texttt{io}, \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:273]{273} & \textcolor{corregidoverde}{\textbf{Corregido}} · El mensaje que se niega a guardar una relación nombra su nodo con el instante dos veces & \texttt{io} & S \hfill No\\
 \hyperref[err:274]{274} & \textcolor{corregidoverde}{\textbf{Corregido}} · El escritor de 0.2 guarda una tabla de fórmulas como una tabla, y al abrirla las fórmulas ya no están & \texttt{io} & S \hfill No\\
 \hyperref[err:276]{276} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un indicador sin «TTE» o sin «ProbabilityOccurrence» en el fichero revienta con un puntero nulo & \texttt{io}, \texttt{gui} & S \hfill No\\
@@ -17716,33 +17716,10 @@ Quitar los dos \texttt{try} y dejar que el fallo salga como una \texttt{PGMXPars
 Prueba: las dos copias dañadas se rechazan con un mensaje que nombra el nodo, y un árbol de cada uno de los dos tipos, guardado con \texttt{PGMXWriter\_\allowbreak{}1\_\allowbreak{}0}, se vuelve a abrir igual.
 
 \setcounter{subsection}{236}
-\subsection[Los ficheros guardados con la versión de la rama de sucesos no se abren]{Los .pgmx que guardaba la versión de la simulación de sucesos de Carmen Yago (formato 0.5.0) no se abren: el programa no conoce esa versión, ni el nombre con que guardaba un tipo de árbol, ni la distribución exponencial de un parámetro incierto}\label{err:237}
+\subsection[Los ficheros guardados con la versión de la rama de sucesos no se abren]{\textcolor{corregidoverde}{[Corregido]} Los .pgmx que guardaba la versión de la simulación de sucesos de Carmen Yago (formato 0.5.0) no se abren: el programa no conoce esa versión, ni el nombre con que guardaba un tipo de árbol, ni la distribución exponencial de un parámetro incierto}\label{err:237}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}io; core
-\fichakey{Paquete}org.openmarkov.io.probmodel.reader; org.openmarkov.core.model.network.potential.treeadd; org.openmarkov.core.model.network.modelUncertainty
-\fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/probmodel/reader/ReaderFactory.java:25-36} \newline \path{io/src/main/java/org/openmarkov/io/probmodel/strings/Version.java:7-9} \newline \path{core/src/main/resources/version.xsd:11-12} \newline \path{io/src/test/resources/version.xsd:11-12} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeWithExcludedEventsPotential.java:38} \newline \path{core/src/main/java/org/openmarkov/core/model/network/modelUncertainty/ExponentialFunction.java:17}
-\fichakey{Comprobado}Ejecutándolo por programa (la versión) y leyendo el código (el nombre del árbol y la exponencial); no hay redes reales de esa versión
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}\textcolor{decisionrojo}{\textbf{Sí.}} Si el programa debe abrir los ficheros de esa versión. Para comprobarlo hacen falta las redes de Carmen Yago (Osteo, Cochlear, TSD-15\ldots), que no están en el repositorio
-\fichakey{Relacionados}\hyperref[err:235]{error~235}, \hyperref[err:236]{error~236}
+\fichakey{Estado}Corregido el 22-12-2026. OpenMarkov no conocía el formato 0.5.0 ni su forma de escribir las tablas de valores, las fórmulas, el árbol de sucesos excluidos y la distribución exponencial de un parámetro incierto. Ahora lee esos ficheros y los guarda en 1.0.0; la distribución exponencial se ofrece también para los nodos numéricos. Prueba, con dos ficheros escritos por aquella versión: \texttt{AFile\allowbreak{}Of\allowbreak{}Version05Is\allowbreak{}Read\allowbreak{}And\allowbreak{}Saved\allowbreak{}As\allowbreak{}Version10Test}
 \end{ficha}
-\paragraph{Qué pasa}
-Carmen Yago desarrolló la simulación de sucesos entre 2018 y 2026 en la rama \texttt{DES-development} de los antiguos repositorios por módulos, que nunca se fusionó; Jorge Rico trajo su trabajo a mano el 20-05-2026. Su escritor guardaba \texttt{format\allowbreak{}Version="0.\allowbreak{}5.\allowbreak{}0"}: en su rama se llamaba aún \texttt{PGMXWriter\_\allowbreak{}0\_\allowbreak{}5}; en \texttt{development} pasó a llamarse 1.0 en 2021 (commit \texttt{61e8fbf} del antiguo repositorio \texttt{io.\allowbreak{}probmodelxml}), y la rama nunca recibió ese cambio.
-
-Hoy \texttt{Version} solo conoce 0.2 y 1.0, \texttt{Reader\allowbreak{}Factory.\allowbreak{}get\allowbreak{}Reader} rechaza cualquier otra con «Version 0.5.0 is not supported.», y los dos \texttt{version.\allowbreak{}xsd} solo admiten 0.2.0 y 1.0.0. Medido el 15-10-2026: \texttt{DES-illness.\allowbreak{}pgmx} con la versión cambiada a 0.5.0 da \texttt{Prob\allowbreak{}Net\allowbreak{}Parser\allowbreak{}Exception.\allowbreak{}Wrong\allowbreak{}Version}.
-
-Aunque se aceptara la versión, quedan dos diferencias, vistas leyendo el código:
-\begin{itemize}
-\tightlist
-\item Su rama guardaba el árbol de sucesos excluidos con el nombre «Tree with Exclued Events», con una errata, que al traerlo se corrigió a «Tree with Excluded Events» (línea 38). El lector busca la clase por ese nombre, así que esos ficheros darían «Potential type Tree with Exclued Events is not supported.».
-\item Su rama registraba la distribución exponencial poniendo en la clase \texttt{Exponential\allowbreak{}Function} la anotación \texttt{@Prob\allowbreak{}Dens\allowbreak{}Function\allowbreak{}Type}, con el nombre «Exponential» y el parámetro \texttt{lambda}, y al traer la clase no se trajo la anotación. Sin ella, un parámetro incierto con distribución exponencial no se puede leer (\texttt{PGMXReader\_\allowbreak{}0\_\allowbreak{}2}, líneas 1602-1603, busca la distribución por su nombre), y la exponencial tampoco se ofrece en el diálogo de incertidumbre.
-\end{itemize}
-Según el código, el resto de lo que escribía su versión lo entiende el lector 1.0: usa las mismas etiquetas, y las tablas simples que guardaba como \texttt{Univariate\allowbreak{}Distr} «exact» se traducen hoy igual. No hay en el repositorio ninguna red de sucesos de esa versión; la única 0.5.0, \path{0_miscellaneous/networks/id/ID-decide-test-0.5.0.pgmx}, no es de sucesos, y \texttt{Nets\allowbreak{}IOTest} la excluye («only for 'Augmented bayesian networks' branch»).
-\paragraph{Cómo arreglarlo}
-Si se decide abrirlos: añadir 0.5 a \texttt{Version} y enviarlo a \texttt{PGMXReader\_\allowbreak{}1\_\allowbreak{}0} en \texttt{Reader\allowbreak{}Factory}; añadir 0.5.0 a los dos \texttt{version.\allowbreak{}xsd}; añadir «Tree with Exclued Events» como segundo nombre en la anotación de \texttt{Tree\allowbreak{}With\allowbreak{}Excluded\allowbreak{}Events\allowbreak{}Potential}; y poner a \texttt{Exponential\allowbreak{}Function} la anotación de su rama, comprobando antes si entonces sale también en la lista de distribuciones de \texttt{Univariate\allowbreak{}Distr}, que se indexa por nombre, y si debe salir.
-
-Prueba: abrir las redes de Carmen Yago y comparar los resultados de su simulación con los que daba su versión.
 
 \setcounter{subsection}{272}
 \subsection[El mensaje que se niega a guardar una relación nombra su nodo con el instante dos veces]{\textcolor{corregidoverde}{[Corregido]} Cuando un escritor de .pgmx se niega a guardar una relación de un nodo temporal, el mensaje nombra el nodo con el instante dos veces: «UnivariateDistribution {[}0{]} {[}0{]}»}\label{err:273}

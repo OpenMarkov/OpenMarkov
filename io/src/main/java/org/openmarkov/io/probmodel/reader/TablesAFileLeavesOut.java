@@ -48,7 +48,8 @@ public final class TablesAFileLeavesOut {
                 String type = xmlPotential.getAttributeValue(XMLAttributes.TYPE.toString());
                 if (PotentialUtils.getNames(ICIPotential.class).contains(type)) {
                     addTablesOfACanonicalModel(xmlPotential, leftOut);
-                } else if (xmlPotential.getChild(XMLTags.VALUES.toString()) == null) {
+                } else if (xmlPotential.getChild(XMLTags.VALUES.toString()) == null
+                        && PGMXReader_0_5.formulasIn(xmlPotential).isEmpty()) {
                     if (isAUtilityTable(xmlPotential, type)) {
                         leftOut.add(PGMXReader_0_2.nodeOfTheRelation(xmlPotential)
                                             + ": its table has no numbers. It is opened with zeros.");

@@ -155,9 +155,11 @@
                                                     <!-- temporal admission -->
                                                     <xs:element name="UncertainValues" minOccurs="0">
                                                         <xs:complexType>
-                                                            <xs:sequence>
+                                                            <xs:choice>
                                                                 <xs:element name="Value" maxOccurs="unbounded"/>
-                                                            </xs:sequence>
+                                                                <!-- formulas in version 0.5 -->
+                                                                <xs:element name="UncertParam" maxOccurs="unbounded"/>
+                                                            </xs:choice>
                                                         </xs:complexType>
                                                     </xs:element>
                                                     <xs:element name="Functions" minOccurs="0"/>

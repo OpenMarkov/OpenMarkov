@@ -14,6 +14,7 @@ import org.openmarkov.core.exception.InvalidArgumentException;
  * over {@code [0, +inf)}. Inherits inverse-CDF sampling from
  * {@link ProbDensFunctionWithKnownInverseCDF}.
  */
+@ProbDensFunctionType(name = "Exponential", isValidForProbabilities = false, parameters = { "lambda" })
 public class ExponentialFunction extends ProbDensFunctionWithKnownInverseCDF {
 	private double lambda;
 
@@ -60,6 +61,10 @@ public class ExponentialFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 	@Override public double getMaximum() {
 		return Double.POSITIVE_INFINITY;
+	}
+
+	@Override public double getDensity(double x) {
+		return x < 0 ? 0 : lambda * Math.exp(-lambda * x);
 	}
 
 	@Override public double getInverseCumulativeDistributionFunction(double y) {

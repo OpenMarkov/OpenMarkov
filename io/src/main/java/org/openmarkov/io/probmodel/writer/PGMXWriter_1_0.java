@@ -283,8 +283,9 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
     }
     
     /** @return {@code formula} with a backslash before each of its quotes and backslashes, as it goes between quotes */
-    private static String escaped(String formula) {
-        return formula.replace("\\", "\\\\").replace("\"", "\\\"");
+    /** @return {@code formula} as the element {@code <Functions>} has it: in quotes and followed by a blank */
+    public static String quoted(String formula) {
+        return "\"" + formula.replace("\\", "\\\\").replace("\"", "\\\"") + "\" ";
     }
     
     /**
@@ -299,7 +300,7 @@ public class PGMXWriter_1_0 extends PGMXWriter_0_2 {
         
         VariableExpression[] functionValues = AugmentedProbTable.getFunctionValues();
         for (VariableExpression function : functionValues) {
-            parametersElement.addContent("\"" + escaped(function.asStringExpression()) + "\" ");
+            parametersElement.addContent(quoted(function.asStringExpression()));
         }
         // Write table values to the XML file
         xmlElement.addContent(parametersElement);
