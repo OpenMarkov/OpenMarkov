@@ -183,11 +183,14 @@
             <id>detect-macos</id>
             <activation>
                 <os>
-                    <name>mac</name>
+                    <family>mac</family>
                 </os>
             </activation>
             <properties>
                 <installer.macos.skip>false</installer.macos.skip>
+                <!-- shortcut: macOS rejects an app-version whose first number is 0, so 0.3 is shown
+                     as 1.0.3 here; remove once installer.app.version reaches 1.x. -->
+                <installer.app.version>1.0.3</installer.app.version>
                 <installer.portable.skip>false</installer.portable.skip>
                 <installer.icon>${maven.multiModuleProjectDirectory}/gui/src/main/resources/icons/openmarkov.icns
                 </installer.icon>
