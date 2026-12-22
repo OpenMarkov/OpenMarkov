@@ -499,18 +499,12 @@ public class DESInference {
     }
     
     /**
-     * Shows the results window, with {@code planePanel} in a second tab titled {@code planeTitle} if it is not null.
+     * Shows the results window, with {@code planePanel} in its first tab, titled {@code planeTitle}, if it is not null.
      */
     private void showResultsWindow(double simulationTime, String planeTitle, JPanel planePanel) {
-        boolean[] usingDiscount = new boolean[criteria.size()];
-        for (int criterionNum = 0; criterionNum < criteria.size(); criterionNum++) {
-            usingDiscount[criterionNum] = criteria.get(criterionNum).getDiscount() > 0;
-        }
-        
         DESResultsWindow.presentResults(
                 simulationTime,
                 simulationSummaryResults,
-                usingDiscount,
                 planeTitle,
                 planePanel
         );

@@ -59,7 +59,7 @@ class TheResultsTableCanBeReadInTheDarkThemeTest {
     }
 
     @Test void theHeadersAndTheGreyRows() throws Exception {
-        String table = DESResultsWindow.generateTable(fourSeries(), new boolean[] { true, false });
+        String table = DESResultsWindow.generateTable(fourSeries());
         BufferedImage image = new BufferedImage(WIDTH, HEIGHT, BufferedImage.TYPE_INT_RGB);
         SwingUtilities.invokeAndWait(() -> {
             JTextPane pane = new JTextPane();

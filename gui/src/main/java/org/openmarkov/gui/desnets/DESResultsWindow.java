@@ -30,9 +30,9 @@ import java.util.List;
 import java.util.Scanner;
 
 /**
- * Presents the results of a DES simulation: a table with the mean of each criterion, and the discounted mean of those
- * with a discount, for each option of the decision in each series, with buttons to save them in a .csv file or to copy
- * the table as HTML.
+ * Presents the results of a DES simulation: a table with the mean of each criterion, discounted if the criterion has a
+ * discount, for each option of the decision in each series, with buttons to save them in a .csv file or to copy the
+ * table as HTML.
  *
  * @author cmyago - 14/01/2023
  * @version 1
@@ -42,24 +42,30 @@ public class DESResultsWindow {
     private static final DecimalFormat DECIMAL_FORMAT = new DecimalFormat("#.####");
     
     /**
-     * Presents the DES simulation results in a table, in a window whose title gives the time the simulation took.
+     * Presents the DES simulation results in a window whose title gives the time the simulation took.
      *
      * @param simulationTime    seconds the simulation took
      * @param simulationResults DES simulation results
-     * @param usingDiscount     whether each criterion has a discount or not
-     * @param planeTitle        title of the second tab
-     * @param planePanel        panel shown in a second tab, or null for none
+     * @param planeTitle        title of the tab of {@code planePanel}
+     * @param planePanel        panel shown in a tab before that of the table, or null for the table alone
      */
-    public static void presentResults(double simulationTime, SimulationSummaryResults simulationResults, boolean[] usingDiscount, String planeTitle, JPanel planePanel) {
-        var data = seriesData(simulationResults, usingDiscount);
-        
-        
+    public static void presentResults(double simulationTime, SimulationSummaryResults simulationResults, String planeTitle, JPanel planePanel) {
+        JOptionPane.showMessageDialog(
+                null,
+                content(simulationResults, planeTitle, planePanel),
+                String.format("Finished in %.2f seconds", simulationTime),
+                JOptionPane.PLAIN_MESSAGE
+        );
+    }
+    
+    /** The content of the window: the table, or two tabs, that of {@code planePanel} and that of the table. */
+    static Component content(SimulationSummaryResults simulationResults, String planeTitle, JPanel planePanel) {
         JPanel resultsPanel = new JPanel(new BorderLayout());
         
         JTextPane textPane = new JTextPane();
         textPane.setContentType("text/html");
         textPane.setEditable(false);
-        textPane.setText(generateTable(simulationResults, usingDiscount));
+        textPane.setText(generateTable(simulationResults));
         
         
         //FIXME use StringDatabase
@@ -82,22 +88,13 @@ public class DESResultsWindow {
         resultsPanel.add(scrollPane, BorderLayout.CENTER);
         resultsPanel.add(btnPanel, BorderLayout.SOUTH);
         
-        Component dialogContent = resultsPanel;
-        
-        if (planePanel != null) {
-            OMTabbedPane tabbedPane = new OMTabbedPane();
-            tabbedPane.addTab("Simulation Results", resultsPanel);
-            tabbedPane.addTab(planeTitle, planePanel);
-            dialogContent = tabbedPane;
+        if (planePanel == null) {
+            return resultsPanel;
         }
-        
-        JOptionPane.showMessageDialog(
-                null,
-                dialogContent,
-                String.format("Finished in %.2f seconds", simulationTime),
-                JOptionPane.PLAIN_MESSAGE
-        );
-        
+        OMTabbedPane tabbedPane = new OMTabbedPane();
+        tabbedPane.addTab(planeTitle, planePanel);
+        tabbedPane.addTab("Simulation Results", resultsPanel);
+        return tabbedPane;
     }
     
     private static void saveCsv(SimulationSummaryResults simulationResults) {
@@ -131,24 +128,20 @@ public class DESResultsWindow {
         List<EqualCriterion> criteria = simulationResults.getCriteria();
         StringBuilder sb = new StringBuilder();
         sb.append("SERIES");
-        // TODO: skip discounted values when there is no discount.
         interventions.forEach(intervention -> {
             criteria.forEach(criterion -> {
-                sb.append(',').append(csvField("Mean " + criterion.getCriterionName() + " for " + intervention));
-                sb.append(',').append(csvField("Disc. Mean " + criterion.getCriterionName() + " for " + intervention));
+                String mean = criterion.getDiscount() > 0 ? "Disc. Mean " : "Mean ";
+                sb.append(',').append(csvField(mean + criterion.getCriterionName() + " for " + intervention));
             });
         });
         sb.append("\n");
         
-        List<HashMap<String, CriteriaValues>> seriesList = simulationResults.getSeriesList();
-        for (int seriesNum = 0; seriesNum < seriesList.size(); seriesNum++) {
+        var data = seriesData(simulationResults);
+        for (int seriesNum = 0; seriesNum < data.size(); seriesNum++) {
             sb.append(seriesNum);
             for (String intervention : interventions) {
                 for (EqualCriterion criterion : criteria) {
-                    SimulationResults values = seriesList.get(seriesNum)
-                                                         .get(intervention)
-                                                         .getSimulationResults(criterion);
-                    sb.append(',').append(values.getMean()).append(',').append(values.getDiscountedMean());
+                    sb.append(',').append(data.get(seriesNum).get(intervention).get(criterion));
                 }
             }
             sb.append("\n");
@@ -166,15 +159,12 @@ public class DESResultsWindow {
     /**
      * Returns the HTML table of the results, or a text with the error if it cannot be built.
      */
-    static String generateTable(SimulationSummaryResults simulationResults, boolean[] usingDiscount) {
+    static String generateTable(SimulationSummaryResults simulationResults) {
         try {
-            int discountedCount = 0;
-            for (boolean hasDiscount : usingDiscount) if (hasDiscount) ++discountedCount;
-            
             List<String> interventions = options(simulationResults);
             List<EqualCriterion> criteria = simulationResults.getCriteria();
             StringBuilder sb = new StringBuilder(
-                    String.format("<html><style>%s</style><table><thead><tr><th rowspan=\"3\">Series #<br><small>(%d simulations each)</small></th>",
+                    String.format("<html><style>%s</style><table><thead><tr><th rowspan=\"2\">Series #<br><small>(%d simulations each)</small></th>",
                                   loadResourceAsText("resultStyle.css"),
                                   simulationResults.getMonteCarloOptions().getNumSimulations()
                     )
@@ -182,7 +172,7 @@ public class DESResultsWindow {
             
             for (String intervention : interventions) {
                 sb.append("<th colspan=\"")
-                  .append(usingDiscount.length + discountedCount)
+                  .append(criteria.size())
                   .append("\">")
                   .append(simulationResults.getDecisionVariable().getName())
                   .append(": ")
@@ -191,40 +181,26 @@ public class DESResultsWindow {
             }
             sb.append("</tr><tr>");
             for (int intervNum = 0; intervNum < interventions.size(); intervNum++) {
-                for (int criterionNum = 0; criterionNum < usingDiscount.length; criterionNum++) {
-                    String criterionName = criteria.get(criterionNum).getCriterionName();
-                    if (usingDiscount[criterionNum])
-                        sb.append("<th colspan=\"2\">").append(criterionName);
-                    else
-                        sb.append("<th colspan=\"1\" rowspan=\"2\">").append(criterionName); //.append(" Mean");
+                for (EqualCriterion criterion : criteria) {
+                    sb.append("<th>").append(criterion.getCriterionName());
+                    if (criterion.getDiscount() > 0) sb.append("<br><small>(discounted)</small>");
                     sb.append("</th>");
                 }
             }
-            sb.append("</tr><tr>");
-            
-            int counter = Math.max(0, discountedCount);
-            counter *= Math.max(0, interventions.size());
-            while (--counter >= 0) sb.append("<th>Mean</th><th>Disc. Mean</th>");
             sb.append("</tr></thead><tbody>");
             boolean evenRow = false;
-            List<HashMap<String, CriteriaValues>> seriesList = simulationResults.getSeriesList();
-            for (int seriesNum = 0; seriesNum < seriesList.size(); seriesNum++) {
+            var data = seriesData(simulationResults);
+            for (int seriesNum = 0; seriesNum < data.size(); seriesNum++) {
                 String td = String.format("<td %s>", evenRow ? "class=even" : "");
                 evenRow = !evenRow;
                 sb.append("<tr>");
                 
                 sb.append(td).append(seriesNum).append("</td>");
                 for (String intervention : interventions) {
-                    for (int criterionNum = 0; criterionNum < usingDiscount.length; criterionNum++) {
-                        SimulationResults values = seriesList.get(seriesNum).get(intervention)
-                                                             .getSimulationResults(criteria.get(criterionNum));
+                    for (EqualCriterion criterion : criteria) {
                         sb.append(td)
-                          .append(DECIMAL_FORMAT.format(values.getMean()))
+                          .append(DECIMAL_FORMAT.format(data.get(seriesNum).get(intervention).get(criterion)))
                           .append("</td>");
-                        if (usingDiscount[criterionNum])
-                            sb.append(td)
-                              .append(DECIMAL_FORMAT.format(values.getDiscountedMean()))
-                              .append("</td>");
                     }
                 }
                 
@@ -242,7 +218,7 @@ public class DESResultsWindow {
      * Returns, for each series and each option of the decision, the discounted mean of each criterion with a discount
      * and the mean of the others.
      */
-    static List<LinkedHashMap<String, LinkedHashMap<EqualCriterion, Double>>> seriesData(SimulationSummaryResults simulationResults, boolean[] usingDiscount) {
+    static List<LinkedHashMap<String, LinkedHashMap<EqualCriterion, Double>>> seriesData(SimulationSummaryResults simulationResults) {
         List<String> interventions = options(simulationResults);
         List<EqualCriterion> criteria = simulationResults.getCriteria();
         List<HashMap<String, CriteriaValues>> seriesList = simulationResults.getSeriesList();
@@ -251,11 +227,11 @@ public class DESResultsWindow {
             LinkedHashMap<String, LinkedHashMap<EqualCriterion, Double>> interventionToCriteria = new LinkedHashMap<>();
             for (String intervention : interventions) {
                 LinkedHashMap<EqualCriterion, Double> criterionValues = new LinkedHashMap<>();
-                for (int criterionNum = 0; criterionNum < usingDiscount.length; criterionNum++) {
+                for (EqualCriterion criterion : criteria) {
                     SimulationResults values = seriesList.get(seriesNum)
                                                          .get(intervention)
-                                                         .getSimulationResults(criteria.get(criterionNum));
-                    criterionValues.put(criteria.get(criterionNum), usingDiscount[criterionNum] ? values.getDiscountedMean() : values.getMean());
+                                                         .getSimulationResults(criterion);
+                    criterionValues.put(criterion, criterion.getDiscount() > 0 ? values.getDiscountedMean() : values.getMean());
                 }
                 interventionToCriteria.put(intervention, criterionValues);
             }
