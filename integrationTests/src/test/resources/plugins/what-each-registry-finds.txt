@@ -59,8 +59,8 @@ InferenceManager | org.openmarkov.core.model.network.type.DECPOMDPType default a
 InferenceManager | org.openmarkov.core.model.network.type.DECPOMDPType default | none
 InferenceManager | org.openmarkov.core.model.network.type.DECPOMDPType names | []
 InferenceManager | org.openmarkov.core.model.network.type.DESNetworkType default approximate | none
-InferenceManager | org.openmarkov.core.model.network.type.DESNetworkType default | org.openmarkov.inference.algorithm.variableElimination.tasks.VEPropagation
-InferenceManager | org.openmarkov.core.model.network.type.DESNetworkType names | [VariableElimination]
+InferenceManager | org.openmarkov.core.model.network.type.DESNetworkType default | none
+InferenceManager | org.openmarkov.core.model.network.type.DESNetworkType names | []
 InferenceManager | org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType default approximate | none
 InferenceManager | org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType default | org.openmarkov.inference.algorithm.variableElimination.tasks.VEPropagation
 InferenceManager | org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType names | [VariableElimination]

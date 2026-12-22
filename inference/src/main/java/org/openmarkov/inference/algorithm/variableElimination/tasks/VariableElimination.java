@@ -23,7 +23,6 @@ import org.openmarkov.core.model.network.constraint.NoMixedParents;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
-import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
 import org.openmarkov.core.model.network.type.MIDType;
@@ -145,7 +144,6 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 		possibleNetworkTypes.add(InfluenceDiagramType.getUniqueInstance());
 		possibleNetworkTypes.add(MIDType.getUniqueInstance());
 		possibleNetworkTypes.add(DecisionAnalysisNetworkType.getUniqueInstance());
-        possibleNetworkTypes.add(DESNetworkType.getUniqueInstance());
 		return possibleNetworkTypes;
 	}
 
