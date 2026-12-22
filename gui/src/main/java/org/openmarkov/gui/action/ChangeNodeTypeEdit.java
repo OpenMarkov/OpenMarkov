@@ -14,6 +14,7 @@ import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.StandardDomain;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.TemporalNetOperations;
 import org.openmarkov.core.model.network.VariableType;
@@ -29,8 +30,8 @@ import java.util.List;
  * Edit that changes the type of a node (chance, decision, utility...) and, as further steps, gives its variable the
  * first variable type the new node type admits when the current one is not admitted, gives a node that becomes a
  * utility without criterion the first criterion of the network, and gives the node a default potential when it has
- * none, when its potential does not suit the new type, or when it becomes a decision. Changing the type fails if it
- * breaks a constraint that the network met before.
+ * none, when its potential does not suit the new type, or when it becomes a decision. The states of a decision become
+ * «no» and «yes». Changing the type fails if it breaks a constraint that the network met before.
  */
 public class ChangeNodeTypeEdit extends MultiStepEdit {
     
@@ -76,8 +77,26 @@ public class ChangeNodeTypeEdit extends MultiStepEdit {
                                                                                           .getVariableType() != VariableType.DISCRETIZED) {
                 changeVariableTypeWithEditTo(node, VariableType.FINITE_STATES);
             }
-            changeStatesWithEditTo(node, new State[]{new State("yes"), new State("no")});
+            State[] newStates = statesOfTheDecision(node.getVariable().getStates());
+            if (!namesOf(newStates).equals(namesOf(node.getVariable().getStates()))) {
+                changeStatesWithEditTo(node, newStates);
+            }
         }
+    }
+    
+    /**
+     * The states «no» and «yes», in the order in which each one takes the place of its equivalent in {@code oldStates}:
+     * «yes» goes first if those are a standard domain written backwards, such as «present, absent».
+     */
+    private static State[] statesOfTheDecision(State[] oldStates) {
+        List<String> noYes = StandardDomain.NO_YES.getStateNames();
+        boolean backwards = oldStates.length == noYes.size()
+                && StandardDomain.withStateNames(namesOf(oldStates).reversed()).isPresent();
+        return (backwards ? noYes.reversed() : noYes).stream().map(State::new).toArray(State[]::new);
+    }
+    
+    private static List<String> namesOf(State[] states) {
+        return Arrays.stream(states).map(State::getName).toList();
     }
     
     private static final class SetNodeTypeEdit extends PNEdit {
