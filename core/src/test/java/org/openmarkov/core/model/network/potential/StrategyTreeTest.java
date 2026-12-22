@@ -44,6 +44,17 @@ public class StrategyTreeTest {
         chanceStates = new ArrayList<>();
     }
     
+    /** The arrow of the Graphviz language is «->». */
+    @Tag(TestSpeed.FAST)
+    @Test public void theStrategyIsWrittenWithTheArrowOfGraphviz() {
+        StrategyTree next = new StrategyTree(chanceVar0, chanceVar0.getStates());
+        StrategyTree strategy = new StrategyTree(decisionVar, List.of(decisionVar.getStates()[0]), next);
+        
+        String graph = strategy.toStringForGraphviz(null);
+        
+        assertTrue(graph.lines().anyMatch(line -> line.matches("\\d->\\d\\[label=\".*decision0.*\"];")), graph);
+    }
+    
     @Tag(TestSpeed.MEDIUM)
     @Test
     /** Test constructor with several interventions and states */ public void testIntervention1() {

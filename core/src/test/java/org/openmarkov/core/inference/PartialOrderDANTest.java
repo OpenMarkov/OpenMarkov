@@ -76,6 +76,14 @@ public class PartialOrderDANTest {
 				orderOf(DANFactory.buildDiabetesDAN()));
 	}
 
+	/** The arrow of the Graphviz language is «->». */
+	@Test
+	public void theOrderIsWrittenWithTheArrowOfGraphviz() {
+		String graph = new PartialOrderDAN(DANFactory.buildDiabetesDAN()).toStringForGraphviz();
+
+		assertTrue(graph.contains("\"Dec: Blood Test\"-> \"Therapy\"\n"), graph);
+	}
+
 	/** Figure 3 of the paper: whether to test comes before which reactor to build. */
 	@Test
 	public void theReactorNetworkDecidesTheTestBeforeTheBuilding() {

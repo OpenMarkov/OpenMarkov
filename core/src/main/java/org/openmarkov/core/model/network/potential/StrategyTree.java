@@ -628,7 +628,7 @@ public class StrategyTree implements Cloneable {
                         
                         List<State> states = node.branches.get(j).getStates();
                         String strStates = getStringStates(states);
-                        content = content + nodeIdNode + "→" + idNode.get(child) + "[label=\"" + strStates + "\"];\n";
+                        content = content + nodeIdNode + "->" + idNode.get(child) + "[label=\"" + strStates + "\"];\n";
                     }
                 }
             }

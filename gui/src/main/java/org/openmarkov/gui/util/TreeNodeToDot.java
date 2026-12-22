@@ -127,7 +127,7 @@ public class TreeNodeToDot {
         
         @Override
         public String toString() {
-            return this.sourceNode.getNumber() + " → " + this.destinationNode.getNumber() + " [label=<" + buildLabel() + ">];";
+            return this.sourceNode.getNumber() + " -> " + this.destinationNode.getNumber() + " [label=<" + buildLabel() + ">];";
         }
     }
     
@@ -154,6 +154,21 @@ public class TreeNodeToDot {
      * @throws IOException if writing the file fails
      */
     public void paintDTNode(DecisionTreeNode treeNode) throws IOException {
+        String graph = graphOf(treeNode);
+        
+        OMFileChooser chooser = new OMFileChooser();
+        chooser.setFileFilter(new FileFilterByExtension<>(null, List.of("gv"), "Graphviz"));
+        int retrival = chooser.showSaveDialog(null);
+        if (retrival != JFileChooser.APPROVE_OPTION) {
+            return;
+        }
+        try (FileWriter fw = new FileWriter(chooser.getSelectedFile())) {
+            fw.write(graph);
+        }
+    }
+    
+    /** The DOT text of the tree with this root. */
+    String graphOf(DecisionTreeNode treeNode) {
         List<DecisionTreeNode> children = new ArrayList<>();
         children.add(treeNode);
         
@@ -174,16 +189,7 @@ public class TreeNodeToDot {
             graph += "\t" + dotLink + "\n";
         }
         graph += "}";
-        
-        OMFileChooser chooser = new OMFileChooser();
-        chooser.setFileFilter(new FileFilterByExtension<>(null, List.of("gv"), "Graphviz"));
-        int retrival = chooser.showSaveDialog(null);
-        if (retrival != JFileChooser.APPROVE_OPTION) {
-            return;
-        }
-        try (FileWriter fw = new FileWriter(chooser.getSelectedFile())) {
-            fw.write(graph.toString());
-        }
+        return graph;
     }
     
     private void parseTreeNode(DotNode sourceNode, DecisionTreeNode treeNode) {

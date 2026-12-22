@@ -7,16 +7,21 @@
 package org.openmarkov.gui.util;
 
 import org.junit.jupiter.api.Test;
+import org.openmarkov.core.model.decisiontree.DecisionTreeBranch;
 import org.openmarkov.core.model.decisiontree.DecisionTreeNode;
 import org.openmarkov.core.model.decisiontree.ProbAndUtilityAndStrategy;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
+import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * In the Graphviz drawing of a decision tree, a node whose scenario cannot happen says so instead of its utility.
+ * In the Graphviz drawing of a decision tree, a node whose scenario cannot happen says so instead of its utility, and
+ * each branch is a link that Graphviz reads.
  *
  * @author Manuel Arias
  */
@@ -25,6 +30,22 @@ class TreeNodeToDotTest {
     @Test
     void aScenarioThatCannotHappenSaysSoInsteadOfItsUtility() {
         assertEquals(" impossible scenario", new TreeNodeToDot().formatUtility(node(0.0)));
+    }
+
+    @Test
+    void eachBranchIsALinkOfGraphviz() {
+        Variable therapy = new Variable("Therapy", "no", "yes");
+        DecisionTreeNode root = new DecisionTreeNode(new Node(null, therapy, NodeType.DECISION));
+        for (State state : therapy.getStates()) {
+            DecisionTreeBranch branch = new DecisionTreeBranch(state);
+            branch.setChild(new DecisionTreeNode(new Node(null, new Variable("U"), NodeType.UTILITY)));
+            root.addChild(branch);
+        }
+
+        List<String> links = new TreeNodeToDot().graphOf(root).lines().map(String::strip)
+                                                .filter(line -> line.contains("label") && !line.contains("shape")).toList();
+
+        assertEquals(List.of("0 -> 1 [label=<<b>no</b>>];", "0 -> 2 [label=<<b>yes</b>>];"), links);
     }
 
     private static DecisionTreeNode node(double probability) {
