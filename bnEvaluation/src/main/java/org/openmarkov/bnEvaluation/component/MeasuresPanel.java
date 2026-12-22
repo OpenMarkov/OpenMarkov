@@ -1,6 +1,5 @@
 package org.openmarkov.bnEvaluation.component;
 
-import org.jdesktop.swingx.VerticalLayout;
 import org.openmarkov.bnEvaluation.Coherence;
 import org.openmarkov.bnEvaluation.measures.MeasureMatrix;
 import org.openmarkov.bnEvaluation.measures.MeasureType;
@@ -17,11 +16,7 @@ import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
-import javax.swing.JScrollPane;
 import java.awt.Component;
-import java.awt.event.ItemEvent;
-import java.awt.event.ItemListener;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.stream.Stream;
 
@@ -46,9 +41,6 @@ public class MeasuresPanel extends JPanel {
     private JCheckBox BdeMetricCheck;
     private JCheckBox K2MetricCheck;
     private JCheckBox MDLMetricCheck;
-    
-    private JPanel variablesPanel;
-    private JScrollPane variablesScrollPanel;
     
     public MeasuresPanel() {
         initialize();
@@ -92,11 +84,6 @@ public class MeasuresPanel extends JPanel {
         K2MetricCheck.setVisible(false);
         MDLMetricCheck.setVisible(false);
         
-        variablesPanel = new JPanel();
-        variablesPanel.setLayout(new VerticalLayout());
-        variablesPanel.setBorder(BorderFactory.createTitledBorder("Show individual probabilities for"));
-        variablesScrollPanel = new JScrollPane(variablesPanel);
-        
         CMMeasuresCheck.addActionListener(e -> CMMeasuresCheckActionPerformed());
         CMMeasuresCheckActionPerformed();
         scoreMeasuresCheck.addActionListener(e -> this.metricsCheckboxes().forEach(metricCheckboxes -> {
@@ -118,7 +105,6 @@ public class MeasuresPanel extends JPanel {
         this.setLayout(layout);
         
         layout.setHorizontalGroup(layout.createParallelGroup(GroupLayout.Alignment.LEADING)
-                                        // 1. Existing layout wrapped in a sequential group with margins
                                         .addGroup(layout.createSequentialGroup()
                                                         .addGap(10)
                                                         .addGroup(layout.createParallelGroup()
@@ -149,12 +135,6 @@ public class MeasuresPanel extends JPanel {
                                                                         .addComponent(showIndProbCheckBox))
                                                         .addGap(20)
                                         )
-                                        // 2. Scroll panel spanning the maximum width (matching margins)
-                                        .addGroup(layout.createSequentialGroup()
-                                                        .addGap(10)
-                                                        .addComponent(variablesScrollPanel, GroupLayout.DEFAULT_SIZE, GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                                                        .addGap(20)
-                                        )
         );
         
         layout.setVerticalGroup(layout.createSequentialGroup()
@@ -176,41 +156,8 @@ public class MeasuresPanel extends JPanel {
                                       .addGroup(layout.createParallelGroup()
                                                       .addComponent(AicMetricCheck)
                                                       .addComponent(MDLMetricCheck))
-                                      .addGap(15) // Spacing before the panel
-                                      .addComponent(variablesScrollPanel, 200, GroupLayout.DEFAULT_SIZE, 200) // Height bounds & vertical stretch
         );
-        showIndProbCheckBox.addChangeListener(e -> {
-            recheckCheckboxes();
-        });
-        existingVariablesComboBox.addItemListener(new ItemListener() {
-            @Override public void itemStateChanged(ItemEvent e) {
-                recheckCheckboxes();
-            }
-        });
         return this;
-    }
-    
-    private void recheckCheckboxes() {
-        var selected = existingVariablesComboBox.getSelectedItem();
-        Arrays.stream(variablesPanel.getComponents())
-              .map(JCheckBox.class::cast)
-              .forEach(checkbox -> {
-                  boolean equals = checkbox.getText().equals(selected);
-                  checkbox.setEnabled(!equals && showIndProbCheckBox.isSelected() && isEnabled());
-                  if (equals) {
-                      checkbox.setSelected(true);
-                  }
-              });
-        variablesPanel.setEnabled(isEnabled() && showIndProbCheckBox.isSelected());
-    }
-    
-    /** Returns the names of the variables ticked in the "Show individual probabilities for" list. */
-    public Collection<String> getSelectedVariables() {
-        return Arrays.stream(this.variablesPanel.getComponents())
-                     .map(JCheckBox.class::cast)
-                     .filter(JCheckBox::isSelected)
-                     .map(JCheckBox::getText)
-                     .toList();
     }
     
     /**
@@ -245,17 +192,13 @@ public class MeasuresPanel extends JPanel {
     }
     
     /**
-     * Fills the classification variable combo box and the "Show individual probabilities for" list
-     * with the given variable names, replacing the previous ones.
+     * Fills the classification variable combo box with the given variable names, replacing the previous ones.
      *
      * @param variables the variable names to show
      */
     public void changeVariables(Collection<String> variables) {
         existingVariablesComboBox.removeAllItems();
         variables.forEach(existingVariablesComboBox::addItem);
-        variablesPanel.removeAll();
-        variables.stream().sorted().forEach(var -> variablesPanel.add(new JCheckBox(var)));
-        recheckCheckboxes();
     }
     
     /**
@@ -307,7 +250,6 @@ public class MeasuresPanel extends JPanel {
             MeasureMatrix measureCM = new MeasureMatrix(MeasureType.CONFUSIONMATRIX,
                                                         statesNames, var.getName());
             if (showIndProbCheckBox.isSelected()) {
-                var variablesForProbabilities = this.getSelectedVariables();
                 measureCM.setShowIndividualProb();
             }
             measuresSet.addMeasureMatrix(measureCM);
@@ -339,7 +281,6 @@ public class MeasuresPanel extends JPanel {
     
     @Override public void setEnabled(boolean enabled) {
         super.setEnabled(enabled);
-        recheckCheckboxes();
         if (enabled) {
             this.allMeasureRelatedCheckboxes().forEach(checkbox -> checkbox.setEnabled(true));
             CMMeasuresCheckActionPerformed();

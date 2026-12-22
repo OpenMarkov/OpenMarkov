@@ -432,7 +432,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{746 errores}; 602 de ellos son defectos nuevos: 156 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 680 pequeños, 65 medios y 1 grandes.
-De los 746, 641 están ya corregidos y 2 están cerrados sin arreglo.
+De los 746, 642 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -965,7 +965,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:427]{427} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Data preprocessing» guarda una base sin variables si se desmarcan todas & \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
 \hyperref[err:435]{435} & \textcolor{corregidoverde}{\textbf{Corregido}} · Desde 46b8e85, el libro de la evaluación no se escribe si la variable de clase tiene un solo estado & \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
 \hyperref[err:436]{436} & \textcolor{corregidoverde}{\textbf{Corregido}} · Desde 46b8e85, el libro de la evaluación se equivoca con un estado cuyo nombre lleva «state » & \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
-\hyperref[err:438]{438} & Desde 46b8e85, un fallo al guardar o al abrir el libro de la evaluación sale como «Internal error» & \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
+\hyperref[err:438]{438} & \textcolor{corregidoverde}{\textbf{Corregido}} · Desde 46b8e85, un fallo al guardar o al abrir el libro de la evaluación sale como «Internal error» & \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
 \hyperref[err:519]{519} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con una red modelo que no discretiza una columna de números, «Learn» acaba en NullPointerException & \texttt{learning.\allowbreak{}core}, \texttt{learning.\allowbreak{}gui}, \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
 \hyperref[err:520]{520} & \textcolor{corregidoverde}{\textbf{Corregido}} · Al empezar desde la red modelo, los valores que faltan en la base se cuentan como otro estado, o hacen fallar EM & \texttt{learning.\allowbreak{}core} & S \hfill No\\
 \hyperref[err:521]{521} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una k con decimales en las opciones de KDB sale en la ventana «Unexpected error» & \texttt{learning.\allowbreak{}gui} & S \hfill No\\
@@ -25950,69 +25950,10 @@ Tomar los nombres con \texttt{get\allowbreak{}Name} en \texttt{Measures\allowbre
 Prueba: con el estado «yes» de «X-ray» rebautizado «state yes», la columna «MPS» dice «state yes» y «Correct» cuenta los mismos aciertos que la hoja «Confusion matrix».
 
 \setcounter{subsection}{437}
-\subsection[Desde 46b8e85, un fallo al guardar o al abrir el libro de la evaluación sale como «Internal error»]{Desde \texttt{46b8e85}, si el libro de la evaluación de una red no se puede guardar, o no hay programa con que abrirlo, sale un aviso «Internal error» con la traza de Java, y no el aviso «Export error» que el diálogo de los resultados tiene para eso; y el recuadro nuevo «Show individual probabilities for» no hace nada}\label{err:438}
+\subsection[Desde 46b8e85, un fallo al guardar o al abrir el libro de la evaluación sale como «Internal error»]{\textcolor{corregidoverde}{[Corregido]} Desde \texttt{46b8e85}, si el libro de la evaluación de una red no se puede guardar, o no hay programa con que abrirlo, sale un aviso «Internal error» con la traza de Java, y no el aviso «Export error» que el diálogo de los resultados tiene para eso; y el recuadro nuevo «Show individual probabilities for» no hace nada}\label{err:438}
 \begin{ficha}
-\fichakey{Estado}Presente en parte. El commit \texttt{fb3777b} (21-11-2026) corrige lo del «Internal error»: si el libro no se puede escribir, «OK» avisa con «Export error» y la ventana sigue abierta; si se escribe y el sistema no lo sabe abrir (también cuando no tiene con qué: se pregunta antes a \texttt{Desktop}), dice dónde ha quedado («The results were saved in …, but the file could not be opened: …»). Prueba: \texttt{The\allowbreak{}Results\allowbreak{}That\allowbreak{}Cannot\allowbreak{}Be\allowbreak{}Opened\allowbreak{}Are\allowbreak{}Said\allowbreak{}To\allowbreak{}Be\allowbreak{}Saved\allowbreak{}Test}; el aviso de «Export error» no tiene prueba. Queda lo del recuadro «Show individual probabilities for», que su commit marca como trabajo a medias de Jorge Rico y no se ha tocado
-\fichakey{Módulo}bnEvaluation
-\fichakey{Paquete}org.openmarkov.bnEvaluation.dialog; org.openmarkov.bnEvaluation.component; org.openmarkov.gui.dialog
-\fichakey{Ficheros}\path{bnEvaluation/src/main/java/org/openmarkov/bnEvaluation/dialog/BNEvaluationDialog.java:390-402} \newline \path{bnEvaluation/src/main/java/org/openmarkov/bnEvaluation/dialog/ResultsDialog.java:105-112, 241-264} \newline \path{bnEvaluation/src/main/java/org/openmarkov/bnEvaluation/component/MeasuresPanel.java:181-204, 217-221, 305-308} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/OMExceptionHandler.java:61-75} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/ExceptionDialog.java:87-134}
-\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{b2cf772} (19-11-2026): el \texttt{File\allowbreak{}Not\allowbreak{}Found\allowbreak{}Exception} que da \texttt{File\allowbreak{}Output\allowbreak{}Stream} con un fichero en una carpeta que no existe, y un \texttt{IOException} como el que lanza \texttt{Desktop.\allowbreak{}open}, envueltos en \texttt{Unrecoverable\allowbreak{}Exception} como los envuelve \texttt{BNEvaluation\allowbreak{}Dialog}, y pasados por \texttt{OMException\allowbreak{}Handler.\allowbreak{}type\allowbreak{}Of} y por el título y el texto que saca \texttt{Exception\allowbreak{}Dialog}, sin pintar la ventana. Y el panel de las medidas, \texttt{Measures\allowbreak{}Panel}, construido sin ventana con las variables A, B y C: «Predictive capacity», A de clase, «Show individual probabilities», B de clase y «Predictive capacity» desmarcada, mirando cada vez las casillas del recuadro. Que nadie lee lo marcado, leyendo el código. Vuelto a mirar el 21-11-2026 con el código de \texttt{65ecb87}: los ficheros citados no han cambiado desde \texttt{b2cf772}
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:366]{error~366}, \hyperref[err:418]{error~418}, \hyperref[err:435]{error~435}
+\fichakey{Estado}Corregido el 22-12-2026. Un fallo al guardar o al abrir el libro de la evaluación salía como «Internal error», y el recuadro «Show individual probabilities for» no hacía nada. Ahora el fallo se avisa con «Export error» o diciendo dónde ha quedado el libro, y el recuadro se ha quitado. Prueba: \texttt{The\allowbreak{}Results\allowbreak{}That\allowbreak{}Cannot\allowbreak{}Be\allowbreak{}Opened\allowbreak{}Are\allowbreak{}Said\allowbreak{}To\allowbreak{}Be\allowbreak{}Saved\allowbreak{}Test}; quitar el recuadro no tiene prueba.
 \end{ficha}
-\paragraph{Qué pasa}
-Desde \texttt{46b8e85} (17-11-2026, Jorge Rico, tarea 4 de la incidencia 695), «OK» en «Bayesian network evaluation» evalúa, guarda el libro con \texttt{Results\allowbreak{}Dialog.\allowbreak{}export\allowbreak{}Button\allowbreak{}Action\allowbreak{}Performed}, que pregunta dónde, y lo abre con \texttt{Desktop.\allowbreak{}open} (\texttt{BNEvaluation\allowbreak{}Dialog}, líneas 390-402). Un \texttt{IOException} de cualquiera de los dos se envuelve en \texttt{Unrecoverable\allowbreak{}Exception} (línea 401). El gestor global, \texttt{OMException\allowbreak{}Handler}, lo toma por un error previsto, y \texttt{Exception\allowbreak{}Dialog}, que no tiene texto para un \texttt{IOException}, enseña «Internal error», «An internal error has happened:», la excepción y la traza de Java. Medido:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-el fichero no se puede escribir (FileNotFoundException de FileOutputStream)
-    «Internal error»: An internal error has happened:
-    java.io.FileNotFoundException: /nonexistent-folder/EvaluationNet.xlsx (No existe el fichero o el directorio)
-        at java.base/java.io.FileOutputStream.open0(Native Method)
-        … y el resto de la traza
-Desktop.open no tiene con qué abrirlo (IOException)
-    «Internal error»: An internal error has happened:
-    java.io.IOException: …
-        … y la traza
-\end{Verbatim}
-
-Un comentario del propio \texttt{Results\allowbreak{}Dialog} dice que un fallo al exportar es de esperar ---«e.g. the file is open or read-only»---, y su botón lo avisa con «Export error» y «The results could not be exported: …» (líneas 105-112); pero la evaluación ya no pasa por ese botón. Si lo que falla es abrir el libro, el fichero ya está escrito y el aviso no lo dice. En los dos casos, la ventana de la evaluación se queda abierta.
-
-Además, \texttt{46b8e85} añade al panel de las medidas, que comparten «Bayesian network evaluation» y «Cross validation», un recuadro «Show individual probabilities for» con una casilla por variable; su commit lo marca como trabajo a medias ([WIP]). Lo marcado no lo lee nadie: \texttt{Measures\allowbreak{}Panel.\allowbreak{}measures\allowbreak{}Set} lo guarda en \texttt{variables\allowbreak{}For\allowbreak{}Probabilities} (línea 306), que no se usa. Y las casillas se portan mal. Al cambiar la variable de clase, la anterior se queda marcada: \texttt{recheck\allowbreak{}Checkboxes} marca la de la clase, pero no desmarca nada (líneas 192-204). Y al desmarcar «Predictive capacity», «Show individual probabilities» se apaga, pero las casillas siguen encendidas, porque \texttt{recheck\allowbreak{}Checkboxes} no mira «Predictive capacity». Medido, con las variables A, B y C:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-«Predictive capacity», clase A y «Show individual probabilities»
-    A [x] gris   B [ ]        C [ ]
-clase B
-    A [x]        B [x] gris   C [ ]
-«Predictive capacity» desmarcada; «Show individual probabilities», gris
-    A [x]        B [x] gris   C [ ]
-\end{Verbatim}
-\paragraph{El código}
-bnEvaluation/src/main/java/org/openmarkov/bnEvaluation/dialog/BNEvaluationDialog.java:390-402
-
-\begin{Shaded}
-\begin{Highlighting}[]
-\NormalTok{        BackgroundEvaluation}\OperatorTok{.}\FunctionTok{run}\OperatorTok{(}\KeywordTok{this}\OperatorTok{.}\FunctionTok{owner}\OperatorTok{,} \StringTok{"Evaluation"}\OperatorTok{,}
-\NormalTok{                                 progress }\OperatorTok{{-}\textgreater{}}\NormalTok{ evaluator}\OperatorTok{.}\FunctionTok{runEvaluator}\OperatorTok{(),}
-\NormalTok{                                 measures }\OperatorTok{{-}\textgreater{}} \OperatorTok{\{}
-                                     \ControlFlowTok{try} \OperatorTok{\{}
-                                         \DataTypeTok{var}\NormalTok{ file }\OperatorTok{=} \KeywordTok{new} \FunctionTok{ResultsDialog}\OperatorTok{(}\KeywordTok{this}\OperatorTok{.}\FunctionTok{owner}\OperatorTok{,}\NormalTok{ measures}\OperatorTok{).}\FunctionTok{exportButtonActionPerformed}\OperatorTok{();}
-                                         \ControlFlowTok{if} \OperatorTok{(}\NormalTok{file }\OperatorTok{==} \KeywordTok{null}\OperatorTok{)} \OperatorTok{\{}
-                                             \ControlFlowTok{return}\OperatorTok{;}
-                                         \OperatorTok{\}}
-                                         \BuiltInTok{Desktop}\OperatorTok{.}\FunctionTok{getDesktop}\OperatorTok{().}\FunctionTok{open}\OperatorTok{(}\NormalTok{file}\OperatorTok{);}
-                                         \KeywordTok{this}\OperatorTok{.}\FunctionTok{setVisible}\OperatorTok{(}\KeywordTok{false}\OperatorTok{);}
-                                     \OperatorTok{\}} \ControlFlowTok{catch} \OperatorTok{(}\BuiltInTok{IOException}\NormalTok{ e}\OperatorTok{)} \OperatorTok{\{}
-                                         \ControlFlowTok{throw} \KeywordTok{new} \FunctionTok{UnrecoverableException}\OperatorTok{(}\NormalTok{e}\OperatorTok{);}
-                                     \OperatorTok{\}}
-\end{Highlighting}
-\end{Shaded}
-
-\paragraph{Cómo arreglarlo}
-Tratar el \texttt{IOException} como lo trata el botón de exportar: avisar con «Export error» y su texto, y dejar la ventana abierta para elegir otro fichero; si lo que falla es abrirlo, decir que el libro se ha guardado y dónde. De paso, preguntar antes \texttt{Desktop.\allowbreak{}is\allowbreak{}Desktop\allowbreak{}Supported(\allowbreak{})} y \texttt{is\allowbreak{}Supported(\allowbreak{}Desktop.\allowbreak{}Action.\allowbreak{}OPEN)}: si el sistema no sabe abrir ficheros, \texttt{get\allowbreak{}Desktop} u \texttt{open} lanzan \texttt{Unsupported\allowbreak{}Operation\allowbreak{}Exception}, que acabaría en la ventana de los errores imprevistos. El recuadro, acabarlo ---que la hoja «Probabilities» tenga en cuenta las variables marcadas--- o esconderlo hasta entonces; y, mientras esté, que \texttt{recheck\allowbreak{}Checkboxes} desmarque la clase anterior y apague las casillas sin «Predictive capacity».
-
-Prueba: con un fichero que no se puede escribir, «OK» avisa con «Export error» y la ventana de la evaluación sigue abierta; en el panel, al pasar la clase de A a B, A queda desmarcada, y al desmarcar «Predictive capacity» las casillas se apagan.
 
 \setcounter{subsection}{518}
 \subsection[Con una red modelo que no discretiza una columna de números, «Learn» acaba en NullPointerException]{\textcolor{corregidoverde}{[Corregido]} Al aprender con una red modelo, una columna de números de la base (por ejemplo, una variable con valores 0 y 1) cuya variable no está discretizada en la red modelo, o una red modelo elegida y quitada después, hacen que «Learn» acabe en \texttt{Null\allowbreak{}Pointer\allowbreak{}Exception}; lo mismo «Data preprocessing» con K-means y menos casos observados que intervalos}\label{err:519}
