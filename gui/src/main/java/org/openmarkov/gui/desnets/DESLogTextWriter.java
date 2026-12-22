@@ -111,7 +111,7 @@ class DESLogTextWriter {
 
         String eventName = eventRecord.getRecordNode().getName();
         if (eventRecord.isTerminal()) {
-            eventName += " -> terminal event;";
+            eventName += " → terminal event;";
         } else {
             eventName += ";";
         }

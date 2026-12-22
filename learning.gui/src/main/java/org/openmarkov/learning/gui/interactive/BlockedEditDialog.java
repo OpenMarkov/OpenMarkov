@@ -8,9 +8,10 @@
 package org.openmarkov.learning.gui.interactive;
 
 import org.openmarkov.core.localize.StringDatabase;
+import org.openmarkov.learning.core.LearningManager;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 
-import java.awt.*;
+import java.awt.Dimension;
 import java.util.List;
 
 /**
@@ -29,10 +30,10 @@ import java.util.List;
 	/**
 	 * Creates the dialog; {@code parent} is told when the user unblocks an edit.
 	 */
-	public BlockedEditDialog(InteractiveLearningDialog parent, boolean modal) {
+	public BlockedEditDialog(InteractiveLearningDialog parent, boolean modal, LearningManager learningManager) {
 		super(parent, modal);
 		this.parent = parent;
-		editionsTable = new EditProposalTable();
+		editionsTable = new EditProposalTable(learningManager);
 		initComponents();
 		jScrollPane1.setViewportView(editionsTable);
 	}

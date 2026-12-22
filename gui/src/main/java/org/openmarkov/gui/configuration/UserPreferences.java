@@ -130,7 +130,7 @@ public final class UserPreferences {
     
     /** The key and mouse combinations the user has assigned to bindings, by the locator of each binding. */
     public static final UserPreference<HashMap<String, InputCombination>> COMBINATIONS = UserPreference
-            .of("user_interface/bindings", HashMap::new, null, new TypeToken<>() {
+            .of("user_interface/user_bindings", HashMap::new, null, new TypeToken<>() {
             });
     
     public static final UserPreference<@Nullable String> LAST_COMMIT = UserPreference

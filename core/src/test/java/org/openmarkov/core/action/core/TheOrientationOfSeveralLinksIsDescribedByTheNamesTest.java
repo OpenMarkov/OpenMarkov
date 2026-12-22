@@ -37,7 +37,7 @@ class TheOrientationOfSeveralLinksIsDescribedByTheNamesTest {
         }
         COrientLinksEdit edit = new COrientLinksEdit(net, new ArrayList<>(
                 List.of(new OrientLinkEdit(net, bronchitis, dyspnea, true), new OrientLinkEdit(net, either, dyspnea, true))));
-
-        assertEquals("Orient links: Bronchitis --> Dyspnea, TuberculosisOrCancer --> Dyspnea", edit.toString());
+        
+        assertEquals("Orient links: Bronchitis → Dyspnea, TuberculosisOrCancer → Dyspnea", edit.toString());
     }
 }

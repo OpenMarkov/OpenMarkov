@@ -88,6 +88,6 @@ public final class RestrictionsThatAreNotZeroOrOne {
         String from = variables.isEmpty() ? "?" : PGMXReader_0_2.nodeNameOf(variables.getFirst());
         String to = variables.size() < 2 ? "?" : PGMXReader_0_2.nodeNameOf(variables.get(1));
         boolean directed = XMLValues.TRUE.toString().equals(xmlLink.getAttributeValue(XMLAttributes.DIRECTED.toString()));
-        return from + (directed ? " -> " : " - ") + to;
+        return from + (directed ? " → " : " – ") + to;
     }
 }

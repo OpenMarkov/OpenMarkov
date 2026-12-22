@@ -96,8 +96,8 @@ public class PartialOrderDAN {
 		for (Link<Node> link : links) {
             Node node1 = link.getFrom();
             Node node2 = link.getTo();
-
-			content = content + getNameWithQuotes(node1) + "-> " + getNameWithQuotes(node2) + "\n";
+            
+            content = content + getNameWithQuotes(node1) + "→ " + getNameWithQuotes(node2) + "\n";
 
 		}
 		content = content + "}\n";

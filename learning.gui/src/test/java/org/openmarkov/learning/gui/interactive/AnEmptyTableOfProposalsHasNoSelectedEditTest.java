@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 class AnEmptyTableOfProposalsHasNoSelectedEditTest {
 
     @Test void itHasNoSelectedEdit() {
-        EditProposalTable table = new EditProposalTable();
+        EditProposalTable table = new EditProposalTable(null);
         table.fill(List.of());
         assertNull(table.getSelectedEdit());
         assertNull(table.getSelectedEditProposal());

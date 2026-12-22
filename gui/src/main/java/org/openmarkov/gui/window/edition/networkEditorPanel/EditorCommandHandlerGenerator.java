@@ -412,7 +412,7 @@ public class EditorCommandHandlerGenerator {
                 
                 BindingCommandGroup.of(Bindings.Network.CREATE_LINK_SHORTCUT, Binding.MeetCondition.ON_GAIN, true, InputEvent.class, List.of(BindingCommandGroup.OnEvent.KEY_PRESSED, BindingCommandGroup.OnEvent.MOUSE_WHEEL_MOVED))
                                    .processIf((_, _) -> this.networkEditorPanel.getWorkingMode() == NetworkEditorPanel.WorkingMode.EDITION
-                                           && this.networkEditorPanel.getBaseTool() == NetworkEditorPanel.BaseTool.SELECTION
+                                           && (this.networkEditorPanel.getBaseTool() == NetworkEditorPanel.BaseTool.SELECTION || this.networkEditorPanel.getBaseTool() == NetworkEditorPanel.BaseTool.NODE)
                                            && this.selectionState == SelectionState.NOTHING
                                            && !this.networkEditorPanel.getVisualNetwork()
                                                                       .getSelectedNodes()
@@ -426,7 +426,7 @@ public class EditorCommandHandlerGenerator {
                                    }),
                 
                 BindingCommandGroup.of(Bindings.Network.CREATE_LINK_SHORTCUT, Binding.MeetCondition.ON_LOSE, true, InputEvent.class, List.of(BindingCommandGroup.OnEvent.KEY_RELEASED, BindingCommandGroup.OnEvent.MOUSE_WHEEL_MOVED))
-                                   .processIf((_, _) -> this.networkEditorPanel.getBaseTool() == NetworkEditorPanel.BaseTool.SELECTION
+                                   .processIf((_, _) -> (this.networkEditorPanel.getBaseTool() == NetworkEditorPanel.BaseTool.SELECTION || this.networkEditorPanel.getBaseTool() == NetworkEditorPanel.BaseTool.NODE)
                                            && this.selectionState == SelectionState.CREATING_LINK)
                                    .withAction((_, _) -> {
                                        this.networkEditorPanel.getVisualNetwork().cancelLinkCreation();

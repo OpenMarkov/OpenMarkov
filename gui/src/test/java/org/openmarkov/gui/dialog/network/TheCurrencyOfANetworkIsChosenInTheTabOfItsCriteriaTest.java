@@ -7,6 +7,7 @@
 package org.openmarkov.gui.dialog.network;
 
 import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.action.core.DecisionCriterionUnitEdit;
@@ -31,6 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  *
  * @author Manuel Arias
  */
+@Disabled("Being able to set the currency has been removed")
 @Tag(TestSpeed.FAST)
 class TheCurrencyOfANetworkIsChosenInTheTabOfItsCriteriaTest {
 

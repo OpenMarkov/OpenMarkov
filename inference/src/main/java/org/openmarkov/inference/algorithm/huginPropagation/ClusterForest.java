@@ -8,7 +8,6 @@
 package org.openmarkov.inference.algorithm.huginPropagation;
 
 import org.openmarkov.core.model.graph.Graph;
-import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 
@@ -129,7 +128,7 @@ public abstract class ClusterForest extends Graph<ClusterOfVariables> {
 																	 .collect(Collectors.joining())
 				+ "\nLinks (" + getLinks().size() + "):" + getLinks().stream()
 																	 .map(link -> "\n  " + link.getFrom()
-																							   .getName() + " -> " + link.getTo()
+                                                                                               .getName() + " → " + link.getTo()
 																														 .getName())
 																	 .collect(Collectors.joining());
 		return out;

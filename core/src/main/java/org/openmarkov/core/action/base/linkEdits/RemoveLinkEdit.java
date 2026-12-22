@@ -224,6 +224,6 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
     }
     
     public String toString() {
-        return "Remove link: " + variableFrom.getName() + (isDirected ? " --> " : " --- ") + variableTo.getName();
+        return "Remove link: " + variableFrom.getName() + (isDirected ? " → " : " – ") + variableTo.getName();
     }
 }

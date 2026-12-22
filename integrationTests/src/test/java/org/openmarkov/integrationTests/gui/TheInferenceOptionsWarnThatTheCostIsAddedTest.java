@@ -72,7 +72,7 @@ class TheInferenceOptionsWarnThatTheCostIsAddedTest {
      */
     private static List<Boolean> warningShown(ProbNet probNet, MulticriteriaOptions.Type type, String scale)
             throws Exception {
-        SwingUtilities.invokeLater(() -> new InferenceOptionsDialog(probNet, null, type));
+        SwingUtilities.invokeLater(() -> new InferenceOptionsDialog(probNet, null, type).showIfNeccesary());
         InferenceOptionsDialog dialog = null;
         for (int attempt = 0; attempt < 100 && dialog == null; attempt++) {
             Thread.sleep(100);

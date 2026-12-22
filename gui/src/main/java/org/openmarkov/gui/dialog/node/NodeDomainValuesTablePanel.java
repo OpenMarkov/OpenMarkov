@@ -9,7 +9,6 @@ package org.openmarkov.gui.dialog.node;
 
 import org.openmarkov.core.action.core.NodeReplaceStatesEdit;
 import org.openmarkov.core.action.core.PrecisionEdit;
-import org.openmarkov.core.action.core.VariableTypeEdit;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.ThereIsNoPotentialInNodeException;
 import org.openmarkov.core.exception.UnrecoverableException;
@@ -24,6 +23,7 @@ import org.openmarkov.core.model.network.TemporalNetOperations;
 import org.openmarkov.core.model.network.Util;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.NoDiscretizedChanceNodes;
+import org.openmarkov.gui.action.ChangeNodeTypeEdit;
 import org.openmarkov.gui.action.PartitionedIntervalEdit;
 import org.openmarkov.gui.commonComponents.JComboBoxFunctionRender;
 import org.openmarkov.gui.component.DiscretizeTablePanel;
@@ -498,6 +498,7 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
                     stringDatabase.getString("DiscretizeTableModel.Columns." + "UpperLimitValue.Text"),
                     stringDatabase.getString("DiscretizeTableModel.Columns." + "UpperLimitSymbol.Text")};
             discretizedStatesPanel = new DiscretizeTablePanel(columnNames, node);
+            discretizedStatesPanel.getValuesTable().setFocusable(false);
             discretizedStatesPanel.setBorder(new EmptyBorder(0, 0, 0, 0));
         }
         return discretizedStatesPanel;
@@ -911,29 +912,7 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         if (comboBox.getName().equals("jComboBoxNodeVariableType")) {
             if (itemSelected != null && itemEvent.getStateChange() == ItemEvent.SELECTED && !isUploadingData()) {
                 VariableType variableType = (VariableType) jComboBoxNodeVariableType.getSelectedItem();
-                VariableTypeEdit variableTypeEdit = new VariableTypeEdit(node, variableType, true);
-                ProbNet nodeProbNet = node.getProbNet();
-                try {
-                    variableTypeEdit.executeEdit();
-                } catch (DoEditException e) {
-                    throw new UnrecoverableException(e);
-                }
-                // Issue 145.
-                // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
-                // Propagation of the domain in related variables in temporal models
-                if (nodeRelatedNodes != null) {
-                    if (!nodeRelatedNodes.isEmpty()) {
-                        for (Node relatedNode : nodeRelatedNodes) {
-                            variableTypeEdit = new VariableTypeEdit(relatedNode, variableType, true);
-                            ProbNet probNet = relatedNode.getProbNet();
-                            try {
-                                variableTypeEdit.executeEdit();
-                            } catch (DoEditException e) {
-                                throw new UnrecoverableException(e);
-                            }
-                        }
-                    }
-                }
+                ChangeNodeTypeEdit.changeVariableTypeWithEditTo(node, variableType);
                 // @@@
                 this.removeAll();
                 initialize();
@@ -1117,7 +1096,6 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         // Issue 145.
         // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
         // Propagation of the domain in related variables in temporal models
-        List<Node> nodeRelatedNodes = TemporalNetOperations.getRelatedNodesOtherTimeSlices(node);
         //
         if (standardDomainDialog.requestValues() != OkCancelDialog.ChosenOption.Ok) {
             return;
@@ -1126,23 +1104,7 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
         switch (this.node.getVariable().getVariableType()) {
             case FINITE_STATES, DISCRETIZED, EVENT -> {
                 State[] newStates = chosenStates.stream().map(State::new).toArray(State[]::new);
-                
-                NodeReplaceStatesEdit nodeReplaceStatesEdit = new NodeReplaceStatesEdit(node, newStates);
-                
-                ProbNet nodeProbNet = node.getProbNet();
-                nodeReplaceStatesEdit.executeEdit();
-                // Issue 145.
-                // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
-                // Propagation of the domain in related variables in temporal models
-                if (nodeRelatedNodes != null) {
-                    if (!nodeRelatedNodes.isEmpty()) {
-                        for (Node relatedNode : nodeRelatedNodes) {
-                            nodeReplaceStatesEdit = new NodeReplaceStatesEdit(relatedNode, newStates);
-                            ProbNet probNet = relatedNode.getProbNet();
-                            nodeReplaceStatesEdit.executeEdit();
-                        }
-                    }
-                }
+                ChangeNodeTypeEdit.changeStatesWithEditTo(node, newStates);
                 // @@@
             }
             case NUMERIC -> {

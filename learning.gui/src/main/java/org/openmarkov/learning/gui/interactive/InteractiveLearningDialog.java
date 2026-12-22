@@ -92,12 +92,12 @@ public class InteractiveLearningDialog extends JDialog
         this.learningManager = learningManager;
         this.learningManager.getLearnedNet().getPNESupport().setWithUndo(true);
         this.learningManager.getLearnedNet().getPNESupport().addListener(this);
-        editionsTable = new EditProposalTable();
+        editionsTable = new EditProposalTable(learningManager);
         editionsTable.addEditSelectionListener(this);
         initComponents();
         jScrollPane1.setViewportView(editionsTable);
         updateEditionsTable(onlyAllowed, onlyPositive, learningManager.getLearningAlgorithm().getBlockedEdits());
-        this.blockedEditDialog = new BlockedEditDialog(this, false);
+        this.blockedEditDialog = new BlockedEditDialog(this, false, learningManager);
         ComponentUtilities
                 .findComponents(this, JButton.class, _ -> true)
                 .forEach(jButton -> jButton.setRequestFocusEnabled(false));

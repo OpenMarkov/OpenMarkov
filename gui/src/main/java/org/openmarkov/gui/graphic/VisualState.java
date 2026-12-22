@@ -11,6 +11,7 @@ import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.configuration.GUIFonts;
+import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
 import java.awt.Font;
 import java.awt.Graphics2D;
@@ -258,10 +259,10 @@ public final class VisualState extends VisualElement {
     /**
      * Paints the bar of a state that has no value to show: a dashed line along it.
      *
-     * @param x x coordinate reference for painting
-     * @param y y coordinate reference for painting
+     * @param x             x coordinate reference for painting
+     * @param y             y coordinate reference for painting
      * @param barFullLength length of a full bar
-     * @param g graphics object where paint the node.
+     * @param g             graphics object where paint the node.
      */
     private static void paintNotCompiled(Double x, Double y, double barFullLength, Graphics2D g) {
         Double aux1 = x;
@@ -301,28 +302,27 @@ public final class VisualState extends VisualElement {
         double xValue = innerBox.getValueX();
         double barFullLength = innerBox.getBarFullLength();
         boolean isNumeric = this.visualNode.getNode().getVariable().getVariableType() == VariableType.NUMERIC;
-        double yFirstBar;
-        double yText;
+        double yFirstBar = (
+                InnerBox.STATES_VERTICAL_SEPARATION * getStatePosition()
+        );
+        double yText = (
+                InnerBox.STATES_VERTICAL_SEPARATION * getStatePosition()
+        );
         if (this.visualNode.getVisualNetwork().isPropagationActive()) {
-            yText =   (
-                    InnerBox.STATES_VERTICAL_SEPARATION * getStatePosition()
-            ) + ((this.stateValues.size() - 1) * InnerBox.BAR_HEIGHT * (getStatePosition() - 1)) + (
+            yText += ((this.stateValues.size() - 1) * InnerBox.BAR_HEIGHT * (getStatePosition() - 1)) + (
                     ((this.stateValues.size() - 1) * InnerBox.BAR_HEIGHT) / 2
             );
-            yFirstBar =  (
-                    InnerBox.STATES_VERTICAL_SEPARATION * getStatePosition()
-            ) + ((this.stateValues.size() - 1) * InnerBox.BAR_HEIGHT * (getStatePosition() - 1)) - InnerBox.BAR_HEIGHT - 1;
+            yFirstBar += ((this.stateValues.size() - 1) * InnerBox.BAR_HEIGHT * (getStatePosition() - 1)) - InnerBox.BAR_HEIGHT - 1;
         } else {
-            yText =  (
-                    InnerBox.STATES_VERTICAL_SEPARATION * getStatePosition()
-            );
-            yFirstBar =  (
-                    InnerBox.STATES_VERTICAL_SEPARATION * getStatePosition()
-            ) - InnerBox.BAR_HEIGHT - 1;
+            yFirstBar -= InnerBox.BAR_HEIGHT - 1;
         }
         Shape baseShape = getShape(g);
         Rectangle2D translatedShape = this.boundsWithTranslate(baseShape.getBounds2D(), g);
-        this.drawnBounds = VisualElement.boundsAddingXandY(translatedShape, 0, yFirstBar);
+        double zoom = 1;
+        if (this.getVisualNode().getVisualNetwork().networkEditorPanel() instanceof NetworkEditorPanel editorPanel) {
+            zoom = editorPanel.getZoom();
+        }
+        this.drawnBounds = VisualElement.boundsAddingXandY(translatedShape, 0, yFirstBar / zoom);
         
         g.setColor(GUIColors.Inference.BOX_TEXT.getColor());
         g.setFont(STATES_FONT);
@@ -367,7 +367,7 @@ public final class VisualState extends VisualElement {
             g.drawLine(Double.valueOf(xBar - 1).intValue(), Double.valueOf(yFirstBar - 1).intValue(),
                        Double.valueOf(xBar - 1).intValue(), Double.valueOf(yFirstBar + InnerBox.BAR_HEIGHT).intValue());
             g.drawLine(Double.valueOf(xBar + barFullLength).intValue(), Double.valueOf(yFirstBar - 1)
-                                                                                         .intValue(),
+                                                                              .intValue(),
                        Double.valueOf(xBar + barFullLength).intValue(),
                        Double.valueOf(yFirstBar + InnerBox.BAR_HEIGHT).intValue());
             if (getVisualNode().hasAnyFinding()) {

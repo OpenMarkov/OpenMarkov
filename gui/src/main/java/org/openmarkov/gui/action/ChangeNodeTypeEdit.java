@@ -3,14 +3,19 @@ package org.openmarkov.gui.action;
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.action.base.MultiStepEdit;
 import org.openmarkov.core.action.base.PNEdit;
+import org.openmarkov.core.action.core.NodeReplaceStatesEdit;
 import org.openmarkov.core.action.core.SetPotentialEdit;
 import org.openmarkov.core.action.core.VariableTypeEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.ThereIsNoPotentialInNodeException;
+import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.TemporalNetOperations;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.NoDiscretizedChanceNodes;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
@@ -66,6 +71,13 @@ public class ChangeNodeTypeEdit extends MultiStepEdit {
             Potential newPotential = PotentialUtils.generateDefaultPotential(this.probNet, this.node.getVariable(), this.newNodeType);
             stepExecuter.execute(new SetPotentialEdit(this.node, this.node.getPotential(), newPotential));
         }
+        if (newNodeType == NodeType.DECISION) {
+            if (node.getVariable().getVariableType() != VariableType.FINITE_STATES && node.getVariable()
+                                                                                          .getVariableType() != VariableType.DISCRETIZED) {
+                changeVariableTypeWithEditTo(node, VariableType.FINITE_STATES);
+            }
+            changeStatesWithEditTo(node, new State[]{new State("yes"), new State("no")});
+        }
     }
     
     private static final class SetNodeTypeEdit extends PNEdit {
@@ -94,5 +106,47 @@ public class ChangeNodeTypeEdit extends MultiStepEdit {
             }
         }
         
+    }
+    
+    public static void changeVariableTypeWithEditTo(Node node, VariableType variableType) {
+        List<Node> nodeRelatedNodes = TemporalNetOperations.getRelatedNodesOtherTimeSlices(node);
+        VariableTypeEdit variableTypeEdit = new VariableTypeEdit(node, variableType, true);
+        try {
+            variableTypeEdit.executeEdit();
+        } catch (DoEditException e) {
+            throw new UnrecoverableException(e);
+        }
+        // Issue 145.
+        // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
+        // Propagation of the domain in related variables in temporal models
+        if (nodeRelatedNodes != null && !nodeRelatedNodes.isEmpty()) {
+            for (Node relatedNode : nodeRelatedNodes) {
+                variableTypeEdit = new VariableTypeEdit(relatedNode, variableType, true);
+                try {
+                    variableTypeEdit.executeEdit();
+                } catch (DoEditException e) {
+                    throw new UnrecoverableException(e);
+                }
+            }
+        }
+    }
+    
+    public static void changeStatesWithEditTo(Node node, State[] newStates) throws DoEditException {
+        List<Node> nodeRelatedNodes = TemporalNetOperations.getRelatedNodesOtherTimeSlices(node);
+        NodeReplaceStatesEdit nodeReplaceStatesEdit = new NodeReplaceStatesEdit(node, newStates);
+        
+        nodeReplaceStatesEdit.executeEdit();
+        // Issue 145.
+        // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
+        // Propagation of the domain in related variables in temporal models
+        if (nodeRelatedNodes != null) {
+            if (!nodeRelatedNodes.isEmpty()) {
+                for (Node relatedNode : nodeRelatedNodes) {
+                    nodeReplaceStatesEdit = new NodeReplaceStatesEdit(relatedNode, newStates);
+                    ProbNet probNet = relatedNode.getProbNet();
+                    nodeReplaceStatesEdit.executeEdit();
+                }
+            }
+        }
     }
 }

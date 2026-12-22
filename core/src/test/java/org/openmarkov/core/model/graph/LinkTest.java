@@ -11,7 +11,12 @@ import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
-import org.openmarkov.core.model.network.*;
+import org.openmarkov.core.model.network.LinkOperations;
+import org.openmarkov.core.model.network.Node;
+import org.openmarkov.core.model.network.NodeType;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.Variable;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -84,7 +89,7 @@ public class LinkTest {
         Assertions.assertFalse(stringLink.hasTotalRestriction());
         Assertions.assertTrue(stringLink.getStatesRestrictTotally().isEmpty());
         Assertions.assertDoesNotThrow(stringLink::tryResetRestrictionsPotential);
-        Assertions.assertEquals("A --> B", stringLink.toString());
+        Assertions.assertEquals("A → B", stringLink.toString());
     }
 
     @Test public void containsRecognisesAnEndByEqualityNotByIdentity() {

@@ -7,10 +7,10 @@
 
 package org.openmarkov.core.action.core;
 
+import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.potential.Potential;
-import org.openmarkov.core.action.base.PNEdit;
 
 /**
  * Edit that replaces a potential of a node with a new one; with a {@code null} old potential it only adds the new
@@ -45,7 +45,7 @@ public class PotentialChangeEdit extends PNEdit {
      * @return A {@code String} with the variables of both potentials.
      */
     public String toString() {
-        return "ChangePotentialEdit: " + oldPotential.getVariables() + " --> " + newPotential.getVariables();
+        return "ChangePotentialEdit: " + oldPotential.getVariables() + " → " + newPotential.getVariables();
     }
     
     public Potential getNewPotential() {

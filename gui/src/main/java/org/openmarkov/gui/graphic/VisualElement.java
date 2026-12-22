@@ -108,10 +108,18 @@ public abstract sealed class VisualElement permits InnerBox, VisualArrow, Visual
 		Shape shape = this.drawnBounds == null ? getShape((Graphics2D) networkEditorPanel.getGraphics()) : this.drawnBounds;
 		double x = point.x;
 		double y = point.y;
+        int verticalScroll = networkEditorPanel.getScrollPanel().getVerticalScrollBar().getValue();
+        int horizontalScroll = networkEditorPanel.getScrollPanel().getHorizontalScrollBar().getValue();
+        int outZoomedVerticalScroll = (int) (verticalScroll / networkEditorPanel.getZoom());
+        int outZoomedHorizontalScroll = (int) (horizontalScroll / networkEditorPanel.getZoom());
 		//Nodes are offset
-		if (this instanceof VisualNode || this instanceof VisualState) {
-			y -= networkEditorPanel.getScrollPanel().getVerticalScrollBar().getValue();
-			x -= networkEditorPanel.getScrollPanel().getHorizontalScrollBar().getValue();
+        if (this instanceof VisualNode) {
+            y -= verticalScroll;
+            x -= horizontalScroll;
+        }
+        if (this instanceof VisualState) {
+            y -= outZoomedVerticalScroll;
+            x -= outZoomedHorizontalScroll;
 		}
 		boolean res = shape != null && shape.contains(new java.awt.geom.Point2D.Double(x, y));
 		return res;
@@ -206,7 +214,8 @@ public abstract sealed class VisualElement permits InnerBox, VisualArrow, Visual
 				y /= networkEditorPanel.getZoom();
 			}
 		}
-		return VisualElement.boundsAddingXandY(bounds2D, x, y);
+        Rectangle2D rectangle2D = VisualElement.boundsAddingXandY(bounds2D, x, y);
+        return rectangle2D;
     }
 	
 	protected static Rectangle2D boundsAddingXandY(Rectangle2D bounds2D, double plusX,  double plusY) {

@@ -287,9 +287,9 @@ public class Link<T> implements ClassLocalizable, Cloneable {
     
     public String toString() {
         if (!directed) {
-            return from.toString() + " --- " + to.toString();
+            return from.toString() + " – " + to.toString();
         }
-        return from.toString() + " --> " + to.toString();
+        return from.toString() + " → " + to.toString();
     }
     
     /**

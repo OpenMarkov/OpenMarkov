@@ -211,11 +211,11 @@ public class SuperParentNBAlgorithm extends DiscriminativeAlgorithm {
         Set<String> links = new TreeSet<>();
         for (Node node : getNonRootNodes()) {
             node.getParents().stream().filter(parent -> parent != getRootNode())
-                .forEach(parent -> links.add(parent.getName() + "->" + node.getName()));
+                .forEach(parent -> links.add(parent.getName() + "→" + node.getName()));
         }
         for (PNEdit edit : added) {
             BaseLinkEdit link = (BaseLinkEdit) edit;
-            links.add(link.getVariableFrom().getName() + "->" + link.getVariableTo().getName());
+            links.add(link.getVariableFrom().getName() + "→" + link.getVariableTo().getName());
         }
         return links;
     }

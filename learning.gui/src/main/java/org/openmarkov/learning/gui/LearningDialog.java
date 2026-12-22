@@ -48,7 +48,6 @@ import org.openmarkov.learning.algorithm.nbderived.kdb.KDBAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.snb.SelectiveNBAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.spnb.SuperParentNBAlgorithm;
 import org.openmarkov.learning.algorithm.nbderived.treeaugmentednb.TreeAugmentedNBAlgorithm;
-import org.openmarkov.learning.algorithm.pc.PCAlgorithm;
 import org.openmarkov.learning.core.LearningManager;
 import org.openmarkov.learning.core.algorithm.ConfiguredLearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
@@ -957,9 +956,7 @@ public class LearningDialog extends JDialog {
                 }
                 interactiveLearningGUI.setLocation(this.parent.getLocationOnScreen().x + this.parent.getSize().width - interactiveLearningGUI.getSize().width - 10,
                                                    140 + this.parent.getLocationOnScreen().y);
-                if (learningManager.getLearningAlgorithm().getClass() == PCAlgorithm.class) {
-                    interactiveLearningGUI.setMinimumSize(new Dimension(800, interactiveLearningGUI.getMinimumSize().height));
-                }
+                interactiveLearningGUI.setMinimumSize(new Dimension(Math.max(800, interactiveLearningGUI.getMinimumSize().width), interactiveLearningGUI.getMinimumSize().height));
                 interactiveLearningGUI.setVisible(true);
                 // The interactive dialog is not modal, so this runs as soon as it is shown:
                 // learns the parameters if some node has no potential yet.

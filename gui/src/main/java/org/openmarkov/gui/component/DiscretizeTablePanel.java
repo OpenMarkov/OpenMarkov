@@ -443,6 +443,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         if (standardDomainButton == null) {
             standardDomainButton = new JButton();
             standardDomainButton.setName("KeyTablePanel.standardDomainButton");
+            standardDomainButton.setRequestFocusEnabled(false);
             standardDomainButton.setText(stringDatabase.getString("StandardDomain.Text"));
             standardDomainButton.setVisible(true);
             standardDomainButton.setEnabled(true);
@@ -460,6 +461,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         if (positiveInfinityButton == null) {
             positiveInfinityButton = new JButton();
             positiveInfinityButton.setName("DiscretizeTablePanel.jButtonInfinitePositiveDouble");
+            positiveInfinityButton.setRequestFocusEnabled(false);
             positiveInfinityButton.setText(stringDatabase.getString("InfinitePositive.Text"));
             positiveInfinityButton.setIcon(IconBind.INFINITE_POSITIVE_ENABLED.icon());
             // jButtonInfinitePositiveDouble.setVisible(reorderEnabled);
@@ -478,6 +480,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         if (negativeInfinityButton == null) {
             negativeInfinityButton = new JButton();
             negativeInfinityButton.setName("DiscretizeTablePanel.jButtonInfiniteNegativeDouble");
+            negativeInfinityButton.setRequestFocusEnabled(false);
             negativeInfinityButton.setText(stringDatabase.getString("InfiniteNegative.Text"));
             negativeInfinityButton.setIcon(IconBind.INFINITE_NEGATIVE_ENABLED.icon());
             // jButtonInfiniteNegativeDouble.setVisible(reorderEnabled);
@@ -718,10 +721,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
      * Invoked when the button 'add' is pressed.
      */
     @Override protected void actionPerformedAddValue(ActionEvent e) throws DoEditException {
-        String newStateName = null;
-        for (int i = 1; newStateName == null || node.getVariable().isStateNameTaken(newStateName, null); i++) {
-            newStateName = stringDatabase.getString("AddState.DefaultValue") + " " + i;
-        }
+        String newStateName = generateNewStateName();
         Variable variable = node.getVariable();
         int newIndex = Math.max(this.valuesTable.getSelectedRow(), 0);
         // The states shown in the table are reversed from the real order, so the index inside the variable is not 'i',
@@ -748,6 +748,14 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         stateNameField.requestFocus();
         stateNameField.selectAll();
         stateNameField.setText(newStateName);
+    }
+    
+    private String generateNewStateName() {
+        String newStateName = null;
+        for (int i = 1; newStateName == null || node.getVariable().isStateNameTaken(newStateName, null); i++) {
+            newStateName = stringDatabase.getString("AddState.DefaultValue") + " " + i;
+        }
+        return newStateName;
     }
     
     /**

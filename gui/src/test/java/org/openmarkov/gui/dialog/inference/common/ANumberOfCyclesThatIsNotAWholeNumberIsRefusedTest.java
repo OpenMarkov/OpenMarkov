@@ -60,11 +60,13 @@ class ANumberOfCyclesThatIsNotAWholeNumberIsRefusedTest {
     @BeforeEach void openTheOptionsOfATemporalNetworkWithTwoCriteria() throws Exception {
         network = new ProbNet(MIDType.getUniqueInstance());
         network.setDecisionCriteria(List.of(new Criterion("Cost", "€"), new Criterion("Effectiveness", "QALY")));
+        network.addNode(new Variable("My utility node"), NodeType.UTILITY);
         network.getInferenceOptions().getTemporalOptions().setHorizon(5);
         network.getPNESupport().setWithUndo(true);
         // The dialog is modal, so its constructor is not waited for
+        
         SwingUtilities.invokeLater(
-                () -> new InferenceOptionsDialog(network, null, MulticriteriaOptions.Type.COST_EFFECTIVENESS));
+                () -> new InferenceOptionsDialog(network, null, MulticriteriaOptions.Type.COST_EFFECTIVENESS).showIfNeccesary());
         for (long end = System.currentTimeMillis() + 20_000; dialog == null && System.currentTimeMillis() < end; ) {
             Thread.sleep(20);
             for (Window window : Window.getWindows()) {

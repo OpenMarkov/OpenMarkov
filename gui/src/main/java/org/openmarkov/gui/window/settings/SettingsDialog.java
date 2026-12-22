@@ -615,7 +615,7 @@ public final class SettingsDialog extends JDialog {
             var helpToolTip = GUIUtils.generateTooltipElement("""
                                                                       <html>
                                                                       The cost of a new network is measured in this currency.<br>
-                                                                      The currency of a network is changed in "Network properties -> Decision criteria".
+                                                                      The currency of a network is changed in "Network properties → Decision criteria".
                                                                       </html>""");
             gridbag.anchor(SimplifiedGridBagConstraint.Anchor.WEST)
                    .add(ComponentUtilities.joinComponents(FlowLayout.CENTER, currencyLabel, helpToolTip))
@@ -632,7 +632,7 @@ public final class SettingsDialog extends JDialog {
                                                                       <html>
                                                                       Each line represents a custom domain, where states are separated by "-".<br>
                                                                       This allows you to set standard domains that can be assigned in<br>
-                                                                      "Network properties -> Variables -> Default states"<br>
+                                                                      "Network properties → Variables → Default states"<br>
                                                                       
                                                                       For example, this is domain "Yes/No" and "Absent/Mild/Moderate/Severe":<br><br>
                                                                       Yes - No<br>

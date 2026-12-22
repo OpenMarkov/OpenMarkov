@@ -127,7 +127,7 @@ public class TreeNodeToDot {
         
         @Override
         public String toString() {
-            return this.sourceNode.getNumber() + " -> " + this.destinationNode.getNumber() + " [label=<" + buildLabel() + ">];";
+            return this.sourceNode.getNumber() + " → " + this.destinationNode.getNumber() + " [label=<" + buildLabel() + ">];";
         }
     }
     

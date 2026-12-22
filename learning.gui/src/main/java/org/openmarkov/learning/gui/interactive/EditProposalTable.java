@@ -11,15 +11,20 @@ import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.gui.configuration.GUIColors;
+import org.openmarkov.learning.algorithm.hillclimbing.HillClimbingAlgorithm;
+import org.openmarkov.learning.core.LearningManager;
 import org.openmarkov.learning.core.util.LearningEditMotivation;
 import org.openmarkov.learning.core.util.LearningEditProposal;
 
+import javax.swing.JLabel;
 import javax.swing.JTable;
 import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
 import javax.swing.table.DefaultTableCellRenderer;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableColumnModel;
+import java.awt.Color;
 import java.awt.Component;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
@@ -51,22 +56,50 @@ public class EditProposalTable extends JTable {
     /**
      * Creates an empty table with a column for the description of each edit and another for its motivation.
      */
-    public EditProposalTable() {
+    public EditProposalTable(LearningManager learningManager) {
         super();
         listeners = new ArrayList<EditSelectionListener>();
         
         tableModel = new EditionsTableModel(
                 new String[]{StringDatabase.getUniqueInstance().getString("Learning.Interactive.EditDescription"),
-                        StringDatabase.getUniqueInstance().getString("Learning.Interactive.Motivation"),});
+                        learningManager != null && learningManager.getLearningAlgorithm()
+                                                                  .getClass() == HillClimbingAlgorithm.class ? "Score increase" :
+                                
+                                StringDatabase.getUniqueInstance().getString("Learning.Interactive.Motivation"),
+                    
+                });
         
         this.getSelectionModel().setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
-        MouseListener headerListener = new TableHeaderMouseListener();
-        this.getTableHeader().addMouseListener(headerListener);
+        //this.getTableHeader().addMouseListener(new TableHeaderMouseListener());
         MouseListener rowListener = new DoubleClickMouseListener();
         this.addMouseListener(rowListener);
         this.setModel(tableModel);
         this.setDefaultRenderer(Object.class, new EditionsTableRenderer());
         this.getColumnModel().getColumn(0).setMinWidth(300);
+        this.getTableHeader().setDefaultRenderer(new DefaultTableCellRenderer() {
+            @Override
+            public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
+                Component rendererComponent = super.getTableCellRendererComponent(table, value, isSelected, hasFocus, row, column);
+                if (rendererComponent instanceof JLabel label) {
+                    label.setHorizontalAlignment(SwingConstants.LEFT);
+                    label.setOpaque(true);
+                    label.setForeground(GUIColors.Learning.EditTable.HEADER_FOREGROUND.get());
+                    label.setBackground(GUIColors.Learning.EditTable.HEADER_BACKGROUND.get());
+                }
+                return rendererComponent;
+            }
+            
+            @Override
+            public void setBackground(Color bg) {
+                super.setBackground(GUIColors.Learning.EditTable.HEADER_BACKGROUND.get());
+            }
+            
+            @Override
+            public void setForeground(Color fg) {
+                super.setForeground(GUIColors.Learning.EditTable.HEADER_FOREGROUND.get());
+            }
+        });
+
         setAutoResizeMode(AUTO_RESIZE_LAST_COLUMN);
     }
     

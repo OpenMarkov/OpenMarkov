@@ -71,7 +71,7 @@ class TheInferenceOptionsKeepTheNumbersAsWrittenTest {
     /** Opens the dialog, edits the cell of the cost (writing the text, or leaving it as it was if null) and accepts. */
     private static Criterion costAfterEditing(ProbNet probNet, MulticriteriaOptions.Type type, int column, String text)
             throws Exception {
-        SwingUtilities.invokeLater(() -> new InferenceOptionsDialog(probNet, null, type));
+        SwingUtilities.invokeLater(() -> new InferenceOptionsDialog(probNet, null, type).showIfNeccesary());
         InferenceOptionsDialog dialog = null;
         for (int attempt = 0; attempt < 100 && dialog == null; attempt++) {
             Thread.sleep(100);

@@ -7,11 +7,23 @@
 
 package org.openmarkov.core.model.network.potential;
 
-import org.openmarkov.core.model.network.*;
+import org.openmarkov.core.model.network.Node;
+import org.openmarkov.core.model.network.PartitionedInterval;
+import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.sdag.SDAGStrategyTree;
 import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Objects;
+import java.util.Set;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
@@ -616,7 +628,7 @@ public class StrategyTree implements Cloneable {
                         
                         List<State> states = node.branches.get(j).getStates();
                         String strStates = getStringStates(states);
-                        content = content + nodeIdNode + "->" + idNode.get(child) + "[label=\"" + strStates + "\"];\n";
+                        content = content + nodeIdNode + "→" + idNode.get(child) + "[label=\"" + strStates + "\"];\n";
                     }
                 }
             }

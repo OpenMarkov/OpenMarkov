@@ -114,7 +114,7 @@ class ALinkRestrictionThatIsNotZeroOrOneIsReadAsTheNearerTest {
         List<String> found = RestrictionsThatAreNotZeroOrOne.in(datingWithRestrictionZerosWrittenAs("0.2"));
 
         assertEquals(9, found.size());
-        assertTrue(found.contains("Accept -> ToDo: 0.2 opened as 0"), found.toString());
+        assertTrue(found.contains("Accept → ToDo: 0.2 opened as 0"), found.toString());
         assertTrue(found.stream().allMatch(line -> line.endsWith(": 0.2 opened as 0")), found.toString());
     }
 
@@ -125,8 +125,8 @@ class ALinkRestrictionThatIsNotZeroOrOneIsReadAsTheNearerTest {
         String changed = text.replaceFirst("(" + acceptToToDo + ")0.0 1.0 0.0 1.0</Values>", "$10.2 0.9 0.7 1</Values>");
         assertNotEquals(text, changed);
         URL file = write(changed);
-
-        assertEquals(List.of("Accept -> ToDo: 0.2 opened as 0, 0.9 opened as 1, 0.7 opened as 1"),
+        
+        assertEquals(List.of("Accept → ToDo: 0.2 opened as 0, 0.9 opened as 1, 0.7 opened as 1"),
                      RestrictionsThatAreNotZeroOrOne.in(file));
         ProbNet network = read(file);
         Link<Node> link = network.getLink(network.getNode("Accept"), network.getNode("ToDo"), true);

@@ -28,7 +28,6 @@ import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
-import org.openmarkov.gui.toolplugin.ToolPluginManager;
 import org.openmarkov.gui.desnets.DESInference;
 import org.openmarkov.gui.dialog.PropagationOptionsDialog;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
@@ -36,6 +35,7 @@ import org.openmarkov.gui.dialog.inference.common.InferenceOptionsDialog;
 import org.openmarkov.gui.dialog.network.OptimalStrategyDialog;
 import org.openmarkov.gui.exception.NotEnoughMemoryException;
 import org.openmarkov.gui.menutoolbar.common.ActionCommands;
+import org.openmarkov.gui.toolplugin.ToolPluginManager;
 import org.openmarkov.gui.window.decisiontree.DecisionTreeEditor;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.evaluation.DANDecompositionIntoSymmetricDANsEvaluation;
@@ -59,15 +59,15 @@ import java.util.ArrayList;
  * @author Manuel Arias
  */
 class InferenceHandler {
-
+    
     private final MainPanel mainPanel;
     private final NetworkFileHandler fileHandler;
-
+    
     InferenceHandler(MainPanel mainPanel, NetworkFileHandler fileHandler) {
         this.mainPanel = mainPanel;
         this.fileHandler = fileHandler;
     }
-
+    
     // ── Working mode ──────────────────────────────────────────────
     
     /**
@@ -75,7 +75,7 @@ class InferenceHandler {
      * {@link #setWorkingMode} does. Before going into inference mode, checks that the network meets the constraints of
      * its type; in both directions, checks that every node except the decisions has a potential.
      *
-     * @throws ConstraintViolatedException if the network breaks a constraint of its type
+     * @throws ConstraintViolatedException       if the network breaks a constraint of its type
      * @throws ThereIsNoPotentialInNodeException if a node that is not a decision has no potential
      */
     void toggleWorkingMode(NetworkEditorPanel networkPanel) throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
@@ -103,29 +103,29 @@ class InferenceHandler {
         boolean performInference = true;
         boolean isTemporal;
         boolean isMulticriteria = false;
-
+        
         ProbNet probNet = networkPanel.getProbNet();
-
+        
         isTemporal = !probNet.hasConstraintOfClass(OnlyAtemporalVariables.class);
         if (probNet.getDecisionCriteria() != null && probNet.getDecisionCriteria().size() > 1) {
             isMulticriteria = true;
         }
         boolean requiredInferenceOptions = isTemporal || isMulticriteria;
-
+        
         if (currentWorkingMode == NetworkEditorPanel.WorkingMode.EDITION
                 && newWorkingMode == NetworkEditorPanel.WorkingMode.INFERENCE && requiredInferenceOptions) {
             InferenceOptionsDialog dialog = new InferenceOptionsDialog(probNet, ComponentUtilities.getOwner(mainPanel), MulticriteriaOptions.Type.UNICRITERION);
-
+            dialog.showIfNeccesary();
             if (dialog.getSelectedOption() == OkCancelDialog.ChosenOption.Cancel) {
                 newWorkingMode = NetworkEditorPanel.WorkingMode.EDITION;
                 performInference = false;
             }
         }
-
+        
         networkPanel.setWorkingMode(newWorkingMode);
         networkPanel.setSelectedAllObjects(false);
         mainPanel.getMainPanelMenuAssistant().refresh();
-
+        
         try {
             if (performInference) {
                 switch (newWorkingMode) {
@@ -144,34 +144,34 @@ class InferenceHandler {
         mainPanel.getMainPanelMenuAssistant().refresh();
         SwingUtilities.invokeLater(MainGUI.INSTANCE::revalidate);
     }
+    
     void setNewExpansionThreshold(NetworkEditorPanel networkPanel, Double newValue) {
         networkPanel.setExpansionThreshold(newValue);
         networkPanel.setSelectedAllNodes(false);
         networkPanel.updateNodesExpansionState(NetworkEditorPanel.WorkingMode.INFERENCE);
         mainPanel.getMainPanelMenuAssistant().refresh();
     }
-
+    
     // ── Propagation & inference options ───────────────────────────
-
+    
     void setPropagationOptions(NetworkEditorPanel networkPanel) {
         new PropagationOptionsDialog(ComponentUtilities.getOwner(networkPanel.getEditorPanel()), networkPanel.getEditorPanel(),
                                      networkPanel.getMainPanel().getInferenceToolBar())
                 .setVisible(true);
         mainPanel.getMainPanelMenuAssistant().refresh();
     }
-
+    
     /**
      * Shows the inference options dialog of the network of {@code networkPanel} when the network is temporal,
      * multicriteria or a discrete-event simulation network, and then makes the editor forget its optimal policies.
      */
     void setInferenceOptions(NetworkEditorPanel networkPanel) {
-        InferenceOptionsDialog dialog = new InferenceOptionsDialog(networkPanel.getProbNet(),
-                                                                   ComponentUtilities.getOwner(mainPanel), null);
+        new InferenceOptionsDialog(networkPanel.getProbNet(), ComponentUtilities.getOwner(mainPanel), null).showIfNeccesary();
         networkPanel.getEvidenceManager().forgetOptimalPolicies();
     }
-
+    
     // ── Network expansion ─────────────────────────────────────────
-
+    
     /**
      * Unless the user cancels the inference options dialog, opens in a new tab the influence diagram that expands the
      * network of {@code networkPanelMID}, a Markov influence diagram, with its pre-resolution findings as evidence. If
@@ -185,13 +185,14 @@ class InferenceHandler {
         emptyPotentialChecker(probNet);
         InferenceOptionsDialog costEffectivenessDialog = new InferenceOptionsDialog(probNet,
                                                                                     ComponentUtilities.getOwner(mainPanel), null);
+        costEffectivenessDialog.showIfNeccesary();
         costEffectivenessDialog.getMulticriteriaPanel().setEnabled(false);
         if (costEffectivenessDialog.getSelectedOption() == OkCancelDialog.ChosenOption.Cancel) {
             return;
         }
         
         String fileName = expandedFileName(probNet.getName(), nameSourceOf(networkPanelMID.source()));
-
+        
         TemporalNetOperations.ExpandedNetwork expanded =
                 TemporalNetOperations.expandNetwork(probNet, preResolutionEvidence, fileName);
         
@@ -207,7 +208,7 @@ class InferenceHandler {
                     .getEvidenceManager()
                     .setEvidence(expanded.evidence(), new ArrayList<>());
     }
-
+    
     /** @return the path the name of an expanded network is taken from: that of the file or of the address, or null */
     static String nameSourceOf(NetworkEditorPanel.NetworkSource source) {
         return switch (source) {
@@ -216,7 +217,7 @@ class InferenceHandler {
             case NetworkEditorPanel.NetworkSource.SourceURL sourceURL -> sourceURL.url().getPath();
         };
     }
-
+    
     /**
      * @return the base name of {@code modelFile}, or {@code networkName} whole if the model has no file, followed by
      * the suffix of an expanded network and ".pgmx"
@@ -224,7 +225,7 @@ class InferenceHandler {
     static String expandedFileName(String networkName, String modelFile) {
         String baseName = modelFile == null ? networkName : FilenameUtils.getBaseName(modelFile);
         return baseName + StringDatabase.getUniqueInstance().getString("CostEffectiveness.ExpandNetwork.FileName")
-               + ".pgmx";
+                + ".pgmx";
     }
     
     /**
@@ -233,16 +234,16 @@ class InferenceHandler {
     static String expandedFile(String modelFile, String expandedFileName) {
         return modelFile == null ? null : new File(new File(modelFile).getParent(), expandedFileName).getPath();
     }
-
+    
     // ── Decision tree & optimal strategy ──────────────────────────
-
+    
     /**
      * Opens in a new tab, and selects, the decision tree of the network of {@code networkPanel}. It shows the
      * inference options dialog first when the network is temporal or multicriteria, but goes on even if the user
      * cancels it.
      *
      * @throws ConstraintViolatedException if the network breaks a constraint of its type
-     * @throws NotEnoughMemoryException if the memory runs out while building the tree
+     * @throws NotEnoughMemoryException    if the memory runs out while building the tree
      */
     void showDecisionTree(NetworkEditorPanel networkPanel) throws IncompatibleEvidenceException, NotEvaluableNetworkException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates, NotEnoughMemoryException, ThereIsNoPotentialInNodeException, ConstraintViolatedException {
         networkPanel.getProbNet().checkConstraints();
@@ -250,7 +251,7 @@ class InferenceHandler {
         try {
             InferenceOptionsDialog costEffectivenessDialog = new InferenceOptionsDialog(networkPanel.getProbNet(),
                                                                                         ComponentUtilities.getOwner(mainPanel), null);
-            
+            costEffectivenessDialog.showIfNeccesary();
             DecisionTreeEditor decisionTree = new DecisionTreeEditor(networkPanel);
             mainPanel.addCloseableTab("Decision tree for " + networkPanel.getProbNet().getName(), decisionTree);
             mainPanel.getTabPanels().setSelectedComponent(decisionTree);
@@ -259,7 +260,7 @@ class InferenceHandler {
             throw new NotEnoughMemoryException(e);
         }
     }
-
+    
     /**
      * Shows a dialog with the optimal strategy of the network of {@code networkPanel}, given its pre-resolution
      * evidence. For a decision analysis network with nothing to decide, tells the user so instead.
@@ -271,9 +272,9 @@ class InferenceHandler {
         emptyPotentialChecker(networkPanel.getProbNet());
         if (networkPanel.getModified()) {
         }
-
+        
         ProbNet probNet = networkPanel.getProbNet();
-
+        
         if (networkPanel.getProbNet().getNetworkType().equals(DecisionAnalysisNetworkType.getUniqueInstance())) {
             DANEvaluation eval = new DANDecompositionIntoSymmetricDANsEvaluation(probNet, networkPanel.getEditorPanel()
                                                                                                       .getEvidenceManager()
@@ -308,7 +309,7 @@ class InferenceHandler {
                      ConstraintViolatedException e) {
                 throw new UnrecoverableException(e);
             }
-
+            
             try {
                 OptimalStrategyDialog optimalStrategyDialog = new OptimalStrategyDialog(ComponentUtilities.getOwner(mainPanel),
                                                                                         probNet, veOptimalStrategy);
@@ -318,7 +319,7 @@ class InferenceHandler {
             }
         }
     }
-
+    
     /**
      * Starts the cost-effectiveness analysis of the network of {@code networkPanel}: a simulation for a discrete-event
      * simulation network, and otherwise the tool that answers the command of the cost-effectiveness button, which
@@ -328,40 +329,40 @@ class InferenceHandler {
      */
     void showCostEffectivenessDeterministic(NetworkEditorPanel networkPanel) throws Exception {
         emptyPotentialChecker(networkPanel.getProbNet());
-
-        if (networkPanel.getProbNet().getNetworkType() instanceof DESNetworkType){
+        
+        if (networkPanel.getProbNet().getNetworkType() instanceof DESNetworkType) {
             monteCarloSimulation(networkPanel);
             return;
         }
-
+        
         networkPanel.getProbNet().checkConstraints();
         ToolPluginManager.getInstance().toolFor(ActionCommands.COST_EFFECTIVENESS_DETERMINISTIC).orElseThrow()
                          .run(this.mainPanel.toolContext(networkPanel));
     }
-
+    
     // ── Helpers ───────────────────────────────────────────────────
-
+    
     /**
      * Unless the user cancels the inference options dialog, runs in another thread the simulation of the network of
      * {@code networkPanel}, with a progress monitor.
      */
     protected void monteCarloSimulation(NetworkEditorPanel networkPanel) {
         boolean performInference = true;
-
+        
         InferenceOptionsDialog dialog = new InferenceOptionsDialog(networkPanel.getProbNet(), SwingUtilities.getWindowAncestor(mainPanel), MulticriteriaOptions.Type.COST_EFFECTIVENESS);
-        ProbNet probNet = networkPanel.getProbNet();
+        dialog.showIfNeccesary();
         if (dialog.getSelectedOption() == OkCancelDialog.ChosenOption.Cancel) {
             performInference = false;
         }
-
+        
         if (performInference) {
-
-
+            
+            
             ProgressMonitor simulationProgressMonitor = new ProgressMonitor(SwingUtilities.getWindowAncestor(mainPanel), "Running simulation", null, 0, 0);
             
             simulationProgressMonitor.setMillisToDecideToPopup(100);
             simulationProgressMonitor.setMillisToPopup(100);
-            
+            ProbNet probNet = networkPanel.getProbNet();
             new Thread(() -> {
                 try {
                     new DESInference(probNet, simulationProgressMonitor);
@@ -371,7 +372,7 @@ class InferenceHandler {
             }).start();
         }
     }
-
+    
     /**
      * Throws {@link ThereIsNoPotentialInNodeException} for the first node of {@code probNet} that is
      * not a decision and has no potential.

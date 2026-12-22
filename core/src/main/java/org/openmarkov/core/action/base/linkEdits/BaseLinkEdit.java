@@ -7,9 +7,9 @@
 
 package org.openmarkov.core.action.base.linkEdits;
 
+import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.action.base.PNEdit;
 
 /**
  * Abstract base class for all link-related edits (add, remove, invert, orient).
@@ -91,9 +91,9 @@ import org.openmarkov.core.action.base.PNEdit;
 			out += variableFrom.getName();
 		}
 		if (isDirected) {
-			out += " --> ";
+            out += " → ";
 		} else {
-			out += " --- ";
+            out += " – ";
 		}
         if (variableTo == null) {
 			out += "null";

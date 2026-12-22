@@ -101,7 +101,7 @@ public class StrategyBranch {
             out += states.stream().map(State::getName).collect(Collectors.joining(", "));
         }
         if (next != null) {
-            out += " -> ";
+            out += " → ";
         }
         if (lowerBound != null && upperBound != null) {
             out += indent + "Interval: (" + lowerBound + ", " + upperBound + ")";

@@ -100,7 +100,7 @@ public class MenuNodeLinkedList {
 	}
 
 	public String toString() {
-		String out = "[MenuNodeLinkedList -> size= " + getSize() + " ,elements= [";
+        String out = "[MenuNodeLinkedList → size= " + getSize() + " ,elements= [";
 		if (!this.isEmpty()) {
 			for (MenuNode node : this.menuList) {
 				out += "\n\t\t " + node.toString();

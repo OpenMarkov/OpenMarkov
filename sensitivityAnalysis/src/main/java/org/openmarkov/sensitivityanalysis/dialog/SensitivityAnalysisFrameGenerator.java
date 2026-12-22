@@ -9,9 +9,9 @@ package org.openmarkov.sensitivityanalysis.dialog;
 
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.inference.MulticriteriaOptions;
-import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 import org.openmarkov.gui.dialog.inference.common.InferenceOptionsDialog;
+import org.openmarkov.gui.toolplugin.ToolContext;
 
 import javax.swing.JFrame;
 
@@ -35,6 +35,7 @@ public class SensitivityAnalysisFrameGenerator {
         SensitivityAnalysisController controller = new SensitivityAnalysisController(owner, context.network());
         InferenceOptionsDialog inferenceOptionsDialog = new InferenceOptionsDialog(controller.getProbNet(), owner,
                                                                                    null);
+        inferenceOptionsDialog.showIfNeccesary();
         if (inferenceOptionsDialog.getSelectedOption() == OkCancelDialog.ChosenOption.Ok) {
             controller.getConfiguration().setIsUnicriterion(
                     inferenceOptionsDialog.getMulticriteriaOptions()

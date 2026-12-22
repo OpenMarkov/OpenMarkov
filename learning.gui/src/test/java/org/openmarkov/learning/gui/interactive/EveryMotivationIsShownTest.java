@@ -39,7 +39,7 @@ class EveryMotivationIsShownTest {
         Variable b = new Variable("B", "no", "yes");
         net.addNode(a, NodeType.CHANCE);
         net.addNode(b, NodeType.CHANCE);
-        EditProposalTable table = new EditProposalTable();
+        EditProposalTable table = new EditProposalTable(null);
         table.fill(List.of(LearningEditProposal.scored(new AddLinkEdit(net, a, b, true), 1.23456),
                            new LearningEditProposal(new RemoveLinkEdit(net, a, b, false),
                                                     new StringEditMotivation("Meek rule 1"))));

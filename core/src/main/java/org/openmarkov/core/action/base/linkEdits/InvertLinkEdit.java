@@ -13,7 +13,12 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.constraint.*;
+import org.openmarkov.core.model.network.constraint.DistinctLinks;
+import org.openmarkov.core.model.network.constraint.EveryCycleHasAnEvent;
+import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
+import org.openmarkov.core.model.network.constraint.NoCycle;
+import org.openmarkov.core.model.network.constraint.NoMixedParents;
+import org.openmarkov.core.model.network.constraint.NoMultipleLinks;
 import org.openmarkov.core.model.network.potential.Potential;
 
 import java.util.ArrayList;
@@ -169,8 +174,8 @@ import java.util.List;
      * This method assumes that the link is directed, otherwise has no sense.
      */
     public String toString() {
-        return getOperationName() + ": " + variableFrom.getName() + "-->" + variableTo.getName() +
-                " ==> " + variableTo.getName() + "-->" + variableFrom.getName();
+        return getOperationName() + ": " + variableFrom.getName() + "→" + variableTo.getName() +
+                " ==> " + variableTo.getName() + "→" + variableFrom.getName();
     }
     
     @Override public BaseLinkEdit getUndoEdit() {

@@ -304,9 +304,9 @@ public class TreeADDBranch implements ClassLocalizable {
             out += " {" + label + "}";
         }
         return switch (end) {
-            case BranchEnd.Reference reference -> out + " -> " + reference;
-            case BranchEnd.Subtree(TreeADDQuestion subtree) -> out + " -> " + subtree.toString(indent);
-            case BranchEnd.Leaf(Potential potential) -> out + " -> " + potential.getVariables().stream()
+            case BranchEnd.Reference reference -> out + " → " + reference;
+            case BranchEnd.Subtree(TreeADDQuestion subtree) -> out + " → " + subtree.toString(indent);
+            case BranchEnd.Leaf(Potential potential) -> out + " → " + potential.getVariables().stream()
                     .map(Variable::getName)
                     .collect(Collectors.joining(", ", potential.getClass().getSimpleName() + "(", ")"));
             case null -> out;

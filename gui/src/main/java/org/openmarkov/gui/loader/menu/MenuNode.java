@@ -7,7 +7,9 @@
 
 package org.openmarkov.gui.loader.menu;
 
-import javax.swing.*;
+import javax.swing.JComponent;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
 
 /**
  * MenuNode encapsulates an entry of a menu: its name and its Swing component. An entry
@@ -80,7 +82,7 @@ public class MenuNode {
 	}
 
 	public String toString() {
-		String out = "[MenuNode -> name= " + this.name + " ,object=" + this.getObject().getName();
+        String out = "[MenuNode → name= " + this.name + " ,object=" + this.getObject().getName();
 		if (this.list != null) {
 			out += " ,listSize= " + this.getList().getSize() + "\n\t\t" + this.getList().toString();
 		} else {

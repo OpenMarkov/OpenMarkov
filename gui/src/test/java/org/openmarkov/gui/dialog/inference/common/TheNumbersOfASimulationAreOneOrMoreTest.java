@@ -82,7 +82,7 @@ class TheNumbersOfASimulationAreOneOrMoreTest {
     void theDialogStaysOpenAndTheNetworkKeepsItsNumbers(String field, String written) throws Exception {
         ProbNet network = network();
         SwingUtilities.invokeLater(
-                () -> new InferenceOptionsDialog(network, null, MulticriteriaOptions.Type.UNICRITERION));
+                () -> new InferenceOptionsDialog(network, null, MulticriteriaOptions.Type.UNICRITERION).showIfNeccesary());
         InferenceOptionsDialog dialog = null;
         for (int attempt = 0; attempt < 100 && dialog == null; attempt++) {
             Thread.sleep(100);

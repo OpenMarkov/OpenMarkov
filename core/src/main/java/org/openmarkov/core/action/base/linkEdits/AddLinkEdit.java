@@ -308,6 +308,6 @@ public final class AddLinkEdit extends BaseLinkEdit {
     }
     
     public String toString() {
-        return "Add link: " + variableFrom.getName() + "-->" + variableTo.getName();
+        return "Add link: " + variableFrom.getName() + (isDirected ? "→" : "–") + variableTo.getName();
     }
 }

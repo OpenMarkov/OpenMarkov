@@ -16,6 +16,7 @@ import org.openmarkov.core.inference.TemporalOptions;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.CycleLength;
+import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.UtilityOperations;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
@@ -23,6 +24,7 @@ import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.gui.component.ValuesTableCellRenderer;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 import org.openmarkov.java.reflectionUtils.ReflectionEquality;
+import org.openmarkov.java.swing.ComponentUtilities;
 
 import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
@@ -230,7 +232,9 @@ public class InferenceOptionsDialog extends OkCancelDialog {
         // If the net has more than atemporal variables, the net would be temporal
         isTemporal = !probNet.hasConstraintOfClass(OnlyAtemporalVariables.class);
         
-        if (probNet.getDecisionCriteria() != null && probNet.getDecisionCriteria().size() > 1) {
+        if (probNet.getDecisionCriteria() != null && probNet.getDecisionCriteria()
+                                                            .size() > 1 && !probNet.getNodes(NodeType.UTILITY)
+                                                                                   .isEmpty()) {
             this.isMulticriteria = true;
         }
         
@@ -325,10 +329,10 @@ public class InferenceOptionsDialog extends OkCancelDialog {
         int x = (screenSize.width - this.getWidth()) / 2;
         int y = (screenSize.height - this.getHeight()) / 2;
         this.setLocation(x, y);
-        if (isTemporal || isMonteCarloSimulation || isMulticriteria)
-            this.setVisible(true);
-
-        
+    }
+    
+    public boolean shouldShow() {
+        return isTemporal || isMonteCarloSimulation || isMulticriteria;
     }
     
     /**
@@ -1132,5 +1136,11 @@ public class InferenceOptionsDialog extends OkCancelDialog {
     /** The discount that a number written in percent stands for, worked out in decimal: «1.4» gives 0.014. */
     static double fractionOf(String percent) {
         return new BigDecimal(percent).movePointLeft(2).doubleValue();
+    }
+    
+    public void showIfNeccesary() {
+        if (shouldShow()) {
+            ComponentUtilities.showDialog(this);
+        }
     }
 }

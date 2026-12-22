@@ -22,8 +22,8 @@ import org.openmarkov.gui.dialog.costeffectiveness.CEPDialog;
 import org.openmarkov.gui.dialog.inference.common.InferenceOptionsDialog;
 import org.openmarkov.gui.dialog.inference.common.ScopeSelectorPanel;
 import org.openmarkov.gui.menutoolbar.common.ActionCommands;
-import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.toolplugin.CommandTool;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.ceanalysis.DANDecompositionIntoSymmetricDANsCEA;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VECEAnalysis;
 
@@ -74,6 +74,7 @@ public final class CostEffectivenessPlugin implements CommandTool {
                                                     .getPreResolutionEvidence();
         InferenceOptionsDialog inferenceOptionsDialog =
                 new InferenceOptionsDialog(probNet, parent, MulticriteriaOptions.Type.COST_EFFECTIVENESS);
+        inferenceOptionsDialog.showIfNeccesary();
         if (inferenceOptionsDialog.getSelectedOption() != OkCancelDialog.ChosenOption.Ok) {
             return;
         }

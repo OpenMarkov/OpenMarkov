@@ -39,7 +39,7 @@ class ABranchOfAPlanKeepsTheOrderOfItsStatesTest {
         List<StrategyBranch> branches = plan.getBranches();
         assertEquals(2, branches.size());
         assertEquals(List.of(results[1], results[2]), branches.get(1).getStates());
-        assertTrue(branches.get(1).toString().startsWith("Result of test = good, excellent -> "),
+        assertTrue(branches.get(1).toString().startsWith("Result of test = good, excellent → "),
                    branches.get(1).toString());
     }
 }

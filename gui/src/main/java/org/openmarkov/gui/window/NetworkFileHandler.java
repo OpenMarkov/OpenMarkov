@@ -33,7 +33,6 @@ import org.openmarkov.core.logging.OpenMarkovLogger;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.EvidenceCase;
-import org.openmarkov.core.model.network.NetworkCurrency;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.potential.ColumnsThatDoNotAddUpToOne;
@@ -110,7 +109,6 @@ public class NetworkFileHandler {
     public void createNewNetwork() {
         ProbNet newNetwork = new ProbNet();
         newNetwork.setName("New network");
-        NetworkCurrency.forANewNetwork(UserPreferences.NEW_NETWORKS_CURRENCY.get()).giveToANewNetwork(newNetwork);
         NetworkPropertiesDialog dialogProperties = new NetworkPropertiesDialog(ComponentUtilities.getOwner(mainPanel), newNetwork, false);
         if (dialogProperties.showProperties() != OkCancelDialog.ChosenOption.Ok) {
             return;
