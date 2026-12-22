@@ -266,14 +266,22 @@ public class PGMXWriter_0_2 implements ProbNetWriter {
         getPotentials(probNet, probNetElement, new Element(XMLTags.POTENTIALS.toString()));
     }
     
-    /** Adds to {@code probNetElement} the cycle length of a network that may have temporal variables, if it has one. */
+    /**
+     * Adds to {@code probNetElement} the cycle length of a network that may have temporal variables, if it has one;
+     * of a network of events, only the unit of time.
+     */
     protected static void getTemporaUnit(ProbNet probNet, Element probNetElement) {
         if (!probNet.hasConstraintOfClass(OnlyAtemporalVariables.class) && probNet.getCycleLength() != null) {
             Element temporalUnitElement = new Element(XMLTags.TIME_UNIT.toString());
-            temporalUnitElement.setAttribute(XMLAttributes.UNIT.toString(),
-                                             XMLWords.CYCLE_UNITS.of(probNet.getCycleLength().getUnit()));
-            temporalUnitElement.setAttribute(XMLTags.VALUE.toString(),
-                                             String.valueOf(probNet.getCycleLength().getValue()));
+            CycleLength cycleLength = probNet.getCycleLength();
+            if (probNet.getNetworkType() instanceof DESNetworkType) {
+                temporalUnitElement.setAttribute(XMLAttributes.UNIT.toString(),
+                                                 XMLWords.TIME_UNITS.of(cycleLength.getUnit()));
+            } else {
+                temporalUnitElement.setAttribute(XMLAttributes.UNIT.toString(),
+                                                 XMLWords.CYCLE_UNITS.of(cycleLength.getUnit()));
+                temporalUnitElement.setAttribute(XMLTags.VALUE.toString(), String.valueOf(cycleLength.getValue()));
+            }
             probNetElement.addContent(temporalUnitElement);
         }
         

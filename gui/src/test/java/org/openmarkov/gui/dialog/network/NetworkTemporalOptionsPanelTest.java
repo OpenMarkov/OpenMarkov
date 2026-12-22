@@ -11,9 +11,11 @@ import org.junit.jupiter.api.Test;
 import org.openmarkov.core.model.network.CycleLength;
 import org.openmarkov.core.model.network.CycleLength.Unit;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.model.network.type.MIDType;
 
 import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JTextField;
 import java.awt.Component;
 import java.awt.Container;
@@ -85,5 +87,46 @@ class NetworkTemporalOptionsPanelTest {
         new NetworkTemporalOptionsPanel(net);
 
         assertNull(net.getCycleLength());
+    }
+
+    private static ProbNet ofEvents(CycleLength cycleLength) {
+        ProbNet net = new ProbNet(DESNetworkType.getUniqueInstance());
+        net.getPNESupport().setWithUndo(true);
+        net.setCycleLength(cycleLength);
+        return net;
+    }
+
+    @Test
+    void aNetworkOfEventsShowsOnlyItsUnitOfTimeInSingular() {
+        NetworkTemporalOptionsPanel panel = new NetworkTemporalOptionsPanel(ofEvents(new CycleLength(Unit.MONTH)));
+
+        assertEquals(2, panel.getComponentCount());
+        assertEquals("Time unit", ((JLabel) panel.getComponent(0)).getText());
+        assertEquals("month", ((JComboBox<?>) named(panel, "cycleLengthUnit")).getSelectedItem());
+    }
+
+    @Test
+    void theUnitOfANetworkOfEventsReachesTheNetworkAndCanBeUndone() {
+        ProbNet net = ofEvents(new CycleLength(Unit.YEAR));
+        NetworkTemporalOptionsPanel panel = new NetworkTemporalOptionsPanel(net);
+        ((JComboBox<?>) named(panel, "cycleLengthUnit")).setSelectedIndex(Unit.DAY.ordinal());
+
+        assertTrue(panel.applyCycleLength());
+        assertEquals(Unit.DAY, net.getCycleLength().getUnit());
+
+        net.getPNESupport().undo();
+        assertEquals(Unit.YEAR, net.getCycleLength().getUnit());
+    }
+
+    @Test
+    void thePanelFollowsTheTypeOfTheNetwork() {
+        NetworkTemporalOptionsPanel panel = new NetworkTemporalOptionsPanel(oneYear());
+
+        panel.update(ofEvents(new CycleLength(Unit.YEAR)));
+        assertEquals("year", ((JComboBox<?>) named(panel, "cycleLengthUnit")).getSelectedItem());
+
+        panel.update(oneYear());
+        assertEquals("1.0", ((JTextField) named(panel, "cycleLengthValue")).getText());
+        assertEquals("years", ((JComboBox<?>) named(panel, "cycleLengthUnit")).getSelectedItem());
     }
 }

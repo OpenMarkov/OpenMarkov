@@ -27,7 +27,7 @@ class EachWordOfATableNamesOneConstantTest {
     private enum Colour { RED, GREEN }
 
     private static final List<Words<?>> TABLES = List.of(
-            XMLWords.NODE_TYPES, XMLWords.VARIABLE_TYPES, XMLWords.POTENTIAL_ROLES, XMLWords.CYCLE_UNITS,
+            XMLWords.NODE_TYPES, XMLWords.VARIABLE_TYPES, XMLWords.POTENTIAL_ROLES, XMLWords.TIME_UNITS, XMLWords.CYCLE_UNITS,
             XMLWords.DISCOUNT_UNITS, XMLWords.ANALYSIS_TYPES, XMLWords.TRANSITION_TIMES, XMLWords.CE_CRITERIA);
 
     @Test
@@ -65,6 +65,6 @@ class EachWordOfATableNamesOneConstantTest {
     @Test
     void aWordIsReadOnlyAsItIsWritten() {
         assertThat(XMLWords.NODE_TYPES.constantOf("Chance")).isEmpty();
-        assertThat(XMLWords.CYCLE_UNITS.constantOf("year")).isEmpty();
+        assertThat(XMLWords.CYCLE_UNITS.constantOf("Year")).isEmpty();
     }
 }

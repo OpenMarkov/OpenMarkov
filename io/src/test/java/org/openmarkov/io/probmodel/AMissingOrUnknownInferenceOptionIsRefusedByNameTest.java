@@ -64,8 +64,8 @@ class AMissingOrUnknownInferenceOptionIsRefusedByNameTest {
                           "Transition has the value START, which is not valid."),
                 arguments("<CE_Criterion Criterion=\"cost\" Value=\"Cost\"/>", "<CE_Criterion Criterion=\"cost\"/>",
                           "CE_Criterion has no Value."),
-                arguments("<TimeUnit Value=\"1.0\" unit=\"YEAR\"/>", "<TimeUnit Value=\"1.0\" unit=\"year\"/>",
-                          "TimeUnit has the unit year, which is not valid."),
+                arguments("<TimeUnit Value=\"1.0\" unit=\"YEAR\"/>", "<TimeUnit Value=\"1.0\" unit=\"decade\"/>",
+                          "TimeUnit has the unit decade, which is not valid."),
                 arguments("<TimeUnit Value=\"1.0\" unit=\"YEAR\"/>", "<TimeUnit Value=\"one\" unit=\"YEAR\"/>",
                           "TimeUnit has the Value one, which is not valid."));
     }

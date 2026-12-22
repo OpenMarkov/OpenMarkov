@@ -10,6 +10,7 @@ package org.openmarkov.gui.dialog.network;
 import java.awt.Component;
 
 import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 
@@ -20,11 +21,13 @@ import org.openmarkov.core.model.network.CycleLength;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.CycleLength.Unit;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
+import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.localize.StringDatabase;
 
 /**
  * Tab of {@link NetworkPropertiesDialog} that shows and sets the cycle length of a network: a number and a unit of
- * time. The panel is empty for a network restricted to atemporal variables.
+ * time. For a network of events it only shows and sets the unit of time. The panel is empty for a network restricted
+ * to atemporal variables.
  */
 public class NetworkTemporalOptionsPanel extends JPanel {
 	
@@ -57,7 +60,11 @@ public class NetworkTemporalOptionsPanel extends JPanel {
 	 * Initialises temporal units and its scales 
 	 */
 	private void initialize() {
-		add(getUnitScale());
+		if (hasOnlyTimeUnit()) {
+			add(new JLabel(stringDatabase.getString("NetworkTemporalOptionsPanel.TemporalOptions.TimeUnit")));
+		} else {
+			add(getUnitScale());
+		}
 		add(getTemporalUnits());
 		
 		// Opening the tab does not change the network: a network without a cycle length shows the default one
@@ -65,23 +72,31 @@ public class NetworkTemporalOptionsPanel extends JPanel {
 		probNetUnit = temporalUnit.getUnit();
 		probNetScale = temporalUnit.getValue();
 
-		temporalUnits.setSelectedItem(
-				stringDatabase.getString("NetworkTemporalOptionsPanel.TemporalOptions.Unit." + probNetUnit.toString()));
-		unitScale.setText(String.valueOf(probNetScale));					
+		temporalUnits.setSelectedIndex(probNetUnit.ordinal());
+		if (unitScale != null) {
+			unitScale.setText(String.valueOf(probNetScale));
+		}
+	}
+	
+	/** @return whether the network is one of events, which has a unit of time but no cycles */
+	private boolean hasOnlyTimeUnit() {
+		return probNet.getNetworkType() instanceof DESNetworkType;
 	}
 	
 	private void reset(){
 		removeAll();
+		temporalUnits = null;
+		unitScale = null;
 	}
 	
 	private Component getTemporalUnits() {
 		if (temporalUnits == null) {
 			temporalUnits = new JComboBox<String>();
 			temporalUnits.setName("cycleLengthUnit");
+			String texts = hasOnlyTimeUnit() ? "NetworkTemporalOptionsPanel.TemporalOptions.TimeUnit."
+					: "NetworkTemporalOptionsPanel.TemporalOptions.Unit.";
 			for (Unit unit : Unit.values()) {
-				String newUnit = StringDatabase.getUniqueInstance()
-						.getString("NetworkTemporalOptionsPanel.TemporalOptions.Unit." + unit.toString());
-				temporalUnits.addItem(newUnit);
+				temporalUnits.addItem(stringDatabase.getString(texts + unit));
 			}
 		}
 		return temporalUnits;
@@ -102,16 +117,17 @@ public class NetworkTemporalOptionsPanel extends JPanel {
 	 * @return false, without changing the network, if the length is not a positive number
 	 */
 	public boolean applyCycleLength() {
-		if (unitScale == null || probNet.hasConstraintOfClass(OnlyAtemporalVariables.class)) {
+		if (temporalUnits == null || probNet.hasConstraintOfClass(OnlyAtemporalVariables.class)) {
 			return true;
 		}
-		if (unitScale.getText().trim().equals(String.valueOf(probNetScale))
+		String written = unitScale == null ? String.valueOf(probNetScale) : unitScale.getText().trim();
+		if (written.equals(String.valueOf(probNetScale))
 				&& Unit.values()[temporalUnits.getSelectedIndex()] == probNetUnit) {
 			return true;
 		}
 		double value;
 		try {
-			value = Double.parseDouble(unitScale.getText().trim());
+			value = Double.parseDouble(written);
 		} catch (NumberFormatException e) {
 			value = Double.NaN;
 		}

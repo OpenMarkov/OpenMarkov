@@ -310,6 +310,16 @@
                 <SECOND value="seconds"/>
                 <MILISECOND value="miliseconds"/>
             </Unit>
+            <TimeUnit value="Time unit">
+                <DAY value="day"/>
+                <WEEK value="week"/>
+                <MONTH value="month"/>
+                <YEAR value="year"/>
+                <HOUR value="hour"/>
+                <MINUTE value="minute"/>
+                <SECOND value="second"/>
+                <MILISECOND value="millisecond"/>
+            </TimeUnit>
             <DiscountUnit>
                 <YEAR value="per year"/>
                 <CYCLE value="per cycle"/>

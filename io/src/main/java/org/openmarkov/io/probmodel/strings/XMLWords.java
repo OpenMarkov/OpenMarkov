@@ -14,7 +14,10 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 
+import java.util.Arrays;
 import java.util.Map;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 /**
  * The words that a ProbModelXML file writes for the closed concepts of core, such as the type of a node or the unit of
@@ -51,7 +54,19 @@ public final class XMLWords {
         case UNSPECIFIED -> "utility";
     }, Map.of("unspecified", PotentialRole.UNSPECIFIED));
 
-    /** The unit of the cycle of a network */
+    /** The unit of time of a network of events */
+    public static final Words<CycleLength.Unit> TIME_UNITS = new Words<>(CycleLength.Unit.class, unit -> switch (unit) {
+        case YEAR -> "year";
+        case MONTH -> "month";
+        case WEEK -> "week";
+        case DAY -> "day";
+        case HOUR -> "hour";
+        case MINUTE -> "minute";
+        case SECOND -> "second";
+        case MILISECOND -> "millisecond";
+    });
+
+    /** The unit of the cycle of a network; the words of {@link #TIME_UNITS} are also read */
     public static final Words<CycleLength.Unit> CYCLE_UNITS = new Words<>(CycleLength.Unit.class, unit -> switch (unit) {
         case YEAR -> "YEAR";
         case MONTH -> "MONTH";
@@ -61,7 +76,7 @@ public final class XMLWords {
         case MINUTE -> "MINUTE";
         case SECOND -> "SECOND";
         case MILISECOND -> "MILISECOND";
-    });
+    }, Arrays.stream(CycleLength.Unit.values()).collect(Collectors.toMap(TIME_UNITS::of, Function.identity())));
 
     /** The unit of the discount rate of a criterion */
     public static final Words<CycleLength.DiscountUnit> DISCOUNT_UNITS =
