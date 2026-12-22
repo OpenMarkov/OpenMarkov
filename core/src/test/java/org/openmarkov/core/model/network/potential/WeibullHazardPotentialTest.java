@@ -20,6 +20,7 @@ import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.Variable;
 
 import java.util.Arrays;
+import java.util.Random;
 import java.util.List;
 
 @TestInstance(TestInstance.Lifecycle.PER_METHOD)
@@ -106,5 +107,32 @@ public class WeibullHazardPotentialTest {
 
         // gamma = 2 → transition probability = 1 − exp(0.1·(1² − 2²)) ≈ 0.26 < 0.5 → no event.
         Assertions.assertEquals(0.0, weibull.sampleConditionedVariable(new double[]{0.5}, evidence));
+    }
+
+    /** The sample of a hazard with an uncertain gamma is simulated with the gamma sampled. */
+    @Test
+    public void aSampledHazardIsSimulatedWithItsSampledGamma() throws Exception {
+        Variable lambdaVar = new Variable("Lambda", true, 0.0, 1000.0, false, 0.001);
+        Variable timeVar = new Variable("Time", true, 0.0, 1000.0, false, 0.001);
+        WeibullHazardPotential weibull = new WeibullHazardPotential(
+                Arrays.asList(new Variable("X", 2), lambdaVar, timeVar), PotentialRole.CONDITIONAL_PROBABILITY,
+                new VariableExpression[]{VariableExpression.Common.CONSTANT, VariableExpression.Common.GAMMA},
+                new double[]{0.0, Math.log(2)}, null);
+        weibull.setTimeVariable(timeVar);
+        weibull.setCholeskyDecomposition(new double[]{0, 0, 1});
+        EvidenceCase evidence = new EvidenceCase();
+        evidence.addFinding(new Finding(lambdaVar, 0.1));
+        evidence.addFinding(new Finding(timeVar, 2.0));
+        double[] randomNumber = {0.5};
+
+        Random random = new Random(1);
+        boolean someEvent = false;
+        for (int i = 0; i < 20; i++) {
+            WeibullHazardPotential sample = (WeibullHazardPotential) weibull.sample(random);
+            someEvent |= sample.sampleConditionedVariable(randomNumber, evidence) == 1.0;
+        }
+
+        Assertions.assertTrue(someEvent, "a gamma about 4 or more gives the event");
+        Assertions.assertEquals(0.0, weibull.sampleConditionedVariable(randomNumber, evidence));
     }
 }

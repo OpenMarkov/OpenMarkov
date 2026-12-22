@@ -325,7 +325,7 @@ public class WeibullHazardPotential extends GLMPotential implements DESSimulable
         if (timeVariable == null) {
             throw new ThereIsNoTimeVariableInWeibullHazardPotential(this);
         }
-        double[] coefficients = getCoefficients();
+        double[] coefficients = coefficientsInUse();
         // The shape parameter is stored as its logarithm, in the position the covariates declare
         // for gamma; the rest of the class (getGamma, tableProject) reads it the same way.
         int gammaIndex = getGammaIndex(covariates);

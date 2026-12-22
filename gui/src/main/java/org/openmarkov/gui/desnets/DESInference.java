@@ -15,14 +15,9 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.EveryCycleHasAnEvent;
-import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.DESSimulablePotential;
-import org.openmarkov.core.model.network.potential.DistributionTablePotential;
-import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
-import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.potential.TransitionTablePotential;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.gui.dialog.costeffectiveness.CEProbabilisticPanel;
 import org.openmarkov.gui.dialog.node.PotentialEditPanel;
@@ -42,11 +37,10 @@ import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
-import java.util.concurrent.ThreadLocalRandom;
 import java.util.function.Consumer;
-import java.util.stream.Collectors;
 
 /**
  * Discrete-event simulation (DES) of a DES network: for each series, each individual and each option of the decision,
@@ -120,7 +114,8 @@ public class DESInference {
     
     private int progress;
     
-    List<TablePotential> tablePotentials = null;
+    /** Source of the samples of the uncertain values and of the seeds of the records. */
+    private Random random;
     
     //Constructor
     /**
@@ -139,51 +134,8 @@ public class DESInference {
             JOptionPane.showMessageDialog(null, e.toString(), "Cannot simulate", JOptionPane.ERROR_MESSAGE);
             return;
         }
-        if (monteCarloOptions.isPsa()) {
-            
-            ProbNet psaProbNet = probNet.copy();
-            psaProbNet.getNodes(NodeType.EVENT);
-            List<Node> eventNodes = psaProbNet.getNodes(NodeType.EVENT);
-            
-            //TablePotentials for DistributionTablePotentials
-//                List<TablePotential>
-            tablePotentials = psaProbNet.getPotentials()
-                                        .stream()
-                                        .filter(potential -> (potential instanceof DistributionTablePotential))
-                                        .map(potential -> (DistributionTablePotential) potential)
-                                        .map(DistributionTablePotential::getTablePotential)
-                                        .collect(Collectors.toList());
-            
-            //TablePotentials for TransitionTablePotentials
-            tablePotentials.addAll(
-                    psaProbNet.getPotentials()
-                              .stream()
-                              .filter(potential -> (potential instanceof TransitionTablePotential))
-                              .map(potential -> (TransitionTablePotential) potential)
-                              .map(TransitionTablePotential::getTablePotential)
-                              .collect(Collectors.toList())
-            );
-            
-            //TablePotentials  ExactDistrPotential
-            tablePotentials.addAll(
-                    psaProbNet.getPotentials()
-                              .stream()
-                              .filter(potential -> (potential instanceof ExactDistrPotential))
-                              .map(potential -> (ExactDistrPotential) potential)
-                              .map(ExactDistrPotential::getTablePotential)
-                              .collect(Collectors.toList())
-            
-            );
-        }
-        simulationProgressMonitor.setMaximum(monteCarloOptions.getNumSeries() * decisionVariable.getStates().length * monteCarloOptions.getNumSimulations());
-        progress = 0;
-        for (int series = 0; series < monteCarloOptions.getNumSeries(); series++) {
-            if (monteCarloOptions.isPsa()) {
-                tablePotentials.forEach(tablePotential -> samplePSATablePotential(tablePotential, ThreadLocalRandom.current()));
-            }
-            simulationSummaryResults.addEmptySeries();
-            if (!simulateOneSeries(simulationProgressMonitor, series))
-                return;
+        if (!simulateEverySeries(simulationProgressMonitor)) {
+            return;
         }
         
         simulationSummaryResults.calculateStatisticalProperties();
@@ -237,17 +189,24 @@ public class DESInference {
     }
 
     /**
-     * Replaces each uncertain value of {@code tablePotential} with a fixed value sampled from it.
+     * Simulates every series, each one with its own sample of the uncertain values if the options ask for a
+     * probabilistic sensitivity analysis.
+     *
+     * @return false if the user cancelled the simulation, true otherwise
      */
-    private void samplePSATablePotential(TablePotential tablePotential, Random random) {
-        if (tablePotential.getUncertainValues() != null) {
-            for (int i = 0; i < tablePotential.getUncertainValues().length; i++) {
-                if (tablePotential.getUncertainValues()[i] != null) {
-                    tablePotential.getUncertainValues()[i] = new UncertainValue(tablePotential.getUncertainValues()[i].getSample(random));
-                }
+    boolean simulateEverySeries(ProgressMonitor simulationProgressMonitor) throws OpenMarkovException {
+        simulationProgressMonitor.setMaximum(monteCarloOptions.getNumSeries() * decisionVariable.getStates().length * monteCarloOptions.getNumSimulations());
+        progress = 0;
+        for (int series = 0; series < monteCarloOptions.getNumSeries(); series++) {
+            if (monteCarloOptions.isPsa()) {
+                desRecords.forEach(record -> record.sampleUncertainValues(random));
+            }
+            simulationSummaryResults.addEmptySeries();
+            if (!simulateOneSeries(simulationProgressMonitor, series)) {
+                return false;
             }
         }
-        
+        return true;
     }
     
     
@@ -314,7 +273,7 @@ public class DESInference {
      * @return false if the user cancelled the simulation, true otherwise
      */
     private boolean simulateOneSeries(ProgressMonitor simulationProgressMonitor, int series) throws OpenMarkovException {
-        forAllRandomProviders(DESRandomProvider::setRandomGenerator);
+        forAllRandomProviders(provider -> provider.setRandomGenerator(random));
         dataFromFile.resetData();
         for (int individual = 0; individual < monteCarloOptions.getNumSimulations(); individual++) {
             forAllRandomProviders(DESRandomProvider::nextIndividual);
@@ -408,7 +367,7 @@ public class DESInference {
 
     /** Simulates one individual with the option {@code decisionState} of the decision, as a series does. */
     CriteriaValues simulateOneIndividual(State decisionState) throws OpenMarkovException {
-        forAllRandomProviders(DESRandomProvider::setRandomGenerator);
+        forAllRandomProviders(provider -> provider.setRandomGenerator(random));
         forAllRandomProviders(DESRandomProvider::nextIndividual);
         forAllRandomProviders(DESRandomProvider::resetIndex);
         desRecords.forEach(record -> record.getRecordPotential().resetSimulation());
@@ -526,6 +485,7 @@ public class DESInference {
         this.probNet = probNet;
         //Inference options for montecarlo
         monteCarloOptions = probNet.getInferenceOptions().getMonteCarloOptions();
+        random = monteCarloOptions.getSeed() == null ? new Random() : new Random(monteCarloOptions.getSeed());
         //Time
         this.timeHorizon = probNet.getInferenceOptions().getTemporalOptions().getHorizon();
         
@@ -585,6 +545,8 @@ and others. Always created until this problem would be solved
         desRecords.addAll(chanceEvaluation.getDesRecordHashMap().values());
         desRecords.addAll(utilityEvaluation.getDesRecordHashMap().values());
         desRecords.addAll(eventEvaluation.getDesRecordHashMap().values());
+        // In a fixed order, so that a seed gives each record the same random numbers
+        desRecords.sort(Comparator.comparing(record -> record.getRecordVariable().getName()));
 /*
         } catch (OpenMarkovException e) {
             e.printStackTrace();

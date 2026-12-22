@@ -29,6 +29,7 @@ import org.openmarkov.core.model.network.type.DESNetworkType;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 /**
@@ -198,6 +199,15 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
     
     @Override public Potential copy() {
         return new TreeWithEventsPotential(this);
+    }
+
+    /** {@inheritDoc} The tree of each event is sampled. */
+    @Override public Potential sample(Random randomGenerator) {
+        TreeWithEventsPotential sampled = new TreeWithEventsPotential(this);
+        for (Variable event : events) {
+            sampled.trees.put(event, (TreeADDPotential) trees.get(event).sample(randomGenerator));
+        }
+        return sampled;
     }
 
     /**

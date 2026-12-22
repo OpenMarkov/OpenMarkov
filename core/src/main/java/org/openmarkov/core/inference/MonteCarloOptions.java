@@ -28,6 +28,9 @@ public class MonteCarloOptions implements Cloneable {
      */
     private boolean psa = false;
 
+    /** Seed of the random numbers, to get the same simulation again; null, a different one each time. */
+    private Long seed = null;
+
     //Log options
     public static final String DESNET_RESULTS_DIRECTORY = "DESNetFiles";
     public static final String TEXTUAL_LOG_DIRECTORY = "TextualLog";
@@ -61,6 +64,7 @@ public class MonteCarloOptions implements Cloneable {
         this.setNumSeries(monteCarloOptions.numSeries);
         this.inputFilePath = monteCarloOptions.inputFilePath;
         this.psa = monteCarloOptions.isPsa();
+        this.seed = monteCarloOptions.seed;
         this.textualLog = monteCarloOptions.isTextualLog();
     }
 
@@ -163,5 +167,15 @@ public class MonteCarloOptions implements Cloneable {
      */
     public void setPsa(boolean psa) {
         this.psa = psa;
+    }
+
+    /** @return the seed of the random numbers, or null if each simulation is different */
+    public Long getSeed() {
+        return seed;
+    }
+
+    /** @param seed the seed of the random numbers, to get the same simulation again; null, a different one each time */
+    public void setSeed(Long seed) {
+        this.seed = seed;
     }
 }

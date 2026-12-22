@@ -26,6 +26,7 @@ import org.openmarkov.core.model.network.type.DESNetworkType;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 /**
@@ -134,6 +135,13 @@ public class TreeWithExcludedEventsPotential extends Potential implements DESSim
     
     @Override public Potential copy() {
         return new TreeWithExcludedEventsPotential(this);
+    }
+
+    /** {@inheritDoc} The tree is sampled. */
+    @Override public Potential sample(Random randomGenerator) {
+        TreeWithExcludedEventsPotential sampled = new TreeWithExcludedEventsPotential(this);
+        sampled.noEventTree = (TreeADDPotential) noEventTree.sample(randomGenerator);
+        return sampled;
     }
 
     /** {@inheritDoc} The tree is kept: it does not ask for the new parent. */

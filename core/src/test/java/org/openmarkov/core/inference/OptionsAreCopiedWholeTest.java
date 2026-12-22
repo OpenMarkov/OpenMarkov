@@ -38,6 +38,7 @@ class OptionsAreCopiedWholeTest {
 		original.setNumSeries(7);
 		original.setInputFilePath(Path.of("values.csv"));
 		original.setPsa(true);
+		original.setSeed(9L);
 		original.setTextualLog(true);
 
 		MonteCarloOptions copy = new MonteCarloOptions(original);
@@ -47,6 +48,7 @@ class OptionsAreCopiedWholeTest {
 				() -> assertEquals(7, copy.getNumSeries()),
 				() -> assertEquals(Path.of("values.csv"), copy.getInputFilePath()),
 				() -> assertEquals(true, copy.isPsa(), "psa: the sensitivity analysis is switched off"),
+				() -> assertEquals(9L, copy.getSeed()),
 				() -> assertEquals(true, copy.isTextualLog(), "textualLog"));
 	}
 

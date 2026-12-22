@@ -16,10 +16,6 @@ import java.util.Random;
  */
 public class DESRandomProvider {
     /**
-     * Random generator for the simulations
-     */
-    private final static Random RANDOM = new Random();
-    /**
      * Stores the random numbers consumed by one individual;
      * ensuring the same numbers are consumed in each intervention
      */
@@ -35,31 +31,32 @@ public class DESRandomProvider {
     private RandomStream randomStream;
 
     /**
-     * Creates a new random stream from a new random seed, which becomes the package seed of {@code MRG31k3p}.
+     * Creates a new random stream from a seed drawn from {@code random}, which becomes the package seed of
+     * {@code MRG31k3p}.
      */
-    public void setRandomGenerator() {
-        generateSeed();
+    public void setRandomGenerator(Random random) {
+        generateSeed(random);
         MRG31k3p.setPackageSeed(seed);
         randomStream = new MRG31k3p();
     }
 
     /**
-     * Generates a new seed
+     * Draws a new seed from {@code random}
      */
-    private void generateSeed() {
+    private void generateSeed(Random random) {
         seed = new int[]{
-                RANDOM.nextInt() % 2147483647,
-                RANDOM.nextInt() % 2147483647,
-                RANDOM.nextInt() % 2147483647,
-                RANDOM.nextInt() % 2147462579,
-                RANDOM.nextInt() % 2147462579,
-                RANDOM.nextInt() % 2147462579
+                random.nextInt() % 2147483647,
+                random.nextInt() % 2147483647,
+                random.nextInt() % 2147483647,
+                random.nextInt() % 2147462579,
+                random.nextInt() % 2147462579,
+                random.nextInt() % 2147462579
         };
     }
 
     /**
      * Returns the next random number of the current individual: the one used at the same position in previous
-     * interventions, or a new one from the random stream. {@link #setRandomGenerator()} must have been called.
+     * interventions, or a new one from the random stream. {@link #setRandomGenerator(Random)} must have been called.
      */
     public double getRandomNumber() {
         if (randomNumbers.size() == nextIndex) {

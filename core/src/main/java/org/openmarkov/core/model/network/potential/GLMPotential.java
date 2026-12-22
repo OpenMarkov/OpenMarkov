@@ -198,6 +198,11 @@ public abstract class GLMPotential extends Potential {
         return coefficients;
     }
     
+    /** The sampled coefficients, or those of the relation if it has not been sampled. */
+    protected double[] coefficientsInUse() {
+        return sampledCoefficients == null ? coefficients : sampledCoefficients;
+    }
+    
     public void setCoefficients(double[] coefficients) {
         this.coefficients = coefficients;
     }
@@ -245,7 +250,7 @@ public abstract class GLMPotential extends Potential {
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> projectedPotentials) throws NonProjectablePotentialException {
-        double[] coefficients = (sampledCoefficients == null) ? this.coefficients : this.sampledCoefficients;
+        double[] coefficients = coefficientsInUse();
         // One coefficient per covariate, checked here because this is the one place every
         // subclass goes through. Their projection loops walk the coefficients while indexing the
         // covariates, so without this a mismatch either throws ArrayIndexOutOfBoundsException from

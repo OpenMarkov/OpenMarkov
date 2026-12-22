@@ -11,6 +11,7 @@ import org.openmarkov.core.model.network.potential.DESSimulablePotential;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 /**
@@ -38,9 +39,9 @@ public class DESRecord {
      */
     protected final Node recordNode;
     /**
-     * DESSimulablePotential associated to recordNode
+     * The relation simulated: that of recordNode, or a sample of it
      */
-    protected final DESSimulablePotential recordPotential;
+    protected DESSimulablePotential recordPotential;
     /**
      * Variable whose properties are recorded here
      */
@@ -160,6 +161,11 @@ public class DESRecord {
         eventAncestors = new ArrayList<>();
         addEventAncestors(recordNode);
         eventAncestors = eventAncestors.stream().distinct().collect(Collectors.toList());
+    }
+    
+    /** Simulates from now on with a sample of the uncertain values of the relation of the node, which does not change. */
+    public void sampleUncertainValues(Random random) {
+        recordPotential = (DESSimulablePotential) recordNode.getPotentials().getFirst().sample(random);
     }
     
     /**

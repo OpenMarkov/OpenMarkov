@@ -10,6 +10,7 @@ package org.openmarkov.gui.dialog.inference.common;
 import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.core.inference.MonteCarloOptions;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.gui.component.NumericSpinner;
 
 import javax.swing.Box;
 import javax.swing.BoxLayout;
@@ -75,6 +76,10 @@ public class MonteCarloOptionsPanel extends JPanel implements ActionListener {
 	 */
 	private JCheckBox psaCheckBox;
 
+	private JCheckBox reproducibleCheckBox;
+
+	private NumericSpinner<Long> seedSpinner;
+
 //	/**
 //	 * JCheckBox for PSA; when checked, the series are the number of simulations for the PSA
 //	 */
@@ -139,6 +144,13 @@ public class MonteCarloOptionsPanel extends JPanel implements ActionListener {
 		firstLinePanel.add(numSimulationsPanel,BorderLayout.WEST);
 		firstLinePanel.add(numSeriesPanel,BorderLayout.EAST);
 		this.add(firstLinePanel);
+		JPanel secondLinePanel = new JPanel();
+		secondLinePanel.add(getPsaCheckBox());
+		secondLinePanel.add(Box.createRigidArea(new Dimension(20, 0)));
+		secondLinePanel.add(getReproducibleCheckBox());
+		secondLinePanel.add(new JLabel("Seed"));
+		secondLinePanel.add(seedSpinner);
+		this.add(secondLinePanel);
 
 
 		this.add(Box.createRigidArea(new Dimension()));
@@ -159,6 +171,8 @@ public class MonteCarloOptionsPanel extends JPanel implements ActionListener {
 		int numSimulations = integerFromOneIn(numSimulationsTextField, getJLabelNumSimulations());
 		this.monteCarloOptions.setNumSeries(numSeries);
 		this.monteCarloOptions.setNumSimulations(numSimulations);
+		this.monteCarloOptions.setPsa(getPsaCheckBox().isSelected());
+		this.monteCarloOptions.setSeed(getReproducibleCheckBox().isSelected() ? seedSpinner.getCurrentValue() : null);
 		this.monteCarloOptions.setTextualLog(textualLogCheckBox.isSelected());
 		// set inputFile options
 		this.monteCarloOptions.setInputFilePath(inputFile);
@@ -227,13 +241,28 @@ public class MonteCarloOptionsPanel extends JPanel implements ActionListener {
 	private JCheckBox getPsaCheckBox() {
 
 		if (psaCheckBox == null) {
-			psaCheckBox = new JCheckBox("Perfom PSA");
-			psaCheckBox.setEnabled(false);
-			psaCheckBox.setSelected(monteCarloOptions.isPsa());
-//			psaCheckBox.setSelected(true);
-
+			psaCheckBox = new JCheckBox("Perform PSA", monteCarloOptions.isPsa());
+			psaCheckBox.setName("psaCheckBox");
+			psaCheckBox.setToolTipText("Probabilistic sensitivity analysis: each series takes its own values of the "
+					+ "uncertain parameters");
 		}
 		return psaCheckBox;
+	}
+
+	/** The box that fixes the seed of the random numbers, which enables the field of the seed when it is ticked. */
+	private JCheckBox getReproducibleCheckBox() {
+		if (reproducibleCheckBox == null) {
+			Long seed = monteCarloOptions.getSeed();
+			seedSpinner = new NumericSpinner<>(Long.class);
+			seedSpinner.setName("seedSpinner");
+			seedSpinner.setValue(seed == null ? 0L : seed);
+			seedSpinner.setEnabled(seed != null);
+			reproducibleCheckBox = new JCheckBox("Reproducible", seed != null);
+			reproducibleCheckBox.setName("reproducibleCheckBox");
+			reproducibleCheckBox.setToolTipText("Use a fixed random seed so the simulation can be repeated exactly");
+			reproducibleCheckBox.addActionListener(e -> seedSpinner.setEnabled(reproducibleCheckBox.isSelected()));
+		}
+		return reproducibleCheckBox;
 	}
 
 //	private JLabel getPsaLabel(){
