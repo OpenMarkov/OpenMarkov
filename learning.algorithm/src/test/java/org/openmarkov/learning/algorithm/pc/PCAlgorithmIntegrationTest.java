@@ -907,7 +907,7 @@ public class PCAlgorithmIntegrationTest {
         // TuberculosisOrCancer has a directed parent (Tuberculosis or LungCancer from v-structure 1),
         // and X-ray is not adjacent to either of them → R1 forces TuberculosisOrCancer → X-ray.
         assertNotNull(probNet.getLink(tubOrCa, xray, true),
-                      "TuberculosisOrCancer → X-ray must be directed (Meek rule 1)");
+                      "TuberculosisOrCancer → X-ray must be directed (Meek's rule 1)");
     }
 
     // -------------------------------------------------------------------------

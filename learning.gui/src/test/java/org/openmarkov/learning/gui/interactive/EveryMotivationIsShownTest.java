@@ -42,13 +42,13 @@ class EveryMotivationIsShownTest {
         EditProposalTable table = new EditProposalTable(null);
         table.fill(List.of(LearningEditProposal.scored(new AddLinkEdit(net, a, b, true), 1.23456),
                            new LearningEditProposal(new RemoveLinkEdit(net, a, b, false),
-                                                    new StringEditMotivation("Meek rule 1"))));
+                                                    new StringEditMotivation("Meek's rule 1"))));
 
         Set<String> shown = new TreeSet<>();
         for (int row = 0; row < table.getRowCount(); row++) {
             shown.add(((JLabel) table.prepareRenderer(table.getCellRenderer(row, 1), row, 1)).getText());
         }
-
-        assertEquals(Set.of("1.23", "Meek rule 1"), shown);
+        
+        assertEquals(Set.of("1.23", "Meek's rule 1"), shown);
     }
 }

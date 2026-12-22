@@ -954,7 +954,7 @@ public class LearningDialog extends JDialog {
                 if ((modelNetUse == null) || (!modelNetUse.isUseNodePositions())) {
                     LearningController.placeNodesInCircle(networkPanel, this.selectedClassVariable);
                 }
-                interactiveLearningGUI.setLocation(this.parent.getLocationOnScreen().x + this.parent.getSize().width - interactiveLearningGUI.getSize().width - 10,
+                interactiveLearningGUI.setLocation(this.parent.getLocationOnScreen().x + this.parent.getSize().width - interactiveLearningGUI.getSize().width - 150,
                                                    140 + this.parent.getLocationOnScreen().y);
                 interactiveLearningGUI.setMinimumSize(new Dimension(Math.max(800, interactiveLearningGUI.getMinimumSize().width), interactiveLearningGUI.getMinimumSize().height));
                 interactiveLearningGUI.setVisible(true);

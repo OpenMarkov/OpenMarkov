@@ -185,10 +185,13 @@ public class EditProposalTable extends JTable {
             
             if (!rows.get(row).isAllowed) {
                 comp.setForeground(GUIColors.General.WRONG.getColor());
+                comp.setBackground(null);
             } else if (isSelected) {
                 comp.setForeground(GUIColors.Learning.EditTable.SELECTED_FOREGROUND.getColor());
+                comp.setBackground(GUIColors.Learning.EditTable.SELECTED_BACKGROUND.getColor());
             } else {
                 comp.setForeground(null);
+                comp.setBackground(null);
             }
             
             if (value != null) {

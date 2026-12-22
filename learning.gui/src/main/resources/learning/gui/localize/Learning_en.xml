@@ -92,7 +92,7 @@
         <DefaultOption value="Specify for each variable "/>
         <InitialValues value="Reset values"/>
         <Discretization value="Discretization"/>
-        <TakeOpenModelNet value="Use the already open network"/>
+        <TakeOpenModelNet value="Use current network"/>
         <Automatic value="Automatic learning"/>
         <IntervalCount value="Number of intervals"/>
         <Preprocessing value="Preprocessing"/>

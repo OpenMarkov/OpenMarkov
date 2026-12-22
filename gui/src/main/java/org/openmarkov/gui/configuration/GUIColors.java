@@ -323,8 +323,10 @@ public class GUIColors {
     
     public static final class Learning {
         public static final class EditTable {
-            public static final GUIColor SELECTED_FOREGROUND = new GUIColor(new Color(255, 255, 255))
-                    .inDark(new Color(0, 0, 0));
+            public static final GUIColor SELECTED_FOREGROUND = new GUIColor(new Color(0, 0, 0));
+            
+            public static final GUIColor SELECTED_BACKGROUND = new GUIColor(new Color(255, 153, 51))
+                    .inDark(() -> new Color(253, 213, 171));
             
             public static final GUIColor HEADER_FOREGROUND = new GUIColor(new Color(255, 255, 255))
                     .inTheme(Theme.LIGHT, () -> new Color(255, 255, 255))
@@ -333,6 +335,8 @@ public class GUIColors {
             public static final GUIColor HEADER_BACKGROUND = new GUIColor(new Color(255, 255, 255))
                     .inTheme(Theme.LIGHT, () -> new Color(0, 93, 255))
                     .inDark(() -> new Color(89, 151, 253));
+            
+            
         }
     }
 }
