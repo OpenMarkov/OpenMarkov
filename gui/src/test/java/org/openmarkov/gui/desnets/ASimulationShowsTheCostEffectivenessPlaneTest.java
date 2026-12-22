@@ -8,6 +8,7 @@ package org.openmarkov.gui.desnets;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.openmarkov.core.inference.CEPSAResults;
 import org.openmarkov.core.inference.InferenceOptions;
 import org.openmarkov.core.model.network.Criterion.CECriterion;
 import org.openmarkov.core.model.network.EqualCriterion;
@@ -20,13 +21,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * The results window of a simulation has a tab with the cost-effectiveness plane when there are two or more series and
- * a criterion of cost and one of effectiveness, even without a probabilistic sensitivity analysis.
+ * The results window of a simulation has a tab with the cost-effectiveness plane when there are a criterion of cost and
+ * one of effectiveness, whatever the number of series. With one series, its individuals can be told apart.
  *
  * @author Manuel Arias
  */
 @Tag(TestSpeed.FAST)
-class SeveralSeriesShowTheCostEffectivenessPlaneTest {
+class ASimulationShowsTheCostEffectivenessPlaneTest {
 
     private static EqualCriterion criterion(String name, CECriterion role) {
         EqualCriterion criterion = new EqualCriterion(name);
@@ -61,8 +62,40 @@ class SeveralSeriesShowTheCostEffectivenessPlaneTest {
                      DESInference.planeTabTitle(false, series(2, List.of(COST, EFFECTIVENESS))));
     }
 
-    @Test void oneSeriesHasNoPlane() {
-        assertNull(DESInference.planeTabTitle(false, series(1, List.of(COST, EFFECTIVENESS))));
+    @Test void oneSeriesWithCostAndEffectivenessHasThePlaneToo() {
+        assertEquals("Cost-effectiveness plane",
+                     DESInference.planeTabTitle(false, series(1, List.of(COST, EFFECTIVENESS))));
+    }
+
+    /** Two individuals: the scale multiplies the cost, and the effectiveness, with a discount, is the discounted one. */
+    @Test void eachIndividualHasTheCostAndTheEffectivenessWhoseMeanIsThatOfTheSeries() {
+        EqualCriterion cost = criterion("cost", CECriterion.Cost);
+        cost.setCeScale(2);
+        EqualCriterion effectiveness = criterion("effectiveness", CECriterion.Effectiveness);
+        effectiveness.setDiscount(0.03);
+        List<EqualCriterion> criteria = List.of(cost, effectiveness);
+        Variable therapy = new Variable("Therapy", "none", "drug");
+        InferenceOptions options = new InferenceOptions();
+        options.getMonteCarloOptions().setNumSimulations(2);
+        SimulationSummaryResults results = new SimulationSummaryResults(options, therapy, criteria);
+        results.addEmptySeries();
+        for (int individual = 0; individual < 2; individual++) {
+            for (int option = 0; option < 2; option++) {
+                CriteriaValues values = new CriteriaValues(criteria);
+                values.setValue(cost, 100 + 10 * individual + option, 0);
+                values.setValue(effectiveness, 0, 5 + individual + 2 * option);
+                results.addCriteriaValues(0, therapy.getStates()[option], individual, values);
+            }
+        }
+        results.calculateStatisticalProperties();
+
+        CEPSAResults individuals = results.individualsOfTheFirstSeries();
+        assertEquals(2, individuals.getNumSamples());
+        assertEquals(222, individuals.get(1, 1).getCost(0));
+        assertEquals(8, individuals.get(1, 1).getEffectiveness(0));
+        CEPSAResults means = results.toCEPSAResults();
+        assertEquals(212, means.get(0, 1).getCost(0));
+        assertEquals(7.5, means.get(0, 1).getEffectiveness(0));
     }
 
     @Test void withoutACriterionOfEffectivenessThereIsNoPlane() {

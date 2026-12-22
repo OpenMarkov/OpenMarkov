@@ -980,6 +980,11 @@
             <Decision value="One decision"/>
         </Scenario>
     </ScopeSelector>
+    <CostEffectivenessPlane>
+        <ShowIndividuals value="Show individuals"/>
+        <CurveNeedsSeries value="The acceptability curve compares several series: simulate two or more to see it."/>
+        <WhatIndividualsShow value="Each small point is an individual: they show how patients differ, not how sure the result is."/>
+    </CostEffectivenessPlane>
     <AddOtherProperty>
         <DefaultName value="New property"/>
         <DefaultValue value="Value"/>

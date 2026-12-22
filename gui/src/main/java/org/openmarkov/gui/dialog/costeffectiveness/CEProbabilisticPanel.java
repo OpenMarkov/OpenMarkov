@@ -12,11 +12,13 @@ import org.jfree.chart.ChartPanel;
 import org.jfree.chart.JFreeChart;
 import org.jfree.chart.labels.StandardXYToolTipGenerator;
 import org.jfree.chart.labels.XYToolTipGenerator;
+import org.jfree.chart.axis.ValueAxis;
 import org.jfree.chart.plot.Marker;
 import org.jfree.chart.plot.PlotOrientation;
 import org.jfree.chart.plot.ValueMarker;
 import org.jfree.chart.plot.XYPlot;
 import org.jfree.chart.renderer.xy.XYItemRenderer;
+import org.jfree.chart.renderer.xy.XYLineAndShapeRenderer;
 import org.jfree.chart.ui.RectangleAnchor;
 import org.jfree.chart.ui.RectangleEdge;
 import org.jfree.chart.ui.TextAnchor;
@@ -34,19 +36,23 @@ import javax.swing.BoxLayout;
 import javax.swing.ButtonGroup;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
+import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JSlider;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
+import javax.swing.UIManager;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.ChangeListener;
 import java.awt.BorderLayout;
+import java.awt.Color;
 import java.awt.FlowLayout;
 import java.awt.event.KeyAdapter;
 import java.awt.event.KeyEvent;
+import java.awt.geom.Ellipse2D;
 import java.text.DecimalFormat;
 import java.text.DecimalFormatSymbols;
 import java.text.NumberFormat;
@@ -60,6 +66,9 @@ import java.util.stream.IntStream;
  * cost-effectiveness analysis, in two tabs, with the values relative to the first option and a willingness to pay
  * (WTP) of 30000.
  *
+ * <p>With the results of a single series of a simulation, {@link #ofOneSeries}, the plane has one point per option, the
+ * mean of its individuals, who can be shown too; the values are absolute, and the acceptability curve is disabled.
+ *
  * @author jperez-martin
  * @author Manuel Arias
  */
@@ -68,6 +77,12 @@ public class CEProbabilisticPanel extends JPanel {
     private static final int DEFAULT_LAMBDA = 30000;
 
     private final CEPSAResults results;
+
+    /** The individuals of the only series, one per sample, or null when the results are not those of one series. */
+    private final CEPSAResults individuals;
+
+    /** The box that shows the individuals, or null when there are none. */
+    private JCheckBox individualsCheckBox;
 
     private final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
 
@@ -107,8 +122,23 @@ public class CEProbabilisticPanel extends JPanel {
     private JTextField ceacLambdaSelectorTextField;
 
     public CEProbabilisticPanel(CEPSAResults results) {
+        this(results, null);
+    }
+
+    /**
+     * The panel of one series of a simulation.
+     *
+     * @param means       the results of the series, in one sample
+     * @param individuals the results of each individual, with the same options, one sample per individual
+     */
+    public static CEProbabilisticPanel ofOneSeries(CEPSAResults means, CEPSAResults individuals) {
+        return new CEProbabilisticPanel(means, individuals);
+    }
+
+    private CEProbabilisticPanel(CEPSAResults results, CEPSAResults individuals) {
         super(new BorderLayout());
         this.results = results;
+        this.individuals = individuals;
         this.selectedStates = new boolean[results.getNumOptions()];
         this.referenceOptions = IntStream.range(0, results.getNumOptions()).filter(results::isPossible).boxed().toList();
         OMTabbedPane tabbedPane = new OMTabbedPane();
@@ -118,9 +148,15 @@ public class CEProbabilisticPanel extends JPanel {
         add(tabbedPane, BorderLayout.CENTER);
         // With a single possible option there is no other one to compare it with
         boolean comparable = referenceOptions.size() > 1;
+        boolean relative = comparable && individuals == null;
         relativeRadioButton.setEnabled(comparable);
-        relativeRadioButton.setSelected(comparable);
-        relativeDecisionSelector.setEnabled(comparable);
+        relativeRadioButton.setSelected(relative);
+        relativeDecisionSelector.setEnabled(relative);
+        if (individuals != null) {
+            int curveTab = tabbedPane.indexOfComponent(ceacPanel);
+            tabbedPane.setEnabledAt(curveTab, false);
+            tabbedPane.setToolTipTextAt(curveTab, stringDatabase.getString("CostEffectivenessPlane.CurveNeedsSeries"));
+        }
         refreshChartPanels();
     }
 
@@ -136,7 +172,30 @@ public class CEProbabilisticPanel extends JPanel {
         }
         cePlanePanel.add(getAbsRelShowHidePanel(), BorderLayout.EAST);
         cePlanePanel.add(getCEPlaneChartPanel(), BorderLayout.CENTER);
+        if (individuals != null) {
+            cePlanePanel.add(getIndividualsPanel(), BorderLayout.SOUTH);
+        }
         return cePlanePanel;
+    }
+
+    /**
+     * Builds the box that shows the individuals, with a note beside it: why there is no acceptability curve or, when
+     * the individuals are shown, what they mean.
+     */
+    private JPanel getIndividualsPanel() {
+        individualsCheckBox = new JCheckBox(stringDatabase.getString("CostEffectivenessPlane.ShowIndividuals"));
+        JLabel note = new JLabel(stringDatabase.getString("CostEffectivenessPlane.CurveNeedsSeries"));
+        note.setForeground(UIManager.getColor("Label.disabledForeground"));
+        individualsCheckBox.addActionListener(e -> {
+            note.setText(stringDatabase.getString(individualsCheckBox.isSelected()
+                                                          ? "CostEffectivenessPlane.WhatIndividualsShow"
+                                                          : "CostEffectivenessPlane.CurveNeedsSeries"));
+            refreshChartPanels();
+        });
+        JPanel individualsPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
+        individualsPanel.add(individualsCheckBox);
+        individualsPanel.add(note);
+        return individualsPanel;
     }
 
     /**
@@ -353,35 +412,10 @@ public class CEProbabilisticPanel extends JPanel {
     /**
      * Get cost-effectiveness plane chart: for each option shown, a point for each sample with its effectiveness and
      * cost at the evaluation WTP, absolute or minus those of the reference option. A sample in which the option or the
-     * reference is impossible has no point
+     * reference is impossible has no point. The individuals, if they are shown, are small points of the same colours
      */
     private ChartPanel getCEPlaneChartPanel() {
-        XYSeriesCollection dataset = new XYSeriesCollection();
-        for (int option = 0; option < results.getNumOptions(); option++) {
-            if (!selectedStates[option]) {
-                continue;
-            }
-            XYSeries series = new XYSeries(results.getOptionNames().get(option));
-            for (int sample = 0; sample < results.getNumSamples(); sample++) {
-                CEP cep = results.get(sample, option);
-                if (cep.isZero()) {
-                    continue;
-                }
-                double baseCost = 0;
-                double baseEffectiveness = 0;
-                if (relativeRadioButton.isSelected()) {
-                    CEP reference = results.get(sample, referenceOptions.get(relativeDecisionSelector.getSelectedIndex()));
-                    if (reference.isZero()) {
-                        continue;
-                    }
-                    baseCost = reference.getCost(evaluationWTP);
-                    baseEffectiveness = reference.getEffectiveness(evaluationWTP);
-                }
-                series.add(cep.getEffectiveness(evaluationWTP) - baseEffectiveness,
-                           cep.getCost(evaluationWTP) - baseCost);
-            }
-            dataset.addSeries(series);
-        }
+        XYSeriesCollection dataset = pointsOf(results);
 
         // TODO - LOCALIZE
         JFreeChart chart = ChartFactory.createScatterPlot("Cost-effectiveness plane", results.getEffectivenessLabel(),
@@ -398,7 +432,68 @@ public class CEProbabilisticPanel extends JPanel {
         NumberFormat format = new DecimalFormat("0.00", new DecimalFormatSymbols(Locale.US));
         XYToolTipGenerator generator = new StandardXYToolTipGenerator("{0}: ({1}, {2})", format, format);
         renderer.setDefaultToolTipGenerator(generator);
+        if (individuals != null) {
+            showOneSeries(plot, (XYLineAndShapeRenderer) renderer);
+        }
         return ceChartPanel;
+    }
+
+    /** Draws the means of the only series as big points and, if they are to be shown, the individuals behind them. */
+    private void showOneSeries(XYPlot plot, XYLineAndShapeRenderer means) {
+        XYLineAndShapeRenderer small = new XYLineAndShapeRenderer(false, true);
+        means.setUseOutlinePaint(true);
+        for (int series = 0; series < plot.getDataset().getSeriesCount(); series++) {
+            Color colour = (Color) means.lookupSeriesPaint(series);
+            means.setSeriesShape(series, new Ellipse2D.Double(-6, -6, 12, 12));
+            means.setSeriesOutlinePaint(series, Color.BLACK);
+            small.setSeriesPaint(series, new Color(colour.getRed(), colour.getGreen(), colour.getBlue(), 70));
+            small.setSeriesShape(series, new Ellipse2D.Double(-2, -2, 4, 4));
+            small.setSeriesVisibleInLegend(series, false);
+        }
+        if (individualsCheckBox != null && individualsCheckBox.isSelected()) {
+            plot.setDataset(1, pointsOf(individuals));
+            plot.setRenderer(1, small);
+        }
+        for (ValueAxis axis : List.of(plot.getDomainAxis(), plot.getRangeAxis())) {
+            // Around a single value the axis would only have room for that value, with meaningless marks
+            if (plot.getDataRange(axis) != null && plot.getDataRange(axis).getLength() == 0) {
+                axis.setAutoRange(false);
+                double value = plot.getDataRange(axis).getCentralValue();
+                double margin = value == 0 ? 1 : Math.abs(value) / 2;
+                axis.setRange(value - margin, value + margin);
+            }
+        }
+    }
+
+    /** For each option shown, the points of {@code samples}, as the plane draws them. */
+    private XYSeriesCollection pointsOf(CEPSAResults samples) {
+        XYSeriesCollection dataset = new XYSeriesCollection();
+        for (int option = 0; option < results.getNumOptions(); option++) {
+            if (!selectedStates[option]) {
+                continue;
+            }
+            XYSeries series = new XYSeries(results.getOptionNames().get(option), false);
+            for (int sample = 0; sample < samples.getNumSamples(); sample++) {
+                CEP cep = samples.get(sample, option);
+                if (cep.isZero()) {
+                    continue;
+                }
+                double baseCost = 0;
+                double baseEffectiveness = 0;
+                if (relativeRadioButton.isSelected()) {
+                    CEP reference = samples.get(sample, referenceOptions.get(relativeDecisionSelector.getSelectedIndex()));
+                    if (reference.isZero()) {
+                        continue;
+                    }
+                    baseCost = reference.getCost(evaluationWTP);
+                    baseEffectiveness = reference.getEffectiveness(evaluationWTP);
+                }
+                series.add(cep.getEffectiveness(evaluationWTP) - baseEffectiveness,
+                           cep.getCost(evaluationWTP) - baseCost);
+            }
+            dataset.addSeries(series);
+        }
+        return dataset;
     }
 
     /**

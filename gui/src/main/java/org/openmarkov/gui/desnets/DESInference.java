@@ -126,7 +126,7 @@ public class DESInference {
     /**
      * Simulates {@code probNet} with the Monte Carlo options of its inference options and shows the results window,
      * which also has a cost-effectiveness plane when the options ask for a probabilistic sensitivity analysis or when
-     * there are two or more series. If the network cannot be simulated, a message tells the user why and nothing is
+     * there are a criterion of cost and one of effectiveness. If the network cannot be simulated, a message tells the user why and nothing is
      * simulated.
      */
     public DESInference(ProbNet probNet, ProgressMonitor simulationProgressMonitor) throws OpenMarkovException, IOException {
@@ -206,26 +206,29 @@ public class DESInference {
     }
     
     /**
-     * The title of the tab with the cost-effectiveness plane of the series, or null for none: with PSA there is always
-     * one; without it, when there are two or more series and a criterion of cost and one of effectiveness.
+     * The title of the tab with the cost-effectiveness plane, or null for none: with PSA there is always one; without
+     * it, when there are a criterion of cost and one of effectiveness.
      */
     static String planeTabTitle(boolean psa, SimulationSummaryResults results) {
         if (psa) {
             return "Probabilistic Sensitivity Analysis";
         }
-        if (results.getSeriesList().size() > 1 && results.hasCostAndEffectiveness()) {
+        if (results.hasCostAndEffectiveness()) {
             return "Cost-effectiveness plane";
         }
         return null;
     }
     
     /**
-     * The cost-effectiveness plane of the series, or a message when no criterion has the role of cost or none that of
+     * The cost-effectiveness plane of the series, which can also show the individuals when there is only one, or a message when no criterion has the role of cost or none that of
      * effectiveness.
      */
     private JPanel costEffectivenessPanel() {
         if (simulationSummaryResults.hasCostAndEffectiveness()) {
-            return new CEProbabilisticPanel(simulationSummaryResults.toCEPSAResults());
+            return simulationSummaryResults.getSeriesList().size() == 1
+                    ? CEProbabilisticPanel.ofOneSeries(simulationSummaryResults.toCEPSAResults(),
+                                                       simulationSummaryResults.individualsOfTheFirstSeries())
+                    : new CEProbabilisticPanel(simulationSummaryResults.toCEPSAResults());
         }
         JPanel message = new JPanel(new BorderLayout());
         message.add(new JLabel("The cost-effectiveness plane needs a criterion whose role is cost and another whose "

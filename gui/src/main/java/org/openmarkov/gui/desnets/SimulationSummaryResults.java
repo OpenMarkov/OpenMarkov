@@ -14,6 +14,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.ToDoubleFunction;
 
 /**
  * Stores the simulation results for every series of simulations. It keeps individual and aggregated results.
@@ -167,32 +168,59 @@ public class SimulationSummaryResults {
      * likewise its effectiveness; a criterion with a discount gives its discounted mean.
      */
     public CEPSAResults toCEPSAResults() {
-        List<String> options = Arrays.stream(decisionVariable.getStates()).map(State::getName).toList();
-        CEPSAResults.Builder builder = new CEPSAResults.Builder(options, label(CECriterion.Cost, "Cost"),
-                                                                label(CECriterion.Effectiveness, "Effectiveness"));
+        CEPSAResults.Builder builder = builderOfResults();
         for (HashMap<String, CriteriaValues> series : seriesList) {
-            double[] costs = new double[options.size()];
-            double[] effectivenesses = new double[options.size()];
-            for (int option = 0; option < options.size(); option++) {
-                CriteriaValues values = series.get(options.get(option));
-                costs[option] = total(values, CECriterion.Cost);
-                effectivenesses[option] = total(values, CECriterion.Effectiveness);
-            }
-            builder.addSample(costs, effectivenesses);
+            addSample(builder, series, results -> results.getMean(), results -> results.getDiscountedMean());
         }
         return builder.build();
     }
 
-    private double total(CriteriaValues values, CECriterion role) {
-        double total = 0;
-        for (EqualCriterion criterion : criteria) {
-            if (criterion.getCECriterion() == role) {
+    /**
+     * The results of the first series with one sample per individual, whose cost and effectiveness are obtained as in
+     * {@link #toCEPSAResults()} from the values of the individual instead of the means.
+     */
+    public CEPSAResults individualsOfTheFirstSeries() {
+        CEPSAResults.Builder builder = builderOfResults();
+        HashMap<String, CriteriaValues> series = seriesList.getFirst();
+        int numIndividuals = series.values().iterator().next().getSimulationResults(criteria.getFirst()).getValues().length;
+        for (int i = 0; i < numIndividuals; i++) {
+            int individual = i;
+            addSample(builder, series, results -> results.getValue(individual),
+                      results -> results.getDiscountedValue(individual));
+        }
+        return builder.build();
+    }
+
+    private CEPSAResults.Builder builderOfResults() {
+        return new CEPSAResults.Builder(optionNames(), label(CECriterion.Cost, "Cost"),
+                                        label(CECriterion.Effectiveness, "Effectiveness"));
+    }
+
+    private List<String> optionNames() {
+        return Arrays.stream(decisionVariable.getStates()).map(State::getName).toList();
+    }
+
+    /** Adds the cost and the effectiveness of each option in {@code series}, with the given value of each criterion. */
+    private void addSample(CEPSAResults.Builder builder, HashMap<String, CriteriaValues> series,
+                           ToDoubleFunction<SimulationResults> value,
+                           ToDoubleFunction<SimulationResults> discountedValue) {
+        List<String> options = optionNames();
+        double[] costs = new double[options.size()];
+        double[] effectivenesses = new double[options.size()];
+        for (int option = 0; option < options.size(); option++) {
+            CriteriaValues values = series.get(options.get(option));
+            for (EqualCriterion criterion : criteria) {
                 SimulationResults results = values.getSimulationResults(criterion);
-                double mean = criterion.getDiscount() > 0 ? results.getDiscountedMean() : results.getMean();
-                total += criterion.getCeScale() * mean;
+                double scaled = criterion.getCeScale()
+                        * (criterion.getDiscount() > 0 ? discountedValue : value).applyAsDouble(results);
+                if (criterion.getCECriterion() == CECriterion.Cost) {
+                    costs[option] += scaled;
+                } else if (criterion.getCECriterion() == CECriterion.Effectiveness) {
+                    effectivenesses[option] += scaled;
+                }
             }
         }
-        return total;
+        builder.addSample(costs, effectivenesses);
     }
 
     /** The name of the criterion with {@code role} when it is the only one, {@code general} otherwise. */
