@@ -23,8 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * A network of events with the links «Checkup» → «Other» and «Checkup» → «Checkup», which such a network allows: a
- * checkup that schedules the next one. «Sort probnet» used to fail with «loops not allowed» when it built the graph
- * to lay the nodes out, and moved none (error 110).
+ * checkup that schedules the next one. «Sort probnet» lays its nodes out.
  *
  * @author Manuel Arias
  */

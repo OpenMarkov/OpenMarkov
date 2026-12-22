@@ -31,11 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * In the network of events of the tests, Onset is given by an indicator: time to the event 2 and probability of
- * occurrence 0.25. A file with a number out of range in the indicator used to be opened without a warning; the
- * simulation used it as it was, and accepting the dialog of the node ended in an unexpected error (error 266 of the
- * pending list). Now the file is not opened, and the message says which node and which number. A file without one
- * of the two numbers used to fail with a null pointer, and the message only said that the network was corrupted
- * (error 276); now it says which node and which number is missing.
+ * occurrence 0.25. A file with a number out of range in the indicator, or without one of the two, is not opened, and
+ * the message says which node and which number.
  *
  * @author Manuel Arias
  */

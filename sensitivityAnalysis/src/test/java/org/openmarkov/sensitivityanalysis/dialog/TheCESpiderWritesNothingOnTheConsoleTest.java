@@ -29,7 +29,7 @@ import java.util.ArrayList;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * The cost-effectiveness spider does not write its results on the standard output (error 502).
+ * The cost-effectiveness spider does not write its results on the standard output.
  *
  * @author Manuel Arias
  */

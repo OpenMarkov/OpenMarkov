@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * In MID-dmhee-2.5, «Duration of treatment [0]» is a delta of value 0. A finding of 2 on it is refused, with a message
- * that says the relation fixes the value, both before and after the resolution; a finding of 0 is accepted (error 194).
+ * that says the relation fixes the value, both before and after the resolution; a finding of 0 is accepted.
  *
  * @author Manuel Arias
  */

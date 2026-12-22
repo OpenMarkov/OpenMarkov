@@ -29,9 +29,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * X → Y, X with a single state. Changing the type of X between finite states and discretized gives it the two states
- * a new variable has, and the tables of X and Y get the size of their variables, so the saved network opens again
- * (error 294).
+ * X → Y, X with a single state. Changing the type of X between finite states and discretized gives it the two states a
+ * new variable has, and the tables of X and Y get the size of their variables, so the saved network opens again.
  *
  * @author Manuel Arias
  */

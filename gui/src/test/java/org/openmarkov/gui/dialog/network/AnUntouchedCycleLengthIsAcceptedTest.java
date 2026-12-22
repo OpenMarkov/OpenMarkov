@@ -32,8 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A Markov influence diagram whose cycle lasts 0 years, as a file written by hand may bring. The properties of the
- * network accept that length while nobody changes it, and a dialog to read closes with «OK»; it used to refuse the
- * length even untouched, also in the dialog to read, where it cannot be changed (error 254).
+ * network accept that length while nobody changes it, and a dialog to read closes with «OK».
  *
  * @author Manuel Arias
  */

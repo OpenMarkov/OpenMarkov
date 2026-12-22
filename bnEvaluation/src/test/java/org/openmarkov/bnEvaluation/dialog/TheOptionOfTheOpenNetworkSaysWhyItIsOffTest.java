@@ -34,7 +34,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * In «Bayesian network evaluation», when the network open in the main window cannot be evaluated, the option «Network
- * already open» is off and its tooltip says why (error 703 of the pending list).
+ * already open» is off and its tooltip says why.
  *
  * @author Manuel Arias
  */

@@ -31,7 +31,7 @@ class DecisionTreeSurvivesAnyNetworkNameTest {
 
 	private static final int DEPTH = 3;
 
-	/** The names of the subnetworks the tree hangs on its nodes, which is where the chop showed. */
+	/** The names of the subnetworks the tree hangs on its nodes. */
 	private static List<String> subnetworkNames(String networkName) throws Exception {
 		ProbNet id = TestNetworks.buildSimpleID();
 		id.setName(networkName);

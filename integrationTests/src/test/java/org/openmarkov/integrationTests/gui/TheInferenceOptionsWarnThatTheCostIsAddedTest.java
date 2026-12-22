@@ -35,8 +35,7 @@ import static org.openmarkov.gui.dialog.inference.common.InferenceOptionsDialog.
 
 /**
  * The dialog of inference options says, under the scales of the analysis with a single criterion, that the cost is
- * added when no scale is negative; and a network whose cost has the scale -1 subtracts it (error 375 of the pending
- * list).
+ * added when no scale is negative; and a network whose cost has the scale -1 subtracts it.
  *
  * @author Manuel Arias
  */

@@ -80,8 +80,7 @@ public class LinkTest {
     }
     
     @Test public void aLinkBetweenEndsThatAreNotNodesWorksJustTheSame() {
-        // P10: the operations that read the variable of a node live in LinkOperations, so nothing
-        // left in Link casts its ends to Node. A link between plain strings is fully usable.
+        // A link between plain strings is fully usable: nothing in Link takes its ends for nodes.
         Link<String> stringLink = new Link<>("A", "B", true);
 
         Assertions.assertEquals("A", stringLink.getFrom());
@@ -108,7 +107,7 @@ public class LinkTest {
     }
 
     @Test public void aCompatibilityValueThatIsNotExactlyOneStillMeansCompatible() {
-        // S7: restrictions can also be read from a file, so a value must not be compared with == 1.
+        // A compatibility value that rounding has left just below 1 still means compatible.
         Arrays.fill(link.getRestrictionsPotential().getValues(), 1 - 1e-12);
 
         Assertions.assertEquals(1, link.areCompatible(stateA[0], stateB[0]));
@@ -117,7 +116,7 @@ public class LinkTest {
     }
 
     @Test public void setRevealingStatesStoresADefensiveCopy() {
-        // S4: mutating the caller's list after setting it must not leak into the link.
+        // Mutating the caller's list after setting it does not change the link.
         List<State> states = new ArrayList<>();
         states.add(stateA[0]);
         link.setRevealingStates(states);
@@ -126,7 +125,7 @@ public class LinkTest {
     }
 
     @Test public void tryResetRestrictionsPotentialIsANoOpWhenThereIsNoRestriction() {
-        // B4: a link with no restriction potential (the default) must not throw.
+        // A link with no restriction potential, the default, does not throw.
         Link<Node> linkWithoutRestrictions = new Link<>(nodeA, nodeB, true);
         Assertions.assertDoesNotThrow(linkWithoutRestrictions::tryResetRestrictionsPotential);
     }

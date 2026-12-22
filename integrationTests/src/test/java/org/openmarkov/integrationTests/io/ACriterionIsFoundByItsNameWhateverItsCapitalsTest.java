@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A file whose utility and inference options name the criterion "effectiveness" as " Effectiveness " is read as the
- * network with "effectiveness": criterion names are compared without capitals or outer spaces (error 58).
+ * network with "effectiveness": criterion names are compared without capitals or outer spaces.
  *
  * @author Manuel Arias
  */

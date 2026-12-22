@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * X has a Dirichlet(2, 3, 5), so its probabilities are 0.2, 0.3 and 0.5, and U(X) is 1 for X = a and 0 otherwise, so
  * the expected utility is the probability of a. Varying the parameter of a varies that probability, and the other two
- * keep their proportion (error 309).
+ * keep their proportion.
  *
  * @author Manuel Arias
  */

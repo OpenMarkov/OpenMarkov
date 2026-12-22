@@ -19,11 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The tuning model says of itself that it works with variables of three states: each parent pushes
- * the child down, up, or leaves it where it is. Its own validation already asks for that, but the
- * file reader builds the potential without asking it, so the check has to be in the constructor
- * too. Without it the potential was built without a complaint and died on the first question, with
- * an index out of bounds.
+ * The tuning model works with variables of three states: each parent pushes the child down, up, or leaves it where it
+ * is. The constructor checks it, because the file reader builds the potential without asking its validation.
  *
  * @author Manuel Arias
  */

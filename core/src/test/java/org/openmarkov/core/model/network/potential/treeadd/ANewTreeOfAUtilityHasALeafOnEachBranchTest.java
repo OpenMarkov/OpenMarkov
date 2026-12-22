@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * A new tree, as the relation window creates it when the user chooses «Tree/ADD», asks for the first parent and has a
- * branch for each of its states (error 675).
+ * branch for each of its states.
  *
  * @author Manuel Arias
  */

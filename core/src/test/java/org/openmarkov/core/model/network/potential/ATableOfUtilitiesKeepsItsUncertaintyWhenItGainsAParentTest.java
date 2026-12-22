@@ -21,8 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * A table of utilities, or of values, with uncertainty in its numbers keeps it when the node gains a parent: each
- * new cell has its own copy of the uncertain value of the cell whose number it repeats (error 432).
+ * A table of utilities, or of values, with uncertainty in its numbers keeps it when the node gains a parent: each new
+ * cell has its own copy of the uncertain value of the cell whose number it repeats.
  *
  * @author Manuel Arias
  */

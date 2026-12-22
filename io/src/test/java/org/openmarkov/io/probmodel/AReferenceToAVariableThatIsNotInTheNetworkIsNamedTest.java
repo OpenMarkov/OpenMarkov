@@ -29,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A relation, a link or a finding that names a variable the network does not have, or that does not say its name,
- * is rejected with a message that says which name is wrong (error 396).
+ * A relation, a link or a finding that names a variable the network does not have, or that does not say its name, is
+ * rejected with a message that says which name is wrong.
  *
  * @author Manuel Arias
  */

@@ -32,9 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A file with two relations for the same node opened without a warning: the editor showed the first and the inference
- * multiplied both (error 400 of the pending list). Now it opens with a warning that names the node, no algorithm
- * evaluates it, and «OK» in the editor of the relation leaves the node with the one shown.
+ * A file with two relations for the same node opens with a warning that names the node, no algorithm evaluates it, and
+ * «OK» in the editor of the relation leaves the node with the one shown.
  *
  * @author Manuel Arias
  */

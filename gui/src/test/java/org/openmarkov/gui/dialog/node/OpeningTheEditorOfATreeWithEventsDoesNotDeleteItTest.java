@@ -28,9 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * The editor of relations of a node X with a tree with events or a tree with excluded events, opened and closed
- * without touching anything. It used to delete the relation, on «Cancel» at once and on «OK» when undoing, because
- * the copy it keeps to compare and to restore was empty (error 22).
+ * The editor of relations of a node X with a tree with events or a tree with excluded events, opened and closed without
+ * touching anything, keeps the relation.
  *
  * @author Manuel Arias
  */

@@ -26,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Saving a case database as .xlsx leaves none of the temporary files the library keeps the rows in, whether the
- * file is written or not (error 414).
+ * Saving a case database as .xlsx leaves none of the temporary files the library keeps the rows in, whether the file is
+ * written or not.
  *
  * @author Manuel Arias
  */

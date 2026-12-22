@@ -21,9 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * A covariate of a regression holds the variables it is written on. When the network was copied, or a numeric parent
- * was discretized, the covariates kept the former variables, which were found only by their names; expanding a Markov
- * model renames its variables at the end, and the expanded network could not be computed (error 71).
+ * A covariate of a regression holds the variables it is written on, and follows them when the network is copied or
+ * expanded, or a numeric parent is discretized.
  *
  * @author Manuel Arias
  */

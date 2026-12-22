@@ -215,11 +215,7 @@ class DecisionTreeNodeTest {
                 "the evidence of the grafted node must survive the graft");
     }
 
-    /**
-     * The shared children must point at the node they now hang from. If they kept
-     * the source as parent, the source — an orphan outside the tree — would stay
-     * reachable from them.
-     */
+    /** The shared children point at the node they now hang from. */
     @Test
     void copyReparentsTheSharedChildrenToTheDestination() {
         DecisionTreeNode source = new DecisionTreeNode(decisionNode, probNet);

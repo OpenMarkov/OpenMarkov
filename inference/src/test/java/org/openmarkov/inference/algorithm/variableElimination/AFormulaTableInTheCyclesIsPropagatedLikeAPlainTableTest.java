@@ -34,10 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * A Markov influence diagram whose transition is a table of formulas with numbers in its cells gives, once expanded
- * and propagated, the same probabilities as the same model with a plain table. The copies of the table in the later
- * cycles were worked out on the variables of the cycle before, and the propagation died with an index out of bounds
- * (error 259 of the pending list).
+ * A Markov influence diagram whose transition is a table of formulas with numbers in its cells gives, once expanded and
+ * propagated, the same probabilities as the same model with a plain table.
  *
  * @author Manuel Arias
  */

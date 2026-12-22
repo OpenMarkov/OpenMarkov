@@ -44,8 +44,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A state of a variable of finite states has a name, and no two states share one, whatever their capitals and
- * surrounding spaces (error 38 of the pending list). The edits refuse to break the rule and a whole network is checked
- * against it; the only state of a numeric variable has no name.
+ * surrounding spaces. The edits refuse to break the rule and a whole network is checked against it; the only state of a
+ * numeric variable has no name.
  *
  * @author Manuel Arias
  */

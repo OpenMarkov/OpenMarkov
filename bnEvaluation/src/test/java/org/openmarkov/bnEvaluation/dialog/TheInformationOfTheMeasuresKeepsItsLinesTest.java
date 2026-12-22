@@ -19,7 +19,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * What an evaluation says of itself is shown with a line for each of its sentences, not all in one (error 373).
+ * What an evaluation says of itself is shown with a line for each of its sentences, not all in one.
  *
  * @author Manuel Arias
  */

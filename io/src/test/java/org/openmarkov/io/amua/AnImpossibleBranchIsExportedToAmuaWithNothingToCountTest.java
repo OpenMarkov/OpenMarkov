@@ -31,11 +31,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The scenario of an impossible branch, such as the result of a test that is not done, has no cost-effectiveness
- * partition: the evaluation leaves there the partition of probability zero, which has no costs nor effectiveness.
- * The exporter read them anyway and failed with a NullPointerException (error 321). Now that branch gets cost and
- * effectiveness 0, which Amua multiplies by its probability, 0 as well (it accepts a branch of probability 0, and
- * weights the values of each branch by its probability: {@code DecisionTree.checkModel} and
- * {@code TreeCohort}, Amua 0.3.6).
+ * partition. That branch gets cost and effectiveness 0, which Amua multiplies by its probability, 0 as well (it accepts
+ * a branch of probability 0, and weights the values of each branch by its probability: {@code DecisionTree.checkModel}
+ * and {@code TreeCohort}, Amua 0.3.6).
  *
  * @author Manuel Arias
  */

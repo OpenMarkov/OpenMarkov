@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
- * An influence diagram with A, V and U, utility nodes, U being a sum. Removing or adding a parent of
- * U gives it a new sum, so that undoing the edit gives back the sum it had (error 296).
+ * An influence diagram with A, V and U, utility nodes, U being a sum. Removing or adding a parent of U gives it a new
+ * sum, so that undoing the edit gives back the sum it had.
  *
  * @author Manuel Arias
  */

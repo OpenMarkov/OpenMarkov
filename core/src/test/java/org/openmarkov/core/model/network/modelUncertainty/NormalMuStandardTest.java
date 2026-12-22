@@ -59,11 +59,7 @@ public class NormalMuStandardTest extends ProbDensFunctionTest {
                 "sampled standard deviation was " + sampledStandardDeviation + ", asked for 4.0");
     }
 
-    /**
-     * setParameters used to take the base's path only: the sigma changed while
-     * mu and standard here kept their old values, so getParameters answered
-     * stale numbers and behaviour depended on how the object was built.
-     */
+    /** setParameters changes the sigma and also mu and standard, so getParameters answers the new numbers. */
     @Test public void setParametersKeepsTheReportedParametersInStep() {
         NormalMuStandard normal = new NormalMuStandard();
 

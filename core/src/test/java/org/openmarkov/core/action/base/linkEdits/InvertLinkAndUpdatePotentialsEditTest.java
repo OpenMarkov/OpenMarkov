@@ -212,7 +212,7 @@ class InvertLinkAndUpdatePotentialsEditTest {
 
     // ------------------------------------------------------------------
     // The network the edit leaves, and what undo and redo give back
-    // (errors 605 to 609 of the pending list)
+    //
     // ------------------------------------------------------------------
 
     /** The links of the network, in the order the network gives them, as "from->to". */

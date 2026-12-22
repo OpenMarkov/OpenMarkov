@@ -161,10 +161,6 @@ public class PCAlgorithmTest {
 	 */
 	@Test
 	public void testLearnTestDataBase() throws org.openmarkov.core.exception.CannotNormalizePotentialException, EmptyDatabaseException, org.openmarkov.core.exception.ParsingSourceException, java.io.IOException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
-		// This database used to be read from Elvira's .dbc format, whose reader is not exported by
-		// the io module and is no longer maintained. It was converted once, with OpenMarkov's own
-		// code, to the CSV the other four databases of this class already use. The conversion was
-		// verified case by case against the .dbc, which is still in the repository: all 1000 agree.
 		CSVDataBaseIO csvReader = new CSVDataBaseIO();
 		CaseDatabase learnTestDatabase = csvReader.load(new File(getClass().getResource(learnTestDatabaseFilename).getFile()));
 		ProbNet learnedNet = new ProbNet();

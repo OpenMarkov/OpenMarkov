@@ -181,7 +181,7 @@ public class GraphTest {
     }
     
     @Test public void removingANonexistentDirectedLinkIsANoOpNotAnException() {
-        // B1: node C has no children, so removing a directed link from it must be a no-op, not a NPE.
+        // Node C has no children, so removing a directed link from it does nothing.
         int linksBefore = countLinks(graph);
         assertDoesNotThrow(() -> graph.removeLink(nodeC, nodeD, true));
         assertEquals(linksBefore, countLinks(graph)); // the graph is unchanged
@@ -189,7 +189,7 @@ public class GraphTest {
     }
 
     @Test public void existsPathReturnsFalseForANodeNotInTheGraph() {
-        // B2: "Z" does not belong to the graph; the contract says false, not an AIOOBE.
+        // "Z" does not belong to the graph, so the answer is false.
         String foreign = "Z";
         assertFalse(graph.existsPath(foreign, nodeA, true, Collections.emptyList()));
         assertFalse(graph.existsPath(nodeA, foreign, true, Collections.emptyList()));
@@ -197,18 +197,16 @@ public class GraphTest {
     }
 
     @Test public void anIgnoredLinkIsBlockedInBothSensesInAnUndirectedSearch() {
-        // S9: the path C -- B -- A exists, but it goes through the link A --> B; ignoring that link
-        // must also block walking it backwards, from B to A.
+        // The path C -- B -- A exists, but it goes through the link A --> B; ignoring that link also blocks walking it
+        // backwards, from B to A.
         Link<String> linkAB = graph.getLink(nodeA, nodeB, true);
         assertTrue(graph.existsPath(nodeC, nodeA, false, Collections.emptyList()));
         assertFalse(graph.existsPath(nodeC, nodeA, false, Collections.singletonList(linkAB)));
     }
 
     @Test public void ignoringOneLinkLeavesASecondLinkBetweenTheSameTwoNodesStanding() {
-        // Two nodes joined both ways are joined by two different links. Ignoring one of them must
-        // leave the other one to walk. The search used to turn the links to ignore into the
-        // neighbours they lead to and then walk the adjacency lists, which hold nodes, so ignoring
-        // one link ignored the pair of nodes and took every link between them away at once.
+        // Two nodes joined both ways are joined by two different links; ignoring one of them leaves the other one to
+        // walk.
         graph.addLink(nodeB, nodeA, true); // on top of the A --> B that the graph already has
         Link<String> linkAB = graph.getLink(nodeA, nodeB, true);
 
@@ -216,9 +214,7 @@ public class GraphTest {
     }
 
     @Test public void removingANodeWithAnUndirectedSelfLoopCleansItsOtherSiblings() {
-        // S9: a self-loop makes the node its own sibling, so removing it used to modify the very
-        // list being traversed, cutting the traversal short and leaving C pointing at a node that
-        // no longer exists.
+        // A self-loop makes the node its own sibling; removing the node still takes it from all its siblings.
         graph.addLink(nodeA, nodeA, false); // the self-loop heads the sibling list of A
         graph.addLink(nodeA, nodeC, false);
 
@@ -229,7 +225,7 @@ public class GraphTest {
     }
 
     @Test public void anUndirectedSelfLoopAddsTheSiblingOnlyOnce() {
-        // B5: node1 == node2 must not add the sibling twice.
+        // node1 == node2 does not add the sibling twice.
         graph.addLink(nodeA, nodeA, false);
         assertEquals(1, graph.getNumSiblings(nodeA));
     }

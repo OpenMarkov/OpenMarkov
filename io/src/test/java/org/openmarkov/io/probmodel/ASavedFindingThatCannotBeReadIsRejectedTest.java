@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A finding saved with the network on a state its variable does not have, without its state or its value, or with a
- * value that is not a number, is rejected with a message that says so (error 402).
+ * value that is not a number, is rejected with a message that says so.
  *
  * @author Manuel Arias
  */

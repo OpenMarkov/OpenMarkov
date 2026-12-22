@@ -25,9 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A network of events does not admit chance nodes divided into intervals: the simulation takes the value of a chance
- * node as a state or as a number, and nothing says which number stands for an interval. Such a node used to stop the
- * simulation with an unexpected error that said it «must be chance» (error 106 of the pending list); now the type
- * cannot be chosen.
+ * node as a state or as a number, and nothing says which number stands for an interval. So the type cannot be chosen.
  *
  * @author Manuel Arias
  */

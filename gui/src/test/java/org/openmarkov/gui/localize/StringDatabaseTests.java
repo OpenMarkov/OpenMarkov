@@ -52,16 +52,14 @@ public class StringDatabaseTests {
 	private void getCorrectString(StringDatabase stringDatabase, String key) throws MissingResourceException {
 		String value = stringDatabase.getString(key);
 		assertNotNull(value);
-		// getString never returns null: a key with no text comes back as ">>> the.key <<<". So the
-		// null check alone passed for every key, present or missing, and none of these assertions
-		// was checking anything (P6 of the report).
+		// getString never returns null: a key with no text comes back as ">>> the.key <<<", so checking for null is not
+		// enough.
 		assertFalse(value.startsWith(">>>"), "The key " + key + " has no text in the bundles: " + value);
 	}
 
 	/**
-	 * B4: the parameters of a formatted message are user data — the name of a network, a file path —
-	 * and used to be inserted as a regular-expression replacement, where {@code $} and {@code \} mean
-	 * something. A name carrying one either came out corrupted or threw IllegalArgumentException.
+	 * The parameters of a formatted message are user data, such as the name of a network or a file path, and {@code $}
+	 * and {@code \} in them are plain text.
 	 */
 	@Tag(TestSpeed.MEDIUM)
 	@Test public final void aParameterWithADollarSignIsInsertedAsItIs() {
@@ -70,7 +68,7 @@ public class StringDatabaseTests {
 		assertEquals("Missing image resource: cost$file", formatted);
 	}
 
-	/** B4: the same for a backslash, which introduces an escape in a replacement string. */
+	/** The same for a backslash. */
 	@Tag(TestSpeed.MEDIUM)
 	@Test public final void aParameterWithABackslashIsInsertedAsItIs() {
 		String formatted = stringDatabase.getFormattedString("MessageResourceNotExists.Text", "C:\\nets\\a.pgmx");

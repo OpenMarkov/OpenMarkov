@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * After «Reset values» the learning window has no dataset, so «Learn» is disabled (error 217).
+ * After «Reset values» the learning window has no dataset, so «Learn» is disabled.
  *
  * @author Manuel Arias
  */

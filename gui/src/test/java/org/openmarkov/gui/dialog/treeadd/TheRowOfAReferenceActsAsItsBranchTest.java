@@ -39,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The tree of C asks for A: «a0», with the label «L», ends in a table, and «a1» references «L», so the tree shows the
- * row «L» under «a1». A double click and a right click on that row act as on «a1» (error 551).
+ * row «L» under «a1». A double click and a right click on that row act as on «a1».
  *
  * @author Manuel Arias
  */

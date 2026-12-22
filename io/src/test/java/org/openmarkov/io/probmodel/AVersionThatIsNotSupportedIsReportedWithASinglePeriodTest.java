@@ -24,8 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * A ProbModelXML file whose version begins as a supported one but is not exactly 0.2.0 or 1.0.0 is refused with the
- * message of the XML validator, which ends with a period; the sentence that shows it added another one (error 588 of
- * the pending list). Now the message ends with a single period, whether the reason ends with one or not.
+ * message of the XML validator. The message ends with a single period, whether the reason ends with one or not.
  *
  * @author Manuel Arias
  */

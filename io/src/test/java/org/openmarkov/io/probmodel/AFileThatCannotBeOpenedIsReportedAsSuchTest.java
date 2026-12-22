@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assumptions.assumeFalse;
 
 /**
  * A network file that is not there, or cannot be read, is reported as a file that cannot be opened, with the reason,
- * and not as a badly structured file (error 392).
+ * and not as a badly structured file.
  *
  * @author Manuel Arias
  */

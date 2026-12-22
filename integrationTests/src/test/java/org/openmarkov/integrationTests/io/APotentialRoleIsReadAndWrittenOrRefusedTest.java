@@ -33,8 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * The reader of format 0.2 refuses a potential role that does not exist, naming the node, and the writer of that format
- * refuses a potential without a role, also naming the node, instead of failing with a NullPointerException (error 114
- * of the pending list). The three networks of the repository that had the role «joinProbability» are saved again.
+ * refuses a potential without a role, also naming the node.
  *
  * @author Manuel Arias
  */

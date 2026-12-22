@@ -25,9 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * A node X whose parents are an event E and a chance node Y, with a tree with events or a tree with excluded events.
- * Copying these relations used to give nothing: the copy of the network was left with a node without relation, and
- * the editor of relations, which keeps a copy to compare and to restore, deleted the relation (error 22).
+ * A node X whose parents are an event E and a chance node Y, with a tree with events or a tree with excluded events. A
+ * copy of the network keeps these relations.
  *
  * @author Manuel Arias
  */

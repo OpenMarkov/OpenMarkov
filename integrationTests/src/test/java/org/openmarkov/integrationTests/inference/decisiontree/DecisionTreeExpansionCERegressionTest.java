@@ -69,7 +69,7 @@ class DecisionTreeExpansionCERegressionTest {
 	private static final Offset<Double> MONEY = Offset.offset(1e-4);
 	private static final Offset<Double> RATE = Offset.offset(1e-7);
 
-	/** The example networks of F. J. Díez's course, as he sent them on 2026-10-16. */
+	/** The example networks of F. J. Díez's course. */
 	private static final String EXAMPLES = "networks/decision-tree-examples/";
 
 	@ParameterizedTest(name = "{0} @ profundidad {1}")
@@ -97,10 +97,9 @@ class DecisionTreeExpansionCERegressionTest {
 	}
 
 	/**
-	 * Networks saved for a unicriterion analysis but with a cost and an effectiveness criterion,
-	 * analysed for cost-effectiveness, as the user can choose in the window. The scenario of
-	 * each impossible branch, the result of a test that is not done, has the partition of
-	 * probability zero, on which the new algorithm failed until fc8ee0c.
+	 * Networks saved for a unicriterion analysis but with a cost and an effectiveness criterion, analysed for
+	 * cost-effectiveness, as the user can choose in the window. The scenario of each impossible branch, the result of a
+	 * test that is not done, has the partition of probability zero.
 	 */
 	@ParameterizedTest(name = "{0} @ profundidad {1}, en coste-efectividad")
 	@CsvSource({
@@ -326,12 +325,8 @@ class DecisionTreeExpansionCERegressionTest {
 	}
 
 	/**
-	 * A large asymmetric network, at the depth the plan uses for it. Besides giving the same
-	 * tree, the new algorithm must not be slower than twice the old one: evaluating each leaf
-	 * by expanding it level by level, as the pseudocode says literally, made it three and a
-	 * half times slower here (28 s against 8 s). Its leaves are now decomposed into symmetric
-	 * models, as the old algorithm does, and it takes about three quarters of its time. The
-	 * old one runs first, in a colder virtual machine, so the comparison does not favour it.
+	 * A large asymmetric network. Besides giving the same tree, the new algorithm must not be slower than twice the old
+	 * one. The old one runs first, in a colder virtual machine, so the comparison does not favour it.
 	 */
 	@Test
 	void aLargeNetworkGivesTheSameTreeAboutAsFastAsTheOldAlgorithm() throws Exception {

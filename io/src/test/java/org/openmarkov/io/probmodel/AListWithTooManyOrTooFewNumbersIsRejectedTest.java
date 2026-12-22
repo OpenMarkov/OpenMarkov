@@ -30,9 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A table, the coefficients or the covariance matrix of a regression, or the thresholds of a discretized variable,
- * with more or fewer numbers than it needs, is rejected with a message that names the node and both counts
- * (error 397).
+ * A table, the coefficients or the covariance matrix of a regression, or the thresholds of a discretized variable, with
+ * more or fewer numbers than it needs, is rejected with a message that names the node and both counts.
  *
  * @author Manuel Arias
  */

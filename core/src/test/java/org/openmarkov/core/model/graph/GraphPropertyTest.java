@@ -87,10 +87,8 @@ class GraphPropertyTest {
     }
 
     /**
-     * Adding a link that did not exist and removing it again must leave the graph exactly as it was.
-     * (Adding one that <em>did</em> exist is left out: a graph is allowed to hold duplicate links on
-     * purpose — that is what the {@code DistinctLinks} constraint is there to forbid, when a model
-     * wants it forbidden.)
+     * Adding a link that did not exist and removing it again leaves the graph as it was. Links that did exist are left
+     * out, because a graph may hold duplicate links.
      */
     @Property
     void addingAndThenRemovingALinkLeavesTheGraphAsItWas(@ForAll("linkRecipes") List<Edge> recipe,

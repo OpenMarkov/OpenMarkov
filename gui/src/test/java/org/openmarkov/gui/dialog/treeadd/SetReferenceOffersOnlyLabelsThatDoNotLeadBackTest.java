@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * The tree of C asks for A: «a0» ends in a table and has the label «M»; «a1» has the label «C» and goes on to ask for
  * B, whose «b0» references «M» and whose «b1» ends in a table. «Set reference» offers a branch only the labels that do
- * not lead back to it (error 670).
+ * not lead back to it.
  *
  * @author Manuel Arias
  */

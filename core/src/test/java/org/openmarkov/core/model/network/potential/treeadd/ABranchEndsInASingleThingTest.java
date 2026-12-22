@@ -29,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The tree of C asks for A: «a0» ends in a table and has the label «L», «a1» references it, and «a2» ends in another
- * table. Giving a branch a new end replaces the one it had, so a branch never ends in two things (errors 672 and 673),
- * and a copy of the tree keeps the label of a branch that is a reference (error 671).
+ * table. Giving a branch a new end replaces the one it had, so a branch never ends in two things, and a copy of the
+ * tree keeps the label of a branch that is a reference.
  *
  * @author Manuel Arias
  */

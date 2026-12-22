@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * In the network editor, each step of a drag moves the selected nodes, or grows the selection band, as much as the
- * mouse moved in that step (error 302).
+ * mouse moved in that step.
  *
  * @author Manuel Arias
  */

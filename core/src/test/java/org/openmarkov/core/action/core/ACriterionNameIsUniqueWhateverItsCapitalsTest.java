@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Two criteria cannot have the same name, whatever their capitals and surrounding spaces, but a criterion can be
- * renamed to its own name or to it with other capitals (error 58).
+ * renamed to its own name or to it with other capitals.
  *
  * @author Manuel Arias
  */

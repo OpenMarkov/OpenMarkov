@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * Absorbing a node rewrites the potential of its child. Undoing has to put the old one back.
+ * Absorbing a node rewrites the potential of its child; undoing puts the old one back.
  *
  * @author Manuel Arias
  */

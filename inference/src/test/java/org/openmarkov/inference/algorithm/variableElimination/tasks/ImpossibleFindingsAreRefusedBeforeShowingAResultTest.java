@@ -29,11 +29,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * Disease (absent 0.9, present 0.1) → Result, which copies it without error; Result → Therapy, a decision; and
- * U(Disease, Therapy). The findings Disease = absent and Result = positive have probability zero. The propagation gave
- * its numbers when no chance node was left without a finding, and the window showed an expected utility computed as
- * if they were possible (error 428 of the pending list). Now the propagation always refuses them, and the window asks
- * {@link VEPropagation#refuseImpossibleFindings} before an evaluation, which takes them as any others because the
- * decision tree and other algorithms evaluate scenarios that cannot happen.
+ * U(Disease, Therapy). The findings Disease = absent and Result = positive have probability zero: the propagation
+ * refuses them, and the window asks {@link VEPropagation#refuseImpossibleFindings} before an evaluation, which takes
+ * them as any others because the decision tree and other algorithms evaluate scenarios that cannot happen.
  *
  * @author Manuel Arias
  */

@@ -175,10 +175,7 @@ public class VariableModifyStateTest {
         assertEquals("s2", variable.getStates()[2].getName());
     }
 
-    /**
-     * The renaming rule has a single owner, the variable: a name another state already has is
-     * refused, also through this route, which used to write it without looking.
-     */
+    /** A name another state already has is refused, also through this route. */
     @Test
     public void renameToASiblingNameIsRejectedAndNothingChanges() {
         // stateIndex=0 → "s2"; "s0" belongs to another state.
@@ -196,17 +193,14 @@ public class VariableModifyStateTest {
         assertArrayEquals(new String[]{"s0", "s1", "s2"}, stateNames());
     }
 
-    /** Same guarantee asking the variable directly, which used to refuse the no-op rename. */
+    /** The variable itself accepts the rename that changes nothing. */
     @Test
     public void renameStateToItsOwnNameDirectlyIsAllowed() {
         variable.renameState(variable.getStates()[2], "s2");
         assertArrayEquals(new String[]{"s0", "s1", "s2"}, stateNames());
     }
 
-    /**
-     * The additional properties of a state are stored by state name, so renaming must move them;
-     * this route used to leave them stranded under the old name.
-     */
+    /** The additional properties of a state are stored by state name, so renaming moves them. */
     @Test
     public void renameMovesTheAdditionalPropertiesOfTheState() {
         variable.setStateAdditionalProperty("s2", "color", "red");

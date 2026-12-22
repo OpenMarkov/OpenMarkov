@@ -117,7 +117,7 @@ public class NodeDomainValuesTablePanelTest {
 
 	/**
 	 * The panel of a utility node, built as the dialog builds it, shows the precision of its variable, which opening it
-	 * does not change; and choosing «1» gives the variable that precision (error 263).
+	 * does not change; and choosing «1» gives the variable that precision.
 	 */
 	@Test public void thePrecisionBoxOfAUtilityNodeShowsThePrecisionOfItsVariable() throws Exception {
 		Node twoUnits = utilityNode(2);
@@ -134,7 +134,7 @@ public class NodeDomainValuesTablePanelTest {
 		assertThat(hundredths.getVariable().getPrecision()).isEqualTo(1.0);
 	}
 
-	/** Building the panel of a utility node, as the dialog builds it, edits nothing (error 315). */
+	/** Building the panel of a utility node, as the dialog builds it, edits nothing. */
 	@Test public void thePanelOfAUtilityNodeEditsNothingWhenItIsBuilt() {
 		for (double precision : new double[]{2, 0.01}) {
 			Node node = utilityNode(precision);
@@ -151,7 +151,7 @@ public class NodeDomainValuesTablePanelTest {
 
 	/**
 	 * A precision that is not a finite number, which BigDecimal cannot write, is shown as Java writes it, also in the
-	 * tab of a utility node (error 264).
+	 * tab of a utility node.
 	 */
 	@Test public void aPrecisionThatIsNotAFiniteNumberIsShownAsItIs() throws Exception {
 		assertThat(precisionShownFor(Double.NaN)).isEqualTo("NaN");

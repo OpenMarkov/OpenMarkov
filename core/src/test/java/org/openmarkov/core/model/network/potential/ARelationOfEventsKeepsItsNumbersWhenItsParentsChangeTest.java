@@ -24,10 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Adding or removing a parent, as a link does, left the relations of the networks of events uniform, without their
- * numbers, which the simulation cannot use (error 99 of the pending list). Now they keep them, as a table does: each
- * state of a new parent gets the values the node had, a new event parent those of the first event, and without a
- * parent the values of its first state remain.
+ * The relations of the networks of events keep their numbers when a parent is added or removed, as a table does: each
+ * state of a new parent gets the values the node had, a new event parent those of the first event, and without a parent
+ * the values of its first state remain.
  *
  * @author Manuel Arias
  */

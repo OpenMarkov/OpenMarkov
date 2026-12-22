@@ -37,10 +37,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The life table of an event node, with the probabilities 0.1 from time 0 and 0.2 from time 5. Its box «Use rates»
- * was always disabled, and a file that marked the values as rates was simulated as if they were probabilities (error
- * 100 of the pending list). Now the box can be ticked, the column is titled after what the values are, and the
- * table refuses a value out of range (error 359): a probability must be between 0 and 1, and a rate cannot be below 0.
+ * The life table of an event node, with the probabilities 0.1 from time 0 and 0.2 from time 5. Its box «Use rates» can
+ * be ticked, the column is titled after what the values are, and the table refuses a value out of range: a probability
+ * must be between 0 and 1, and a rate cannot be below 0.
  *
  * @author Manuel Arias
  */

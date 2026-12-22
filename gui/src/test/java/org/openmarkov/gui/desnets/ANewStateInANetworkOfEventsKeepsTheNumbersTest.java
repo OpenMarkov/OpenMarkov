@@ -41,8 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Adding or removing a state of «Sex», a parent of «Ill», in a network of events: the simulation names «Sex» alone, and
- * once its relation is chosen again the results are those of before, a new state behaving as the first one (error 661
- * of the pending list).
+ * once its relation is chosen again the results are those of before, a new state behaving as the first one.
  *
  * @author Manuel Arias
  */

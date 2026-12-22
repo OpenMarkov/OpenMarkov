@@ -25,9 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Drawing a link, restricting it or giving it a revealing state, undoing both and redoing both left the link without
- * the restriction or the revelation: redoing the drawing makes another link, and the edits wrote in the old one (error
- * 27 of the pending list).
+ * Drawing a link, restricting it or giving it a revealing state, undoing both and redoing both leaves the link with the
+ * restriction or the revelation, though redoing the drawing makes another link.
  *
  * @author Manuel Arias
  */

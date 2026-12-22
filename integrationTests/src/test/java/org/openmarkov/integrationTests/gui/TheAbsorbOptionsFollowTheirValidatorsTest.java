@@ -32,8 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The menu of a node offers «Absorb this node» and «Absorb parents» only where the validator of each one accepts the
- * node (error 301). «Absorb this node» no longer follows the rule of issue 513, which asked every parent for a table
- * and so turned it off on the results of DAN-reactor, whose parent is a decision, though they can be absorbed.
+ * node. «Absorb this node» is offered on the results of DAN-reactor, whose parent is a decision.
  *
  * @author Manuel Arias
  */

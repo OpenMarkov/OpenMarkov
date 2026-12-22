@@ -19,9 +19,8 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 
 /**
- * «Only discrete» is the constraint a user switches on in the properties of a network. It used to
- * reject the very variables it is meant to allow, so there is one test per kind of variable, and one
- * for the contradiction between switching it on and checking it afterwards.
+ * «Only discrete» is the constraint a user switches on in the properties of a network. One test per kind of variable,
+ * and one that switches it on and checks it afterwards.
  *
  * @author Manuel Arias
  */
@@ -75,12 +74,7 @@ public class OnlyDiscreteVariablesTest {
 		Assertions.assertTrue(onlyDiscrete.isMetBy(probNet));
 	}
 
-	/**
-	 * The contradiction that made the feature unusable: the edit that switches the constraint on used to
-	 * demand FINITE_STATES, and the constraint itself demanded DISCRETIZED. So it could only be switched
-	 * on over a network of finite-states variables, and the moment it was on it reported every one of
-	 * them as a violation. Switching it on and checking it must agree.
-	 */
+	/** The edit that switches the constraint on and the constraint itself agree on which variables are discrete. */
 	@Test public void switchingTheConstraintOnAndCheckingItAgree() throws DoEditException {
 		ProbNet net = new ProbNet();
 		net.addNode(new Variable("A", 2), NodeType.CHANCE);

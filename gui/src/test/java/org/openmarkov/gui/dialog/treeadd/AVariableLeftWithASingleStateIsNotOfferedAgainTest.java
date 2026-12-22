@@ -26,10 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The tree of X asks first for A, a variable with states or a discretized one. In a branch below, the editor offers
- * A again only if the branches of A above have left it more than one state, and a new subtree of A has the states of
- * the nearest of them. A discretized A used to be offered again under a branch with a single state of it, and adding
- * its subtree died (error 160 of the pending list).
+ * The tree of X asks first for A, a variable with states or a discretized one. In a branch below, the editor offers A
+ * again only if the branches of A above have left it more than one state, and a new subtree of A has the states of the
+ * nearest of them.
  *
  * @author Manuel Arias
  */

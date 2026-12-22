@@ -286,11 +286,8 @@ public class TablePotentialTest {
         assertEquals(1, projected.getVariables().size());
         assertEquals(fsVariable1, projected.getVariables().get(0));
         
-        // Projecting used to return a view over the original table: the same array, with
-        // initialPosition and offsets marking the window that the evidence selects. It now returns
-        // the window itself, in an array of its own - here the two values of the original table
-        // that correspond to fsVariable2 = 1. The test still checks the same two numbers below;
-        // what changed is that they are found at 0 and 1 instead of at 2 and 3.
+        // Projecting returns the window that the evidence selects in an array of its own: here the two values of the
+        // original table that correspond to fsVariable2 = 1.
         double[] tableProjected = projected.getValues();
         assertArrayEquals(new double[]{2.0, 3.0}, tableProjected);
         assertNotSame(tablePotential5.getValues(), tableProjected);

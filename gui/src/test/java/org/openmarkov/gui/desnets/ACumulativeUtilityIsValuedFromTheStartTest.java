@@ -67,7 +67,7 @@ class ACumulativeUtilityIsValuedFromTheStartTest {
         probNet.addLink(illNode, qalyNode, true);
         probNet.addLink(illNode, careNode, true);
         onsetNode.setPotential(new IndicatorPotential(List.of(onset), PotentialRole.CONDITIONAL_PROBABILITY, 20, 1));
-        // A transition table: a plain table does not take «Onset» into account, so the simulation refuses it (error 98)
+        // A transition table: a plain table does not take «Onset» into account, so the simulation refuses it
         TransitionTablePotential illTransition = new TransitionTablePotential(new ArrayList<>(List.of(ill, onset)),
                                                                               PotentialRole.CONDITIONAL_PROBABILITY);
         illTransition.setValues(new double[] { 0, 1 });

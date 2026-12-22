@@ -135,9 +135,8 @@ class AFindingOnANumericNodeTellsAboutItsParentsTest {
     }
 
     /**
-     * N2 is a numeric node with a uniform relation, so it needs a finding. Another numeric finding used to make the
-     * resolution die with an index out of bounds, because the values of the findings were written as the names of
-     * their states, which a numeric finding does not have (error 269 of the pending list).
+     * N2 is a numeric node with a uniform relation, so it needs a finding, and another numeric finding is accepted with
+     * it.
      */
     @Test void anotherNumericFindingDoesNotStopIt() throws Exception {
         ProbNet probNet = network(ExactFunction.class, 3, 7);
@@ -150,7 +149,7 @@ class AFindingOnANumericNodeTellsAboutItsParentsTest {
 
     /**
      * M, a numeric child of the disease, is 3 if it is absent and 7 if it is present; N is normal with mean {M} and
-     * deviation 1. The formula of the mean has to read the number of M: it used to die, as in the test above.
+     * deviation 1. The formula of the mean reads the number of M.
      */
     @Test void aNumericParentGivesItsNumberToAFormula() throws Exception {
         ProbNet probNet = new ProbNet(BayesianNetworkType.getUniqueInstance());
@@ -183,8 +182,7 @@ class AFindingOnANumericNodeTellsAboutItsParentsTest {
 
     /**
      * N is a gamma of shape 0.5 and scale 1 if the disease is absent, whose density is infinite at 0, and of shape 2
-     * and scale 1 if it is present. Observing 0 used to weigh "absent" infinitely and leave the disease as NaN, without
-     * a warning (error 270 of the pending list); now the finding is refused with a message.
+     * and scale 1 if it is present. Observing 0 is refused with a message.
      */
     @Test void aFindingWhereTheDensityIsInfiniteIsRefusedWithAMessage() throws Exception {
         ProbNet probNet = network(GammaFunction.class, 0.5, 1, 2, 1);
@@ -202,9 +200,8 @@ class AFindingOnANumericNodeTellsAboutItsParentsTest {
     }
 
     /**
-     * Parameters that do not make a distribution in one configuration of the parents used to make the resolution die
-     * with an exception of Commons Math, shown as an unexpected error (error 268 of the pending list); now the
-     * finding is refused with a message that says where and which.
+     * If the parameters do not make a distribution in one configuration of the parents, the finding is refused with a
+     * message that says where and which.
      */
     @Test void parametersThatDoNotMakeADistributionAreRefusedWithAMessage() {
         var refused = assertThrows(NonProjectablePotentialException.ParametersAreNotADistribution.class,
@@ -220,8 +217,7 @@ class AFindingOnANumericNodeTellsAboutItsParentsTest {
 
     /**
      * Commons Math refuses a beta whose alpha is not positive only at 0, and one whose beta is not positive only at 1;
-     * elsewhere the finding was refused saying that the beta cannot tell how likely the value is (error 272 of the
-     * pending list).
+     * here the finding is refused at any value.
      */
     @Test void aBetaWithAParameterThatIsNotPositiveIsRefusedWhereverItIsSeen() {
         var refused = assertThrows(NonProjectablePotentialException.ParametersAreNotADistribution.class,
@@ -251,9 +247,8 @@ class AFindingOnANumericNodeTellsAboutItsParentsTest {
     }
 
     /**
-     * N has two parents, A (0.5 / 0.5) and B (0.7 / 0.3), and is 1, 2, 3 or 4 in (a0, b0), (a1, b0), (a0, b1) and
-     * (a1, b1). The configurations of the parents used to be walked wrongly from the second parent on: (a0, b1) was
-     * never asked and took the value of (a1, b1), so N had no value 3 (error 267 of the pending list).
+     * N has two parents, A (0.5 / 0.5) and B (0.7 / 0.3), and is 1, 2, 3 or 4 in (a0, b0), (a1, b0), (a0, b1) and (a1,
+     * b1).
      */
     private ProbNet twoParents() {
         ProbNet probNet = new ProbNet(BayesianNetworkType.getUniqueInstance());

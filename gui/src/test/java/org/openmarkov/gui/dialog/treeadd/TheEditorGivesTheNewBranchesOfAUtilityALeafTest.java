@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * The tree of the utility U asks for A: «a0» goes on to ask for B, with utilities 5 and 7, and «a1» has utility 3. The
  * branches that «Remove subtree», «Add subtree» and «Change variable» create end in a utility of 0, and the tree can
- * still be read as a table (error 675).
+ * still be read as a table.
  *
  * @author Manuel Arias
  */

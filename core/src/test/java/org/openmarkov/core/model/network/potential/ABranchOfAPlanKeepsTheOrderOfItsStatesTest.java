@@ -18,8 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * When several states of a variable lead to the same plan, the branch that joins them lists them in the order of the
- * variable, and writes them apart. They came in the order of a HashSet, and the plan of DAN-reactor said «Result of
- * test = excellentgood» (error 360 of the pending list).
+ * variable, and writes them apart. the plan of DAN-reactor said «Result of test = excellentgood».
  *
  * @author Manuel Arias
  */

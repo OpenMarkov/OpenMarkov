@@ -29,9 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * In the panel of a regression, the cell of each coefficient lies within the part of the table that is shown. The
- * table used to sit inside a second scroll pane narrower than itself, and the numbers, aligned to the right, were out
- * of sight.
+ * In the panel of a regression, the cell of each coefficient lies within the part of the table that is shown.
  *
  * @author Manuel Arias
  */

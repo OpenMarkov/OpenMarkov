@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The «Open» dialog returns the chosen file without reading it, so the reader is the one that reports what is wrong
- * with a file that is not a valid network (error 391).
+ * with a file that is not a valid network.
  *
  * @author Manuel Arias
  */

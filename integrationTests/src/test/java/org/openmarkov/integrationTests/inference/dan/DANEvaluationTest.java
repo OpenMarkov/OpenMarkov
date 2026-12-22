@@ -204,14 +204,10 @@ public abstract class DANEvaluationTest extends NetworkEvaluationInferenceTest {
     
     
     /**
-     * The expected value is settled by hand, outside OpenMarkov, from the tables in the file:
-     * NCExp is a noisy-OR with leak 0.99/0.01, so going to the club is worth
-     * 10*(1 - 0.16*0.22*0.99) - 10*(0.16*0.22*0.99) = 9.30304; watching TV is worth +10 when
-     * TV is good and -10 when bad; and choosing after observing TV gives
-     * 0.15*10 + 0.85*9.30304 = 9.407584. The 8.1632 this test used to expect - with a TODO
-     * saying its author did not know the right value - was the output of the decision tree
-     * algorithm while the projection of an ICI model came out headed by the wrong variable
-     * and a parent's distribution was overwritten along the way.
+     * The expected value is settled by hand, outside OpenMarkov, from the tables in the file: NCExp is a noisy-OR with
+     * leak 0.99/0.01, so going to the club is worth 10*(1 - 0.16*0.22*0.99) - 10*(0.16*0.22*0.99) = 9.30304; watching
+     * TV is worth +10 when TV is good and -10 when bad; and choosing after observing TV gives 0.15*10 + 0.85*9.30304 =
+     * 9.407584.
      */
     @Test public void testDANDatingAskNo()
             throws
@@ -230,17 +226,8 @@ public abstract class DANEvaluationTest extends NetworkEvaluationInferenceTest {
     
     
     /**
-     * Not asking is optimal here, so the full problem is worth exactly what the network
-     * restricted to "ask = no" is worth: 9.407584, settled by hand in testDANDatingAskNo.
-     * <p>
-     * This used to give 0.0, and the diagnosis is worth keeping: instantiating Ask?=no removed
-     * the whole club-and-TV side of the model, because the pruning cascade asked "does another
-     * decision still reach this decision?" on a half-dismantled copy - the same loop had removed
-     * the link that answered yes - so the answer depended on the order in which the links
-     * happened to be iterated. With that fixed, the decision tree algorithm still gave 8.1632
-     * because projecting the noisy-OR of NCExp returned a table headed by a parent instead of
-     * by the conditioned variable, and the next instantiation attributed it to the parent's
-     * node, overwriting that parent's distribution.
+     * Not asking is optimal here, so the full problem is worth exactly what the network restricted to "ask = no" is
+     * worth: 9.407584, settled by hand in testDANDatingAskNo.
      */
     @Test
     public void testDANDating()

@@ -27,8 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Asked to go to the inference mode, a network that breaks the constraints of its type stays in the edition mode, and
- * the message says which constraint it breaks (error 37 of the pending list). No algorithm accepts it, and the message
- * would have said only that there was no algorithm for the network.
+ * the message says which constraint it breaks.
  *
  * @author Manuel Arias
  */

@@ -19,9 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Adding an event node, as pasting one does, to a network that does not admit them is refused naming the node. The
- * message named the node to be added, which did not exist yet, and said «>>> eventNode is null <<<» (error 178 of
- * the pending list).
+ * Adding an event node, as pasting one does, to a network that does not admit them is refused naming the node.
  *
  * @author Manuel Arias
  */

@@ -38,7 +38,7 @@ class CaseDatabaseTest {
 		Assertions.assertEquals(1, database.getState(1, 0));
 	}
 
-	/** B1: what the caller does with its own array afterwards must not reach the database. */
+	/** What the caller does with its own array afterwards does not reach the database. */
 	@Test final void theCasesGivenToTheConstructorAreCopied() {
 		int[][] cases = { { 0, 0 }, { 1, 1 } };
 		CaseDatabase database = new CaseDatabase(List.of(CaseDatabaseTest.RAIN, CaseDatabaseTest.WET), cases);
@@ -48,11 +48,7 @@ class CaseDatabaseTest {
 		Assertions.assertEquals(0, database.getState(0, 0));
 	}
 
-	/**
-	 * B3/B4: a row with a number of values other than the number of variables leaves the database with
-	 * no defined shape. It used to be accepted, and only blew up later, when copying it: a short row
-	 * threw ArrayIndexOutOfBoundsException and a long one lost its extra values in silence.
-	 */
+	/** A row with a number of values other than the number of variables is refused. */
 	@Test final void aCaseWithTheWrongNumberOfValuesIsRefused() {
 		List<Variable> twoVariables = List.of(CaseDatabaseTest.RAIN, CaseDatabaseTest.WET);
 
@@ -100,9 +96,8 @@ class CaseDatabaseTest {
 	}
 
 	/**
-	 * B2: Variable does not define equality by value, so looking a column up by variable means looking
-	 * it up by identity. A variable of the same name read from somewhere else does not match — which is
-	 * why getCases(String) exists.
+	 * Variable does not define equality by value, so a column is looked up by the identity of its variable;
+	 * getCases(String) looks it up by name.
 	 */
 	@Test final void aColumnIsFoundByIdentityByVariableAndByNameByName() {
 		CaseDatabase database = CaseDatabaseTest.database();
@@ -118,7 +113,7 @@ class CaseDatabaseTest {
 	// What can be changed, and what cannot
 	// -----------------------------------------------------------------------
 
-	/** B1: adding or removing a variable would leave more columns than variables, so it is refused. */
+	/** Adding or removing a variable would leave more columns than variables, so it is refused. */
 	@Test final void theListOfVariablesCannotBeModifiedThroughTheGetter() {
 		List<Variable> variables = CaseDatabaseTest.database().getVariables();
 

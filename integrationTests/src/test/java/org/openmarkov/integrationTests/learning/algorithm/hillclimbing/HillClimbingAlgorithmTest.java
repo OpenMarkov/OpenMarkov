@@ -42,9 +42,6 @@ public class HillClimbingAlgorithmTest {
 	@BeforeEach public void setUp() throws EmptyDatabaseException, java.io.IOException,
 			org.openmarkov.core.exception.ParsingSourceException {
 
-		// This database used to be read from Elvira's .dbc format, whose reader is not exported by
-		// the io module and is no longer maintained. It was converted once, with OpenMarkov's own
-		// code, to CSV, which is what the other learning tests read.
 		CaseDatabase database = new CSVDataBaseIO().load(new File(getClass().getResource(dbFilename).getFile()));
 		learned = new ProbNet();
 		for (Variable variable : database.getVariables()) {
@@ -105,14 +102,7 @@ public class HillClimbingAlgorithmTest {
 		Assertions.assertFalse(nodeC.isParent(nodeF));
 		Assertions.assertFalse(nodeD.isParent(nodeF));
 		Assertions.assertFalse(nodeE.isParent(nodeF));
-		// The expected values below are the previous ones read backwards, and that is the whole
-		// change. The database used to come from Elvira's .dbc, which declared each variable's
-		// states as (presente, ausente); read from CSV they come out as (ausente, presente), so
-		// every binary variable's index flips and a table over n of them is indexed in reverse.
-		// Nothing else moved: every structural assertion above passes untouched, and each of the
-		// six tables came out as the exact reverse of what it was, which is what confirms the
-		// conversion kept the data intact rather than changing what was learned.
-		// chek the CPTs
+		// Check the CPTs. The states of each binary variable are (ausente, presente).
 		TablePotential aGivenBDPotential = (TablePotential) nodeA.getPotentials().get(0);
 		List<Variable> aGivenBDVariables = Arrays.asList(variableA, variableB, variableD);
 		aGivenBDPotential = (TablePotential) aGivenBDPotential.reorder(aGivenBDVariables);

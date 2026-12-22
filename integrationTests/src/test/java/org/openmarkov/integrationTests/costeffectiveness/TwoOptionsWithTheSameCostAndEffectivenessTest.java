@@ -20,7 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The options «no» and «yes» of a decision cost nothing and have no effect, so their results are equal. The frontier
- * must name the option the analysis chose (error 84).
+ * must name the option the analysis chose.
  *
  * @author Manuel Arias
  */

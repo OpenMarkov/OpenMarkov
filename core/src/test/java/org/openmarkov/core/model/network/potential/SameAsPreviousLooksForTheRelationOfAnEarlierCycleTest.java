@@ -26,9 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * «Same as previous» takes the relation of the same variable in an earlier cycle. Looking for it used to break when an
- * earlier cycle did not have the variable, or its node had no relation, as with a treatment that starts in cycle 1
- * (error 70).
+ * «Same as previous» takes the relation of the same variable in an earlier cycle, also when some earlier cycle does not
+ * have the variable, or its node has no relation, as with a treatment that starts in cycle 1.
  *
  * @author Manuel Arias
  */

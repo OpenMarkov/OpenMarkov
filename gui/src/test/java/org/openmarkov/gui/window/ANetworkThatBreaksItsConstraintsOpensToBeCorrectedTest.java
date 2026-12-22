@@ -40,10 +40,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A file may hold a network that breaks the constraints of its type, a cycle in a Bayesian network say. It opened
- * without a warning (error 37 of the pending list), and then pasting, changing the type of a node and inverting a link
- * were always refused, with a message about the cycle that was already there (error 31). Now it opens with a warning
- * that says where it breaks them, so that it can be corrected, and an edit is refused only for what it breaks.
+ * A file may hold a network that breaks the constraints of its type, a cycle in a Bayesian network say. It opens with a
+ * warning that says where it breaks them, so that it can be corrected, and an edit is refused only for what it breaks.
  *
  * @author Manuel Arias
  */

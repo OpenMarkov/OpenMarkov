@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 /**
  * A folded branch shows the text of its leaf cut to 20 visible characters: a short leaf, such as «A = no», is shown
- * whole and the editor of its tree opens (error 553).
+ * whole and the editor of its tree opens.
  *
  * @author Manuel Arias
  */

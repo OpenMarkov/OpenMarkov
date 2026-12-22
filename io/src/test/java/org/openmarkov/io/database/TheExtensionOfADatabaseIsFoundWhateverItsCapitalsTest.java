@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * The reader and the writer of a case database are found whatever the capitals of the extension of the file, and
- * asking for one that does not exist says which of the two is missing (error 417).
+ * The reader and the writer of a case database are found whatever the capitals of the extension of the file, and asking
+ * for one that does not exist says which of the two is missing.
  *
  * @author Manuel Arias
  */

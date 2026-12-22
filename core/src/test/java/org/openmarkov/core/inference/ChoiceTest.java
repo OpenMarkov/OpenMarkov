@@ -248,10 +248,10 @@ class ChoiceTest {
     }
 
     // -----------------------------------------------------------------------
-    // Defensive copies and the guarded comparison (P5 of the inference report)
+    // Defensive copies and the guarded comparison
     // -----------------------------------------------------------------------
 
-    /** The constructor used to keep the very array it received: mutating it from outside mutated the choice. */
+    /** Mutating the array given to the constructor does not change the choice. */
     @Test
     void theConstructorCopiesTheArrayItReceives() {
         int[] vals = {0, 2};
@@ -262,7 +262,7 @@ class ChoiceTest {
         assertEquals(0, c.getValues()[0], "The choice changed when the caller's array changed");
     }
 
-    /** getValues() used to hand out the internal array: mutating it mutated the choice. */
+    /** Mutating the array that getValues() returns does not change the choice. */
     @Test
     void getValuesHandsOutACopy() {
         Choice c = new Choice(dec, new int[]{0, 2});

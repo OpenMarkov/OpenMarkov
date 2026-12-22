@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * A network of events simulated for 10 years: «Care» costs 1200 a year and «Surgery» costs 1000 once, at year 5. Both
- * have a discount of 3 %. The same model written in years or in months gives the same discounted costs (error 744).
+ * have a discount of 3 %. The same model written in years or in months gives the same discounted costs.
  *
  * @author Manuel Arias
  */

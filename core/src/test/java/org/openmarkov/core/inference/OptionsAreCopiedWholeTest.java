@@ -50,7 +50,7 @@ class OptionsAreCopiedWholeTest {
 				() -> assertEquals(true, copy.isTextualLog(), "textualLog"));
 	}
 
-	/** {@code clone()} delegates on the copy constructor, so it lost the same ones. */
+	/** {@code clone()} keeps the same options as the copy constructor. */
 	@Test
 	void cloningTheMonteCarloOptionsKeepsTheSameFields() {
 		MonteCarloOptions original = new MonteCarloOptions();

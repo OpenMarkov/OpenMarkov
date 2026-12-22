@@ -103,9 +103,7 @@ public class UndoRestoresTheNetworkTest {
                 "These edits have neither a case nor an entry in WITHOUT_A_CASE: " + unaccounted);
     }
 
-    /**
-     * Nothing is declared twice, and nothing is declared that no longer exists.
-     */
+    /** Nothing is declared twice, and everything declared exists. */
     @Tag(TestSpeed.FAST)
     @Test public void theDeclarationsMatchTheEditsThatExist() {
         List<String> cased = cases().stream()

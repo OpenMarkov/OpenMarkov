@@ -26,8 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * A file with a NaN or an infinite among the numbers of a relation, a table, a fixed value or a parameter of an
- * uncertain value, is not opened, and the message names the node (option chosen by Manuel Arias). It used to be opened
- * without a warning, and the results were zeros or minus infinity (error 398 of the pending list).
+ * uncertain value, is not opened, and the message names the node.
  *
  * @author Manuel Arias
  */

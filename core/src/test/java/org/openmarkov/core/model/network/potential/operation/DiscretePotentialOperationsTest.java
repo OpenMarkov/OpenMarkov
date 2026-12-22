@@ -585,15 +585,8 @@ public class DiscretePotentialOperationsTest {
     }
     
     /**
-     * Summing out the disease must leave a utility that still depends on the therapy.
-     * <p>
-     * This used to be disabled blaming the way SumOutVariable partitions its input between
-     * probability and utility potentials. That partition is fine: it asks each potential
-     * {@code isAdditive()}, which is {@code criterion != null}. What was wrong was how this test
-     * built its input. It used a helper that reached inside an ExactDistrPotential for the raw
-     * wrapped table, and it is the projection - ExactDistrPotential.tableProject - that copies the
-     * criterion over from the utility node. Without it every utility looked like a probability, so
-     * no utility came out at all. Projecting the way the application does fixes it.
+     * Summing out the disease leaves a utility that still depends on the therapy. The potentials are projected as the
+     * application does, which gives each utility the criterion of its node.
      */
     @Test
     public void testSumOutVariable2() throws NonProjectablePotentialException {
@@ -883,12 +876,7 @@ public class DiscretePotentialOperationsTest {
         assertEquals(3, ch.getNumValues(), "All three tied states must be recorded");
     }
 
-    /**
-     * A decision has no probability potential of its own, and the way to say that is the constant 1,
-     * not a null. A null used to travel into the list that multiply() walks and come out three
-     * frames deeper as a NullPointerException on TablePotential.getCriterion(), which named neither
-     * the argument nor the caller.
-     */
+    /** A decision has no probability potential of its own; the constant 1 says so, and a null is refused. */
     @Test
     public void maxOutVariableSaysSoWhenTheProbabilityIsNull() {
         ProbNet perfectKnowledge = OperationsIDFactory.createPerfectKnowledge();
@@ -910,8 +898,8 @@ public class DiscretePotentialOperationsTest {
         Variable therapy = perfectKnowledge.getVariable("Therapy");
         List<Potential> potentials = perfectKnowledge.getPotentials(therapy);
         List<TablePotential> tablePotentials = projectToTable(potentials, perfectKnowledge);
-        // No probability potential for a decision means the constant 1, which is what decision
-        // variable elimination passes; a null used to reach multiply() and fail there.
+        // No probability potential for a decision means the constant 1, which is what decision variable elimination
+        // passes.
         TablePotential unityProbability = DiscretePotentialOperations.createUnityProbabilityPotential();
         TablePotential utility = (new MaxOutVariable(therapy, unityProbability, tablePotentials)).getUtility();
         

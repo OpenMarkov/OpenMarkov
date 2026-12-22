@@ -19,10 +19,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * The risk of revision of a prosthesis is a Weibull hazard on the age, which is its time variable, the sex and the
- * type of prosthesis. Pasting the node with its parents copies the relation and replaces each of its variables by
- * the pasted one; the time variable, which the relation keeps apart, stayed the one of the original, so the pasted
- * relation could not be computed (error 257 of the pending list).
+ * The risk of revision of a prosthesis is a Weibull hazard on the age, which is its time variable, the sex and the type
+ * of prosthesis. Pasting the node with its parents replaces each variable of the relation, the time variable included,
+ * by the pasted one.
  *
  * @author Manuel Arias
  */

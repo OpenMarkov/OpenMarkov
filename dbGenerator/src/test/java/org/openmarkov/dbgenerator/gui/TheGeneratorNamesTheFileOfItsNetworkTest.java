@@ -80,7 +80,7 @@ class TheGeneratorNamesTheFileOfItsNetworkTest {
         new PGMXWriter_1_0().write(fromFile.getPath(), network, List.of());
         File broken = Files.writeString(folder.resolve("broken.pgmx"), "This is not a network").toFile();
         SwingUtilities.invokeAndWait(() -> {
-            // On the Swing thread, as every Swing component: built outside, it failed once inside Swing (error 449)
+            // On the Swing thread, as every Swing component
             AnsweringChooser chooser = new AnsweringChooser();
             DBGeneratorGUI window = new DBGeneratorGUI(MainGUI.INSTANCE, MainPanel.getCurrentProbNet());
             try {

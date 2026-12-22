@@ -36,12 +36,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 /**
- * Pasting the nodes of a discrete-event simulation network. The pasted relations kept looking
- * inside for the variables of the original nodes, so every pasted node answered as if each of its
- * parents were in its first state (error 21 of the pending list).
- *
- * <p>The network: a therapy and the sex decide when the onset happens; the onset makes the patient
- * ill; death comes after the onset or after a checkup, sooner if ill; and being ill has a cost.
+ * Pasting the nodes of a discrete-event simulation network: each pasted node answers as its original.
+ * <p>
+ * The network: a therapy and the sex decide when the onset happens; the onset makes the patient ill; death comes after
+ * the onset or after a checkup, sooner if ill; and being ill has a cost.
  */
 public class PastedEventNodesAnswerLikeTheOriginalsTest {
 

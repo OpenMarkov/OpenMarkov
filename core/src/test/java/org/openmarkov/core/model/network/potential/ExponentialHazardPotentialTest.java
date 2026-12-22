@@ -21,10 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
  */
 class ExponentialHazardPotentialTest {
 
-    /**
-     * The three-argument constructor used to throw its coefficients away and store null, which
-     * blew up on the first projection.
-     */
+    /** The three-argument constructor keeps its coefficients. */
     @Test
     void coefficientsGivenToTheThreeArgumentConstructorAreKept() {
         double[] coefficients = {0.3};

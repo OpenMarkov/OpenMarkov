@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * In the network editor, in edition mode, Alt+click on a decision without an imposed policy opens the dialog of its
- * policy, as the menus do; it used to open the dialog of its relation, which failed (error 210).
+ * policy, as the menus do.
  *
  * @author Manuel Arias
  */

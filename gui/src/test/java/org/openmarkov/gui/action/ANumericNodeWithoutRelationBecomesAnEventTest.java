@@ -20,10 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * In a network of events, turning into an event a numeric node without relation, such as a numeric decision whose
- * policy has been removed, ended in an unexpected error and left the node half changed, an event with one state, out
- * of the history (error 28 of the pending list). Now it becomes an event with its relation by default, and undoing it
- * gives the decision back.
+ * In a network of events, a numeric node without relation, such as a numeric decision whose policy has been removed,
+ * can become an event, with its relation by default; undoing it gives the decision back.
  *
  * @author Manuel Arias
  */

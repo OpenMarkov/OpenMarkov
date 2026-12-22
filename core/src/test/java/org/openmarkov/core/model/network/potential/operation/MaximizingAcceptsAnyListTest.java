@@ -14,9 +14,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The maximization takes the potentials as a {@code List}, so it must work with any of them
- * and not only with an {@code ArrayList}. It used to cast the argument to {@code ArrayList},
- * so a read-only list broke it at run time.
+ * The maximization takes the potentials in any {@code List}, read-only ones included.
  *
  * @author Manuel Arias
  */

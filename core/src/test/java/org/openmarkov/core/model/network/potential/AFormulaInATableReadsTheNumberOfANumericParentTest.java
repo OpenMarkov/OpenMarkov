@@ -19,10 +19,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 /**
- * The probability that a person smokes is 1 - {Age}/100 for "no" and {Age}/100 for "yes". The formulas of the table
- * have to be worked out with the number observed for the age: the values of the findings were written as the names
- * of their states, which a numeric finding does not have, and the table died with an index out of bounds (error 269
- * of the pending list).
+ * The probability that a person smokes is 1 - {Age}/100 for "no" and {Age}/100 for "yes": the formulas of the table are
+ * worked out with the number observed for the age.
  *
  * @author Manuel Arias
  */

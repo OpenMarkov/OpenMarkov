@@ -170,10 +170,7 @@ class AmuaDTWriterTest {
     }
 
 
-    /**
-     * The network declares the effectiveness before the cost: each value must go to the dimension named after it
-     * (error 195).
-     */
+    /** The network declares the effectiveness before the cost: each value must go to the dimension named after it. */
     @Test
     void ceValuesFollowTheOrderOfTheDimensions() throws Exception {
         assertLeafValuesInOrder(effectivenessFirstDimensions(), List.of("5", "50"), List.of("8", "0"));
@@ -210,7 +207,7 @@ class AmuaDTWriterTest {
     /**
      * A chance node with three branches of 1/3 and a leaf with an effectiveness of 0.000001. Amua reads each number
      * with Double.parseDouble and requires the probabilities of the branches to add up to exactly one, unless one of
-     * them is "C", the complement; then the others must add up to one at most (error 198).
+     * them is "C", the complement; then the others must add up to one at most.
      */
     private Document thirdsAndATinyEffectiveness() throws Exception {
         AmuaDTCENode root = ceNode("RootNode", DECISION, 0);

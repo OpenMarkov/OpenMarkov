@@ -34,8 +34,7 @@ import java.util.stream.IntStream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Changing in the settings the number of recent networks shows at once that many in «Open recent network...»
- * (error 446).
+ * Changing in the settings the number of recent networks shows at once that many in «Open recent network...».
  *
  * @author Manuel Arias
  */

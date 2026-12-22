@@ -47,7 +47,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * In an influence diagram, the tree of C asks for A: «a0» goes on to ask for N, numeric from 0 to 10, with the branches
  * [0, 5) and [5, 10]; «a1» ends in a table and has the label «L»; «a2» references «L». The decision D has an imposed
  * policy, a tree on A whose «a0» has the label «P» and whose «a1» and «a2» reference it. Each test breaks the tree in
- * the network or in its file, and the reader refuses it with a message that names the node (errors 677 to 680).
+ * the network or in its file, and the reader refuses it with a message that names the node.
  *
  * @author Manuel Arias
  */

@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * In the box «Measures», the label «Classification variable» is enabled exactly when the list next to it is: after
- * the box is enabled, and when «Predictive capacity» is ticked or unticked (error 216).
+ * In the box «Measures», the label «Classification variable» is enabled exactly when the list next to it is: after the
+ * box is enabled, and when «Predictive capacity» is ticked or unticked.
  *
  * @author Manuel Arias
  */

@@ -30,8 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The selector of the type of relation shows readable names instead of the names written in the files, such as
- * «ProbTable» or «UnivariateDistr» (error 179 of the pending list), and every relation has its text, so that the
- * selector never shows the name written in the files.
+ * «ProbTable» or «UnivariateDistr», and every relation has its text, so that the selector never shows the name written
+ * in the files.
  *
  * @author Manuel Arias
  */

@@ -30,11 +30,7 @@ class MutabilityKindTest {
 		int age;
 	}
 
-	/**
-	 * The example the package documentation itself gives of exterior mutable. It used to be reported as
-	 * immutable: the check asked about the type of the field, and a primitive type answered "nothing to
-	 * see here" before anyone looked at whether the field was final.
-	 */
+	/** The example the package documentation gives of exterior mutable: a primitive field that is not final. */
 	@Test final void aFieldThatIsNotFinalStopsExteriorImmutability() {
 		Mutability mutability = MutabilityKind.EXTERIOR.mutabilityOf(NonFinalPrimitive.class);
 
@@ -73,7 +69,7 @@ class MutabilityKindTest {
 		@ConsiderFieldAsExteriorImmutable int age;
 	}
 
-	/** The exemption annotation now waives the check its name refers to; it used to waive the other one. */
+	/** The exemption annotation waives the check its name refers to. */
 	@Test final void anExemptedFieldDoesNotStopExteriorImmutability() {
 		Assertions.assertTrue(MutabilityKind.EXTERIOR.mutabilityOf(Exempted.class).isImmutable());
 	}

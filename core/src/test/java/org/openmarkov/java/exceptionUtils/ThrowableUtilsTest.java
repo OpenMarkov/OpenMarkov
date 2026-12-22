@@ -33,9 +33,8 @@ public class ThrowableUtilsTest {
     }
 
     /**
-     * The language forbids an error being its own cause, but not a cycle of two; walking one
-     * never ended. The walk now closes on the first already-visited link, and the last new one
-     * plays the root.
+     * The language forbids an error being its own cause, but not a cycle of two. The walk closes on the first link
+     * already visited, and the last new one plays the root.
      */
     @Test
     public void flattenEndsEvenIfTheCausesFormACycle() {
@@ -49,10 +48,8 @@ public class ThrowableUtilsTest {
     }
 
     /**
-     * A transfer moves, it does not copy: the target ends up with the merged trace and the source
-     * is deliberately left with none, so that a printed error carries its information in one
-     * place instead of repeated in every layer. Decision of 29 July 2026: documented, not
-     * changed; this pins the whole contract, the half that was written and the half that was not.
+     * A transfer moves, it does not copy: the target ends up with the merged trace and the source with none, so that a
+     * printed error carries its information in one place.
      */
     @Test
     public void transferringMovesTheTraceAndEmptiesTheSource() {

@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * A node that a branch rules out is worth zero in the nodes that combine utilities (error 200).
+ * A node that a branch rules out is worth zero in the nodes that combine utilities.
  *
  * @author Manuel Arias
  */

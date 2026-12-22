@@ -43,8 +43,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * The tree of C asks for A, and each branch ends in a table. In the read-only window, as the inference mode opens it,
- * the entries of «Add subtree» and «Change variable» do not change the tree, and a double click shows a leaf in a window
- * that does not let it change (error 550).
+ * the entries of «Add subtree» and «Change variable» do not change the tree, and a double click shows a leaf in a
+ * window that does not let it change.
  *
  * @author Manuel Arias
  */

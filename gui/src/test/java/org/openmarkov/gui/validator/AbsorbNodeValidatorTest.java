@@ -121,7 +121,7 @@ class AbsorbNodeValidatorTest {
 
     /**
      * A parent does not need a table of its own: the result of a reactor, child of the decision of building it, can be
-     * absorbed, though the menu used to turn the option off because a decision has no table (error 301).
+     * absorbed, though a decision has no table.
      */
     @Test
     void aChanceNodeWhoseParentIsADecisionCanBeAbsorbed() {
@@ -138,7 +138,7 @@ class AbsorbNodeValidatorTest {
 
     /**
      * Absorbing turns the relations of the node and of its utilities into tables, which a numeric variable cannot be
-     * in: a numeric parent of the node, or another numeric parent of its utility, makes absorbing fail (error 301).
+     * in: a numeric parent of the node, or another numeric parent of its utility, makes absorbing fail.
      */
     @Test
     void aNumericVariableInTheRelationsThatAreJoinedPreventsAbsorbing() {

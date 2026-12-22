@@ -36,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Moving a state of a node of DES-illness.pgmx with the buttons of the Domain tab puts the numbers of the event
- * relations of the node and of its children in the new order too, so each number stays with its state (error 503).
+ * relations of the node and of its children in the new order too, so each number stays with its state.
  *
  * @author Manuel Arias
  */

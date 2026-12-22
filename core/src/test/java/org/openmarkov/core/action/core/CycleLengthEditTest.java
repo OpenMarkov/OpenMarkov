@@ -16,7 +16,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Changing the cycle length of a network is undone like any other edit (error 73).
+ * Changing the cycle length of a network is undone like any other edit.
  *
  * @author Manuel Arias
  */

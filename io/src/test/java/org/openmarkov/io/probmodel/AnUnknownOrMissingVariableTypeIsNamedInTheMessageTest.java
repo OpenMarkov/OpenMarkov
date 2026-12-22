@@ -27,8 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A variable whose type does not exist, or that has no type, is rejected with a message that names its node
- * (error 395).
+ * A variable whose type does not exist, or that has no type, is rejected with a message that names its node.
  *
  * @author Manuel Arias
  */

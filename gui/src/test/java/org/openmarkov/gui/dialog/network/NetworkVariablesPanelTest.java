@@ -80,8 +80,7 @@ class NetworkVariablesPanelTest {
     }
 
     /**
-     * The domains of the user go ahead of the catalogue's ones, which used to shift the chosen
-     * entry: the panel showed a domain that was not the one the network had.
+     * The domains of the user go ahead of the catalogue's ones, and the panel shows the domain that the network has.
      */
     @Test
     void theDomainsOfTheUserDoNotShiftTheChosenOne() {

@@ -43,8 +43,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The sensitivity analysis of a network without decisions opens, with the global scope, instead of ending in an
- * unexpected error; and an analysis that is made for a decision says that the network has none (error 92).
+ * The sensitivity analysis of a network without decisions opens, with the global scope; and an analysis that is made
+ * for a decision says that the network has none.
  *
  * @author Manuel Arias
  */

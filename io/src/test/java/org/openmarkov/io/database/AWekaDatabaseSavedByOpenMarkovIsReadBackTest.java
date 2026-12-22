@@ -25,8 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A case database saved in the format of Weka is read back with the same variables, states and cases (errors 122
- * and 123).
+ * A case database saved in the format of Weka is read back with the same variables, states and cases.
  *
  * @author Manuel Arias
  */
@@ -77,7 +76,7 @@ class AWekaDatabaseSavedByOpenMarkovIsReadBackTest {
         assertSame(saved, saveAndRead(saved));
     }
 
-    /** They are written as Weka writes them, so a line break does not cut the case in two (error 248). */
+    /** They are written as Weka writes them, so a line break does not cut the case in two. */
     @Test
     void namesWithTabsLineBreaksAndTheOtherCharactersThatWekaEscapesAreReadBack() throws Exception {
         CaseDatabase saved = new CaseDatabase(
@@ -89,7 +88,7 @@ class AWekaDatabaseSavedByOpenMarkovIsReadBackTest {
         assertTrue(text.contains("{'50\\% \\\"rate\\\"','a\\tb','two\\nlines','carriage\\rreturn','r\\u001Es'}"), text);
     }
 
-    /** A state whose name is empty is written '' and read back (error 246). */
+    /** A state whose name is empty is written '' and read back. */
     @Test
     void aStateWithAnEmptyNameIsReadBack() throws Exception {
         CaseDatabase saved = new CaseDatabase(List.of(new Variable("A", "x", "y"), new Variable("B", "", "z")),

@@ -30,9 +30,9 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * A and B are parents of X, whose relation is a tree: it asks for B, and «b0» goes on to ask for A. Replacing the states
- * «no, yes» of A with a standard domain of two states, «absent, present», gives the branches on A the new state at the
- * same position, as a table keeps its numbers by position (error 669).
+ * A and B are parents of X, whose relation is a tree: it asks for B, and «b0» goes on to ask for A. Replacing the
+ * states «no, yes» of A with a standard domain of two states, «absent, present», gives the branches on A the new state
+ * at the same position, as a table keeps its numbers by position.
  *
  * @author Manuel Arias
  */

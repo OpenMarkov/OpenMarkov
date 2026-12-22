@@ -71,7 +71,7 @@ class ANumberOfCasesThatIsNotValidIsRefusedBeforeAskingWhereToSaveTest {
         AtomicReference<NetworkEditorPanel> tab = new AtomicReference<>();
         AtomicReference<DBGeneratorGUI> window = new AtomicReference<>();
         SwingUtilities.invokeAndWait(() -> {
-            // On the Swing thread, as every Swing component (error 449)
+            // On the Swing thread, as every Swing component
             JFileChooser cancelling = new JFileChooser() {
                 @Override public int showSaveDialog(Component parent) {
                     asked.incrementAndGet();

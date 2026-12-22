@@ -19,8 +19,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * An influence diagram with the link P → X, where X was created as a decision. A copy of X, as the view of the table of
- * a canonical model makes, must be found in the network as X is. It used to have another hash code once the type of X
- * had changed, so the network gave it no parents (error 166).
+ * a canonical model makes, must be found in the network as X is.
  *
  * @author Manuel Arias
  */

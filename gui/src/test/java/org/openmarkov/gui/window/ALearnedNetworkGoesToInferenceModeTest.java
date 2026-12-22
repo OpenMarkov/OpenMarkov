@@ -27,8 +27,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * A network opened in a tab as the learning window opens the network it has learned goes to the inference mode with
- * the button of the working mode, also when no other network is open (error 487 of the pending list).
+ * A network opened in a tab as the learning window opens the network it has learned goes to the inference mode with the
+ * button of the working mode, also when no other network is open.
  *
  * @author Manuel Arias
  */

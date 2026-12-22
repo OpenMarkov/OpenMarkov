@@ -43,11 +43,9 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * In a cost-effectiveness tree, the node of an impossible branch, such as the result of a test that is not done, has
- * no cost-effectiveness partition worth showing: its probability is zero. «Show CEP» on that node built the window of
- * the partition anyway and failed with a NullPointerException (error 322). Now it says why there is nothing to show;
- * on any other node it still shows the partition. {@code ID-decide-test}, analysed for cost-effectiveness, has such
- * nodes in the tree the window builds.
+ * In a cost-effectiveness tree, the node of an impossible branch, such as the result of a test that is not done, has no
+ * cost-effectiveness partition worth showing: «Show CEP» on it says why. On any other node it shows the partition.
+ * {@code ID-decide-test}, analysed for cost-effectiveness, has such nodes in the tree the window builds.
  *
  * @author Manuel Arias
  */

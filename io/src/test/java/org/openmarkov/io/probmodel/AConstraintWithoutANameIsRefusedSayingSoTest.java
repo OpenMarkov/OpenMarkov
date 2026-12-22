@@ -23,9 +23,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * A constraint without a name in {@code <AdditionalConstraints>} was refused with «Constraint >>> constraintName is
- * null <<< does not exist or cannot be instantiated.», an internal mark instead of what is wrong with the file
- * (error 619 of the pending list). Now it is refused saying that a constraint has no name.
+ * A constraint without a name in {@code <AdditionalConstraints>} is refused saying that a constraint has no name.
  *
  * @author Manuel Arias
  */

@@ -26,8 +26,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The window of a node offers the types of variable that the network admits: a network of events does not admit
- * chance nodes divided into intervals (error 106 of the pending list), so it does not offer «Discretized» for them.
+ * The window of a node offers the types of variable that the network admits: a network of events does not admit chance
+ * nodes divided into intervals, so it does not offer «Discretized» for them.
  *
  * @author Manuel Arias
  */

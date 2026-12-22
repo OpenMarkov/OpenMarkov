@@ -28,9 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * The panel of a regression shows which covariate each coefficient is of: the column of the covariates used to be
- * hidden, as if it were an internal key, and the panel showed a column of numbers that said nothing of what they
- * were, nor let rewrite a covariate with a double click (error 158 of the pending list).
+ * The panel of a regression shows which covariate each coefficient is of, and lets rewrite a covariate with a double
+ * click.
  *
  * @author Manuel Arias
  */

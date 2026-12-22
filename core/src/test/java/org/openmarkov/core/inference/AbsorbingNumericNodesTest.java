@@ -31,8 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 /**
  * Absorbing the intermediate numeric nodes replaces a super-value structure — utilities of
  * utilities — with a single utility node whose table is computed from those of the absorbed
- * parents. These are the first direct tests of that operation (P7 of the inference report);
- * the expected values are computed by hand from the definition, not from the code.
+ * parents. The expected values are computed by hand from the definition, not from the code.
  *
  * <p>The fixture: a chance variable A with two states, two numeric nodes U1 and U2 that
  * depend on A, and a super-value node S combining U1 and U2.

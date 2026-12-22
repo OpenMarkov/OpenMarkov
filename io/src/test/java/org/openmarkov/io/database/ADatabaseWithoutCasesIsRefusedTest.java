@@ -28,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * A case database that only has the names of its variables is refused when it is opened, whatever its format, and
- * the same database with a case is read (error 412).
+ * A case database that only has the names of its variables is refused when it is opened, whatever its format, and the
+ * same database with a case is read.
  *
  * @author Manuel Arias
  */

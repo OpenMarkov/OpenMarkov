@@ -20,12 +20,10 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The parameters of a canonical model are kept one row per parent, and the row is found by the
- * position of the parent among the variables. The conditioned variable is in that list too, and
- * its position gives no row, so handing it over gave a raw index error. A file whose model names
- * the child twice is enough to get there.
- *
- * <p>Two models of different kinds are not the same model either, however equal their numbers.
+ * The parameters of a canonical model are kept one row per parent. Asking for those of the conditioned variable, which
+ * has none, is refused with a message.
+ * <p>
+ * Two models of different kinds are not the same model either, however equal their numbers.
  *
  * @author Manuel Arias
  */

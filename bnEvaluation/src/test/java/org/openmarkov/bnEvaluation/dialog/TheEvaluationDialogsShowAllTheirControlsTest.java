@@ -36,8 +36,8 @@ import java.util.function.Function;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The windows «Data preprocessing» and «Cross validation» show every control whole: none falls outside the window or
- * is cut by its border (error 215).
+ * The windows «Data preprocessing» and «Cross validation» show every control whole: none falls outside the window or is
+ * cut by its border.
  *
  * @author Manuel Arias
  */

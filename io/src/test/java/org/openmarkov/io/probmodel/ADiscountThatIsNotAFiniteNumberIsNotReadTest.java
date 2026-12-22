@@ -27,8 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * In the network of events of the tests, the discount of the criterion «cost» is 0.03. A file whose discount is not a
- * finite number used to be opened, and then the window of the inference options, which shows the discount in
- * percent, could not be opened (error 298). Now the file is not opened, and the message names the criterion.
+ * finite number is not opened, and the message names the criterion.
  *
  * @author Manuel Arias
  */

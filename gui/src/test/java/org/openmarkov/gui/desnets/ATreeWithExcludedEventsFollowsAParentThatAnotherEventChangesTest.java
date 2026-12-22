@@ -32,9 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * A network of events, simulated for 10 years. «X» has a tree with excluded events on the event «E1» and the chance
- * node «Y»: it is «x0» if «Y» is «y0» and «x1» if it is «y1». The event «E2», at year 3, makes «Y» pass to «y1»;
- * «E1» comes at year 6. «Care» costs 100 a year if «X» is «x0» and 2000 if it is «x1». When «E2» changes «Y», «X»
- * is sampled again with no parent event in the configuration, and the simulation stopped there (error 105).
+ * node «Y»: it is «x0» if «Y» is «y0» and «x1» if it is «y1». The event «E2», at year 3, makes «Y» pass to «y1»; «E1»
+ * comes at year 6. «Care» costs 100 a year if «X» is «x0» and 2000 if it is «x1». When «E2» changes «Y», «X» is sampled
+ * again with no parent event in the configuration.
  *
  * @author Manuel Arias
  */

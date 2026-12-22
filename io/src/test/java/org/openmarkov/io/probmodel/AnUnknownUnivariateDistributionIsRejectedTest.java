@@ -27,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A univariate distribution whose name or parametrization the program does not know, or that does not say its name,
- * is rejected with a message that names the node, and is not read as a fixed value (error 404).
+ * A univariate distribution whose name or parametrization the program does not know, or that does not say its name, is
+ * rejected with a message that names the node, and is not read as a fixed value.
  *
  * @author Manuel Arias
  */

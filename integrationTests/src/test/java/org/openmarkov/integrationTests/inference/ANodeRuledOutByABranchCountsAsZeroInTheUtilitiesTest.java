@@ -20,8 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * Not doing the implant rules out the treatment and its cost. "Beneficio neto" used to be removed with them, and the
- * factor "C2E", left as a utility of its own, was added to the result (error 200).
+ * Not doing the implant rules out the treatment and its cost, which count as zero; «Beneficio neto» and its factor
+ * «C2E» stay.
  *
  * @author Manuel Arias
  */

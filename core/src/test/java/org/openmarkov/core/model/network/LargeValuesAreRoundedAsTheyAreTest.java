@@ -11,9 +11,8 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The tables round their values before showing them, to 10 decimals and fewer. Above some 922 million, the value
- * times 10^10 did not fit in a long, and Math.round gave the largest one: the table of a utility showed
- * 922337203.685478 for any larger value, such as a cost in euros of a programme (error 156 of the pending list).
+ * The tables round their values before showing them, to 10 decimals and fewer; large values, above some 922 million,
+ * are rounded too.
  *
  * @author Manuel Arias
  */

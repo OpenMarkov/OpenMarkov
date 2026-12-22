@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * When a Markov influence diagram is expanded, the table of formulas of a node is copied to the next cycle. The copy
  * has to be worked out on the variables of that cycle: the two lists it sorts its variables into, its inner table and
- * the names in its formulas (error 259 of the pending list).
+ * the names in its formulas.
  *
  * @author Manuel Arias
  */
@@ -75,7 +75,7 @@ class AFormulaTableCopiedToTheNextCycleFollowsItsVariablesTest {
         assertArrayEquals(new double[]{0.6, 0.4, 0.4, 0.6}, projected.getValues(), 1e-6);
     }
 
-    /** Error 297: with two cycles of the age as parents, each name moves one cycle, not both to the last one. */
+    /** With two cycles of the age as parents, each name moves one cycle, not both to the last one. */
     @Test void twoCyclesOfANumericVariableKeepApart() throws Exception {
         ProbNet net = new ProbNet(MIDType.getUniqueInstance());
         Variable state0 = state(0);
@@ -113,7 +113,7 @@ class AFormulaTableCopiedToTheNextCycleFollowsItsVariablesTest {
         assertArrayEquals(new double[]{0.9, 0.1, 0.5, 0.5}, projected.getValues(), 1e-6);
     }
 
-    /** Error 297: with two cycles of a variable with states as parents, the inner table keeps the order of the relation. */
+    /** With two cycles of a variable with states as parents, the inner table keeps the order of the relation. */
     @Test void twoCyclesOfAVariableWithStatesKeepTheirPlaceInTheInnerTable() throws Exception {
         ProbNet net = new ProbNet(MIDType.getUniqueInstance());
         Variable s0 = named("S", 0);

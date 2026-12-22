@@ -21,8 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * A network is built with the default criterion alone; a new network is given «Cost», in the currency of the
- * machine, «Effectiveness», in QALY, and the code of that currency (error 299 of the pending list).
+ * A network is built with the default criterion alone; a new network is given «Cost», in the currency of the machine,
+ * «Effectiveness», in QALY, and the code of that currency.
  *
  * @author Manuel Arias
  */

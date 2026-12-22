@@ -30,8 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A network at an address that redirects to another is opened from the address that has the file, with its name
- * and the reader of its extension (error 370).
+ * A network at an address that redirects to another is opened from the address that has the file, with its name and the
+ * reader of its extension.
  *
  * @author Manuel Arias
  */

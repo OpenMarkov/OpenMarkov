@@ -24,11 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * A line of a file of comma-separated values with fewer values than columns used to be read as a case that the file
- * does not have, its missing values taken as the first state seen in their column; a blank line, such as the last one
- * of many files, as a case with an empty state; and a line with one value too many stopped the reading without saying
- * which (error 124 of the pending list). Now blank lines are skipped and a line of the wrong width is refused, naming
- * it.
+ * In a file of comma-separated values, blank lines are skipped and a line with more or fewer values than columns is
+ * refused, naming it.
  *
  * @author Manuel Arias
  */

@@ -31,8 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * In the lists of criteria, agents and states, «Delete» needs a selected row and a list that may lose one: a network
- * keeps one criterion, may have no agents, and a variable keeps two states. «Delete» used to be enabled by the number
- * of rows, so after a deletion it stayed enabled without a selected row, and pressing it failed (error 206).
+ * keeps one criterion, may have no agents, and a variable keeps two states.
  *
  * @author Manuel Arias
  */

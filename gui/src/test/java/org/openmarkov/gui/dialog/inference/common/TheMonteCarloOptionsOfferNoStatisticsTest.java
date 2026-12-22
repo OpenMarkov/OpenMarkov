@@ -23,9 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The Monte Carlo options of a network of events had four boxes, «Mean», «Sum», «Trimmed Mean» and «Median», that
- * did nothing: the results always show the mean (error 109 of the pending list). The team decided to remove them, and
- * with them the box «Results Per Series (.xlsx file)», which was always disabled and did nothing either (note 111).
+ * The Monte Carlo options of a network of events offer no statistics to choose, because the results always show the
+ * mean, nor a file with the results of each series.
  *
  * @author Manuel Arias
  */

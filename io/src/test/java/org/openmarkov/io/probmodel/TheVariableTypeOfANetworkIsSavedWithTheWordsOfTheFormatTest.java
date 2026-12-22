@@ -26,11 +26,8 @@ import java.util.List;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * A network with only discrete or only continuous variables was saved in {@code <VariableType>} with the text that the
- * window of its properties shows for that option, and read by comparing with that same text: changing the text would
- * make the networks saved before lose the constraint, and without the texts of the interface, as in these tests, the
- * writer wrote an internal mark that could not be read back (error 622 of the pending list). Now the format has its own
- * words, the same as before, so the files already saved still open.
+ * The format has its own words for {@code <VariableType>}, which do not depend on the texts of the interface, so a
+ * network with only discrete or only continuous variables keeps that constraint.
  *
  * @author Manuel Arias
  */

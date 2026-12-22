@@ -108,10 +108,7 @@ class SplitSetManagerTest {
                 new SplitSetManager(database, 7L).multipleSamples(3, 4));
     }
 
-    /**
-     * P5: crossValidation must reject a number of folds outside [2, numCases] with a clear
-     * exception instead of silently producing folds with an empty training or test set.
-     */
+    /** crossValidation rejects a number of folds outside [2, numCases]. */
     @Test
     void crossValidationRejectsOutOfRangeFolds() {
         CaseDatabase database = db(5);
@@ -124,10 +121,7 @@ class SplitSetManagerTest {
         assertDoesNotThrow(() -> new SplitSetManager(database).crossValidation(5));
     }
 
-    /**
-     * P5: multipleSamples must reject a sample larger than the population (which used to make the
-     * internal sampling return null and fail confusingly later) and a non-positive sample count.
-     */
+    /** multipleSamples rejects a sample larger than the population and a non-positive sample count. */
     @Test
     void multipleSamplesRejectsInvalidArguments() {
         CaseDatabase database = db(5);

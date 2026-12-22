@@ -32,9 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * In a network of events, «Health» depends on «Stage» and «Sex» and, when it is a parent of itself, on its own value;
- * its tree asks first for «Stage». The menu of the tree («Change root variable»), the menu of a branch («Add
- * subtree») and the leaf («Add variables to potential») offer the same variables: «Sex» and, only when «Health» is a
- * parent of itself, «Health». «Change root variable» never offered «Health» (error 245).
+ * its tree asks first for «Stage». The menu of the tree («Change root variable»), the menu of a branch («Add subtree»)
+ * and the leaf («Add variables to potential») offer the same variables: «Sex» and, only when «Health» is a parent of
+ * itself, «Health».
  *
  * @author Manuel Arias
  */

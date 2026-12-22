@@ -22,7 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * For the map of two parameters, the sampled network keeps one relation in the node of both, with the two iteration
- * variables, and each configuration of them gives each parameter its point (error 682).
+ * variables, and each configuration of them gives each parameter its point.
  *
  * @author Manuel Arias
  */

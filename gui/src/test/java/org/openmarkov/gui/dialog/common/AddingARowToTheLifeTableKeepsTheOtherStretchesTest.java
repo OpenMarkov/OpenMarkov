@@ -33,8 +33,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The life table of an event node, with a stretch from time 0 and another from time 5. Adding a row used to put it at
- * time 0, so saving replaced the first stretch with probability 0, and a time could be repeated by hand (error 152).
+ * The life table of an event node, with a stretch from time 0 and another from time 5. Adding a row keeps them, and no
+ * time can be repeated.
  *
  * @author Manuel Arias
  */

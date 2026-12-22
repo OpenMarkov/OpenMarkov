@@ -24,9 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The uncertain parameters of a network, which the sensitivity analysis lists, come out node by node and, within a
- * node, in the order of the cells. They used to come out within each node in an order that depended on where each
- * parameter was in memory, so the list, and the parameter the dialog proposes, changed every time it was opened
- * (error 93). The network is built many times, because a single one could come out in the right order by chance.
+ * node, in the order of the cells. The network is built many times, because a single one could come out in the right
+ * order by chance.
  *
  * @author Manuel Arias
  */

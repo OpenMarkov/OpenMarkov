@@ -26,10 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The window «Standard criteria» opened with no option chosen and «OK» enabled. Accepting it so removed all the
- * criteria of the network, ended in an unexpected error and left open a sub-history of edits, after which the network
- * was no longer marked as modified (error 174 of the pending list); and it had no title (error 180). Now «OK» waits for
- * a choice, and the window is named after the button that opens it.
+ * In the window «Standard criteria», «OK» waits for a choice, and the window is named after the button that opens it.
  *
  * @author Manuel Arias
  */

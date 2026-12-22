@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * In the probabilistic analysis of cost-effectiveness, hiding an intervention in one tab also unticks its check box in
- * the other tab, which hides it too (error 94).
+ * the other tab, which hides it too.
  *
  * @author Manuel Arias
  */

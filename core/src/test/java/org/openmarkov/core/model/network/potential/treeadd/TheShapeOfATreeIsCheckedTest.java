@@ -27,9 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The tree of C asks for A: «a0» goes on to ask for N, numeric from 0 to 10, with the branches [0, 5) and [5, 10];
- * «a1» ends in a table and has the label «L»; «a2» references «L». Each test breaks one rule of the shape of a tree
- * (errors 670, 677 and 679).
+ * The tree of C asks for A: «a0» goes on to ask for N, numeric from 0 to 10, with the branches [0, 5) and [5, 10]; «a1»
+ * ends in a table and has the label «L»; «a2» references «L». Each test breaks one rule of the shape of a tree.
  *
  * @author Manuel Arias
  */

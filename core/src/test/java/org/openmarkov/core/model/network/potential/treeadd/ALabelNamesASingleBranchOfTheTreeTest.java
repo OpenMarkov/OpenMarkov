@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The tree of D asks for A: under «a0» it asks for B, and «b0», with the label «outer», asks for C, whose branch «c0»
  * has the label «inner»; «a1» references «outer» and «a2», «inner». A copy put in another branch of the tree does not
- * bring along the labels the tree already has, and a label cannot be given to a second branch (error 292).
+ * bring along the labels the tree already has, and a label cannot be given to a second branch.
  *
  * @author Manuel Arias
  */

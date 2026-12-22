@@ -50,7 +50,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * The tree of C asks for A: under «a0» it asks for B, whose «b0» has the label «inner» and whose «b1» references
  * «outer»; «a1» has the label «outer», and «a2» references «inner». A double click on «a0» opens its subtree in a
- * window of its own, and OK there puts the edited subtree back in the tree (error 674).
+ * window of its own, and OK there puts the edited subtree back in the tree.
  *
  * @author Manuel Arias
  */

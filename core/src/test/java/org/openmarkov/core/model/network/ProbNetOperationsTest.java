@@ -519,32 +519,9 @@ public class ProbNetOperationsTest {
     }
     
     /**
-     * The reason this used to give - "last check expects for the Potential to be a TablePotential,
-     * but it is WeibullHazardPotential" - is stale: that is not what happens any more. It now fails
-     * much earlier, converting the network, with
-     * NonProjectablePotentialException.CannotResolveVariable: "no value resolved for variable
-     * Age at state entry [0]", raised from ReferencedExpression.resolve. So the conversion of
-     * numeric variables to finite states leaves a covariate of the previous time slice without a
-     * value. Not investigated yet; it needs a pass of its own rather than a guess.
-     */
-    /**
-     * Two obstacles, one of them now gone.
-     * <p>
-     * The first was in this test: the three "Age at state entry" regressions listed their own
-     * conditioned variable among their covariates instead of the corresponding "Age", so they read
-     * {CONSTANT, ageAtStateEntry, timeInState} where the regression they mean - age at state entry
-     * = age - time in state, with coefficients {0, 1, -1} - needs {CONSTANT, age, timeInState}.
-     * A covariate naming the conditioned variable can never resolve, because a projection only
-     * ever has values for the parents, so the conversion died with CannotResolveVariable. Fixed.
-     * <p>
-     * The second is what the original reason said, and it is a question about the conversion
-     * rather than a defect in it. For a node that is not numeric but whose parents were converted,
-     * convertNumericalVariablesToFS copies the potential and re-points it at the new
-     * finite-states variables (replaceNumericVariable); it does not tabulate it. So "Transition
-     * [2]" keeps its WeibullHazardPotential, and this test casts it to TablePotential and expects
-     * eight concrete numbers. Keeping the functional form is defensible - the new variables carry
-     * the numeric values as state names, so it can still be projected later - but then this
-     * expectation is wrong. Which of the two is intended is for whoever owns the conversion.
+     * The conversion re-points the copy of the potential of a non-numeric node with converted parents at the new
+     * finite-states variables and does not tabulate it, so "Transition [2]" keeps its WeibullHazardPotential; this test
+     * expects a TablePotential with eight numbers.
      */
     @Disabled("Gets all the way through the conversion now. What remains: the conversion keeps the "
             + "WeibullHazardPotential of a non-numeric node with converted parents rather than "

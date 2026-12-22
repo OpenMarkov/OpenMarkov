@@ -23,9 +23,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * A button of «Edits history» undoes or redoes up to its edit. It used to repeat «undo» until its edit came back, so
- * a button older than the history, whose edit was no longer there, undid everything and then kept undoing nothing,
- * and the program hung (error 172 of the pending list). Now it takes the steps that are needed, and none if its edit
+ * A button of «Edits history» undoes or redoes up to its edit. It takes the steps that are needed, and none if its edit
  * is not in the history.
  *
  * @author Manuel Arias

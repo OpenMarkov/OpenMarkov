@@ -24,8 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * A file whose variable has a precision that is not a finite number not below 0, the only ones its values can be
- * rounded to, is not opened, and the message names the variable (option A chosen by Manuel Arias). It used to be
- * opened without a warning, and «Node properties» on that node ended in an unexpected error (error 264).
+ * rounded to, is not opened, and the message names the variable.
  *
  * @author Manuel Arias
  */

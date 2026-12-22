@@ -29,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A file of Weka is read one case per line, whatever characters its names have (errors 118, 119, 121 and 123), and
- * with the comments that follow what a line says (error 247); its numeric columns too (error 120).
+ * A file of Weka is read one case per line, whatever characters its names have, and with the comments that follow what
+ * a line says; its numeric columns too.
  *
  * @author Manuel Arias
  */
@@ -89,7 +89,7 @@ class WekaFilesAreReadLineByLineTest {
         assertTrue(message.contains("Line 7") && message.contains("«g»") && message.contains("«Y»"), message);
     }
 
-    /** Whatever the lines before: an unknown value of an earlier case does not declare it (error 249). */
+    /** Whatever the lines before: an unknown value of an earlier case does not declare it. */
     @Test
     void aQuotedQuestionMarkThatItsColumnDoesNotDeclareIsRefused() throws Exception {
         String alone = refusal(HEADER + "a,'?',e\n");
@@ -115,7 +115,7 @@ class WekaFilesAreReadLineByLineTest {
         assertArrayEquals(new int[][]{{0, 2}, {1, 2}}, database.getCases());
     }
 
-    /** Two commas in a row leave a value out; '' is the empty value (error 246). */
+    /** Two commas in a row leave a value out; '' is the empty value. */
     @Test
     void aValueLeftOutOfTheHeaderIsRefusedButAnEmptyOneIsRead() throws Exception {
         String message = refusal("@relation r\n@attribute X {a,,b}\n@data\na\n");
@@ -173,8 +173,8 @@ class WekaFilesAreReadLineByLineTest {
     }
 
     /**
-     * The states of a numeric column are the numbers of its cases, in increasing order and each one once, however it
-     * is written, so that the window of learning can discretize it; the unknown value goes last (error 120).
+     * The states of a numeric column are the numbers of its cases, in increasing order and each one once, however it is
+     * written, so that the window of learning can discretize it; the unknown value goes last.
      */
     @Test
     void aColumnOfNumbersHasItsNumbersAsStates() throws Exception {
@@ -199,7 +199,7 @@ class WekaFilesAreReadLineByLineTest {
                      refusal("@relation r\n@attribute age numeric\n@data\n32\nold\n"));
     }
 
-    /** As the team decided (error 120), columns of text or dates are not variables of a network. */
+    /** As the team decided, columns of text or dates are not variables of a network. */
     @Test
     void aColumnOfTextOrDatesIsRefusedNamingIt() throws Exception {
         assertEquals("Line 2: the attribute «name» is of type «string»; only attributes that list their values between "
@@ -227,7 +227,7 @@ class WekaFilesAreReadLineByLineTest {
         assertArrayEquals(new int[][]{{0, 1}, {1, 0}}, database.getCases());
     }
 
-    /** As Weka and the former reader leave it out (error 247). */
+    /** As Weka leaves it out. */
     @Test
     void aCommentAfterWhatALineSaysIsLeftOut() throws Exception {
         CaseDatabase database = read("""

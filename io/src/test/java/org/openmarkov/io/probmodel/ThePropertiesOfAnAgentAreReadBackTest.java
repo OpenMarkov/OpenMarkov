@@ -26,8 +26,8 @@ import java.util.stream.Stream;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * A network with an agent that has properties, saved by OpenMarkov in either version of the format, opens again
- * with those properties (error 440).
+ * A network with an agent that has properties, saved by OpenMarkov in either version of the format, opens again with
+ * those properties.
  *
  * @author Manuel Arias
  */

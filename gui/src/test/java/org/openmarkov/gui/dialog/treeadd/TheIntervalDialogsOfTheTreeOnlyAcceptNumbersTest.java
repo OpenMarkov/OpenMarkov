@@ -35,8 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * «Split interval» and «Change interval», in the editor of a tree, warn and stay open when a value is not a number,
- * instead of closing and giving an unexpected error (error 161); «Change interval» does the same when the interval
- * holds no value (error 552), and does not let a limit at a border of the domain be moved (error 583).
+ * instead of closing and giving an unexpected error; «Change interval» does the same when the interval holds no value,
+ * and does not let a limit at a border of the domain be moved.
  *
  * @author Manuel Arias
  */

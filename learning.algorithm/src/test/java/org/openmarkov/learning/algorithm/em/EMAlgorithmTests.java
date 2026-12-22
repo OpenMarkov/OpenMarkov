@@ -90,15 +90,8 @@ public class EMAlgorithmTests {
 	}
 	
 	/**
-	 * B-EM-Uniform: a conditional-probability node whose potential is a
-	 * {@link UniformPotential} (the default when a node has no explicit CPT) must
-	 * be learnable. {@code adaptNetwork} used to cast the UniformPotential to
-	 * TablePotential — sibling types with no subtype relation — throwing
-	 * ClassCastException before any inference ran.
-	 * <p>
-	 * Scope: this test isolates B-EM-Uniform only. It asserts that the cast no
-	 * longer happens; it does NOT assert on the learned parameters, which remain
-	 * affected by B-EM-Reuse / B-EM-Order until those are fixed.
+	 * A conditional-probability node whose potential is a {@link UniformPotential}, the default when a node has no
+	 * explicit CPT, can be learned. The learned parameters are not checked here.
 	 */
 	@Test
 	public void parametricLearningWithUniformPotentialCptDoesNotThrow() {
@@ -158,15 +151,8 @@ public class EMAlgorithmTests {
 	}
 	
 	/**
-	 * B-EM-Reuse: the E-step must use each case's own evidence. A single OBSERVED
-	 * root node has a one-variable CPT (no parent to transpose), so B-EM-Order is
-	 * irrelevant and this isolates the inference-reuse bug: EM must learn the
-	 * empirical distribution of the node.
-	 * <p>
-	 * With the bug, the reused {@code HuginPropagation} returns the first case's
-	 * joint for every case (ClusterPropagation caches cluster messages/posteriors
-	 * under StorageLevel.FULL and never invalidates them across evidence changes),
-	 * so the learned CPT collapses to a spike at the first case's value.
+	 * The E-step uses each case's own evidence: with a single observed root node, EM learns the empirical distribution
+	 * of the node.
 	 */
 	@Test
 	public void parametricLearningOnObservedRootLearnsEmpiricalDistribution()

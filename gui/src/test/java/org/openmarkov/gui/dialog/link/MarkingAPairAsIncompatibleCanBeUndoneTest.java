@@ -29,9 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * In the window of the restrictions of a link, marking the pair VisitToAsia = «no», Tuberculosis = «yes» as
- * incompatible puts that cell of the table of Tuberculosis at zero and spreads its column. That change was made
- * outside the history, so neither «Cancel» nor undo gave the table back (error 25 of the pending list), and the
- * click wrote the value in the table of VisitToAsia too (error 155). The network is the corner of asia.pgmx.
+ * incompatible puts that cell of the table of Tuberculosis at zero and spreads its column; «Cancel» and undo give the
+ * table back. The network is the corner of asia.pgmx.
  *
  * @author Manuel Arias
  */

@@ -27,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.fail;
 
 /**
  * The windows that open a case database ask what to do with a file of Weka that starts with a byte order mark, which
- * the reader refuses: if the user agrees, the file is saved without the mark and read; if not, it is left as it was
- * and nothing is read (error 250 of the pending list). The answer of the user is simulated.
+ * the reader refuses: if the user agrees, the file is saved without the mark and read; if not, it is left as it was and
+ * nothing is read. The answer of the user is simulated.
  *
  * @author Manuel Arias
  */

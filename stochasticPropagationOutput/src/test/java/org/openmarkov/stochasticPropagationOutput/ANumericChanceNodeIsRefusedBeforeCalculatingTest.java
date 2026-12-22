@@ -34,9 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * A Bayesian network P → N whose chance node N is numeric, with the relation «Exact». Neither the sampling nor the
- * exact propagation can take it: they used to fail when calculating, some with an unexpected error. Now the
- * algorithms refuse it when they are built, and the tool «Export stochastic propagation data» when it is opened
- * (error 108).
+ * exact propagation can take it: the algorithms refuse it when they are built, and the tool «Export stochastic
+ * propagation data» when it is opened.
  *
  * @author Manuel Arias
  */

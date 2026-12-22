@@ -25,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A state its variable does not have, in a «Delta» or in a branch of a tree, is rejected with a message that names
- * the variable by its name, not with its whole description (error 430).
+ * A state its variable does not have, in a «Delta» or in a branch of a tree, is rejected with a message that names the
+ * variable by its name, not with its whole description.
  *
  * @author Manuel Arias
  */

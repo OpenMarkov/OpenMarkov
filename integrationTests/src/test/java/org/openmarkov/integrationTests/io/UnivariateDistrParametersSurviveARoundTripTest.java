@@ -21,10 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * Writing a network and reading it again must give back the parameters of its
- * {@link UnivariateDistrPotential}s. The 1.0 writer always writes the {@code Functions}
- * element, and the reader used to answer that element by replacing the whole table, which
- * dropped the numbers it had just read.
+ * Writing a network and reading it again gives back the parameters of its {@link UnivariateDistrPotential}s, also with
+ * the {@code Functions} element that the 1.0 writer always writes.
  *
  * @author Manuel Arias
  */

@@ -23,14 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * {@link DANOperations#getNextDecisions} answers which decisions could be made
- * first; its size drives the whole expansion (one — branch on it; several —
- * branch on the order; none — nothing left to decide). A decision is discarded
- * when another one reveals everything it reveals: considering it first adds no
- * order worth exploring. What may never happen is discarding the whole tie:
- * with candidate decisions pending, an empty answer tells the caller the model
- * has nothing left to decide, and the expansion evaluates an asymmetric model
- * as if it were symmetric.
+ * {@link DANOperations#getNextDecisions} answers which decisions could be made first. A decision is discarded when
+ * another one reveals everything it reveals, but never the whole tie: an empty answer means that there is nothing left
+ * to decide.
  *
  * @author Manuel Arias
  */
@@ -61,9 +56,8 @@ class GetNextDecisionsTest {
     }
 
     /**
-     * The case that used to come back empty: both decisions reveal the same
-     * variable, so each dominated the other and both were discarded. A tie must
-     * keep one — which of the two is a legitimate free choice, zero is not.
+     * Both decisions reveal the same variable, so each dominates the other. A tie keeps one; which of the two does not
+     * matter.
      */
     @Test
     void aTieBetweenTwoDecisionsKeepsOneNotZero() {

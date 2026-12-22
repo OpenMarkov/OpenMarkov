@@ -29,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A state, a decision criterion, a property or an agent without name is rejected with a message that says whose it
- * is, because a network with one of them cannot be saved (error 403).
+ * A state, a decision criterion, a property or an agent without name is rejected with a message that says whose it is,
+ * because a network with one of them cannot be saved.
  *
  * @author Manuel Arias
  */

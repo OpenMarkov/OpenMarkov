@@ -32,10 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * A cell past XFD, the last column that a sheet can have, is refused naming it. No spreadsheet program writes one,
- * but a damaged file can carry it, and POI keeps only 16 bits of its column: the cell used to be read as one column
- * too many, left out without a word, or, when its column wrapped around onto another, read in the place of that
- * column's cell (error 450 of the pending list). The workbooks are written by POI with the cell in column C, and the
+ * A cell past XFD, the last column that a sheet can have, is refused naming it. POI keeps only 16 bits of its column,
+ * so it could be read in the place of another cell. The workbooks are written by POI with the cell in column C, and the
  * reference of the cell is then changed inside the file, where POI would not let it be written.
  *
  * @author Manuel Arias
@@ -47,7 +45,7 @@ class ACellPastTheLastColumnIsRefusedTest {
 
     /**
      * XFE is one past XFD; ZZZZZ is in the first row, among the names; ZZZZZZZ does not fit in an int; and CRXR, the
-     * column 65 538, wraps around onto column B, so its value took the place of the case's «b».
+     * column 65 538, wraps around onto column B.
      */
     @ParameterizedTest @ValueSource(strings = {"XFE2", "ZZZZZ1", "ZZZZZZZ2", "CRXR2"})
     void aCellPastXFDIsRefusedNamingIt(String reference) throws Exception {

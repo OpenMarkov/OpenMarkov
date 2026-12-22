@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A network that breaks the constraints of its type, as one read from a file may, opens so that it can be corrected,
- * but no algorithm evaluates it until then, and the refusal says why (error 37 of the pending list).
+ * but no algorithm evaluates it until then, and the refusal says why.
  *
  * @author Manuel Arias
  */

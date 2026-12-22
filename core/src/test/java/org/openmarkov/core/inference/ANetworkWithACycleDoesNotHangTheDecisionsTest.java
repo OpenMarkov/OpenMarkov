@@ -21,13 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 
 /**
- * The decisions are ordered by peeling the network from the outside: whatever has no
- * children comes off, over and over. A cycle leaves every remaining node with a child, so
- * nothing comes off and the walk used to go round for ever. Networks of discrete-event
- * simulation are the ones that allow a cycle: every other type forbids it.
- *
- * <p>The timeout is what tells a hang from a failure. Without it a return of the fault
- * would stop the whole suite instead of failing this test.
+ * The decisions are ordered by peeling off the nodes without children. A cycle, which networks of events allow, leaves
+ * every remaining node with a child; the walk must end all the same. The timeout turns a hang into a failure.
  *
  * @author Manuel Arias
  */

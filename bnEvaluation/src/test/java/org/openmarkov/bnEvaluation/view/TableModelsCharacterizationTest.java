@@ -20,10 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * Characterises the {@code view} table adapters (F2): they must reproduce, cell for cell, the
- * tables the {@code measures} model classes used to build, so that moving the Swing code out of the
- * model causes no regression. These tests locked the layout when the adapters replaced the original
- * {@code xxxToTable()} methods and guard it against future drift.
+ * The {@code view} table adapters give, cell for cell, the tables expected of each measure.
  *
  * @author Manuel Arias
  */

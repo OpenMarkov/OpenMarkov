@@ -14,7 +14,7 @@ import org.openmarkov.core.testTags.TestSpeed;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The sentence that tells how a dataset was split writes its percentages with two decimals (error 374).
+ * The sentence that tells how a dataset was split writes its percentages with two decimals.
  *
  * @author Manuel Arias
  */

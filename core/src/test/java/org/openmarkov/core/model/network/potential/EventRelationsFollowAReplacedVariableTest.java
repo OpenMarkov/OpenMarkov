@@ -35,13 +35,11 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Pasting a node copies its relation and replaces its variables, one by one, by those of the pasted
- * nodes. The relations of the discrete-event simulation keep a table or some trees inside, and
- * those kept naming the variables of the original nodes: the pasted relation read always the first
- * state of each parent, or could not be sampled at all (error 21 of the pending list).
- *
- * <p>For each of them, what is checked is that after replacing every variable of a copy nothing in
- * it refers to a variable of the original, and that the copy answers what the original answers.
+ * Pasting a node copies its relation and replaces its variables, one by one, by those of the pasted nodes. The
+ * relations of the discrete-event simulation keep a table or some trees inside.
+ * <p>
+ * After replacing every variable of a copy, nothing in it refers to a variable of the original, and the copy answers
+ * what the original answers.
  *
  * @author Manuel Arias
  */

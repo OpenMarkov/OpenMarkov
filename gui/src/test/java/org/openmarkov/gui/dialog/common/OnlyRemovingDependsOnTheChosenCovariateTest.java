@@ -30,8 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * In the panel of a hazard, choosing the row of a mandatory covariate, such as «Gamma» in a Weibull one, turns off
- * removing it; it used to turn off adding a covariate as well, which has nothing to do with the row (what remained of
- * error 157 of the pending list).
+ * removing it, but not adding a covariate.
  *
  * @author Manuel Arias
  */

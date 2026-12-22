@@ -74,11 +74,7 @@ class DecisionTreeNodeBestDecisionTest {
         assertFalse(decisionTreeNode.isBestDecision(worst));
     }
 
-    /**
-     * A branch without a child has no utility yet. Asking whether it is the best
-     * one must answer "no", not throw: the previous code unboxed the missing
-     * utility and died in the renderer, far from the half-built branch.
-     */
+    /** A branch without a child has no utility yet, so it is not the best one. */
     @Test
     void aBranchWithoutUtilityIsNotTheBestDecisionAndDoesNotThrow() {
         DecisionTreeBranch evaluated = branchWithUtility(yes, 10.0);
@@ -86,8 +82,7 @@ class DecisionTreeNodeBestDecisionTest {
 
         assertDoesNotThrow(() -> decisionTreeNode.isBestDecision(unevaluated));
         assertFalse(decisionTreeNode.isBestDecision(unevaluated));
-        // And the evaluated branch is judged against the branches that do have a
-        // utility, ignoring the pending one instead of failing on it.
+        // The evaluated branch is judged against the branches that have a utility, ignoring the pending one.
         assertDoesNotThrow(() -> decisionTreeNode.isBestDecision(evaluated));
         assertTrue(decisionTreeNode.isBestDecision(evaluated));
     }

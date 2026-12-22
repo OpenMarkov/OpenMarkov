@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Every set of «Standard criteria» gives its cost the scale -1, so that an analysis with a single criterion subtracts
- * it (error 375 of the pending list).
+ * it.
  *
  * @author Manuel Arias
  */

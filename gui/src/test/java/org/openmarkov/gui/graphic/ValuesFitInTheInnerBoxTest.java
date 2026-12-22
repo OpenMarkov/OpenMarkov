@@ -56,7 +56,7 @@ class ValuesFitInTheInnerBoxTest {
 
 	/**
 	 * A utility whose range could not be computed keeps the infinite ends of its domain, which are written narrower
-	 * than its value (error 242).
+	 * than its value.
 	 */
 	@Test
 	void aUtilityWithoutRangeEndsBeforeTheBorder() throws Exception {

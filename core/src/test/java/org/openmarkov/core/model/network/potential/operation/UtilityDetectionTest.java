@@ -19,11 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The maximization decides the role of its resulting potential by asking whether any of the
- * potentials it multiplies is a utility. The body of that question was commented out when the
- * UTILITY role was retired from the enum, so it answered "no utilities here" for every list. A
- * utility potential is nowadays one measured under a decision criterion — the same question
- * {@code sumByCriterion} asks.
+ * The maximization decides the role of its resulting potential by asking whether any of the potentials it multiplies is
+ * a utility, that is, has a decision criterion.
  *
  * @author Manuel Arias
  */

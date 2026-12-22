@@ -22,18 +22,13 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Two factory methods nobody calls today, and that therefore nobody noticed were broken. They are
- * kept, rather than deleted, so that they are ready the day somebody wants the networks they build.
+ * Two factory methods without callers build valid networks.
  *
  * @author Manuel Arias
  */
 class DeadFactoryMethodsBuildValidNetworksTest {
 
-	/**
-	 * The super-value potential started its list of variables with {@code Arrays.asList}, which is
-	 * backed by an array and so of fixed size, and then added the parents to it: every call threw
-	 * {@code UnsupportedOperationException}.
-	 */
+	/** The super-value potential takes the parents besides its own variable. */
 	@Test
 	void theInfluenceDiagramWithASuperValueNodeCanBeBuilt() {
 		ProbNet id = assertDoesNotThrow(IDFactory::buildIDSVDecideTestSymptom);
@@ -44,14 +39,7 @@ class DeadFactoryMethodsBuildValidNetworksTest {
 		assertEachNodeOwnsItsPotential(id);
 	}
 
-	/**
-	 * The three-phases network added the <em>result</em> variable a second time as a utility node
-	 * instead of the <em>cost</em> variable. Since a utility variable is numeric, that turned the test
-	 * result — a variable with two states, negative and positive — into a numeric variable with a
-	 * single empty state, while its conditional probability table still declared eight values. The
-	 * network also came out with two nodes called "Test Result 0", which its own mandatory constraint
-	 * reported: {@code getUnsatisfiedConstraints()} returned "Variables have distinct names".
-	 */
+	/** The three-phases network has no repeated names and meets its own constraints. */
 	@Test
 	void theThreePhasesOfTestsNetworkIsWellFormed() {
 		ProbNet dan = DANFactory.buildThreePhasesOfTestsDAN();
@@ -62,7 +50,7 @@ class DeadFactoryMethodsBuildValidNetworksTest {
 		assertEachNodeOwnsItsPotential(dan);
 	}
 
-	/** A test result is a binary variable, and adding it as a utility node used to make it numeric. */
+	/** A test result is a binary variable. */
 	@Test
 	void theTestResultsOfTheThreePhasesNetworkKeepTheirTwoStates() {
 		ProbNet dan = DANFactory.buildThreePhasesOfTestsDAN();

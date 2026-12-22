@@ -47,14 +47,8 @@ public class MaxPotentialTest {
     }
     
     /**
-     * Projecting on evidence for some of the parents must return a table whose
-     * FIRST variable is the conditioned one: {@code getConditionedVariable()} is
-     * defined as the first variable, and consumers use it to decide which node a
-     * projected table belongs to. The multiplication of the factorization used to
-     * order the result however the product came out; measured on the DAN
-     * evaluation that uncovered it, the projected table came back headed by a
-     * parent, was attributed to that parent's node, and overwrote the parent's
-     * own distribution (the testDANDating family).
+     * Projecting on evidence for some of the parents returns a table whose first variable is the conditioned one, which
+     * is how consumers decide the node a projected table belongs to.
      */
     @Test public void tableProjectKeepsTheConditionedVariableFirst() throws Exception {
         maxPotential.setLeakyParameters(new double[]{0.989, 0.01, 0.001});

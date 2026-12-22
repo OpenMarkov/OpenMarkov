@@ -29,7 +29,7 @@ class SliceTest {
         assertArrayEquals(new String[]{"a", "b", "b", "c", "d", "d", "e"}, joinedSlices);
     }
 
-    /** The whole-array constructor used to hand out the very array of the caller. */
+    /** The whole-array constructor copies the array of the caller. */
     @Test final void theHandedOutArrayIsNotTheCallersOne() {
         String[] original = {"a", "b", "c"};
         Slice<String> whole = new Slice<>(String.class, original);

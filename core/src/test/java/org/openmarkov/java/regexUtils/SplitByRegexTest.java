@@ -39,11 +39,7 @@ public class SplitByRegexTest {
         assertEquals(List.of("{a}"), SplitByRegex.splitAll(REFERENCE, "{a}"));
     }
 
-    /**
-     * Two adjacent matches leave a zero-width gap between them; the split used to hand that gap
-     * out as an empty string, a piece that says nothing, and its consumer turned it into a
-     * spurious empty fragment of the expression.
-     */
+    /** Two adjacent matches leave a zero-width gap between them, which gives no piece. */
     @Test
     public void twoAdjacentMatchesLeaveNoEmptyPieceBetweenThem() {
         assertEquals(List.of("{a}", "{b}"), SplitByRegex.splitAll(REFERENCE, "{a}{b}"));

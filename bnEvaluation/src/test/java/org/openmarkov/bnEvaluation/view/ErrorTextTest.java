@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * The error windows of the evaluation tools show the text of the exception that refuses a case database, which an
- * OpenMarkov exception does not keep in {@code getMessage()} (error 418).
+ * OpenMarkov exception does not keep in {@code getMessage()}.
  *
  * @author Manuel Arias
  */

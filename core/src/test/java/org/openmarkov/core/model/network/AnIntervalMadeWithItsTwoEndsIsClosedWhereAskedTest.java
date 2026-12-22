@@ -14,8 +14,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The interval made with its two ends, and whether each one is closed, is closed where it is asked to be. It used to
- * keep the lower end the other way round: (true, 0, 20, true) gave (0, 20] (error 314).
+ * The interval made with its two ends, and whether each one is closed, is closed where it is asked to be.
  *
  * @author Manuel Arias
  */

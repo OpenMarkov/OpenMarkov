@@ -20,8 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The tab «Parents» of the window of a node offers as new parents only the nodes that the rules of the network admit.
- * It offered every node, such as a descendant that would close a cycle, and choosing one ended in an error (error 162
- * of the pending list). The network: Visit → Tuberculosis → X-ray, and Smoker, apart.
+ * The network: Visit → Tuberculosis → X-ray, and Smoker, apart.
  *
  * @author Manuel Arias
  */

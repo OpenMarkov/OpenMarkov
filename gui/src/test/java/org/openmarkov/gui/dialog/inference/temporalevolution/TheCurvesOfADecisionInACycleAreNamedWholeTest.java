@@ -42,9 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
  * Each curve of the temporal evolution of a chance variable is named after its state and, in brackets, the option of
- * the decision it is conditioned on. The legend and the sum of the states took those names apart by their first
- * closing bracket, which for a decision in a cycle, such as «Therapy [0]», is that of the cycle: the options shared
- * one title in the legend, and the sum ended in an unexpected error (error 211).
+ * the decision it is conditioned on, also when the decision is in a cycle, such as «Therapy [0]».
  *
  * @author Manuel Arias
  */

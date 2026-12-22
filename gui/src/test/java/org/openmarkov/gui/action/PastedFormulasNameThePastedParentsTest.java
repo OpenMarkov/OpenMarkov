@@ -35,9 +35,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * Pasting a node whose relation is a formula together with the parent the formula names. In the
- * same network the pasted parent gets a new name and the formula kept the old one, so the pasted
- * node could not be computed (error 234 of the pending list).
+ * Pasting a node whose relation is a formula together with the parent the formula names. In the same network the pasted
+ * parent gets a new name, and the pasted formula takes it.
  */
 public class PastedFormulasNameThePastedParentsTest {
 
@@ -101,8 +100,8 @@ public class PastedFormulasNameThePastedParentsTest {
     }
 
     /**
-     * The variables of a pasted relation used to be replaced in the order of its list: X -> X' left {X'}+2*{X'}, where
-     * the two could no longer be told apart, and X' -> X'' turned both into X'' (error 258 of the pending list).
+     * The variables of a pasted relation are replaced all at once: replacing X by X' and X' by X'' one after the other
+     * would mix them.
      */
     @Test
     void aFormulaOnXAndXPrimeKeepsThemApart() throws Exception {

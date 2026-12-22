@@ -24,10 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Unit tests for the sampling of {@link PiecewiseExponentialPotential}: the two edges where the
- * inverse-distribution formula used to answer NaN, a number that is not a number and poisons every
- * comparison downstream; the values given as rates, which used to be drawn as probabilities (error 100 of
- * the pending list); and the values out of range, which used to give times that were not numbers (error 359).
+ * Tests of the sampling of {@link PiecewiseExponentialPotential}: the two edges of the inverse distribution, the values
+ * given as rates and the values out of range.
  *
  * @author Manuel Arias
  */
@@ -38,10 +36,7 @@ class PiecewiseExponentialPotentialTest {
                                                  PotentialRole.CONDITIONAL_PROBABILITY);
     }
 
-    /**
-     * A drawn 0 means the survival never falls that low: the event does not happen in any
-     * representable time. The formula used to answer NaN.
-     */
+    /** A drawn 0 means the survival never falls that low: the event does not happen in any representable time. */
     @Test
     void aDrawOfZeroMeansTheEventNeverHappens() throws Exception {
         assertEquals(Double.POSITIVE_INFINITY,
@@ -49,8 +44,8 @@ class PiecewiseExponentialPotentialTest {
     }
 
     /**
-     * During a stretch with probability 0 the survival is flat, so the inverse distribution jumps
-     * to the first later time where the risk resumes. The formula used to divide 0 by 0 there.
+     * During a stretch with probability 0 the survival is flat, so the inverse distribution jumps to the first later
+     * time where the risk resumes.
      */
     @Test
     void aStretchWithNoRiskDefersTheEventToWhereTheRiskResumes() throws Exception {

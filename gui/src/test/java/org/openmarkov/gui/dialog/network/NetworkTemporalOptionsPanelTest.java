@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The cycle length written in the temporal options of the network properties reaches the network (error 73).
+ * The cycle length written in the temporal options of the network properties reaches the network.
  *
  * @author Manuel Arias
  */

@@ -19,9 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * A policy imposed on a decision is stored next to the network, in a Policies element. The
- * writers used to leave it out, so writing a network and reading it again gave back the
- * decisions with no policy.
+ * A policy imposed on a decision is stored next to the network, in a Policies element, and comes back when the network
+ * is read again.
  *
  * @author Manuel Arias
  */

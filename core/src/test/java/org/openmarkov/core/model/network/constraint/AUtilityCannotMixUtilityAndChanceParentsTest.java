@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * In the networks that variable elimination evaluates with utilities, a utility S whose parent is the utility U cannot
- * also take the chance variable C as a parent: the link is refused while editing, not when evaluating (error 39).
+ * also take the chance variable C as a parent: the link is refused while editing, not when evaluating.
  *
  * @author Manuel Arias
  */

@@ -48,7 +48,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  * The tree of C asks for A: under «a0» it asks for B, and the branch «b0» carries the label «shared»; the branch «a1»
  * references it. Removing that label, or the subtree that holds it, in the editor of the tree gives «a1» its own copy
  * of the table, so the network still opens and gives the same probabilities. A file that already has a reference
- * without its label is refused with a message on opening (error 17).
+ * without its label is refused with a message on opening.
  *
  * @author Manuel Arias
  */

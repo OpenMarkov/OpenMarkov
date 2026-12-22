@@ -22,8 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The expression evaluator rejects scientific notation with a signed exponent, as in 1.0E-4, so
- * a parent below one thousandth made a regression impossible to compute.
+ * A regression can be computed with a parent below one thousandth, which Java writes as 1.0E-4.
  *
  * @author Manuel Arias
  */

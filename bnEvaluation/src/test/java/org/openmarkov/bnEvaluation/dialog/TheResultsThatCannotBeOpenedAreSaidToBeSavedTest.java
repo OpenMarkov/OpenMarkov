@@ -17,8 +17,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
 /**
- * When the workbook of an evaluation is saved and the system cannot open it, the user is told where it is, instead
- * of seeing an internal error (error 438).
+ * When the workbook of an evaluation is saved and the system cannot open it, the user is told where it is, instead of
+ * seeing an internal error.
  *
  * @author Manuel Arias
  */

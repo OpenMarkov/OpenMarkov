@@ -94,7 +94,7 @@ public class WeibullHazardPotentialTest {
         Variable lambdaVar = new Variable("Lambda", true, 0.0, 1000.0, false, 0.001);
         Variable timeVar = new Variable("Time", true, 0.0, 1000.0, false, 0.001);
         VariableExpression[] covariates = {VariableExpression.Common.CONSTANT, VariableExpression.Common.GAMMA};
-        // A stray large value sits where the old code read gamma from; the declared gamma is ln 2.
+        // A large value stands where gamma would be read by position; the declared gamma is ln 2.
         double[] coefficients = {99.0, Math.log(2)};
         WeibullHazardPotential weibull = new WeibullHazardPotential(
                 Arrays.asList(new Variable("X", 2), lambdaVar, timeVar), PotentialRole.CONDITIONAL_PROBABILITY,

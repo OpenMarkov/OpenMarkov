@@ -81,9 +81,8 @@ class GUIDefaultStatesTest {
     }
 
     /**
-     * The texts of the interface used to carry a second copy of the catalogue, five domains
-     * written as one string each. They are gone, and this pins that they do not come back: the
-     * domains are declared in {@link StandardDomain} and nowhere else.
+     * The default domains are declared in {@link StandardDomain} and nowhere else: the texts of the interface have no
+     * copy of them.
      */
     @Test
     void theTextsOfTheInterfaceNoLongerCarryACopyOfTheCatalogue() {

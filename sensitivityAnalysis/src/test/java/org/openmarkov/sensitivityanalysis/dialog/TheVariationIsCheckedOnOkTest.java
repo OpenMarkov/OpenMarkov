@@ -49,8 +49,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * «OK» of the sensitivity analysis, with a variation that spans no interval, says so and runs nothing, instead of
- * ending in an unexpected error; and it reads the interval written in its text fields also without Enter
- * (error 256).
+ * ending in an unexpected error; and it reads the interval written in its text fields also without Enter.
  *
  * @author Manuel Arias
  */

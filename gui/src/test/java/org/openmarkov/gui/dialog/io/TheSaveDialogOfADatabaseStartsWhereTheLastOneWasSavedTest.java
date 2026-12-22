@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * The dialog that saves a case database starts in the folder of the last database saved, also when the last one
- * opened is in another folder (error 518 of the pending list).
+ * The dialog that saves a case database starts in the folder of the last database saved, also when the last one opened
+ * is in another folder.
  *
  * @author Manuel Arias
  */

@@ -26,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * Three more members of the copy family of the campaign, out of reach of the automatic clone
- * suite because no network stored on disk carries these potentials in the states exercised here.
+ * Copies of potentials that no network stored on disk carries in the states exercised here, so the automatic clone
+ * suite does not reach them.
  *
  * @author Manuel Arias
  */
@@ -59,11 +59,7 @@ public class CopiesKeepWhatTheOriginalHadTest {
 				"The copy recalculated the discrete value instead of copying the one set by hand");
 	}
 
-	/**
-	 * {@code GTablePotential.copy()} did not route through the copy constructor of the base
-	 * class, which is what replicates the comment and clones the criterion: the copy came out
-	 * with an empty comment and no criterion.
-	 */
+	/** {@code GTablePotential.copy()} keeps the comment and a clone of the criterion. */
 	@Test
 	public void aGeneralizedTableCopyKeepsCommentAndCriterion() {
 		GTablePotential<String> original = new GTablePotential<>(List.of(plain("A")),
@@ -81,11 +77,7 @@ public class CopiesKeepWhatTheOriginalHadTest {
 		assertNotSame(original.elementTable, copy.elementTable, "the element table must not be shared");
 	}
 
-	/**
-	 * {@code Potential.deepCopy} looks up by reflection a constructor whose parameter is exactly
-	 * the runtime class. {@code GTablePotential} had none, so every deep copy of a generalized
-	 * table died with an {@code UnreachableException} wrapping {@code NoSuchMethodException}.
-	 */
+	/** {@code Potential.deepCopy} needs a constructor whose parameter is exactly the runtime class. */
 	@Test
 	public void aGeneralizedTableCanBeDeepCopied() {
 		Variable a = plain("A");
@@ -99,12 +91,7 @@ public class CopiesKeepWhatTheOriginalHadTest {
 		assertEquals(List.of("an element"), ((GTablePotential<?>) deepCopy).elementTable);
 	}
 
-	/**
-	 * The copy constructor built a copy of the original's tree — and dropped it: the local
-	 * variable was never assigned, so the copy kept the fresh tree its delegated constructor
-	 * had just built. The mark used to tell the two trees apart is the comment, which every
-	 * copy of a potential replicates.
-	 */
+	/** The copy constructor keeps the original's tree; the comment of the tree tells it from a new one. */
 	@Test
 	public void theCopyCarriesTheTreeOfTheOriginalAndNotAFreshOne() {
 		List<Variable> variables = new ArrayList<>(List.of(plain("C"), plain("P"), event("E1")));
@@ -122,11 +109,7 @@ public class CopiesKeepWhatTheOriginalHadTest {
 		assertNotSame(original.getNoEventTree(), copy.getNoEventTree(), "the tree must be a copy, not shared");
 	}
 
-	/**
-	 * The copy constructor rebuilt a fresh distribution variable and then took the
-	 * original's table — the very same object, still indexed by the original's variable: a
-	 * write in either side wrote in both, and a lookup by identity in the copy missed.
-	 */
+	/** The copy has a distribution variable and a table of its own, indexed by that variable. */
 	@Test
 	public void aDistributionTableCopySharesTheVariableButNotTheTable() {
 		DistributionTablePotential original = new DistributionTablePotential(

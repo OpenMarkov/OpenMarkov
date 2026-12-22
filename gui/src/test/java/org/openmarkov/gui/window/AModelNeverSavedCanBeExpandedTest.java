@@ -50,7 +50,7 @@ class AModelNeverSavedCanBeExpandedTest {
         assertEquals(new File(folder, fileName).getPath(), InferenceHandler.expandedFile(modelFile, fileName));
     }
 
-    /** Error 368: the name of a model brought from an address does not keep its extension. */
+    /** The name of a model brought from an address does not keep its extension. */
     @Test void aModelBroughtFromAnAddressGivesItsNameWithoutTheExtension() throws Exception {
         NetworkEditorPanel.NetworkSource source = new NetworkEditorPanel.NetworkSource.SourceURL(
                 URI.create("https://www.cisiad.uned.es/redes/MID-x.pgmx?version=2").toURL());

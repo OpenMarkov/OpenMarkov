@@ -106,13 +106,7 @@ public class TreeADDTableProjectTest {
         treeADD = new TreeADDPotential(parentVariables, variableA, PotentialRole.CONDITIONAL_PROBABILITY, branches);
     }
     
-    /**
-     * The variables of the projection come out in one order and only one. The expected table used
-     * to be reordered to whatever order the projection had answered before the values were
-     * compared, so the order was never checked — and it was not fixed: the branches were walked
-     * through a {@code HashMap} keyed by the branches, which have no {@code hashCode} of their own,
-     * so the walk followed the addresses in memory and changed from one run to the next.
-     */
+    /** The variables of the projection come out in one order and only one. */
     @Test public void testTableProject() throws NumberFormatException, NonProjectablePotentialException {
         TablePotential tablePotential = treeADD.tableProject(null, null);
 
@@ -152,11 +146,7 @@ public class TreeADDTableProjectTest {
                 "every projection must order the variables the same way");
     }
 
-    /**
-     * When several branches are additive, the criterion of the result is the one of the first of
-     * them. It used to be the one of whichever additive branch the walk happened to reach last, so
-     * the same tree could answer a cost one time and an effectiveness the next.
-     */
+    /** When several branches are additive, the criterion of the result is that of the first of them. */
     @Test public void theCriterionIsTheOneOfTheFirstAdditiveBranch() throws NonProjectablePotentialException {
         for (int attempt = 0; attempt < 200; attempt++) {
             TablePotential projected = treeWithTwoCriteria().tableProject(null, null);

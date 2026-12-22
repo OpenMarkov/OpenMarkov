@@ -22,9 +22,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The constraints that a violation names: its own, or, when there are several violations, each constraint once. A
- * violation of several had no constraint of its own, and evaluating the decision tree of a network that broke more than
- * one ended in a NullPointerException instead of saying which (error 451 of the pending list).
+ * The constraints that a violation names: its own, or, when there are several violations, each constraint once.
  *
  * @author Manuel Arias
  */

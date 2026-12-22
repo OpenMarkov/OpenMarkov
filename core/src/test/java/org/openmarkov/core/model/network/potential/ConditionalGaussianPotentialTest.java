@@ -120,11 +120,7 @@ public class ConditionalGaussianPotentialTest {
         Assertions.assertEquals(0.066807, values[5], 1E-6);
     }
 
-    /**
-     * A potential built without an explicit variance must be usable in every configuration.
-     * The first one used to be left at variance 0, which is a distribution with all its mass
-     * on a single point, so its conditioned variable took its first state with probability 1.
-     */
+    /** A potential built without an explicit variance is usable in every configuration. */
     @Test public void theDefaultVarianceIsOneInEveryConfiguration() throws NonProjectablePotentialException {
         Variable height = new Variable("Height", "low", "medium", "high");
         Variable sex = new Variable("Sex", "female", "male");

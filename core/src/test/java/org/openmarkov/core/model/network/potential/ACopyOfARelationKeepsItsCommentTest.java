@@ -29,8 +29,8 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * A copy of a relation keeps its comment, its criterion and its properties, as pasting a node and undoing a change
- * of the number of states of a parent need (error 260).
+ * A copy of a relation keeps its comment, its criterion and its properties, as pasting a node and undoing a change of
+ * the number of states of a parent need.
  *
  * @author Manuel Arias
  */

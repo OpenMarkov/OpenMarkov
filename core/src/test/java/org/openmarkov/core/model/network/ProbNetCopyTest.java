@@ -335,8 +335,7 @@ public class ProbNetCopyTest {
 
     @Test
     public void copyCarriesTheMonteCarloOptions() {
-        // Latent today — nobody reads these off a copy — but the copy used to answer with the
-        // default number of simulations instead of the one the network was configured with.
+        // A copy keeps the number of simulations the network was configured with.
         original.getInferenceOptions().getMonteCarloOptions().setNumSimulations(7777);
 
         assertEquals(7777, original.copy().getInferenceOptions().getMonteCarloOptions().getNumSimulations());

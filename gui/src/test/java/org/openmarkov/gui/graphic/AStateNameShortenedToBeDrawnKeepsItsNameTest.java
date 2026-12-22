@@ -20,8 +20,8 @@ import java.awt.image.BufferedImage;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * In inference mode, a state name too long for its box is shortened when it is drawn. It used to be kept shortened,
- * so that zooming out and in again left it so (error 168 of the pending list).
+ * In inference mode, a state name too long for its box is shortened when it is drawn, but kept whole, so zooming out
+ * and in again shows it as before.
  *
  * @author Manuel Arias
  */

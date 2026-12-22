@@ -31,8 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * An influence diagram with the chance node Disease and the decision Therapy, without an imposed policy. «Edit
  * relation» (Alt+click) opens what the menus offer: for a decision, the dialog of its policy in edition mode and none
- * in inference mode. It used to open the dialog of the relation, which failed on a decision without a policy and
- * left the network unable to undo what was done before (error 210).
+ * in inference mode.
  *
  * @author Manuel Arias
  */

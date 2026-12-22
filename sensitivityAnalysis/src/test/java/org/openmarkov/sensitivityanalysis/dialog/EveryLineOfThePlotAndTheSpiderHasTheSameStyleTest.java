@@ -36,8 +36,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Every line of «Plot» with a decision, one for each option, and of the spider, one for each parameter, is drawn
- * thick and without a marker at each point, not only the first one (error 501).
+ * Every line of «Plot» with a decision, one for each option, and of the spider, one for each parameter, is drawn thick
+ * and without a marker at each point, not only the first one.
  *
  * @author Manuel Arias
  */

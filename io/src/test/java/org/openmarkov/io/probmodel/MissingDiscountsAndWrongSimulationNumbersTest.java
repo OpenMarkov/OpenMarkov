@@ -29,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Temporal options without discount rates are read with the default discounts, and a number of simulations or of
- * series that is not an integer, 1 or more, is rejected with a message that names it (errors 405 and 442).
+ * Temporal options without discount rates are read with the default discounts, and a number of simulations or of series
+ * that is not an integer, 1 or more, is rejected with a message that names it.
  *
  * @author Manuel Arias
  */

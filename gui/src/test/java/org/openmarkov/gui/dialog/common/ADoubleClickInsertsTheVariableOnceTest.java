@@ -22,8 +22,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The window of expressions inserts a variable or a function on the double click that its help asks for. Each click
- * of it inserted the text, so a double click put it twice (error 165 of the pending list).
+ * The window of expressions inserts a variable or a function on the double click that its help asks for, and only once.
  *
  * @author Manuel Arias
  */

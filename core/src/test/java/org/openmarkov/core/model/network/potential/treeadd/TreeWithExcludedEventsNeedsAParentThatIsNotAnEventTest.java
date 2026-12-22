@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A tree with excluded events is split on the parents that are not events, so it is offered only to a node that has
- * one (error 23).
+ * one.
  *
  * @author Manuel Arias
  */

@@ -94,17 +94,16 @@ class AParentThatAnotherEventChangesDoesNotStopTheSimulationTest {
     }
 
     /**
-     * «Accident» comes after the horizon. When «Onset» happens, «Ill» used to wait for its parent «Injured», which no
-     * event had computed, and the simulation failed with an index out of bounds (error 96).
+     * «Accident» comes after the horizon. When «Onset» happens, «Ill» does not wait for its parent «Injured», which no
+     * event has computed.
      */
     @Test void theNodeIsComputedWithTheValueItsParentHasAndTheSimulationGoesOn() throws Exception {
         assertEquals(3 * 1.0 + 7 * 0.6, effectivenessWithTheAccidentAt(20), 1e-9);
     }
 
     /**
-     * «Accident» comes at year 5 and reaches «Ill» through «Injured». It used to sample «Ill» again with no event of
-     * its own in the configuration, and the simulation stopped with a NullPointerException (error 316); now «Ill»
-     * makes no transition and stays «yes».
+     * «Accident» comes at year 5 and reaches «Ill» through «Injured»; «Ill», with no event of its own in the
+     * configuration, makes no transition and stays «yes».
      */
     @Test void anotherEventThatReachesItThroughAParentMakesNoTransition() throws Exception {
         assertEquals(3 * 1.0 + 7 * 0.6, effectivenessWithTheAccidentAt(5), 1e-9);

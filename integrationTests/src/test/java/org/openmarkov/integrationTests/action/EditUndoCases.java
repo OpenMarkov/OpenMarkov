@@ -221,7 +221,7 @@ final class EditUndoCases {
                 () -> new TimeSliceEdit(bayesianNetwork().getNode("A"), 1)));
         cases.add(passes(NodeAlwaysObservedEdit.class, "marking the node as always observed",
                 () -> new NodeAlwaysObservedEdit(bayesianNetwork().getNode("A"), true)));
-        // Undo used to write in «always append» the value of «always observed»
+        // «Always append» and «always observed» have different values, so that undo cannot mix them
         cases.add(passes(EventNodeAlwaysAppendEdit.class, "no longer always appending an event",
                 () -> new EventNodeAlwaysAppendEdit(eventNetwork(true, false).getNode("E"), false)));
         cases.add(passes(EventNodeAlwaysAppendEdit.class, "always appending an event that is always observed",

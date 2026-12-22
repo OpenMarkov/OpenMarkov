@@ -29,13 +29,12 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * A tree of a relation with events is read like any other relation: a damaged one is rejected, and a sound one
- * opens the same. The reader used to print the error on the console and open the network with a default tree,
- * without a warning (error 236 of the pending list).
- *
- * <p>In the network of events of the tests, {@code Death} depends here on two events, {@code Onset} and
- * {@code Checkup}, and on {@code Ill}, which is not an event; its relation carries a comment, which used to shift
- * the elements the reader looked for by their position.
+ * A tree of a relation with events is read like any other relation: a damaged one is rejected, and a sound one opens
+ * the same.
+ * <p>
+ * In the network of events of the tests, {@code Death} depends here on two events, {@code Onset} and {@code Checkup},
+ * and on {@code Ill}, which is not an event; its relation carries a comment, which the reader must not take for a part
+ * of the tree.
  *
  * @author Manuel Arias
  */

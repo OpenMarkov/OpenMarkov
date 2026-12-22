@@ -36,10 +36,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotSame;
 
 /**
- * In ID-decide-test, the parameter of «Cost of therapy» is renamed «cost of test», the name of the parameter of
- * «Cost of test», as a file can bring it. The sensitivity analysis used to keep one of the two, so the other could not
- * be analysed, and the tornado failed on the repeated name (error 308 of the pending list). Now each one is offered
- * with the node of its relation.
+ * In ID-decide-test, the parameter of «Cost of therapy» is renamed «cost of test», the name of the parameter of «Cost
+ * of test», as a file can bring it. The sensitivity analysis offers each one with the node of its relation.
  *
  * @author Manuel Arias
  */

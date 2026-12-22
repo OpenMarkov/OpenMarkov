@@ -25,10 +25,9 @@ import java.util.TreeSet;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The table of a node shows in red, and does not let edit, the cells that a restriction of one of its links forbids.
- * In the table of a utility, whose variable is not among those of its values, the restriction blocked other cells
- * and left editable the forbidden ones (error 154 of the pending list). The columns are (absent, no), (absent, yes),
- * (present, no) and (present, yes), numbered from 1.
+ * The table of a node shows in red, and does not let edit, the cells that a restriction of one of its links forbids,
+ * also in the table of a utility, whose variable is not among those of its values. The columns are (absent, no),
+ * (absent, yes), (present, no) and (present, yes), numbered from 1.
  *
  * @author Manuel Arias
  */

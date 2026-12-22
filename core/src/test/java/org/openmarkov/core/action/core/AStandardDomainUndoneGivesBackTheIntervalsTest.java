@@ -20,10 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Choosing a standard domain for a variable divided into intervals gives it default ones. Cancelling the window of
- * the node, or undoing, gave back the names of the states and the tables, but not the intervals: «normal», from 0 to
- * 37.5, and «fever», from 37.5 to 42, came back from minus infinity to 0 and from 0 to infinity, so that a temperature
- * of 36 fell in «fever» (error 24 of the pending list).
+ * Choosing a standard domain for a variable divided into intervals gives it default ones. Cancelling the window of the
+ * node, or undoing, gives back the names of the states, the tables and the intervals.
  *
  * @author Manuel Arias
  */

@@ -28,13 +28,10 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * Removing the link from a parent drops that parent from the relation of the child as the relation itself says.
- * A formula or a regression on numeric variables cannot be projected to a table, and removing a link replaced them
- * by a uniform relation, without a warning, even when they did not use that parent; a formula that did not use it
- * also kept it among its variables (error 239 of the pending list).
- *
- * <p>The network has three numeric chance nodes, {@code A}, {@code B} and {@code N}, with the links A → N and
- * B → N.
+ * Removing the link from a parent drops that parent from the relation of the child, also when the relation cannot be
+ * projected to a table, as a formula or a regression on numeric variables.
+ * <p>
+ * The network has three numeric chance nodes, {@code A}, {@code B} and {@code N}, with the links A → N and B → N.
  *
  * @author Manuel Arias
  */
@@ -116,7 +113,7 @@ public class RemovingAParentKeepsAFormulaOrARegressionTest {
         assertSame(original, relationOfN());
     }
 
-    /** Issue 609: removing, as the window does, a node whose child cannot be projected to a table used to fail. */
+    /** Removes, as the window does, a node whose child cannot be projected to a table. */
     @Test public void removingAParentNodeOfAFormulaDoesNotFail() {
         formula("{A} + {B}");
 

@@ -24,8 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * The network with every kind of potential had a Weibull hazard without Gamma, which could not
- * be projected. Every regression in it is projected now.
+ * Every regression in the network with every kind of potential is projected.
  *
  * @author Manuel Arias
  */

@@ -30,8 +30,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * If the interval that a sensitivity analysis gives a probability goes above 1, the analysis is not run and the
- * message names the parameter (error 499). In ID-decide-test, «prevalence» has reference value 0.14.
+ * If the interval that a sensitivity analysis gives a probability goes above 1, the analysis is not run and the message
+ * names the parameter. In ID-decide-test, «prevalence» has reference value 0.14.
  *
  * @author Manuel Arias
  */

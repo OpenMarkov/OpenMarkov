@@ -23,9 +23,9 @@ import java.io.File;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The options of «Therapy» are «surgery», which costs 9000, and «medication», which costs 2000; both lead to the
- * chance node «Outcome». The base scenario written for Amua is the cheapest option, and of two equally cheap options,
- * the most effective (error 196).
+ * The options of «Therapy» are «surgery», which costs 9000, and «medication», which costs 2000; both lead to the chance
+ * node «Outcome». The base scenario written for Amua is the cheapest option, and of two equally cheap options, the most
+ * effective.
  *
  * @author Manuel Arias
  */

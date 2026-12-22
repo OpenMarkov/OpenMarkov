@@ -134,7 +134,7 @@ public class TableWithEventsCanBeCopiedTest {
     }
 
     // -----------------------------------------------------------------------
-    // The same, through the subclass that used to work around the copy constructor
+    // The same, through the subclass
     // -----------------------------------------------------------------------
 
     @Test

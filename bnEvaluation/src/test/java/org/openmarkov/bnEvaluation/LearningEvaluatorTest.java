@@ -27,11 +27,8 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
 /**
- * Tests for {@link LearningEvaluator}, focused on P2: the algorithm configured by the user must
- * actually be used to learn every fold (previously the options were silently ignored).
- *
- * <p>The tests use a no-op {@link RecordingAlgorithm} double so they exercise the wiring without
- * depending on any real structure-learning result, and no graphical interface is involved.
+ * Tests of the wiring of {@link LearningEvaluator}: the algorithm configured by the user learns every fold. A no-op
+ * {@link RecordingAlgorithm} stands in for the learning.
  */
 class LearningEvaluatorTest {
 
@@ -116,10 +113,9 @@ class LearningEvaluatorTest {
     }
 
     /**
-     * Core P2 guarantee: the algorithm factory (in production, the user's options dialog) is
-     * invoked exactly once per fold, with that fold's own training database and a fresh skeleton,
-     * and the configured class variable reaches every algorithm instance. Checked across several
-     * (numCases, K) shapes, including uneven folds.
+     * The algorithm factory is invoked exactly once per fold, with the training database of that fold and a fresh
+     * skeleton, and the class variable reaches every algorithm. Checked with several numbers of cases and folds, uneven
+     * folds included.
      */
     @Test
     void factoryIsInvokedOncePerFoldWithThatFoldsTrainingDatabase() throws Exception {

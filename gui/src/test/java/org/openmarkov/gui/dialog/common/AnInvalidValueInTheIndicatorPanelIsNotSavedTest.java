@@ -96,7 +96,7 @@ class AnInvalidValueInTheIndicatorPanelIsNotSavedTest {
         return (IndicatorPotential) node.getPotentials().getFirst();
     }
 
-    /** Before, saving threw an unexpected exception and the tab of the relation was left empty. */
+    /** An invalid value is not saved, and the relation keeps its values. */
     @ParameterizedTest
     @CsvSource({ "abc, abc", "-1, 1.5", "-0.5, -0.5", "'3,5', '0,5'", "3.5abc, 0.5abc" })
     void anInvalidValueIsNotSavedAndTheRelationKeepsItsValues(String tte, String pOccurrence) throws Exception {
@@ -107,10 +107,7 @@ class AnInvalidValueInTheIndicatorPanelIsNotSavedTest {
         assertEquals(0.25, indicator().getpOccurrence());
     }
 
-    /**
-     * «NaN» and «∞» are how the English format writes them, and «1E400» does not fit in a double: the box of the time
-     * took the three, and with any of them the event never happened (error 265 of the pending list).
-     */
+    /** «NaN» and «∞» are how the English format writes them, and «1E400» does not fit in a double. */
     @ParameterizedTest
     @ValueSource(strings = { "NaN", "∞", "1E400" })
     void aTimeThatIsNotAFiniteNumberIsNotSaved(String tte) throws Exception {

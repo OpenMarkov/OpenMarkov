@@ -22,12 +22,9 @@ import java.util.stream.Collectors;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * Regression tests for {@link ProbNet#deepCopy()}, which had no tests of its own:
- * {@link ProbNetCopyTest} only exercises the shallow copy.
- *
- * <p>What is pinned here is what a deep copy must carry beyond the graph and the potentials:
- * every constraint of the original, and the descriptive metadata (comment, whether to show it
- * when opening, default states, agents), with the agents cloned rather than shared.
+ * Tests for {@link ProbNet#deepCopy()}: what it carries beyond the graph and the potentials, which is every constraint
+ * of the original and the descriptive metadata (comment, whether to show it when opening, default states, agents), with
+ * the agents cloned rather than shared.
  *
  * @author Manuel Arias
  */

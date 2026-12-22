@@ -25,9 +25,8 @@ class LocalizationFormatterTest {
     }
 
     /**
-     * S4: the style comes from a resource bundle and is matched against the names of the enums, so
-     * the conversion to lower case must not depend on where the program runs. In Turkish, an upper
-     * case I becomes a dotless ı, so "DETAIL" stopped matching the style "detail".
+     * The style comes from a resource bundle and is matched against the names of the enums, wherever the program runs:
+     * in Turkish, an upper case I becomes a dotless ı.
      */
     @Tag(TestConfig.DisabledInParallel)
     @Test final void theStyleIsReadTheSameInATurkishLocale() {

@@ -56,7 +56,7 @@ class TheWorkbookOfAnEvaluationTest {
         return texts;
     }
 
-    /** Error 435: with a single state there is nothing to merge under «Prediction». */
+    /** With a single state there is nothing to merge under «Prediction». */
     @Test void aClassVariableWithASingleStateHasItsWorkbook() throws Exception {
         Variable classVariable = new Variable("A", "only");
 
@@ -68,7 +68,7 @@ class TheWorkbookOfAnEvaluationTest {
         }
     }
 
-    /** Error 436: a state whose name has «state » in it keeps its name, and its hits are counted. */
+    /** A state whose name has «state » in it keeps its name, and its hits are counted. */
     @Test void aStateWhoseNameHasTheWordStateIsComparedByItsWholeName() throws Exception {
         Variable xRay = new Variable("X-ray", "no", "state yes", "with state yes");
         ProbNet network = new ProbNet();

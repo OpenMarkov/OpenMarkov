@@ -16,8 +16,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 /**
  * The tree augmented naive Bayes learns from a database in which only the class is left, as the rest of the family
- * does, and gives the class alone; with no feature to direct the tree from, it used to fail with a
- * NoSuchElementException (error 240).
+ * does, and gives the class alone.
  *
  * @author Manuel Arias
  */

@@ -21,11 +21,11 @@ import java.util.Map;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * «Export as CSV» of the results of a simulation of two options, two criteria and one series: the row of titles and
- * the row of the series have the same columns, the number of the series, and the mean of each criterion for
- * each option, discounted if the criterion has a discount (error 103). A mean written with an exponent, or an option whose name starts with a
- * digit, keeps its own cell (error 252), and so does an option with a semicolon in its name (error 332). A title
- * with a comma or a double quote is written in double quotes (error 333).
+ * «Export as CSV» of the results of a simulation of two options, two criteria and one series: the row of titles and the
+ * row of the series have the same columns, the number of the series, and the mean of each criterion for each option,
+ * discounted if the criterion has a discount. A mean written with an exponent, or an option whose name starts with a
+ * digit, keeps its own cell, and so does an option with a semicolon in its name. A title with a comma or a double quote
+ * is written in double quotes.
  *
  * @author Manuel Arias
  */

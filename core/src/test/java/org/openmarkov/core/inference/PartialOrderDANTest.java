@@ -21,18 +21,13 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * In a decision analysis network the order of the decisions is given by the directed paths of the
- * graph: a decision that is an ancestor of all the others is the first one to be made, and decisions
- * with no directed path between them may be made in any order — cases 2 and 3 of the expansion
- * algorithm of Díez et al., <i>Decision analysis networks</i>, CISIAD-14-01, section III.
- *
- * <p>{@link PartialOrderDAN} keeps only the decisions, joins with an arrow every pair connected by a
- * path, and then removes the arrows that follow from the others — the transitive reduction. A
- * reduction has to preserve which decisions come before which; the one here did not, so the tests
- * below check both the shape of the order on three known networks and that property in general.
- *
- * <p>This class used to hold a single empty test: its body was commented out because the network it
- * needed did not build.
+ * In a decision analysis network the order of the decisions is given by the directed paths of the graph: a decision
+ * that is an ancestor of all the others is the first one to be made, and decisions with no directed path between them
+ * may be made in any order — cases 2 and 3 of the expansion algorithm of Díez et al., <i>Decision analysis
+ * networks</i>, CISIAD-14-01, section III.
+ * <p>
+ * {@link PartialOrderDAN} keeps only the decisions and the arrows of the transitive reduction, which preserves which
+ * decisions come before which. The tests check the order on three known networks and that property in general.
  *
  * @author manolo
  */
@@ -47,15 +42,7 @@ public class PartialOrderDANTest {
 									   .toList();
 	}
 
-	/**
-	 * The network is built with the links {T0, T1} → {T2, T3, T4} and T2 → {T3, T4}, so the three
-	 * phases its name promises are {T0, T1} &lt; {T2} &lt; {T3, T4}.
-	 *
-	 * <p>The reduction used to leave only the two arrows of the first phase: it walked the links
-	 * <em>incident</em> to each decision, incoming ones included, and read the end of each as if it
-	 * were a successor. For an incoming link that end is the decision itself, so every outgoing link
-	 * of a decision that had somebody before it was deleted.
-	 */
+	/** The links {T0, T1} → {T2, T3, T4} and T2 → {T3, T4} give three phases: {T0, T1} &lt; {T2} &lt; {T3, T4}. */
 	@Test
 	public void theThreePhasesNetworkHasThreePhases() {
 		assertEquals(List.of("Dec: Test 0 -> Dec: Test 2",

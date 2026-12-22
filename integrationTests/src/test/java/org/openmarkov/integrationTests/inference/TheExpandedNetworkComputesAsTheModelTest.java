@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The network that «Expand Network» opens gives the evaluation and the cost-effectiveness analysis of the Markov model,
- * whatever the time of the transition (error 320). MID-hip-Briggs has a Weibull hazard without a time variable and
+ * whatever the time of the transition. MID-hip-Briggs has a Weibull hazard without a time variable and
  * MID-CHAP-Ryan-Griffin one with a time variable: each cycle keeps its own probability.
  *
  * @author Manuel Arias

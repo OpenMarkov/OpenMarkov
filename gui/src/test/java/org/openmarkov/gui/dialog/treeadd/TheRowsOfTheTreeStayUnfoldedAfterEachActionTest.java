@@ -40,8 +40,8 @@ import java.util.function.Predicate;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The tree of C asks for A: «a0», with the label «L», goes on to ask for B, and «a1» ends in a table. Unfolded, the tree
- * has nine rows, and after each action on «a0» they are all still shown (errors 676 and 684).
+ * The tree of C asks for A: «a0», with the label «L», goes on to ask for B, and «a1» ends in a table. Unfolded, the
+ * tree has nine rows, and after each action on «a0» they are all still shown.
  *
  * @author Manuel Arias
  */

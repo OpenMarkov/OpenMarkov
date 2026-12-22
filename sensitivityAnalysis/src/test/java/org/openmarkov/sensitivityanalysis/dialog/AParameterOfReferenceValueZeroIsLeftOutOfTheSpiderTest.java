@@ -33,11 +33,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * With a ratio over the reference value or a percentage of the probability, the spider measures the variation of
- * each parameter in proportion to its reference value. A parameter whose reference value is 0 had no line with the
- * ratio and, with the percentage, made the axis infinite, so that the spider showed no line at all (error 317 of the
- * pending list). It is now left out of the spider, which names it below its title, and the other parameters are drawn
- * as usual. In the network, «prevalence» has reference value 0.14 and «utilpresent», a normal of mean 0, has 0.
+ * With a ratio over the reference value or a percentage of the probability, the spider measures the variation of each
+ * parameter in proportion to its reference value. A parameter whose reference value is 0 is left out of the spider,
+ * which names it below its title, and the other parameters are drawn as usual. In the network, «prevalence» has
+ * reference value 0.14 and «utilpresent», a normal of mean 0, has 0.
  *
  * @author Manuel Arias
  */

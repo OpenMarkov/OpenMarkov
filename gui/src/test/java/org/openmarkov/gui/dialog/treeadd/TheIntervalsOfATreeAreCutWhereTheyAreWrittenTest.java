@@ -40,8 +40,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The tree of C asks for Age, a numeric variable, with one branch for each interval. «Split interval» and «Change
- * interval» put the limits that are written, and recognise a limit that a branch already has (error 291). Splitting
- * by a closed end of a branch gives that end a branch of its own (error 311).
+ * interval» put the limits that are written, and recognise a limit that a branch already has. Splitting by a closed end
+ * of a branch gives that end a branch of its own.
  *
  * @author Manuel Arias
  */

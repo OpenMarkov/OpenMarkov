@@ -61,11 +61,7 @@ public class InferenceManagerTest {
         assertInstanceOf(LikelihoodWeighting.class, lw);
     }
 
-    /**
-     * An unregistered name is a question with an answer — "there is no such algorithm" — not a
-     * breakdown. It used to reach {@code null.getConstructor(...)} and raise a bare
-     * {@code NullPointerException}.
-     */
+    /** An unregistered name is a question with an answer: there is no such algorithm. */
     @Tag(TestSpeed.FAST)
     @Test
     public void anUnregisteredNameGivesNullAndNotAnException() throws Exception {
@@ -87,10 +83,8 @@ public class InferenceManagerTest {
     }
 
     /**
-     * The default for a Bayesian network is variable elimination, which is exact: the same
-     * algorithm the graphical interface already uses to propagate evidence. This used to fail
-     * with a {@code NullPointerException}, because the manager asked for an algorithm named
-     * "VariableElimination" that nothing had registered.
+     * The default for a Bayesian network is variable elimination, which is exact and the one the graphical interface
+     * uses to propagate evidence.
      */
     @Tag(TestSpeed.FAST)
     @Test
@@ -111,11 +105,7 @@ public class InferenceManagerTest {
         assertInstanceOf(LikelihoodWeighting.class, algorithm);
     }
 
-    /**
-     * A network that counts how many times it gets copied. Whether an algorithm accepts a
-     * network is decided by building it, and building starts by copying the network — so
-     * refusals used to cost a full copy each.
-     */
+    /** A network that counts how many times it gets copied. */
     private static final class CopyCountingProbNet extends ProbNet {
         private int copies = 0;
 

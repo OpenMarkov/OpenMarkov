@@ -18,10 +18,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Removing a variable from a linear combination must remove its covariate and its coefficient
- * — and only those. It used to rebuild the coefficients from an empty list, so the potential
- * came back with all its covariates and no coefficients at all, while its twin
- * {@code addVariable}, one screen above, appended both correctly.
+ * Removing a variable from a linear combination removes its covariate and its coefficient, and only those.
  *
  * @author Manuel Arias
  */

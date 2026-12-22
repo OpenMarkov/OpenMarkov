@@ -38,11 +38,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
- * In a network of events, adding or removing a link left the relation of the child uniform, without its numbers, and
- * the simulation could not be run until it was written again (error 99 of the pending list). Now the relation keeps
- * them, and a parent that changes nothing changes no result. The network: «Onset» happens at year 3 and makes «Ill»
- * pass to «yes»; «QALY» is 1.0 if «Ill» is «no» and 0.6 if it is «yes»; «Monitoring» costs 10 a year; «Sex» is a
- * chance node without children.
+ * In a network of events, adding or removing a link keeps the numbers of the relation of the child, and a parent that
+ * changes nothing changes no result. The network: «Onset» happens at year 3 and makes «Ill» pass to «yes»; «QALY» is
+ * 1.0 if «Ill» is «no» and 0.6 if it is «yes»; «Monitoring» costs 10 a year; «Sex» is a chance node without children.
  *
  * @author Manuel Arias
  */
@@ -119,7 +117,7 @@ class ALinkInANetworkOfEventsKeepsTheNumbersTest {
         assertTheResultsDoNotChange();
     }
 
-    /** A link from «Onset» to itself, which the networks of events allow, used to leave it a uniform relation. */
+    /** A link from «Onset» to itself, which the networks of events allow, keeps the relation of «Onset». */
     @Test void anEventLinkedToItselfKeepsItsTime() throws Exception {
         new AddLinkEdit(probNet, onset, onset, true).executeEdit();
 

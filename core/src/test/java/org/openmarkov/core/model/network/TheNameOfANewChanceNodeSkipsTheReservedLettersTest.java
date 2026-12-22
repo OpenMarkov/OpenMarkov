@@ -17,8 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * A new chance node is named with the first free letter that is not reserved: D for decisions and U for utilities, and
- * E for events in a network that can have them. With A, B and C, the chance node used to be named «E» even there,
- * because only one letter was skipped (error 170).
+ * E for events in a network that can have them.
  *
  * @author Manuel Arias
  */

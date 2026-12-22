@@ -35,17 +35,14 @@ class PotentialOperationsMaximizeContractTest {
         return List.of(new TablePotential(List.of(variables), PotentialRole.CONDITIONAL_PROBABILITY));
     }
 
-    /** Keeping every variable leaves nothing to maximize; the old code broke with an index error. */
+    /** Keeping every variable leaves nothing to maximize. */
     @Test
     void keepingEveryVariableIsRefusedWithAnExplanation() {
         assertThrows(InvalidArgumentException.class,
                      () -> PotentialOperations.multiplyAndMaximize(aPotentialOver(A, B), List.of(A, B)));
     }
 
-    /**
-     * With two variables left to eliminate, the old code maximized only the first and answered a
-     * wrong result in silence.
-     */
+    /** With two variables left to eliminate, both are maximized. */
     @Test
     void leavingMoreThanOneVariableToMaximizeIsRefused() {
         assertThrows(NotSupportedOperationException.class,

@@ -22,9 +22,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The window «Standard domains» opened with no domain chosen and «OK» enabled: accepting it so ended in an unexpected
- * error (error 173 of the pending list), and it had no title (error 180). Now «OK» waits for a choice, and the window
- * is named after the button that opens it.
+ * In the window «Standard domains», «OK» waits for a choice, and the window is named after the button that opens it.
  *
  * @author Manuel Arias
  */

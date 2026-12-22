@@ -59,9 +59,8 @@ public class ClassUtilsTest {
     }
 
     /**
-     * The classes of the language itself, and every class inside an installer image, carry no
-     * code source; asking whether one of them is a test class used to break with the error that
-     * names nothing. Nothing to look at means it is not a test class.
+     * The classes of the language itself, and every class inside an installer image, carry no code source: they are not
+     * test classes.
      */
     @Test public void aClassOfTheLanguageItselfIsNotATestClass() {
         assertFalse(ClassUtils.isTestClass(String.class));

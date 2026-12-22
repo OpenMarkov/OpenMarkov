@@ -29,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Replacing the states of a node by a different number of them, which is what choosing a standard domain of another
- * size does, works on a node without relation, such as a decision without an imposed policy, and on a node one of
- * whose children has none; undoing it gives every node the relations it had (error 243 of the pending list).
+ * size does, works on a node without relation, such as a decision without an imposed policy, and on a node one of whose
+ * children has none; undoing it gives every node the relations it had.
  *
  * @author Manuel Arias
  */

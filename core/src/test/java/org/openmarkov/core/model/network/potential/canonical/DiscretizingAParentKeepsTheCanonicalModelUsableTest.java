@@ -26,11 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * A canonical model keeps its parameters in a map whose key is the parent, so replacing a parent
- * has to replace the key too. There are two methods that replace a variable, and only one of them
- * was doing it; the other is the one used when a numeric parent is turned into one of finite
- * states, which is a step of the preparation before an inference. A file can carry a canonical
- * model over a numeric parent, and after that step every reading of the parameters failed.
+ * A canonical model keeps its parameters in a map whose key is the parent, so replacing a parent replaces the key too,
+ * also when a numeric parent is turned into one of finite states.
  *
  * @author Manuel Arias
  */

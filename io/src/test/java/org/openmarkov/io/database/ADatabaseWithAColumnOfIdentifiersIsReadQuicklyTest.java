@@ -25,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTimeout;
 
 /**
- * A case database with a column in which every case has a different value, such as an identifier, is read in a
- * time that grows with its number of cases, not with its square (error 421).
+ * A case database with a column in which every case has a different value, such as an identifier, is read in a time
+ * that grows with its number of cases, not with its square.
  *
  * @author Manuel Arias
  */

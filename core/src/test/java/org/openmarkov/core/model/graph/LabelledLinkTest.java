@@ -13,8 +13,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Tests for {@link LabelledLink}, which previously had none: construction, the label accessors, and
- * that it inherits {@link Link}'s endpoint and direction behaviour.
+ * Tests for {@link LabelledLink}: construction, the label accessors, and that it inherits {@link Link}'s endpoint and
+ * direction behaviour.
  *
  * @author Manuel Arias
  */

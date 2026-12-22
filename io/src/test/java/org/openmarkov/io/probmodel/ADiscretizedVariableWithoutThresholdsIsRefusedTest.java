@@ -27,9 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
  * A discretized variable writes in {@code <Thresholds>} the limits of its intervals, one more than its states. A file
- * without that element used to be opened without a warning, with the variable turned into one of finite states that
- * was saved so afterwards, while an empty {@code <Thresholds/>} was refused (error 514 of the pending list). Now both
- * are refused with the same message, which names the variable and says how many limits it needs.
+ * without that element, or with it empty, is refused with a message that names the variable and says how many limits it
+ * needs.
  *
  * @author Manuel Arias
  */

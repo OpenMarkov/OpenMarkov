@@ -42,9 +42,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Tools → «Cost effectiveness analysis» does what the button of the toolbar does, and is enabled when the button is.
- * It used to be enabled with any network open and to go always to the exact algorithms: with a network of events it
- * ended in «This algorithm cannot evaluate DESNet», while the button runs the simulation; with a Bayesian network it
- * showed an empty table (error 214).
  *
  * @author Manuel Arias
  */

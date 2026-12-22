@@ -52,7 +52,7 @@ class ACycleLengthShiftFollowsTheCycleLengthOfItsNetworkTest {
         assertEquals(60.5, age1(network));
     }
 
-    /** Error 433: the shifts in the leaves of a tree follow the cycle length too. */
+    /** The shifts in the leaves of a tree follow the cycle length too. */
     @Test void theShiftsInTheLeavesOfATreeFollowItToo() {
         ProbNet network = networkWithTheShiftsInATree(new CycleLength(CycleLength.Unit.YEAR, 1));
         assertEquals(List.of(1.0, 1.0), yearsOfTheShifts(network));

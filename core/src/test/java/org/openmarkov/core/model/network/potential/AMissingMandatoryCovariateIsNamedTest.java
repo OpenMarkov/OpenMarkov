@@ -21,8 +21,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * A regression without Constant, or a Weibull hazard without Gamma, cannot be computed: it says
- * which covariate is missing instead of failing with index -1.
+ * A regression without Constant, or a Weibull hazard without Gamma, cannot be computed: it says which covariate is
+ * missing.
  *
  * @author Manuel Arias
  */

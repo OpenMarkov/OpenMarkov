@@ -106,9 +106,8 @@ public class TheScenarioOfADecisionIsAlwaysPossibleTest {
     }
 
     /**
-     * Accepting the sensitivity analysis rebuilds the scenario with the evidence of that moment. It used to put every
-     * selector back to its first possible state, and the analysis was made with a scenario the user had not chosen
-     * (error 262 of the pending list); now what was chosen stays while it is possible.
+     * Accepting the sensitivity analysis rebuilds the scenario with the evidence of that moment; what the user chose
+     * stays while it is possible.
      */
     @Test public void rebuildingTheScenarioKeepsWhatWasChosen() {
         Map<String, JComboBox<String>> selectors = new LinkedHashMap<>();
@@ -137,7 +136,7 @@ public class TheScenarioOfADecisionIsAlwaysPossibleTest {
         assertEquals("not done", stateIn(rebuilt, "Test"));
     }
 
-    /** Before, the scenario proposed «Dec: Test = no» with «Test = negative», and the analysis failed. */
+    /** With «Test = negative», the scenario does not propose «Dec: Test = no». */
     @Test public void withAFindingOnTheTestItsDecisionCanOnlyBeYes() throws Exception {
         Variable test = net.getVariable("Test");
         EvidenceCase evidence = new EvidenceCase();

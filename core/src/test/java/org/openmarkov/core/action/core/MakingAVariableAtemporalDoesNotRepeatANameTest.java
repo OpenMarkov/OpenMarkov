@@ -21,9 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * Making «Therapy [0]» atemporal names it «Therapy». The check that the name is free used to ask about «Therapy
- * [-2147483648]», which never exists, so a network that already had «Therapy» was left with two variables of that name
- * (error 72).
+ * Making «Therapy [0]» atemporal names it «Therapy», unless the network already has a variable of that name.
  *
  * @author Manuel Arias
  */

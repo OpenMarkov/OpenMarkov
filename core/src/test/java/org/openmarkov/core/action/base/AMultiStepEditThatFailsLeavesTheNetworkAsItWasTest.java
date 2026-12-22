@@ -15,8 +15,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * An edit of several steps that failed with an unexpected error left the steps already done in the network, out of
- * the history and so impossible to undo; only some expected errors undid them (error 28 of the pending list).
+ * An edit of several steps that fails, with whatever error, leaves the network as it was.
  *
  * @author Manuel Arias
  */

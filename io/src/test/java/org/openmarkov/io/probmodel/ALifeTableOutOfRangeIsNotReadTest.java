@@ -35,10 +35,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * In the network of events of the tests, Onset is given by a life table of rates: 0.1 from time 0 and 1.5 from time
- * 5. A file with a value out of range in a life table used to be opened without a warning, and the simulation drew
- * times that were not numbers (error 359 of the pending list). Now the file is not opened, and the message says which
- * node, which time and which value; 1.5 is out of range only as a probability.
+ * In the network of events of the tests, Onset is given by a life table of rates: 0.1 from time 0 and 1.5 from time 5.
+ * A file with a value out of range in a life table is not opened, and the message says which node, which time and which
+ * value; 1.5 is out of range only as a probability.
  *
  * @author Manuel Arias
  */

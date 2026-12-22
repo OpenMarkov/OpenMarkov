@@ -44,8 +44,8 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The selector of the relation type of a node offers only the types that have an editing panel (errors 101 and 307 of
- * the pending list), and a node whose relation has no panel still opens its window.
+ * The selector of the relation type of a node offers only the types that have an editing panel, and a node whose
+ * relation has no panel still opens its window.
  *
  * @author Manuel Arias
  */

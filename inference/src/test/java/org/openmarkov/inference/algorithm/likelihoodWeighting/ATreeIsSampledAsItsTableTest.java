@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 
 /**
  * In the network A → X, the relation of X as a tree on A gives both sampling algorithms the same numbers as the same
- * relation as a table, with and without the finding X = x1 (error 681).
+ * relation as a table, with and without the finding X = x1.
  *
  * @author Manuel Arias
  */

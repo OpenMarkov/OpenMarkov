@@ -17,11 +17,9 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The closing round of the subpackage's report: the degenerate seed of the
- * random generator (B4), the shared sampling family of the Beta's copy (B5),
- * the null parameters of the Erlang (B6) and the unimplemented moments of the
- * Gompertz (B8). Where a number is asserted, the oracle is computed here from
- * the distribution's definition, by a different path than the code under test.
+ * Closing tests of the uncertainty distributions: the seed of the random generator, the sampling family of the Beta's
+ * copy, the null parameters of the Erlang and the moments of the Gompertz. Expected numbers are computed here from the
+ * definition of the distribution, by a different path than the code under test.
  *
  * @author Manuel Arias
  */
@@ -76,12 +74,9 @@ class ModelUncertaintyClosingTest {
     }
 
     /**
-     * The Gompertz moments, checked against the definition: the mean is the
-     * integral of the survival function S(x) = exp(-(b/a)(e^(ax)-1)) over
-     * [0, inf), and E[X^2] is the integral of 2x S(x). Both are computed here
-     * by trapezoid over x - a different path than the quantile integration the
-     * class uses. The methods used to throw a plain RuntimeException, and the
-     * mean is what sensitivity analysis takes as the base-line value.
+     * The Gompertz moments, checked against the definition: the mean is the integral of the survival function S(x) =
+     * exp(-(b/a)(e^(ax)-1)) over [0, inf), and E[X^2] is the integral of 2x S(x). Both are computed here by trapezoid
+     * over x, a different path than the quantile integration the class uses.
      */
     @Test
     void gompertzMomentsMatchTheDefinition() {

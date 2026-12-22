@@ -24,9 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * «OpenMarkov configuration», at the end of the Tools menu, showed and edited a store of preferences the program no
- * longer reads, and its only working button cleared the real ones without asking (error 175 of the pending list). The
- * team decided to remove it: «Settings...», in the Edit menu, works on the real preferences.
+ * The Tools menu does not offer «OpenMarkov configuration»: «Settings...», in the Edit menu, works on the real
+ * preferences.
  *
  * @author Manuel Arias
  */

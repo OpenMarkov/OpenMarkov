@@ -89,9 +89,7 @@ public class EveryConstraintReachesANetworkTest {
                 + "so that they are checked from now on: " + nowCarried);
     }
 
-    /**
-     * Nothing is named here that no longer exists, and the search finds something.
-     */
+    /** Everything named here exists, and the search finds something. */
     @Tag(TestSpeed.FAST)
     @Test public void theNamesUsedHereAreThoseOfConstraintsThatExist() {
         Set<String> annotated = annotatedConstraints();

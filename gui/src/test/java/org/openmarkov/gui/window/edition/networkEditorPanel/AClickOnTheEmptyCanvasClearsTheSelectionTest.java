@@ -32,8 +32,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * In the network editor, in both modes, a click on a place of the canvas without anything leaves nothing selected
- * (error 300).
+ * In the network editor, in both modes, a click on a place of the canvas without anything leaves nothing selected.
  *
  * @author Manuel Arias
  */

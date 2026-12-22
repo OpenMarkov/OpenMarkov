@@ -48,7 +48,7 @@ class ADiscountWrittenInPercentIsTheDecimalNumberTest {
         assertEquals("0 %", InferenceOptionsDialog.percentOf(0));
     }
 
-    /** One that is not finite is shown as it is; it used to stop the window of the inference options (error 298). */
+    /** One that is not finite is shown as it is. */
     @Test void aDiscountThatIsNotFiniteIsShownAsItIs() {
         assertEquals("NaN %", InferenceOptionsDialog.percentOf(Double.NaN));
         assertEquals("Infinity %", InferenceOptionsDialog.percentOf(Double.POSITIVE_INFINITY));

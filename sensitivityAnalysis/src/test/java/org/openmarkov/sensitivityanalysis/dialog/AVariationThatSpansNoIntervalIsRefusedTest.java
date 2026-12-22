@@ -22,8 +22,7 @@ import static org.openmarkov.core.model.network.modelUncertainty.DeterministicAx
 import static org.openmarkov.core.model.network.modelUncertainty.DeterministicAxisVariationType.UDIN;
 
 /**
- * A variation of 0 %, or an interval whose ends are equal or reversed, left the plots of the sensitivity analysis
- * without an axis, and they ended in an unexpected error (error 256): the check that «OK» makes refuses them.
+ * A variation of 0 %, or an interval whose ends are equal or reversed, is refused by the check that «OK» makes.
  *
  * @author Manuel Arias
  */

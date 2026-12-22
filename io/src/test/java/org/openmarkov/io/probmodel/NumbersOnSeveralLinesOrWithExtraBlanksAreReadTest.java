@@ -30,11 +30,9 @@ import java.util.TreeMap;
 import static org.assertj.core.api.Assertions.assertThat;
 
 /**
- * In a .pgmx file, the numbers of a list are separated by blanks. Tables were read with any blanks and line breaks
- * between their numbers, but the coefficients and the matrices of a regression and the times and values of a life
- * table were not, nor the name of a canonical model with blanks around it: a file written by hand, with a row of a
- * matrix on each line, could not be opened (error 512 of the pending list). Now each of them is read as if it were
- * written on a single line with a blank between numbers. In the tests, {@code ~} stands for a line break.
+ * In a .pgmx file, the numbers of a list are separated by any blanks and line breaks, in the tables, in the
+ * coefficients and matrices of a regression and in the times and values of a life table; the name of a canonical model
+ * may have blanks around it. In the tests, {@code ~} stands for a line break.
  *
  * @author Manuel Arias
  */

@@ -27,8 +27,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * A network whose file keeps no decision criteria is opened with the default criterion alone, without a currency,
- * and saved that way: the file does not depend on the machine that saves it (error 299 of the pending list).
+ * A network whose file keeps no decision criteria is opened with the default criterion alone, without a currency, and
+ * saved that way: the file does not depend on the machine that saves it.
  *
  * @author Manuel Arias
  */

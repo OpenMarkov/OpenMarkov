@@ -24,8 +24,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * A case in which nothing is known, saved in Excel, is still a case when the file is opened: it is not written as
- * a blank row, which the reader skips (error 434).
+ * A case in which nothing is known, saved in Excel, is still a case when the file is opened: it is not written as a
+ * blank row, which the reader skips.
  *
  * @author Manuel Arias
  */

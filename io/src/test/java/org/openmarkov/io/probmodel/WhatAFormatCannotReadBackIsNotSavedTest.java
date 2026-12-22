@@ -36,10 +36,8 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * A writer does not save what the reader of its format could not read back. Format 0.2 wrote a network of
- * events without its Monte Carlo options and with the relations of its events reduced to their variables, without
- * a warning, and the file could not be opened (error 235 of the pending list). Now it refuses with a message and
- * writes nothing.
+ * A writer does not save what the reader of its format could not read back: format 0.2 refuses a network of events with
+ * a message and writes nothing.
  *
  * @author Manuel Arias
  */
@@ -110,10 +108,7 @@ public class WhatAFormatCannotReadBackIsNotSavedTest {
         assertInstanceOf(UnivariateDistrPotential.class, read(file).getNode("Cost").getPotentials().getFirst());
     }
 
-    /**
-     * The message named a node of a time slice with the slice twice, as "Cost [1] [1]" (error 273 of the pending
-     * list).
-     */
+    /** The message names a node of a time slice with the slice once, as "Cost [1]". */
     @Test public void theMessageNamesANodeOfATimeSliceOnce(@TempDir Path folder) {
         ProbNet network = new ProbNet(BayesianNetworkType.getUniqueInstance());
         Variable cost = new Variable("Cost", true, 0, 100, true, 0.1);

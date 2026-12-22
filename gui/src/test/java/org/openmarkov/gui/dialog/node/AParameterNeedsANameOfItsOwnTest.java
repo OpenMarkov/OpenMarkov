@@ -29,9 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The editor of the uncertainty of a column refuses a name that another parameter of the network already has: the
- * analyses tell parameters apart by their names, and two with the same one used to show as one (error 308 of the
- * pending list). The network has «p» in the column of A being edited and «q» in B.
+ * The editor of the uncertainty of a column refuses a name that another parameter of the network already has, because
+ * the analyses tell parameters apart by their names. The network has «p» in the column of A being edited and «q» in B.
  *
  * @author Manuel Arias
  */

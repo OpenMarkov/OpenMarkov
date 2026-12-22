@@ -51,7 +51,7 @@ class TreeADDPruneAndGraftTest {
                      "the node named X [1] must be pruned and its subtree grafted");
     }
 
-    /** An unclosed bracket, read as a pattern, used to blow up instead of simply not matching. */
+    /** An unclosed bracket is not read as a pattern: it simply does not match. */
     @Test
     void aNameWithAnUnclosedBracketDoesNotBlowUp() {
         TreeADDPotential tree = treeRootedAt("X");

@@ -29,7 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Amua compares the options of the first node of a cost-effectiveness tree as strategies, so the export is refused,
  * with a message that says why, when the decision «Therapy» is below the chance nodes «Test» or «Symptom», or when
- * there is no decision (error 199).
+ * there is no decision.
  *
  * @author Manuel Arias
  */

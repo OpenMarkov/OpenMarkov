@@ -24,8 +24,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * Turning a numeric variable into another type replaces the potential of its node. Undoing has to
- * put the old one back.
+ * Turning a numeric variable into another type replaces the potential of its node; undoing puts the old one back.
  *
  * @author Manuel Arias
  */

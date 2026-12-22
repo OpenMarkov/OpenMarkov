@@ -19,9 +19,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.*;
 
 /**
- * A potential carries a map of properties that the format readers fill in. It was not copied by the
- * copy constructor of {@link Potential}, so six methods scattered over five subclasses put it back
- * by hand afterwards, always by sharing the map; every other way of copying a potential lost it.
+ * A potential carries a map of properties that the format readers fill in, and every way of copying the potential keeps
+ * it.
  *
  * @author Manuel Arias
  */
@@ -68,8 +67,7 @@ public class PotentialPropertiesSurviveCopyingTest {
 
     @Test
     public void reorderKeepsTheProperties() {
-        // This one already worked, because reorder put the properties back by hand. It stays as a
-        // check that removing those lines did not take the properties away with them.
+        // {@code reorder} keeps the properties too.
         TablePotential reordered = potentialWithAProperty()
                 .reorder(X, new State[]{X.getStates()[1], X.getStates()[0]});
 

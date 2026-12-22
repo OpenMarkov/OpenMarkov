@@ -31,10 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A numeric variable opens with the ends that its file says, and keeps them when it is saved and opened again. The
- * reader passed to the constructor of the variable whether the lower limit belongs to the left, the opposite of
- * whether it is closed, and the constructor kept it the other way round: the two mistakes cancelled out. The
- * constructor is now right (error 314), so the reader passes what it means.
+ * A numeric variable opens with the ends that its file says, and keeps them when it is saved and opened again.
  *
  * @author Manuel Arias
  */

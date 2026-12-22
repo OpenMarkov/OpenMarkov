@@ -50,12 +50,7 @@ public class ICIPotentialDeepCopyTest {
         originalNetwork.getNode(variables.getFirst()).setPotential(originalPotential);
     }
 
-    /**
-     * The one that used to fail. Asking a copied canonical model for its factorized form threw
-     * ArrayIndexOutOfBoundsException with index -2, because the map from parents to z variables kept
-     * the parents of the source network as its keys: looking one of them up among the copy's
-     * variables gave -1.
-     */
+    /** A copied canonical model gives its factorized form. */
     @Test public void aCopiedModelCanStillBeAskedForItsNoisyPotentials() {
         ICIPotential copy = copyOfPotential();
 
@@ -80,10 +75,7 @@ public class ICIPotentialDeepCopyTest {
         assertSame(copiedNetwork.getVariable("P1"), noisy.get(1).getVariables().get(1));
     }
 
-    /**
-     * The leak is not a node of the network, so it cannot be found by looking it up there - which is
-     * how the copy used to try, silently getting null and losing the leak.
-     */
+    /** The leak is not a node of the network, and the copy keeps it. */
     @Test public void aCopyKeepsItsLeak() {
         ICIPotential copy = copyOfPotential();
 

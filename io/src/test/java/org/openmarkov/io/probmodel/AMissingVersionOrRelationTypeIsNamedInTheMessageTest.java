@@ -26,7 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A file without format version, or a relation without type or with a type that does not exist, is rejected with a
- * message that says what is missing and in which file or node (error 393).
+ * message that says what is missing and in which file or node.
  *
  * @author Manuel Arias
  */

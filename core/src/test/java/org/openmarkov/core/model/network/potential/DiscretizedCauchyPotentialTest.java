@@ -39,9 +39,8 @@ public class DiscretizedCauchyPotentialTest {
                 .asList(predictedAudiometry, processorTypeChanged, micAge, electrodeChanged);
         List<Variable> potentialVariables = new ArrayList<>(parentVariables);
         potentialVariables.addFirst(audiometry);
-        // The median and the scale are regressions on the parents, so their own conditioned
-        // variable is the numeric one the test already declares above. Leaving it out gave them
-        // four covariates and five coefficients, which is what made the projection fail.
+        // The median and the scale are regressions on the parents, so their own conditioned variable is the numeric one
+        // declared above.
         List<Variable> medianPotentialVariables = new ArrayList<>(parentVariables);
         medianPotentialVariables.addFirst(medianVariable);
         List<Variable> scalePotentialVariables = new ArrayList<>(parentVariables);
@@ -59,11 +58,8 @@ public class DiscretizedCauchyPotentialTest {
     }
     
     /**
-     * A Cauchy distribution, not a normal one: the expected values below come from
-     * F(x) = 1/2 + atan((x - median) / scale) / pi, worked out independently of this code. The
-     * numbers this test used to expect were the normal ones, copied over from
-     * ConditionalGaussianPotentialTest - 0.6914 is Phi(0.5), whereas the Cauchy value at the same
-     * threshold is 0.6476.
+     * The expected values come from the Cauchy distribution, F(x) = 1/2 + atan((x - median) / scale) / pi, worked out
+     * independently of this code.
      */
     @Test public void testTableProject() throws NonProjectablePotentialException {
         

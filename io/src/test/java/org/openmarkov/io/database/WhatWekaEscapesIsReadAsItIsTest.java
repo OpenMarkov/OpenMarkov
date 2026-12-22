@@ -23,8 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * Weka writes a backslash before a quote, a backslash, {@code %}, a tab, a line break and U+001E in a quoted name or
- * value; they are read as the characters they stand for, not with the backslash (error 248). The file is as
- * weka.core.Utils.quote of Weka 3.8.6 writes it.
+ * value; they are read as the characters they stand for, not with the backslash. The file is as weka.core.Utils.quote
+ * of Weka 3.8.6 writes it.
  *
  * @author Manuel Arias
  */

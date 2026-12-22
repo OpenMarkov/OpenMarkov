@@ -31,9 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * OpenMarkov writes only 0 (incompatible) and 1 (compatible) in the restriction table of a link, but a file may hold
- * other numbers. The drawing of the link read 0.2 as incompatible, the evaluation as compatible, and closing the
- * restriction dialog removed the whole restriction (error 510 of the pending list). Now the reader opens each such
- * number as the nearer of the two, and the window is told which links had one.
+ * other numbers. The reader opens each such number as the nearer of the two, and the window is told which links had
+ * one.
  *
  * @author Manuel Arias
  */

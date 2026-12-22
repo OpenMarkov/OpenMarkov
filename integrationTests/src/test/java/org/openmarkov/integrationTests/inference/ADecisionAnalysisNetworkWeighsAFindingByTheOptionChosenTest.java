@@ -30,11 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * A finding whose probability depends on a decision, such as «Wedding» in DAN-king, which copies the decision
- * «Marriage». Eliminating the decision, the evaluation took the probability of the finding under the first option for
- * that of all of them (error 290 of the pending list): the decision tree gave utility 0 when the first option rules
- * the finding out, and the optimal strategy changed with findings that are possible under every option. Now the
- * options that rule the finding out are left out, the best of the others is chosen and its probability is kept;
- * where the variable of the finding does not exist, the finding does not count (error 224).
+ * «Marriage». The options that rule the finding out are left out, the best of the others is chosen and its probability
+ * is kept; where the variable of the finding does not exist, the finding does not count.
  *
  * @author Manuel Arias
  */
@@ -61,7 +58,7 @@ class ADecisionAnalysisNetworkWeighsAFindingByTheOptionChosenTest {
         return new DANDecisionTreeEvaluation(probNet, knowing(probNet, variableName, state));
     }
 
-    /** «Marriage = no» rules the wedding out; the tree took that option's probability, 0, and gave utility 0. */
+    /** «Marriage = no» rules the wedding out, so it is not the option taken. */
     @Test void aFindingTheFirstOptionRulesOutKeepsTheUtility() throws Exception {
         DANEvaluation wedding = tree("DAN-king", "Wedding", "yes");
         assertEquals(7.73, wedding.getUtility().getValues()[0], 1E-9);
@@ -82,8 +79,8 @@ class ADecisionAnalysisNetworkWeighsAFindingByTheOptionChosenTest {
     }
 
     /**
-     * With any finding on a chance variable, the optimal strategy and the decision tree give the same. They did not
-     * in DAN-unordered-two-decs; DAN-king is left out because its tree takes seconds for each finding.
+     * With any finding on a chance variable, the optimal strategy and the decision tree give the same. DAN-king is left
+     * out because its tree takes seconds for each finding.
      */
     @ParameterizedTest
     @ValueSource(strings = {"DAN-unordered-two-decs", "DAN-dating", "DAN-diabetes", "DAN-decide-test-with-symptom"})

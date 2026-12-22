@@ -49,10 +49,8 @@ public class LinearRegressionPotentialTest {
     }
 
     /**
-     * A generalized linear model needs one coefficient per covariate, and the two can be set
-     * separately, so nothing stops them from going out of step. Asked to project itself in that
-     * state, the potential must say so. It used to throw ArrayIndexOutOfBoundsException from inside
-     * the projection loop, which walks the coefficients while indexing the covariates.
+     * A generalized linear model needs one coefficient per covariate, and the two can be set separately. Asked to
+     * project itself when they do not match, the potential says so.
      */
     @Test public void aProjectionSaysSoWhenThereAreMoreCoefficientsThanCovariates() {
         potential.setCoefficients(new double[]{0, 1, -1, 0.5});   // one too many

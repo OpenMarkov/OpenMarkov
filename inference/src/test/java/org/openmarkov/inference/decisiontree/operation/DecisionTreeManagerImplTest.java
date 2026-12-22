@@ -62,11 +62,8 @@ class DecisionTreeManagerImplTest {
     }
 
     /**
-     * A decision tree only makes sense for a decision model. This used to return
-     * null silently — pinned here with a note deferring the change to Phase 6 —
-     * and the null travelled to the GUI and failed far from its cause. The
-     * correction round of 2026-07-27 brought it forward: an unsupported network
-     * type is now said where it happens, naming the types that would work.
+     * A decision tree only makes sense for a decision model: another network type is refused, naming the types that
+     * would work.
      */
     @Test
     void buildOnBayesianNetworkSaysSoInsteadOfReturningNull() {

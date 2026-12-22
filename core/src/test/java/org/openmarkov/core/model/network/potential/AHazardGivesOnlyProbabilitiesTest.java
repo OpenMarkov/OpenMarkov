@@ -23,9 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A Weibull hazard on the age and the sex gives, for each cycle, a probability between 0 and 1, or says why it
- * cannot: a negative rate is refused, and a time between 0 and 1 is the first cycle (error 278). The same holds
- * when a simulation samples it with the rate of its parent Lambda.
+ * A Weibull hazard on the age and the sex gives, for each cycle, a probability between 0 and 1, or says why it cannot:
+ * a negative rate is refused, and a time between 0 and 1 is the first cycle. The same holds when a simulation samples
+ * it with the rate of its parent Lambda.
  *
  * @author Manuel Arias
  */

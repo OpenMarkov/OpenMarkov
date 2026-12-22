@@ -75,7 +75,7 @@ class ANewNumberOfStatesRemovesAnImposedPolicyTest {
         assertArrayEquals(new double[] { 1, 0, 0, 1 }, ((TablePotential) nodeD.getPotentials().getFirst()).getValues());
     }
 
-    /** «Standard domains» with three states, which replaces the states of the node at once (error 293). */
+    /** «Standard domains» with three states, which replaces the states of the node at once. */
     private static State[] threeStates() {
         return new State[] { new State("low"), new State("medium"), new State("high") };
     }

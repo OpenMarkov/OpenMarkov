@@ -21,9 +21,9 @@ import org.openmarkov.core.model.network.type.NetworkType;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * A network of events does not admit chance nodes divided into intervals (error 106 of the pending list). A decision
- * divided into intervals that becomes a chance node there takes finite states, as when its type is not admitted at
- * all; elsewhere it keeps its intervals.
+ * A network of events does not admit chance nodes divided into intervals. A decision divided into intervals that
+ * becomes a chance node there takes finite states, as when its type is not admitted at all; elsewhere it keeps its
+ * intervals.
  *
  * @author Manuel Arias
  */

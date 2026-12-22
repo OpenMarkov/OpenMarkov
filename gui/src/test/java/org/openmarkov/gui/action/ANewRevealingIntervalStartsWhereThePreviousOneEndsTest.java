@@ -25,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The interval that «Add» puts in what a link reveals starts at the upper limit of the previous one: closed if the
- * previous one leaves that number out, and open if it takes it, so that the number falls in exactly one of them
- * (error 314). The first one goes from minus infinity to infinity, as before.
+ * previous one leaves that number out, and open if it takes it, so that the number falls in exactly one of them. The
+ * first one goes from minus infinity to infinity.
  *
  * @author Manuel Arias
  */

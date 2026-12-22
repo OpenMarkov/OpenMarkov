@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * «Open», which lets several networks be chosen, completes a name typed without extension with the extension of the
- * chosen filter and with the folder it shows, as it did when it let only one be chosen (error 444).
+ * chosen filter and with the folder it shows.
  *
  * @author Manuel Arias
  */

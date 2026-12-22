@@ -28,7 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A table of a canonical model with more or fewer parameters than the model accepts is rejected with a message that
- * names the node and both counts (error 429).
+ * names the node and both counts.
  *
  * @author Manuel Arias
  */

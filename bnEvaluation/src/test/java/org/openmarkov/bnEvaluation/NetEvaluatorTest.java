@@ -95,7 +95,7 @@ class NetEvaluatorTest {
     }
 
     // -------------------------------------------------------------------------
-    // Log-likelihood with zero-probability cases (P3)
+    // Log-likelihood with zero-probability cases
     // -------------------------------------------------------------------------
 
     private static final double LOG_PROB_FLOOR = Math.log(Double.MIN_NORMAL);
@@ -179,7 +179,7 @@ class NetEvaluatorTest {
     }
 
     // -------------------------------------------------------------------------
-    // State correspondence by name (P8)
+    // State correspondence by name
     // -------------------------------------------------------------------------
 
     /** A single-node Bayesian network over {@code variable} with the given prior. */
@@ -192,9 +192,8 @@ class NetEvaluatorTest {
     }
 
     /**
-     * P8: when the case database and the network list the same states in a different order, the
-     * observed state must be identified by NAME, not by position. Here the database records index
-     * 0 = "no" while the network lists "yes" first; a position-based lookup would score it as "yes".
+     * When the case database and the network list the same states in a different order, the observed state is
+     * identified by its name: index 0 is "no" in the database and "yes" in the network.
      */
     @Test
     void evidenceUsesStateNamesNotPositionsWhenOrderingsDiffer() throws Exception {
@@ -211,9 +210,8 @@ class NetEvaluatorTest {
     }
 
     /**
-     * P8: the confusion matrix must align predicted and true states by name too. With no evidence
-     * variables the posterior equals the prior, so the predicted class is the most probable state;
-     * both axes must be expressed in the case-database ordering used for the labels.
+     * The confusion matrix aligns predicted and true states by name. With no evidence variables the posterior equals
+     * the prior, so the predicted class is the most probable state; both axes follow the order of the case database.
      */
     @Test
     void confusionMatrixAlignsStatesByNameWhenOrderingsDiffer() throws Exception {
@@ -235,7 +233,7 @@ class NetEvaluatorTest {
     }
 
     /**
-     * F4: when run off the event-dispatch thread and cancelled (its thread interrupted), the
+     * When run off the event-dispatch thread and cancelled (its thread interrupted), the
      * evaluator stops promptly by throwing {@link CancellationException} instead of finishing.
      */
     @Test
@@ -255,8 +253,8 @@ class NetEvaluatorTest {
     }
 
     /**
-     * P8: if the database and the network disagree on the SET of states of a shared variable, the
-     * evaluator must fail up front with a clear message rather than silently mistranslating.
+     * If the database and the network disagree on the set of states of a shared variable, the evaluator refuses them
+     * with a clear message.
      */
     @Test
     void mismatchedStateSetsThrowClearError() {

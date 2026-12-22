@@ -31,8 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The options of a simulation do not take a number of individuals or of series that is not an integer, 1 or more:
- * the dialog says which one, stays open and leaves the network as it was (error 442).
+ * The options of a simulation do not take a number of individuals or of series that is not an integer, 1 or more: the
+ * dialog says which one, stays open and leaves the network as it was.
  *
  * @author Manuel Arias
  */

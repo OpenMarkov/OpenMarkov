@@ -49,22 +49,11 @@ public class CEAGlobalAnalysisTest {
 	private boolean useMultithreading = true;
 
 	/**
-	 * How many Monte Carlo draws testDMHEE47PSA takes; testBriggsSA, with two analyses of sixty cycles, takes
-	 * {@link #BRIGGS_SIMULATIONS}.
+	 * How many Monte Carlo draws testDMHEE47PSA takes; testBriggsSA, with two analyses of sixty cycles, takes {@link
+	 * #BRIGGS_SIMULATIONS}.
 	 * <p>
-	 * It used to be a thousand in one test and five thousand in another, and those two tests alone
-	 * accounted for 202 of the 257 seconds the whole project spent running tests. What they buy
-	 * with all that sampling is nothing that the assertions look at: neither test checks a single
-	 * computed number. Both only check that the result has the expected shape - the right count of
-	 * decision alternatives - and that no cost or effectiveness came out NaN or infinite. That is a
-	 * property of one draw, not of a thousand, and testDMHEE47PSA says as much in its own comment:
-	 * "PSA results are stochastic (no fixed seed); assert structural validity only."
-	 * <p>
-	 * Ten, like four, keeps a sample large enough to exercise the machinery repeatedly, including the
-	 * multithreaded path, while costing a fraction of the time. What it does give up is the
-	 * accidental fuzzing: more draws are more chances to stumble on a combination of sampled
-	 * parameters that produces a NaN. Reaching for that on every build was a poor trade, and the
-	 * way to buy it back is a fixed seed, which the sampling code does not yet offer.
+	 * The tests only check the shape of the result, the number of alternatives and that no cost or effectiveness is NaN
+	 * or infinite, so ten draws are enough.
 	 */
 	private static final int PSA_SIMULATIONS = 10;
 
@@ -75,7 +64,7 @@ public class CEAGlobalAnalysisTest {
 
 	}
     
-	/** The regressions of the cycles of CHAP are computed on the variables of their own cycle (error 71). */
+	/** The regressions of the cycles of CHAP are computed on the variables of their own cycle. */
 	@Tag(TestSpeed.MEDIUM)
 	@Test
 	public void testCHAP() throws Exception {

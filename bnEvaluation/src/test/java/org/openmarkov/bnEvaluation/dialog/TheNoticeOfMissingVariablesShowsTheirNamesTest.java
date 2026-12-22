@@ -17,8 +17,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The notice of the variables that a dataset lacks shows their names as they are, also when they have characters
- * that HTML reads as marks (error 437).
+ * The notice of the variables that a dataset lacks shows their names as they are, also when they have characters that
+ * HTML reads as marks.
  *
  * @author Manuel Arias
  */

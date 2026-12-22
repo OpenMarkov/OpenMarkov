@@ -49,10 +49,10 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The tree of C asks for A: under «a0» it asks for B, whose branch «b0» has the label «shared», and «a1» references
- * it. In the editor, the menu of «a1» does not offer to add a subtree that the reference would hide (error 672), and
- * a double click on «a1» and OK leave it a reference (error 673). A labeled branch that becomes a reference keeps its
- * label, so the saved network opens (error 671).
+ * The tree of C asks for A: under «a0» it asks for B, whose branch «b0» has the label «shared», and «a1» references it.
+ * In the editor, the menu of «a1» does not offer to add a subtree that the reference would hide, and a double click on
+ * «a1» and OK leave it a reference. A labeled branch that becomes a reference keeps its label, so the saved network
+ * opens.
  *
  * @author Manuel Arias
  */

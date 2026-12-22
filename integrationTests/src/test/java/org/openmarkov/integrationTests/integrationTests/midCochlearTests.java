@@ -48,18 +48,11 @@ public class midCochlearTests {
     private EvidenceCase preResolutionEvidence;
 
     /**
-     * How many time slices this test asks the network to be evaluated over, in place of the
-     * hundred the file declares.
+     * How many time slices this test asks the network to be evaluated over, in place of the hundred the file declares.
      * <p>
-     * What is checked below is that the Riemann sum of the utilities of the slices agrees with a
-     * single global cost-effectiveness analysis. That agreement either holds or does not, whatever
-     * the horizon; it does not become truer with more slices. The horizon does decide the price,
-     * and steeply, because the global analysis expands every slice into one network: measured on
-     * this network it costs 1.6 seconds per analysis at twenty slices and 39 at a hundred, so the
-     * test as a whole went from about a hundred seconds to about four.
-     * <p>
-     * What the shorter horizon gives up is the long run: a fault that only showed up after many
-     * cycles, such as numerical error piling up, would no longer be caught here.
+     * The Riemann sum of the utilities of the slices agrees with a single global cost-effectiveness analysis whatever
+     * the horizon, and the cost of that analysis grows steeply with it. A fault that only shows up after many cycles
+     * would not be caught here.
      */
     private static final int HORIZON = 20;
     

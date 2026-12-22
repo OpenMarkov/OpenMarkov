@@ -26,9 +26,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The Tools menu offered every user three tools meant for the developers of OpenMarkov, one of which, «Edits history»,
- * kept a processor busy and could hang the program (error 172 of the pending list). As the team decided, they are
- * offered only when «Show developer tools» is ticked in the settings.
+ * The Tools menu offers the tools meant for the developers of OpenMarkov only when «Show developer tools» is ticked in
+ * the settings.
  *
  * @author Manuel Arias
  */

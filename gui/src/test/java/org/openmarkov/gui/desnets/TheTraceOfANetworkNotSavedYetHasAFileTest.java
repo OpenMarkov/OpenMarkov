@@ -23,9 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The file of the trace of a simulation is named after the network without its extension. A new network, not saved
- * yet, is called «Untitled», without a dot, and cutting at the first dot failed before the simulation started; a name
- * with several dots was cut at the first one (error 104).
+ * The file of the trace of a simulation is named after the network without its extension, also if the network is not
+ * saved yet, «Untitled», or its name has several dots.
  *
  * @author Manuel Arias
  */

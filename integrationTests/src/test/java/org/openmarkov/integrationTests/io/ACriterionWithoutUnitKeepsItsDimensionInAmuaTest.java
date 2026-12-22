@@ -25,8 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * A network file whose criterion «Effectiveness» has no unit is read with a null unit. Exported to Amua, the model
- * still has one symbol per dimension, the second one empty, because Amua counts the dimensions by the symbols
- * (error 244).
+ * still has one symbol per dimension, the second one empty, because Amua counts the dimensions by the symbols.
  *
  * @author Manuel Arias
  */

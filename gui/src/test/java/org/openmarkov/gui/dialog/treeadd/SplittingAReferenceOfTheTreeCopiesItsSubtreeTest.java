@@ -42,7 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertNotSame;
 /**
  * The tree of D asks for Age, numeric from 0 to 100: [0, 50], with the label «outer», asks for B, whose branch «b0» has
  * the label «inner»; (50, 100] references «outer». «Split interval» on (50, 100] at 75 gives each half its own copy of
- * the subtree, so a single branch keeps the label «inner» (error 310).
+ * the subtree, so a single branch keeps the label «inner».
  *
  * @author Manuel Arias
  */

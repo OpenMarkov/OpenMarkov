@@ -60,10 +60,8 @@ public class TuningPotentialTest {
     // -----------------------------------------------------------------------
 
     /**
-     * The middle cell of the x=+ column used to repeat the expression of the x=- column, so
-     * with asymmetric parameters (c++ != c--, c+- != c-+) the x=+ column did not add up
-     * to 1: the table was not a probability distribution. The parameters of the fixture
-     * above are symmetric, which is exactly why the old tests could not see it.
+     * Each column adds up to 1 also with asymmetric parameters (c++ != c--, c+- != c-+), which those of the fixture
+     * above are not.
      */
     @Test public void withAsymmetricParametersEveryColumnAddsUpToOne() {
         Variable child = new Variable("Z", "down", "st.quo", "up");

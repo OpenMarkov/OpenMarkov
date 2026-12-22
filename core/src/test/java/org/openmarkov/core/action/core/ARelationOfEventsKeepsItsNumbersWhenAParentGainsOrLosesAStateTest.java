@@ -44,8 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
  * Adding or removing a state of «Sex», a parent of events, as the buttons of the tab «Domain» do: the relations of
- * events keep their numbers, a new state repeating those of the first one and a removed state taking its own with it
- * (error 661 of the pending list).
+ * events keep their numbers, a new state repeating those of the first one and a removed state taking its own with it.
  *
  * @author Manuel Arias
  */

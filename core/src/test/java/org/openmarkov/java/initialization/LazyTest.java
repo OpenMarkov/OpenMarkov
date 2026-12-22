@@ -21,11 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertTimeoutPreemptively;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Safety net for {@link Lazy}, written when a deadlock in it was found to be
- * what hung the static-analysis tools (defect nº 35 of the global table): the
- * initializer ran a parallel stream whose workers asked
- * {@code isInitialized()}, which took the same monitor {@code get()} holds for
- * the whole run of the initializer.
+ * Tests of {@link Lazy}, also when the initializer asks {@code isInitialized()} from other threads.
  *
  * @author Manuel Arias
  */
@@ -79,12 +75,7 @@ class LazyTest {
         assertEquals(2, lazy.get());
     }
 
-    /**
-     * An initializer that asks this same Lazy for its own value used to run itself again ---the
-     * monitor lets its own thread back in, and the flag was still down--- and again, until the
-     * stack overflowed with an error that names nothing. The answer must be a refusal that says
-     * what happened.
-     */
+    /** An initializer that asks this same Lazy for its own value is refused with a message that says so. */
     @Test
     void anInitializerThatAsksForItsOwnValueIsRefusedWithAnExplanation() {
         Lazy<Integer>[] holder = new Lazy[1];

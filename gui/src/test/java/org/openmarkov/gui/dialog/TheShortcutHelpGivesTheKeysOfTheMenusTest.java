@@ -27,9 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * Each row of the help of shortcuts that names a key with Ctrl gives the key of its menu entry. The help promised
- * «Ctrl + W» for «Save and reopen», which closes the network, and «Ctrl + A/Q» for the previous and next tab, of which
- * «Ctrl + Q» closes OpenMarkov (error 177 of the pending list).
+ * Each row of the help of shortcuts that names a key with Ctrl gives the key of its menu entry.
  *
  * @author Manuel Arias
  */

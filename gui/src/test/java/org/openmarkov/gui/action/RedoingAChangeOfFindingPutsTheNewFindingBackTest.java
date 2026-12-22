@@ -21,9 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Changing the finding of a node that already had one: the window takes the old finding away and
- * puts the new one before running the edit, so undo has to restore the old one and redo has to put
- * the new one back over it.
+ * Changing the finding of a node that already had one: undo restores the old one and redo puts the new one back over
+ * it.
  *
  * @author Manuel Arias
  */

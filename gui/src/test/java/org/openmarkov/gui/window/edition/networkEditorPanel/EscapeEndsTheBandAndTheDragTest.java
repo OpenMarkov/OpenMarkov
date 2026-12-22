@@ -35,7 +35,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * In the network editor, Escape in the middle of a drag or of a selection band ends it: until the mouse button is
- * released, moving the mouse does nothing (error 303).
+ * released, moving the mouse does nothing.
  *
  * @author Manuel Arias
  */

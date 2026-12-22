@@ -21,8 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertNotEquals;
 /**
  * With the transitions at half cycle, the first and the last cycle count half, for every criterion, so the result is
  * the mean of "Beginning" and "End" whatever the relation of the utilities: a tree, an "Exact" distribution in format
- * 1.0 (error 233), a tree on a numeric age below a product (error 358). In a network without a horizon, the cycles are
- * those the network has (error 356).
+ * 1.0, a tree on a numeric age below a product. In a network without a horizon, the cycles are those the network has.
  *
  * @author Manuel Arias
  */

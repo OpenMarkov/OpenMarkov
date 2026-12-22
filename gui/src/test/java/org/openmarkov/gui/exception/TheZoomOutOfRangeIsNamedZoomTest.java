@@ -11,8 +11,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The warning of a zoom out of range said «Requested zoomManager», the name of a field of the code (error 183 of the
- * pending list).
+ * The warning of a zoom out of range calls it zoom.
  *
  * @author Manuel Arias
  */

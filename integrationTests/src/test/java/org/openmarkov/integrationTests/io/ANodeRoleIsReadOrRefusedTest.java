@@ -26,10 +26,9 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The reader of .pgmx files refuses a variable whose role is not a node type, or that has no role, naming the node,
- * in formats 0.2 and 1.0. It also refuses the role of a supervalue node, svSum or svProduct: no network type offers
- * those nodes, and the editor fell with a NullPointerException when it tried to draw one (error 515 of the pending
- * list).
+ * The reader of .pgmx files refuses a variable whose role is not a node type, or that has no role, naming the node, in
+ * formats 0.2 and 1.0. It also refuses the role of a supervalue node, svSum or svProduct: no network type offers those
+ * nodes, and the editor cannot draw them.
  *
  * @author Manuel Arias
  */

@@ -20,8 +20,7 @@ import org.openmarkov.gui.configuration.UserPreference;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * Writing the upper limit of the last interval of the revelation conditions of a link ended in an unexpected error:
- * the check of the next interval read a row past the end of the table (error 163 of the pending list).
+ * The upper limit of the last interval of the revelation conditions of a link can be changed.
  *
  * @author Manuel Arias
  */

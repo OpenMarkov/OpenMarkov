@@ -39,30 +39,19 @@ class NetworkTypeContractsTest {
                      NetworkTypeUtils.NETWORK_TYPES.stream().map(Object::getClass).distinct().count());
     }
 
-    /**
-     * The empty string names no type. The annotation's default for alternative
-     * names used to be the literal {@code ""} — as an array default, one
-     * alternative name, the empty string — so every type without alternatives
-     * answered to {@code ""} and this lookup returned whichever type came
-     * first instead of null.
-     */
+    /** The empty string names no type. */
     @Test
     void lookingUpTheEmptyNameAnswersNull() {
         assertNull(NetworkTypeUtils.getNetworkTypeByName(""));
     }
 
-    /** The one real alternative name still works: MIDs used to be called MPADs. */
+    /** MPAD, the alternative name of MID, finds its type. */
     @Test
     void theHistoricalAlternativeNameStillFindsItsType() {
         assertSame(MIDType.getUniqueInstance(), NetworkTypeUtils.getNetworkTypeByName("MPAD"));
     }
 
-    /**
-     * The label the user sees for an MDP says MDP. The bundle used to say
-     * "MPAD" — the historical name of a different type, the Markov influence
-     * diagram — so the user created a network called MDP and the application
-     * then talked about it under another type's name.
-     */
+    /** The label the user sees for an MDP says MDP. */
     @Test
     void anMDPIsCalledMDPWhereTheUserReadsIt() {
         assertEquals("MDP", MDPType.getUniqueInstance().toString());
@@ -74,14 +63,7 @@ class NetworkTypeContractsTest {
         assertEquals("Markov DAN", MarkovDANType.getUniqueInstance().toString());
     }
 
-    /**
-     * A network of any type can be created empty. The constructor used to check
-     * the constraints of the type on the network it was still building, and an
-     * MDP demands a utility node, so an empty MDP was rejected by its own type.
-     * What the caller saw was not even that: the rollback left the type unset,
-     * and composing the message of the rejection printed the network, so the
-     * failure arrived as a NullPointerException from {@code toString}.
-     */
+    /** A network of any type can be created empty, also an MDP, whose constraints demand a utility node. */
     @Test
     void everyTypeCanBeCreatedEmpty() {
         for (NetworkType type : NetworkTypeUtils.NETWORK_TYPES) {

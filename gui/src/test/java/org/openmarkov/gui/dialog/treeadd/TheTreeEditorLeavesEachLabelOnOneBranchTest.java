@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * The tree of D asks for A: under «a0» it asks for B, and «b0», with the label «outer», asks for C, whose branch «c0»
  * has the label «inner»; «a1» references «outer» and «a2», «inner». «Remove label» on «b0» and «Remove reference» on
- * «a1», chosen in the editor, leave a single branch with the label «inner» (error 292).
+ * «a1», chosen in the editor, leave a single branch with the label «inner».
  *
  * @author Manuel Arias
  */

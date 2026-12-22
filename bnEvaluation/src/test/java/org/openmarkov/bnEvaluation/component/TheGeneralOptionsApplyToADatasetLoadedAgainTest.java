@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * In «Data preprocessing», the rows of the variables of a dataset loaded after choosing the options for all the
- * variables take those options, which are the ones applied; they took the default ones (error 318).
+ * variables take those options, which are the ones applied.
  *
  * @author Manuel Arias
  */

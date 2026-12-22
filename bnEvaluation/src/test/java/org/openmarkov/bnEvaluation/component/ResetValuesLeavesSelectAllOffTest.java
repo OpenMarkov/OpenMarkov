@@ -21,8 +21,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * In «Data preprocessing», «Reset values» goes back to «All variables» and leaves «Select/unselect all variables»
- * off, as choosing «All variables» does; it left that box on, and ticking it unticked all the variables (error 319).
+ * In «Data preprocessing», «Reset values» goes back to «All variables» and leaves «Select/unselect all variables» off,
+ * as choosing «All variables» does.
  *
  * @author Manuel Arias
  */

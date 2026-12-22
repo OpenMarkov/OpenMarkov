@@ -139,11 +139,9 @@ class NormalizeCEPTest {
 	}
 
 	/**
-	 * The scenario of an impossible branch, such as the result of a test that is
-	 * not done, has the partition of probability zero, which has no costs nor
-	 * effectiveness. Normalizing read them anyway and failed with a
-	 * NullPointerException, as with {@code ID-decide-test} in cost-effectiveness
-	 * from depth 4 on.
+	 * The scenario of an impossible branch, such as the result of a test that is not done, has the partition of
+	 * probability zero, which has no costs nor effectiveness. Normalizing accepts it, as with {@code ID-decide-test} in
+	 * cost-effectiveness from depth 4 on.
 	 */
 	@Test
 	void thePartitionOfProbabilityZeroIsUnchanged() {

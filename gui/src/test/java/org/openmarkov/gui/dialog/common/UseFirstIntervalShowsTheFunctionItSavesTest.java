@@ -29,8 +29,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The life table of an event node, with stretches from time 2 and from time 5, and 3 as the function of the time of
- * entry. «Use first interval» shows the time of the first stretch, unchecking it puts back the 3, and what is saved
- * is what is shown (error 238).
+ * entry. «Use first interval» shows the time of the first stretch, unchecking it puts back the 3, and what is saved is
+ * what is shown.
  *
  * @author Manuel Arias
  */

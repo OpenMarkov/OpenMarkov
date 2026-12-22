@@ -31,10 +31,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A file of Weka or of comma-separated values that starts with a byte order mark, the three bytes EF BB BF that some
- * programs write before the text, is refused with a message that names the mark, as Weka refuses it; the Weka reader
- * used to say it had found «@relation r», which is what it expects, and the reader of comma-separated values took the
- * mark as part of the name of the first column. Once the mark is removed, the file is read as the same file without
- * it (error 250 of the pending list).
+ * programs write before the text, is refused with a message that names the mark, as Weka refuses it. Once the mark is
+ * removed, the file is read as the same file without it.
  *
  * @author Manuel Arias
  */

@@ -25,10 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 
 /**
- * A relation of the discrete-event simulation with two event parents answers differently depending
- * on which of them has happened. Its copy read always the column of the first event, because its
- * table kept naming the events variable of the original; and the copy of a transition table was not
- * a transition table, so it could not be sampled at all (errors 19 and 20 of the pending list).
+ * A relation of the discrete-event simulation with two event parents answers differently depending on which of them has
+ * happened, and so does its copy.
  *
  * @author Manuel Arias
  */

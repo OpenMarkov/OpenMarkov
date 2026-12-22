@@ -41,11 +41,9 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Before simulating, every chance node, event and utility of the network is checked, and a node that the simulation
- * cannot use stops it with a message that names the node. The simulation used to start and end in the window of
- * unexpected errors, which named no node: with the uniform relation that adding a link leaves (error 99), with a table
- * that has an event among its parents, when that event happened (error 98), and with a chance node divided into
- * intervals (error 106). The network: «Onset» happens at year 3 and makes «Ill» pass to «yes»; the utility «QALY» is
- * 1.0 if «Ill» is «no» and 0.6 if it is «yes».
+ * cannot use stops it with a message that names the node: one with the uniform relation, with a table that has an event
+ * among its parents, or divided into intervals. The network: «Onset» happens at year 3 and makes «Ill» pass to «yes»;
+ * the utility «QALY» is 1.0 if «Ill» is «no» and 0.6 if it is «yes».
  *
  * @author Manuel Arias
  */
@@ -98,7 +96,7 @@ class ANodeThatCannotBeSimulatedIsNamedBeforeSimulatingTest {
         assertEquals(3 * 1.0 + 7 * 0.6, results.getValue(new EqualCriterion(effectiveness)), 1e-9);
     }
 
-    /** Linking «Onset» to «QALY» leaves it the uniform relation, without its values (error 99). */
+    /** Linking «Onset» to «QALY» leaves it the uniform relation, without its values. */
     @Test void aRelationThatCannotBeSimulatedIsNamed() throws Exception {
         new AddLinkEdit(probNet, onset, qaly, true).executeEdit();
 
@@ -108,7 +106,7 @@ class ANodeThatCannotBeSimulatedIsNamedBeforeSimulatingTest {
 
     /**
      * A new chance node gets a table, which linking «Onset» to it keeps: the simulation would read out of the table
-     * when «Onset» happens (error 98).
+     * when «Onset» happens.
      */
     @Test void aTableWithAnEventAmongItsParentsIsNamed() throws Exception {
         Variable pain = new Variable("Pain", "no", "yes");
@@ -139,7 +137,7 @@ class ANodeThatCannotBeSimulatedIsNamedBeforeSimulatingTest {
                    message(thrown));
     }
 
-    /** A chance node divided into intervals (error 106). */
+    /** A chance node divided into intervals. */
     @Test void aChanceNodeDividedIntoIntervalsIsNamed() {
         Variable age = new Variable("Age", new State[]{ new State("young"), new State("old") },
                                     new PartitionedInterval(new double[]{ 0, 50, 120 }, new boolean[]{ false, false, false }),

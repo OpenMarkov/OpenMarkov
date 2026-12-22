@@ -31,7 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A sum of a numeric node X absorbs X when the distribution of X gives a table of values, as an "Exact" one does, and
- * is not offered to absorb it when it does not, as a normal one (error 9).
+ * is not offered to absorb it when it does not, as a normal one.
  *
  * @author Manuel Arias
  */

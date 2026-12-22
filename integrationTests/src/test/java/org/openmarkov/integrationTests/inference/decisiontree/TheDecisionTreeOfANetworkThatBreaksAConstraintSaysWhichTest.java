@@ -23,11 +23,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * ID-cycle.pgmx, from the tests of the C++/Qt version, is an influence diagram with the links A → B and B → A: two
- * violations of NoCycle. Evaluating its decision tree said nothing of it and ended in a NullPointerException, shown in
- * the window of unexpected errors (error 451 of the pending list); it now says that the network cannot be evaluated,
- * naming the constraint once. The network is kept among the resources of these tests, not among the networks that
- * other tests open and evaluate one after another.
+ * ID-cycle.pgmx is an influence diagram with the links A → B and B → A: two violations of NoCycle. Evaluating its
+ * decision tree says that the network cannot be evaluated, naming the constraint once. The network is kept among the
+ * resources of these tests, not among the networks that other tests open and evaluate one after another.
  *
  * @author Manuel Arias
  */

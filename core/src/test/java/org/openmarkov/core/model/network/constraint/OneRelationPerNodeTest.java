@@ -27,7 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A node of a network with directed links has one relation. A second one, which only a file can bring, breaks a
- * constraint of the network (error 400 of the pending list).
+ * constraint of the network.
  *
  * @author Manuel Arias
  */

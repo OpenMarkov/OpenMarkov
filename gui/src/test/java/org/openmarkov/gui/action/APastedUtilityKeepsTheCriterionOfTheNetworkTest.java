@@ -36,8 +36,8 @@ import static org.junit.jupiter.api.Assertions.assertSame;
 /**
  * An influence diagram with a decision D and a utility «Cost» judged by the criterion «Cost», in €. The copy of «Cost»
  * pasted in the same network is judged by that very criterion, so a later change of its name reaches the pasted
- * utility, also in the saved file (error 295). Pasted where no criterion has its name, the utility brings its criterion
- * into the network, and undoing the paste takes it out (error 312).
+ * utility, also in the saved file. Pasted where no criterion has its name, the utility brings its criterion into the
+ * network, and undoing the paste takes it out.
  *
  * @author Manuel Arias
  */

@@ -15,9 +15,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 /**
- * An evidence case built from a list of findings keeps every one of them. Two findings that give
- * the same variable different states cannot both be kept, and saying so is the only honest answer:
- * dropping one of them evaluates data the caller never gave.
+ * An evidence case built from a list of findings keeps every one of them; two findings that give the same variable
+ * different states are refused.
  *
  * @author Manuel Arias
  */

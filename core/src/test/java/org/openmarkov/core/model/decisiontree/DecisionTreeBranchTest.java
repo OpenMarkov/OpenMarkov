@@ -128,10 +128,7 @@ class DecisionTreeBranchTest {
     }
 
     /**
-     * What the empty list buys: a walk over a half-built tree reaches its end instead
-     * of dereferencing a placeholder. This mirrors the recursion in
-     * {@code DecisionTreeManagerImpl.inferenceExpandLevels} and in the GUI's
-     * {@code DecisionTreeModel.buildPanelTree}, which is where it used to fail.
+     * A walk over a half-built tree, as that of the GUI's {@code DecisionTreeModel.buildPanelTree}, reaches its end.
      */
     @Test
     void walkingABranchWithNoChildYetDoesNotFail() {

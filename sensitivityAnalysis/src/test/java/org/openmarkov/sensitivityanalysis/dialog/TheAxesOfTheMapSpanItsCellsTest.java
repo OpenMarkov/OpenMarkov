@@ -38,9 +38,8 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * With a user defined interval that does not reach zero, the axes of the map of two parameters reached it, and left
- * between zero and the cells an empty strip painted with the background of the plot (error 255). Each axis now goes
- * from half a cell before the first to half a cell after the last.
+ * The axes of the map of two parameters go from half a cell before the first to half a cell after the last, also with a
+ * user defined interval that does not reach zero.
  *
  * @author Manuel Arias
  */

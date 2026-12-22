@@ -19,8 +19,8 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A recent network brought from an address shows the whole address, with its server, and two addresses are the
- * same network only if they are written the same (error 371).
+ * A recent network brought from an address shows the whole address, with its server, and two addresses are the same
+ * network only if they are written the same.
  *
  * @author Manuel Arias
  */

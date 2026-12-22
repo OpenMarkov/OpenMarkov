@@ -58,9 +58,9 @@ class ANetworkWithARegressionInItsCyclesIsEvaluatedTest {
 
     /**
      * «Expand network» gives a network that can be computed: its regressions are written on its own variables, which
-     * are renamed at the end (error 71). What it gives is not compared with the analysis of the Markov model.
-     * Two cycles are enough, since the regressions of each cycle are written on the variables of the one before; the
-     * twenty of the network take forty seconds.
+     * are renamed at the end. What it gives is not compared with the analysis of the Markov model. Two cycles are
+     * enough, since the regressions of each cycle are written on the variables of the one before; the twenty of the
+     * network take forty seconds.
      */
     @Test void itsExpandedNetworkIsPropagatedAndAnalysed() throws Exception {
         probNet.getInferenceOptions().getTemporalOptions().setHorizon(2);

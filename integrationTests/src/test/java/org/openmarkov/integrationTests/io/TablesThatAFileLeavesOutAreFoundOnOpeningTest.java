@@ -26,9 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 /**
- * A file may leave out the numbers of a table, or the table of a parent of a canonical model. The reader filled them
- * in without a warning, and a table of utilities without numbers did not open (error 399 of the pending list). Now the
- * network opens and the window is told which tables were left out and how each was filled in.
+ * A file may leave out the numbers of a table, or the table of a parent of a canonical model. The network opens, and
+ * the window is told which tables were left out and how each was filled in.
  *
  * @author Manuel Arias
  */

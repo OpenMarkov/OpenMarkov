@@ -25,8 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
  * A Markov influence diagram with «Health [0]» → «Health [1]». A copy of a node of a cycle pasted in its own network
- * takes the apostrophe after its base name, «Health' [1]», and stays in its cycle; it used to be refused, because the
- * apostrophe written after the cycle was dropped and the copy took the name of the original (error 271).
+ * takes the apostrophe after its base name, «Health' [1]», and stays in its cycle.
  *
  * @author Manuel Arias
  */

@@ -37,11 +37,8 @@ public class ConstraintManagerTest {
 	}
 
 	/**
-	 * MDP re-declares as mandatory {@code NoCycle}, {@code NoSelfLoop} and {@code OnlyDirectedLinks},
-	 * which already are mandatory by default, so its list came out with 21 entries of which 3 were
-	 * repeated. Harmless further downstream — the network stores its constraints in a sorted set, which
-	 * collapses them — but the list is what other callers read, and it was announcing a network with more
-	 * rules than it has.
+	 * MDP re-declares as mandatory {@code NoCycle}, {@code NoSelfLoop} and {@code OnlyDirectedLinks}, which already are
+	 * so by default; its list has each constraint once.
 	 */
 	@Test public void noNetworkTypeGetsTheSameConstraintTwice() {
 		Map<String, List<String>> duplicatesByType = new HashMap<>();
@@ -60,11 +57,7 @@ public class ConstraintManagerTest {
 		Assertions.assertEquals(Map.of(), duplicatesByType, "Constraints repeated in the list of a network type");
 	}
 
-	/**
-	 * A network type that forbids a constraint must not receive it. Nothing observed was breaking this,
-	 * but the removal walked the list by position and deleted without stepping back, so it would have kept
-	 * one copy of any repeated constraint.
-	 */
+	/** A network type that forbids a constraint does not receive it, not even a repeated copy. */
 	@Test public void aConstraintRegisteredTwiceIsRefused() {
 		Assertions.assertThrows(IllegalStateException.class, () -> new ConstraintManager(List.of(
 				ConstraintManager.kind("NoCycle", NoCycle.class, ConstraintBehavior.YES, NoCycle::new),

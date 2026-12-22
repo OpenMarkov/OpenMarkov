@@ -20,11 +20,10 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The click on the empty canvas that closes the menu of a node moves the focus through nobody for an instant, while
- * the button is down, and the tracker lets go of every button then, so that none stays held. Its release must still
- * count as one: «Select element» acts when the button is let go, and the click left the selection as it was, on the
- * empty canvas and on another node (error 369 of the pending list). The focus is lost here by calling the tracker as
- * its listener of the focus does, so no screen is needed.
+ * The click on the empty canvas that closes the menu of a node moves the focus through nobody for an instant, while the
+ * button is down, and the tracker lets go of every button then. Its release still counts as one: «Select element» acts
+ * when the button is let go. The focus is lost here by calling the tracker as its listener of the focus does, so no
+ * screen is needed.
  *
  * @author Manuel Arias
  */

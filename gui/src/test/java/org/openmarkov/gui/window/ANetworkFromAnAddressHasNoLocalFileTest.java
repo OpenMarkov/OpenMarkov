@@ -34,10 +34,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A network opened from an address took the path of the address as its local file, such as /redes/asia.pgmx, where
- * some ways of saving it wrote; and to hide it «Save» was turned off for every network after each edit, for the rest
- * of the session (error 171 of the pending list). Now it has no local file, as a new network, and «Save» follows the
- * changes of every network. A file: address goes through the same path as one of the internet.
+ * A network opened from an address has no local file, as a new network, and «Save» follows the changes of every
+ * network. A file: address goes through the same path as one of the internet.
  *
  * @author Manuel Arias
  */

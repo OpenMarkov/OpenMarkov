@@ -40,9 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The tornado diagram gave its axis of parameters a negative margin from 16 parameters on, so the bars at its ends,
- * those of the parameters with the largest effect, were drawn out of the chart, and from 20 on some were not seen at
- * all (error 91). Every bar is now drawn inside the chart, apart from the others.
+ * Every bar of the tornado diagram is drawn inside the chart, apart from the others, however many parameters there are.
  *
  * @author Manuel Arias
  */

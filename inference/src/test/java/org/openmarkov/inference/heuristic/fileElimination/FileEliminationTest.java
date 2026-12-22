@@ -37,11 +37,8 @@ class FileEliminationTest {
     @TempDir Path directory;
 
     /**
-     * The name of a variable can be part of the name of another. The line was matched with
-     * {@code line.contains(name)}, so in BN-hepar, which has an {@code amn} and a {@code vh_amn},
-     * the line naming {@code vh_amn} answered whichever of the two came first among the variables.
-     * The order applied was not the order written: one variable was eliminated twice and the other
-     * never, and nothing said so.
+     * The name of a variable can be part of the name of another, as {@code amn} and {@code vh_amn} in BN-hepar; each
+     * line of the file gives the variable it names.
      */
     @Test
     void aNameThatIsPartOfAnotherNameIsNotConfusedWithIt() throws IOException {
@@ -94,10 +91,7 @@ class FileEliminationTest {
         assertTrue(refusal.getMessage().contains("Column0"), "the refusal must name the line it could not place");
     }
 
-    /**
-     * A file that cannot be read used to be logged and swallowed, and the caller was handed an
-     * empty order: the network was then eliminated in some other order, with nothing said.
-     */
+    /** A file that cannot be read is an error. */
     @Test
     void aFileThatCannotBeReadIsRefused() {
         Path missing = directory.resolve("there-is-no-such-net.elv");
@@ -107,10 +101,7 @@ class FileEliminationTest {
     }
 
     /**
-     * The order file is the network file with its extension changed. It used to be
-     * {@code fileName.replace("elv", "hugin")}, which replaces every occurrence anywhere in the
-     * path, so a directory called {@code elvira} became {@code huginira} and the file was looked
-     * for where it is not.
+     * The order file is the network file with its extension changed; a directory called {@code elvira} keeps its name.
      */
     @Test
     void onlyTheExtensionIsReplacedAndNotTheRestOfThePath() throws IOException {

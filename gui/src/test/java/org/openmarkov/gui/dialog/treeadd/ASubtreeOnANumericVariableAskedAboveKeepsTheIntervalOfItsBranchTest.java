@@ -36,9 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The tree of D asks for Age, numeric from 0 to 100, and its branch from 50 to 100 asks for B. «Add subtree» with Age
- * on the branch «b0» asks for Age again, in the interval of the branch above, with its ends as they are. It passed to
- * the constructor of the interval whether the lower limit belongs to the left, the opposite of whether it is closed,
- * which the constructor kept the other way round; the constructor is now right (error 314).
+ * on the branch «b0» asks for Age again, in the interval of the branch above, with its ends as they are.
  *
  * @author Manuel Arias
  */

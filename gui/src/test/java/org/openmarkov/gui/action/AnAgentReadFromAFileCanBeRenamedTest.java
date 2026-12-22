@@ -28,8 +28,7 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * An agent without properties, of a network saved and opened again, can be renamed and can be given a
- * property (error 441).
+ * An agent without properties, of a network saved and opened again, can be renamed and can be given a property.
  *
  * @author Manuel Arias
  */

@@ -32,7 +32,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 /**
  * The decision D gives a benefit of 50 if it is yes, and the cost, 10, is an exponential whose criterion has scale -1,
  * as the standard cost-benefit criteria give it. Evaluated with a single criterion, the expected utility is 50 - 10,
- * with the cost as an exponential and as a tree with that leaf (error 683).
+ * with the cost as an exponential and as a tree with that leaf.
  *
  * @author Manuel Arias
  */

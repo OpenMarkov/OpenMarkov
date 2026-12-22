@@ -140,7 +140,7 @@ public class TreeAugmentedNBAlgorithmTest {
         assertNotEquals("Class", edit.getVariableTo().getName());
     }
 
-    /** Each proposal is the best of those that remain, not the last one found (error 241). */
+    /** Each proposal is the best of those that remain, not the last one found. */
     @Test
     public void theProposalsComeFromTheBestToTheWorst() {
         TestableTAN tan = createAlgorithm();

@@ -16,10 +16,8 @@ import java.util.Random;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * An evidence case gives its findings in the order they were added. It used to give them in an order that depended
- * on where each variable was in memory, so the same findings came out in a different order in each run, for example in
- * the sheet exported by the stochastic propagation (error 107). Each test builds new variables many times, because a
- * single run could come out in the right order by chance.
+ * An evidence case gives its findings in the order they were added. Each test builds new variables many times, because
+ * a single run could come out in the right order by chance.
  *
  * @author Manuel Arias
  */

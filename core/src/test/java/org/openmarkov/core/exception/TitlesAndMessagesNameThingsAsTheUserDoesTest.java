@@ -13,10 +13,8 @@ import org.openmarkov.core.model.network.Variable;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * The title of the window of an error is made of the name of its exception, and a series of capitals stays together:
- * letter by letter, they gave «Invalid limit in tree a d d» and «X m l invalid» (error 182 of the pending list). And
- * the message of two incompatible findings names the variable and the two states: it said «The new evidence
- * Disease:present(1) is not compatible with an old evidence…» (error 186).
+ * The title of the window of an error is made of the name of its exception, and a series of capitals stays together.
+ * The message of two incompatible findings names the variable and the two states.
  *
  * @author Manuel Arias
  */

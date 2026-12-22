@@ -26,8 +26,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * A ProbModelXML file whose network the reader cannot find, because there is no ProbNet element or because its
- * elements are in an XML namespace, is rejected with a message that says so (error 394).
+ * A ProbModelXML file whose network the reader cannot find, because there is no ProbNet element or because its elements
+ * are in an XML namespace, is rejected with a message that says so.
  *
  * @author Manuel Arias
  */

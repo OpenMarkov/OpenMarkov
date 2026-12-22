@@ -30,9 +30,8 @@ class StringDatabaseTest {
     }
 
     /**
-     * B1: OpenMarkov is English-only, so a request for another language is refused. What must not
-     * happen is what happened before: the language was silently kept in English while the listeners
-     * were told it had changed to the requested one.
+     * OpenMarkov is English-only: a request for another language is refused, and the listeners are not told of any
+     * change.
      */
     @Test final void askingForALanguageThatIsNotServedChangesNothingAndAnnouncesNothing() {
         StringDatabase stringDatabase = StringDatabase.getUniqueInstance();

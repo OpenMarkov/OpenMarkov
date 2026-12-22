@@ -22,8 +22,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The table of the results of a simulation of two options, a cost with a discount, an effectiveness without it and one
- * series: each cell has the mean of the option and the criterion over it, the discounted one for the cost, also when the
- * name of an option has a semicolon (error 332).
+ * series: each cell has the mean of the option and the criterion over it, the discounted one for the cost, also when
+ * the name of an option has a semicolon.
  *
  * @author Manuel Arias
  */

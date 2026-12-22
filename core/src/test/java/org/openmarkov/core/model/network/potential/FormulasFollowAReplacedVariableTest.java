@@ -27,13 +27,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * A formula keeps the variables it is written on. Pasting a node replaces the variables of its
- * relation by those of the pasted nodes, but the formulas kept the original ones: pasted in the same
- * network, where the pasted parent gets a new name, the node could not be computed; pasted in another
- * network it worked only because the name was the same (error 234 of the pending list).
- *
- * <p>Each relation is pasted both ways - with a new name and with the same one - and has to answer
- * what the original answers.
+ * A formula keeps the variables it is written on, and pasting a node replaces them by those of the pasted nodes.
+ * <p>
+ * Each relation is pasted both ways - with a new name and with the same one - and has to answer what the original
+ * answers.
  *
  * @author Manuel Arias
  */

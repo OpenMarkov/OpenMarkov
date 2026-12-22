@@ -23,8 +23,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * In «Data preprocessing», the box of each variable can be ticked after loading a dataset when «Selected variables»
- * is chosen, and not when «All variables» is (error 219).
+ * In «Data preprocessing», the box of each variable can be ticked after loading a dataset when «Selected variables» is
+ * chosen, and not when «All variables» is.
  *
  * @author Manuel Arias
  */

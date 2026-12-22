@@ -28,10 +28,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * A file of Elvira that ends inside a list, as one cut short does, is refused saying which sign is missing and where
- * the list starts. The reader read each list up to the sign that closes it, without looking at the end of the file,
- * and there it read nothing again and again: four of the lists filled the memory, the numbers of a table ended in a
- * NullPointerException, and what goes between brackets in a table never ended (error 447 of the pending list). The
- * time limit makes the test fail in seconds, not hang, if that comes back.
+ * the list starts. The time limit turns a reading that never ends into a failure.
  *
  * @author Manuel Arias
  */

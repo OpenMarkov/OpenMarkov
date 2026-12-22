@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
  * The list of recent networks keeps to the number chosen in the settings: it is shortened as soon as the number is
- * lowered, and also when a network of the list is opened again (error 446).
+ * lowered, and also when a network of the list is opened again.
  *
  * @author Manuel Arias
  */

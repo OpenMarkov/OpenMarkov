@@ -43,10 +43,7 @@ class StringFormatTest {
         Assertions.assertEquals(StringFormatTest.EXPECTED, formatedMessage);
     }
     
-    /**
-     * B1: the pattern tolerates spaces around the name of the placeholder on purpose, so a name with
-     * them must resolve exactly like one without.
-     */
+    /** A name with spaces around it in the placeholder resolves like one without. */
     @Test final void aNameSurroundedBySpacesResolvesLikeOneWithout() {
         Map<String, Object> values = Map.of("NetName", "MyNet");
 
@@ -56,20 +53,14 @@ class StringFormatTest {
     }
 
     /**
-     * B1: the names extracted from a pattern must be the keys the arguments are looked up by, without
-     * the surrounding spaces.
+     * The names extracted from a pattern are the keys the arguments are looked up by, without the surrounding spaces.
      */
     @Test final void extractedParameterNamesCarryNoSpaces() {
         Assertions.assertEquals(List.of("NetName", "Other"),
                                 StringFormat.extractParameterNames("The { NetName } and the {Other}"));
     }
 
-    /**
-     * A method written with its empty parentheses, as a person naturally writes it, must resolve like
-     * one written without them. Two placeholders of a real message —
-     * {@code core_class_localizations_en.xml}, the potential that cannot be converted to a table —
-     * were written that way and did not resolve at all: the user saw the braces.
-     */
+    /** A method written with its empty parentheses resolves like one written without them. */
     @Test final void aMethodWrittenWithParenthesesResolvesLikeOneWithout() {
         Map<String, Object> values = Map.of("probNetWrapper", new ProbNetWrapper("MyNet"));
 
@@ -78,7 +69,7 @@ class StringFormatTest {
                                 StringFormat.apply("{probNetWrapper.getNet.getName( )}", values));
     }
 
-    /** B2: an array holding a null element must be rendered, not throw. */
+    /** An array holding a null element is rendered. */
     @Test final void anArrayWithANullElementIsRendered() {
         Map<String, Object> values = new HashMap<>();
         values.put("names", new String[] { "a", null, "b" });
@@ -86,7 +77,7 @@ class StringFormatTest {
         Assertions.assertEquals("The [a, null, b] nodes", StringFormat.apply("The {names} nodes", values));
     }
 
-    /** B2: the same, for an array nested in another one. */
+    /** The same, for an array nested in another one. */
     @Test final void aNestedArrayWithANullElementIsRendered() {
         Map<String, Object> values = new HashMap<>();
         values.put("names", new String[][] { { "a", null }, { "b" } });
@@ -132,10 +123,7 @@ class StringFormatTest {
         Assertions.assertEquals("abc", StringFormat.apply("{x, number}", Map.of("x", "abc")));
     }
 
-    /**
-     * Pins down what the pattern recognises, part by part: the simplification of P8 must not change
-     * where each piece of a placeholder ends up.
-     */
+    /** What the pattern recognises, part by part. */
     @Test final void aWholePlaceholderIsParsedIntoItsFourParts() {
         List<StringFormat.Formatting> formattings =
                 StringFormat.getAllFormattings("{ holder.getNet#name , om , short }").toList();

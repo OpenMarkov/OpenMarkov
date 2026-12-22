@@ -25,8 +25,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Opening a .pgmx creates only the constraints the program knows: a class named in {@code <AdditionalConstraints>}
- * that is not one of them is refused without running its constructor (error 604).
+ * Opening a .pgmx creates only the constraints the program knows: a class named in {@code <AdditionalConstraints>} that
+ * is not one of them is refused without running its constructor.
  *
  * @author Manuel Arias
  */

@@ -32,9 +32,9 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * File > Close, opening again a network that is already open, and File > Save and reopen close the network as the
- * close button of its tab does: its decision trees are closed, the actions added for its closing are run, and it
- * leaves the list of open networks (error 558 of the pending list).
+ * File > Close, opening again a network that is already open, and File > Save and reopen close the network as the close
+ * button of its tab does: its decision trees are closed, the actions added for its closing are run, and it leaves the
+ * list of open networks.
  *
  * @author Manuel Arias
  */
