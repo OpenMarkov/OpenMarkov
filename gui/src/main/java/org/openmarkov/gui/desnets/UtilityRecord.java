@@ -1,6 +1,8 @@
 package org.openmarkov.gui.desnets;
 
 import org.openmarkov.core.exception.OpenMarkovException;
+import org.openmarkov.core.model.network.Criterion;
+import org.openmarkov.core.model.network.CycleLength;
 import org.openmarkov.core.model.network.EqualCriterion;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
@@ -22,7 +24,7 @@ public class UtilityRecord extends DESRecord {
      */
     private final boolean cumulative;
     /**
-     * Discount rate for this recordVariable
+     * Discount rate for this recordVariable, per time unit of the network
      */
     private final double discountRate;
     private EqualCriterion criterion;
@@ -46,7 +48,14 @@ public class UtilityRecord extends DESRecord {
         if (utilityNode.getNodeType() != NodeType.UTILITY) throw new NodeMustBeUtility(utilityNode);
         criterion = new EqualCriterion(utilityNode.getVariable().getDecisionCriterion());
         cumulative = eventParents.isEmpty();
-        discountRate = recordVariable.getDecisionCriterion().getDiscount();
+        discountRate = discountPerTimeUnit(utilityNode);
+    }
+
+    /** @return the discount of the criterion of {@code utilityNode}, per time unit of its network */
+    private static double discountPerTimeUnit(Node utilityNode) {
+        Criterion criterion = utilityNode.getVariable().getDecisionCriterion();
+        return CycleLength.getTemporalAdjustedDiscount(utilityNode.getProbNet().getCycleLength().getUnit(), 1,
+                                                       criterion.getDiscountUnit(), criterion.getDiscount());
     }
 
 
@@ -139,7 +148,6 @@ public class UtilityRecord extends DESRecord {
      * Discounted_value = value/(1+discount_rate)^time
      */
     private double instantDiscount(double variableValue, double time) {
-        double discountRate = recordVariable.getDecisionCriterion().getDiscount();
         double discountedValue = variableValue * Math.pow(1 + discountRate, -time);
         return discountedValue;
     }
