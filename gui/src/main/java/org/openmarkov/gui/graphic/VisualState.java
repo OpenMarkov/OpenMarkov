@@ -322,7 +322,7 @@ public final class VisualState extends VisualElement {
         if (this.getVisualNode().getVisualNetwork().networkEditorPanel() instanceof NetworkEditorPanel editorPanel) {
             zoom = editorPanel.getZoom();
         }
-        this.drawnBounds = VisualElement.boundsAddingXandY(translatedShape, 0, yFirstBar / zoom);
+        this.drawnBounds = VisualElement.boundsAddingXandY(translatedShape, 0, (yFirstBar + ((getStatePosition() - 1) * 14)) / zoom);
         
         g.setColor(GUIColors.Inference.BOX_TEXT.getColor());
         g.setFont(STATES_FONT);
