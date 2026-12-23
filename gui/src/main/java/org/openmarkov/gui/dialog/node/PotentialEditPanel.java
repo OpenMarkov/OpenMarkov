@@ -383,12 +383,17 @@ public class PotentialEditPanel extends JPanel {
             return false;
         }
         ProbDensFunctionManager probDensFunctionManager = ProbDensFunctionManager.getUniqueInstance();
+        String univariateName = ((UnivariateDistrPotential) (this.node.getPotentials().getFirst()))
+                .getProbDensFunctionUnivariateName();
         List<String> distributionUnivariateNames = probDensFunctionManager.getDistributions();
+        // Only the distributions for a number are offered, and the one the node already has
+        List<String> functionsForANumber = probDensFunctionManager.getValidProbDensFunctionsAsString(false);
+        distributionUnivariateNames.removeIf(distribution -> !distribution.equals(univariateName)
+                && probDensFunctionManager.getParametrizations(distribution).stream().noneMatch(
+                        parametrization -> functionsForANumber.contains(parametrization[1])));
         distributionUnivariateNames.sort(Comparator.comparing(DistributionTexts::ofDistribution));
         this.univariateDistrComboBox
                 .setModel(new DefaultComboBoxModel<String>(distributionUnivariateNames.toArray(new String[0])));
-        String univariateName = ((UnivariateDistrPotential) (this.node.getPotentials().getFirst()))
-                .getProbDensFunctionUnivariateName();
         this.univariateDistrComboBox.setSelectedItem(univariateName);
         return true;
     }

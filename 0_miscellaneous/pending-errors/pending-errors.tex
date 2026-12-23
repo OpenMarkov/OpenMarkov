@@ -435,7 +435,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{754 errores}; 610 de ellos son defectos nuevos: 164 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 682 pequeños, 65 medios y 1 grandes.
-De los 754, 658 están ya corregidos y 2 están cerrados sin arreglo.
+De los 754, 659 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -1088,7 +1088,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:641]{641} & Con una precisión que no es un número finito, escribir un límite en la tabla del dominio acaba en NumberFormatException & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:642]{642} & \textcolor{corregidoverde}{\textbf{Corregido}} · En la tabla del dominio se puede escribir en la columna de la coma, y lo escrito cambia el límite de arriba & \texttt{gui} & S \hfill No\\
 \hyperref[err:643]{643} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un límite de diez millones o más se enseña con su exponente cortado: 20 000 000 se lee «2.0» & \texttt{gui} & S \hfill No\\
-\hyperref[err:650]{650} & La ventana del nodo ofrece para un número dos distribuciones que no valen para un número & \texttt{gui}, \texttt{core} & S \hfill No\\
+\hyperref[err:650]{650} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ventana del nodo ofrece para un número dos distribuciones que no valen para un número & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:651]{651} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una probabilidad de la binomial que no es un número da un error inesperado & \texttt{gui} & S \hfill No\\
 \hyperref[err:652]{652} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con «Exact», el menú de la incertidumbre tiene siempre sus tres entradas activas & \texttt{gui} & S \hfill No\\
 \hyperref[err:654]{654} & \textcolor{corregidoverde}{\textbf{Corregido}} · Si «OK» rechaza el nombre del nodo, la pestaña de la relación se queda vacía & \texttt{gui} & S \hfill No\\
@@ -30892,35 +30892,11 @@ Prueba: 20\,000\,000 con precisión 0.1 se enseña «20000000.0», y 123\,456\,7
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{649}
-\subsection[La ventana del nodo ofrece para un número dos distribuciones que no valen para un número]{En la ventana de un nodo cuya relación es una distribución sobre un número («Probability distribution»), la lista de distribuciones ofrece las diez registradas, también «Complement» y «Dirichlet», que su anotación declara no válidas para un número; el diálogo de la incertidumbre sí las quita}\label{err:650}
+\subsection[La ventana del nodo ofrece para un número dos distribuciones que no valen para un número]{\textcolor{corregidoverde}{[Corregido]} En la ventana de un nodo cuya relación es una distribución sobre un número («Probability distribution»), la lista de distribuciones ofrece las diez registradas, también «Complement» y «Dirichlet», que su anotación declara no válidas para un número; el diálogo de la incertidumbre sí las quita}\label{err:650}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}gui, core
-\fichakey{Paquete}org.openmarkov.gui.dialog.node; org.openmarkov.core.model.network.modelUncertainty
-\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:373-386} \newline \path{core/src/main/java/org/openmarkov/core/model/network/modelUncertainty/ProbDensFunctionManager.java:116-120, 173-183} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/UncertainValuesDialog.java:515-516} \newline \path{core/src/main/java/org/openmarkov/core/model/network/modelUncertainty/ComplementFunction.java:21, 61-67} \newline \path{core/src/main/java/org/openmarkov/core/model/network/modelUncertainty/DirichletFunction.java:21, 66-72, 103-110}
-\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8c50e72} (11-12-2026): el generador \texttt{Distribution\allowbreak{}Texts\allowbreak{}Shown.\allowbreak{}java} de la versión en C++ y Qt hace, sin construir ninguna ventana, las mismas llamadas que \texttt{show\allowbreak{}Univariate\allowbreak{}Distr\allowbreak{}Combo\allowbreak{}Box} y que el diálogo de la incertidumbre, y escribe sus listas. Lo que hacen las dos distribuciones con un número se ha leído en \texttt{5e824302}, cuyas líneas son las citadas; no se ha probado qué da después una evaluación con un nodo así
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 23-12-2026. La ventana de un nodo numérico ofrecía «Complement» y «Dirichlet», que no valen para un número. Ahora la lista solo tiene las distribuciones válidas para un número, y además la que el nodo ya tenga. Prueba: \texttt{ANumber\allowbreak{}Is\allowbreak{}Offered\allowbreak{}Only\allowbreak{}The\allowbreak{}Distributions\allowbreak{}For\allowbreak{}ANumber\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:581]{error~581}, \hyperref[err:592]{error~592}
 \end{ficha}
-\paragraph{Qué pasa}
-\texttt{Potential\allowbreak{}Edit\allowbreak{}Panel.\allowbreak{}show\allowbreak{}Univariate\allowbreak{}Distr\allowbreak{}Combo\allowbreak{}Box} (líneas 373-386) llena la lista con \texttt{Prob\allowbreak{}Dens\allowbreak{}Function\allowbreak{}Manager.\allowbreak{}get\allowbreak{}Distributions(\allowbreak{})} (líneas 116-120), todos los nombres univariantes registrados, sin mirar la marca \texttt{is\allowbreak{}Valid\allowbreak{}For\allowbreak{}Numeric} de su anotación. «Complement» y «Dirichlet» la tienen a \texttt{false} (\texttt{Complement\allowbreak{}Function} y \texttt{Dirichlet\allowbreak{}Function}, línea 21 de cada una). El diálogo de la incertidumbre de una tabla sí filtra por ella, con \texttt{get\allowbreak{}Valid\allowbreak{}Prob\allowbreak{}Dens\allowbreak{}Functions\allowbreak{}As\allowbreak{}String} (\texttt{Uncertain\allowbreak{}Values\allowbreak{}Dialog}, líneas 515-516): para un número ofrece ocho y para una probabilidad, seis.
-
-Escogida una de las dos, el nodo dice algo que no es una distribución sobre un número. El complemento es «lo que sobra» de la probabilidad de una columna; con un número se porta como un valor exacto: \texttt{get\allowbreak{}Mean} y \texttt{get\allowbreak{}Sample} devuelven su parámetro \texttt{nu} (\texttt{Complement\allowbreak{}Function}, líneas 61-67). Una componente de una Dirichlet no es, sola, una distribución: su \texttt{get\allowbreak{}Interval} lanza \texttt{Not\allowbreak{}Supported\allowbreak{}Operation\allowbreak{}Exception} («one component of a Dirichlet is not a distribution over a number, so it has no interval», líneas 103-110), y su \texttt{get\allowbreak{}Mean} devuelve su alfa, no una media (líneas 66-72).
-
-Medido:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-ventana del nodo              Beta Complement Dirichlet Exact Gamma Gamma-mv LogNormal Normal Range Triangular
-incertidumbre, número         Beta Exact Gamma Gamma-mv LogNormal Normal Range Triangular
-incertidumbre, probabilidad   Beta Complement Dirichlet Exact Range Triangular
-\end{Verbatim}
-
-Se vio al llevar \texttt{34a7f3bf} a la versión en C++ y Qt, al comparar sus listas con las del Java: la de la ventana del nodo tenía allí ocho nombres, y la del Java, diez.
-\paragraph{Cómo arreglarlo}
-Filtrar la lista de la ventana del nodo por \texttt{is\allowbreak{}Valid\allowbreak{}For\allowbreak{}Numeric}, como el diálogo de la incertidumbre. \texttt{get\allowbreak{}Distributions} agrupa las funciones por su nombre univariante, así que una distribución con varias parametrizaciones, como «Beta», tiene que quedarse si alguna de ellas vale para un número.
-
-Prueba: la lista de la ventana de un nodo con «Probability distribution» no tiene «Complement» ni «Dirichlet», y tiene las otras ocho.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{650}
