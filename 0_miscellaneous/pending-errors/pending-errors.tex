@@ -378,7 +378,7 @@ Los \hyperref[err:728]{errores~728} a \hyperref[err:732]{732} se encontraron al 
 El \hyperref[err:744]{error~744} se vio al corregir la incidencia 714 de GitHub, sobre la unidad de tiempo de las redes de sucesos. Los \hyperref[err:745]{errores~745} a \hyperref[err:747]{747} se encontraron el mismo día, al llevar \texttt{bbbd7bde} a la versión en C++ y Qt; y el \hyperref[err:748]{748}, al comprobar el arreglo del 745.
 
 \paragraph{Errores añadidos el 23 de diciembre}
-Los \hyperref[err:749]{errores~749} y \hyperref[err:750]{750} se encontraron al revisar \texttt{8fa82f0a} para llevarlo a la versión en C++ y Qt. Los \hyperref[err:751]{errores~751} a \hyperref[err:756]{756} se encontraron el mismo día, al revisar cómo se calcula la zona del ratón de cada estado.
+Los \hyperref[err:749]{errores~749} y \hyperref[err:750]{750} se encontraron al revisar \texttt{8fa82f0a} para llevarlo a la versión en C++ y Qt. Los \hyperref[err:751]{errores~751} a \hyperref[err:756]{756} se encontraron el mismo día, al revisar cómo se calcula la zona del ratón de cada estado. Los \hyperref[err:757]{errores~757} a \hyperref[err:761]{761} se vieron al medir en la ventana los errores \hyperref[err:488]{488}, \hyperref[err:496]{496}, \hyperref[err:534]{534} y \hyperref[err:650]{650}.
 
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
@@ -433,9 +433,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{754 errores}; 610 de ellos son defectos nuevos: 164 encontrados al
+La lista tiene \textbf{759 errores}; 615 de ellos son defectos nuevos: 169 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 682 pequeños, 65 medios y 1 grandes.
-De los 754, 660 están ya corregidos y 2 están cerrados sin arreglo.
+De los 759, 660 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -456,9 +456,9 @@ El apéndice recoge además 222 notas con lo que se comprobó y no entra en la l
 \ref{sec:ficheros}. Abrir y guardar redes & 79 \\
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 74 \\
-\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 121 \\
+\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 124 \\
 \ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 58 \\
-\ref{sec:textos}. Textos y títulos que se ven mal & 37 \\
+\ref{sec:textos}. Textos y títulos que se ven mal & 39 \\
 \ref{sec:rendimiento}. Rendimiento & 6 \\
 \ref{sec:amua}. Exportación a Amua & 11 \\
 \ref{sec:construccion}. Construcción del programa & 10 \\
@@ -1123,6 +1123,9 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:754]{754} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con la interfaz a escala 2 y la red desplazada, un clic no selecciona el nodo pulsado & \texttt{gui} & S \hfill No\\
 \hyperref[err:755]{755} & \textcolor{corregidoverde}{\textbf{Corregido}} · El doble clic en un nodo cerrado y movido le pone un hallazgo & \texttt{gui} & S \hfill No\\
 \hyperref[err:756]{756} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con la propagación apagada, las barras de los estados se dibujan 2 píxeles más abajo & \texttt{gui} & S \hfill No\\
+\hyperref[err:757]{757} & Pasar a propagación automática en un caso que no es el último deja en los nodos los números de otro caso & \texttt{gui} & S \hfill No\\
+\hyperref[err:758]{758} & Tras aceptar un cambio en la ventana de una relación, la red no figura como modificada: «Save» sigue apagado y se cierra sin preguntar & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:759]{759} & Con propagación manual, un hallazgo sin propagar no dice en qué estado está & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
 \hyperref[err:172]{172} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Edits history» deja un núcleo al cien por cien y puede colgar el programa & \texttt{full} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -1221,6 +1224,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:631]{631} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ventana de la relación se titula siempre «Edit probability», aunque el menú que la abre diga «Edit utility ...» o «View ...» & \texttt{gui} & S \hfill No\\
 \hyperref[err:646]{646} & El aviso de que solo puede haber un suceso inicial dice «multiple» también cuando hay uno, y le falta un verbo & \texttt{core} & S \hfill No\\
 \hyperref[err:695]{695} & Un aviso de error largo sale en una sola línea y puede no caber en la pantalla & \texttt{gui} & S \hfill No\\
+\hyperref[err:760]{760} & El aviso de un parámetro no válido de una distribución no dice cuál es ni por qué, y habla siempre de «Complement» & \texttt{gui} & S \hfill No\\
+\hyperref[err:761]{761} & El aviso de una relación que no se puede pasar a tabla la llama «Potential 2 Variables: ...» & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:rendimiento}.\ Rendimiento}}\\
 \hyperref[err:189]{189} & \textcolor{corregidoverde}{\textbf{Corregido}} · Entrar en modo inferencia con una red grande congela la ventana & \texttt{gui} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:190]{190} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cada resultado de una operación sobre tablas reserva una tabla que tira & \texttt{core} & S \hfill No\\
@@ -29750,14 +29755,14 @@ Prueba: con la probabilidad en 1.5, «OK» enseña el mensaje y el diálogo sigu
 \setcounter{subsection}{533}
 \subsection[Ver la relación de un nodo que no tiene ninguna le pone una uniforme sin dejar rastro]{En modo inferencia, abrir la relación de un nodo que llegó del fichero sin ninguna («View probability ...») le pone una relación uniforme, sin paso de deshacer ni marca de red cambiada, y la inferencia siguiente la usa}\label{err:534}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Presente, pero hoy ningún usuario llega aquí: el modo inferencia no se puede pedir mientras un nodo de azar o de utilidad no tenga relación (\texttt{Inference\allowbreak{}Handler.\allowbreak{}empty\allowbreak{}Potential\allowbreak{}Checker} lo rechaza con «Node X-ray has no potentials, while at least one is expected.»), y la ventana de solo lectura solo existe en ese modo. Medido en la ventana el 23-12-2026 con \texttt{BN-asia.pgmx} sin la relación de «X-ray» y con una red hecha en la ventana. Lo que dice Qué pasa sigue en el código. En modo edición, lo que pasa al aceptar esa ventana es el \hyperref[err:758]{error~758}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.dialog.node; org.openmarkov.gui.window.edition.networkEditorPanel; org.openmarkov.gui.window
-\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:154-172, 256-260, 775} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/NetworkEditorPanel.java:477-502, 536-540} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditDialog.java:116} \newline \path{gui/src/main/java/org/openmarkov/gui/window/InferenceHandler.java:125-143}
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:154-172, 256-260, 781} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/NetworkEditorPanel.java:477-502, 536-540} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditDialog.java:116} \newline \path{gui/src/main/java/org/openmarkov/gui/window/InferenceHandler.java:125-143}
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{1d2aee5a} (2-12-2026): \texttt{BN-asia.pgmx} con la relación de «X-ray» quitada a mano del fichero, leído con \texttt{PGMXReader}; propagación con \texttt{VEPropagation} antes y después de construir el \texttt{Potential\allowbreak{}Edit\allowbreak{}Panel} en solo lectura, con los mismos argumentos que usa \texttt{Potential\allowbreak{}Edit\allowbreak{}Dialog}. Sin pantalla, el panel se para en el editor de comentarios, después de construir el selector de tipo. Que la ventana se quede en modo inferencia tras el fallo de la propagación, y el camino del menú, se han leído en el código
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}
+\fichakey{Relacionados}\hyperref[err:758]{error~758}
 \end{ficha}
 \paragraph{Qué pasa}
 OpenMarkov no escribe ficheros con un nodo sin relación, pero los lee sin quejarse. Con uno así, la propagación falla. La ventana cambia a modo inferencia antes de propagar (\texttt{Inference\allowbreak{}Handler}, líneas 125-127; la propagación, en la línea 135), así que, tras el error, sigue en modo inferencia.
@@ -29933,7 +29938,7 @@ Prueba: en \texttt{MID-dmhee-4.8.pgmx}, quitar «Sex» y aceptar deja la matriz 
 \fichakey{Estado}Presente, pero hoy ningún usuario llega aquí: desde la corrección del \hyperref[err:582]{error~582} (\texttt{2720ccc5}, 6-12-2026), «DistributionTable» solo se ofrece en las redes de simulación de sucesos discretos, y en ellas el modo inferencia no se puede pedir: \texttt{Main\allowbreak{}Panel\allowbreak{}Menu\allowbreak{}Assistant.\allowbreak{}get\allowbreak{}Enable\allowbreak{}Working\allowbreak{}Mode\allowbreak{}Button} lo permite solo en redes bayesianas, diagramas de influencia, redes de análisis de decisiones y MID. Medido en la ventana el 15-12-2026 con \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}: el botón del modo no cambia nada y «Onset» solo se abre para editarla, donde «Cancel» devuelve la distribución. Lo que dice \emph{Qué pasa} sigue en el código
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.dialog.common; org.openmarkov.gui.dialog.node
-\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/DistributionTablePotentialPanel.java:213-244} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/TableWithEventsPanel.java:952-955} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:604-606, 651-653}
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/DistributionTablePotentialPanel.java:213-244} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/TableWithEventsPanel.java:952-955} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:610-612, 657-659}
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{1d2aee5a} (2-12-2026): un diagrama de influencia con una utilidad «U» sin padres cuya relación es «DistributionTable», que el selector ofrece para ella; la red se propaga con \texttt{VEPropagation}, se construye el panel, se pone de solo lectura como lo hace la ventana en modo inferencia y se elige otra distribución. Y, para comparar, el modo edición en «Onset» de \path{io/src/test/resources/DES-illness.pgmx}, con la copia, la edición de «OK» y deshacer repetidos a mano. Leído y no medido: que «OK» y «Cancel» no hacen nada en una ventana de solo lectura, y si se puede escribir en la tabla de parámetros, que tampoco queda de solo lectura
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
@@ -31670,6 +31675,92 @@ Prueba: las entradas del desplegable salen por orden alfabético.
 \fichakey{Estado}Corregido el 23-12-2026. Con la propagación apagada, la barra de cada estado se dibujaba 2 píxeles más abajo. Ahora su altura se calcula igual con la propagación encendida y apagada. Prueba: \texttt{The\allowbreak{}Bar\allowbreak{}Of\allowbreak{}AState\allowbreak{}Is\allowbreak{}Drawn\allowbreak{}At\allowbreak{}The\allowbreak{}Same\allowbreak{}Height\allowbreak{}Without\allowbreak{}Propagation\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:752]{error~752}
 \end{ficha}
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{756}
+\subsection[Pasar a propagación automática en un caso que no es el último deja en los nodos los números de otro caso]{En modo inferencia, con varios casos de evidencia sin propagar, elegir «Automatic» en las opciones de propagación desde un caso que no es el último deja escritos en los nodos los números del último caso, bajo el nombre del caso actual}\label{err:757}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/PropagationOptionsDialogListener.java:58-73}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{4bd4da1f} (23-12-2026), con los menús y el ratón en \path{0_miscellaneous/networks/bn/BN-asia.pgmx}: propagación manual, tres casos nuevos con un hallazgo más cada uno, «Go to the previous evidence case» y Edit > «Propagation options» > «Automatic»
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:488]{error~488}, \hyperref[err:759]{error~759}
+\end{ficha}
+\paragraph{Qué pasa}
+El diálogo propaga cada caso pendiente y, tras cada uno, escribe en los nodos los números de ese caso (\texttt{update\allowbreak{}All\allowbreak{}Visual\allowbreak{}States}, línea 68). Al terminar no vuelve a escribir los del caso actual. La barra de herramientas dice «Case Number 2», pero los números son los del caso 3: «LungCancer» = no enseña 0,9999 y no 0,9965, y «X-ray» = no enseña 1,0000 aunque en el caso 2 no tiene hallazgo. Las barras de cada caso están bien.
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+current case 2 of 4; automatic true, propagation active true
+cases: 0{} 1{Smoker=no} 2{Smoker=no Dyspnea=no} 3{Smoker=no Dyspnea=no X-ray=no}, all propagated
+LungCancer = no, value kept for each case: case 0 0,9450; case 1 0,9900; case 2 0,9965; case 3 0,9999
+case whose number LungCancer writes: 3
+\end{Verbatim}
+
+\paragraph{Cómo arreglarlo}
+Tras el bucle, escribir en los nodos los números del caso actual, como hace \texttt{Evidence\allowbreak{}Manager.\allowbreak{}propagate\allowbreak{}Evidence}; o llamar a ese método, que propaga los mismos casos.
+
+Prueba: con los casos de arriba, tras elegir «Automatic» en el caso 2, el número que escribe «LungCancer» = no es 0,9965.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{757}
+\subsection[Tras aceptar un cambio en la ventana de una relación, la red no figura como modificada: «Save» sigue apagado y se cierra sin preguntar]{Tras cambiar un número en «Edit probability» y pulsar «OK», la red no figura como modificada: «Save» sigue apagado y «Close network» la cierra sin preguntar, con lo que el cambio se pierde}\label{err:758}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, gui
+\fichakey{Paquete}org.openmarkov.core.action.base; org.openmarkov.gui.dialog.node; org.openmarkov.gui.window
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/PNESupport.java:301-312, 408-417} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:629-631} \newline \path{gui/src/main/java/org/openmarkov/gui/window/NetworkFileHandler.java:500-503} \newline \path{gui/src/main/java/org/openmarkov/gui/window/CommandRules.java:57-58}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{4bd4da1f} (23-12-2026), con los menús y el ratón en una copia de \path{0_miscellaneous/networks/bn/BN-asia.pgmx}: Edit > «Edit probability ...» en «Tuberculosis», 0.5 escrito en una casilla, «OK» y File > «Close network». Y con la misma red sin la relación de «X-ray», aceptando la ventana sin tocar nada. La rama \texttt{main} cierra antes la sub-historia y ejecuta después la edición: leído en su código, sin medir
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:534]{error~534}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Potential\allowbreak{}Edit\allowbreak{}Panel.\allowbreak{}commit\allowbreak{}Changes} cierra los cambios de la ventana con \texttt{PNESupport.\allowbreak{}close\allowbreak{}Sub\allowbreak{}Edit\allowbreak{}History\allowbreak{}With}, que ejecuta la edición con la sub-historia todavía abierta. \texttt{on\allowbreak{}Edit\allowbreak{}Changes} no cuenta las ediciones de una sub-historia (líneas 412-414), y después de cerrarla nadie vuelve a calcular la marca. «Undo» sí queda disponible. La marca vuelve a estar bien con la siguiente edición hecha fuera de esa ventana, y «Save as» sigue disponible. Las demás ventanas cierran con \texttt{close\allowbreak{}Sub\allowbreak{}Edit\allowbreak{}History}, que avisa a los oyentes después de cerrar.
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+1. after File > Open              can undo false; network modified false; toolbar Save enabled: false
+   [cell 1,0 had 0.01, writing 0.5]
+4. after OK                       P(Tuberculosis | VisitToAsia) = {0.5, 0.5, 0.95, 0.05}
+                                  can undo true; network modified false; toolbar Save enabled: false
+   [menu File > «Close network»]
+5. after File > Close             dialogs open 0; networks open 0
+\end{Verbatim}
+
+\paragraph{Cómo arreglarlo}
+Que \texttt{close\allowbreak{}Sub\allowbreak{}Edit\allowbreak{}History\allowbreak{}With} vuelva a calcular la marca después de cerrar la sub-historia.
+
+Prueba: tras escribir en una casilla de la tabla y aceptar la ventana, la red figura como modificada; y deja de figurar al deshacer.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{758}
+\subsection[Con propagación manual, un hallazgo sin propagar no dice en qué estado está]{En modo inferencia y con propagación manual, un nodo con un hallazgo sin propagar cambia de color, pero todas sus filas enseñan la misma barra vacía: no se ve en qué estado está el hallazgo hasta que se propaga}\label{err:759}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.graphic
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/graphic/VisualState.java:398-412, 420-432}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{76eff13d} (23-12-2026), con los menús y el ratón en \path{0_miscellaneous/networks/bn/BN-asia.pgmx}: propagación manual, tres casos nuevos y un doble clic en «Smoker» = no, «Dyspnea» = no y «X-ray» = no; visto en la captura de la ventana. Que la rama \texttt{main} tiene el mismo código se ha leído, sin medir
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:488]{error~488}, \hyperref[err:757]{error~757}
+\end{ficha}
+\paragraph{Qué pasa}
+Con la propagación apagada, el dibujo rellena la barra del estado que tiene el hallazgo (líneas 405-409). La marca que consulta solo la ponen \texttt{Visual\allowbreak{}State.\allowbreak{}add\allowbreak{}Finding} y \texttt{remove\allowbreak{}Finding}, y nadie los llama: todas las filas se dibujan con la barra de trazos de «sin calcular».
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+case 3 of 4, manual propagation; findings, not propagated: Smoker = no, Dyspnea = no, X-ray = no
+Smoker   (finding colour)   yes |- - - - - -|   no |- - - - - -|
+X-ray    (finding colour)   yes |- - - - - -|   no |- - - - - -|
+Dyspnea  (finding colour)   yes |- - - - - -|   no |- - - - - -|
+\end{Verbatim}
+
+\paragraph{Cómo arreglarlo}
+Que el dibujo pregunte al caso de evidencia actual cuál es el estado del hallazgo, en vez de consultar una marca guardada aparte.
+
+Prueba: con la propagación apagada, tras poner un hallazgo, la barra de ese estado se dibuja rellena y las demás no.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: menús, diálogos y herramientas}\label{sec:menus}
@@ -35372,6 +35463,62 @@ Se vio el 17 de diciembre de 2026, al corregir el \hyperref[err:530]{error~530}.
 Que \texttt{Exception\allowbreak{}Dialog} parta por palabras las líneas que pasen de una anchura, por ejemplo la mitad de la pantalla, en lugar de retocar los textos uno por uno.
 
 Prueba: con un texto de 1000 letras sin saltos, el aviso no es más ancho que la pantalla y enseña el texto entero.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{759}
+\subsection[El aviso de un parámetro no válido de una distribución no dice cuál es ni por qué, y habla siempre de «Complement»]{En el diálogo de incertidumbre, el aviso «Invalid distribution parameter» es el mismo para cualquier parámetro no válido de cualquier distribución: no dice cuál es ni por qué, y dos de sus tres líneas hablan de «Complement»}\label{err:760}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog.node
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/UncertainValuesDialog.java:620-634}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{4bd4da1f} (23-12-2026), con los menús y el ratón en \path{0_miscellaneous/networks/bn/BN-asia.pgmx}: relación de «Tuberculosis», clic derecho en la primera columna, «Assign uncertainty», y una triangular «0 0.2 -0.1» en la primera fila con «Complement» en la otra; lo mismo con «0 0.2 0.3»
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:496]{error~496}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{do\allowbreak{}Ok\allowbreak{}Click\allowbreak{}Before\allowbreak{}Hide} recoge cualquier \texttt{Illegal\allowbreak{}Argument\allowbreak{}Exception} de la comprobación y enseña un texto fijo. El motivo que trae la excepción, que aquí nombra la moda y el mínimo, no se enseña.
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+triangular «0 0.2 -0.1», OK:
+  dialog «Invalid distribution parameter»
+    Please enter a valid value for every distribution parameter.
+    For the Complement distribution, nu must be a number greater than 0
+    (it is only optional when there is a single Complement entry).
+the exception says: Argument mode (-0.1) is invalid because is lower than minimum (0.0)
+\end{Verbatim}
+
+\paragraph{Cómo arreglarlo}
+Enseñar el motivo de la excepción, y dejar las líneas de «Complement» para cuando el parámetro que falla es el suyo.
+
+Prueba: con una triangular de moda menor que el mínimo, el aviso nombra la moda y el mínimo.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{760}
+\subsection[El aviso de una relación que no se puede pasar a tabla la llama «Potential 2 Variables: ...»]{El aviso «Potential cannot be converted to a table» nombra la relación con su descripción interna («Potential 2 Variables: Cost of therapy, Therapy cannot be converted to a table») y no dice de qué nodo es ni de qué tipo}\label{err:761}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.exception
+\fichakey{Ficheros}\path{core/src/main/resources/core/localize/core_class_localizations_en.xml:277-280}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{76eff13d} (23-12-2026), con los menús y el ratón en \path{0_miscellaneous/networks/id/ID-decide-test.pgmx}: Edit > «Edit utility ...» en «Cost of therapy», «Probability distribution», «Normal» con 5 y 2, «OK» y el botón del modo inferencia
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:650]{error~650}
+\end{ficha}
+\paragraph{Qué pasa}
+El texto del aviso pone la relación tal cual (\texttt{\{potential\}}), y lo que sale es el número de sus variables y sus nombres, con el nodo mezclado entre sus padres.
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+dialog «Potential cannot be converted to a table»
+  Potential 2 Variables: Cost of therapy, Therapy cannot be converted to a table
+\end{Verbatim}
+
+\paragraph{Cómo arreglarlo}
+Nombrar el nodo y el tipo de su relación, como en «The relation of Cost of therapy (Probability distribution) cannot be converted to a table».
+
+Prueba: el texto del aviso contiene el nombre del nodo y no contiene «Variables:».
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Rendimiento}\label{sec:rendimiento}
