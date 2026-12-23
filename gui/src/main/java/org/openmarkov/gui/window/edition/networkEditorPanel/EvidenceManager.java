@@ -844,9 +844,8 @@ public class EvidenceManager {
     }
     
     /**
-     * This method turns propagation on and, in inference mode, propagates the
-     * current evidence case if some case has not been propagated; then it updates
-     * the menu options.
+     * This method turns propagation on and, in inference mode, propagates every
+     * evidence case that has not been propagated; then it updates the menu options.
      *
      * @param mainPanelMenuAssistant the menu assistant associated to the main
      *                               panel.
@@ -857,7 +856,7 @@ public class EvidenceManager {
             for (int i = 0; i < this.getNumberOfCases(); i++) {
                 if (this.evidenceCasesCompilationState.get(i) == false) {
                     try {
-                        this.doPropagation(this.postResolutionEvidence.get(this.currentCase), this.currentCase);
+                        this.doPropagation(this.postResolutionEvidence.get(i), i);
                     } catch (NonProjectablePotentialException | NotEnoughMemoryException |
                              NotEvaluableNetworkException | IncompatibleEvidenceException |
                              CannotNormalizePotentialException | ThereIsNoPotentialInNodeException e) {

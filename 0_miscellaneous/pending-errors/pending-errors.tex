@@ -435,7 +435,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{754 errores}; 610 de ellos son defectos nuevos: 164 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 682 pequeños, 65 medios y 1 grandes.
-De los 754, 653 están ya corregidos y 2 están cerrados sin arreglo.
+De los 754, 654 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -636,7 +636,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:485]{485} & \textcolor{corregidoverde}{\textbf{Corregido}} · Hugin no normaliza las columnas que suman uno dentro de la tolerancia, y sus probabilidades «exactas» no son las de la eliminación de variables & \texttt{inference}, \texttt{core} & S \hfill No\\
 \hyperref[err:486]{486} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con varios casos de evidencia y la propagación automática apagada, un hallazgo hace caer el dibujo de un nodo & \texttt{gui} & S \hfill No\\
 \hyperref[err:487]{487} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con solo redes aprendidas o expandidas abiertas, el botón de inferencia no cambia de modo & \texttt{gui}, \texttt{learning.\allowbreak{}gui} & S \hfill No\\
-\hyperref[err:488]{488} & Con propagación manual, «Propagate evidence» repite el caso actual y no propaga los demás & \texttt{gui} & S \hfill No\\
+\hyperref[err:488]{488} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con propagación manual, «Propagate evidence» repite el caso actual y no propaga los demás & \texttt{gui} & S \hfill No\\
 \hyperref[err:681]{681} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Export stochastic propagation data» con un árbol acaba en un error inesperado & \texttt{core}, \texttt{stochastic\allowbreak{}Propagation\allowbreak{}Output} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:decisiones}.\ Decisiones: políticas, criterios, agentes y árbol de decisión}}\\
 \hyperref[err:50]{50} & \textcolor{corregidoverde}{\textbf{Corregido}} · El árbol de decisión falla en casi todas las redes en formato 1.0 & \texttt{inference} & M \hfill No\\
@@ -8721,49 +8721,11 @@ Que la lista tenga todas las redes abiertas: añadir el editor en \texttt{create
 Prueba: con solo la red de arriba abierta, el botón deja el editor en \texttt{INFERENCE}, el botón pulsado y la barra de inferencia.
 
 \setcounter{subsection}{487}
-\subsection[Con propagación manual, «Propagate evidence» repite el caso actual y no propaga los demás]{Con propagación manual y varios casos de evidencia sin propagar, «Propagate evidence» propaga el caso actual una vez por cada caso pendiente y deja los demás sin propagar: sus barras siguen vacías hasta que se visita cada caso}\label{err:488}
+\subsection[Con propagación manual, «Propagate evidence» repite el caso actual y no propaga los demás]{\textcolor{corregidoverde}{[Corregido]} Con propagación manual y varios casos de evidencia sin propagar, «Propagate evidence» propaga el caso actual una vez por cada caso pendiente y deja los demás sin propagar: sus barras siguen vacías hasta que se visita cada caso}\label{err:488}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}gui
-\fichakey{Paquete}org.openmarkov.gui.window.edition.networkEditorPanel
-\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/EvidenceManager.java:854-877} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/PropagationOptionsDialogListener.java:58-69}
-\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{1d2aee5a} (2-12-2026): \path{bn/BN-asia.pgmx}, \path{bn/BN-alarm.pgmx} y \path{bn/BN-hepar.pgmx} en modo inferencia en el \texttt{MainPanel} real, propagación manual (\texttt{set\allowbreak{}Automatic\allowbreak{}Propagation(false)}, lo que hace «Manual» en las opciones de propagación), casos nuevos con el mando \texttt{CREATE\_\allowbreak{}NEW\_\allowbreak{}EVIDENCE\_\allowbreak{}CASE}, hallazgos con \texttt{Evidence\allowbreak{}Manager.\allowbreak{}set\allowbreak{}New\allowbreak{}Finding} y el mando \texttt{PROPAGATE\_\allowbreak{}EVIDENCE}, que es el del menú Inference y su botón. Cada propagación se ha contado por la marca que \texttt{do\allowbreak{}Propagation} deja en su caso
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 23-12-2026. Con propagación manual y varios casos de evidencia sin propagar, «Propagate evidence» propagaba el caso actual una vez por cada caso pendiente y dejaba los demás con las barras vacías. Ahora propaga cada caso pendiente. Prueba: \texttt{Propagate\allowbreak{}Evidence\allowbreak{}Propagates\allowbreak{}Every\allowbreak{}Pending\allowbreak{}Case\allowbreak{}Test}
 \fichakey{Relacionados}
 \end{ficha}
-\paragraph{Qué pasa}
-En modo inferencia con propagación manual, los hallazgos no se propagan hasta que el usuario lo pide con Inference > «Propagate evidence» o su botón. Cada caso de evidencia tiene su propia barra en los nodos desplegados.
-
-\texttt{Evidence\allowbreak{}Manager.\allowbreak{}propagate\allowbreak{}Evidence} recorre los casos y, por cada uno sin propagar, llama a \texttt{do\allowbreak{}Propagation} con el caso actual en vez de con ese caso (línea 861). El caso actual se calcula una y otra vez, y los demás siguen sin propagar: sus barras se quedan vacías hasta que el usuario va a cada caso, que es cuando se propaga. El tiempo crece con los casos pendientes: en BN-hepar, 87 ms con uno y 401 ms con nueve.
-
-Medido en BN-asia, con un hallazgo distinto en cada caso nuevo:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-caso 1: hallazgo «Smoker» = no
-caso 2: hallazgo «Dyspnea» = no
-caso 3: hallazgo «X-ray» = no
-antes de Propagate evidence:  «LungCancer» = no, barra de cada caso: caso 0 0,9450; caso 1 0,0000; caso 2 0,0000; caso 3 0,0000;
-después de Propagate evidence: «LungCancer» = no, barra de cada caso: caso 0 0,9450; caso 1 0,0000; caso 2 0,0000; caso 3 0,9999;
-tras ir a los casos 2 y 1: «LungCancer» = no, barra de cada caso: caso 0 0,9450; caso 1 0,9900; caso 2 0,9965; caso 3 0,9999;
-\end{Verbatim}
-
-Y contando las propagaciones (el caso actual es el último):
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-BN-alarm.pgmx, casos: 5, caso actual: 4, propagado antes: sí no no no no
-Propagate evidence: propagaciones por caso {4=3}, propagado después: sí no no no sí (95 ms)
-BN-hepar.pgmx, casos: 2, caso actual: 1, propagado antes: sí no
-Propagate evidence: propagaciones por caso {1=1}, propagado después: sí sí (87 ms)
-BN-hepar.pgmx, casos: 10, caso actual: 9, propagado antes: sí no no no no no no no no no
-Propagate evidence: propagaciones por caso {9=8}, propagado después: sí no no no no no no no no sí (401 ms)
-Go to previous case: caso actual 8, propagaciones {8=1}, propagado: sí no no no no no no no sí sí
-\end{Verbatim}
-\paragraph{Cómo arreglarlo}
-En la línea 861, propagar el caso \texttt{i}: \texttt{do\allowbreak{}Propagation(post\allowbreak{}Resolution\allowbreak{}Evidence.get(i),\ i)}, como hace \texttt{Propagation\allowbreak{}Options\allowbreak{}Dialog\allowbreak{}Listener} (líneas 58-69) al pasar a propagación automática.
-
-Prueba: con los cuatro casos de arriba, tras «Propagate evidence» las barras de «LungCancer» son 0,9450, 0,9900, 0,9965 y 0,9999 y cada caso se ha propagado una vez.
-
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{680}
