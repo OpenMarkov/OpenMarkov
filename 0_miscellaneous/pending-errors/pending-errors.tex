@@ -378,7 +378,7 @@ Los \hyperref[err:728]{errores~728} a \hyperref[err:732]{732} se encontraron al 
 El \hyperref[err:744]{error~744} se vio al corregir la incidencia 714 de GitHub, sobre la unidad de tiempo de las redes de sucesos. Los \hyperref[err:745]{errores~745} a \hyperref[err:747]{747} se encontraron el mismo día, al llevar \texttt{bbbd7bde} a la versión en C++ y Qt; y el \hyperref[err:748]{748}, al comprobar el arreglo del 745.
 
 \paragraph{Errores añadidos el 23 de diciembre}
-Los \hyperref[err:749]{errores~749} y \hyperref[err:750]{750} se encontraron al revisar \texttt{8fa82f0a} para llevarlo a la versión en C++ y Qt.
+Los \hyperref[err:749]{errores~749} y \hyperref[err:750]{750} se encontraron al revisar \texttt{8fa82f0a} para llevarlo a la versión en C++ y Qt. Los \hyperref[err:751]{errores~751} a \hyperref[err:756]{756} se encontraron el mismo día, al revisar cómo se calcula la zona del ratón de cada estado.
 
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
@@ -433,9 +433,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{748 errores}; 604 de ellos son defectos nuevos: 158 encontrados al
+La lista tiene \textbf{754 errores}; 610 de ellos son defectos nuevos: 164 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 682 pequeños, 65 medios y 1 grandes.
-De los 748, 646 están ya corregidos y 2 están cerrados sin arreglo.
+De los 754, 646 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -456,7 +456,7 @@ El apéndice recoge además 222 notas con lo que se comprobó y no entra en la l
 \ref{sec:ficheros}. Abrir y guardar redes & 79 \\
 \ref{sec:casos}. Bases de casos & 41 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 74 \\
-\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 115 \\
+\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 121 \\
 \ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 58 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 37 \\
 \ref{sec:rendimiento}. Rendimiento & 6 \\
@@ -1117,6 +1117,12 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:742]{742} & Pasar a tabla un «Cycle length shift» de estados finitos da un error no previsto & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:749]{749} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo inferencia, el doble clic en un estado pone el hallazgo en otro estado o en ninguno & \texttt{gui} & S \hfill No\\
 \hyperref[err:750]{750} & Con la interfaz a escala 2, el doble clic en un estado no pone el hallazgo & \texttt{gui} & S \hfill No\\
+\hyperref[err:751]{751} & Con nodos solapados, el doble clic pone en un nodo el estado de otro & \texttt{gui} & S \hfill No\\
+\hyperref[err:752]{752} & Entre las filas de los estados hay zonas que no responden al doble clic & \texttt{gui} & S \hfill No\\
+\hyperref[err:753]{753} & Con aumento distinto del 100 \%, el doble clic en la caja abre las propiedades del nodo & \texttt{gui} & S \hfill No\\
+\hyperref[err:754]{754} & Con la interfaz a escala 2 y la red desplazada, un clic no selecciona el nodo pulsado & \texttt{gui} & S \hfill No\\
+\hyperref[err:755]{755} & El doble clic en un nodo cerrado y movido le pone un hallazgo & \texttt{gui} & S \hfill No\\
+\hyperref[err:756]{756} & Con la propagación apagada, las barras de los estados se dibujan 2 píxeles más abajo & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
 \hyperref[err:172]{172} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Edits history» deja un núcleo al cien por cien y puede colgar el programa & \texttt{full} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -31783,7 +31789,7 @@ Prueba: elegir «Table of probabilities» en un nodo con «Cycle length shift» 
 \fichakey{Comprobado}En la ventana, abierta en una pantalla aparte, con dobles clics del ratón y \texttt{sun.\allowbreak{}java2d.\allowbreak{}ui\allowbreak{}Scale} a 2, que es lo que pone la escala de los ajustes. Con el código de \texttt{94c7bb69} (22-12-2026), con el de antes de \texttt{8fa82f0a} y con el arreglo del error 749. No se ha medido en Windows, que admite escalas como 1,25; en Linux, 1,25 y 1,5 se toman como 1
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:749]{error~749}
+\fichakey{Relacionados}\hyperref[err:749]{error~749}, \hyperref[err:754]{error~754}
 \end{ficha}
 \paragraph{Qué pasa}
 Una red con un nodo de cuatro estados, al 100 \%:
@@ -31795,9 +31801,173 @@ scale 2:  s3 -> nothing   s2 -> nothing   s1 -> nothing   s0 -> nothing
 
 La zona de cada estado se toma del desplazamiento con el que se está dibujando, que lleva dentro el aumento de la red y la escala de la pantalla. \texttt{Visual\allowbreak{}Element.\allowbreak{}bounds\allowbreak{}With\allowbreak{}Translate} lo divide solo por el aumento.
 \paragraph{Cómo arreglarlo}
-Calcular la zona desde la posición del nodo en la red, y no desde lo que se dibuja; o dividir también por la escala de la pantalla.
+Calcular la zona desde la posición del nodo en la red, y no desde lo que se dibuja. El mismo cambio arregla los errores \hyperref[err:751]{751} a \hyperref[err:756]{756}.
 
 Prueba: la del error 749, dibujando con una escala de 2.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{750}
+\subsection[Con nodos solapados, el doble clic pone en un nodo el estado de otro]{En modo inferencia, con nodos abiertos que se solapan, el doble clic en el nodo de arriba le pone el estado de otro nodo que está debajo; si ese estado no existe en el de arriba, sale un error inesperado y el hallazgo imposible se queda puesto}\label{err:751}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.graphic; org.openmarkov.gui.window.edition.networkEditorPanel
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/graphic/VisualNetwork.java:354-414} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/EvidenceManager.java:492-567}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{76c2fe9d} (23-12-2026), con dobles clics del ratón en \path{0_miscellaneous/networks/bn/BN-alarm.pgmx} y \path{0_miscellaneous/networks/bn/BN-hepar.pgmx}, al 100 \%, y con un barrido de los puntos del panel
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:749]{error~749}, \hyperref[err:755]{error~755}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{what\allowbreak{}State\allowbreak{}In\allowbreak{}Position} sigue buscando en los nodos de debajo cuando el punto está en el nodo de arriba pero no en uno de sus estados: en el título, en el borde o en el hueco entre dos filas. \texttt{toggle\allowbreak{}Finding} junta después el nodo de arriba con el número del estado encontrado debajo. En \texttt{BN-alarm} pasa en el 27,5 \% de los puntos de títulos y bordes. Con un número de estado que el nodo no tiene, \texttt{set\allowbreak{}New\allowbreak{}Finding} no quita el hallazgo, porque solo lo hace con las excepciones previstas; se quita con «Clear all evidence».
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+title of HRSAT, over the box of PAP              HRSAT, state 2 of 3
+row PRESS=LOW, over the box of VENTALV           PRESS, state 1 of 4 (NORMAL)
+title of HYPOVOLEMIA, over the box of VENTMACH   Unexpected error: ArrayIndexOutOfBoundsException:
+                                                 Index 3 out of bounds for length 2
+   after closing the error                       HYPOVOLEMIA, state 3 of 2
+\end{Verbatim}
+
+\paragraph{Cómo arreglarlo}
+Que una sola búsqueda diga qué hay en un punto: el nodo de arriba y, dentro de él, el estado, la caja o el título; y que \texttt{toggle\allowbreak{}Finding} reciba solo el estado, que ya sabe de qué nodo es.
+
+Prueba: con dos nodos solapados, el doble clic en el título del de arriba no pone ningún hallazgo.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{751}
+\subsection[Entre las filas de los estados hay zonas que no responden al doble clic]{En modo inferencia, el doble clic en la parte alta del nombre de un estado, o en el borde derecho de su fila, no pone el hallazgo}\label{err:752}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.graphic
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/graphic/VisualState.java:276-320}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{76c2fe9d} (23-12-2026), con dobles clics del ratón en \path{0_miscellaneous/networks/bn/BN-asia.pgmx} y con un barrido de los puntos del panel
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:749]{error~749}, \hyperref[err:753]{error~753}
+\end{ficha}
+\paragraph{Qué pasa}
+Las filas están a 12 píxeles una de otra y la zona de cada estado mide 9: los 3 de arriba, donde está la parte alta de las letras, no son de ningún estado. A la derecha faltan otros 9. La zona se calcula aparte de lo que se dibuja (\texttt{Visual\allowbreak{}State.\allowbreak{}get\allowbreak{}Shape}).
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+part of the box that answers with the state drawn there, BN-asia at 100 %
+1 evidence case    59.7 %
+3 evidence cases   73.7 %
+\end{Verbatim}
+
+\paragraph{Cómo arreglarlo}
+Que las filas sean contiguas y ocupen toda la anchura de la caja, con un solo rectángulo para dibujar y para buscar.
+
+Prueba: en todos los puntos de la caja responde el estado que se ve en ellos.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{752}
+\subsection[Con aumento distinto del 100 \%, el doble clic en la caja abre las propiedades del nodo]{En modo inferencia y con un aumento distinto del 100 \%, o con la red desplazada, el doble clic en la caja de los estados abre las propiedades del nodo, y en algunos títulos no las abre}\label{err:753}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.graphic
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/graphic/VisualElement.java:107-126, 207-219} \newline \path{gui/src/main/java/org/openmarkov/gui/graphic/VisualNetwork.java:354-414}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{76c2fe9d} (23-12-2026), con dobles clics del ratón en \path{0_miscellaneous/networks/bn/BN-asia.pgmx} y con un barrido de los puntos del panel
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:750]{error~750}, \hyperref[err:752]{error~752}
+\end{ficha}
+\paragraph{Qué pasa}
+La zona de la caja se guarda sin quitarle el aumento ni la posición de las barras de desplazamiento, así que \texttt{what\allowbreak{}Inner\allowbreak{}Box\allowbreak{}In\allowbreak{}Position} busca la caja donde no está. El programa cree que el clic cae fuera de ella, y ahí un doble clic abre las propiedades. Se nota en las zonas del \hyperref[err:752]{error~752}, que no son de ningún estado.
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+BN-asia                              zoom 50 %   80 %   100 %   150 %   200 %
+box, opens the properties               37.2   39.4     5.1    37.2    40.6  %
+title, does not open the properties      2.4   12.5     0.0     0.0     0.0  %
+\end{Verbatim}
+
+\paragraph{Cómo arreglarlo}
+Calcular la caja desde la posición del nodo en la red.
+
+Prueba: con varios aumentos y con la red desplazada, la caja se encuentra donde se dibuja.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{753}
+\subsection[Con la interfaz a escala 2 y la red desplazada, un clic no selecciona el nodo pulsado]{Con la interfaz a escala 2 y la red desplazada con las barras, un clic en un nodo no lo selecciona o selecciona otro, también en modo edición}\label{err:754}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.graphic
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/graphic/VisualElement.java:107-126, 207-219}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{76c2fe9d} (23-12-2026), en modo edición, con clics del ratón en \path{0_miscellaneous/networks/bn/BN-alarm.pgmx} al 150 \% y \texttt{sun.\allowbreak{}java2d.\allowbreak{}ui\allowbreak{}Scale} a 1 y a 2; y con un barrido de los puntos del panel. No se ha medido en Windows
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:750]{error~750}
+\end{ficha}
+\paragraph{Qué pasa}
+La zona de cada nodo se toma del desplazamiento con el que se está dibujando, que lleva dentro la escala de la pantalla, y al buscar se le resta la posición de las barras sin esa escala. Sin desplazar la red, los nodos se encuentran bien. Los enlaces se buscan por su posición en la red y no dependen de esto.
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+single clicks on nodes, network scrolled
+scale 1   10 of 10 select the node
+scale 2    0 of 10 (CVP -> STROKEVOLUME, SAO2 -> INSUFFANESTH, HRSAT -> nothing...)
+\end{Verbatim}
+
+\paragraph{Cómo arreglarlo}
+Buscar los nodos por su posición en la red, como los enlaces.
+
+Prueba: con la red desplazada y dibujando a escala 1, 1,25 y 2, cada nodo se encuentra donde se dibuja.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{754}
+\subsection[El doble clic en un nodo cerrado y movido le pone un hallazgo]{En modo inferencia, si se cierra un nodo que estaba abierto y se mueve hacia abajo, el doble clic en su nombre le pone un hallazgo en vez de abrir sus propiedades}\label{err:755}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.graphic
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/graphic/VisualNetwork.java:354-414} \newline \path{gui/src/main/java/org/openmarkov/gui/graphic/VisualElement.java:107-126, 207-219}
+\fichakey{Comprobado}En la ventana, con el código de \texttt{76c2fe9d} (23-12-2026), en \path{0_miscellaneous/networks/bn/BN-asia.pgmx}: todos los nodos cerrados y bajados 36 píxeles desde la sonda, y un doble clic del ratón en uno
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:751]{error~751}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{what\allowbreak{}State\allowbreak{}In\allowbreak{}Position} no mira si el nodo está abierto, y los estados conservan la zona de la última vez que se dibujaron.
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+closed, not moved       0.0 % of the points of the nodes set a finding
+closed, 36 pixels down 47.2 %
+double click on the name of X-ray (closed): X-ray = no
+\end{Verbatim}
+
+\paragraph{Cómo arreglarlo}
+Que un nodo cerrado no tenga estados que buscar.
+
+Prueba: con un nodo cerrado y movido, en ningún punto se encuentra un estado.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{755}
+\subsection[Con la propagación apagada, las barras de los estados se dibujan 2 píxeles más abajo]{En modo inferencia y con la propagación apagada, la barra de cada estado se dibuja 2 píxeles más abajo que con ella encendida, y su zona invade la fila siguiente}\label{err:756}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.graphic
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/graphic/VisualState.java:303-320}
+\fichakey{Comprobado}La barra, leyendo el código de \texttt{76c2fe9d} (23-12-2026) y el cambio de \texttt{bbbd7bde}; la zona, con un barrido de los puntos del panel en \path{0_miscellaneous/networks/bn/BN-asia.pgmx}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:752]{error~752}
+\end{ficha}
+\paragraph{Qué pasa}
+Con la propagación encendida se resta la altura de la barra y 1 más; apagada, \texttt{y\allowbreak{}First\allowbreak{}Bar -= Inner\allowbreak{}Box.\allowbreak{}BAR\_HEIGHT - 1} resta la altura menos 1. Antes de \texttt{bbbd7bde} (22-12-2026) se restaba lo mismo en los dos casos.
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+points of the box that answer with another state, BN-asia at 100 %
+propagation on    0.0 %
+propagation off   6.4 %
+\end{Verbatim}
+
+\paragraph{Cómo arreglarlo}
+Restar \texttt{Inner\allowbreak{}Box.\allowbreak{}BAR\_HEIGHT + 1} también con la propagación apagada.
+
+Prueba: la barra está a la misma altura con la propagación encendida y apagada.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: menús, diálogos y herramientas}\label{sec:menus}
