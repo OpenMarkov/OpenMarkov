@@ -48,8 +48,8 @@ import org.openmarkov.core.exception.InvalidArgumentException;
     }
     
     @Override public void verifyParametersDomain(boolean isChanceVariable) {
-        if (mode <= minimum) {
-            throw new InvalidArgumentException(mode, "mode", "is lower or equal to minimum (" + minimum + ")");
+        if (mode < minimum) {
+            throw new InvalidArgumentException(mode, "mode", "is lower than minimum (" + minimum + ")");
         }
         if (mode > maximum) {
             throw new InvalidArgumentException(mode, "mode", "is bigger than maximum (" + maximum + ")");

@@ -435,7 +435,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{754 errores}; 610 de ellos son defectos nuevos: 164 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 682 pequeños, 65 medios y 1 grandes.
-De los 754, 657 están ya corregidos y 2 están cerrados sin arreglo.
+De los 754, 658 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -736,7 +736,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:469]{469} & \textcolor{corregidoverde}{\textbf{Corregido}} · En la casilla de la disposición a pagar, un texto vacío, «1E» o «.» acaba en NumberFormatException & \texttt{gui} & S \hfill No\\
 \hyperref[err:470]{470} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Use multithreading» no tiene efecto en el plano de coste-efectividad & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:471]{471} & \textcolor{corregidoverde}{\textbf{Corregido}} · La etiqueta «WTP» de la línea de referencia de la curva de aceptabilidad sale cortada & \texttt{gui} & S \hfill No\\
-\hyperref[err:496]{496} & El diálogo de incertidumbre rechaza una triangular con la moda en el mínimo & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:496]{496} & \textcolor{corregidoverde}{\textbf{Corregido}} · El diálogo de incertidumbre rechaza una triangular con la moda en el mínimo & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:497]{497} & \textcolor{corregidoverde}{\textbf{Corregido}} · La frontera de coste-efectividad de una decisión incluye una opción que otra del mismo coste supera & \texttt{inference}, \texttt{cost\allowbreak{}Effectiveness} & S \hfill No\\
 \hyperref[err:498]{498} & \textcolor{corregidoverde}{\textbf{Corregido}} · El coste-efectividad de una red de análisis de decisiones con hallazgos previos imposibles acaba en ClassCastException & \texttt{inference}, \texttt{cost\allowbreak{}Effectiveness} & S \hfill No\\
 \hyperref[err:499]{499} & \textcolor{corregidoverde}{\textbf{Corregido}} · La opción «When a probability parameter is above 1» del análisis de sensibilidad no hace nada & \texttt{gui}, \texttt{sensitivity\allowbreak{}Analysis}, \texttt{core} & S \hfill No\\
@@ -13930,32 +13930,11 @@ Anclarla dentro del área de dibujo, junto a la línea.
 Prueba: en la captura de la curva se lee «WTP».
 
 \setcounter{subsection}{495}
-\subsection[El diálogo de incertidumbre rechaza una triangular con la moda en el mínimo]{El diálogo de incertidumbre rechaza una distribución triangular cuya moda es el mínimo, como «0 0.2 0», con el aviso genérico de parámetro no válido, y acepta la de moda igual al máximo}\label{err:496}
+\subsection[El diálogo de incertidumbre rechaza una triangular con la moda en el mínimo]{\textcolor{corregidoverde}{[Corregido]} El diálogo de incertidumbre rechaza una distribución triangular cuya moda es el mínimo, como «0 0.2 0», con el aviso genérico de parámetro no válido, y acepta la de moda igual al máximo}\label{err:496}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}core, gui
-\fichakey{Paquete}org.openmarkov.core.model.network.modelUncertainty; org.openmarkov.gui.dialog.node
-\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/modelUncertainty/TriangularFunction.java:50-57} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/UncertainValuesDialog.java:615-635, 666-677}
-\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{1d2aee5a} (2-12-2026): la triangular creada como la crea el diálogo (\texttt{Prob\allowbreak{}Dens\allowbreak{}Function\allowbreak{}Manager.\allowbreak{}new\allowbreak{}Instance}) y la comprobación que hace al aceptar (\texttt{Uncertain\allowbreak{}Value.\allowbreak{}verify\allowbreak{}Parameters\allowbreak{}Domain}). El aviso que enseña el diálogo se ha leído en el código
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 23-12-2026. El diálogo de incertidumbre rechazaba una triangular con la moda igual al mínimo, aunque la aceptaba con la moda igual al máximo. Ahora la moda puede estar en cualquiera de los dos extremos. Prueba: \texttt{Triangular\allowbreak{}Function\allowbreak{}Test}
 \fichakey{Relacionados}
 \end{ficha}
-\paragraph{Qué pasa}
-En la tabla de un nodo, botón derecho sobre una columna → «Assign uncertainty» abre el diálogo de incertidumbre, donde cada casilla puede llevar una distribución. Una triangular con la moda en el mínimo, como «0 0.2 0» (mínimo, máximo, moda: «lo más probable es 0, y como mucho 0,2»), es una distribución válida, pero el diálogo no la acepta: al pulsar «OK» sale «Please enter a valid value for every distribution parameter.», sin decir cuál, y el diálogo sigue abierto. La de moda igual al máximo, que es el caso simétrico, sí se acepta.
-
-Por qué pasa: \texttt{Triangular\allowbreak{}Function.\allowbreak{}verify\allowbreak{}Parameters\allowbreak{}Domain} rechaza \texttt{mode\ \textless{}=\ minimum} pero solo \texttt{mode\ \textgreater{}\ maximum}. El muestreo de la triangular funciona con la moda en cualquiera de los dos extremos.
-
-Medido:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-Triangular(minimum=0.0, maximum=1.0, mode=0.0): rejected: Argument mode (0.0) is invalid because is lower or equal to minimum (0.0). | mean=0.3333 Q(0.1)=0.0513 Q(0.9)=0.6838
-Triangular(minimum=0.0, maximum=1.0, mode=1.0): accepted | mean=0.6667 Q(0.1)=0.3162 Q(0.9)=0.9487
-\end{Verbatim}
-\paragraph{Cómo arreglarlo}
-En \texttt{verify\allowbreak{}Parameters\allowbreak{}Domain}, rechazar solo \texttt{mode\ \textless{}\ minimum}, igual que en el otro extremo. La condición \texttt{minimum\ \textgreater{}=\ maximum} ya impide la triangular sin anchura.
-
-Prueba: «0 0.2 0» y «0.8 1 1» se aceptan en una casilla de probabilidad; «0 0.2 -0.1» y «0 0.2 0.3» se siguen rechazando.
 
 \setcounter{subsection}{496}
 \subsection[La frontera de coste-efectividad de una decisión incluye una opción que otra del mismo coste supera]{\textcolor{corregidoverde}{[Corregido]} En el análisis de coste-efectividad por decisión, si dos opciones cuestan lo mismo y la que va después es menos efectiva, la pestaña de intervenciones fronterizas y la línea de la frontera del plano la incluyen, aunque la otra da más efectividad por el mismo coste}\label{err:497}
