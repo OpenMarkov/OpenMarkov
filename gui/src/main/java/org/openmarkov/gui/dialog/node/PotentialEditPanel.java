@@ -561,7 +561,8 @@ public class PotentialEditPanel extends JPanel {
             variables.addFirst(this.node.getVariable());
             newPotential = this.instanciatePotential(potentialType, variables);
         }
-        if (newPotential == null && potentialType == TablePotential.class) {
+        if (newPotential == null && potentialType == TablePotential.class
+                && !(currentPotential instanceof CycleLengthShift)) {
             try {
                 newPotential = this.node.getPotential()
                                         .tableProject(new EvidenceCase(), new InferenceOptions());

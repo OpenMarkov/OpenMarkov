@@ -435,7 +435,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{754 errores}; 610 de ellos son defectos nuevos: 164 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 682 pequeños, 65 medios y 1 grandes.
-De los 754, 656 están ya corregidos y 2 están cerrados sin arreglo.
+De los 754, 657 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -1114,7 +1114,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:739]{739} & En las tablas de una red de sucesos, la primera columna de números sale pintada de cabecera & \texttt{gui} & S \hfill No\\
 \hyperref[err:740]{740} & Las distribuciones de una «DistributionTable» se ofrecen sin orden & \texttt{gui} & S \hfill No\\
 \hyperref[err:741]{741} & \textcolor{corregidoverde}{\textbf{Corregido}} · A un nodo con una tabla con incertidumbre se le ofrece dos veces «Table of probabilities», y elegir la otra borra sus números & \texttt{gui} & S \hfill No\\
-\hyperref[err:742]{742} & Pasar a tabla un «Cycle length shift» de estados finitos da un error no previsto & \texttt{gui}, \texttt{core} & S \hfill No\\
+\hyperref[err:742]{742} & \textcolor{corregidoverde}{\textbf{Corregido}} · Pasar a tabla un «Cycle length shift» de estados finitos da un error no previsto & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:749]{749} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo inferencia, el doble clic en un estado pone el hallazgo en otro estado o en ninguno & \texttt{gui} & S \hfill No\\
 \hyperref[err:750]{750} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con la interfaz a escala 2, el doble clic en un estado no pone el hallazgo & \texttt{gui} & S \hfill No\\
 \hyperref[err:751]{751} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con nodos solapados, el doble clic pone en un nodo el estado de otro & \texttt{gui} & S \hfill No\\
@@ -31666,32 +31666,11 @@ Prueba: las entradas del desplegable salen por orden alfabético.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{741}
-\subsection[Pasar a tabla un «Cycle length shift» de estados finitos da un error no previsto]{En un nodo de estados finitos con la relación «Cycle length shift», elegir «Table of probabilities» en el selector acaba en un error no previsto, y la relación no cambia}\label{err:742}
+\subsection[Pasar a tabla un «Cycle length shift» de estados finitos da un error no previsto]{\textcolor{corregidoverde}{[Corregido]} En un nodo de estados finitos con la relación «Cycle length shift», elegir «Table of probabilities» en el selector acaba en un error no previsto, y la relación no cambia}\label{err:742}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}gui, core
-\fichakey{Paquete}org.openmarkov.gui.dialog.node; org.openmarkov.core.model.network.potential
-\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:556-569} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/CycleLengthShift.java:138} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:182-203}
-\fichakey{Comprobado}Ejecutando lo que hace el selector al elegir (\texttt{potential\allowbreak{}Type\allowbreak{}Changed}), sin ventana, con el código de \texttt{f81288ae} (21-12-2026), en «CycleLengthShift [1]» de una red hecha para las pruebas con un nodo de cada relación. Leído y no medido: el aviso que sale en la ventana
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 23-12-2026. En un nodo de estados finitos cuya relación es un «Cycle length shift», elegir «Table of probabilities» acababa en el mensaje «Argument is invalid» y dejaba el panel vacío. Ahora el nodo recibe una tabla uniforme sobre él y su padre. Prueba: \texttt{Choosing\allowbreak{}ATable\allowbreak{}For\allowbreak{}ACycle\allowbreak{}Length\allowbreak{}Shift\allowbreak{}Gives\allowbreak{}AUniform\allowbreak{}Table\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:581]{error~581}
 \end{ficha}
-\paragraph{Qué pasa}
-Para pasar a tabla, el selector pide a la relación su tabla. La de «Cycle length shift» busca entre las tablas ya calculadas la del mismo nodo en el ciclo anterior, y ahí no hay ninguna:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-UnrecoverableException: No projected potential is conditioned on CycleLengthShift_Parent1 [0],
-                        so it cannot be found among the 0 projected so far.
-  at Potential.findPotentialByVariable(Potential.java:185)
-  at CycleLengthShift.tableProject(CycleLengthShift.java:138)
-\end{Verbatim}
-
-El selector tiene previsto que una relación no se pueda pasar a tabla, y entonces pone una uniforme (líneas 563-569), pero solo recoge \texttt{Non\allowbreak{}Projectable\allowbreak{}Potential\allowbreak{}Exception}, y esta excepción es otra. El \hyperref[err:581]{error~581} es el mismo aviso con «Sum» y «Product», en otro sitio.
-\paragraph{Cómo arreglarlo}
-Que \texttt{find\allowbreak{}Potential\allowbreak{}By\allowbreak{}Variable} lance una \texttt{Non\allowbreak{}Projectable\allowbreak{}Potential\allowbreak{}Exception} cuando no encuentra la tabla, si quien la llama la tiene prevista. Si no, que el selector no pida la tabla a una relación que depende de otras.
-
-Prueba: elegir «Table of probabilities» en un nodo con «Cycle length shift» deja una tabla uniforme sobre el nodo y sus padres.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{748}
