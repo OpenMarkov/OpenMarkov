@@ -29,6 +29,12 @@ class VariableExpressionTest {
                 () -> expression.evaluateWith(Map.of()));
     }
 
+    @Test
+    void anExpressionThatGivesNoFiniteNumberIsNotEvaluable() {
+        assertFalse(new VariableExpression(List.of(), "1/0").isEvaluable(Map.of()));
+        assertTrue(new VariableExpression(List.of(), "1/4").isEvaluable(Map.of()));
+    }
+
     @Test void test() {
         ProbNet net = new ProbNet();
         Variable variableA = new Variable("VariableA");

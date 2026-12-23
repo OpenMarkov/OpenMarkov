@@ -89,14 +89,22 @@ public class VariableExpressionTextField extends JTextField {
     }
     
     /**
-     * Returns whether the text can be evaluated when every variable takes the value 1.0.
+     * Returns whether the text can be evaluated when every variable takes the value 1.0 and, if it uses no
+     * variable, gives a finite number.
      */
     public boolean isValidExpression() {
         try {
-            evaluator.evaluate(processExpression(this.getText()));
-            getExpression();
-            return true;
+            String result = evaluator.evaluate(processExpression(this.getText()));
+            return !getExpression().references().isEmpty() || isFiniteNumber(result);
         } catch (EvaluationException e) {
+            return false;
+        }
+    }
+    
+    private static boolean isFiniteNumber(String text) {
+        try {
+            return Double.isFinite(Double.parseDouble(text));
+        } catch (NumberFormatException e) {
             return false;
         }
     }

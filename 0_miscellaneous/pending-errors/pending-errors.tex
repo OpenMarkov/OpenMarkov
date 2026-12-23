@@ -435,7 +435,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{754 errores}; 610 de ellos son defectos nuevos: 164 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 682 pequeños, 65 medios y 1 grandes.
-De los 754, 655 están ya corregidos y 2 están cerrados sin arreglo.
+De los 754, 656 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -1109,7 +1109,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:733]{733} & \textcolor{corregidoverde}{\textbf{Corregido}} · Asignar incertidumbre a una columna en la que se acaba de escribir un número pierde ese número & \texttt{gui} & S \hfill No\\
 \hyperref[err:734]{734} & El selector ofrece «Table of values» a un nodo de estados finitos con un padre numérico, y no se puede usar & \texttt{core}, \texttt{gui} & S \hfill Sí\\
 \hyperref[err:736]{736} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras rechazarse el nombre nuevo de un estado, la tabla de los estados sigue enseñando el nombre rechazado & \texttt{gui} & S \hfill No\\
-\hyperref[err:737]{737} & En una tabla con fórmulas, «1/0» se acepta y después no se puede escribir en su columna & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:737]{737} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una tabla con fórmulas, «1/0» se acepta y después no se puede escribir en su columna & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:738]{738} & La cabecera de las tablas de una red de sucesos lleva la descripción de cada variable, y no su nombre & \texttt{gui} & S \hfill No\\
 \hyperref[err:739]{739} & En las tablas de una red de sucesos, la primera columna de números sale pintada de cabecera & \texttt{gui} & S \hfill No\\
 \hyperref[err:740]{740} & Las distribuciones de una «DistributionTable» se ofrecen sin orden & \texttt{gui} & S \hfill No\\
@@ -31582,29 +31582,11 @@ Prueba: el selector de un nodo de estados finitos con un padre numérico no ofre
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{736}
-\subsection[En una tabla con fórmulas, «1/0» se acepta y después no se puede escribir en su columna]{En una relación «Table with formulas», una expresión que da infinito, como «1/0», se acepta en una casilla; en cuanto se escribe un número en otra casilla de la misma columna sale un error no previsto, y el número no entra}\label{err:737}
+\subsection[En una tabla con fórmulas, «1/0» se acepta y después no se puede escribir en su columna]{\textcolor{corregidoverde}{[Corregido]} En una relación «Table with formulas», una expresión que da infinito, como «1/0», se acepta en una casilla; en cuanto se escribe un número en otra casilla de la misma columna sale un error no previsto, y el número no entra}\label{err:737}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}core, gui
-\fichakey{Paquete}org.openmarkov.core.expression; org.openmarkov.gui.action
-\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/expression/ReferencedExpression.java:161-174} \newline \path{gui/src/main/java/org/openmarkov/gui/action/AugmentedPotentialValueEdit.java:169-172, 211-223}
-\fichakey{Comprobado}Ejecutando la edición que hace la tabla (\texttt{Augmented\allowbreak{}Potential\allowbreak{}Value\allowbreak{}Edit}), sin ventana, con el código de \texttt{f81288ae} (21-12-2026), que en esto es el de \texttt{0441f673}: un nodo de tres estados sin padres; «1/0» en el primer estado y 0,5 en el segundo. Leído y no medido: el aviso que sale en la ventana
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 23-12-2026. Una casilla de una tabla con fórmulas aceptaba una fórmula sin variables que no da un número finito («1/0», «sqrt(-1)» o un texto entre comillas), y después escribir en otra casilla de su columna acababa en un error no previsto. Ahora la casilla la rechaza, y una que ya estuviera en la tabla se trata como las fórmulas que no se pueden calcular: pasa a ser el complemento. Prueba: \texttt{AFormula\allowbreak{}Without\allowbreak{}Variables\allowbreak{}Must\allowbreak{}Give\allowbreak{}AFinite\allowbreak{}Number\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:554]{error~554}
 \end{ficha}
-\paragraph{Qué pasa}
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-write 1/0   isEvaluable: true   column: [#, 1/0, #]
-write 0.5   isEvaluable: true   UnreachableException: Cannot evaluate '1/0 = Infinity'
-                                column: [#, 1/0, #]
-\end{Verbatim}
-
-Al escribir un número, la edición reparte lo que falta entre las demás casillas de la columna que se pueden calcular. Para saber cuáles son pregunta a \texttt{is\allowbreak{}Evaluable}, que admite un resultado que no es finito, como dice su comentario; después las calcula con \texttt{evaluate\allowbreak{}With}, que no lo admite, y da por hecho que no puede fallar. Hay que cambiar antes la casilla de «1/0». En la tabla de distribuciones de un suceso, el mismo «1/0» se acepta por otro camino: es el \hyperref[err:554]{error~554}.
-\paragraph{Cómo arreglarlo}
-Que la edición elija las casillas con el mismo criterio con el que las calcula, es decir, que \texttt{is\allowbreak{}Evaluable} conteste que no cuando el resultado no es finito, si nadie más necesita lo contrario. Y que la casilla no admita una expresión sin variables cuyo resultado no es un número finito.
-
-Prueba: «1/0» se rechaza al escribirlo; y con un «1/0» que venga en el fichero, escribir 0,5 en otra casilla de la columna no falla.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{737}

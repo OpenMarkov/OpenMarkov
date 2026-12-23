@@ -158,16 +158,13 @@ public class ReferencedExpression<T> {
         return result;
     }
     
-    /**
-     * Checks whether every reference has a value and jeval can evaluate the result. Unlike
-     * {@link #evaluateWith(Map)}, it accepts a result that is not finite.
-     */
+    /** Returns whether {@link #evaluateWith(Map)} gives a value for the expression. */
     public boolean isEvaluable(Map<T, String> variablesValues) {
         try {
-            String processedExpression = this.processedExpression(variablesValues);
-            new net.sourceforge.jeval.Evaluator().evaluate(processedExpression);
+            this.evaluateWith(variablesValues);
             return true;
-        } catch (EvaluationException | NonProjectablePotentialException.CannotResolveVariable e) {
+        } catch (NonProjectablePotentialException.CannotEvaluate |
+                 NonProjectablePotentialException.CannotResolveVariable e) {
             return false;
         }
     }
