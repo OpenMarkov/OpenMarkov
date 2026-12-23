@@ -7,9 +7,11 @@
 
 package org.openmarkov.gui.graphic;
 
+import org.openmarkov.core.model.network.Point2D;
 import org.openmarkov.gui.configuration.GUIFonts;
 import javax.swing.*;
 import java.awt.*;
+import java.awt.geom.Rectangle2D;
 
 /**
  * The box drawn inside an expanded node: a row for each state of its variable, or a single row for a
@@ -129,6 +131,18 @@ public abstract sealed class InnerBox extends VisualElement permits FSVariableBo
 	 */
 	protected double getBarFullLength() {
 		return getValueX() - STATES_INDENT - getBarX();
+	}
+
+	/**
+	 * Determines if the point is inside the box or on its border.
+	 *
+	 * @param point point to check, in the coordinates of the network.
+	 * @param g     graphics where the box is painted.
+	 */
+	@Override public boolean pointIsInsideShape(Point2D.Double point, Graphics2D g) {
+		Rectangle2D box = visualNode.getInnerBoxBounds(g);
+		return box.getMinX() <= point.getX() && point.getX() <= box.getMaxX()
+				&& box.getMinY() <= point.getY() && point.getY() <= box.getMaxY();
 	}
 
 	/**

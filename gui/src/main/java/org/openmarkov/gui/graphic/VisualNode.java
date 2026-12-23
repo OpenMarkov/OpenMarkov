@@ -423,7 +423,6 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
     @Override public void paint(Graphics2D g) {
         NodeType nodeType = this.node.getNodeType();
         Shape shape = this.getShape(g);
-        this.drawnBounds = this.boundsWithTranslate(shape.getBounds2D(), g);
         switch (nodeType) {
             case CHANCE, EVENT -> {
                 String text = this.getNodeName();
@@ -477,12 +476,7 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
                 double textPosY = shape.getBounds2D().getY() + (textHeight);
                 g.drawString(text, (float) textPosX, (float) textPosY);
                 if (this.isExpanded()) {
-                    var innerBoxGraphics = (Graphics2D) g.create();
-                    innerBoxGraphics.translate(shape.getBounds2D().getX() + InnerBox.INTERNAL_MARGIN,
-                                               shape.getBounds2D().getY()
-                                                       + InnerBox.INTERNAL_MARGIN
-                                                       + FONT_METRICS.getHeight());
-                    this.innerBox.paint(innerBoxGraphics);
+                    this.paintInnerBox(g);
                 }
             }
             case DECISION -> {
@@ -513,12 +507,7 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
                 double textPosY = shape.getBounds2D().getY() + (textHeight);
                 g.drawString(text, (float) textPosX, (float) textPosY);
                 if (this.isExpanded()) {
-                    var innerBoxGraphics = (Graphics2D) g.create();
-                    innerBoxGraphics.translate(shape.getBounds2D().getX() + InnerBox.INTERNAL_MARGIN,
-                                               shape.getBounds2D().getY()
-                                                       + InnerBox.INTERNAL_MARGIN
-                                                       + FONT_METRICS.getHeight());
-                    this.innerBox.paint(innerBoxGraphics);
+                    this.paintInnerBox(g);
                 }
             }
             case UTILITY -> {
@@ -550,19 +539,45 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
                 
                 g.drawString(text, (float) textPosX, (float) textPosY);
                 if (this.isExpanded()) {
-                    var innerBoxGraphics = (Graphics2D) g.create();
-                    innerBoxGraphics.translate(shape.getBounds2D()
-                                                    .getX() + UTILITY_NODE_EXPANDED_WIDTH_MARGIN + InnerBox.INTERNAL_MARGIN,
-                                               shape.getBounds2D().getY()
-                                                       + InnerBox.INTERNAL_MARGIN
-                                                       + FONT_METRICS.getHeight());
-                    this.innerBox.paint(innerBoxGraphics);
+                    this.paintInnerBox(g);
                 }
             }
             case SV_SUM, SV_PRODUCT -> {
             }
         }
         ;
+    }
+    
+    /**
+     * Determines if the point is inside the rectangle that bounds the node.
+     *
+     * @param point point to check, in the coordinates of the network.
+     * @param g     graphics where the node is painted.
+     */
+    @Override public boolean pointIsInsideShape(Point2D.Double point, Graphics2D g) {
+        return this.getShape(g).getBounds2D().contains(point.getX(), point.getY());
+    }
+    
+    /**
+     * Returns the rectangle of the inner box of the node when it is expanded, in the coordinates of the
+     * network.
+     *
+     * @param g graphics where the node is painted.
+     */
+    Rectangle2D getInnerBoxBounds(Graphics2D g) {
+        Rectangle2D bounds = this.getShape(g).getBounds2D();
+        Rectangle2D box = this.innerBox.getShape(g).getBounds2D();
+        double left = this.node.getNodeType() == NodeType.UTILITY ? UTILITY_NODE_EXPANDED_WIDTH_MARGIN : 0;
+        return new Rectangle2D.Double(bounds.getX() + left + InnerBox.INTERNAL_MARGIN,
+                                      bounds.getY() + InnerBox.INTERNAL_MARGIN + FONT_METRICS.getHeight(),
+                                      box.getWidth(), box.getHeight());
+    }
+    
+    private void paintInnerBox(Graphics2D g) {
+        Rectangle2D box = this.getInnerBoxBounds(g);
+        var innerBoxGraphics = (Graphics2D) g.create();
+        innerBoxGraphics.translate(box.getX(), box.getY());
+        this.innerBox.paint(innerBoxGraphics);
     }
     
     /**

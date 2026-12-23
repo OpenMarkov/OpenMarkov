@@ -260,7 +260,7 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
                     throw new UnrecoverableException(new PreResolutionNodeInInferenceException(visualNode));
                 }
                 try {
-                    this.networkEditorPanel.getEvidenceManager().toggleFinding(visualNode, visualState);
+                    this.networkEditorPanel.getEvidenceManager().toggleFinding(visualState);
                 } catch (IncompatibleEvidenceException | NotEvaluableNetworkException |
                          NonProjectablePotentialException |
                          NotEnoughMemoryException | DoEditException | CannotNormalizePotentialException |

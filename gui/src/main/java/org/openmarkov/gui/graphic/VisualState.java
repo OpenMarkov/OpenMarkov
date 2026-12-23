@@ -8,6 +8,7 @@
 package org.openmarkov.gui.graphic;
 
 import org.openmarkov.core.localize.StringDatabase;
+import org.openmarkov.core.model.network.Point2D;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.configuration.GUIFonts;
@@ -42,6 +43,11 @@ public final class VisualState extends VisualElement {
     /** How a value is written in the box: a fixed number of decimals, with a point. */
     private static final DecimalFormat VALUE_FORMAT = new DecimalFormat("0." + "0".repeat(NUMBER_OF_DECIMALS),
                                                                         new DecimalFormatSymbols(Locale.US));
+    
+    /**
+     * Space under the last bar of a state that still belongs to its row.
+     */
+    private static final double ROW_MARGIN_UNDER_THE_BARS = 4;
     
     /**
      * The VisualNode this State is associated to.
@@ -273,17 +279,62 @@ public final class VisualState extends VisualElement {
         }
     }
     
+    /**
+     * Returns the number of bars of the state: one for each evidence case while the propagation is
+     * active, and a single one otherwise.
+     */
+    private int getNumberOfBars() {
+        return this.visualNode.getVisualNetwork().isPropagationActive() ? this.stateValues.size() : 1;
+    }
+    
+    /**
+     * Returns the height that each state takes in the inner box: the line of its name and the bars after
+     * the first one.
+     */
+    private double getRowHeight() {
+        return InnerBox.STATES_VERTICAL_SEPARATION + (getNumberOfBars() - 1) * InnerBox.BAR_HEIGHT;
+    }
+    
+    /**
+     * Returns the vertical position of the first bar of the state at {@code position}, measured from the
+     * top border of the inner box.
+     */
+    private double getFirstBarY(int position) {
+        return getRowHeight() * (position - 1) + InnerBox.STATES_VERTICAL_SEPARATION - InnerBox.BAR_HEIGHT - 1;
+    }
+    
+    /**
+     * Returns where the row of the state at {@code position} ends, measured from the top border of the
+     * inner box.
+     */
+    private double getRowBottom(int position) {
+        return getFirstBarY(position) + getNumberOfBars() * InnerBox.BAR_HEIGHT + ROW_MARGIN_UNDER_THE_BARS;
+    }
+    
+    /**
+     * Returns the row of the state across its inner box, measured from the top left corner of the box.
+     * The rows of the states of a box cover it without gaps.
+     */
     @Override public Shape getShape(Graphics2D g) {
-        double x = 0;
-        double w = InnerBox.BOX_WIDTH - (InnerBox.STATES_INDENT * 2) + 1;
-        double y = 0;
-        double h;
-        if (this.visualNode.getVisualNetwork().isPropagationActive()) {
-            h = (InnerBox.BAR_HEIGHT * this.stateValues.size()) + 4;
-            return new Rectangle2D.Double(x, y, w, h);
-        }
-        h = InnerBox.BAR_HEIGHT + 4;
-        return new Rectangle2D.Double(x, y, w, h);
+        InnerBox innerBox = this.visualNode.getInnerBox();
+        int position = getStatePosition();
+        double top = position == 1 ? 0 : getRowBottom(position - 1);
+        double bottom = position == innerBox.getNumStates() ? innerBox.getInnerBoxHeight(g) : getRowBottom(position);
+        return new Rectangle2D.Double(0, top, InnerBox.BOX_WIDTH, bottom - top);
+    }
+    
+    /**
+     * Determines if the point is in the row of the state.
+     *
+     * @param point point to check, in the coordinates of the network.
+     * @param g     graphics where the state is painted.
+     */
+    @Override public boolean pointIsInsideShape(Point2D.Double point, Graphics2D g) {
+        InnerBox innerBox = this.visualNode.getInnerBox();
+        Rectangle2D row = getShape(g).getBounds2D();
+        double y = point.getY() - this.visualNode.getInnerBoxBounds(g).getY();
+        boolean isLastRow = getStatePosition() == innerBox.getNumStates();
+        return innerBox.pointIsInsideShape(point, g) && row.getMinY() <= y && (y < row.getMaxY() || isLastRow);
     }
     
     /**
@@ -301,23 +352,9 @@ public final class VisualState extends VisualElement {
         double xValue = innerBox.getValueX();
         double barFullLength = innerBox.getBarFullLength();
         boolean isNumeric = this.visualNode.getNode().getVariable().getVariableType() == VariableType.NUMERIC;
-        double yFirstBar = (
-                InnerBox.STATES_VERTICAL_SEPARATION * getStatePosition()
-        );
-        double yText = (
-                InnerBox.STATES_VERTICAL_SEPARATION * getStatePosition()
-        );
-        if (this.visualNode.getVisualNetwork().isPropagationActive()) {
-            yText += ((this.stateValues.size() - 1) * InnerBox.BAR_HEIGHT * (getStatePosition() - 1)) + (
-                    ((this.stateValues.size() - 1) * InnerBox.BAR_HEIGHT) / 2
-            );
-            yFirstBar += ((this.stateValues.size() - 1) * InnerBox.BAR_HEIGHT * (getStatePosition() - 1)) - InnerBox.BAR_HEIGHT - 1;
-        } else {
-            yFirstBar -= InnerBox.BAR_HEIGHT - 1;
-        }
-        Shape baseShape = getShape(g);
-        Rectangle2D translatedShape = this.boundsWithTranslate(baseShape.getBounds2D(), g);
-        this.drawnBounds = VisualElement.boundsAddingXandY(translatedShape, 0, yFirstBar);
+        double yFirstBar = getFirstBarY(getStatePosition());
+        double yText = getRowHeight() * (getStatePosition() - 1) + InnerBox.STATES_VERTICAL_SEPARATION
+                + (getNumberOfBars() - 1) * InnerBox.BAR_HEIGHT / 2;
         
         g.setColor(GUIColors.Inference.BOX_TEXT.getColor());
         g.setFont(STATES_FONT);

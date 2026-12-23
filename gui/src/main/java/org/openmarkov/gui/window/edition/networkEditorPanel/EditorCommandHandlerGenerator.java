@@ -305,11 +305,9 @@ public class EditorCommandHandlerGenerator {
                                    .withAction((_, _) -> {
                                        VisualState visualState = this.networkEditorPanel.getVisualNetwork()
                                                                                         .whatStateInPosition(this.cursorPosition, this.graphics);
-                                       VisualNode visualNode = this.networkEditorPanel.getVisualNetwork()
-                                                                                      .whatNodeInPosition(this.cursorPosition, this.graphics);
                                        try {
                                            this.networkEditorPanel.getEvidenceManager()
-                                                                  .toggleFinding(visualNode, visualState);
+                                                                  .toggleFinding(visualState);
                                        } catch (InferenceStoppedException ex) {
                                            // The user stopped the propagation: the finding is already undone
                                        } catch (IncompatibleEvidenceException ex) {

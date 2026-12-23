@@ -167,10 +167,6 @@ public class VisualNetwork implements PNEditListener {
         
     }
     
-    public NetworkEditorPanel networkEditorPanel() {
-        return networkEditorPanel;
-    }
-    
     @FunctionalInterface
     interface NodeIsToKeep {
         boolean nodeIsToKeep(VisualNode visualNode, List<Node> currentNodesToAdd);
@@ -356,7 +352,7 @@ public class VisualNetwork implements PNEditListener {
         int index = 0, length = this.visualNodes.size();
         while ((nodeFound == null) && (index < length)) {
             VisualNode node = this.visualNodes.get(index++);
-            if (node.pointIsInsideShape(position, this.networkEditorPanel)) {
+            if (node.pointIsInsideShape(position, g)) {
                 nodeFound = node;
             }
         }
@@ -364,49 +360,36 @@ public class VisualNetwork implements PNEditListener {
     }
     
     /**
-     * Checks if is there a inner box in a position.
+     * Checks if the position is in the inner box of the node that is there. Only an expanded node has an
+     * inner box.
      *
      * @param position position to be checked.
      * @param g        graphics where the network is painted.
      *
-     * @return if there is a inner box in the position, returns it,
-     * else, returns null.
+     * @return the inner box of the node in the position, if the position is inside the box; else, null.
      */
-    public InnerBox whatInnerBoxInPosition(Point2D.Double position, Graphics2D g) {
-        
-        InnerBox innerBoxFound = null;
-        int index = 0;
-        int nodesLength = this.visualNodes.size();
-        while ((innerBoxFound == null) && (index < nodesLength)) {
-            VisualNode node = this.visualNodes.get(index++);
-            if (node.pointIsInsideShape(position, this.networkEditorPanel)) {
-                InnerBox innerBox = node.getInnerBox();
-                if (innerBox.pointIsInsideShape(position, this.networkEditorPanel)) {
-                    innerBoxFound = innerBox;
-                }
-            }
+    public @Nullable InnerBox whatInnerBoxInPosition(Point2D.Double position, Graphics2D g) {
+        VisualNode node = whatNodeInPosition(position, g);
+        if (node == null || !node.isExpanded() || node.getInnerBox() == null) {
+            return null;
         }
-        return innerBoxFound;
+        return node.getInnerBox().pointIsInsideShape(position, g) ? node.getInnerBox() : null;
     }
     
     /**
-     * Checks if is there a visual state in a position.
+     * Checks if the position is in the row of a state of the node that is there.
      *
      * @param position position to be checked.
      * @param g        graphics where the network is painted.
      *
-     * @return if there is a visual state in the position, returns it,
-     * else, returns null.
+     * @return the state of the node in the position whose row contains the position; null if there is none.
      */
     public @Nullable VisualState whatStateInPosition(Point2D.Double position, Graphics2D g) {
-        for (VisualNode node : this.visualNodes) {
-            if (node.pointIsInsideShape(position, this.networkEditorPanel) && node.getInnerBox() instanceof FSVariableBox fsVariableBox) {
-                int numStates = node.getInnerBox().getNumStates();
-                for (int i = 0; i < numStates; i++) {
-                    VisualState state = fsVariableBox.getVisualState(i);
-                    if (state.pointIsInsideShape(position, this.networkEditorPanel)) {
-                        return state;
-                    }
+        if (whatInnerBoxInPosition(position, g) instanceof FSVariableBox fsVariableBox) {
+            for (int i = 0; i < fsVariableBox.getNumStates(); i++) {
+                VisualState state = fsVariableBox.getVisualState(i);
+                if (state.pointIsInsideShape(position, g)) {
+                    return state;
                 }
             }
         }
@@ -427,7 +410,7 @@ public class VisualNetwork implements PNEditListener {
         int length = this.visualLinks.size();
         while (index < length) {
             VisualLink link = this.visualLinks.get(index++);
-            if (link.pointIsInsideShape(position, this.networkEditorPanel)) {
+            if (link.pointIsInsideShape(position, g)) {
                 return link;
             }
         }

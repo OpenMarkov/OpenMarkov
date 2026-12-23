@@ -481,15 +481,14 @@ public class EvidenceManager {
     }
     
     /**
-     * Sets on {@code visualNode} the finding of {@code state}, or removes it if the
+     * Sets on the node of {@code state} the finding of that state, or removes it if the
      * node already has that finding, as {@link #setNewFinding} does with
      * {@code toggle} true.
      *
-     * @param visualNode a node
-     * @param state      the visual state in which the finding is going to be
-     *                   set.
+     * @param state the visual state in which the finding is going to be set.
      */
-    void toggleFinding(VisualNode visualNode, VisualState state) throws IncompatibleEvidenceException, DoEditException, NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, CannotNormalizePotentialException, ConstraintViolatedException, ThereIsNoPotentialInNodeException {
+    void toggleFinding(VisualState state) throws IncompatibleEvidenceException, DoEditException, NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, CannotNormalizePotentialException, ConstraintViolatedException, ThereIsNoPotentialInNodeException {
+        VisualNode visualNode = state.getVisualNode();
         this.setNewFinding(visualNode, null, new Finding(visualNode.getNode()
                                                                    .getVariable(), state.getStateIndex()), true);
     }
