@@ -435,7 +435,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{754 errores}; 610 de ellos son defectos nuevos: 164 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 682 pequeños, 65 medios y 1 grandes.
-De los 754, 654 están ya corregidos y 2 están cerrados sin arreglo.
+De los 754, 655 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -1065,7 +1065,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:539]{539} & En modo inferencia, la ventana de solo lectura de una «DistributionTable» deja cambiar la distribución, y el cambio queda en la red & \texttt{gui} & S \hfill No\\
 \hyperref[err:540]{540} & Tras «Remove uncertainty», la columna sigue sin poder editarse hasta cerrar el diálogo & \texttt{gui} & S \hfill No\\
 \hyperref[err:541]{541} & En la tabla de distribuciones de un suceso no sale nunca el menú «Add function» & \texttt{gui} & S \hfill No\\
-\hyperref[err:542]{542} & Una regresión acepta como covariable la variable de su propio nodo, y falla después al calcular & \texttt{gui} & S \hfill No\\
+\hyperref[err:542]{542} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una regresión acepta como covariable la variable de su propio nodo, y falla después al calcular & \texttt{gui} & S \hfill No\\
 \hyperref[err:543]{543} & Encima de la tabla de una relación hay un botón vacío que no hace nada & \texttt{gui} & S \hfill No\\
 \hyperref[err:544]{544} & Los clics en las tablas de intervalos no llegan: los botones del infinito no salen y un corchete de lo que revela un enlace no cambia & \texttt{gui} & S \hfill No\\
 \hyperref[err:545]{545} & Un número negativo en un parámetro de un OR ruidoso se avisa con el valor que había, no con el escrito & \texttt{gui} & S \hfill No\\
@@ -30066,32 +30066,11 @@ Poner el oyente en las tablas con \texttt{on\allowbreak{}Tables}, como \texttt{T
 Prueba: construido el panel de «Onset», el oyente del ratón está en la tabla, y un clic derecho en una casilla de parámetro calcula su fila y su columna, no -1.
 
 \setcounter{subsection}{541}
-\subsection[Una regresión acepta como covariable la variable de su propio nodo, y falla después al calcular]{En el panel de una regresión, añadir una covariable ofrece en el diálogo de expresiones la variable del propio nodo, que editar una covariable no ofrece; una covariable con ella se acepta, y la relación falla después al proyectarla}\label{err:542}
+\subsection[Una regresión acepta como covariable la variable de su propio nodo, y falla después al calcular]{\textcolor{corregidoverde}{[Corregido]} En el panel de una regresión, añadir una covariable ofrece en el diálogo de expresiones la variable del propio nodo, que editar una covariable no ofrece; una covariable con ella se acepta, y la relación falla después al proyectarla}\label{err:542}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}gui
-\fichakey{Paquete}org.openmarkov.gui.dialog.common
-\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/GLMPanel.java:54-66, 175-197}
-\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{1d2aee5a} (2-12-2026): una regresión lineal de Y, numérica, con su padre A, una vez con las covariables «Constant» y «\{A\}» y otra con «Constant» y «\{Y\}», proyectadas a tabla con \texttt{table\allowbreak{}Project}, que es lo que hace la inferencia. Leído y no medido: que el diálogo de añadir recibe la variable del nodo (línea 56) y acepta una expresión con ella; el diálogo no se ha abierto
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 23-12-2026. La ventana que añade una covariable a una regresión ofrecía también la variable del propio nodo, y una expresión con ella fallaba después al calcular («Cannot resolve variable»). Ahora ofrece solo las demás variables de la relación, como la ventana que edita una covariable, y no acepta una expresión con la del nodo. Prueba: \texttt{Adding\allowbreak{}ACovariate\allowbreak{}Does\allowbreak{}Not\allowbreak{}Offer\allowbreak{}The\allowbreak{}Variable\allowbreak{}Of\allowbreak{}The\allowbreak{}Node\allowbreak{}Test}
 \fichakey{Relacionados}
 \end{ficha}
-\paragraph{Qué pasa}
-Al añadir una covariable a una regresión, el diálogo de expresiones ofrece todas las variables de la relación, también la del propio nodo. Una covariable escrita con ella se acepta y se guarda, pero no tiene sentido (el nodo dependería de sí mismo), y la red falla más tarde, al calcular: la proyección de la relación no encuentra valor para esa variable.
-
-Al editar una covariable con doble clic, el mismo diálogo se abre sin la variable del nodo (líneas 184-186), así que la regla ya existe y solo falta en el camino de añadir (línea 56, \texttt{potential.\allowbreak{}get\allowbreak{}Variables()}).
-
-Medido:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-covariates Constant, {A}: table over [Numeric variable Y with states [state ], Finite states variable A with states [state 0, state 1]] values [1.0, 3.0]
-covariates Constant, {Y}: org.openmarkov.core.exception.NonProjectablePotentialException$CannotResolveVariable: An expression cannot be resolved as there is no value resolved for variable Y
-\end{Verbatim}
-\paragraph{Cómo arreglarlo}
-En \texttt{action\allowbreak{}Performed\allowbreak{}Add\allowbreak{}Value}, pasar al diálogo las variables sin la del nodo, como hace la edición con doble clic.
-
-Prueba: el diálogo que abre añadir una covariable no ofrece la variable del nodo ni acepta una expresión con ella.
 
 \setcounter{subsection}{542}
 \subsection[Encima de la tabla de una relación hay un botón vacío que no hace nada]{El panel de las relaciones en tabla (\texttt{Table\allowbreak{}Potential\allowbreak{}Panel}, el de «Table» y «Exact», entre otras) pone encima de la tabla un botón sin texto ni acción, que se ve como una franja estrecha a todo lo ancho}\label{err:543}

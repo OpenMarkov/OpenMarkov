@@ -52,17 +52,25 @@ import java.util.stream.IntStream;
      * coefficient 0, below the selected row (at the top if no row is selected).
      */
     @Override protected void actionPerformedAddValue(ActionEvent e) {
-        ArithmeticExpressionDialog expressionDialog = new ArithmeticExpressionDialog(null, potential.getVariables(), null);
+        List<Variable> variables = variablesOfTheCovariates();
+        ArithmeticExpressionDialog expressionDialog = new ArithmeticExpressionDialog(null, variables, null);
         expressionDialog.setVisible(true);
         if (expressionDialog.getSelectedOption() == OkCancelDialog.ChosenOption.Ok) {
             int selectedRow = valuesTable.getSelectedRow();
             int rowCount = valuesTable.getRowCount();
-            tableModel.addRow(new Object[]{new VariableExpression(potential.getVariables(), expressionDialog.getExpression()), 0.0});
+            tableModel.addRow(new Object[]{new VariableExpression(variables, expressionDialog.getExpression()), 0.0});
             tableModel.moveRow(rowCount, rowCount, selectedRow + 1);
             valuesTable.setRowSelectionInterval(selectedRow + 1, selectedRow + 1);
             notifyListeners(IntStream.rangeClosed(0, rowCount)
                                      .map(row -> row <= selectedRow ? row : row == selectedRow + 1 ? -1 : row - 1));
         }
+    }
+    
+    /** Returns the variables that a covariate may use: those of the relation except the one of its node. */
+    private List<Variable> variablesOfTheCovariates() {
+        List<Variable> variables = potential.getVariables();
+        variables.remove(potential.getConditionedVariable());
+        return variables;
     }
     
     /**
@@ -185,8 +193,7 @@ import java.util.stream.IntStream;
                     isMandatory |= mandatoryCovariate.asStringExpression().equals(covariate.asStringExpression());
                 }
                 if (!isMandatory) {
-                    List<Variable> variables = potential.getVariables();
-                    variables.remove(potential.getConditionedVariable());
+                    List<Variable> variables = variablesOfTheCovariates();
                     ArithmeticExpressionDialog expressionDialog = new ArithmeticExpressionDialog(null, variables, covariate.asStringExpression());
                     expressionDialog.setVisible(true);
                     if (expressionDialog.getSelectedOption() == OkCancelDialog.ChosenOption.Ok) {
