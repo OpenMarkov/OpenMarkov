@@ -16,6 +16,7 @@ import org.openmarkov.core.model.network.potential.SumPotential;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * Static operations on utilities: scaling the potentials of the utility nodes of a network by the scales of their
@@ -39,9 +40,23 @@ public class UtilityOperations {
 		return false;
 	}
 
-	/** Whether a criterion whose role is the cost would add to the others, because no scale is negative. */
+	/**
+	 * The names that say a criterion is a cost, in English, Spanish, German, Italian, French, Portuguese and
+	 * Dutch, as {@link Criterion#nameKey} gives them.
+	 */
+	private static final Set<String> NAMES_OF_A_COST = Set.of("cost", "costs", "coste", "costes", "costo", "costos",
+			"kosten", "costi", "coût", "coûts", "cout", "couts", "custo", "custos");
+
+	/**
+	 * Whether a cost would add to the other criteria, because no scale is negative. A criterion is a cost when
+	 * its role is the cost and either its name says so or another criterion has the role of the effectiveness.
+	 */
 	public static boolean costIsAdded(List<Criterion> criteria) {
-		return criteria.stream().anyMatch(criterion -> criterion.getCECriterion() == Criterion.CECriterion.Cost)
+		boolean thereIsAnEffectiveness = criteria.stream().anyMatch(
+				criterion -> criterion.getCECriterion() == Criterion.CECriterion.Effectiveness);
+		return criteria.stream().anyMatch(criterion -> criterion.getCECriterion() == Criterion.CECriterion.Cost
+						&& (thereIsAnEffectiveness
+						|| NAMES_OF_A_COST.contains(Criterion.nameKey(criterion.getCriterionName()))))
 				&& criteria.stream().noneMatch(criterion -> criterion.getUnicriterizationScale() < 0);
 	}
 

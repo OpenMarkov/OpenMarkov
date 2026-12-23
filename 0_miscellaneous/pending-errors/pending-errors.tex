@@ -435,7 +435,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{754 errores}; 610 de ellos son defectos nuevos: 164 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 682 pequeños, 65 medios y 1 grandes.
-De los 754, 659 están ya corregidos y 2 están cerrados sin arreglo.
+De los 754, 660 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -732,7 +732,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:328]{328} & \textcolor{corregidoverde}{\textbf{Corregido}} · El mapa de dos parámetros, en una red sin ninguno con nombre, pide «al menos 1» & \texttt{sensitivity\allowbreak{}Analysis} & S \hfill No\\
 \hyperref[err:375]{375} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un modelo de coste-efectividad evaluado con un solo criterio suma el coste en vez de restarlo & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:445]{445} & \textcolor{corregidoverde}{\textbf{Corregido}} · Desde b6b50968, seis pruebas del análisis de sensibilidad no encuentran su red y ya no comprueban los errores que corrigieron & \texttt{gui} & S \hfill No\\
-\hyperref[err:455]{455} & Desde b7edd0b, las opciones de inferencia avisan de que «el coste se suma» en una red sin ningún coste & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:455]{455} & \textcolor{corregidoverde}{\textbf{Corregido}} · Desde b7edd0b, las opciones de inferencia avisan de que «el coste se suma» en una red sin ningún coste & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:469]{469} & \textcolor{corregidoverde}{\textbf{Corregido}} · En la casilla de la disposición a pagar, un texto vacío, «1E» o «.» acaba en NumberFormatException & \texttt{gui} & S \hfill No\\
 \hyperref[err:470]{470} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Use multithreading» no tiene efecto en el plano de coste-efectividad & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:471]{471} & \textcolor{corregidoverde}{\textbf{Corregido}} · La etiqueta «WTP» de la línea de referencia de la curva de aceptabilidad sale cortada & \texttt{gui} & S \hfill No\\
@@ -13838,31 +13838,11 @@ Pasar las cuatro redes a \texttt{gui/\allowbreak{}src/\allowbreak{}test/\allowbr
 Prueba: la suite con pantalla pasa entera, también esas seis clases.
 
 \setcounter{subsection}{454}
-\subsection[Desde b7edd0b, las opciones de inferencia avisan de que «el coste se suma» en una red sin ningún coste]{Desde \texttt{b7edd0b}, las opciones de inferencia avisan de que «el coste se suma» en una red sin ningún coste, porque todo criterio tiene por omisión el papel de coste}\label{err:455}
+\subsection[Desde b7edd0b, las opciones de inferencia avisan de que «el coste se suma» en una red sin ningún coste]{\textcolor{corregidoverde}{[Corregido]} Desde \texttt{b7edd0b}, las opciones de inferencia avisan de que «el coste se suma» en una red sin ningún coste, porque todo criterio tiene por omisión el papel de coste}\label{err:455}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}core, gui
-\fichakey{Paquete}org.openmarkov.core.model.network; org.openmarkov.gui.dialog.inference.common
-\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/UtilityOperations.java:37-41} \newline \path{core/src/main/java/org/openmarkov/core/model/network/Criterion.java} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/inference/common/InferenceOptionsDialog.java:371-373}
-\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c6e3442} (23-11-2026): \texttt{Utility\allowbreak{}Operations.\allowbreak{}cost\allowbreak{}Is\allowbreak{}Added} sobre dos criterios recién creados. Lo que enseña la ventana se ha leído en el código, sin pintarla
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 23-12-2026. Las opciones de inferencia avisaban de que «el coste se suma» en redes sin ningún coste, porque todo criterio nace con el papel de coste. Ahora un criterio cuenta como coste si tiene ese papel y, además, su nombre lo dice (en inglés, español, alemán, italiano, francés, portugués u holandés) u otro criterio tiene el papel de efectividad. Prueba: \texttt{Utility\allowbreak{}Operations\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:375]{error~375}
 \end{ficha}
-\paragraph{Qué pasa}
-Las opciones de inferencia avisan «No scale is negative, so the cost is added to the other criteria. Give it a negative scale to subtract it.» si algún criterio tiene el papel de coste y ninguna escala es negativa. Pero ese papel es el que tiene \emph{por omisión} cualquier criterio cuyo nombre no sea el del otro papel. En una red con dos criterios que no son dinero, «QALY» y «Life years», los dos son «coste», y la ventana invita a poner en negativo algo que no es un coste.
-
-El mensaje de \texttt{b7edd0b} ya reconoce que el papel se da por omisión, y por eso no resta todo lo que lo tenga; el aviso no tiene en cuenta lo mismo. Ninguna red de \path{0_miscellaneous/networks} cae en ello: las que tienen dos criterios o más y dan el aviso tienen uno que se llama «Cost».
-
-Medido:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-UtilityOperations.costIsAdded([new Criterion("QALY"), new Criterion("Life years")])   true
-\end{Verbatim}
-\paragraph{Cómo arreglarlo}
-Avisar solo si, además, hay un criterio con el papel de efectividad, que es cuando hay un coste que comparar con algo; o decidir el papel de otra manera, para que un criterio no sea un coste solo porque nadie dijo lo contrario.
-
-Prueba: la red de dos criterios de arriba no da el aviso, y una con «Cost» y «Effectiveness» con escalas positivas lo sigue dando.
 
 \setcounter{subsection}{468}
 \subsection[En la casilla de la disposición a pagar, un texto vacío, «1E» o «.» acaba en NumberFormatException]{\textcolor{corregidoverde}{[Corregido]} En la casilla de la disposición a pagar del plano de coste-efectividad y de la curva de aceptabilidad, un texto vacío, «1E», «.» o «1.2.3» y Enter acaban en \texttt{NumberFormatException}}\label{err:469}

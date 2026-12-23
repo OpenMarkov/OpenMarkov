@@ -220,6 +220,24 @@ public class UtilityOperationsTest {
     }
 
     @Test
+    void twoCriteriaThatNobodyCalledACostAreNotACost() {
+        assertFalse(UtilityOperations.costIsAdded(List.of(new Criterion("QALY"), new Criterion("Life years"))));
+    }
+
+    @Test
+    void aCriterionNamedAsACostIsACostInSevenLanguages() {
+        for (String name : List.of("Cost", "COSTS", "Coste", "costos", "Kosten", "Costi", "Coût", " custo ", "kosten")) {
+            assertTrue(UtilityOperations.costIsAdded(List.of(new Criterion(name), new Criterion("QALY"))), name);
+        }
+    }
+
+    @Test
+    void aCostByItsRoleCountsWhenAnotherCriterionIsTheEffectiveness() {
+        assertTrue(UtilityOperations.costIsAdded(List.of(criterion("Money", CECriterion.Cost, 1),
+                                                         criterion("QALY", CECriterion.Effectiveness, 1))));
+    }
+
+    @Test
     void criteriaWithoutACostAddNothingWrong() {
         assertFalse(UtilityOperations.costIsAdded(List.of(criterion("Life", CECriterion.Effectiveness, 1),
                                                           criterion("Quality", CECriterion.Effectiveness, 1))));
