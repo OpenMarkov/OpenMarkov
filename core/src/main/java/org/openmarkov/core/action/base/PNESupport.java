@@ -295,8 +295,8 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     /**
      * Executes {@code edit} and closes the most recently opened sub-history. Everything that has changed in the
      * network since the sub-history was opened becomes one entry of the history below, with {@code edit} as its
-     * edit. If {@code edit} fails, the sub-history stays open. With undo disabled or no sub-history open, it only
-     * executes {@code edit}.
+     * edit, and the listeners are notified of that edit again. If {@code edit} fails, the sub-history stays open.
+     * With undo disabled or no sub-history open, it only executes {@code edit}.
      */
     public void closeSubEditHistoryWith(PNEdit edit) throws DoEditException {
         edit.executeEdit();
@@ -309,6 +309,9 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
         List<PNEdit> edits = withTheEditsOf(edit, closed.doneEntries());
         edits.remove(edits.lastIndexOf(edit));
         getCurrentEditHistory().add(new EditsHistory.Entry(edit, change, edits));
+        for (PNEditListener listener : this.listeners) {
+            listener.afterEditExecutes(edit);
+        }
     }
 
     /**

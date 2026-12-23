@@ -435,7 +435,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{759 errores}; 615 de ellos son defectos nuevos: 169 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas y 1 al revisar cómo sabe cada herramienta con qué red trabaja. \textbf{82} necesitan antes una decisión del equipo. Por esfuerzo estimado: 682 pequeños, 65 medios y 1 grandes.
-De los 759, 660 están ya corregidos y 2 están cerrados sin arreglo.
+De los 759, 661 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -1124,7 +1124,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:755]{755} & \textcolor{corregidoverde}{\textbf{Corregido}} · El doble clic en un nodo cerrado y movido le pone un hallazgo & \texttt{gui} & S \hfill No\\
 \hyperref[err:756]{756} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con la propagación apagada, las barras de los estados se dibujan 2 píxeles más abajo & \texttt{gui} & S \hfill No\\
 \hyperref[err:757]{757} & Pasar a propagación automática en un caso que no es el último deja en los nodos los números de otro caso & \texttt{gui} & S \hfill No\\
-\hyperref[err:758]{758} & Tras aceptar un cambio en la ventana de una relación, la red no figura como modificada: «Save» sigue apagado y se cierra sin preguntar & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:758]{758} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras aceptar un cambio en la ventana de una relación, la red no figura como modificada: «Save» sigue apagado y se cierra sin preguntar & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:759]{759} & Con propagación manual, un hallazgo sin propagar no dice en qué estado está & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
@@ -31706,33 +31706,11 @@ Prueba: con los casos de arriba, tras elegir «Automatic» en el caso 2, el núm
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{757}
-\subsection[Tras aceptar un cambio en la ventana de una relación, la red no figura como modificada: «Save» sigue apagado y se cierra sin preguntar]{Tras cambiar un número en «Edit probability» y pulsar «OK», la red no figura como modificada: «Save» sigue apagado y «Close network» la cierra sin preguntar, con lo que el cambio se pierde}\label{err:758}
+\subsection[Tras aceptar un cambio en la ventana de una relación, la red no figura como modificada: «Save» sigue apagado y se cierra sin preguntar]{\textcolor{corregidoverde}{[Corregido]} Tras cambiar un número en «Edit probability» y pulsar «OK», la red no figura como modificada: «Save» sigue apagado y «Close network» la cierra sin preguntar, con lo que el cambio se pierde}\label{err:758}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}core, gui
-\fichakey{Paquete}org.openmarkov.core.action.base; org.openmarkov.gui.dialog.node; org.openmarkov.gui.window
-\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/PNESupport.java:301-312, 408-417} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:629-631} \newline \path{gui/src/main/java/org/openmarkov/gui/window/NetworkFileHandler.java:500-503} \newline \path{gui/src/main/java/org/openmarkov/gui/window/CommandRules.java:57-58}
-\fichakey{Comprobado}En la ventana, con el código de \texttt{4bd4da1f} (23-12-2026), con los menús y el ratón en una copia de \path{0_miscellaneous/networks/bn/BN-asia.pgmx}: Edit > «Edit probability ...» en «Tuberculosis», 0.5 escrito en una casilla, «OK» y File > «Close network». Y con la misma red sin la relación de «X-ray», aceptando la ventana sin tocar nada. La rama \texttt{main} cierra antes la sub-historia y ejecuta después la edición: leído en su código, sin medir
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 23-12-2026. Tras cambiar un número en «Edit probability» y pulsar «OK», la red no figuraba como modificada: «Save» seguía apagado y «Close network» la cerraba sin preguntar, con lo que el cambio se perdía. Ahora, al cerrar los cambios de la ventana con su edición, el historial avisa otra vez a los oyentes y la marca se vuelve a calcular. Prueba: \texttt{Accepting\allowbreak{}AChanged\allowbreak{}Relation\allowbreak{}Leaves\allowbreak{}The\allowbreak{}Network\allowbreak{}Modified\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:534]{error~534}
 \end{ficha}
-\paragraph{Qué pasa}
-\texttt{Potential\allowbreak{}Edit\allowbreak{}Panel.\allowbreak{}commit\allowbreak{}Changes} cierra los cambios de la ventana con \texttt{PNESupport.\allowbreak{}close\allowbreak{}Sub\allowbreak{}Edit\allowbreak{}History\allowbreak{}With}, que ejecuta la edición con la sub-historia todavía abierta. \texttt{on\allowbreak{}Edit\allowbreak{}Changes} no cuenta las ediciones de una sub-historia (líneas 412-414), y después de cerrarla nadie vuelve a calcular la marca. «Undo» sí queda disponible. La marca vuelve a estar bien con la siguiente edición hecha fuera de esa ventana, y «Save as» sigue disponible. Las demás ventanas cierran con \texttt{close\allowbreak{}Sub\allowbreak{}Edit\allowbreak{}History}, que avisa a los oyentes después de cerrar.
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-1. after File > Open              can undo false; network modified false; toolbar Save enabled: false
-   [cell 1,0 had 0.01, writing 0.5]
-4. after OK                       P(Tuberculosis | VisitToAsia) = {0.5, 0.5, 0.95, 0.05}
-                                  can undo true; network modified false; toolbar Save enabled: false
-   [menu File > «Close network»]
-5. after File > Close             dialogs open 0; networks open 0
-\end{Verbatim}
-
-\paragraph{Cómo arreglarlo}
-Que \texttt{close\allowbreak{}Sub\allowbreak{}Edit\allowbreak{}History\allowbreak{}With} vuelva a calcular la marca después de cerrar la sub-historia.
-
-Prueba: tras escribir en una casilla de la tabla y aceptar la ventana, la red figura como modificada; y deja de figurar al deshacer.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{758}

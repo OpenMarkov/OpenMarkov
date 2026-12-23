@@ -198,6 +198,24 @@ class TheHistoryUndoesAndRedoesWithSnapshotsTest {
         assertNull(network.getNode("C"));
     }
 
+    @Test void aSubHistoryClosedWithAnEditLeavesTheNetworkModifiedUntilItIsUndone() throws DoEditException {
+        Listener listener = new Listener();
+        support.addListener(listener);
+        support.openNewSubEditHistory();
+        PNEdit addB = adding("B");
+
+        support.closeSubEditHistoryWith(addB);
+
+        assertTrue(support.networkIsModified());
+        assertSame(addB, listener.executed.getLast());
+
+        support.undo();
+        assertFalse(support.networkIsModified());
+
+        support.redo();
+        assertTrue(support.networkIsModified());
+    }
+
     @Test void aChangeMadeWithoutAnEditIsUndoneAndRedoneWithTheEditBeforeIt() throws DoEditException {
         adding("B").executeEdit();
         a.setComment("written without an edit");
