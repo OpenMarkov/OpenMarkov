@@ -435,7 +435,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{784 errores}; 640 de ellos son defectos nuevos: 169 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja y 25 al buscar errores de diseño en el código de las ventanas. \textbf{86} necesitan antes una decisión del equipo. Por esfuerzo estimado: 706 pequeños, 66 medios y 1 grandes.
-De los 784, 661 están ya corregidos y 2 están cerrados sin arreglo.
+De los 784, 662 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -602,7 +602,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:39]{39} & \textcolor{corregidoverde}{\textbf{Corregido}} · Ocho restricciones opcionales no llegan a ninguna red & \texttt{core} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:484]{484} & Un suceso con padres se puede marcar como suceso inicial, y la red deja de cumplir sus restricciones & \texttt{core} & S \hfill No\\
-\hyperref[err:645]{645} & Un enlace sin dirección cierra un ciclo o no según el orden en que se eligen sus nodos & \texttt{core} & S \hfill No\\
+\hyperref[err:645]{645} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un enlace sin dirección cierra un ciclo o no según el orden en que se eligen sus nodos & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:inferencia}.\ Evidencia, inferencia y variables numéricas}}\\
 \hyperref[err:40]{40} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una variable numérica sin precisión se discretiza a un único valor cero & \texttt{core} & S \hfill No\\
 \hyperref[err:41]{41} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un hallazgo sobre un nodo numérico de azar hace fallar la propagación & \texttt{core} & M \hfill No\\
@@ -7195,34 +7195,10 @@ Prueba: en \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}, dar a «Checkup�
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{644}
-\subsection[Un enlace sin dirección cierra un ciclo o no según el orden en que se eligen sus nodos]{Al añadir un enlace sin dirección, la regla de no tener ciclos se mira como si el enlace fuera del primer nodo al segundo: el mismo enlace se rechaza por cerrar un ciclo o se acepta según el orden de sus nodos, y uno de un nodo a sí mismo siempre «cierra un ciclo»}\label{err:645}
+\subsection[Un enlace sin dirección cierra un ciclo o no según el orden en que se eligen sus nodos]{\textcolor{corregidoverde}{[Corregido]} Al añadir un enlace sin dirección, la regla de no tener ciclos se mira como si el enlace fuera del primer nodo al segundo: el mismo enlace se rechaza por cerrar un ciclo o se acepta según el orden de sus nodos, y uno de un nodo a sí mismo siempre «cierra un ciclo»}\label{err:645}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}core
-\fichakey{Paquete}org.openmarkov.core.action.base.linkEdits; org.openmarkov.core.model.graph
-\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/AddLinkEdit.java:91-105, 164-165} \newline \path{core/src/main/java/org/openmarkov/core/model/graph/Graph.java:345-351}
-\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{c8c50e72} (11-12-2026) y el generador \texttt{Links\allowbreak{}Refused.\allowbreak{}java} de la versión en C++ y Qt: una red de Markov hecha en código con A~---~B y B~→~C (un enlace con dirección que la ventana no deja poner en una red de Markov), y \texttt{Add\allowbreak{}Link\allowbreak{}Edit} del enlace sin dirección de B a C y de C a B. Lo del enlace de un nodo a sí mismo se ha leído en el código. Las líneas citadas son las de \texttt{5e824302}, que solo cambia esta lista
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido en el commit \texttt{0dabacd9} (24-12-2026). Al añadir un enlace sin dirección, la regla de no tener ciclos se miraba como si el enlace fuera del primer nodo al segundo. Ahora la mira la propia restricción, \texttt{No\allowbreak{}Cycle.\allowbreak{}check\allowbreak{}Edit}, y solo rechaza un enlace con dirección cuando ya hay un camino dirigido de su destino a su origen; la copia de \texttt{Add\allowbreak{}Link\allowbreak{}Edit} se ha borrado. \texttt{Invert\allowbreak{}Link\allowbreak{}Edit} conserva su comprobación. Prueba: \texttt{Only\allowbreak{}ADirected\allowbreak{}Link\allowbreak{}Closes\allowbreak{}ACycle\allowbreak{}Test}
 \end{ficha}
-\paragraph{Qué pasa}
-\texttt{Add\allowbreak{}Link\allowbreak{}Edit.\allowbreak{}check\allowbreak{}Constraints\allowbreak{}Will\allowbreak{}Be\allowbreak{}Met} mira \texttt{No\allowbreak{}Cycle} preguntando si hay un camino con dirección del segundo nodo al primero, \texttt{exists\allowbreak{}Path(\allowbreak{}node2, node1, true, …)} (líneas 91-97), sin mirar si el enlace tiene dirección. Otras dos comprobaciones de justo debajo sí lo miran: \texttt{Every\allowbreak{}Cycle\allowbreak{}Has\allowbreak{}An\allowbreak{}Event} (línea 98) y \texttt{No\allowbreak{}Always\allowbreak{}Observed\allowbreak{}Descendant\allowbreak{}Of\allowbreak{}Decision} (línea 164). Un enlace sin dirección no cierra ningún ciclo dirigido, pero se mira como si fuera del primer nodo al segundo: con B~→~C en la red, el enlace sin dirección de C a B se rechaza con \texttt{There\allowbreak{}Is\allowbreak{}ACycle}, y el de B a C, que es el mismo enlace, no. Y uno sin dirección de un nodo a sí mismo siempre «cierra un ciclo», porque \texttt{Graph.\allowbreak{}exists\allowbreak{}Path} da cierto cuando los dos nodos son el mismo (líneas 349-351).
-
-Medido, en la red de Markov con A~---~B y B~→~C:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-sin dirección, de B a C   DirectedLinkCannotMatchAnUndirectedLink
-sin dirección, de C a B   DirectedLinkCannotMatchAnUndirectedLink, ThereIsACycle
-sin dirección, de A a C   accepted
-\end{Verbatim}
-
-Lo que llega a ver un usuario es poco, porque ninguna red que la ventana deje hacer mezcla las dos clases de enlace: las de Markov solo admiten enlaces sin dirección, y las demás, solo con dirección. Leído en el código: en una red de Markov, un enlace de un nodo a sí mismo se rechaza por dos motivos, \texttt{No\allowbreak{}Self\allowbreak{}Loop} y \texttt{No\allowbreak{}Cycle}, en lugar de por uno.
-
-Se vio al llevar \texttt{746dcb7a} a la versión en C++ y Qt, al medir qué rechaza cada restricción al dibujar un enlace.
-\paragraph{Cómo arreglarlo}
-Mirar \texttt{No\allowbreak{}Cycle} solo cuando el enlace tiene dirección, como hace \texttt{Every\allowbreak{}Cycle\allowbreak{}Has\allowbreak{}An\allowbreak{}Event} justo debajo.
-
-Prueba: en la red de \emph{Medido}, los enlaces sin dirección de B a C y de C a B se rechazan por los mismos motivos, ninguno por \texttt{There\allowbreak{}Is\allowbreak{}ACycle}; en una red de Markov, uno de A a sí mismo se rechaza solo por \texttt{No\allowbreak{}Self\allowbreak{}Loop}.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Evidencia, inferencia y variables numéricas}\label{sec:inferencia}
