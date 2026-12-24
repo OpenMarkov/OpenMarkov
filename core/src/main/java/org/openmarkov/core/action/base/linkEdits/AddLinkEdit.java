@@ -20,7 +20,6 @@ import org.openmarkov.core.model.network.constraint.MaxNumParents;
 import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
 import org.openmarkov.core.model.network.constraint.NoAlwaysObservedDescendantOfDecision;
 import org.openmarkov.core.model.network.constraint.NoBackwardLink;
-import org.openmarkov.core.model.network.constraint.NoCycle;
 import org.openmarkov.core.model.network.constraint.NoMixedParents;
 import org.openmarkov.core.model.network.constraint.NoMultipleLinks;
 import org.openmarkov.core.model.network.constraint.NoSelfLoop;
@@ -33,7 +32,6 @@ import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.operation.PotentialOperations;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -102,13 +100,6 @@ public final class AddLinkEdit extends BaseLinkEdit {
         if (probNet.getConstraintOfClass(NoBackwardLink.class) instanceof NoBackwardLink constraint) {
             if (!NoBackwardLink.allowedLink(this.getVariableFrom(), this.getVariableTo())) {
                 constraintChecker.addException(new ConstraintViolatedException.CannotAddLinkToAPreviousTimeSlice(constraint, this.getVariableFrom(), this.getVariableTo()));
-            }
-        }
-        if (probNet.getConstraintOfClass(NoCycle.class) instanceof NoCycle constraint) {
-            Node node1 = probNet.getNode(this.getVariableFrom());
-            Node node2 = probNet.getNode(this.getVariableTo());
-            if (probNet.existsPath(node2, node1, true, Collections.emptyList())) {
-                constraintChecker.addException(new ConstraintViolatedException.ThereIsACycle(constraint, node1, node2));
             }
         }
         if (this.isDirected()
