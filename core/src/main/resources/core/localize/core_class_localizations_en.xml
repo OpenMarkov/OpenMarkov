@@ -144,8 +144,6 @@
                   value="The name of a variable cannot be empty."/>
     <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$NameOfVariableHasACharacterAFileCannotKeep"
                   value="The name {variableName} has the character {character}, which a network file cannot keep. It is often the manual line break of a word processor."/>
-    <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$NameOfVariableIsAlreadyPresent"
-                  value="Name of variable {variableName} already belongs to another variable."/>
     <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$NetworkCannotHaveRevelationArcs"
                   value="This kind of network cannot have revelation arcs; the link from {parentVariable.getName} to {childVariable.getName} has revealing conditions."/>
     <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$NetworkCannotHaveLinkRestrictions"
@@ -459,8 +457,6 @@
                   value="All nodes must be utility potentials"/>
     <Localization class="org.openmarkov.core.model.network.constraint.ValidCriterionName"
                   value="All criterions must have a different name, and no criterion can have no name"/>
-    <Localization class="org.openmarkov.core.model.network.constraint.ValidName"
-                  value="Variable names must not be empty and it two variables cannot have the same name"/>
     <Localization class="org.openmarkov.core.model.network.constraint.ValidState"
                   value="Every state has a name, and no two states of a variable have the same name"/>
     <Localization class="org.openmarkov.core.model.network.constraint.ValidStateName"

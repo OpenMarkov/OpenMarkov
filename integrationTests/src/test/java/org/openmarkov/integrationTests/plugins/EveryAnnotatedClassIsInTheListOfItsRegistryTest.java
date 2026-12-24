@@ -79,14 +79,8 @@ class EveryAnnotatedClassIsInTheListOfItsRegistryTest {
         return namesOf(list.stream());
     }
 
-    /**
-     * {@code ValidName} is left out: no network carries it, and {@code NoEmptyName} and {@code DistinctVariableNames}
-     * make its checks.
-     */
     @Test void constraints() {
-        Set<String> expected = concrete(PNConstraint.class);
-        expected.remove("org.openmarkov.core.model.network.constraint.ValidName");
-        assertEquals(expected, namesOf(ConstraintManager.findAllConstraints()));
+        assertEquals(concrete(PNConstraint.class), namesOf(ConstraintManager.findAllConstraints()));
     }
 
     @Test void networkTypes() {

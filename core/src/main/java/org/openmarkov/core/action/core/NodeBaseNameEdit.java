@@ -7,10 +7,7 @@
 
 package org.openmarkov.core.action.core;
 
-import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.constraint.ValidName;
 import org.openmarkov.core.action.base.PNEdit;
 
 /**
@@ -34,19 +31,6 @@ import org.openmarkov.core.action.base.PNEdit;
         this.previousName = this.node.getVariable().getBaseName();
         this.newName = newName;
     }
-    
-    @Override
-    public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
-        if (probNet.getConstraintOfClass(ValidName.class) instanceof ValidName constraint) {
-            if ((this.newName == null) || (this.newName.contentEquals(""))) {
-                constraintChecker.addException(new ConstraintViolatedException.NameOfVariableCannotBeEmpty(constraint, this.node.getVariable()));
-            }
-            if (ValidName.nameIsAlreadyPresent(node, newName)) {
-                constraintChecker.addException(new ConstraintViolatedException.NameOfVariableIsAlreadyPresent(constraint, newName));
-            }
-        }
-    }
-    
     
     @Override protected void doEdit() {
         node.getVariable().setBaseName(newName);

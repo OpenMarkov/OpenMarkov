@@ -368,17 +368,6 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         public final String character;
     }
     
-    /** A variable renamed with the name of another variable. */
-    public static class NameOfVariableIsAlreadyPresent extends ConstraintViolatedException {
-        
-        public NameOfVariableIsAlreadyPresent(PNConstraint constraint, String variableName) {
-            super(constraint);
-            this.variableName = variableName;
-        }
-        
-        public final String variableName;
-    }
-    
     
     /** A link that would mix, among the parents of a utility node, utility nodes with chance or decision nodes. */
     public static class MixedParentDoesntAllowThisNodeType extends ConstraintViolatedException {

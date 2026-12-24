@@ -39,8 +39,7 @@ class EveryConstraintLooksAtAnEditOrSaysWhyNotTest {
 
     /** Constraints that no edit can break. */
     private static final Map<String, String> NO_EDIT_BREAKS_IT = Map.ofEntries(
-            entry("OneRelationPerNode", "the edits of potentials leave a node with one potential or with none"),
-            entry("ValidName", "no network has this constraint"));
+            entry("OneRelationPerNode", "the edits of potentials leave a node with one potential or with none"));
 
     /** Constraints that an edit can break and that do not look at it. When one is corrected it leaves this list. */
     private static final Map<String, String> PENDING = Map.ofEntries();
