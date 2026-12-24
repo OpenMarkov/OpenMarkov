@@ -7322,6 +7322,15 @@ AddNodeEdit(C, chance): accepted -> NetworkHasNoUtilityNodes, VariableHasNoPoten
 AddNodeEdit(U, utility): accepted -> NumOfPotentialsMismatchesNumOfUtilities, VariableHasNoPotentials
 RemoveNodeEdit(U): accepted -> NetworkHasNoUtilityNodes, VariableHasNoPotentials
 \end{Verbatim}
+
+Medido después, el mismo día, con el código de \texttt{fedb5884} y también sin ventana. El paso a modo inferencia (\texttt{Inference\allowbreak{}Handler.\allowbreak{}toggle\allowbreak{}Working\allowbreak{}Mode}, leído) comprueba la red entera contra todas las restricciones de su tipo, y además que todo nodo que no sea una decisión tenga su relación. Una red MDP terminada sí cumple las dos reglas: basta que cada nodo de utilidad tenga un criterio, que es lo que le pone la ventana al crearlo, y que cada nodo tenga su relación. Pero ningún algoritmo la evalúa, y fuera de la lista de tipos ninguna clase del programa nombra el tipo MDP; tampoco hay ninguna red MDP de ejemplo.
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+MDPType, C -> U, U with the first criterion of the network
+nodes without potentials: NumOfPotentialsMismatchesNumOfUtilities, VariableHasNoPotentials
+nodes with their default potentials: 0 violations
+VEPropagation: refused, "This algorithm cannot evaluate MDP network [...], as it can only evaluate networks of type: [Bayesian, Influence diagram, Markov Influence Diagram, Decision analysis]"
+\end{Verbatim}
 \paragraph{Cómo arreglarlo}
 Hay que decidir antes qué son estas dos reglas. Si son condiciones para evaluar la red, su sitio es la comprobación que se hace al pasar a modo inferencia, y no la lista de restricciones que toda edición tiene que respetar. Si son restricciones de edición, una red MDP no se puede empezar a dibujar.
 

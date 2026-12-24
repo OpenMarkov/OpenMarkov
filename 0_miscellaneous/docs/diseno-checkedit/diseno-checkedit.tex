@@ -464,36 +464,39 @@ restricciones que debería.
 \subsection{Defectos que sacó el repaso}
 
 Para llenar las listas se leyó qué cambia cada edición y qué lee cada restricción. Salieron seis
-defectos. Ninguno lo creó la mudanza: las ediciones tampoco comprobaban esas reglas antes. Ninguno
-está en la lista de errores pendientes, y ninguno se ha corregido.
+defectos. Ninguno lo creó la mudanza: las ediciones tampoco comprobaban esas reglas antes. Se
+reprodujeron ejecutando cada edición y pasaron a la lista de errores pendientes con los números 787
+a 791; los dos de las redes MDP son el mismo problema y comparten ficha. Cuatro se corrigieron el
+mismo día, cada uno con un caso más en el \cod{checkEdit} de una restricción o, en el de absorber
+un nodo, eligiendo un nombre libre.
 
 \begin{table}[H]
 \centering
 \small
-\begin{tabularx}{\textwidth}{@{}X X l@{}}
+\begin{tabularx}{\textwidth}{@{}X X l l@{}}
 \toprule
-Defecto & Edición y restricción & Afecta a \\
+Defecto & Edición y restricción & Afecta a & Ficha \\
 \midrule
 Cambiar el intervalo de tiempo de un nodo puede dejar un enlace hacia atrás en el tiempo. &
-  \cod{TimeSliceEdit}, \cod{NoBackwardLink} & Redes temporales \\
+  \cod{TimeSliceEdit}, \cod{NoBackwardLink} & Redes temporales & 787 \\
 Absorber un nodo con varios hijos de utilidad puede repetir un nombre. &
-  \cod{AbsorbNodeEdit}, \cod{DistinctVariableNames} & Todos los tipos \\
+  \cod{AbsorbNodeEdit}, \cod{DistinctVariableNames} & Todos los tipos & 788 \\
 Se pueden añadir agentes donde la red no los admite. &
-  \cod{NetworkAgentEdit}, \cod{NodeAgentEdit}, \cod{OnlyOneAgent} & Todos menos DEC-POMDP \\
+  \cod{NetworkAgentEdit}, \cod{NodeAgentEdit}, \cod{OnlyOneAgent} & Todos menos DEC-POMDP & 789 \\
 Se puede borrar el último nodo de utilidad. &
-  \cod{RemoveNodeEdit}, \cod{UtilityNodes} & Solo MDP \\
+  \cod{RemoveNodeEdit}, \cod{UtilityNodes} & Solo MDP & 790\,* \\
 Un nodo nuevo nace sin potencial. &
-  \cod{AddNodeEdit}, las dos restricciones propias de MDP & Solo MDP \\
+  \cod{AddNodeEdit}, las dos restricciones propias de MDP & Solo MDP & 790\,* \\
 Cambiar el tipo de una variable donde solo se admiten numéricas. &
-  \cod{VariableTypeEdit}, \cod{OnlyContinuousVariables} & Sin comprobar\,* \\
+  \cod{VariableTypeEdit}, \cod{OnlyContinuousVariables} & Con la restricción & 791 \\
 \bottomrule
 \end{tabularx}
-\caption{Defectos encontrados al clasificar las ediciones, por lectura del código. (*) No se ha
-comprobado si la ventana lo impide por otro lado.}
+\caption{Defectos encontrados al clasificar las ediciones, con el número de su ficha en la lista
+de errores pendientes. (*) Sin corregir.}
 \end{table}
 
-De las 14 ediciones del grupo de pendientes, seis corresponden a los defectos segundo, tercero y
-cuarto de la tabla. De las otras ocho, tres están impedidas por la ventana (la opción del menú se
+Con esas correcciones el grupo de pendientes baja de 14 ediciones a 11. Tres corresponden al
+defecto del último nodo de utilidad. De las otras ocho, tres están impedidas por la ventana (la opción del menú se
 desactiva cuando la red lleva la restricción) y a cinco no llega un usuario: las usa solo un
 algoritmo, o no las usa el programa.
 
