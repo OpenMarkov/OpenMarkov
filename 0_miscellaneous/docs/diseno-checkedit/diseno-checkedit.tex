@@ -245,7 +245,8 @@ que comprueba, por ejemplo \cod{OnlyADirectedLinkClosesACycleTest}.
 \item[\cod{OrientLinkEdit} (dar dirección a un enlace).] Solo la usa el algoritmo de aprendizaje
   PC, que comprueba los ciclos por su cuenta. Conserva su trozo de \cod{ModelNetworkConstraint}.
 \item[El bloque de \cod{ValidName} en \cod{NodeBaseNameEdit}.] Ninguna red lleva esa restricción,
-  así que el bloque no se ejecuta. Mudarlo no tendría efecto; borrarlo es una decisión aparte.
+  así que el bloque no se ejecuta. Mudarlo no tendría efecto. Después se borraron el bloque y la
+  restricción (punto F3-e).
 \item[\cod{VariableTypeConstraintEdit}.] Esta edición \emph{cambia} una restricción de la red.
   Tiene que comprobar la red contra la restricción que va a poner, que todavía no está en la red;
   \cod{checkEdit} solo pregunta a las que ya están. Es un límite del diseño nuevo.
@@ -258,8 +259,8 @@ que comprueba, por ejemplo \cod{OnlyADirectedLinkClosesACycleTest}.
   \cod{NoLinkRestriction}, \cod{NoRevelationArc}, \cod{OneRelationPerNode}, \cod{UtilityNodes} y
   \cod{ValidName}. Ninguna edición llevaba copia de ellas, así que no había nada que mudar.
   Tampoco antes las comprobaba ninguna edición. Después, \cod{NoLinkRestriction} y
-  \cod{NoRevelationArc} ganaron el suyo, y de las otras cuatro se dejó escrito por qué no lo
-  tienen (sección~\ref{sec:red-terminada}).
+  \cod{NoRevelationArc} ganaron el suyo, \cod{ValidName} se borró, y de las otras tres se dejó
+  escrito por qué no lo tienen (sección~\ref{sec:red-terminada}).
 \end{description}
 
 % ------------------------------------------------------------
@@ -524,10 +525,9 @@ restricción:
 \end{itemize}
 
 Una segunda prueba, \cod{EveryConstraintLooksAtAnEditOrSaysWhyNotTest}, vigila el otro lado del
-olvido: cada restricción tiene su \cod{checkEdit} o está en una lista con el motivo. Hoy son cuatro
-las que no lo tienen: las dos de red terminada y dos que ninguna edición puede romper
-(\cod{OneRelationPerNode} y \cod{ValidName}, que ninguna red lleva). La lista de pendientes está
-vacía.
+olvido: cada restricción tiene su \cod{checkEdit} o está en una lista con el motivo. Hoy son tres
+las que no lo tienen: las dos de red terminada y \cod{OneRelationPerNode}, que ninguna edición
+puede romper. La lista de pendientes está vacía.
 
 Lo medido sobre las redes MDP está en la ficha 790: una red terminada cumple las dos reglas, pero
 ningún algoritmo del programa evalúa una red de ese tipo.
@@ -536,16 +536,14 @@ ningún algoritmo del programa evalúa una red de ese tipo.
 \section{Qué queda}
 
 \begin{itemize}[leftmargin=1.5em]
-\item \textbf{Los seis defectos que sacó el repaso de las ediciones}
-  (sección~\ref{sec:prueba-olvido}).
+\item \textbf{El tipo MDP}: se puede dibujar y guardar, pero ningún algoritmo lo evalúa. Qué
+  hacer con él es decisión del equipo.
 \item \textbf{La otra mitad del olvido}: saber, para cada edición que ya mira alguna restricción, si
   la miran todas las que debería.
 \item \textbf{Los trozos de \cod{ModelNetworkConstraint}} para invertir y orientar enlaces, que
   siguen en tres ediciones.
 \item \textbf{La segunda mitad del error 484}: rechazar el propósito «evento inicial» en un nodo
   que no es de evento.
-\item \textbf{\cod{ValidName}}: decidir si se borra, puesto que ninguna red la lleva.
-\item \textbf{\cod{MultiStepEdit}}, que no comprueba nada antes de empezar (punto F3-d).
 \end{itemize}
 
 Ninguno de estos puntos se ha hecho en este trabajo: son decisiones del equipo.
