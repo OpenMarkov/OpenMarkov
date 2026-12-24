@@ -8,7 +8,6 @@
 package org.openmarkov.gui.action;
 
 import org.jetbrains.annotations.Nullable;
-import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.action.base.MultiStepEdit;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.StateAction;
@@ -16,6 +15,7 @@ import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
 import org.openmarkov.core.action.base.linkEdits.RemoveLinkEdit;
 import org.openmarkov.core.action.core.AddNodeEdit;
 import org.openmarkov.core.action.core.DecisionCriteriaEdit;
+import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Criterion;
@@ -203,18 +203,11 @@ public class PasteEdit extends MultiStepEdit {
             }
         };
         stepExecuter.execute(finalizer);
-        PNEdit verifier = new PNEdit(probNet) {
-            
-            @Override public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
-                probNet.checkConstraintsIn(constraintChecker, unmetBefore);
-            }
-            
-            @Override protected void doEdit() {
-            
-            }
-        };
-        stepExecuter.execute(verifier);
-        
+        try {
+            this.probNet.checkConstraintsExcept(unmetBefore);
+        } catch (ConstraintViolatedException e) {
+            throw new DoEditException.CannotDoEditException(e, this);
+        }
     }
     
     
