@@ -8,10 +8,8 @@
 package org.openmarkov.core.action.core;
 
 import org.jetbrains.annotations.NotNull;
-import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.action.base.MultiStepEdit;
 import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.LinkOperations;
@@ -22,8 +20,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.constraint.NoDiscretizedChanceNodes;
-import org.openmarkov.core.model.network.constraint.OnlyDiscreteVariables;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.UniformPotential;
@@ -58,19 +54,12 @@ public class VariableTypeEdit extends MultiStepEdit {
         this.updatePotential = updatePotential;
     }
     
-    @Override public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
-        if (probNet.getConstraintOfClass(OnlyDiscreteVariables.class) instanceof OnlyDiscreteVariables constraint) {
-            if (!OnlyDiscreteVariables.isDiscrete(this.node.getNodeType(), this.newType)) {
-                constraintChecker.addException(
-                        new ConstraintViolatedException.OnlyDiscreteVariablesAllowed(constraint, this.node
-                                .getVariable()));
-            }
-        }
-        if (probNet.getConstraintOfClass(NoDiscretizedChanceNodes.class) instanceof NoDiscretizedChanceNodes constraint
-                && !NoDiscretizedChanceNodes.admits(this.node.getNodeType(), this.newType)) {
-            constraintChecker.addException(new ConstraintViolatedException.DiscretizedChanceNode(constraint, this.node));
-        }
-        super.checkConstraintsWillBeMet(constraintChecker);
+    public Node getNode() {
+        return node;
+    }
+    
+    public VariableType getNewType() {
+        return newType;
     }
     
     @Override protected void doMultiStepEdit(StepExecuter stepExecuter) throws DoEditException {

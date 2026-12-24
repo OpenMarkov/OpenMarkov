@@ -7,11 +7,9 @@
 
 package org.openmarkov.core.action.core;
 
-import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.model.network.*;
-import org.openmarkov.core.model.network.constraint.ValidState;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.StateAction;
 
@@ -79,13 +77,6 @@ public class NodeStateEdit extends PNEdit {
         }
 
         this.stateAction = stateAction;
-    }
-    
-    @Override public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
-        if (probNet.getConstraintOfClass(ValidState.class) instanceof ValidState constraint) {
-            constraint.checkState(constraintChecker, this.newName, this.node, this.stateAction,
-                                  this.stateAction == StateAction.RENAME ? this.oldState : null);
-        }
     }
     
     @Override protected void doEdit() throws DoEditException {

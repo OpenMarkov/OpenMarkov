@@ -7,14 +7,9 @@
 
 package org.openmarkov.core.action.core;
 
-import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.constraint.DistinctVariableNames;
-
-import java.util.List;
 
 /**
  * Edit that changes the time slice of a node's variable, and with it the time slice in brackets at the end of the
@@ -43,16 +38,6 @@ import java.util.List;
         this.lastBaseName = variable.getBaseName();
         this.lastName = variable.getName();
         //this.node = node;
-    }
-    
-    @Override public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
-        if (probNet.getConstraintOfClass(DistinctVariableNames.class) instanceof DistinctVariableNames constraint) {
-            List<String> variablesProbNetNames = probNet.getVariablesNames();
-            variablesProbNetNames.remove(this.getPreviousName());
-            if (variablesProbNetNames.contains(this.getNewName())) {
-                constraintChecker.addException(new ConstraintViolatedException.VariableNameIsAlreadyPresent(constraint, this.getNewName()));
-            }
-        }
     }
     
     @Override protected void doEdit() {

@@ -7,8 +7,6 @@
 
 package org.openmarkov.core.action.base.linkEdits;
 
-import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.model.network.Node;
@@ -16,7 +14,6 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
@@ -71,13 +68,6 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
     
     public RemoveLinkEdit(ProbNet probNet, Variable variable1, Variable variable2, boolean isDirected) {
         this(probNet, variable1, variable2, isDirected, true);
-    }
-    
-    @Override public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
-        if (probNet.getConstraintOfClass(ModelNetworkConstraint.class) instanceof ModelNetworkConstraint constraint
-                && !constraint.isLinkRemovalAllowed() && !constraint.canEditBeDone(this)) {
-            constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowRemovingLink(constraint, this.getVariableFrom(), this.getVariableTo()));
-        }
     }
     
     @Override protected void doEdit() throws DoEditException.CannotDoEditException {

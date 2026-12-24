@@ -6,16 +6,8 @@
  */
 package org.openmarkov.core.action.core;
 
-import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.NodeType;
-import org.openmarkov.core.model.network.constraint.NoAlwaysObservedDescendantOfDecision;
-
-import java.util.List;
-
-import static org.openmarkov.core.model.network.constraint.NoAlwaysObservedDescendantOfDecision.ancestorInList;
 
 /**
  * Edit that changes the {@code alwaysObserved} property of a node.
@@ -32,18 +24,6 @@ import static org.openmarkov.core.model.network.constraint.NoAlwaysObservedDesce
         this.lastAlwaysObserved = node.isAlwaysObserved();
         this.newAlwaysObserved = newAlwaysObserved;
         this.node = node;
-    }
-    
-    @Override public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
-        if (probNet.getConstraintOfClass(NoAlwaysObservedDescendantOfDecision.class) instanceof NoAlwaysObservedDescendantOfDecision constraint) {
-            List<Node> decisionNodes = probNet.getNodes(NodeType.DECISION);
-            NodeAlwaysObservedEdit nodeAlwaysObservedEdit = this;
-            if (this.newAlwaysObserved) {
-                for (Node ancestorDecisionNode : ancestorInList(probNet, nodeAlwaysObservedEdit.getNode(), decisionNodes)) {
-                    constraintChecker.addException(new ConstraintViolatedException.AlwaysObservedVariableIsDescendantOfDecisionNode(constraint, this.node, ancestorDecisionNode));
-                }
-            }
-        }
     }
     
     @Override protected void doEdit() {

@@ -9,13 +9,10 @@
 package org.openmarkov.core.action.core;
 
 import org.jetbrains.annotations.Nullable;
-import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.StateAction;
-import org.openmarkov.core.model.network.constraint.ValidCriterionName;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -48,26 +45,6 @@ import java.util.List;
         this.lastCriteria = new ArrayList<>(probnet.getDecisionCriteria());
     }
     
-    @Override public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
-        if (probNet.getConstraintOfClass(ValidCriterionName.class) instanceof ValidCriterionName constraint) {
-            switch (this.stateAction) {
-                case REMOVE, MODIFY_VALUE_INTERVAL, MODIFY_DELIMITER_INTERVAL, DOWN, UP -> {
-                }
-                case ADD, RENAME -> {
-                    String name = Criterion.nameKey(this.newName);
-                    if (name.isEmpty()) {
-                        constraintChecker.addException(new ConstraintViolatedException.CriterionNameIsEmpty(constraint, modifiedCriterion));
-                    }
-                    for (Criterion criterion : this.lastCriteria) {
-                        if (criterion != modifiedCriterion && criterion.isNamed(this.newName)) {
-                            constraintChecker.addException(new ConstraintViolatedException.CriterionNameIsAlreadyPresent(constraint, modifiedCriterion, name));
-                        }
-                    }
-                }
-            }
-        }
-    }
-    
     @Override protected void doEdit() {
         List<Criterion> criteria = this.probNet.getDecisionCriteria();
         switch (this.stateAction) {
@@ -88,6 +65,11 @@ import java.util.List;
     
     public String getNewName() {
         return newName;
+    }
+    
+    /** Returns the criterion that this edit adds, removes, renames or moves. */
+    public Criterion getModifiedCriterion() {
+        return modifiedCriterion;
     }
     
     public StateAction getStateAction() {

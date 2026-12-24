@@ -8,6 +8,9 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
+import org.openmarkov.core.action.base.PNEdit;
+import org.openmarkov.core.action.base.StateAction;
+import org.openmarkov.core.action.core.DecisionCriteriaEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.GraphNetwork;
@@ -47,5 +50,21 @@ public class ValidCriterionName
             }
         }
     }
-
+    
+    /** Refuses adding or renaming a criterion with a name that is empty or that another criterion has. */
+    @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
+        if (edit instanceof DecisionCriteriaEdit criteriaEdit
+                && (criteriaEdit.getStateAction() == StateAction.ADD || criteriaEdit.getStateAction() == StateAction.RENAME)) {
+            Criterion modified = criteriaEdit.getModifiedCriterion();
+            String name = Criterion.nameKey(criteriaEdit.getNewName());
+            if (name.isEmpty()) {
+                constraintChecker.addException(new ConstraintViolatedException.CriterionNameIsEmpty(this, modified));
+            }
+            for (Criterion criterion : criteriaEdit.getLastCriteria()) {
+                if (criterion != modified && criterion.isNamed(criteriaEdit.getNewName())) {
+                    constraintChecker.addException(new ConstraintViolatedException.CriterionNameIsAlreadyPresent(this, modified, name));
+                }
+            }
+        }
+    }
 }

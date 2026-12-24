@@ -10,6 +10,7 @@ package org.openmarkov.core.model.network.constraint;
 import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.core.AddNodeEdit;
+import org.openmarkov.core.action.core.VariableTypeEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
@@ -55,10 +56,13 @@ public class OnlyDiscreteVariables
 		return variableType == VariableType.FINITE_STATES || variableType == VariableType.DISCRETIZED;
 	}
 	
-	/** Refuses a new chance or decision node with a variable that is not discrete. */
+	/** Refuses a new chance or decision node, or a new type of the variable of one, that is not discrete. */
 	@Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
 		if (edit instanceof AddNodeEdit addNode && !isDiscrete(addNode.getNodeType(), addNode.getVariable().getVariableType())) {
 			constraintChecker.addException(new ConstraintViolatedException.OnlyDiscreteVariablesAllowed(this, addNode.getVariable()));
+		}
+		if (edit instanceof VariableTypeEdit typeEdit && !isDiscrete(typeEdit.getNode().getNodeType(), typeEdit.getNewType())) {
+			constraintChecker.addException(new ConstraintViolatedException.OnlyDiscreteVariablesAllowed(this, typeEdit.getNode().getVariable()));
 		}
 	}
 }

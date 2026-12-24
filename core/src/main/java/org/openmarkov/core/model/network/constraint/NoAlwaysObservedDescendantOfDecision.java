@@ -10,6 +10,7 @@ package org.openmarkov.core.model.network.constraint;
 import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
+import org.openmarkov.core.action.core.NodeAlwaysObservedEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
@@ -65,10 +66,19 @@ public class NoAlwaysObservedDescendantOfDecision
         return network.existsPath(node1, node2, true, Collections.emptyList());
     }
     
-    /** Refuses a new directed link that would put an always observed node below a decision. */
+    /**
+     * Refuses a new directed link that would put an always observed node below a decision, and marking as always
+     * observed a node that is below one.
+     */
     @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
         if (edit instanceof AddLinkEdit addLink && addLink.isDirected()) {
             checkLink(edit.getProbNet(), constraintChecker, addLink.getNodeFrom(), addLink.getNodeTo());
+        }
+        if (edit instanceof NodeAlwaysObservedEdit observedEdit && observedEdit.getNewAlwaysObserved()) {
+            Node node = observedEdit.getNode();
+            for (Node decision : ancestorInList(edit.getProbNet(), node, edit.getProbNet().getNodes(NodeType.DECISION))) {
+                constraintChecker.addException(new ConstraintViolatedException.AlwaysObservedVariableIsDescendantOfDecisionNode(this, node, decision));
+            }
         }
     }
     

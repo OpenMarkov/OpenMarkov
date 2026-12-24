@@ -10,7 +10,10 @@ package org.openmarkov.core.model.network.constraint;
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.model.network.FileCharacters;
 import org.openmarkov.core.action.base.ConstraintChecker;
+import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.StateAction;
+import org.openmarkov.core.action.core.NodeReplaceStatesEdit;
+import org.openmarkov.core.action.core.NodeStateEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
@@ -71,4 +74,14 @@ public class ValidState extends PNConstraint {
         }
     }
     
+    /** Refuses a new or renamed state, or a new list of states, whose names break this constraint. */
+    @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
+        if (edit instanceof NodeStateEdit stateEdit) {
+            checkState(constraintChecker, stateEdit.getNewName(), stateEdit.getNode(), stateEdit.getStateAction(),
+                       stateEdit.getStateAction() == StateAction.RENAME ? stateEdit.getLastState() : null);
+        }
+        if (edit instanceof NodeReplaceStatesEdit replaceEdit) {
+            checkStates(constraintChecker, replaceEdit.getNode(), replaceEdit.getNewStates());
+        }
+    }
 }

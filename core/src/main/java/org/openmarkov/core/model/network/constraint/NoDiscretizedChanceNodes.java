@@ -8,6 +8,8 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
+import org.openmarkov.core.action.base.PNEdit;
+import org.openmarkov.core.action.core.VariableTypeEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
@@ -34,5 +36,12 @@ public class NoDiscretizedChanceNodes extends PNConstraint {
     /** @return whether a node of {@code nodeType} can have a variable of {@code variableType} */
     public static boolean admits(NodeType nodeType, VariableType variableType) {
         return nodeType != NodeType.CHANCE || variableType != VariableType.DISCRETIZED;
+    }
+    
+    /** Refuses giving the variable of a chance node the discretized type. */
+    @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
+        if (edit instanceof VariableTypeEdit typeEdit && !admits(typeEdit.getNode().getNodeType(), typeEdit.getNewType())) {
+            constraintChecker.addException(new ConstraintViolatedException.DiscretizedChanceNode(this, typeEdit.getNode()));
+        }
     }
 }
