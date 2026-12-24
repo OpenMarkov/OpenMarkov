@@ -16,16 +16,11 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.DistinctLinks;
 import org.openmarkov.core.model.network.constraint.EveryCycleHasAnEvent;
-import org.openmarkov.core.model.network.constraint.MaxNumParents;
 import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
 import org.openmarkov.core.model.network.constraint.NoAlwaysObservedDescendantOfDecision;
-import org.openmarkov.core.model.network.constraint.NoBackwardLink;
 import org.openmarkov.core.model.network.constraint.NoMixedParents;
 import org.openmarkov.core.model.network.constraint.NoMultipleLinks;
-import org.openmarkov.core.model.network.constraint.NoUtilityParent;
-import org.openmarkov.core.model.network.constraint.OnlyDirectedLinks;
 import org.openmarkov.core.model.network.constraint.OnlySelfLoopsWithEventAndChanceNodes;
-import org.openmarkov.core.model.network.constraint.OnlyUndirectedLinks;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.operation.PotentialOperations;
@@ -87,20 +82,6 @@ public final class AddLinkEdit extends BaseLinkEdit {
                 constraintChecker.addException(new ConstraintViolatedException.LinkAlreadyExists(constraint, node1, node2));
             }
         }
-        constraintChecker.checkConstraint(MaxNumParents.class, constraint -> {
-            if (this.isDirected()) {
-                Node node2 = probNet.getNode(this.getVariableTo());
-                int numParents = probNet.getNumParents(node2);
-                if (numParents >= constraint.getMaxNumParents()) {
-                    constraintChecker.addException(new ConstraintViolatedException.NodeCannotHaveMoreParents(constraint, node2, numParents));
-                }
-            }
-        });
-        if (probNet.getConstraintOfClass(NoBackwardLink.class) instanceof NoBackwardLink constraint) {
-            if (!NoBackwardLink.allowedLink(this.getVariableFrom(), this.getVariableTo())) {
-                constraintChecker.addException(new ConstraintViolatedException.CannotAddLinkToAPreviousTimeSlice(constraint, this.getVariableFrom(), this.getVariableTo()));
-            }
-        }
         if (this.isDirected()
                 && probNet.getConstraintOfClass(EveryCycleHasAnEvent.class) instanceof EveryCycleHasAnEvent constraint) {
             Node node1 = probNet.getNode(this.getVariableFrom());
@@ -126,31 +107,6 @@ public final class AddLinkEdit extends BaseLinkEdit {
             boolean directed = this.isDirected();
             constraint.checkLink(this.getProbNet(), constraintChecker, node1, node2, directed);
         }
-        if (probNet.getConstraintOfClass(NoUtilityParent.class) instanceof NoUtilityParent constraint) {
-            Node node1 = this.getNodeFrom();
-            Node node2 = this.getNodeTo();
-            if (node1.getNodeType() == NodeType.UTILITY && node2.getNodeType() != NodeType.UTILITY) {
-                constraintChecker.addException(new ConstraintViolatedException.CannotHaveUtilityParent(constraint, node2, node1));
-            }
-        }
-        if (probNet.getConstraintOfClass(OnlyDirectedLinks.class) instanceof OnlyDirectedLinks constraint) {
-            if (!this.isDirected()) {
-                constraintChecker.addException(new ConstraintViolatedException.OnlyDirectedLinksAllowed(constraint, this.nodeFrom, List.of(this.nodeTo)));
-            }
-        }
-        if (probNet.getConstraintOfClass(OnlyUndirectedLinks.class) instanceof OnlyUndirectedLinks constraint) {
-            if (this.isDirected()) {
-                constraintChecker.addException(new ConstraintViolatedException.OnlyUndirectedLinksCannotHaveChildren(constraint, nodeFrom, List.of(nodeTo)));
-            }
-        }
-        if (probNet.getConstraintOfClass(OnlySelfLoopsWithEventAndChanceNodes.class) instanceof OnlySelfLoopsWithEventAndChanceNodes constraint) {
-            Variable originVariable = this.getVariableFrom();
-            Variable destinationVariable = this.getVariableTo();
-            if ((originVariable.equals(destinationVariable)) && ( (probNet.getNode(originVariable).getNodeType() != NodeType.EVENT) && (probNet.getNode(originVariable).getNodeType() != NodeType.CHANCE ) )){
-                constraintChecker.addException(new ConstraintViolatedException.OnlySelfLoopsWithEventAndChanceNodesException(constraint, this.getNodeFrom()));
-            }
-        }
-        
         if (probNet.getConstraintOfClass(ModelNetworkConstraint.class) instanceof ModelNetworkConstraint constraint
                 && !constraint.isLinkAdditionAllowed() && !constraint.canEditBeDone(this)) {
             constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowAddingLink(constraint, this.getVariableFrom(), this.getVariableTo()));
