@@ -9,7 +9,6 @@
     <Localization class="org.openmarkov.gui.action.ICITablePotentialValueEdit" value="ICI Table potential value edit"/>
     <Localization class="org.openmarkov.gui.action.ImposePolicyEdit"
                   value="Impose policy {newPolicy} on {decisionNode}. Last policy was {lastPolicy}"/>
-    <Localization class="org.openmarkov.gui.action.LinkRestrictionPotentialValueEdit" value="Restrict link {link}"/>
     <Localization class="org.openmarkov.gui.action.MoveNodeEdit"
                   value="Movements: {movements}"/>
     <Localization class="org.openmarkov.gui.action.NodeDecisionCriteriaEdit"
@@ -28,8 +27,6 @@
                   value="Remove link restrictions of: {link}"/>
     <Localization class="org.openmarkov.gui.action.RemoveSelectedEdit"
                   value="Remove nodes: {nodesToRemove}\nRemove links: {linksToRemove};"/>
-    <Localization class="org.openmarkov.gui.action.RevelationIntervalEdit"
-                  value="Edit revelation interval from link {link} with action {stateAction}"/>
     <Localization class="org.openmarkov.gui.action.TablePotentialValueEdit"
                   value="Change potential for {node} from {oldPotential} to {newPotential}"/>
     <Localization class="org.openmarkov.gui.exception.BinomialPotentialWrongValueException$NValuesIsWrong"

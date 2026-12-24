@@ -33,6 +33,7 @@
                   value="Change unit from {oldUnit} to {newUnit} for decision criteria {criterion}"/>
     <Localization class="org.openmarkov.core.action.core.ICIPotentialEdit"
                   value="Edit ICI Potential {potential} for {variable}"/>
+    <Localization class="org.openmarkov.core.action.core.LinkRestrictionPotentialValueEdit" value="Restrict link {link}"/>
     <Localization class="org.openmarkov.core.action.core.MulticriteriaEdit"
                   value="Edit decision criteria\n{oldDecisionCriteria}\n with options {oldMulticriteriaOptions} to new decision criteria {newDecisionCriteria}\n with options {newMulticriteriaOptions}"/>
     <Localization class="org.openmarkov.core.action.core.NetworkAgentEdit"
@@ -69,6 +70,8 @@
                   value="Remove policy of node {node}. Previous policy was {oldPotentials}"/>
     <Localization class="org.openmarkov.core.action.core.RemovePotentialsEdit"
                   value="Remove potentials: {potentialsToDelete}"/>
+    <Localization class="org.openmarkov.core.action.core.RevelationIntervalEdit"
+                  value="Edit revelation interval from link {link} with action {stateAction}"/>
     <Localization class="org.openmarkov.core.action.core.RevelationStateEdit"
                   value="Add or remove revealing state {newState} from link {link}. If it is add, this text should show true: {selected}"/>
     <Localization class="org.openmarkov.core.action.core.SetPotentialEdit"

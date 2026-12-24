@@ -6,6 +6,7 @@
  */
 package org.openmarkov.gui.action;
 
+import org.openmarkov.core.action.core.RevelationIntervalEdit;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;

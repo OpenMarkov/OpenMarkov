@@ -6,6 +6,7 @@
  */
 package org.openmarkov.gui.action;
 
+import org.openmarkov.core.action.core.LinkRestrictionPotentialValueEdit;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
 import org.openmarkov.core.action.core.RevelationStateEdit;
@@ -15,7 +16,6 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.model.network.type.NetworkType;
 
@@ -56,7 +56,7 @@ class ARedoneLinkKeepsItsRestrictionAndItsRevelationTest {
     }
 
     @Test void theRestrictionIsWrittenInTheLinkOfTheNetwork() throws Exception {
-        Link<Node> link = drawTheLinkIn(BayesianNetworkType.getUniqueInstance());
+        Link<Node> link = drawTheLinkIn(DecisionAnalysisNetworkType.getUniqueInstance());
         LinkOperations.initializesRestrictionsPotential(link);
         // A = a1 is incompatible with B = b2: column 1, row 1
         new LinkRestrictionPotentialValueEdit(link, 0, 1, 1).executeEdit();

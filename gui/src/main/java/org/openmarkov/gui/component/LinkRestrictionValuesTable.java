@@ -14,7 +14,7 @@ import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
-import org.openmarkov.gui.action.LinkRestrictionPotentialValueEdit;
+import org.openmarkov.core.action.core.LinkRestrictionPotentialValueEdit;
 
 
 /**

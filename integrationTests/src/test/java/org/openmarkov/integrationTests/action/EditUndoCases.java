@@ -70,6 +70,8 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDQuestion;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
+import org.openmarkov.core.model.network.type.NetworkType;
+import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.model.network.type.DECPOMDPType;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.model.network.type.InfluenceDiagramType;
@@ -280,7 +282,7 @@ final class EditUndoCases {
             return new RemovePolicyEdit(decision);
         }));
         cases.add(passes(RevelationStateEdit.class, "declaring a state that reveals a link", () -> {
-            ProbNet net = bayesianNetwork();
+            ProbNet net = decisionAnalysisNetwork();
             Node from = net.getNode("A");
             Node to = net.getNode("C");
             return new RevelationStateEdit(net.getLink(from, to, true),
@@ -337,7 +339,16 @@ final class EditUndoCases {
      * A → C ← B, with the default potentials.
      */
     static ProbNet bayesianNetwork() throws Exception {
-        ProbNet net = new ProbNet(BayesianNetworkType.getUniqueInstance());
+        return threeChanceNodes(BayesianNetworkType.getUniqueInstance());
+    }
+
+    /** The nodes and links of {@link #bayesianNetwork()} in a network whose links admit restrictions and revelation. */
+    static ProbNet decisionAnalysisNetwork() throws Exception {
+        return threeChanceNodes(DecisionAnalysisNetworkType.getUniqueInstance());
+    }
+
+    private static ProbNet threeChanceNodes(NetworkType networkType) throws Exception {
+        ProbNet net = new ProbNet(networkType);
         net.setName("undo");
         new AddNodeEdit(net, new Variable("A", 2), NodeType.CHANCE, null).executeEdit();
         new SetPotentialEdit(net.getNode(net.getVariable("A")), PotentialUtils.generateDefaultPotential(net.getNode(net.getVariable("A")))).executeEdit();

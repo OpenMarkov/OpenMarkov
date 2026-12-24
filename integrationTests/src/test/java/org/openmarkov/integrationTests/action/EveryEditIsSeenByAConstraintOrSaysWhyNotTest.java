@@ -102,9 +102,6 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
 
     /** Edits that can break a constraint and that nothing checks. When one is corrected it leaves this list. */
     private static final Map<String, String> PENDING = Map.ofEntries(
-            entry("LinkRestrictionPotentialValueEdit", "NoLinkRestriction: only the disabled menu item prevents it"),
-            entry("RevelationStateEdit", "NoRevelationArc: only the disabled menu item prevents it"),
-            entry("RevelationIntervalEdit", "NoRevelationArc: only the disabled menu item prevents it"),
             entry("OrientLinkEdit", "NoCycle, MaxNumParents and other constraints on links; only PC learning uses it"),
             entry("COrientLinksEdit", "as OrientLinkEdit, which it executes; only PC learning uses it"),
             entry("RemoveMarkovNetNodeEdit", "adds links between the neighbours; only Hugin propagation uses it, on "

@@ -13,7 +13,7 @@ import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.PartitionedInterval;
 import org.openmarkov.core.testTags.TestSpeed;
-import org.openmarkov.gui.action.RevelationIntervalEdit;
+import org.openmarkov.core.action.core.RevelationIntervalEdit;
 
 import javax.swing.JButton;
 

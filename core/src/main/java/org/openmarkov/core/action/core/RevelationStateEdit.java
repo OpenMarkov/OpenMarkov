@@ -44,6 +44,19 @@ import org.openmarkov.core.model.network.State;
 
 	}
 	
+	public Node getFrom() {
+		return from;
+	}
+
+	public Node getTo() {
+		return to;
+	}
+
+	/** Returns whether this edit adds the state to those that reveal, rather than removing it. */
+	public boolean addsTheState() {
+		return selected;
+	}
+
 	@Override protected void doEdit() {
 		if (selected) {
 			link().addRevealingState(newState);

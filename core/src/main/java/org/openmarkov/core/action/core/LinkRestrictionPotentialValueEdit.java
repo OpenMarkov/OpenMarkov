@@ -5,7 +5,7 @@
  * WITHOUT WARRANTIES OF ANY KIND.
  */
 
-package org.openmarkov.gui.action;
+package org.openmarkov.core.action.core;
 
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.graph.Link;
@@ -70,6 +70,14 @@ public class LinkRestrictionPotentialValueEdit extends PNEdit {
 		TablePotential restrictions = link.getRestrictionsPotential();
 		int[] offsets = restrictions.getOffsets();
 		this.oldValue = (int) restrictions.getValues()[stateIndex1() * offsets[0] + stateIndex2() * offsets[1]];
+	}
+
+	public Node getFrom() {
+		return node1;
+	}
+
+	public Node getTo() {
+		return node2;
 	}
 
 	/** @return the link of the network, which may be another object than the one this edit was made with */

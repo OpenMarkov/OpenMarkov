@@ -5,7 +5,7 @@
  * WITHOUT WARRANTIES OF ANY KIND.
  */
 
-package org.openmarkov.gui.action;
+package org.openmarkov.core.action.core;
 
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.StateAction;
@@ -75,6 +75,18 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 		this.isLower = isLower;
 	}
 	
+	public Node getFrom() {
+		return from;
+	}
+
+	public Node getTo() {
+		return to;
+	}
+
+	public StateAction getStateAction() {
+		return stateAction;
+	}
+
 	@Override protected void doEdit() {
 
 		switch (stateAction) {

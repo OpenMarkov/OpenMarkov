@@ -16,7 +16,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.type.BayesianNetworkType;
+import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.gui.component.ValuesTable;
 import org.openmarkov.gui.configuration.UserPreference;
 
@@ -46,7 +46,7 @@ class MarkingAPairAsIncompatibleCanBeUndoneTest {
     private Link<Node> link;
 
     @BeforeEach void theLinkOfAsia() {
-        probNet = new ProbNet(BayesianNetworkType.getUniqueInstance());
+        probNet = new ProbNet(DecisionAnalysisNetworkType.getUniqueInstance());
         Variable visit = new Variable("VisitToAsia", "no", "yes");
         Variable tb = new Variable("Tuberculosis", "no", "yes");
         visitToAsia = probNet.addNode(visit, NodeType.CHANCE);

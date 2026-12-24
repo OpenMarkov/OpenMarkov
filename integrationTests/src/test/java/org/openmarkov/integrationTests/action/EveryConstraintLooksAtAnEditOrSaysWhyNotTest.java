@@ -43,10 +43,7 @@ class EveryConstraintLooksAtAnEditOrSaysWhyNotTest {
             entry("ValidName", "no network has this constraint"));
 
     /** Constraints that an edit can break and that do not look at it. When one is corrected it leaves this list. */
-    private static final Map<String, String> PENDING = Map.ofEntries(
-            entry("NoLinkRestriction", "LinkRestrictionPotentialValueEdit: only the disabled menu item prevents it"),
-            entry("NoRevelationArc", "RevelationStateEdit and RevelationIntervalEdit: only the disabled menu item "
-                                     + "prevents them"));
+    private static final Map<String, String> PENDING = Map.ofEntries();
 
     private static final Set<String> constraints = new TreeSet<>();
     private static final Set<String> withCheckEdit = new TreeSet<>();

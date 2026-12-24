@@ -17,7 +17,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
-import org.openmarkov.gui.action.RevelationIntervalEdit;
+import org.openmarkov.core.action.core.RevelationIntervalEdit;
 
 import javax.swing.JButton;
 import java.awt.Component;

@@ -38,7 +38,7 @@ import org.openmarkov.gui.action.ChangeNodeTypeEdit;
 import org.openmarkov.gui.action.EventTablePotentialValueEdit;
 import org.openmarkov.gui.action.ICITablePotentialValueEdit;
 import org.openmarkov.gui.action.ImposePolicyEdit;
-import org.openmarkov.gui.action.LinkRestrictionPotentialValueEdit;
+import org.openmarkov.core.action.core.LinkRestrictionPotentialValueEdit;
 import org.openmarkov.gui.action.MoveNodeEdit;
 import org.openmarkov.core.action.core.NetworkAgentEdit;
 import org.openmarkov.core.action.core.NodeAgentEdit;
@@ -49,7 +49,7 @@ import org.openmarkov.gui.action.PartitionedIntervalEdit;
 import org.openmarkov.gui.action.PasteEdit;
 import org.openmarkov.gui.action.RemoveLinkRestrictionEdit;
 import org.openmarkov.gui.action.RemoveSelectedEdit;
-import org.openmarkov.gui.action.RevelationIntervalEdit;
+import org.openmarkov.core.action.core.RevelationIntervalEdit;
 import org.openmarkov.gui.action.TablePotentialValueEdit;
 import org.openmarkov.gui.window.edition.SelectedContent;
 import org.openmarkov.gui.graphic.VisualNetwork;
@@ -293,7 +293,7 @@ final class GuiEditUndoCases {
 
     /** The link A → C of the Bayesian network of the cases, with a table of restrictions that forbids nothing. */
     private static Link<Node> linkWithRestrictions() throws Exception {
-        ProbNet net = EditUndoCases.bayesianNetwork();
+        ProbNet net = EditUndoCases.decisionAnalysisNetwork();
         Link<Node> link = net.getLink(net.getNode("A"), net.getNode("C"), true);
         LinkOperations.initializesRestrictionsPotential(link);
         return link;
