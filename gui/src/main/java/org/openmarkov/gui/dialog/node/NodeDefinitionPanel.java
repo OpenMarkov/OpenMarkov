@@ -15,7 +15,7 @@ import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.*;
 import org.openmarkov.gui.action.ChangeNodeTypeEdit;
-import org.openmarkov.gui.action.NodeAgentEdit;
+import org.openmarkov.core.action.core.NodeAgentEdit;
 import org.openmarkov.gui.action.NodeDecisionCriteriaEdit;
 import org.openmarkov.gui.commonComponents.JComboBoxFunctionRender;
 import org.openmarkov.gui.dialog.CommentListener;
@@ -148,15 +148,10 @@ public final class NodeDefinitionPanel extends JPanel
         this.newNode = true;
         this.node = node;
         initialize();
-        if (node.getProbNet().getAgents() != null) {
-            getJComboBoxNetworkAgents().setEnabled(true);
-            getJComboBoxNetworkAgents().setVisible(true);
-            getJLabelNetworkAgents().setVisible(true);
-        } else if (node.getProbNet().getAgents() == null) {
-            getJComboBoxNetworkAgents().setEnabled(false);
-            getJComboBoxNetworkAgents().setVisible(false);
-            getJLabelNetworkAgents().setVisible(false);
-        }
+        boolean admitsAgents = node.getProbNet().isMultiagent() && node.getProbNet().getAgents() != null;
+        getJComboBoxNetworkAgents().setEnabled(admitsAgents);
+        getJComboBoxNetworkAgents().setVisible(admitsAgents);
+        getJLabelNetworkAgents().setVisible(admitsAgents);
         // Check if the network has associated Only
         // AtemporalVariablesConstranint
         if (node.getProbNet().variablesCouldBeTemporal()) {

@@ -13,7 +13,7 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.StringWithProperties;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.type.InfluenceDiagramType;
+import org.openmarkov.core.model.network.type.DECPOMDPType;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.component.OMJTable;
 
@@ -61,10 +61,11 @@ class AnAgentKeepsItsNameWhenTheNewOneIsTakenTest {
     }
 
     @BeforeEach void aDoctorAndAPatientWhoDecides() throws Exception {
-        net = new ProbNet(InfluenceDiagramType.getUniqueInstance());
+        net = new ProbNet(DECPOMDPType.getUniqueInstance());
         StringWithProperties patient = new StringWithProperties("Patient");
         net.setAgents(new ArrayList<>(List.of(new StringWithProperties("Doctor"), patient)));
         decisionOfThePatient = new Variable("D", "no", "yes");
+        decisionOfThePatient.setTimeSlice(0);
         decisionOfThePatient.setAgent(patient);
         net.addNode(decisionOfThePatient, NodeType.DECISION);
         SwingUtilities.invokeAndWait(() -> panel = new WatchedPanel(net));

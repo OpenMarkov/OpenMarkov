@@ -5,7 +5,7 @@
  * WITHOUT WARRANTIES OF ANY KIND.
  */
 
-package org.openmarkov.gui.action;
+package org.openmarkov.core.action.core;
 
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.StateAction;
@@ -40,6 +40,20 @@ import org.openmarkov.core.model.network.ProbNet;
 		this.dataTable = dataTable;
 	}
 	
+	public StateAction getStateAction() {
+		return stateAction;
+	}
+
+	/** Returns whether the network will have some agent once this edit is done. */
+	public boolean leavesAgents() {
+		return switch (stateAction) {
+			case ADD -> true;
+			case REMOVE -> probNet.getAgents() != null && probNet.getAgents().stream()
+					.anyMatch(agent -> !agent.getString().equals(agentName));
+			default -> dataTable.length > 0;
+		};
+	}
+
 	@Override protected void doEdit() {
 		probNet.modifyAgent(stateAction,agentName,dataTable);
 

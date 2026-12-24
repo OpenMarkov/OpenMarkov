@@ -30,14 +30,18 @@ public class NetworkAgentsPanel extends JPanel {
 	private ProbNet probNet;
     
     /**
-	 * Constructor. If the probNet has a list of agents, even an empty one, the panel is activated
+	 * Constructor. If the probNet admits agents and has a list of them, even an empty one, the panel is activated
 	 */
 	public NetworkAgentsPanel(ProbNet probNet) {
 		this.setName("NetworkAgentsPanel");
 		this.probNet = probNet;
-		if(probNet.getAgents() != null) {
+		if(admitsAgents(probNet)) {
 			initialize();			
 		}
+	}
+
+	private static boolean admitsAgents(ProbNet probNet) {
+		return probNet.isMultiagent() && probNet.getAgents() != null;
 	}
 
 	/**
@@ -88,12 +92,12 @@ public class NetworkAgentsPanel extends JPanel {
 	 * Empties the panel and, if {@code probNet} has a list of agents, fills it again for that network. The dialog
 	 * calls it to know whether to show this tab.
 	 *
-	 * @return whether the panel applies to {@code probNet}, that is, whether the network has a list of agents
+	 * @return whether the panel applies to {@code probNet}, that is, whether the network admits agents and has a list of them
 	 */
 	public boolean update(ProbNet probNet) {
 		this.probNet = probNet;
 		this.reset();
-		boolean isUsable = probNet.getAgents() != null;
+		boolean isUsable = admitsAgents(probNet);
 		if(isUsable) {
 			initialize();
 		}

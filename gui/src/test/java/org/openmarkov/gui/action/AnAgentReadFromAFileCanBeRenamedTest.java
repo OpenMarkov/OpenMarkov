@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.openmarkov.core.action.base.StateAction;
+import org.openmarkov.core.action.core.NetworkAgentEdit;
 import org.openmarkov.core.io.format.annotation.FormatManager;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;

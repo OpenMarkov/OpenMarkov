@@ -99,9 +99,6 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
 
     /** Edits that can break a constraint and that nothing checks. When one is corrected it leaves this list. */
     private static final Map<String, String> PENDING = Map.ofEntries(
-            entry("NetworkAgentEdit", "OnlyOneAgent: the window offers the agents when the network has a list of "
-                                      + "agents, whatever its constraints"),
-            entry("NodeAgentEdit", "OnlyOneAgent: as NetworkAgentEdit"),
             entry("RemoveNodeEdit", "UtilityNodes: the last utility node of an MDP can be removed"),
             entry("CRemoveNodeEdit", "UtilityNodes: it executes RemoveNodeEdit"),
             entry("RemoveSelectedEdit", "UtilityNodes: it executes CRemoveNodeEdit"),

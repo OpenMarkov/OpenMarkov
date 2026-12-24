@@ -35,12 +35,16 @@
                   value="Edit ICI Potential {potential} for {variable}"/>
     <Localization class="org.openmarkov.core.action.core.MulticriteriaEdit"
                   value="Edit decision criteria\n{oldDecisionCriteria}\n with options {oldMulticriteriaOptions} to new decision criteria {newDecisionCriteria}\n with options {newMulticriteriaOptions}"/>
+    <Localization class="org.openmarkov.core.action.core.NetworkAgentEdit"
+                  value="Edit agent {agentName} with action {stateAction}"/>
     <Localization class="org.openmarkov.core.action.core.NetworkCommentEdit"
                   value="Change comment\nOriginal comment: {currentComment}\n\nnew comment{newComment}"/>
     <Localization class="org.openmarkov.core.action.core.NetworkCurrencyEdit"
                   value="Change the currency of the network to {code} ({symbol})"/>
     <Localization class="org.openmarkov.core.action.core.NetworkDefaultStatesEdit"
                   value="Change default states from {currentDefaultStates} to {newDefaultStates}"/>
+    <Localization class="org.openmarkov.core.action.core.NodeAgentEdit"
+                  value="Replace agent for {node} from {currentAgent} to {newAgent}"/>
     <Localization class="org.openmarkov.core.action.core.NodeAlwaysObservedEdit"
                   value="Change always observed from {lastAlwaysObserved} to {newAlwaysObserved} for {node}"/>
     <Localization class="org.openmarkov.core.action.core.NodeBaseNameEdit"

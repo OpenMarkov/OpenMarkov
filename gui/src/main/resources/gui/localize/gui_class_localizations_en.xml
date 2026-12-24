@@ -12,10 +12,6 @@
     <Localization class="org.openmarkov.gui.action.LinkRestrictionPotentialValueEdit" value="Restrict link {link}"/>
     <Localization class="org.openmarkov.gui.action.MoveNodeEdit"
                   value="Movements: {movements}"/>
-    <Localization class="org.openmarkov.gui.action.NetworkAgentEdit"
-                  value="Edit agent {agentName} with action {stateAction}"/>
-    <Localization class="org.openmarkov.gui.action.NodeAgentEdit"
-                  value="Replace agent for {node} from {currentAgent} to {newAgent}"/>
     <Localization class="org.openmarkov.gui.action.NodeDecisionCriteriaEdit"
                   value="Replace decision criteria for {node} from {currentDecisionCriteria} to {newDecisionCriteria}"/>
     <Localization class="org.openmarkov.gui.action.NodePartitionedIntervalEdit"

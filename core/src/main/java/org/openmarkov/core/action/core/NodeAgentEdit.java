@@ -4,7 +4,7 @@
  * this code is distributed on an "AS IS" basis,
  * WITHOUT WARRANTIES OF ANY KIND.
  */
-package org.openmarkov.gui.action;
+package org.openmarkov.core.action.core;
 
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.network.Node;
@@ -34,6 +34,15 @@ import org.openmarkov.core.model.network.StringWithProperties;
 		this.newAgent = agent;
 	}
 	
+	public Node getNode() {
+		return node;
+	}
+
+	/** Returns the agent the node will have; {@code null} if it is left without one. */
+	public StringWithProperties getNewAgent() {
+		return newAgent;
+	}
+
 	@Override protected void doEdit() {
 		node.getVariable().setAgent(newAgent);
 	}

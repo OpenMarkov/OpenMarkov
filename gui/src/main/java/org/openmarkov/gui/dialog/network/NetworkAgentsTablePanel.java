@@ -13,7 +13,7 @@ import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.StringWithProperties;
-import org.openmarkov.gui.action.NetworkAgentEdit;
+import org.openmarkov.core.action.core.NetworkAgentEdit;
 import org.openmarkov.gui.exception.AlreadyExistingAgentException;
 
 import javax.swing.JOptionPane;
