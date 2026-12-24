@@ -19,6 +19,7 @@ import java.util.List;
 
 /**
  * Constraint that requires every chance node to have a potential whose first variable is the variable of the node.
+ * It describes a finished network: it is checked on the whole network, not on each edit.
  */
 public class AllChanceVariablesHaveChancePotentials extends PNConstraint {
     

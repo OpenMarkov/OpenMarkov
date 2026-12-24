@@ -20,7 +20,7 @@ import java.util.List;
 
 /**
  * Constraint that requires at least one utility node, and as many potentials whose first variable has a decision
- * criterion as utility nodes.
+ * criterion as utility nodes. It describes a finished network: it is checked on the whole network, not on each edit.
  */
 public class UtilityNodes
 		extends PNConstraint {

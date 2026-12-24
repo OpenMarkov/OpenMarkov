@@ -82,10 +82,13 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
             entry("OtherPropertyEdit", "an additional property"));
 
     /**
-     * Edits that change the potential or the criterion of a node. They cannot leave a node with two potentials;
-     * whether they can break the two constraints on potentials that only an MDP has is not decided.
+     * Edits that can only break one of the two constraints that describe a finished network, which no edit is
+     * checked against: UtilityNodes and AllChanceVariablesHaveChancePotentials.
      */
-    private static final Map<String, String> POTENTIALS_NOT_DECIDED_FOR_MDP = Map.ofEntries(
+    private static final Map<String, String> BREAKS_ONLY_A_RULE_OF_A_FINISHED_NETWORK = Map.ofEntries(
+            entry("RemoveNodeEdit", "can remove the last utility node"),
+            entry("CRemoveNodeEdit", "executes RemoveNodeEdit"),
+            entry("RemoveSelectedEdit", "executes CRemoveNodeEdit"),
             entry("SetPotentialEdit", "replaces the potentials of a node by one or by none"),
             entry("RemovePolicyEdit", "removes the potential of a decision node"),
             entry("SetPotentialVariablesEdit", "reorders the variables of a potential"),
@@ -99,9 +102,6 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
 
     /** Edits that can break a constraint and that nothing checks. When one is corrected it leaves this list. */
     private static final Map<String, String> PENDING = Map.ofEntries(
-            entry("RemoveNodeEdit", "UtilityNodes: the last utility node of an MDP can be removed"),
-            entry("CRemoveNodeEdit", "UtilityNodes: it executes RemoveNodeEdit"),
-            entry("RemoveSelectedEdit", "UtilityNodes: it executes CRemoveNodeEdit"),
             entry("LinkRestrictionPotentialValueEdit", "NoLinkRestriction: only the disabled menu item prevents it"),
             entry("RevelationStateEdit", "NoRevelationArc: only the disabled menu item prevents it"),
             entry("RevelationIntervalEdit", "NoRevelationArc: only the disabled menu item prevents it"),
@@ -144,7 +144,7 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
         Set<String> listed = new TreeSet<>();
         listed.addAll(CHECKED_IN_ANOTHER_WAY.keySet());
         listed.addAll(BREAKS_NO_CONSTRAINT.keySet());
-        listed.addAll(POTENTIALS_NOT_DECIDED_FOR_MDP.keySet());
+        listed.addAll(BREAKS_ONLY_A_RULE_OF_A_FINISHED_NETWORK.keySet());
         listed.addAll(PENDING.keySet());
         return listed;
     }
@@ -178,7 +178,7 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
 
     @Test void noEditIsInTwoLists() {
         int entries = CHECKED_IN_ANOTHER_WAY.size() + BREAKS_NO_CONSTRAINT.size()
-                      + POTENTIALS_NOT_DECIDED_FOR_MDP.size() + PENDING.size();
+                      + BREAKS_ONLY_A_RULE_OF_A_FINISHED_NETWORK.size() + PENDING.size();
 
         assertEquals(entries, listed().size());
     }
