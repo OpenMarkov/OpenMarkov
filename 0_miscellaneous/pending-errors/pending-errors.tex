@@ -438,7 +438,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{789 errores}; 645 de ellos son defectos nuevos: 169 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas y 5 al repasar qué ediciones puede romper cada restricción. \textbf{88} necesitan antes una decisión del equipo. Por esfuerzo estimado: 710 pequeños, 67 medios y 1 grandes.
-De los 789, 664 están ya corregidos y 2 están cerrados sin arreglo.
+De los 789, 666 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -607,8 +607,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:484]{484} & \textcolor{corregidoverde}{\textbf{Corregido en parte}} · Un suceso con padres se puede marcar como suceso inicial, y la red deja de cumplir sus restricciones & \texttt{core} & S \hfill No\\
 \hyperref[err:645]{645} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un enlace sin dirección cierra un ciclo o no según el orden en que se eligen sus nodos & \texttt{core} & S \hfill No\\
 \hyperref[err:787]{787} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cambiar el intervalo de tiempo de un nodo deja un enlace hacia atrás en el tiempo & \texttt{core} & S \hfill No\\
-\hyperref[err:788]{788} & «Absorb node» puede dejar dos variables con el mismo nombre & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
-\hyperref[err:789]{789} & Se pueden añadir agentes a una red que no los admite & \texttt{gui}, \texttt{core} & S \hfill No\\
+\hyperref[err:788]{788} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Absorb node» puede dejar dos variables con el mismo nombre & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:789]{789} & \textcolor{corregidoverde}{\textbf{Corregido}} · Se pueden añadir agentes a una red que no los admite & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:790]{790} & Una red MDP incumple sus dos restricciones propias desde que se crea, y ninguna edición las mira & \texttt{core} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:791]{791} & \textcolor{corregidoverde}{\textbf{Corregido}} · Donde solo se admiten variables numéricas, una variable se puede pasar a otro tipo & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:inferencia}.\ Evidencia, inferencia y variables numéricas}}\\
@@ -7239,9 +7239,9 @@ Prueba: con «X [0]» → «Y [1]», pasar «X» al intervalo 2 se rechaza y pas
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{787}
-\subsection[«Absorb node» puede dejar dos variables con el mismo nombre]{«Absorb node» sobre un nodo con varios hijos de utilidad crea un nodo con los nombres de los hijos unidos por « + », sin mirar si la red ya tiene una variable con ese nombre}\label{err:788}
+\subsection[«Absorb node» puede dejar dos variables con el mismo nombre]{\textcolor{corregidoverde}{[Corregido]} «Absorb node» sobre un nodo con varios hijos de utilidad crea un nodo con los nombres de los hijos unidos por « + », sin mirar si la red ya tiene una variable con ese nombre}\label{err:788}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{6715d043} (24-12-2026). Se decidió no rechazar la absorción: cuando la red ya tiene una variable con el nombre del nodo que junta las utilidades, el nodo nuevo recibe apóstrofos detrás del nombre hasta que queda libre («U1 + U2'»), como el nodo que se pega. Prueba: \texttt{Absorbing\allowbreak{}ANode\allowbreak{}Does\allowbreak{}Not\allowbreak{}Repeat\allowbreak{}AName\allowbreak{}Test}
 \fichakey{Módulo}core
 \fichakey{Paquete}org.openmarkov.core.action.core
 \fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/core/AbsorbNodeEdit.java:71-102} \newline \path{gui/src/main/java/org/openmarkov/gui/menutoolbar/menu/NodeContextualMenu.java:350-356}
@@ -7268,9 +7268,9 @@ Prueba: con un nodo «U1 + U2» en la red, absorber «X» no deja dos variables 
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{788}
-\subsection[Se pueden añadir agentes a una red que no los admite]{Las pestañas y el desplegable de agentes se ofrecen cuando la red tiene una lista de agentes, aunque su tipo no los admita: añadir un agente o asignarlo a un nodo se acepta y la red deja de cumplir \texttt{Only\allowbreak{}One\allowbreak{}Agent}}\label{err:789}
+\subsection[Se pueden añadir agentes a una red que no los admite]{\textcolor{corregidoverde}{[Corregido]} Las pestañas y el desplegable de agentes se ofrecen cuando la red tiene una lista de agentes, aunque su tipo no los admita: añadir un agente o asignarlo a un nodo se acepta y la red deja de cumplir \texttt{Only\allowbreak{}One\allowbreak{}Agent}}\label{err:789}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{158110e3} (24-12-2026): \texttt{Only\allowbreak{}One\allowbreak{}Agent.\allowbreak{}check\allowbreak{}Edit} mira también las dos ediciones de agentes, que pasan de \texttt{gui} a \texttt{core}: añadir o renombrar un agente de la red y asignar un agente a un nodo se rechazan; quitarlos se acepta. Las propiedades de la red y las del nodo enseñan los agentes solo cuando el tipo de red los admite. La parte de la ventana no se ha probado en la ventana. Prueba: \texttt{An\allowbreak{}Agent\allowbreak{}Is\allowbreak{}Added\allowbreak{}Only\allowbreak{}Where\allowbreak{}Agents\allowbreak{}Are\allowbreak{}Admitted\allowbreak{}Test}
 \fichakey{Módulo}gui, core
 \fichakey{Paquete}org.openmarkov.gui.action; org.openmarkov.core.model.network.constraint
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/action/NetworkAgentEdit.java:44} \newline \path{gui/src/main/java/org/openmarkov/gui/action/NodeAgentEdit.java:38} \newline \path{core/src/main/java/org/openmarkov/core/model/network/constraint/OnlyOneAgent.java} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/network/NetworkAgentsPanel.java:38} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:151-159} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/network/NetworkAgentsTablePanel.java:113}
