@@ -8,6 +8,8 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
+import org.openmarkov.core.action.base.PNEdit;
+import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
@@ -61,6 +63,13 @@ public class NoAlwaysObservedDescendantOfDecision
     
     private static boolean isReachable(GraphNetwork network, Node node1, Node node2) {
         return network.existsPath(node1, node2, true, Collections.emptyList());
+    }
+    
+    /** Refuses a new directed link that would put an always observed node below a decision. */
+    @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
+        if (edit instanceof AddLinkEdit addLink && addLink.isDirected()) {
+            checkLink(edit.getProbNet(), constraintChecker, addLink.getNodeFrom(), addLink.getNodeTo());
+        }
     }
     
 }

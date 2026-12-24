@@ -8,6 +8,8 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
+import org.openmarkov.core.action.base.PNEdit;
+import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
@@ -67,4 +69,13 @@ public class EveryCycleHasAnEvent extends PNConstraint {
     private static boolean isEvent(Node node) {
         return node.getNodeType() == NodeType.EVENT;
     }
+    
+    /** Refuses a new directed link that closes a cycle with no event node. */
+    @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
+        if (edit instanceof AddLinkEdit addLink && addLink.isDirected()
+                && closesACycleWithoutEvents(edit.getProbNet(), addLink.getNodeFrom(), addLink.getNodeTo(), null, null)) {
+            constraintChecker.addException(new ConstraintViolatedException.CycleWithoutAnEvent(this, addLink.getNodeFrom(), addLink.getNodeTo()));
+        }
+    }
+    
 }

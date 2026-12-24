@@ -60,7 +60,7 @@ class ALinkDoesNotPutAnAlwaysObservedVariableBelowADecisionTest {
 
     private List<ConstraintViolatedException> refusals(Node from, Node to) {
         ConstraintChecker checker = new ConstraintChecker(net);
-        link(from, to).checkConstraintsWillBeMet(checker);
+        link(from, to).checkConstraints(checker);
         return checker.getViolations();
     }
 

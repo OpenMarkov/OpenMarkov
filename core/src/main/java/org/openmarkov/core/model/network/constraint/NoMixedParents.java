@@ -8,6 +8,8 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
+import org.openmarkov.core.action.base.PNEdit;
+import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Node;
@@ -77,6 +79,16 @@ public class NoMixedParents extends PNConstraint {
         NodeType parentNodeType = parent.getNodeType();
         boolean metCondition = parentNodeType == NodeType.UTILITY || parentNodeType == NodeType.CHANCE || parentNodeType == NodeType.DECISION;
         return metCondition;
+    }
+    
+    /** Refuses a new directed link into a utility node whose parents would break this constraint with the new one. */
+    @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
+        if (edit instanceof AddLinkEdit addLink && addLink.isDirected()) {
+            Node child = addLink.getNodeTo();
+            List<Node> parents = new ArrayList<>(child.getParents());
+            parents.add(addLink.getNodeFrom());
+            checkParents(child, parents, constraintChecker);
+        }
     }
     
 }

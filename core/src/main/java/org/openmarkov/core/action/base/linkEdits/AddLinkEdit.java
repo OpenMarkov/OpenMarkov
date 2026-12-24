@@ -7,19 +7,11 @@
 
 package org.openmarkov.core.action.base.linkEdits;
 
-import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.constraint.DistinctLinks;
-import org.openmarkov.core.model.network.constraint.EveryCycleHasAnEvent;
-import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
-import org.openmarkov.core.model.network.constraint.NoAlwaysObservedDescendantOfDecision;
-import org.openmarkov.core.model.network.constraint.NoMixedParents;
-import org.openmarkov.core.model.network.constraint.NoMultipleLinks;
 import org.openmarkov.core.model.network.constraint.OnlySelfLoopsWithEventAndChanceNodes;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
@@ -70,52 +62,6 @@ public final class AddLinkEdit extends BaseLinkEdit {
         this.updatePotentials = true;
         this.isDirected = isDirected;
         this.link = null;
-    }
-    
-    @Override
-    public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
-        if (probNet.getConstraintOfClass(DistinctLinks.class) instanceof DistinctLinks constraint) {
-            Node node1 = probNet.getNode(this.getVariableFrom());
-            Node node2 = probNet.getNode(this.getVariableTo());
-            boolean directed = this.isDirected();
-            if (!DistinctLinks.checkLink(probNet, node1, node2, directed)) {
-                constraintChecker.addException(new ConstraintViolatedException.LinkAlreadyExists(constraint, node1, node2));
-            }
-        }
-        if (this.isDirected()
-                && probNet.getConstraintOfClass(EveryCycleHasAnEvent.class) instanceof EveryCycleHasAnEvent constraint) {
-            Node node1 = probNet.getNode(this.getVariableFrom());
-            Node node2 = probNet.getNode(this.getVariableTo());
-            if (EveryCycleHasAnEvent.closesACycleWithoutEvents(probNet, node1, node2, null, null)) {
-                constraintChecker.addException(new ConstraintViolatedException.CycleWithoutAnEvent(constraint, node1, node2));
-            }
-        }
-        if (probNet.getConstraintOfClass(NoMixedParents.class) instanceof NoMixedParents constraint) {
-            if (this.isDirected()) {
-                Node nodeTo = probNet.getNode(this.getVariableTo());
-                if (nodeTo.getNodeType() == NodeType.UTILITY) {
-                    Node nodeFrom = probNet.getNode(this.getVariableFrom());
-                    var newParentsList = new ArrayList<>(nodeTo.getParents());
-                    newParentsList.add(nodeFrom);
-                    constraint.checkParents(nodeTo, newParentsList, constraintChecker);
-                }
-            }
-        }
-        if (probNet.getConstraintOfClass(NoMultipleLinks.class) instanceof NoMultipleLinks constraint) {
-            Node node1 = probNet.getNode(this.getVariableFrom());
-            Node node2 = probNet.getNode(this.getVariableTo());
-            boolean directed = this.isDirected();
-            constraint.checkLink(this.getProbNet(), constraintChecker, node1, node2, directed);
-        }
-        if (probNet.getConstraintOfClass(ModelNetworkConstraint.class) instanceof ModelNetworkConstraint constraint
-                && !constraint.isLinkAdditionAllowed() && !constraint.canEditBeDone(this)) {
-            constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowAddingLink(constraint, this.getVariableFrom(), this.getVariableTo()));
-        }
-        if (this.isDirected()
-                && probNet.getConstraintOfClass(NoAlwaysObservedDescendantOfDecision.class) instanceof NoAlwaysObservedDescendantOfDecision constraint) {
-            constraint.checkLink(probNet, constraintChecker, probNet.getNode(this.getVariableFrom()),
-                                 probNet.getNode(this.getVariableTo()));
-        }
     }
     
     @Override protected void doEdit() {
