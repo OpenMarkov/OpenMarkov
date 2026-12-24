@@ -20,12 +20,7 @@ import org.openmarkov.core.model.network.Variable;
 @SuppressWarnings("serial") public class TimeSliceEdit extends PNEdit {
     private final int lastTimeSlice;
     private final int newTimeSlice;
-    
-    // TODO node is not used, check why
-    // Answer: It uses Variable, instead of Node.
-    //private Node node = null;
-    
-
+    private final Node node;
     private final String lastBaseName;
     private final String lastName;
     private final Variable variable;
@@ -37,7 +32,7 @@ import org.openmarkov.core.model.network.Variable;
         this.newTimeSlice = timeSlice;
         this.lastBaseName = variable.getBaseName();
         this.lastName = variable.getName();
-        //this.node = node;
+        this.node = node;
     }
     
     @Override protected void doEdit() {
@@ -57,6 +52,15 @@ import org.openmarkov.core.model.network.Variable;
             variable.setBaseName(lastBaseName);
             variable.setName(lastName + " " + "[" + String.valueOf(newTimeSlice) + "]");
         }
+    }
+    
+    public Node getNode() {
+        return node;
+    }
+    
+    /** Returns the time slice the variable will have; {@link Variable#noTemporalTimeSlice} if it becomes atemporal. */
+    public int getNewTimeSlice() {
+        return newTimeSlice;
     }
     
     /**
