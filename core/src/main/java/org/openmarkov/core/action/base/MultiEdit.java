@@ -41,7 +41,7 @@ public abstract sealed class MultiEdit extends PNEdit permits CompoundPNEdit, Li
     
     @Override public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
         for (PNEdit pnEdit : this.getEdits().toList()) {
-            pnEdit.checkConstraintsWillBeMet(constraintChecker);
+            pnEdit.checkConstraints(constraintChecker);
         }
     }
     

@@ -13,7 +13,6 @@ import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.PurposeType;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.DistinctLinks;
 import org.openmarkov.core.model.network.constraint.EveryCycleHasAnEvent;
@@ -27,7 +26,6 @@ import org.openmarkov.core.model.network.constraint.NoMultipleLinks;
 import org.openmarkov.core.model.network.constraint.NoSelfLoop;
 import org.openmarkov.core.model.network.constraint.NoUtilityParent;
 import org.openmarkov.core.model.network.constraint.OnlyDirectedLinks;
-import org.openmarkov.core.model.network.constraint.OnlyOneOrphanInitialEvent;
 import org.openmarkov.core.model.network.constraint.OnlySelfLoopsWithEventAndChanceNodes;
 import org.openmarkov.core.model.network.constraint.OnlyUndirectedLinks;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -160,13 +158,6 @@ public final class AddLinkEdit extends BaseLinkEdit {
                 constraintChecker.addException(new ConstraintViolatedException.OnlyUndirectedLinksCannotHaveChildren(constraint, nodeFrom, List.of(nodeTo)));
             }
         }
-        if (probNet.getConstraintOfClass(OnlyOneOrphanInitialEvent.class) instanceof OnlyOneOrphanInitialEvent constraint) {
-            Node destinationNode = probNet.getNode(this.getVariableTo());
-            if ((destinationNode.getPurpose().equals(PurposeType.INITIAL_EVENT.getName()))) {
-                constraintChecker.addException(new ConstraintViolatedException.OnlyOneOrphanInitialEventException(constraint, List.of(this.nodeFrom, destinationNode)));
-            }
-        }
-        
         if (probNet.getConstraintOfClass(OnlySelfLoopsWithEventAndChanceNodes.class) instanceof OnlySelfLoopsWithEventAndChanceNodes constraint) {
             Variable originVariable = this.getVariableFrom();
             Variable destinationVariable = this.getVariableTo();

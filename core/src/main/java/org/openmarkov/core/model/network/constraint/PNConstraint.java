@@ -9,6 +9,7 @@ package org.openmarkov.core.model.network.constraint;
 
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.action.base.ConstraintChecker;
+import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.PNEditListener;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.localize.ClassLocalizable;
@@ -18,9 +19,10 @@ import org.openmarkov.core.developmentStaticAnalysis.mutability.Immutable;
 
 
 /**
- * A condition that a network must fulfill. {@link #checkProbNet} checks a whole network, and each edit checks the
- * change it would make in {@link org.openmarkov.core.action.base.PNEdit#checkConstraintsWillBeMet}. A constraint
- * added to a network is registered as a listener of its edits. Two constraints are equal when {@link #compareTo}
+ * A condition that a network must fulfill. {@link #checkProbNet} checks a whole network. The change an edit would
+ * make is checked by {@link #checkEdit} and by the edit itself, in
+ * {@link org.openmarkov.core.action.base.PNEdit#checkConstraintsWillBeMet}. A constraint added to a network is
+ * registered as a listener of its edits. Two constraints are equal when {@link #compareTo}
  * returns 0, which by default happens when they are of the same class.
  * <p>
  * A new constraint is added, with its default behavior and its constructor, to the list {@code CONSTRAINTS} of
@@ -33,6 +35,13 @@ public abstract class PNConstraint implements PNEditListener, ClassLocalizable, 
      * Adds to {@code constraintChecker} a violation for each part of {@code probNet} that breaks this constraint.
      */
     public abstract void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker);
+    
+    /**
+     * Adds to {@code constraintChecker} a violation if doing {@code edit} would break this constraint. This default
+     * adds none.
+     */
+    public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
+    }
     
     public final boolean isMetBy(ProbNet probNet) {
         ConstraintChecker constraintChecker = new ConstraintChecker(probNet);

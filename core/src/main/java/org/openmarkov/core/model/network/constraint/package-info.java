@@ -9,7 +9,7 @@
  * Constraints that can be applied to a probabilistic network.
  *
  * <p>The diagram shows the two places where a constraint is checked: on a whole network, through
- * {@link PNConstraint#checkProbNet}, and before an edit is done, through
+ * {@link PNConstraint#checkProbNet}, and before an edit is done, through {@link PNConstraint#checkEdit} and
  * {@link org.openmarkov.core.action.base.PNEdit#checkConstraintsWillBeMet}.
  *
  * <p><img src="doc-files/constraint-checking.png" alt="Sequence diagram of how the constraints of a network are

@@ -11,6 +11,7 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.localize.ClassLocalizable;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.constraint.PNConstraint;
 
 /**
  * Abstract class that defines the basic attribute (a {@code ProbNet})
@@ -20,10 +21,21 @@ public abstract class PNEdit implements ClassLocalizable {
     //Start interface
     
     /**
-     * Adds to {@code constraintChecker} a violation for each constraint of the network that doing this edit would
-     * break. This default adds none.
+     * Adds to {@code constraintChecker} the violations that this edit finds by itself. This default adds none.
+     * Callers use {@link #checkConstraints(ConstraintChecker)}, which also asks the constraints of the network.
      */
     public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
+    }
+    
+    /**
+     * Adds to {@code constraintChecker} a violation for each constraint of the network that doing this edit would
+     * break: those that the edit finds and those that each constraint finds in {@link PNConstraint#checkEdit}.
+     */
+    public final void checkConstraints(ConstraintChecker constraintChecker) {
+        this.checkConstraintsWillBeMet(constraintChecker);
+        for (PNConstraint constraint : probNet.getConstraints()) {
+            constraint.checkEdit(this, constraintChecker);
+        }
     }
     
     /**
@@ -33,7 +45,7 @@ public abstract class PNEdit implements ClassLocalizable {
      */
     public final void tryConstraintsWillBeMet() throws ConstraintViolatedException {
         ConstraintChecker constraintChecker = new ConstraintChecker(probNet);
-        this.checkConstraintsWillBeMet(constraintChecker);
+        this.checkConstraints(constraintChecker);
         constraintChecker.buildAndThrow();
     }
     
@@ -71,7 +83,7 @@ public abstract class PNEdit implements ClassLocalizable {
         PNESupport pneSupport = getProbNet().getPNESupport();
         try {
             ConstraintChecker constraintChecker = new ConstraintChecker(probNet);
-            this.checkConstraintsWillBeMet(constraintChecker);
+            this.checkConstraints(constraintChecker);
             constraintChecker.buildAndThrow();
         } catch (ConstraintViolatedException ex) {
             for (PNEditListener listener : pneSupport.getListeners()) {

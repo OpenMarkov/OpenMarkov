@@ -269,7 +269,7 @@ public abstract class LearningAlgorithm {
         //Announce edit to check whether it is allowed or not
         try {
             ConstraintChecker constraintChecker = new ConstraintChecker(edit.getProbNet());
-            edit.checkConstraintsWillBeMet(constraintChecker);
+            edit.checkConstraints(constraintChecker);
             constraintChecker.buildAndThrow();
             return true;
         } catch (ConstraintViolatedException e) {
