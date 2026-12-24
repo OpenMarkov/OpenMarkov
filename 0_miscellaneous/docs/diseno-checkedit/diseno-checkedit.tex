@@ -294,8 +294,8 @@ que comprueba, por ejemplo \cod{OnlyADirectedLinkClosesACycleTest}.
 \begin{enumerate}[leftmargin=1.5em]
 \item \textbf{El olvido cambia de sitio.} Antes, una edición podía olvidar una restricción. Ahora,
   una restricción puede olvidar una edición: si mañana se escribe una edición nueva que añade
-  enlaces sin pasar por \cod{AddLinkEdit}, \cod{NoCycle} no la reconoce y no dice nada. Ninguna
-  prueba avisa hoy de ese olvido.
+  enlaces sin pasar por \cod{AddLinkEdit}, \cod{NoCycle} no la reconoce y no dice nada. Una prueba
+  avisa de la mitad de ese olvido (sección~\ref{sec:prueba-olvido}).
 \item \textbf{Las restricciones nombran clases concretas de edición.} Cada \cod{checkEdit} pregunta
   «¿es esta edición un \cod{AddLinkEdit}?» (\cod{instanceof}). Los dos paquetes ya dependían uno de
   otro por los tipos generales; ahora 27 restricciones dependen además de once ediciones concretas.
@@ -429,12 +429,82 @@ Son casos a los que no llega ningún usuario ni ningún código del programa; po
 \end{itemize}
 
 % ------------------------------------------------------------
+\section{La prueba que avisa del olvido}
+\label{sec:prueba-olvido}
+
+Después de escribir este documento se añadió la prueba
+\cod{EveryEditIsSeenByAConstraintOrSaysWhyNotTest} (commit \cod{895a5bf6}), que cubre el
+inconveniente 1. Busca todas las clases de edición del programa y exige que cada una esté en uno de
+estos sitios:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}X c@{}}
+\toprule
+Grupo & Ediciones \\
+\midrule
+La nombra alguna restricción. La prueba lo calcula leyendo las clases compiladas. & 11 \\
+Se comprueba de otra manera (lista con el motivo). & 11 \\
+Cambia algo que ninguna restricción lee (lista con el motivo). & 29 \\
+Cambia potenciales; sin decidir frente a las dos restricciones propias de las redes MDP. & 10 \\
+Pendiente: puede romper una restricción y nadie lo comprueba. & 14 \\
+\bottomrule
+\end{tabularx}
+\caption{Las 75 clases de edición que se pueden crear, según la prueba. MDP: proceso de decisión de
+Markov.}
+\end{table}
+
+Una edición nueva no está en ningún grupo, así que la prueba falla y dice su nombre.
+
+\textbf{Lo que la prueba no hace.} Obliga a decidir, pero no comprueba que la decisión sea buena.
+Y mira ediciones enteras: no sabe si a una edición del primer grupo la miran todas las
+restricciones que debería.
+
+\subsection{Defectos que sacó el repaso}
+
+Para llenar las listas se leyó qué cambia cada edición y qué lee cada restricción. Salieron seis
+defectos. Ninguno lo creó la mudanza: las ediciones tampoco comprobaban esas reglas antes. Ninguno
+está en la lista de errores pendientes, y ninguno se ha corregido.
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}X X l@{}}
+\toprule
+Defecto & Edición y restricción & Afecta a \\
+\midrule
+Cambiar el intervalo de tiempo de un nodo puede dejar un enlace hacia atrás en el tiempo. &
+  \cod{TimeSliceEdit}, \cod{NoBackwardLink} & Redes temporales \\
+Absorber un nodo con varios hijos de utilidad puede repetir un nombre. &
+  \cod{AbsorbNodeEdit}, \cod{DistinctVariableNames} & Todos los tipos \\
+Se pueden añadir agentes donde la red no los admite. &
+  \cod{NetworkAgentEdit}, \cod{NodeAgentEdit}, \cod{OnlyOneAgent} & Todos menos DEC-POMDP \\
+Se puede borrar el último nodo de utilidad. &
+  \cod{RemoveNodeEdit}, \cod{UtilityNodes} & Solo MDP \\
+Un nodo nuevo nace sin potencial. &
+  \cod{AddNodeEdit}, las dos restricciones propias de MDP & Solo MDP \\
+Cambiar el tipo de una variable donde solo se admiten numéricas. &
+  \cod{VariableTypeEdit}, \cod{OnlyContinuousVariables} & Sin comprobar\,* \\
+\bottomrule
+\end{tabularx}
+\caption{Defectos encontrados al clasificar las ediciones, por lectura del código. (*) No se ha
+comprobado si la ventana lo impide por otro lado.}
+\end{table}
+
+De las 14 ediciones del grupo de pendientes, seis corresponden a los defectos segundo, tercero y
+cuarto de la tabla. De las otras ocho, tres están impedidas por la ventana (la opción del menú se
+desactiva cuando la red lleva la restricción) y a cinco no llega un usuario: las usa solo un
+algoritmo, o no las usa el programa.
+
+% ------------------------------------------------------------
 \section{Qué queda}
 
 \begin{itemize}[leftmargin=1.5em]
-\item \textbf{El aviso de olvido} (inconveniente 1). Una prueba que recorra las clases de edición y
-  exija que cada una esté o bien nombrada por alguna restricción o bien en una lista de las que no
-  rompen ninguna cerraría el hueco principal del diseño nuevo.
+\item \textbf{Los seis defectos que sacó el repaso de las ediciones}
+  (sección~\ref{sec:prueba-olvido}).
+\item \textbf{La otra mitad del olvido}: saber, para cada edición que ya mira alguna restricción, si
+  la miran todas las que debería.
 \item \textbf{Los trozos de \cod{ModelNetworkConstraint}} para invertir y orientar enlaces, que
   siguen en tres ediciones.
 \item \textbf{La segunda mitad del error 484}: rechazar el propósito «evento inicial» en un nodo
