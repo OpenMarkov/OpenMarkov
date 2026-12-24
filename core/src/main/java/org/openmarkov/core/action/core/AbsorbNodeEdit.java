@@ -94,7 +94,13 @@ import java.util.stream.Collectors;
         }
 
         // Create the node
-        Variable mergedVariable = new Variable(mergedName.toString());
+        Variable mergedVariable = new Variable(mergedName);
+        // Apostrophes after the base name until no variable of the network has the name
+        String baseName = mergedVariable.getBaseName();
+        while (probNet.containsVariable(mergedVariable.nameWithBaseName(baseName))) {
+            baseName += "'";
+        }
+        mergedVariable.setBaseName(baseName);
         Node mergedUtility = new Node(probNet, mergedVariable, NodeType.UTILITY);
         mergedUtility.setCoordinateX(x);
         mergedUtility.setCoordinateY(y);

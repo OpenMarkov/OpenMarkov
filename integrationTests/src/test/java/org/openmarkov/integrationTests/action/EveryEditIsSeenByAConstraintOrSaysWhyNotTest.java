@@ -36,6 +36,7 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
 
     /** Edits that check the constraints in another way. */
     private static final Map<String, String> CHECKED_IN_ANOTHER_WAY = Map.ofEntries(
+            entry("AbsorbNodeEdit", "gives the node that merges the utility children a name that no variable has"),
             entry("InvertLinkEdit", "checks the whole network on a copy with the link inverted"),
             entry("InvertLinkAndUpdatePotentialsEdit", "checks the whole network on a copy with the link inverted"),
             entry("MultiAddLinkEdit", "each of its parts is an AddLinkEdit"),
@@ -98,8 +99,6 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
 
     /** Edits that can break a constraint and that nothing checks. When one is corrected it leaves this list. */
     private static final Map<String, String> PENDING = Map.ofEntries(
-            entry("AbsorbNodeEdit", "DistinctVariableNames: the node that merges the utility children gets a name "
-                                    + "that another variable may have"),
             entry("NetworkAgentEdit", "OnlyOneAgent: the window offers the agents when the network has a list of "
                                       + "agents, whatever its constraints"),
             entry("NodeAgentEdit", "OnlyOneAgent: as NetworkAgentEdit"),
