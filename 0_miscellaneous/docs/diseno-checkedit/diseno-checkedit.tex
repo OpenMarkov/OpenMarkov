@@ -257,7 +257,9 @@ que comprueba, por ejemplo \cod{OnlyADirectedLinkClosesACycleTest}.
 \item[Seis restricciones sin \cod{checkEdit}.] \cod{AllChanceVariablesHaveChancePotentials},
   \cod{NoLinkRestriction}, \cod{NoRevelationArc}, \cod{OneRelationPerNode}, \cod{UtilityNodes} y
   \cod{ValidName}. Ninguna edición llevaba copia de ellas, así que no había nada que mudar.
-  Tampoco antes las comprobaba ninguna edición.
+  Tampoco antes las comprobaba ninguna edición. Después, \cod{NoLinkRestriction} y
+  \cod{NoRevelationArc} ganaron el suyo, y de las otras cuatro se dejó escrito por qué no lo
+  tienen (sección~\ref{sec:red-terminada}).
 \end{description}
 
 % ------------------------------------------------------------
@@ -444,11 +446,11 @@ estos sitios:
 \toprule
 Grupo & Ediciones \\
 \midrule
-La nombra alguna restricción. La prueba lo calcula leyendo las clases compiladas. & 13 \\
+La nombra alguna restricción. La prueba lo calcula leyendo las clases compiladas. & 16 \\
 Se comprueba de otra manera (lista con el motivo). & 12 \\
 Cambia algo que ninguna restricción lee (lista con el motivo). & 29 \\
 Solo puede romper una regla de red terminada (sección~\ref{sec:red-terminada}). & 13 \\
-Pendiente: puede romper una restricción y nadie lo comprueba. & 8 \\
+Pendiente: puede romper una restricción y nadie lo comprueba. & 5 \\
 \bottomrule
 \end{tabularx}
 \caption{Las 75 clases de edición que se pueden crear, según la prueba, tras corregir los defectos
@@ -496,9 +498,11 @@ Cambiar el tipo de una variable donde solo se admiten numéricas. &
 de errores pendientes.}
 \end{table}
 
-Con todo ello el grupo de pendientes baja de 14 ediciones a 8. Tres están impedidas por la ventana
-(la opción del menú se desactiva cuando la red lleva la restricción) y a cinco no llega un usuario:
-las usa solo un algoritmo, o no las usa el programa.
+Con todo ello el grupo de pendientes baja de 14 ediciones a 5. Tres de las que quedaban las impedía
+solo la ventana, que desactiva la opción del menú cuando la red lleva la restricción: las que ponen
+una restricción a un enlace o le añaden una condición de revelación. Ahora las rechazan
+\cod{NoLinkRestriction} y \cod{NoRevelationArc}. A las cinco que quedan no llega un usuario: las
+usa solo un algoritmo, o no las usa el programa.
 
 \subsection{Reglas de red terminada}
 \label{sec:red-terminada}
@@ -520,10 +524,10 @@ restricción:
 \end{itemize}
 
 Una segunda prueba, \cod{EveryConstraintLooksAtAnEditOrSaysWhyNotTest}, vigila el otro lado del
-olvido: cada restricción tiene su \cod{checkEdit} o está en una lista con el motivo. Hoy son seis
-las que no lo tienen: las dos de red terminada, dos que ninguna edición puede romper
-(\cod{OneRelationPerNode} y \cod{ValidName}, que ninguna red lleva) y dos pendientes
-(\cod{NoLinkRestriction} y \cod{NoRevelationArc}), cuyas ediciones impide hoy solo el menú.
+olvido: cada restricción tiene su \cod{checkEdit} o está en una lista con el motivo. Hoy son cuatro
+las que no lo tienen: las dos de red terminada y dos que ninguna edición puede romper
+(\cod{OneRelationPerNode} y \cod{ValidName}, que ninguna red lleva). La lista de pendientes está
+vacía.
 
 Lo medido sobre las redes MDP está en la ficha 790: una red terminada cumple las dos reglas, pero
 ningún algoritmo del programa evalúa una red de ese tipo.
