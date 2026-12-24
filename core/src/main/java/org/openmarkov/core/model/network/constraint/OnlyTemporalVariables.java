@@ -8,6 +8,8 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
+import org.openmarkov.core.action.base.PNEdit;
+import org.openmarkov.core.action.core.AddNodeEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Variable;
@@ -28,5 +30,11 @@ public class OnlyTemporalVariables
 			}
 		}
 	}
- 
+	
+	/** Refuses a new node with a variable that is not temporal. */
+	@Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
+		if (edit instanceof AddNodeEdit addNode && !addNode.getVariable().isTemporal()) {
+			constraintChecker.addException(new ConstraintViolatedException.OnlyTemporalVariablesAllowed(this, addNode.getVariable()));
+		}
+	}
 }

@@ -8,6 +8,9 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
+import org.openmarkov.core.action.base.PNEdit;
+import org.openmarkov.core.action.core.AddNodeEdit;
+import org.openmarkov.core.action.core.NodeBaseNameEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.Variable;
@@ -37,4 +40,14 @@ public class DistinctVariableNames extends PNConstraint {
         }
     }
     
+    /** Refuses a new node, or a new base name of a node, whose name another variable of the network already has. */
+    @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
+        if (edit instanceof AddNodeEdit addNode
+                && edit.getProbNet().getVariablesNames().contains(addNode.getVariable().getName())) {
+            constraintChecker.addException(new ConstraintViolatedException.VariableNameIsAlreadyPresent(this, addNode.getVariable().getName()));
+        }
+        if (edit instanceof NodeBaseNameEdit rename && ValidName.nameIsAlreadyPresent(rename.getNode(), rename.getNewName())) {
+            constraintChecker.addException(new ConstraintViolatedException.VariableNameIsAlreadyPresent(this, rename.getNewName()));
+        }
+    }
 }

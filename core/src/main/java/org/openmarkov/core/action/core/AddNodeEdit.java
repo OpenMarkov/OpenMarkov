@@ -8,12 +8,8 @@
 package org.openmarkov.core.action.core;
 
 import org.jetbrains.annotations.Nullable;
-import org.openmarkov.core.model.network.FileCharacters;
-import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.*;
-import org.openmarkov.core.model.network.constraint.*;
 
 import java.util.Optional;
 
@@ -56,61 +52,6 @@ public class AddNodeEdit extends PNEdit {
         this.probNet = probNet;
         this.nodeType = nodeType;
         this.variable = variable;
-    }
-    
-    @Override public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
-        if (probNet.getConstraintOfClass(DistinctVariableNames.class) instanceof DistinctVariableNames constraint) {
-            if (probNet.getVariablesNames().contains(this.variable.getName())) {
-                constraintChecker.addException(new ConstraintViolatedException.VariableNameIsAlreadyPresent(constraint, this.variable.getName()));
-            }
-        }
-        if (probNet.getConstraintOfClass(NoEmptyName.class) instanceof NoEmptyName constraint) {
-            String name = this.variable.getName();
-            if ((name == null) || (name.contentEquals(""))) {
-                constraintChecker.addException(new ConstraintViolatedException.NameOfVariableCannotBeEmpty(constraint, variable));
-            }
-            if (FileCharacters.firstThatCannotBeKept(name) != null) {
-                constraintChecker.addException(new ConstraintViolatedException.NameOfVariableHasACharacterAFileCannotKeep(
-                        constraint, name, FileCharacters.firstThatCannotBeKept(name)));
-            }
-        }
-        if (probNet.getConstraintOfClass(OnlyAtemporalVariables.class) instanceof OnlyAtemporalVariables constraint) {
-            if (this.variable.isTemporal()) {
-                constraintChecker.addException(new ConstraintViolatedException.OnlyAtemporalVariablesAllowed(constraint, this.variable));
-            }
-        }
-        if (probNet.getConstraintOfClass(OnlyChanceNodes.class) instanceof OnlyChanceNodes constraint) {
-            if (this.nodeType != NodeType.CHANCE) {
-                constraintChecker.addException(new ConstraintViolatedException.OnlyChanceNodesAllowed(constraint, this.variable));
-            }
-        }
-        if (probNet.getConstraintOfClass(NoEventNodes.class) instanceof NoEventNodes constraint) {
-            if (this.nodeType == NodeType.EVENT) {
-                constraintChecker.addException(new ConstraintViolatedException.CannotHaveEventNodeException(constraint, this.variable));
-            }
-        }
-        if (probNet.getConstraintOfClass(OnlyContinuousVariables.class) instanceof OnlyContinuousVariables constraint) {
-            if (this.variable.getVariableType() != VariableType.NUMERIC) {
-                constraintChecker.addException(new ConstraintViolatedException.OnlyContinuousVariablesAllowed(constraint, this.variable));
-            }
-        }
-        if (probNet.getConstraintOfClass(OnlyDiscreteVariables.class) instanceof OnlyDiscreteVariables constraint) {
-            if (!OnlyDiscreteVariables.isDiscrete(this.nodeType, this.variable.getVariableType())) {
-                constraintChecker.addException(new ConstraintViolatedException.OnlyDiscreteVariablesAllowed(constraint, this.variable));
-            }
-        }
-        if (probNet.getConstraintOfClass(OnlyOneAgent.class) instanceof OnlyOneAgent constraint) {
-            if (this.variable.getAgent() != null) {
-                constraintChecker.addException(new ConstraintViolatedException.OnlyOneAgentAllowed(constraint, this.variable));
-            }
-        }
-        if (probNet.getConstraintOfClass(OnlyTemporalVariables.class) instanceof OnlyTemporalVariables constraint) {
-            if (!this.variable.isTemporal()) {
-                constraintChecker.addException(new ConstraintViolatedException.OnlyTemporalVariablesAllowed(constraint, this.variable));
-            }
-        }
-        
-        
     }
     
     @Override protected void doEdit() {

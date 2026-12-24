@@ -8,6 +8,8 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
+import org.openmarkov.core.action.base.PNEdit;
+import org.openmarkov.core.action.core.AddNodeEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.ProbNet;
@@ -37,5 +39,11 @@ public class OnlyOneAgent
             constraintChecker.addException(new ConstraintViolatedException.OnlyOneAgentAllowedInNetwork(this, pn));
 		}
 	}
- 
+	
+	/** Refuses a new node whose variable has an agent. */
+	@Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
+		if (edit instanceof AddNodeEdit addNode && addNode.getVariable().getAgent() != null) {
+			constraintChecker.addException(new ConstraintViolatedException.OnlyOneAgentAllowed(this, addNode.getVariable()));
+		}
+	}
 }

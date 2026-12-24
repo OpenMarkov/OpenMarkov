@@ -7,12 +7,9 @@
 
 package org.openmarkov.core.action.core;
 
-import org.openmarkov.core.model.network.FileCharacters;
 import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.Node;
-import org.openmarkov.core.model.network.constraint.DistinctVariableNames;
-import org.openmarkov.core.model.network.constraint.NoEmptyName;
 import org.openmarkov.core.model.network.constraint.ValidName;
 import org.openmarkov.core.action.base.PNEdit;
 
@@ -40,20 +37,6 @@ import org.openmarkov.core.action.base.PNEdit;
     
     @Override
     public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
-        if (probNet.getConstraintOfClass(DistinctVariableNames.class) instanceof DistinctVariableNames constraint) {
-            if (ValidName.nameIsAlreadyPresent(node, newName)) {
-                constraintChecker.addException(new ConstraintViolatedException.VariableNameIsAlreadyPresent(constraint, this.newName));
-            }
-        }
-        if (probNet.getConstraintOfClass(NoEmptyName.class) instanceof NoEmptyName constraint) {
-            if ((this.newName == null) || (this.newName.contentEquals(""))) {
-                constraintChecker.addException(new ConstraintViolatedException.NameOfVariableCannotBeEmpty(constraint, this.node.getVariable()));
-            }
-            if (FileCharacters.firstThatCannotBeKept(this.newName) != null) {
-                constraintChecker.addException(new ConstraintViolatedException.NameOfVariableHasACharacterAFileCannotKeep(
-                        constraint, this.newName, FileCharacters.firstThatCannotBeKept(this.newName)));
-            }
-        }
         if (probNet.getConstraintOfClass(ValidName.class) instanceof ValidName constraint) {
             if ((this.newName == null) || (this.newName.contentEquals(""))) {
                 constraintChecker.addException(new ConstraintViolatedException.NameOfVariableCannotBeEmpty(constraint, this.node.getVariable()));
@@ -67,5 +50,14 @@ import org.openmarkov.core.action.base.PNEdit;
     
     @Override protected void doEdit() {
         node.getVariable().setBaseName(newName);
+    }
+    
+    public Node getNode() {
+        return node;
+    }
+    
+    /** Returns the base name the variable will have. */
+    public String getNewName() {
+        return newName;
     }
 }

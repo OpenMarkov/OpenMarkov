@@ -8,6 +8,7 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
+import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.core.AddNodeEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
@@ -29,5 +30,11 @@ public class NoEventNodes extends PNConstraint {
 			constraintChecker.addException(new ConstraintViolatedException.CannotHaveEventNodeException(this, node.getVariable()));
 		}
 	}
-
+	
+	/** Refuses a new event node. */
+	@Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
+		if (edit instanceof AddNodeEdit addNode && addNode.getNodeType() == NodeType.EVENT) {
+			constraintChecker.addException(new ConstraintViolatedException.CannotHaveEventNodeException(this, addNode.getVariable()));
+		}
+	}
 }
