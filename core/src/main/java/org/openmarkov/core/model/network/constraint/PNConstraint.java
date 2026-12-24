@@ -10,7 +10,6 @@ package org.openmarkov.core.model.network.constraint;
 import org.jetbrains.annotations.NotNull;
 import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.action.base.PNEditListener;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.localize.ClassLocalizable;
 import org.openmarkov.core.model.network.GraphNetwork;
@@ -29,7 +28,7 @@ import org.openmarkov.core.developmentStaticAnalysis.mutability.Immutable;
  * {@link ConstraintManager}: the program does not search for constraints, it knows only those in that list. A test
  * fails if a constraint of the program is missing from it.
  */
-public abstract class PNConstraint implements PNEditListener, ClassLocalizable, Comparable<PNConstraint>, Immutable {
+public abstract class PNConstraint implements ClassLocalizable, Comparable<PNConstraint>, Immutable {
     
     /**
      * Adds to {@code constraintChecker} a violation for each part of {@code probNet} that breaks this constraint.

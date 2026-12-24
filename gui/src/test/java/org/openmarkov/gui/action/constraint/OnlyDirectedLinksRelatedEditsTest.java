@@ -48,7 +48,6 @@ public class OnlyDirectedLinksRelatedEditsTest {
         probNetDirected.addConstraint(new OnlyDirectedLinks());
         List<PNConstraint> constraints = probNetDirected.getConstraints();
         for (PNConstraint constraint : constraints) { // sets listeners
-            pNESupport.addListener(constraint);
         }
         // Create edits
         Variable va = probNetDirected.getVariable("A");

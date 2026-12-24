@@ -32,6 +32,7 @@ import java.util.stream.Stream;
         return this.edits.stream();
     }
     
+    /** Checks nothing: the steps do not exist yet, and each one is checked when it is executed. */
     @Override public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
     }
     

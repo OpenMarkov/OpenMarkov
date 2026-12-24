@@ -159,22 +159,13 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
         return ProbNetPotentialQueries.buildMarkovDecisionNetwork(this, projectedTablePotentials);
     }
     
-    /**
-     * Adds {@code constraint} to this network and registers it as a listener of the network's edits. The network is
-     * not checked against it.
-     */
+    /** Adds {@code constraint} to this network. The network is not checked against it. */
     public void addConstraint(PNConstraint constraint) {
         constraints.add(constraint);
-        pNESupport.addListener(constraint);
     }
     
-    /**
-     * Removes {@code constraint} from this network and from the listeners of its edits.
-     */
     public void removeConstraint(PNConstraint constraint) {
-        if (constraints.remove(constraint)) {
-            pNESupport.removeListener(constraint);
-        }
+        constraints.remove(constraint);
     }
     
     /**
@@ -256,7 +247,7 @@ public class ProbNet implements PotentialNetwork, Cloneable, ClassLocalizable {
         }
     }
     
-    /** Wipes all constraints and their listeners. Used by {@link ProbNetCopier}. */
+    /** Wipes all constraints. Used by {@link ProbNetCopier}. */
     void clearConstraints() {
         new ArrayList<>(constraints).forEach(this::removeConstraint);
     }

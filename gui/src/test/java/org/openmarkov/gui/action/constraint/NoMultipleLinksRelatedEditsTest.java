@@ -40,7 +40,6 @@ public class NoMultipleLinksRelatedEditsTest {
         PNConstraint constraint = new NoMultipleLinks();
         
         influenceDiagram.addConstraint(constraint);
-        pNESupport.addListener(constraint);
         
         // do legal AddLink: add an directed link between U and A
         Variable vU = influenceDiagram.getVariable("U");
