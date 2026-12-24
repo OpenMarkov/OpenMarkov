@@ -380,6 +380,9 @@ El \hyperref[err:744]{error~744} se vio al corregir la incidencia 714 de GitHub,
 \paragraph{Errores añadidos el 23 de diciembre}
 Los \hyperref[err:749]{errores~749} y \hyperref[err:750]{750} se encontraron al revisar \texttt{8fa82f0a} para llevarlo a la versión en C++ y Qt. Los \hyperref[err:751]{errores~751} a \hyperref[err:756]{756} se encontraron el mismo día, al revisar cómo se calcula la zona del ratón de cada estado. Los \hyperref[err:757]{errores~757} a \hyperref[err:761]{761} se vieron al medir en la ventana los errores \hyperref[err:488]{488}, \hyperref[err:496]{496}, \hyperref[err:534]{534} y \hyperref[err:650]{650}. Los \hyperref[err:762]{errores~762} a \hyperref[err:786]{786} salieron el mismo día de la búsqueda de errores de diseño en el código de las ventanas: cada uno es un fallo que una causa de diseño permitía predecir y que se confirmó en la ventana.
 
+\paragraph{Errores añadidos el 24 de diciembre}
+Los \hyperref[err:787]{errores~787} a \hyperref[err:791]{791} salieron al repasar, edición por edición, qué restricciones puede romper cada una y cuál la mira, para escribir la prueba \texttt{Every\allowbreak{}Edit\allowbreak{}Is\allowbreak{}Seen\allowbreak{}By\allowbreak{}AConstraint\allowbreak{}Or\allowbreak{}Says\allowbreak{}Why\allowbreak{}Not\allowbreak{}Test}. Se confirmaron ejecutando la edición, sin ventana; el camino por el que un usuario llega a cada uno se ha leído en el código.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -433,9 +436,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{784 errores}; 640 de ellos son defectos nuevos: 169 encontrados al
-comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja y 25 al buscar errores de diseño en el código de las ventanas. \textbf{86} necesitan antes una decisión del equipo. Por esfuerzo estimado: 706 pequeños, 66 medios y 1 grandes.
-De los 784, 662 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{789 errores}; 645 de ellos son defectos nuevos: 169 encontrados al
+comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas y 5 al repasar qué ediciones puede romper cada restricción. \textbf{88} necesitan antes una decisión del equipo. Por esfuerzo estimado: 710 pequeños, 67 medios y 1 grandes.
+De los 789, 662 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -603,6 +606,11 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:39]{39} & \textcolor{corregidoverde}{\textbf{Corregido}} · Ocho restricciones opcionales no llegan a ninguna red & \texttt{core} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:484]{484} & \textcolor{corregidoverde}{\textbf{Corregido en parte}} · Un suceso con padres se puede marcar como suceso inicial, y la red deja de cumplir sus restricciones & \texttt{core} & S \hfill No\\
 \hyperref[err:645]{645} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un enlace sin dirección cierra un ciclo o no según el orden en que se eligen sus nodos & \texttt{core} & S \hfill No\\
+\hyperref[err:787]{787} & Cambiar el intervalo de tiempo de un nodo deja un enlace hacia atrás en el tiempo & \texttt{core} & S \hfill No\\
+\hyperref[err:788]{788} & «Absorb node» puede dejar dos variables con el mismo nombre & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:789]{789} & Se pueden añadir agentes a una red que no los admite & \texttt{gui}, \texttt{core} & S \hfill No\\
+\hyperref[err:790]{790} & Una red MDP incumple sus dos restricciones propias desde que se crea, y ninguna edición las mira & \texttt{core} & M \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:791]{791} & Donde solo se admiten variables numéricas, una variable se puede pasar a otro tipo & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:inferencia}.\ Evidencia, inferencia y variables numéricas}}\\
 \hyperref[err:40]{40} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una variable numérica sin precisión se discretiza a un único valor cero & \texttt{core} & S \hfill No\\
 \hyperref[err:41]{41} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un hallazgo sobre un nodo numérico de azar hace fallar la propagación & \texttt{core} & M \hfill No\\
@@ -6905,7 +6913,7 @@ Prueba: un nodo [no, yes] que pasa a decisión conserva P(Y | no).
 
 \section{Restricciones de red}\label{sec:restricciones}
 
-Una restricción es una regla que dice qué permite cada tipo de red (por ejemplo, que no haya ciclos). Se imponen dos veces: al comprobar una red entera (PNConstraint.checkProbNet) y antes de cada edición (PNEdit.checkConstraintsWillBeMet).
+Una restricción es una regla que dice qué permite cada tipo de red (por ejemplo, que no haya ciclos). Se imponen de dos maneras, las dos escritas en la restricción: al comprobar una red entera (PNConstraint.checkProbNet) y antes de cada edición (PNConstraint.checkEdit).
 
 \setcounter{subsection}{36}
 \subsection[Abrir un fichero no comprueba las restricciones de la red]{\textcolor{corregidoverde}{[Corregido]} Abrir un fichero no comprueba ninguna restricción: una red bayesiana con un ciclo se abre sin aviso}\label{err:37}
@@ -7199,6 +7207,153 @@ Prueba: en \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}, dar a «Checkup�
 \begin{ficha}
 \fichakey{Estado}Corregido en el commit \texttt{0dabacd9} (24-12-2026). Al añadir un enlace sin dirección, la regla de no tener ciclos se miraba como si el enlace fuera del primer nodo al segundo. Ahora la mira la propia restricción, \texttt{No\allowbreak{}Cycle.\allowbreak{}check\allowbreak{}Edit}, y solo rechaza un enlace con dirección cuando ya hay un camino dirigido de su destino a su origen; la copia de \texttt{Add\allowbreak{}Link\allowbreak{}Edit} se ha borrado. \texttt{Invert\allowbreak{}Link\allowbreak{}Edit} conserva su comprobación. Prueba: \texttt{Only\allowbreak{}ADirected\allowbreak{}Link\allowbreak{}Closes\allowbreak{}ACycle\allowbreak{}Test}
 \end{ficha}
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{786}
+\subsection[Cambiar el intervalo de tiempo de un nodo deja un enlace hacia atrás en el tiempo]{En una red temporal, cambiar en las propiedades de un nodo su intervalo de tiempo por uno posterior al de un hijo deja un enlace hacia atrás en el tiempo, que el tipo de red prohíbe}\label{err:787}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.constraint; org.openmarkov.core.action.core
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/constraint/NoBackwardLink.java:48-54} \newline \path{core/src/main/java/org/openmarkov/core/action/core/TimeSliceEdit.java} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:400-422, 864-872}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{212789c3} (24-12-2026): en una red bayesiana dinámica hecha en código con el enlace «X [0]» → «Y [1]», el \texttt{Time\allowbreak{}Slice\allowbreak{}Edit} que lanza el desplegable del intervalo de tiempo al elegir 2 en «X», y después \texttt{get\allowbreak{}Constraint\allowbreak{}Violations}, la comprobación de la red entera. Que el desplegable ofrece los intervalos de 0 al mayor de la red más uno, sin mirar los enlaces del nodo, se ha leído en \texttt{Node\allowbreak{}Definition\allowbreak{}Panel}; no se ha hecho en la ventana
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:605]{error~605}, \hyperref[err:72]{error~72}
+\end{ficha}
+\paragraph{Qué pasa}
+La restricción \texttt{No\allowbreak{}Backward\allowbreak{}Link} prohíbe un enlace de una variable temporal a otra de un intervalo anterior. La mira al añadir un enlace, pero no al cambiar el intervalo de un nodo que ya tiene enlaces: a \texttt{Time\allowbreak{}Slice\allowbreak{}Edit} solo la mira \texttt{Distinct\allowbreak{}Variable\allowbreak{}Names}. La red queda incumpliendo la restricción, y lo que la comprueba entera la rechaza después.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+network type DynamicBayesianNetwork, X [0] -> Y [1]: 0 violations
+TimeSliceEdit(X, 2): accepted
+variables: [X [2], Y [1]]
+whole-network check: 1 violation, CannotAddLinkToAPreviousTimeSlice
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que \texttt{No\allowbreak{}Backward\allowbreak{}Link\allowbreak{}.\allowbreak{}check\allowbreak{}Edit} mire también \texttt{Time\allowbreak{}Slice\allowbreak{}Edit}: rechazar el intervalo nuevo si deja al nodo después de un hijo temporal o antes de un padre temporal.
+
+Prueba: con «X [0]» → «Y [1]», pasar «X» al intervalo 2 se rechaza y pasarlo al 1 se acepta; pasar «Y» al intervalo 0 se acepta y a un intervalo anterior al de «X» se rechaza.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{787}
+\subsection[«Absorb node» puede dejar dos variables con el mismo nombre]{«Absorb node» sobre un nodo con varios hijos de utilidad crea un nodo con los nombres de los hijos unidos por « + », sin mirar si la red ya tiene una variable con ese nombre}\label{err:788}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.action.core
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/core/AbsorbNodeEdit.java:71-102} \newline \path{gui/src/main/java/org/openmarkov/gui/menutoolbar/menu/NodeContextualMenu.java:350-356}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{212789c3} (24-12-2026): en un diagrama de influencia hecho en código con el nodo de azar «X», sus hijos de utilidad «U1» y «U2» y un nodo de azar llamado «U1 + U2», cada uno con su relación por defecto, \texttt{Absorb\allowbreak{}Node\allowbreak{}Edit} sobre «X» y después \texttt{get\allowbreak{}Constraint\allowbreak{}Violations}. Con historial de deshacer y sin él da lo mismo. Que el menú «Absorb node» se enciende según la forma de la red y no según los nombres se ha leído en \texttt{Node\allowbreak{}Contextual\allowbreak{}Menu}; no se ha hecho en la ventana
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}\textcolor{decisionrojo}{Sí}
+\fichakey{Relacionados}\hyperref[err:72]{error~72}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Absorb\allowbreak{}Node\allowbreak{}Edit} añade el nodo que junta las utilidades llamando a la red directamente, no con una edición, así que ninguna restricción lo mira. El nombre del nodo es el de los hijos unidos por « + ». Si la red ya tiene una variable con ese nombre, quedan dos iguales, lo que \texttt{Distinct\allowbreak{}Variable\allowbreak{}Names} prohíbe en todos los tipos de red.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+InfluenceDiagramType, X -> U1, X -> U2, and a node "U1 + U2": 0 violations
+AbsorbNodeEdit(X): accepted
+variables: [U1 + U2, U1 + U2]
+whole-network check: 1 violation, VariableNameIsAlreadyPresent
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Hay que decidir qué se hace cuando el nombre ya existe: rechazar la absorción con el mensaje de la restricción, o dar al nodo nuevo un nombre libre. En los dos casos, la comprobación tiene que hacerse antes de tocar la red.
+
+Prueba: con un nodo «U1 + U2» en la red, absorber «X» no deja dos variables con el mismo nombre.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{788}
+\subsection[Se pueden añadir agentes a una red que no los admite]{Las pestañas y el desplegable de agentes se ofrecen cuando la red tiene una lista de agentes, aunque su tipo no los admita: añadir un agente o asignarlo a un nodo se acepta y la red deja de cumplir \texttt{Only\allowbreak{}One\allowbreak{}Agent}}\label{err:789}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui, core
+\fichakey{Paquete}org.openmarkov.gui.action; org.openmarkov.core.model.network.constraint
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/action/NetworkAgentEdit.java:44} \newline \path{gui/src/main/java/org/openmarkov/gui/action/NodeAgentEdit.java:38} \newline \path{core/src/main/java/org/openmarkov/core/model/network/constraint/OnlyOneAgent.java} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/network/NetworkAgentsPanel.java:38} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:151-159} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/network/NetworkAgentsTablePanel.java:113}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{212789c3} (24-12-2026): en un diagrama de influencia hecho en código, dos caminos. Uno: darle una lista de agentes vacía, que es lo que hace el lector con un fichero que trae el elemento de agentes, y después \texttt{Network\allowbreak{}Agent\allowbreak{}Edit} con «Agent 1» y \texttt{Node\allowbreak{}Agent\allowbreak{}Edit} sobre una decisión. Otro: \texttt{Change\allowbreak{}Network\allowbreak{}Type\allowbreak{}Edit} a Dec-POMDP con la red vacía, quitar los dos agentes que crea, volver a diagrama de influencia y añadir un agente. Tras cada edición, \texttt{get\allowbreak{}Constraint\allowbreak{}Violations}. Que las pestañas se enseñan cuando la lista de agentes no es nula se ha leído en \texttt{Network\allowbreak{}Agents\allowbreak{}Panel} y \texttt{Node\allowbreak{}Definition\allowbreak{}Panel}; no se ha hecho en la ventana
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:61]{error~61}, \hyperref[err:565]{error~565}
+\end{ficha}
+\paragraph{Qué pasa}
+Todos los tipos de red menos Dec-POMDP llevan \texttt{Only\allowbreak{}One\allowbreak{}Agent}, que no admite ni agentes en la red ni un agente en una variable. La restricción mira los nodos nuevos, pero no las dos ediciones de agentes. Y la ventana decide si enseña los agentes por si la red tiene lista de agentes, no por la restricción: una red que conserva una lista vacía tras volver de Dec-POMDP, o que la trae de un fichero, los ofrece.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+InfluenceDiagramType with an empty list of agents: 0 violations
+NetworkAgentEdit(ADD, "Agent 1"): accepted -> OnlyOneAgentAllowedInNetwork
+NodeAgentEdit(D, "Agent 1"): accepted -> OnlyOneAgentAllowedInNetwork, OnlyOneAgentAllowed
+
+InfluenceDiagramType, empty -> DECPOMDPType: accepted, agents [Agent 1, Agent 2]
+remove both agents, back to InfluenceDiagramType: accepted, agents []
+NetworkAgentEdit(ADD, "Agent 1"): accepted -> OnlyOneAgentAllowedInNetwork
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que \texttt{Only\allowbreak{}One\allowbreak{}Agent\allowbreak{}.\allowbreak{}check\allowbreak{}Edit} mire también las dos ediciones de agentes, y que la ventana enseñe los agentes solo cuando la red no lleva esa restricción.
+
+Prueba: en un diagrama de influencia con una lista de agentes vacía, añadir un agente y asignar un agente a una decisión se rechazan; en un Dec-POMDP se aceptan.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{789}
+\subsection[Una red MDP incumple sus dos restricciones propias desde que se crea, y ninguna edición las mira]{Una red MDP recién creada ya incumple \texttt{Utility\allowbreak{}Nodes}, cada nodo de azar o de utilidad que se le añade incumple una de sus dos restricciones propias, y se puede borrar su último nodo de utilidad}\label{err:790}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.constraint; org.openmarkov.core.model.network.type; org.openmarkov.core.action.core
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/type/MDPType.java:27-30} \newline \path{core/src/main/java/org/openmarkov/core/model/network/constraint/UtilityNodes.java} \newline \path{core/src/main/java/org/openmarkov/core/model/network/constraint/AllChanceVariablesHaveChancePotentials.java} \newline \path{core/src/main/java/org/openmarkov/core/action/core/AddNodeEdit.java} \newline \path{core/src/main/java/org/openmarkov/core/action/core/RemoveNodeEdit.java}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{212789c3} (24-12-2026): en una red de tipo MDP hecha en código, \texttt{get\allowbreak{}Constraint\allowbreak{}Violations} con la red vacía y tras cada edición: \texttt{Add\allowbreak{}Node\allowbreak{}Edit} de un nodo de azar, \texttt{Add\allowbreak{}Node\allowbreak{}Edit} de un nodo de utilidad y \texttt{Remove\allowbreak{}Node\allowbreak{}Edit} del nodo de utilidad. No se ha medido qué enseña la ventana al dibujar una red MDP ni al pasarla a modo inferencia
+\fichakey{Esfuerzo}Mediano (días)
+\fichakey{Decisión de equipo}\textcolor{decisionrojo}{Sí}
+\fichakey{Relacionados}\hyperref[err:39]{error~39}, \hyperref[err:37]{error~37}
+\end{ficha}
+\paragraph{Qué pasa}
+El tipo MDP (proceso de decisión de Markov) es el único que lleva \texttt{Utility\allowbreak{}Nodes} (la red tiene algún nodo de utilidad y tantas relaciones de utilidad como nodos de utilidad) y \texttt{All\allowbreak{}Chance\allowbreak{}Variables\allowbreak{}Have\allowbreak{}Chance\allowbreak{}Potentials} (cada nodo de azar tiene su relación). Ninguna de las dos tiene comprobación para una edición, y las dos piden algo que una red a medio dibujar no puede cumplir: una red vacía no tiene nodo de utilidad, y un nodo recién añadido no tiene relación. Así que la red incumple sus restricciones desde el principio, y las ediciones que las rompen, como borrar el último nodo de utilidad, se aceptan.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+MDPType, empty network: 1 violation, NetworkHasNoUtilityNodes
+AddNodeEdit(C, chance): accepted -> NetworkHasNoUtilityNodes, VariableHasNoPotentials
+AddNodeEdit(U, utility): accepted -> NumOfPotentialsMismatchesNumOfUtilities, VariableHasNoPotentials
+RemoveNodeEdit(U): accepted -> NetworkHasNoUtilityNodes, VariableHasNoPotentials
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Hay que decidir antes qué son estas dos reglas. Si son condiciones para evaluar la red, su sitio es la comprobación que se hace al pasar a modo inferencia, y no la lista de restricciones que toda edición tiene que respetar. Si son restricciones de edición, una red MDP no se puede empezar a dibujar.
+
+Prueba, tras decidir: una red MDP vacía cumple sus restricciones, y dibujarla nodo a nodo no las rompe.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{790}
+\subsection[Donde solo se admiten variables numéricas, una variable se puede pasar a otro tipo]{En una red con la restricción de solo variables numéricas, cambiar el tipo de una variable a estados finitos se acepta, y la red deja de cumplir la restricción}\label{err:791}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network.constraint; org.openmarkov.core.action.core
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/constraint/OnlyContinuousVariables.java:40} \newline \path{core/src/main/java/org/openmarkov/core/action/core/VariableTypeEdit.java} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDomainValuesTablePanel.java:876-890} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/network/NetworkVariablesPanel.java:262-276}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{212789c3} (24-12-2026): en una red bayesiana hecha en código con un nodo de variable numérica y la restricción \texttt{Only\allowbreak{}Continuous\allowbreak{}Variables} añadida, \texttt{Variable\allowbreak{}Type\allowbreak{}Edit} a estados finitos y después \texttt{get\allowbreak{}Constraint\allowbreak{}Violations}. Que la restricción se pone desde las propiedades de la red y que el desplegable del tipo de variable no la tiene en cuenta se ha leído en \texttt{Network\allowbreak{}Variables\allowbreak{}Panel} y \texttt{Node\allowbreak{}Domain\allowbreak{}Values\allowbreak{}Table\allowbreak{}Panel}; no se ha hecho en la ventana, y no se ha comprobado que esos dos controles estén a la vista en todos los casos
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:38]{error~38}
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{Only\allowbreak{}Continuous\allowbreak{}Variables} mira los nodos nuevos, pero no \texttt{Variable\allowbreak{}Type\allowbreak{}Edit}. La restricción hermana, \texttt{Only\allowbreak{}Discrete\allowbreak{}Variables}, sí mira las dos ediciones.
+
+Medido:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+BayesianNetworkType + OnlyContinuousVariables, node N numeric: 0 violations
+VariableTypeEdit(N, FINITE_STATES): accepted
+whole-network check: 1 violation, OnlyContinuousVariablesAllowed
+\end{Verbatim}
+\paragraph{Cómo arreglarlo}
+Que \texttt{Only\allowbreak{}Continuous\allowbreak{}Variables\allowbreak{}.\allowbreak{}check\allowbreak{}Edit} mire también \texttt{Variable\allowbreak{}Type\allowbreak{}Edit}, como hace \texttt{Only\allowbreak{}Discrete\allowbreak{}Variables}.
+
+Prueba: con la restricción puesta, pasar una variable numérica a estados finitos se rechaza.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Evidencia, inferencia y variables numéricas}\label{sec:inferencia}
