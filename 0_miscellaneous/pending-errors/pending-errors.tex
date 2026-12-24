@@ -383,6 +383,8 @@ Los \hyperref[err:749]{errores~749} y \hyperref[err:750]{750} se encontraron al 
 \paragraph{Errores añadidos el 24 de diciembre}
 Los \hyperref[err:787]{errores~787} a \hyperref[err:791]{791} salieron al repasar, edición por edición, qué restricciones puede romper cada una y cuál la mira, para escribir la prueba \texttt{Every\allowbreak{}Edit\allowbreak{}Is\allowbreak{}Seen\allowbreak{}By\allowbreak{}AConstraint\allowbreak{}Or\allowbreak{}Says\allowbreak{}Why\allowbreak{}Not\allowbreak{}Test}. Se confirmaron ejecutando la edición, sin ventana; el camino por el que un usuario llega a cada uno se ha leído en el código.
 
+El \hyperref[err:792]{error~792} salió al comprobar, guardando y reabriendo redes, qué restricciones añadidas a mano vuelven al abrir el fichero. Se confirmó lanzando cada algoritmo de aprendizaje sin ventana.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -436,9 +438,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{789 errores}; 645 de ellos son defectos nuevos: 169 encontrados al
-comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas y 5 al repasar qué ediciones puede romper cada restricción. \textbf{88} necesitan antes una decisión del equipo. Por esfuerzo estimado: 710 pequeños, 67 medios y 1 grandes.
-De los 789, 667 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{790 errores}; 646 de ellos son defectos nuevos: 169 encontrados al
+comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción y 1 al comprobar cómo se guardan las restricciones en el fichero. \textbf{89} necesitan antes una decisión del equipo. Por esfuerzo estimado: 711 pequeños, 67 medios y 1 grandes.
+De los 790, 667 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -450,7 +452,7 @@ El apéndice recoge además 222 notas con lo que se comprobó y no entra en la l
 \ref{sec:canonicos}. Modelos canónicos y modelo de ajuste & 4 \\
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 31 \\
 \ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 77 \\
-\ref{sec:restricciones}. Restricciones de red & 5 \\
+\ref{sec:restricciones}. Restricciones de red & 10 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 34 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 36 \\
 \ref{sec:temporal}. Modelos temporales y evolución temporal & 26 \\
@@ -458,7 +460,7 @@ El apéndice recoge además 222 notas con lo que se comprobó y no entra en la l
 \ref{sec:des}. Simulación de sucesos discretos & 48 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 79 \\
 \ref{sec:casos}. Bases de casos & 41 \\
-\ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 75 \\
+\ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 76 \\
 \ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 138 \\
 \ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 63 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 39 \\
@@ -1014,6 +1016,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:703]{703} & \textcolor{corregidoverde}{\textbf{Corregido}} · En «Bayesian network evaluation», la opción de usar la red abierta se apaga sin decir por qué & \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
 \hyperref[err:730]{730} & \textcolor{corregidoverde}{\textbf{Corregido}} · Dos redes aprendidas de la misma base de casos comparten sus variables & \texttt{learning.\allowbreak{}gui}, \texttt{learning.\allowbreak{}core} & S \hfill No\\
 \hyperref[err:777]{777} & Tras «Use current network» y «Do not use any model network», el aprendizaje deja fuera, sin decirlo, las variables que la red modelo no tenía & \texttt{learning.gui} & S \hfill No\\
+\hyperref[err:792]{792} & La red aprendida sigue limitada por el máximo de padres del algoritmo, hasta que se guarda y se reabre & \texttt{learning.algorithm} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:editor}.\ Interfaz: editor de red y paneles de las relaciones}}\\
 \hyperref[err:150]{150} & \textcolor{corregidoverde}{\textbf{Corregido}} · Volver a elegir la clase de relación que ya tiene un nodo borra sus números & \texttt{gui} & S \hfill No\\
 \hyperref[err:151]{151} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una regresión, lo escrito como Cholesky se pierde al guardar la red & \texttt{gui} & S \hfill No\\
@@ -27323,6 +27326,53 @@ after «Use current network» and then «Do not use any model network»:
 Que «Do not use any model network» vuelva a marcar todas las variables, como «Reset values».
 
 Prueba: tras elegir y quitar la red modelo, se aprenden todas las variables de la base.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{791}
+\subsection[La red aprendida sigue limitada por el máximo de padres del algoritmo, hasta que se guarda y se reabre]{Seis algoritmos de aprendizaje dejan en la red aprendida su máximo de padres por nodo: al terminar, la red rechaza un enlace más, y deja de rechazarlo cuando se guarda y se vuelve a abrir}\label{err:792}
+\begin{ficha}
+\fichakey{Estado}Pendiente
+\fichakey{Módulo}learning.algorithm; learning.core; io
+\fichakey{Paquete}org.openmarkov.learning.algorithm; org.openmarkov.learning.core; org.openmarkov.io.probmodel.writer
+\fichakey{Ficheros}\path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/hillclimbing/HillClimbingAlgorithm.java:107} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/nbderived/kdb/KDBAlgorithm.java:107} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/nbderived/fanb/ForestAugmentedNBAlgorithm.java:90} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/nbderived/treeaugmentednb/TreeAugmentedNBAlgorithm.java:50} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/nbderived/spnb/SuperParentNBAlgorithm.java:94} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/nbderived/snb/SelectiveNBAlgorithm.java:65} \newline \path{learning.core/src/main/java/org/openmarkov/learning/core/LearningManager.java:154-173} \newline \path{io/src/main/java/org/openmarkov/io/probmodel/writer/PGMXWriter_0_2.java:385-398}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{0d64596f} (24-12-2026): cada algoritmo que aprende los enlaces, con sus valores por defecto y la base \texttt{HeadToHead2.csv}, lanzado con \texttt{Learning\allowbreak{}Manager.\allowbreak{}learn} y con \texttt{learn\allowbreak{}From\allowbreak{}The\allowbreak{}Current\allowbreak{}State} (el botón «Finish» del aprendizaje interactivo); después, enlaces nuevos hacia un nodo de la red aprendida. Aparte, una red con \texttt{Max\allowbreak{}Num\allowbreak{}Parents} guardada con \texttt{PGMX\allowbreak{}Writer}\_1\_0 y abierta de nuevo. No se ha hecho con el ratón en la ventana
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}Sí: si el máximo de padres es una regla del aprendizaje o de la red aprendida
+\fichakey{Relacionados}\hyperref[err:39]{error~39}
+\end{ficha}
+\paragraph{Qué pasa}
+Seis algoritmos añaden a la red que aprenden la restricción \texttt{Max\allowbreak{}Num\allowbreak{}Parents} y ninguno la quita al terminar. La red aprendida, que es la que queda abierta en el editor, sigue con ella.
+
+El formato \texttt{.pgmx} guarda de cada restricción añadida solo el nombre, y esta lleva un dato (el máximo), así que no se escribe. Al abrir el fichero, la red ya no la tiene. La misma red admite o no un enlace según se haya guardado y reabierto.
+
+Medido, tras terminar el aprendizaje:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+Hill Climbing          no more than 5 parents
+Forest Augmented NB    no more than 2 parents
+Tree Augmented NB      no more than 2 parents
+Super Parent NB        no more than 2 parents
+KDB                    no more than 1 parents
+Selective NB           no more than 1 parents
+Naive Bayes, PC        no added constraint
+
+Hill Climbing, a sixth parent for A:
+  Could not meet the constraint: All nodes contain no more than 5 parents.
+  Node A already has 5 parents. No more can be added.
+
+a network with MaxNumParents(2), saved and opened again:
+  added constraints before: [MaxNumParents]    after: []
+\end{Verbatim}
+
+Lo mismo vale, leído y no medido, para \texttt{Model\allowbreak{}Network\allowbreak{}Constraint}, que el aprendizaje con red modelo añade y que tampoco se guarda.
+\paragraph{Cómo arreglarlo}
+Depende de la decisión.
+
+Si el máximo es una regla del aprendizaje, quitar la restricción cuando el aprendizaje termina, en el mismo sitio en que el algoritmo deja de seguir las ediciones de la red. El fichero queda como está.
+
+Si es una regla de la red, ampliar el formato para guardar el dato de la restricción, y leerlo.
+
+Prueba, en el primer caso: tras aprender con cada algoritmo, la red no tiene restricciones añadidas y admite un padre más.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: editor de red y paneles de las relaciones}\label{sec:editor}
