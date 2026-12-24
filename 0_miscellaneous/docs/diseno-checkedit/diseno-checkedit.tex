@@ -444,15 +444,15 @@ estos sitios:
 \toprule
 Grupo & Ediciones \\
 \midrule
-La nombra alguna restricción. La prueba lo calcula leyendo las clases compiladas. & 11 \\
-Se comprueba de otra manera (lista con el motivo). & 11 \\
+La nombra alguna restricción. La prueba lo calcula leyendo las clases compiladas. & 13 \\
+Se comprueba de otra manera (lista con el motivo). & 12 \\
 Cambia algo que ninguna restricción lee (lista con el motivo). & 29 \\
-Cambia potenciales; sin decidir frente a las dos restricciones propias de las redes MDP. & 10 \\
-Pendiente: puede romper una restricción y nadie lo comprueba. & 14 \\
+Solo puede romper una regla de red terminada (sección~\ref{sec:red-terminada}). & 13 \\
+Pendiente: puede romper una restricción y nadie lo comprueba. & 8 \\
 \bottomrule
 \end{tabularx}
-\caption{Las 75 clases de edición que se pueden crear, según la prueba. MDP: proceso de decisión de
-Markov.}
+\caption{Las 75 clases de edición que se pueden crear, según la prueba, tras corregir los defectos
+de la sección siguiente. Al escribirla eran 11, 11, 29, 10 sin decidir y 14 pendientes.}
 \end{table}
 
 Una edición nueva no está en ningún grupo, así que la prueba falla y dice su nombre.
@@ -466,9 +466,10 @@ restricciones que debería.
 Para llenar las listas se leyó qué cambia cada edición y qué lee cada restricción. Salieron seis
 defectos. Ninguno lo creó la mudanza: las ediciones tampoco comprobaban esas reglas antes. Se
 reprodujeron ejecutando cada edición y pasaron a la lista de errores pendientes con los números 787
-a 791; los dos de las redes MDP son el mismo problema y comparten ficha. Cuatro se corrigieron el
-mismo día, cada uno con un caso más en el \cod{checkEdit} de una restricción o, en el de absorber
-un nodo, eligiendo un nombre libre.
+a 791; los dos de las redes MDP (proceso de decisión de Markov) son el mismo problema y comparten
+ficha. Cuatro se corrigieron el mismo día, cada uno con un caso más en el \cod{checkEdit} de una
+restricción o, en el de absorber un nodo, eligiendo un nombre libre. El de las redes MDP se cerró
+de otra manera, que cuenta la sección~\ref{sec:red-terminada}.
 
 \begin{table}[H]
 \centering
@@ -484,21 +485,48 @@ Absorber un nodo con varios hijos de utilidad puede repetir un nombre. &
 Se pueden añadir agentes donde la red no los admite. &
   \cod{NetworkAgentEdit}, \cod{NodeAgentEdit}, \cod{OnlyOneAgent} & Todos menos DEC-POMDP & 789 \\
 Se puede borrar el último nodo de utilidad. &
-  \cod{RemoveNodeEdit}, \cod{UtilityNodes} & Solo MDP & 790\,* \\
+  \cod{RemoveNodeEdit}, \cod{UtilityNodes} & Solo MDP & 790 \\
 Un nodo nuevo nace sin potencial. &
-  \cod{AddNodeEdit}, las dos restricciones propias de MDP & Solo MDP & 790\,* \\
+  \cod{AddNodeEdit}, las dos restricciones propias de MDP & Solo MDP & 790 \\
 Cambiar el tipo de una variable donde solo se admiten numéricas. &
   \cod{VariableTypeEdit}, \cod{OnlyContinuousVariables} & Con la restricción & 791 \\
 \bottomrule
 \end{tabularx}
 \caption{Defectos encontrados al clasificar las ediciones, con el número de su ficha en la lista
-de errores pendientes. (*) Sin corregir.}
+de errores pendientes.}
 \end{table}
 
-Con esas correcciones el grupo de pendientes baja de 14 ediciones a 11. Tres corresponden al
-defecto del último nodo de utilidad. De las otras ocho, tres están impedidas por la ventana (la opción del menú se
-desactiva cuando la red lleva la restricción) y a cinco no llega un usuario: las usa solo un
-algoritmo, o no las usa el programa.
+Con todo ello el grupo de pendientes baja de 14 ediciones a 8. Tres están impedidas por la ventana
+(la opción del menú se desactiva cuando la red lleva la restricción) y a cinco no llega un usuario:
+las usa solo un algoritmo, o no las usa el programa.
+
+\subsection{Reglas de red terminada}
+\label{sec:red-terminada}
+
+Las dos restricciones propias de las redes MDP piden algo que una red a medio dibujar no puede
+tener: que haya algún nodo de utilidad con su potencial, y que cada nodo de azar tenga el suyo. Una
+red vacía incumple la primera, y un nodo recién añadido, una de las dos. Ninguna edición puede
+respetarlas.
+
+Se decidió decirlo en el diseño en lugar de dejarlo como una ausencia. Hay dos clases de
+restricción:
+
+\begin{itemize}[leftmargin=1.5em]
+\item Las que una red cumple siempre, también mientras se dibuja. Miran cada edición con
+  \cod{checkEdit}.
+\item Las que describen una red terminada (\cod{UtilityNodes} y
+  \cod{AllChanceVariablesHaveChancePotentials}). Solo se comprueban con la red entera, al pasar a
+  modo inferencia y al abrir un fichero. Su documentación lo dice.
+\end{itemize}
+
+Una segunda prueba, \cod{EveryConstraintLooksAtAnEditOrSaysWhyNotTest}, vigila el otro lado del
+olvido: cada restricción tiene su \cod{checkEdit} o está en una lista con el motivo. Hoy son seis
+las que no lo tienen: las dos de red terminada, dos que ninguna edición puede romper
+(\cod{OneRelationPerNode} y \cod{ValidName}, que ninguna red lleva) y dos pendientes
+(\cod{NoLinkRestriction} y \cod{NoRevelationArc}), cuyas ediciones impide hoy solo el menú.
+
+Lo medido sobre las redes MDP está en la ficha 790: una red terminada cumple las dos reglas, pero
+ningún algoritmo del programa evalúa una red de ese tipo.
 
 % ------------------------------------------------------------
 \section{Qué queda}

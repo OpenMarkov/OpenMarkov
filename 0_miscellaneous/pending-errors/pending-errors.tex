@@ -438,7 +438,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{789 errores}; 645 de ellos son defectos nuevos: 169 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas y 5 al repasar qué ediciones puede romper cada restricción. \textbf{88} necesitan antes una decisión del equipo. Por esfuerzo estimado: 710 pequeños, 67 medios y 1 grandes.
-De los 789, 666 están ya corregidos y 2 están cerrados sin arreglo.
+De los 789, 667 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -609,7 +609,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:787]{787} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cambiar el intervalo de tiempo de un nodo deja un enlace hacia atrás en el tiempo & \texttt{core} & S \hfill No\\
 \hyperref[err:788]{788} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Absorb node» puede dejar dos variables con el mismo nombre & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:789]{789} & \textcolor{corregidoverde}{\textbf{Corregido}} · Se pueden añadir agentes a una red que no los admite & \texttt{gui}, \texttt{core} & S \hfill No\\
-\hyperref[err:790]{790} & Una red MDP incumple sus dos restricciones propias desde que se crea, y ninguna edición las mira & \texttt{core} & M \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:790]{790} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una red MDP incumple sus dos restricciones propias desde que se crea, y ninguna edición las mira & \texttt{core} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:791]{791} & \textcolor{corregidoverde}{\textbf{Corregido}} · Donde solo se admiten variables numéricas, una variable se puede pasar a otro tipo & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:inferencia}.\ Evidencia, inferencia y variables numéricas}}\\
 \hyperref[err:40]{40} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una variable numérica sin precisión se discretiza a un único valor cero & \texttt{core} & S \hfill No\\
@@ -7300,9 +7300,9 @@ Prueba: en un diagrama de influencia con una lista de agentes vacía, añadir un
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{789}
-\subsection[Una red MDP incumple sus dos restricciones propias desde que se crea, y ninguna edición las mira]{Una red MDP recién creada ya incumple \texttt{Utility\allowbreak{}Nodes}, cada nodo de azar o de utilidad que se le añade incumple una de sus dos restricciones propias, y se puede borrar su último nodo de utilidad}\label{err:790}
+\subsection[Una red MDP incumple sus dos restricciones propias desde que se crea, y ninguna edición las mira]{\textcolor{corregidoverde}{[Corregido]} Una red MDP recién creada ya incumple \texttt{Utility\allowbreak{}Nodes}, cada nodo de azar o de utilidad que se le añade incumple una de sus dos restricciones propias, y se puede borrar su último nodo de utilidad}\label{err:790}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{3c74cb2a} (24-12-2026), sin cambiar lo que hace el programa. Se decidió que las dos reglas describen una red terminada: se comprueban con la red entera, al pasar a modo inferencia y al abrir un fichero, y ninguna edición se comprueba contra ellas. Lo dice la documentación de las dos restricciones, y una prueba nueva, \texttt{Every\allowbreak{}Constraint\allowbreak{}Looks\allowbreak{}At\allowbreak{}An\allowbreak{}Edit\allowbreak{}Or\allowbreak{}Says\allowbreak{}Why\allowbreak{}Not\allowbreak{}Test}, exige que toda restricción sin \texttt{check\allowbreak{}Edit} diga por qué. Que ningún algoritmo evalúe una red MDP queda fuera de esta ficha
 \fichakey{Módulo}core
 \fichakey{Paquete}org.openmarkov.core.model.network.constraint; org.openmarkov.core.model.network.type; org.openmarkov.core.action.core
 \fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/type/MDPType.java:27-30} \newline \path{core/src/main/java/org/openmarkov/core/model/network/constraint/UtilityNodes.java} \newline \path{core/src/main/java/org/openmarkov/core/model/network/constraint/AllChanceVariablesHaveChancePotentials.java} \newline \path{core/src/main/java/org/openmarkov/core/action/core/AddNodeEdit.java} \newline \path{core/src/main/java/org/openmarkov/core/action/core/RemoveNodeEdit.java}
