@@ -6,7 +6,6 @@ import org.openmarkov.core.model.network.constraint.PNConstraint;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.HashSet;
 import java.util.Iterator;
 import java.util.function.Consumer;
 
@@ -16,22 +15,28 @@ import java.util.function.Consumer;
  */
 public class ConstraintChecker {
     
-    private final HashSet<ConstraintViolatedException> exceptions;
+    private final ArrayList<ConstraintViolatedException> exceptions;
     private final ProbNet probNet;
     
     public ConstraintChecker(ProbNet probNet) {
         this.probNet = probNet;
-        this.exceptions = new HashSet<>();
+        this.exceptions = new ArrayList<>();
     }
     
     /**
-     * Records a constraint violation to be thrown later by {@link #buildAndThrow()}.
+     * Records a constraint violation to be thrown later by {@link #buildAndThrow()}, unless one of the same class,
+     * of the same constraint and with the same message is already recorded.
      *
      * @param exception the violation to record
      * @return this checker for fluent chaining
      */
     public ConstraintChecker addException(ConstraintViolatedException exception) {
-        this.exceptions.add(exception);
+        boolean recorded = this.exceptions.stream().anyMatch(
+                other -> other.getClass() == exception.getClass() && other.constraint == exception.constraint
+                         && other.toString().equals(exception.toString()));
+        if (!recorded) {
+            this.exceptions.add(exception);
+        }
         return this;
     }
     
@@ -60,7 +65,7 @@ public class ConstraintChecker {
     public ConstraintChecker check(Consumer<? super ArrayList<ConstraintViolatedException>> checker) {
         ArrayList<ConstraintViolatedException> exceptions = new ArrayList<>();
         checker.accept(exceptions);
-        this.exceptions.addAll(exceptions);
+        exceptions.forEach(this::addException);
         return this;
     }
     
@@ -80,7 +85,7 @@ public class ConstraintChecker {
         switch (this.exceptions.size()) {
             case 0 -> {
             }
-            case 1 -> throw this.exceptions.stream().findFirst().get();
+            case 1 -> throw this.exceptions.getFirst();
             default -> throw new ConstraintViolatedException.MultipleConstraintsViolated(this.exceptions);
         }
     }
