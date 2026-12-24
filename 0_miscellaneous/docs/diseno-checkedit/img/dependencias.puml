@@ -1,0 +1,36 @@
+@startuml dependencias
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam ArrowColor #444444
+skinparam class {
+  BorderColor #666666
+  BackgroundColor #FAFAFA
+}
+skinparam note {
+  BorderColor #999999
+  BackgroundColor #FFF4CC
+}
+skinparam sequence {
+  LifeLineBorderColor #666666
+  ParticipantBorderColor #666666
+  ParticipantBackgroundColor #FAFAFA
+}
+hide empty members
+title Quién depende de quién
+
+rectangle "Antes" {
+  rectangle "<b>action</b>\n(ediciones)" as A1
+  rectangle "<b>model.network.constraint</b>\n(restricciones)" as C1
+  A1 ..> C1 : 11 ediciones nombran\n35 veces a una restricción
+  C1 ..> A1 : solo los tipos generales\nPNEdit y ConstraintChecker
+}
+
+rectangle "Ahora" {
+  rectangle "<b>action</b>\n(ediciones)" as A2
+  rectangle "<b>model.network.constraint</b>\n(restricciones)" as C2
+  C2 ..> A2 : 27 restricciones nombran\nlas ediciones que les afectan
+  A2 ..> C2 : PNEdit pregunta a PNConstraint;\nlas ediciones que se dejaron\nsiguen nombrando restricciones
+}
+@enduml

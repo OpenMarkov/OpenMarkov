@@ -275,9 +275,9 @@ Función parametrizada & \texttt{ParametrizedFunctionManager\allowbreak.PARAMETR
   y su lectura y escritura en los ficheros PGMX.
 \item[Una restricción] La clase, que extiende \texttt{PNConstraint}, con su entrada en
   \texttt{CONSTRAINTS}. Si un tipo de red la trata distinto de como dice la lista, se dice en el
-  constructor de ese tipo, con \texttt{overrideConstraintBehavior}. Una restricción se comprueba en
-  dos sitios: para una red entera (\texttt{PNConstraint.checkProbNet}) y para la edición que la
-  rompería (\texttt{PNEdit.checkConstraintsWillBeMet}); una regla nueva tiene que estar en los dos.
+  constructor de ese tipo, con \texttt{overrideConstraintBehavior}. Una restricción se comprueba de
+  dos maneras, las dos escritas en su clase: para una red entera (\texttt{checkProbNet}) y para la
+  edición que la rompería (\texttt{checkEdit}); una regla nueva tiene que estar en las dos.
 \item[Un tipo de red] La clase, que extiende \texttt{NetworkType}, con su instancia única en
   \texttt{NETWORK\_TYPES} y sus nombres en el constructor.
 \item[Un formato de fichero o de base de casos] La clase lectora o escritora con su anotación y su

@@ -14,7 +14,7 @@ collections "PNEditListener" as L
 == Doing an edit ==
 C -> E : executeEdit()
 activate E
-E -> E : checkConstraintsWillBeMet(checker)
+E -> E : checkConstraints(checker)\nasks each constraint of the network
 alt a constraint would be violated
   E -> L : onEditViolatesConstraints(edit, ex)
   E --> C : throws CannotDoEditException

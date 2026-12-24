@@ -1,0 +1,95 @@
+@startuml clases-despues
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam ArrowColor #444444
+skinparam class {
+  BorderColor #666666
+  BackgroundColor #FAFAFA
+}
+skinparam note {
+  BorderColor #999999
+  BackgroundColor #FFF4CC
+}
+skinparam sequence {
+  LifeLineBorderColor #666666
+  ParticipantBorderColor #666666
+  ParticipantBackgroundColor #FAFAFA
+}
+hide empty members
+title Diseño nuevo: la restricción conoce las ediciones que la afectan
+
+abstract class PNEdit {
+  + executeEdit()
+  + <b>checkConstraints(checker)</b> {final}
+  + checkConstraintsWillBeMet(checker)
+  # {abstract} doEdit()
+}
+
+class AddLinkEdit {
+  + getNodeFrom()
+  + getNodeTo()
+  + isDirected()
+  # doEdit()
+}
+class AddNodeEdit {
+  + getVariable()
+  + getNodeType()
+  # doEdit()
+}
+
+abstract class PNConstraint {
+  + {abstract} checkProbNet(red, checker)
+  + <b>checkEdit(edición, checker)</b>
+}
+
+class NoCycle {
+  + checkProbNet(red, checker)
+  + checkEdit(edición, checker)
+}
+class NoSelfLoop {
+  + checkProbNet(red, checker)
+  + checkEdit(edición, checker)
+}
+class MaxNumParents {
+  + checkProbNet(red, checker)
+  + checkEdit(edición, checker)
+}
+class DistinctVariableNames {
+  + checkProbNet(red, checker)
+  + checkEdit(edición, checker)
+}
+class OnlyChanceNodes {
+  + checkProbNet(red, checker)
+  + checkEdit(edición, checker)
+}
+
+PNEdit <|-- AddLinkEdit
+PNEdit <|-- AddNodeEdit
+PNConstraint <|-- NoCycle
+PNConstraint <|-- NoSelfLoop
+PNConstraint <|-- MaxNumParents
+PNConstraint <|-- DistinctVariableNames
+PNConstraint <|-- OnlyChanceNodes
+
+PNEdit ..> PNConstraint : checkConstraints() pregunta\na todas las de la red
+
+NoCycle ..> AddLinkEdit : lee sus datos
+NoSelfLoop ..> AddLinkEdit : lee sus datos
+MaxNumParents ..> AddLinkEdit : lee sus datos
+DistinctVariableNames ..> AddNodeEdit : lee sus datos
+OnlyChanceNodes ..> AddNodeEdit : lee sus datos
+
+note bottom of AddLinkEdit
+  No nombra ninguna restricción
+  para comprobarla. Solo ofrece
+  sus datos con métodos de consulta.
+end note
+
+note top of PNConstraint
+  Las dos formas de la regla viven
+  en la misma clase: para la red
+  entera y para una edición.
+end note
+@enduml

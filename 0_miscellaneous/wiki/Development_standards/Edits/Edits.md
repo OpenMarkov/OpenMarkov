@@ -17,11 +17,12 @@ new AddNodeEdit(probNet, variable, NodeType.CHANCE).executeEdit();
 ```
 
 When executing the edit, a few underlying actions take place: First the edit will check it won't
-violate any constraint via the ``PNEdit#checkConstraintsWillBeMet``[^1], and then it will call
+violate any constraint via ``PNEdit#checkConstraints``, which asks each constraint of the network
+(``PNConstraint#checkEdit``)[^1], and then it will call
 ``PNEdit#doEdit()`` for the action to take place[^2]. Once the action has been done, it
 gets added[^3] to the Edits History to allow the user to use ````Ctrl + Z````.
 
-[^1]: _If ``PNEdit#checkConstraintsWillBeMet()`` throws a ``ConstraintViolatedException``, the 
+[^1]: _If a constraint would be violated, a ``ConstraintViolatedException`` is thrown and the
 execution will be halted_.
 
 [^2]: _If ``PNEdit#doEdit()`` throws a ``DoEditException``, the execution will be halted_.

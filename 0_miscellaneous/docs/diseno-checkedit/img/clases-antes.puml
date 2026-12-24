@@ -1,0 +1,83 @@
+@startuml clases-antes
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam ArrowColor #444444
+skinparam class {
+  BorderColor #666666
+  BackgroundColor #FAFAFA
+}
+skinparam note {
+  BorderColor #999999
+  BackgroundColor #FFF4CC
+}
+skinparam sequence {
+  LifeLineBorderColor #666666
+  ParticipantBorderColor #666666
+  ParticipantBackgroundColor #FAFAFA
+}
+hide empty members
+title Diseño anterior: la edición conoce las restricciones
+
+abstract class PNEdit {
+  + executeEdit()
+  + checkConstraintsWillBeMet(checker)
+  # {abstract} doEdit()
+}
+
+class AddLinkEdit {
+  + checkConstraintsWillBeMet(checker)
+  # doEdit()
+}
+class AddNodeEdit {
+  + checkConstraintsWillBeMet(checker)
+  # doEdit()
+}
+
+abstract class PNConstraint {
+  + {abstract} checkProbNet(red, checker)
+}
+
+class NoCycle {
+  + checkProbNet(red, checker)
+}
+class NoSelfLoop {
+  + checkProbNet(red, checker)
+}
+class MaxNumParents {
+  + checkProbNet(red, checker)
+}
+class DistinctVariableNames {
+  + checkProbNet(red, checker)
+}
+class OnlyChanceNodes {
+  + checkProbNet(red, checker)
+}
+
+PNEdit <|-- AddLinkEdit
+PNEdit <|-- AddNodeEdit
+PNConstraint <|-- NoCycle
+PNConstraint <|-- NoSelfLoop
+PNConstraint <|-- MaxNumParents
+PNConstraint <|-- DistinctVariableNames
+PNConstraint <|-- OnlyChanceNodes
+
+AddLinkEdit ..> NoCycle : repite la regla
+AddLinkEdit ..> NoSelfLoop : repite la regla
+AddLinkEdit ..> MaxNumParents : repite la regla
+AddNodeEdit ..> DistinctVariableNames : repite la regla
+AddNodeEdit ..> OnlyChanceNodes : repite la regla
+
+note bottom of AddLinkEdit
+  Nombra <b>15</b> clases de restricción
+  (aquí se dibujan 3).
+  Cada regla está escrita dos veces:
+  en la restricción y en la edición.
+end note
+
+note bottom of AddNodeEdit
+  Nombra <b>9</b> clases de restricción
+  (aquí se dibujan 2).
+end note
+@enduml

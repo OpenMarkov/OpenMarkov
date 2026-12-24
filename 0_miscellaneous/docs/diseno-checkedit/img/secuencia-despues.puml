@@ -1,0 +1,57 @@
+@startuml secuencia-despues
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam ArrowColor #444444
+skinparam class {
+  BorderColor #666666
+  BackgroundColor #FAFAFA
+}
+skinparam note {
+  BorderColor #999999
+  BackgroundColor #FFF4CC
+}
+skinparam sequence {
+  LifeLineBorderColor #666666
+  ParticipantBorderColor #666666
+  ParticipantBackgroundColor #FAFAFA
+}
+hide empty members
+title Diseño nuevo: añadir un enlace
+
+actor "Quien llama" as U
+participant "AddLinkEdit" as E
+participant "ProbNet" as P
+participant "cada PNConstraint\nde la red" as R
+participant "ConstraintChecker" as C
+
+U -> E : executeEdit()
+activate E
+E -> E : checkConstraints(checker)
+activate E
+E -> E : checkConstraintsWillBeMet(checker)\n(vacío en AddLinkEdit)
+E -> P : getConstraints()
+P --> E : las restricciones de la red
+loop para cada restricción de la red
+  E -> R : checkEdit(esta edición, checker)
+  activate R
+  alt la restricción entiende de esta clase de edición
+    R -> E : getNodeFrom(), getNodeTo(), isDirected()
+    R -> R : su regla
+    R -> C : addException(rechazo)
+  else no le afecta
+    R --> E : no hace nada
+  end
+  deactivate R
+end
+deactivate E
+E -> C : buildAndThrow()
+E -> P : doEdit(): añade el enlace
+deactivate E
+
+note over E, R
+  Se pregunta a todas las restricciones que tiene la red.
+  Una restricción nueva no obliga a modificar la edición.
+end note
+@enduml

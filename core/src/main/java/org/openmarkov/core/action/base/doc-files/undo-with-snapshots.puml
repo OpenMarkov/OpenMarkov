@@ -7,6 +7,7 @@ hide empty members
 
 abstract class PNEdit <<Command>> {
   + executeEdit()
+  + checkConstraints(checker)
   + checkConstraintsWillBeMet(checker)
   # doEdit()
   # undoOutsideNetwork()

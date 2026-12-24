@@ -1,0 +1,49 @@
+@startuml secuencia-antes
+skinparam backgroundColor #FFFFFF
+skinparam shadowing false
+skinparam classAttributeIconSize 0
+skinparam defaultFontName Helvetica
+skinparam ArrowColor #444444
+skinparam class {
+  BorderColor #666666
+  BackgroundColor #FAFAFA
+}
+skinparam note {
+  BorderColor #999999
+  BackgroundColor #FFF4CC
+}
+skinparam sequence {
+  LifeLineBorderColor #666666
+  ParticipantBorderColor #666666
+  ParticipantBackgroundColor #FAFAFA
+}
+hide empty members
+title Diseño anterior: añadir un enlace
+
+actor "Quien llama" as U
+participant "AddLinkEdit" as E
+participant "ProbNet" as P
+participant "ConstraintChecker" as C
+
+U -> E : executeEdit()
+activate E
+E -> E : checkConstraintsWillBeMet(checker)
+activate E
+loop para cada una de las 15 clases que la edición nombra
+  E -> P : getConstraintOfClass(NoCycle.class)
+  P --> E : la restricción, o nada
+  alt la red la tiene
+    E -> E : copia de la regla,\nescrita en la edición
+    E -> C : addException(rechazo)
+  end
+end
+deactivate E
+E -> C : buildAndThrow()
+E -> P : doEdit(): añade el enlace
+deactivate E
+
+note over E, P
+  Una restricción que la edición no nombra no se comprueba.
+  Una restricción nueva obliga a modificar la edición.
+end note
+@enduml

@@ -40,11 +40,15 @@ check without doing the edit
 end note
 C -> E : executeEdit()
 activate E
-E -> E : checkConstraintsWillBeMet(checker)
-loop each constraint class the edit can break
-  E -> N : getConstraintOfClass(X.class)\n[or getConstraintsOfClass, through\nchecker.checkConstraint(X.class, check)]
-  E -> CC : addException(violation)\n[if the network has X and the edit would break it]
+E -> E : checkConstraints(checker)
+activate E
+E -> E : checkConstraintsWillBeMet(checker)\n[what the edit checks by itself; most edits check nothing]
+E -> N : getConstraints()
+loop each constraint of the network
+  E -> K : checkEdit(edit, checker)
+  K -> CC : addException(violation)\n[if the edit is of a class the constraint\nknows and it would break the constraint]
 end
+deactivate E
 E -> CC : buildAndThrow()
 alt a constraint would be violated
   E --> C : throws CannotDoEditException

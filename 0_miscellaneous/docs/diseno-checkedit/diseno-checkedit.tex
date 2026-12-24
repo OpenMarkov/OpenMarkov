@@ -1,0 +1,448 @@
+% ============================================================
+%  Las restricciones comprueban las ediciones (punto F3-a del plan de cambios)
+%  Comparación del diseño anterior con el nuevo
+%
+%  Compilar:
+%    make              (genera los PNG con PlantUML y compila el PDF)
+% ============================================================
+\documentclass[12pt,a4paper,spanish]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage{lmodern}
+
+\definecolor{azulOM}{RGB}{30,90,160}
+\definecolor{grisFondo}{RGB}{245,245,245}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=azulOM,
+    urlcolor=azulOM,
+    pdftitle={Las restricciones comprueban las ediciones},
+    pdfauthor={OpenMarkov}
+}
+
+\renewcommand{\lstlistingname}{Listado}
+\lstset{
+    language=Java,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{azulOM}\bfseries,
+    commentstyle=\color{gray!70!black}\itshape,
+    backgroundcolor=\color{grisFondo},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    tabsize=4,
+    showstringspaces=false,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+}
+
+\newcommand{\cod}[1]{\texttt{#1}}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\title{Las restricciones comprueban las ediciones\\[0.3em]
+\large Comparación del diseño anterior con el nuevo (punto F3-a del plan de cambios)}
+\author{OpenMarkov}
+\date{24 de diciembre de 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+\tableofcontents
+\newpage
+
+% ------------------------------------------------------------
+\section{Resumen}
+
+Una red de OpenMarkov lleva una lista de \emph{restricciones} (clases que extienden
+\cod{PNConstraint}): sin ciclos, solo enlaces con dirección, nombres distintos, etc. Un cambio en la
+red se hace con una \emph{edición} (clase que extiende \cod{PNEdit}): añadir un enlace, añadir un
+nodo, cambiar un nombre.
+
+Antes de hacer una edición hay que saber si rompería alguna restricción. Hasta ahora esa pregunta
+la contestaba la edición, que llevaba escrita una copia de cada regla. Ahora la contesta la
+restricción, con un método nuevo, \cod{checkEdit}.
+
+El cambio se ha hecho regla a regla, en varios commits a partir del \cod{6afc456a}. Se han mudado
+\textbf{35 copias de reglas} que estaban en \textbf{11 ediciones}; ahora \textbf{27 de las 33
+restricciones} comprueban ellas mismas las ediciones que las afectan. Al poner cada copia junto a
+su regla aparecieron cinco discrepancias, que se han resuelto (sección~\ref{sec:comportamiento}).
+
+La conclusión, que se razona en las secciones \ref{sec:ventajas} y \ref{sec:inconvenientes}: el
+diseño nuevo quita la duplicación entre dos clases y hace que una restricción nueva se imponga sin
+tocar las ediciones. A cambio, las restricciones pasan a nombrar clases concretas de edición, y el
+riesgo de olvido cambia de sitio: antes se podía olvidar una restricción al escribir una edición;
+ahora se puede olvidar una edición al escribir una restricción.
+
+% ------------------------------------------------------------
+\section{El diseño anterior}
+
+Cada restricción tenía un solo método, \cod{checkProbNet}, que mira una red entera y dice qué
+partes de ella rompen la regla. Sirve para una red recién abierta o antes de una inferencia, pero
+no contesta a «¿se rompería la regla si hago esta edición?».
+
+Esa segunda pregunta la contestaba cada edición en su método \cod{checkConstraintsWillBeMet}. La
+edición preguntaba a la red, una por una, por las clases de restricción que conocía, y para cada
+una llevaba escrita su propia versión de la regla (figuras \ref{fig:clases-antes} y
+\ref{fig:secuencia-antes}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/clases-antes.png}
+\caption{Diseño anterior. Las flechas discontinuas van de la edición a la restricción.}
+\label{fig:clases-antes}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\textwidth]{img/secuencia-antes.png}
+\caption{Diseño anterior: qué pasa al añadir un enlace.}
+\label{fig:secuencia-antes}
+\end{figure}
+
+El listado \ref{lst:antes} muestra, con los nombres abreviados, un bloque de los quince que tenía
+\cod{AddLinkEdit}.
+
+\begin{lstlisting}[caption={Antes: la regla «sin ciclos», escrita dentro de \cod{AddLinkEdit}.},label={lst:antes}]
+// En AddLinkEdit.checkConstraintsWillBeMet
+if (probNet.getConstraintOfClass(NoCycle.class) instanceof NoCycle rule) {
+    Node node1 = probNet.getNode(this.getVariableFrom());
+    Node node2 = probNet.getNode(this.getVariableTo());
+    if (probNet.existsPath(node2, node1, true, emptyList())) {
+        checker.addException(new ThereIsACycle(rule, node1, node2));
+    }
+}
+\end{lstlisting}
+
+Este diseño tenía tres defectos conocidos:
+
+\begin{description}[leftmargin=1.5em]
+\item[La regla estaba escrita dos veces, en dos clases.] Nada obligaba a que las dos versiones
+  dijeran lo mismo, y varias no lo decían. El bloque del listado \ref{lst:antes}, por ejemplo, no
+  mira si el enlace tiene dirección, y la regla de la red entera sí.
+\item[Una restricción nueva no se imponía a las ediciones.] Había que acordarse de añadir su
+  bloque en cada edición que pudiera romperla. Una restricción que la edición no nombraba,
+  sencillamente, no se comprobaba.
+\item[Corregir una regla en un solo sitio no bastaba.] Quien arreglaba \cod{checkProbNet} dejaba
+  la copia de la edición como estaba, y el usuario seguía pudiendo hacer el cambio.
+\end{description}
+
+% ------------------------------------------------------------
+\section{El diseño nuevo}
+
+\cod{PNConstraint} gana un método, \cod{checkEdit(edición, comprobador)}, que por defecto no hace
+nada. \cod{PNEdit} gana un método \cod{checkConstraints}, que no se puede redefinir (es
+\cod{final}) y hace dos cosas: llama a la comprobación propia de la edición, que en casi todas ha
+quedado vacía, y después pasa la edición a \cod{checkEdit} de \emph{todas} las restricciones que
+tiene la red (figuras \ref{fig:clases-despues} y \ref{fig:secuencia-despues}).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/clases-despues.png}
+\caption{Diseño nuevo. Las flechas discontinuas van ahora de la restricción a la edición.}
+\label{fig:clases-despues}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/secuencia-despues.png}
+\caption{Diseño nuevo: qué pasa al añadir un enlace.}
+\label{fig:secuencia-despues}
+\end{figure}
+
+Todo el que necesita saber si una edición se puede hacer pasa por \cod{checkConstraints}:
+\cod{executeEdit()} antes de hacerla, \cod{tryConstraintsWillBeMet()} y
+\cod{constraintsWillBeMet()} cuando solo se quiere preguntar (por ejemplo, para dibujar o no la
+flecha de un enlace mientras el usuario arrastra), las ediciones compuestas (\cod{MultiEdit}) para
+cada una de sus partes, y los algoritmos de aprendizaje (\cod{LearningAlgorithm.isAllowed}).
+
+El listado \ref{lst:despues} muestra la misma regla del listado \ref{lst:antes} en su sitio nuevo,
+también abreviada.
+
+\begin{lstlisting}[caption={Ahora: la regla «sin ciclos», en \cod{NoCycle}, junto a la de la red entera.},label={lst:despues}]
+// En NoCycle
+@Override public void checkEdit(PNEdit edit, ConstraintChecker checker) {
+    if (edit instanceof AddLinkEdit addLink && addLink.isDirected()) {
+        Node from = addLink.getNodeFrom();
+        Node to = addLink.getNodeTo();
+        if (edit.getProbNet().existsPath(to, from, true, emptyList())) {
+            checker.addException(new ThereIsACycle(this, from, to));
+        }
+    }
+}
+\end{lstlisting}
+
+La figura \ref{fig:dependencias} resume el cambio de fondo: se ha invertido el sentido de la
+dependencia entre los dos paquetes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.9\textwidth]{img/dependencias.png}
+\caption{Quién nombra a quién, antes y ahora.}
+\label{fig:dependencias}
+\end{figure}
+
+% ------------------------------------------------------------
+\section{Qué se ha mudado}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l c c X@{}}
+\toprule
+Edición & Copias antes & Copias ahora & Líneas del fichero \\
+\midrule
+\cod{AddLinkEdit} (añadir un enlace) & 14\,* & 0 & de 313 a 191 \\
+\cod{AddNodeEdit} (añadir un nodo) & 9 & 0 & de 139 a 80 \\
+\cod{NodeBaseNameEdit} (cambiar el nombre) & 3 & 1 & de 71 a 63 \\
+\cod{VariableTypeEdit} (cambiar el tipo de variable) & 2 & 0 & de 318 a 307 \\
+\cod{PurposeEdit} (cambiar el propósito de un nodo) & 1 & 0 & de 86 a 70 \\
+\cod{TimeSliceEdit} (cambiar el intervalo de tiempo) & 1 & 0 & de 97 a 82 \\
+\cod{NodeStateEdit} (añadir o renombrar un estado) & 1 & 0 & de 131 a 122 \\
+\cod{NodeReplaceStatesEdit} (sustituir los estados) & 1 & 0 & 51, igual \\
+\cod{DecisionCriteriaEdit} (criterios de decisión) & 1 & 0 & de 100 a 82 \\
+\cod{NodeAlwaysObservedEdit} («siempre observado») & 1 & 0 & de 64 a 44 \\
+\cod{RemoveLinkEdit} (quitar un enlace) & 1 & 0 & de 229 a 219 \\
+\midrule
+Total & 35 & 1 & \\
+\bottomrule
+\end{tabularx}
+\caption{Copias de reglas en cada edición, contadas como consultas a la red por una clase de
+restricción. (*) \cod{AddLinkEdit} comprobaba una decimoquinta, \cod{MaxNumParents}, con otro
+mecanismo.}
+\label{tab:mudanza}
+\end{table}
+
+En el código principal el balance es de 427 líneas añadidas y 362 quitadas en 44 ficheros: las
+ediciones adelgazan y las restricciones engordan en una medida parecida. La ganancia no está en el
+número de líneas, sino en dónde están.
+
+Se han añadido 17 clases de prueba con 72 casos. Cada una lleva por nombre una frase que dice lo
+que comprueba, por ejemplo \cod{OnlyADirectedLinkClosesACycleTest}.
+
+% ------------------------------------------------------------
+\section{Qué no se ha mudado, y por qué}
+\label{sec:no-mudado}
+
+\begin{description}[leftmargin=1.5em]
+\item[\cod{InvertLinkEdit} e \cod{InvertLinkAndUpdatePotentialsEdit} (invertir un enlace).] No
+  llevan copias de reglas sueltas: hacen la inversión sobre una copia de la red y comprueban la red
+  entera con \cod{checkProbNet}. Es otro método, válido, que no necesita \cod{checkEdit}.
+  \cod{InvertLinkEdit} conserva además unas comprobaciones rápidas previas.
+\item[\cod{OrientLinkEdit} (dar dirección a un enlace).] Solo la usa el algoritmo de aprendizaje
+  PC, que comprueba los ciclos por su cuenta. Conserva su trozo de \cod{ModelNetworkConstraint}.
+\item[El bloque de \cod{ValidName} en \cod{NodeBaseNameEdit}.] Ninguna red lleva esa restricción,
+  así que el bloque no se ejecuta. Mudarlo no tendría efecto; borrarlo es una decisión aparte.
+\item[\cod{VariableTypeConstraintEdit}.] Esta edición \emph{cambia} una restricción de la red.
+  Tiene que comprobar la red contra la restricción que va a poner, que todavía no está en la red;
+  \cod{checkEdit} solo pregunta a las que ya están. Es un límite del diseño nuevo.
+\item[\cod{PasteEdit} y \cod{ChangeNodeTypeEdit}.] Están en el módulo de la ventana (\cod{gui}).
+  Las restricciones están en el módulo \cod{core}, que no puede nombrar clases de \cod{gui}. Las
+  dos usan el método de hacer el cambio, comprobar la red entera y deshacer si falla.
+\item[\cod{MultiEdit} y \cod{MultiStepEdit}.] La primera pregunta por cada una de sus partes, ya
+  con el mecanismo nuevo. La segunda no comprueba nada antes de empezar; es el punto F3-d del plan.
+\item[Seis restricciones sin \cod{checkEdit}.] \cod{AllChanceVariablesHaveChancePotentials},
+  \cod{NoLinkRestriction}, \cod{NoRevelationArc}, \cod{OneRelationPerNode}, \cod{UtilityNodes} y
+  \cod{ValidName}. Ninguna edición llevaba copia de ellas, así que no había nada que mudar.
+  Tampoco antes las comprobaba ninguna edición.
+\end{description}
+
+% ------------------------------------------------------------
+\section{Ventajas del diseño nuevo}
+\label{sec:ventajas}
+
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{Las dos formas de una regla están en la misma clase.} Quien abre \cod{NoCycle} ve
+  juntas la regla para la red entera y la regla para un enlace nuevo. Quien corrige una tiene la
+  otra delante. La prueba de que esto importa es que, al juntarlas, salieron cinco discrepancias que
+  llevaban tiempo sin verse (sección~\ref{sec:comportamiento}).
+\item \textbf{Una restricción nueva se impone sin tocar ninguna edición.} La edición pregunta a
+  todas las restricciones que tiene la red, también a las que no existían cuando se escribió. Esto
+  incluye las que un algoritmo añade por su cuenta, como \cod{MaxNumParents} o
+  \cod{ModelNetworkConstraint} en el aprendizaje.
+\item \textbf{Las ediciones dicen qué hacen y nada más.} \cod{AddLinkEdit} baja de 313 a 191
+  líneas y deja de importar quince clases de restricción.
+\item \textbf{Una sola puerta.} \cod{checkConstraints} no se puede redefinir, y todos los que
+  preguntan pasan por ella: la ventana, las ediciones compuestas y el aprendizaje aplican
+  exactamente las mismas reglas.
+\item \textbf{Se pregunta a todas las restricciones de una clase.} Antes casi todos los bloques
+  tomaban solo la primera restricción de cada clase; si una red llevaba dos \cod{MaxNumParents}
+  con máximos distintos, hacía falta un mecanismo especial para atender a las dos.
+\item \textbf{Las pruebas se escriben junto a la regla.} Cada restricción tiene ahora una clase de
+  prueba que arma una red con solo esa restricción y pregunta por ediciones concretas.
+\item \textbf{Se puede seguir preguntando sin tocar la red.} A diferencia de la alternativa
+  descartada (sección~\ref{sec:alternativa}), \cod{checkEdit} contesta sin hacer la edición.
+\end{enumerate}
+
+% ------------------------------------------------------------
+\section{Inconvenientes del diseño nuevo}
+\label{sec:inconvenientes}
+
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{El olvido cambia de sitio.} Antes, una edición podía olvidar una restricción. Ahora,
+  una restricción puede olvidar una edición: si mañana se escribe una edición nueva que añade
+  enlaces sin pasar por \cod{AddLinkEdit}, \cod{NoCycle} no la reconoce y no dice nada. Ninguna
+  prueba avisa hoy de ese olvido.
+\item \textbf{Las restricciones nombran clases concretas de edición.} Cada \cod{checkEdit} pregunta
+  «¿es esta edición un \cod{AddLinkEdit}?» (\cod{instanceof}). Los dos paquetes ya dependían uno de
+  otro por los tipos generales; ahora 27 restricciones dependen además de once ediciones concretas.
+  Una restricción escrita fuera del módulo \cod{core} puede hacerlo igual, pero una restricción de
+  \cod{core} no puede nombrar una edición de \cod{gui}.
+\item \textbf{La regla sigue escrita en dos formas.} Están en la misma clase, pero la forma «para
+  una edición» no se deduce de la forma «para la red entera»: son dos trozos de código que una
+  persona tiene que mantener de acuerdo. El diseño acerca las dos formas; no impide que discrepen.
+\item \textbf{Conviven tres maneras de comprobar una edición.} \cod{checkEdit} en la restricción;
+  la comprobación propia de la edición, que sigue existiendo para las que se dejaron
+  (sección~\ref{sec:no-mudado}); y hacer el cambio sobre una copia y comprobar la red entera. Quien
+  llegue nuevo tiene que conocer las tres.
+\item \textbf{Las ediciones enseñan más datos.} Para que la restricción pueda leer lo que la
+  edición va a hacer, ocho métodos de consulta nuevos (\cod{getNode()}, \cod{getNewName()},
+  \cod{getNewType()}, \ldots) hacen público lo que antes era interno.
+\item \textbf{Una edición que cambia las restricciones queda fuera.} Es el caso de
+  \cod{VariableTypeConstraintEdit}: la restricción que habría que consultar aún no está en la red.
+\item \textbf{Cada edición recorre todas las restricciones.} Hay 33 clases de restricción y una red lleva solo una parte, y
+  casi todas contestan con una sola comparación; antes la edición hacía una búsqueda en esa
+  misma lista por cada regla que conocía. El coste no se ha medido aparte: los tiempos de la
+  batería completa de pruebas (entre 7 y 17 minutos según la carga de la máquina) no dejan ver
+  diferencia.
+\end{enumerate}
+
+% ------------------------------------------------------------
+\section{La alternativa que no se tomó}
+\label{sec:alternativa}
+
+La otra salida era no escribir ninguna regla «para una edición»: hacer la edición, comprobar la red
+entera con \cod{checkProbNet} y, si algo falla, devolver la red a como estaba. Es lo que hacen
+\cod{PasteEdit}, \cod{ChangeNodeTypeEdit} y las dos ediciones que invierten un enlace, y la red ya
+sabe guardar y recuperar su estado.
+
+Tiene una ventaja clara: la regla se escribe una sola vez, de verdad, y los inconvenientes 1, 2 y 3
+de la sección anterior desaparecen.
+
+No se tomó por dos razones:
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{No sabe preguntar sin tocar.} La ventana pregunta «¿se podría?» continuamente, sin
+  intención de hacer el cambio: para dibujar la flecha de un enlace mientras se arrastra, o para
+  activar una casilla. El aprendizaje lo pregunta para cada cambio que considera. Hacer y
+  deshacer el cambio cada vez, o copiar la red entera, es mucho más caro que una comparación.
+\item \textbf{Las redes abiertas con defectos.} \cod{checkProbNet} dice todo lo que está mal en la
+  red, también lo que ya estaba mal antes de la edición. Hay que restar lo anterior de lo nuevo
+  para no culpar a la edición de un defecto que no ha causado. \cod{InvertLinkAndUpdatePotentialsEdit}
+  lo hace, y es la parte más delicada de su código.
+\end{itemize}
+
+Las dos salidas no se excluyen: el diseño nuevo deja a cada edición elegir, y las cuatro que ya
+usaban la copia de la red siguen usándola.
+
+% ------------------------------------------------------------
+\section{Cambios de comportamiento}
+\label{sec:comportamiento}
+
+Casi toda la mudanza es de sitio y no cambia lo que se acepta o se rechaza. Las excepciones:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l X X@{}}
+\toprule
+Restricción & Antes & Ahora \\
+\midrule
+\cod{NoCycle} & Un enlace sin dirección se rechazaba si cerraba un camino, según el orden en que se
+  elegían los nodos (error 645 de la lista de pendientes). & Solo un enlace con dirección cierra un
+  ciclo. \\
+\cod{OnlyOneOrphanInitialEvent} & Un evento con padres se podía marcar como evento inicial (error
+  484, primera mitad). & Se rechaza. Además, la regla mira solo enlaces con dirección y solo nodos
+  de evento. \\
+\cod{NoUtilityParent} & La copia no miraba la dirección del enlace. & Solo enlaces con dirección. \\
+\cod{OnlySelfLoopsWithEventAndChanceNodes} & Ídem. & Solo enlaces con dirección. \\
+\cod{NoBackwardLink} & Ídem. & Solo enlaces con dirección. \\
+\bottomrule
+\end{tabularx}
+\caption{Reglas cuya copia en la edición no decía lo mismo que la regla de la red entera. En todas
+se ha tomado lo que dice la regla de la red entera.}
+\end{table}
+
+Los dos primeros casos los podía provocar un usuario. Los tres últimos no: los tipos de red que
+llevan esas restricciones solo admiten enlaces con dirección, de modo que la diferencia solo se ve
+en una red armada a mano con otra combinación de restricciones.
+
+% ------------------------------------------------------------
+\section{Búsqueda de errores en lo hecho}
+
+Terminada la mudanza se revisó todo el cambio de dos maneras: una lectura independiente que
+comparó, bloque por bloque, cada copia borrada con el \cod{checkEdit} que la sustituye (condición,
+clase del rechazo y argumentos), y una búsqueda de llamadas y de documentación que siguieran
+contando con el diseño antiguo.
+
+\subsection{Resultado}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Ninguna regla perdida, invertida ni duplicada.} Las 35 copias tienen exactamente un
+  sustituto, con la misma condición y los mismos argumentos, salvo las diferencias buscadas de la
+  sección~\ref{sec:comportamiento}.
+\item \textbf{Ninguna llamada antigua.} Nadie llama ya directamente a la comprobación propia de una
+  edición saltándose a las restricciones; la única llamada es la de \cod{checkConstraints}. Una
+  prueba que lo hacía se cambió durante la mudanza, porque dejó de ver los rechazos.
+\end{itemize}
+
+\subsection{Lo que se encontró y se corrigió}
+
+\begin{itemize}[leftmargin=1.5em]
+\item Una importación sin usar en \cod{TimeSliceEdit}.
+\item Tres diagramas de la documentación del código (\cod{constraint-checking},
+  \cod{edit-lifecycle} y \cod{undo-with-snapshots}) seguían dibujando el diseño anterior. Se han
+  redibujado.
+\item Dos textos decían que la regla para una edición se escribe en la edición: la página
+  \cod{Edits.md} de la wiki y el documento \cod{plugins.tex}. Se han puesto al día.
+\end{itemize}
+
+\subsection{Lo que se encontró y se deja anotado}
+
+Son casos a los que no llega ningún usuario ni ningún código del programa; por eso no se tocan.
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Un \cod{AddLinkEdit} con dos variables que no están en la red.} Las restricciones
+  leen ahora los nodos que la edición buscó al construirse. Si las dos variables faltan, los dos
+  nodos son nulos y \cod{NoSelfLoop} los tomaría por el mismo nodo. Esa edición no se puede hacer
+  de ninguna manera: falla al intentar añadir el enlace.
+\item \textbf{Una edición sin red.} \cod{checkConstraints} lee siempre la lista de restricciones de
+  la red, también para las ediciones que antes no comprobaban nada. Una edición construida sobre un
+  nodo sin red fallaría al preguntar. Ningún código construye una edición así, y \cod{executeEdit()}
+  ya fallaba en ese caso.
+\item \textbf{Casos sin prueba propia.} El carácter que un fichero no puede guardar, en el nombre de
+  un nodo nuevo, y la rama de \cod{TimeSliceEdit} en \cod{DistinctVariableNames} no tienen prueba
+  nueva; los cubren pruebas anteriores que pasan por \cod{executeEdit()}.
+\end{itemize}
+
+% ------------------------------------------------------------
+\section{Qué queda}
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{El aviso de olvido} (inconveniente 1). Una prueba que recorra las clases de edición y
+  exija que cada una esté o bien nombrada por alguna restricción o bien en una lista de las que no
+  rompen ninguna cerraría el hueco principal del diseño nuevo.
+\item \textbf{Los trozos de \cod{ModelNetworkConstraint}} para invertir y orientar enlaces, que
+  siguen en tres ediciones.
+\item \textbf{La segunda mitad del error 484}: rechazar el propósito «evento inicial» en un nodo
+  que no es de evento.
+\item \textbf{\cod{ValidName}}: decidir si se borra, puesto que ninguna red la lleva.
+\item \textbf{\cod{MultiStepEdit}}, que no comprueba nada antes de empezar (punto F3-d).
+\end{itemize}
+
+Ninguno de estos puntos se ha hecho en este trabajo: son decisiones del equipo.
+
+\end{document}
