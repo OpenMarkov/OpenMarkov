@@ -438,7 +438,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{789 errores}; 645 de ellos son defectos nuevos: 169 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas y 5 al repasar qué ediciones puede romper cada restricción. \textbf{88} necesitan antes una decisión del equipo. Por esfuerzo estimado: 710 pequeños, 67 medios y 1 grandes.
-De los 789, 662 están ya corregidos y 2 están cerrados sin arreglo.
+De los 789, 664 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -606,11 +606,11 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:39]{39} & \textcolor{corregidoverde}{\textbf{Corregido}} · Ocho restricciones opcionales no llegan a ninguna red & \texttt{core} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:484]{484} & \textcolor{corregidoverde}{\textbf{Corregido en parte}} · Un suceso con padres se puede marcar como suceso inicial, y la red deja de cumplir sus restricciones & \texttt{core} & S \hfill No\\
 \hyperref[err:645]{645} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un enlace sin dirección cierra un ciclo o no según el orden en que se eligen sus nodos & \texttt{core} & S \hfill No\\
-\hyperref[err:787]{787} & Cambiar el intervalo de tiempo de un nodo deja un enlace hacia atrás en el tiempo & \texttt{core} & S \hfill No\\
+\hyperref[err:787]{787} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cambiar el intervalo de tiempo de un nodo deja un enlace hacia atrás en el tiempo & \texttt{core} & S \hfill No\\
 \hyperref[err:788]{788} & «Absorb node» puede dejar dos variables con el mismo nombre & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:789]{789} & Se pueden añadir agentes a una red que no los admite & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:790]{790} & Una red MDP incumple sus dos restricciones propias desde que se crea, y ninguna edición las mira & \texttt{core} & M \hfill \textcolor{decisionrojo}{Sí}\\
-\hyperref[err:791]{791} & Donde solo se admiten variables numéricas, una variable se puede pasar a otro tipo & \texttt{core} & S \hfill No\\
+\hyperref[err:791]{791} & \textcolor{corregidoverde}{\textbf{Corregido}} · Donde solo se admiten variables numéricas, una variable se puede pasar a otro tipo & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:inferencia}.\ Evidencia, inferencia y variables numéricas}}\\
 \hyperref[err:40]{40} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una variable numérica sin precisión se discretiza a un único valor cero & \texttt{core} & S \hfill No\\
 \hyperref[err:41]{41} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un hallazgo sobre un nodo numérico de azar hace fallar la propagación & \texttt{core} & M \hfill No\\
@@ -7210,9 +7210,9 @@ Prueba: en \texttt{DES-\allowbreak{}illness.\allowbreak{}pgmx}, dar a «Checkup�
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{786}
-\subsection[Cambiar el intervalo de tiempo de un nodo deja un enlace hacia atrás en el tiempo]{En una red temporal, cambiar en las propiedades de un nodo su intervalo de tiempo por uno posterior al de un hijo deja un enlace hacia atrás en el tiempo, que el tipo de red prohíbe}\label{err:787}
+\subsection[Cambiar el intervalo de tiempo de un nodo deja un enlace hacia atrás en el tiempo]{\textcolor{corregidoverde}{[Corregido]} En una red temporal, cambiar en las propiedades de un nodo su intervalo de tiempo por uno posterior al de un hijo deja un enlace hacia atrás en el tiempo, que el tipo de red prohíbe}\label{err:787}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{17176e7e} (24-12-2026): \texttt{No\allowbreak{}Backward\allowbreak{}Link.\allowbreak{}check\allowbreak{}Edit} mira también \texttt{Time\allowbreak{}Slice\allowbreak{}Edit}, y rechaza el intervalo nuevo si deja al nodo después de un hijo temporal o antes de un padre temporal. El desplegable sigue ofreciendo todos los intervalos; al elegir uno que no vale sale el mensaje de la restricción. Prueba: \texttt{ANew\allowbreak{}Time\allowbreak{}Slice\allowbreak{}Does\allowbreak{}Not\allowbreak{}Leave\allowbreak{}ALink\allowbreak{}Going\allowbreak{}Back\allowbreak{}In\allowbreak{}Time\allowbreak{}Test}
 \fichakey{Módulo}core
 \fichakey{Paquete}org.openmarkov.core.model.network.constraint; org.openmarkov.core.action.core
 \fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/constraint/NoBackwardLink.java:48-54} \newline \path{core/src/main/java/org/openmarkov/core/action/core/TimeSliceEdit.java} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:400-422, 864-872}
@@ -7329,9 +7329,9 @@ Prueba, tras decidir: una red MDP vacía cumple sus restricciones, y dibujarla n
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{790}
-\subsection[Donde solo se admiten variables numéricas, una variable se puede pasar a otro tipo]{En una red con la restricción de solo variables numéricas, cambiar el tipo de una variable a estados finitos se acepta, y la red deja de cumplir la restricción}\label{err:791}
+\subsection[Donde solo se admiten variables numéricas, una variable se puede pasar a otro tipo]{\textcolor{corregidoverde}{[Corregido]} En una red con la restricción de solo variables numéricas, cambiar el tipo de una variable a estados finitos se acepta, y la red deja de cumplir la restricción}\label{err:791}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{17176e7e} (24-12-2026): \texttt{Only\allowbreak{}Continuous\allowbreak{}Variables.\allowbreak{}check\allowbreak{}Edit} mira también \texttt{Variable\allowbreak{}Type\allowbreak{}Edit}, y rechaza un tipo nuevo que no sea numérico. Prueba: \texttt{AVariable\allowbreak{}Keeps\allowbreak{}ANumeric\allowbreak{}Type\allowbreak{}Where\allowbreak{}Only\allowbreak{}Numeric\allowbreak{}Ones\allowbreak{}Are\allowbreak{}Admitted\allowbreak{}Test}
 \fichakey{Módulo}core
 \fichakey{Paquete}org.openmarkov.core.model.network.constraint; org.openmarkov.core.action.core
 \fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/constraint/OnlyContinuousVariables.java:40} \newline \path{core/src/main/java/org/openmarkov/core/action/core/VariableTypeEdit.java} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDomainValuesTablePanel.java:876-890} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/network/NetworkVariablesPanel.java:262-276}
