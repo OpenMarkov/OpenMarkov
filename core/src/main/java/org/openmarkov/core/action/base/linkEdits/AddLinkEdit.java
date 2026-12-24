@@ -22,7 +22,6 @@ import org.openmarkov.core.model.network.constraint.NoAlwaysObservedDescendantOf
 import org.openmarkov.core.model.network.constraint.NoBackwardLink;
 import org.openmarkov.core.model.network.constraint.NoMixedParents;
 import org.openmarkov.core.model.network.constraint.NoMultipleLinks;
-import org.openmarkov.core.model.network.constraint.NoSelfLoop;
 import org.openmarkov.core.model.network.constraint.NoUtilityParent;
 import org.openmarkov.core.model.network.constraint.OnlyDirectedLinks;
 import org.openmarkov.core.model.network.constraint.OnlySelfLoopsWithEventAndChanceNodes;
@@ -126,11 +125,6 @@ public final class AddLinkEdit extends BaseLinkEdit {
             Node node2 = probNet.getNode(this.getVariableTo());
             boolean directed = this.isDirected();
             constraint.checkLink(this.getProbNet(), constraintChecker, node1, node2, directed);
-        }
-        if (probNet.getConstraintOfClass(NoSelfLoop.class) instanceof NoSelfLoop constraint) {
-            if (this.getVariableFrom().equals(this.getVariableTo())) {
-                constraintChecker.addException(new ConstraintViolatedException.CannotSelfLink(constraint, this.getNodeFrom()));
-            }
         }
         if (probNet.getConstraintOfClass(NoUtilityParent.class) instanceof NoUtilityParent constraint) {
             Node node1 = this.getNodeFrom();
