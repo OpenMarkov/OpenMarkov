@@ -493,5 +493,6 @@ Una línea por hecho relevante: fecha, fase, qué pasó. Aquí van también los 
 tocados.
 
 - 2026-12-25 · Plan escrito. Punto de partida `7012582f`.
-- 2026-12-25 · Visto y no tocado: `0_miscellaneous/docs/diseno-checkedit/diseno-checkedit.tex` describe el
-  diseño anterior (`checkEdit`) como «el nuevo».
+- 2026-12-25 · `0_miscellaneous/docs/diseno-checkedit/diseno-checkedit.tex` (el documento del paso anterior,
+  `checkEdit`) lleva al principio una nota que remite al diseño actual y a este plan. No hay que ponerlo al
+  día en cada fase: el documento que se mantiene es `diseno-cambios-de-red.tex`.

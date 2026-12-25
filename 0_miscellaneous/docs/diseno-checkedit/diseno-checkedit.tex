@@ -65,6 +65,31 @@
 \newpage
 
 % ------------------------------------------------------------
+\section*{Nota del 25 de diciembre de 2026: el diseño ha dado un paso más}
+\addcontentsline{toc}{section}{Nota del 25 de diciembre de 2026}
+
+Este documento cuenta el cambio hecho el 24 de diciembre y se conserva como estaba. Lo que aquí se
+llama «diseño nuevo» ya no es el diseño del programa. Desde el commit \cod{7012582f}:
+
+\begin{itemize}[leftmargin=1.5em]
+\item El método \cod{checkEdit(edición, comprobador)} de las restricciones ya no existe. Lo
+  sustituye \cod{checkChange(red, cambio, comprobador)}.
+\item La restricción no pregunta de qué clase es la edición. La edición declara qué va a cambiar
+  (\cod{PNEdit.changes()}), con quince tipos de cambio (\cod{NetworkChange}), y la restricción
+  juzga esos cambios. Con ello desaparece el inconveniente 2 de la
+  sección~\ref{sec:inconvenientes}: ninguna restricción nombra ya una clase de edición.
+\item Las reglas siguen en las restricciones, y las ediciones que se aceptan o se rechazan son las
+  mismas. Todo lo que este documento dice sobre qué se mudó, los cambios de comportamiento y los
+  defectos encontrados sigue siendo cierto.
+\item Las dos pruebas de la sección~\ref{sec:prueba-olvido} siguen, adaptadas: una mira qué
+  ediciones declaran cambios y la otra qué restricciones tienen \cod{checkChange}.
+\end{itemize}
+
+El diseño actual y su comparación con las alternativas están en el documento
+\cod{diseno-cambios-de-red} (carpeta \cod{0\_miscellaneous/docs/diseno-cambios-de-red}). Los pasos
+que quedan están en \cod{plan-siguientes-pasos.md}, en esa misma carpeta.
+
+% ------------------------------------------------------------
 \section{Resumen}
 
 Una red de OpenMarkov lleva una lista de \emph{restricciones} (clases que extienden
@@ -547,5 +572,9 @@ ningún algoritmo del programa evalúa una red de ese tipo.
 \end{itemize}
 
 Ninguno de estos puntos se ha hecho en este trabajo: son decisiones del equipo.
+
+Dos de ellos tienen ya un paso previsto en \cod{plan-siguientes-pasos.md} (carpeta
+\cod{diseno-cambios-de-red}): la otra mitad del olvido es su fase 5, y los trozos de
+\cod{ModelNetworkConstraint}, sus fases 1 y 2.
 
 \end{document}
