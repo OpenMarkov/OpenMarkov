@@ -19,6 +19,8 @@ import java.awt.KeyboardFocusManager;
 import java.awt.Toolkit;
 import java.awt.datatransfer.StringSelection;
 import java.io.IOException;
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.net.URI;
 
 
@@ -102,13 +104,11 @@ public final class UnexpectedThrowableDialog extends BottomPanelButtonDialog {
         this.setLocationRelativeTo(usedWindow);
     }
     
-    private static String stringifyThrowable(Throwable e) {
-        StringBuilder sb = new StringBuilder();
-        sb.append(e.toString());
-        for (var staceElement : e.getStackTrace()) {
-            sb.append("\n\tat ").append(staceElement);
-        }
-        return sb.toString();
+    /** The throwable and its causes, each with its stack trace. */
+    static String stringifyThrowable(Throwable e) {
+        StringWriter text = new StringWriter();
+        e.printStackTrace(new PrintWriter(text));
+        return text.toString().replace(System.lineSeparator(), "\n");
     }
     
 }

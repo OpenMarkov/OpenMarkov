@@ -21,6 +21,7 @@ import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.dbgenerator.DBGenerator;
 import org.openmarkov.dbgenerator.NodeCannotBeSampled;
+import org.openmarkov.gui.dialog.common.DialogBase;
 import org.openmarkov.gui.dialog.io.DBWriterOMFileChooser;
 import org.openmarkov.gui.dialog.io.FileFilterByExtension;
 import org.openmarkov.gui.dialog.io.NetsIO;
@@ -32,7 +33,6 @@ import javax.swing.BorderFactory;
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
 import javax.swing.JComboBox;
-import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JOptionPane;
@@ -40,7 +40,6 @@ import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
-import javax.swing.WindowConstants;
 import java.io.File;
 import java.io.IOException;
 import java.nio.file.FileSystems;
@@ -54,7 +53,7 @@ import java.nio.file.FileSystems;
  * @author ibermejo
  * @version 1.0
  */
-public class DBGeneratorGUI extends JDialog {
+public class DBGeneratorGUI extends DialogBase {
     /**
      * Prefixed elements of the combobox.
      */
@@ -92,14 +91,16 @@ public class DBGeneratorGUI extends JDialog {
      * @param openNetwork the network in front in the main window, {@code null} if there is none
      */
     public DBGeneratorGUI(JFrame parent, @Nullable ProbNet openNetwork) {
-        super(parent, true);
+        super(parent);
+        setModal(true);
         this.parent = parent;
         this.openNetwork = openNetwork;
         initComponents();
         caseDbManager = new CaseDatabaseManager();
         setIconImage(OpenMarkovLogoIcon.getUniqueInstance().getOpenMarkovLogoIconImage16());
-        setDefaultCloseOperation(HIDE_ON_CLOSE);
-        setLocationRelativeTo(null);
+        setDefaultButton(generateButton);
+        setCancelButton(cancelButton);
+        setLocationRelativeTo(parent);
         netButtonGroup = new ButtonGroup();
         netButtonGroup.add(fromFileRadioButton);
         netButtonGroup.add(fromOpenMarkovRadioButton);
@@ -148,7 +149,6 @@ public class DBGeneratorGUI extends JDialog {
         caseNumber = new JComboBox<String>(CASES_VALUES);
 
         netFileChooser.setCursor(new java.awt.Cursor(java.awt.Cursor.DEFAULT_CURSOR));
-        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setTitle(stringDatabase.getString("DBGenerator.Title"));
         jPanel8.setBorder(
                 BorderFactory.createTitledBorder(stringDatabase.getString("DBGenerator.ChooseNet")));

@@ -8,6 +8,7 @@
 package org.openmarkov.gui.dialog;
 
 import org.openmarkov.core.localize.StringDatabase;
+import org.openmarkov.gui.dialog.common.DialogBase;
 import org.openmarkov.gui.menutoolbar.toolbar.InferenceToolBar;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 
@@ -22,7 +23,7 @@ import java.awt.image.BufferedImage;
  * @author asaez
  * @version 1.0
  */
-public class PropagationOptionsDialog extends JDialog {
+public class PropagationOptionsDialog extends DialogBase {
 	private static final long serialVersionUID = 1912979194800110113L;
 	protected final StringDatabase stringDatabase = StringDatabase.getUniqueInstance();
 	/**
@@ -39,6 +40,7 @@ public class PropagationOptionsDialog extends JDialog {
 	 *                           inference mode.
 	 */
 	public PropagationOptionsDialog(Window owner, NetworkEditorPanel networkEditorPanel, InferenceToolBar inferenceToolBar) {
+		super(owner);
 		JPanel principalPanel = new JPanel();
 		JPanel textPanel = new JPanel();
 		JPanel radioButtonsPanel = new JPanel();
@@ -47,7 +49,6 @@ public class PropagationOptionsDialog extends JDialog {
         JButton cancelButton = new JButton(stringDatabase.getString("OptionsInferenceDialog.jButtonCancel"));
         setTitle(stringDatabase.getString("OptionsInferenceDialog.Title"));
 		this.getContentPane().setLayout(new BorderLayout());
-		setLocationRelativeTo(owner);
 		this.getContentPane().add(principalPanel, BorderLayout.CENTER);
 		principalPanel.setLayout(new BorderLayout());
 		textPanel.setLayout(new GridLayout(2, 1));
@@ -77,9 +78,12 @@ public class PropagationOptionsDialog extends JDialog {
 																											   networkEditorPanel, inferenceToolBar);
 		okButton.addActionListener(optionsInferenceDialogListener);
 		cancelButton.addActionListener(optionsInferenceDialogListener);
+		setDefaultButton(okButton);
+		setCancelButton(cancelButton);
         this.setIconImage(new BufferedImage(1, 1, BufferedImage.TYPE_INT_ARGB_PRE));
 		pack();
 		setMinimumSize(new Dimension(300, getHeight()));
+		setLocationRelativeTo(owner);
 		setModal(true);
 	}
 

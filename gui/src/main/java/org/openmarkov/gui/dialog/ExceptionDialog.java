@@ -6,8 +6,6 @@ import org.openmarkov.core.localize.StringDatabase;
 
 import javax.swing.*;
 import java.awt.*;
-import java.util.Arrays;
-import java.util.stream.Collectors;
 
 /**
  * Allows to display exception details in a dialog box with a method called {@link ExceptionDialog#show(Throwable)}.
@@ -67,7 +65,36 @@ public class ExceptionDialog {
         if (message != null) {
             message = message.replace("\\n", "\n");
         }
-        JOptionPane.showMessageDialog(frame, message, title, JOptionPane.ERROR_MESSAGE);
+        JOptionPane pane = paneThatFitsInTheScreen(message);
+        JDialog dialog = pane.createDialog(frame, title);
+        dialog.setVisible(true);
+        dialog.dispose();
+    }
+    
+    /**
+     * Returns an error pane that breaks, between words, the lines wider than half the screen, and that scrolls the
+     * message when it is higher than half the screen.
+     */
+    static JOptionPane paneThatFitsInTheScreen(@Nullable String message) {
+        Font font = UIManager.getFont("OptionPane.messageFont");
+        FontMetrics metrics = new JLabel().getFontMetrics(font != null ? font : UIManager.getFont("Label.font"));
+        Dimension screen = Toolkit.getDefaultToolkit().getScreenSize();
+        int charactersPerLine = screen.width / 2 / metrics.charWidth('n');
+        JOptionPane pane = new JOptionPane(message, JOptionPane.ERROR_MESSAGE) {
+            @Override public int getMaxCharactersPerLineCount() {
+                return charactersPerLine;
+            }
+        };
+        if (pane.getPreferredSize().height > screen.height / 2) {
+            JTextArea text = new JTextArea(message);
+            text.setEditable(false);
+            text.setLineWrap(true);
+            text.setWrapStyleWord(true);
+            JScrollPane scroll = new JScrollPane(text);
+            scroll.setPreferredSize(new Dimension(screen.width / 2, screen.height / 2));
+            pane.setMessage(scroll);
+        }
+        return pane;
     }
     
     /**
@@ -79,8 +106,8 @@ public class ExceptionDialog {
      *   {@code Name.title} and {@code Name.message}, where {@code Name} is the name without package of the class of the
      *   exception or, if it has neither key, of its nearest superclass that has one, up to {@link Exception}.</li>
      *   <li>In any other case, the title is the localization of the key {@code "UnlocalizedJavaException.title"} and the
-     *   message is the localization of the key {@code "UnlocalizedJavaException.message"} followed by the exception
-     *   and its stack trace.
+     *   message is the localization of the key {@code "UnlocalizedJavaException.message"} followed by the
+     *   exception.
      *   </li>
      * </ul>
      *
@@ -127,12 +154,8 @@ public class ExceptionDialog {
             }
         }
         String title = StringDatabase.getUniqueInstance().getString("UnlocalizedJavaException.title");
-        String stackTrace = Arrays.stream(throwable.getStackTrace()).map(StackTraceElement::toString)
-                                  .filter(s -> !s.isBlank())
-                                  .map(s -> "\tat " + s)
-                                  .collect(Collectors.joining("\n"));
         String message = StringDatabase.getUniqueInstance()
-                                       .getString("UnlocalizedJavaException.message") + "\n" + throwable + "\n" + stackTrace;
+                                       .getString("UnlocalizedJavaException.message") + "\n" + throwable;
         return new TitleAndMessage(title, message);
     }
     

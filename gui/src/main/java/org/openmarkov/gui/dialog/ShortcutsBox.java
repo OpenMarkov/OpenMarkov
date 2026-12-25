@@ -70,11 +70,7 @@ public class ShortcutsBox extends JDialog implements ActionListener {
 
 		// Position and dimension of the components
 		pack();
-		int halfHeight = getHeight()/2;
-		int halfWidth = getWidth()/2;
-		int halfParentHeight = getParent().getHeight()/2;
-		int halfParentWidth = getParent().getWidth()/2;
-		setLocation(halfParentWidth - halfWidth, halfParentHeight - halfHeight);
+		setLocationRelativeTo(parent);
 		this.setVisible(true);
 	}
 

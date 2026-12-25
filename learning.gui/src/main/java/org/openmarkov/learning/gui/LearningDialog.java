@@ -29,6 +29,7 @@ import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.gui.action.AutoArrangeEdit;
+import org.openmarkov.gui.dialog.common.DialogBase;
 import org.openmarkov.gui.dialog.common.LongTask;
 import org.openmarkov.gui.dialog.io.CaseDatabaseLoading;
 import org.openmarkov.gui.dialog.io.DBReaderOMFileChooser;
@@ -72,7 +73,6 @@ import javax.swing.DefaultComboBoxModel;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
-import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
@@ -85,7 +85,6 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.SwingUtilities;
-import javax.swing.WindowConstants;
 import javax.swing.event.ChangeEvent;
 import java.awt.Dimension;
 import java.awt.GridBagConstraints;
@@ -118,7 +117,7 @@ import java.util.stream.Stream;
  * @author ibermejo
  * @version 1.1
  */
-public class LearningDialog extends JDialog {
+public class LearningDialog extends DialogBase {
 
     private String databasePath = null;
     private String databaseName = null;
@@ -175,7 +174,8 @@ public class LearningDialog extends JDialog {
      * network is possible only if the context has a network.
      */
     public LearningDialog(ToolContext context) {
-        super(context.window(), true);
+        super(context.window());
+        setModal(true);
         this.context = context;
         this.parent = context.window();
         this.algorithmConfigurationManager = new AlgorithmConfigurationManager(parent);
@@ -261,7 +261,6 @@ public class LearningDialog extends JDialog {
         this.modelNetVariablesRadioButton = new JRadioButton();
         this.selectDeselectCheckBox = new JCheckBox();
 
-        setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
         setTitle(this.stringDatabase.getString("Learning.Title"));
 
         jScrollPane4.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
@@ -573,6 +572,8 @@ public class LearningDialog extends JDialog {
         cancelButton.setText(this.stringDatabase.getString("Learning.Cancel"));
         cancelButton.setMnemonic(KeyEvent.VK_C);
         cancelButton.addActionListener(this::cancelButtonActionPerformed);
+        setDefaultButton(this.learnButton);
+        setCancelButton(cancelButton);
         
         resetButton.setText(this.stringDatabase.getString("Learning.InitialValues"));
         resetButton.setMnemonic(KeyEvent.VK_R);
@@ -631,7 +632,6 @@ public class LearningDialog extends JDialog {
         this.missingValuesPanel.setLayout(new GridLayout(0, 1, 0, 20));
         this.discretizePanel.setLayout(new GridLayout(0, 1, 0, 20));
         this.numIntervalsPanel.setLayout(new GridLayout(0, 1, 0, 20));
-        setDefaultCloseOperation(WindowConstants.HIDE_ON_CLOSE);
 
         ButtonGroup variablesButtonGroup = new ButtonGroup();
         variablesButtonGroup.add(this.allVariablesRadioButton);

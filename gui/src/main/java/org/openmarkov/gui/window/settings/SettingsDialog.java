@@ -1,9 +1,11 @@
 package org.openmarkov.gui.window.settings;
 
+import com.google.gson.JsonParseException;
 import com.google.gson.reflect.TypeToken;
 import org.jdesktop.swingx.VerticalLayout;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
+import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.model.network.NetworkCurrency;
@@ -40,6 +42,7 @@ import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
 import javax.swing.JComboBox;
+import javax.swing.JComponent;
 import javax.swing.JDialog;
 import javax.swing.JFileChooser;
 import javax.swing.JLabel;
@@ -49,6 +52,7 @@ import javax.swing.JSpinner;
 import javax.swing.JSplitPane;
 import javax.swing.JTextArea;
 import javax.swing.JTree;
+import javax.swing.KeyStroke;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.tree.DefaultMutableTreeNode;
 import javax.swing.tree.DefaultTreeModel;
@@ -67,8 +71,11 @@ import java.awt.event.KeyEvent;
 import java.awt.event.KeyListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
+import java.io.File;
 import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
+import java.nio.file.NoSuchFileException;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -109,6 +116,9 @@ public final class SettingsDialog extends JDialog {
         this.setModalityType(ModalityType.APPLICATION_MODAL);
         this.setSize(800, 600);
         this.setTitle("OpenMarkov's Settings");
+        this.getRootPane().registerKeyboardAction(_ -> this.setVisible(false),
+                                                  KeyStroke.getKeyStroke(KeyEvent.VK_ESCAPE, 0),
+                                                  JComponent.WHEN_IN_FOCUSED_WINDOW);
         this.sectionsPanel = new JPanel();
         this.sectionsPanel.setLayout(new VerticalLayout());
         this.currentSectionPanel = new JPanel();
@@ -741,37 +751,30 @@ public final class SettingsDialog extends JDialog {
                 if (fileChooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) {
                     return;
                 }
-                try {
-                    Map<List<String>, String> rawPreferences = GsonCommon.GSON.fromJson(
-                            Files.readString(fileChooser.getSelectedFile().toPath()),
-                            new TypeToken<Map<List<String>, String>>() {
-                            }.getType());
-                    
-                    var selectedPreferences = new HashSet<UserPreference<?>>();
-                    if (showPreferenceChooser(gridbag, selectedPreferences, "Preferences to restore", rawPreferences.keySet()
-                                                                                                                    .stream()
-                                                                                                                    .toList()) != OkCancelDialog.ChosenOption.Ok) {
-                        return;
-                    }
-                    
-                    
-                    UserPreferences.getAllPreferences()
-                                   .stream()
-                                   .filter(selectedPreferences::contains)
-                                   .forEach(preference -> {
-                                       String rawSavedValue = rawPreferences.get(preference.getPreferencePath());
-                                       if (rawSavedValue == null) {
-                                           return;
-                                       }
-                                       boolean preferenceChanged = !Objects.equals(preference.getSerialized(), rawSavedValue);
-                                       preference.setSerialized(rawSavedValue);
-                                       if (preferenceChanged) {
-                                           preference.backupInfo().onBackup().run();
-                                       }
-                                   });
-                } catch (IOException ex) {
-                    throw new UnrecoverableException(ex);
+                Map<List<String>, String> rawPreferences = readBackup(fileChooser.getSelectedFile());
+                
+                var selectedPreferences = new HashSet<UserPreference<?>>();
+                if (showPreferenceChooser(gridbag, selectedPreferences, "Preferences to restore", rawPreferences.keySet()
+                                                                                                                .stream()
+                                                                                                                .toList()) != OkCancelDialog.ChosenOption.Ok) {
+                    return;
                 }
+                
+                
+                UserPreferences.getAllPreferences()
+                               .stream()
+                               .filter(selectedPreferences::contains)
+                               .forEach(preference -> {
+                                   String rawSavedValue = rawPreferences.get(preference.getPreferencePath());
+                                   if (rawSavedValue == null) {
+                                       return;
+                                   }
+                                   boolean preferenceChanged = !Objects.equals(preference.getSerialized(), rawSavedValue);
+                                   preference.setSerialized(rawSavedValue);
+                                   if (preferenceChanged) {
+                                       preference.backupInfo().onBackup().run();
+                                   }
+                               });
             });
             
             gridbag.anchor(SimplifiedGridBagConstraint.Anchor.WEST)
@@ -823,6 +826,30 @@ public final class SettingsDialog extends JDialog {
                    .add(restoreBackupButton);
         }
         gridbag.addCorrectionGlue();
+    }
+    
+    /**
+     * Returns the value of each preference kept in a backup file, by the path of the preference.
+     *
+     * @throws UnrecoverableException with a text for the user, if the file cannot be read or is not a backup
+     */
+    static Map<List<String>, String> readBackup(File file) {
+        String whatIsWrong = "is not a backup of the configuration.";
+        try {
+            Map<List<String>, String> backup = GsonCommon.GSON.fromJson(
+                    Files.readString(file.toPath()), new TypeToken<Map<List<String>, String>>() {
+                    }.getType());
+            if (backup != null) {
+                return backup;
+            }
+        } catch (NoSuchFileException _) {
+            whatIsWrong = "does not exist.";
+        } catch (CharacterCodingException | JsonParseException _) {
+            // It has something else
+        } catch (IOException e) {
+            whatIsWrong = "cannot be read: " + e;
+        }
+        throw new UnrecoverableException(new InvalidArgumentException("The file " + file + " " + whatIsWrong));
     }
     
     private OkCancelDialog.ChosenOption showPreferenceChooser(SimplifiedGridBagConstraint gridbag, HashSet<UserPreference<?>> selectedPreferences, String preferencesToRestore, List<List<String>> onlyShowThoseOfPath) {
