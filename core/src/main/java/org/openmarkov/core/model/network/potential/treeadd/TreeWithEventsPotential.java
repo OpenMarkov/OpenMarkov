@@ -321,7 +321,7 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
     @Override public Potential deepCopy(ProbNet copyNet) {
         TreeWithEventsPotential copy = new TreeWithEventsPotential(variablesIn(copyNet), role);
         for (Variable event : events) {
-            copy.trees.put(findVariableToCopy(copyNet, event, "the tree of " + event + " in " + this),
+            copy.trees.put(findVariableToCopy(copyNet, event, () -> "the tree of " + event + " in " + this),
                            (TreeADDPotential) trees.get(event).deepCopy(copyNet));
         }
         copy.copyAttributesFrom(this);
@@ -332,7 +332,7 @@ public class TreeWithEventsPotential extends Potential implements DESSimulablePo
     private List<Variable> variablesIn(ProbNet copyNet) {
         List<Variable> copied = new ArrayList<>();
         for (Variable variable : variables) {
-            copied.add(findVariableToCopy(copyNet, variable, this.toString()));
+            copied.add(findVariableToCopy(copyNet, variable, this::toString));
         }
         return copied;
     }

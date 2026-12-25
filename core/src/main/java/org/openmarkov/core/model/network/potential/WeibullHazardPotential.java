@@ -448,7 +448,7 @@ public class WeibullHazardPotential extends GLMPotential implements DESSimulable
         
         if (timeVariable != null) {
             potential.setTimeVariable(findVariableToCopy(copyNet, this.timeVariable,
-                    "the time variable of the WeibullHazardPotential over " + this.variables));
+                    () -> "the time variable of the WeibullHazardPotential over " + this.variables));
         }
         
         return potential;

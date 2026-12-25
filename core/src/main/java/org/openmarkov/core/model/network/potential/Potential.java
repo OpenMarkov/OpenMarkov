@@ -22,6 +22,7 @@ import org.openmarkov.java.cloneUtils.CloneUtils;
 
 import java.lang.reflect.InvocationTargetException;
 import java.util.*;
+import java.util.function.Supplier;
 import java.util.stream.Collectors;
 
 /**
@@ -705,15 +706,15 @@ public abstract class Potential implements Localizable {
     }
     
     /**
-     * @param copiedObject what is being copied, for the error message
+     * @param copiedObject writes what is being copied, for the error message; called only if the variable is missing
      * @return the variable of {@code copyNet} named as {@code variable}
      * @throws InvalidArgumentException if {@code copyNet} has no such variable
      */
-    public static Variable findVariableToCopy(ProbNet copyNet, Variable variable, String copiedObject) {
+    public static Variable findVariableToCopy(ProbNet copyNet, Variable variable, Supplier<String> copiedObject) {
         Variable copied = copyNet.getVariable(variable.getName());
         if (copied == null) {
             throw new InvalidArgumentException(variable.getName(), "copyNet",
-                    "network " + copyNet.getName() + " has no such variable, needed to copy " + copiedObject);
+                    "network " + copyNet.getName() + " has no such variable, needed to copy " + copiedObject.get());
         }
         return copied;
     }
@@ -736,7 +737,7 @@ public abstract class Potential implements Localizable {
         
         List<Variable> newReferences = new ArrayList<>();
         for (Variable variable : this.variables) {
-            newReferences.add(findVariableToCopy(copyNet, variable, "the " + getClass().getSimpleName()
+            newReferences.add(findVariableToCopy(copyNet, variable, () -> "the " + getClass().getSimpleName()
                     + " over " + this.variables));
         }
         

@@ -350,6 +350,8 @@ public class InteractiveLearningDialog extends JDialog
     }//GEN-LAST:event_btnShowBlockedActionPerformed
     
     private void btnRunActionPerformed(ActionEvent evt) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {//GEN-FIRST:event_btnRunActionPerformed
+        // The table of proposals is not needed again: the dialog closes when the learning ends
+        learningManager.getLearnedNet().getPNESupport().removeListener(this);
         try {
             learningManager.learnFromTheCurrentState();
         } finally {

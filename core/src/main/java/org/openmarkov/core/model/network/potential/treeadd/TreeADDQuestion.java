@@ -87,7 +87,7 @@ public class TreeADDQuestion {
 
     /** Returns a copy of this question over the variables of {@code copyNet} that have the names of its variables. */
     public TreeADDQuestion deepCopy(ProbNet copyNet) {
-        Variable newVariable = variable == null ? null : Potential.findVariableToCopy(copyNet, variable, "a tree");
+        Variable newVariable = variable == null ? null : Potential.findVariableToCopy(copyNet, variable, () -> "a tree");
         List<TreeADDBranch> copies = new ArrayList<>();
         for (TreeADDBranch branch : branches) {
             copies.add(branch.deepCopy(copyNet, newVariable));

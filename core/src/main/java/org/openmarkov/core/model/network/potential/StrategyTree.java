@@ -848,7 +848,7 @@ public class StrategyTree implements Cloneable {
      * @throws org.openmarkov.core.exception.InvalidArgumentException if {@code copyNet} lacks one of the variables
      */
     public StrategyTree deepCopy(ProbNet copyNet) {
-        return copyOver(variable -> Potential.findVariableToCopy(copyNet, variable, "a strategy"));
+        return copyOver(variable -> Potential.findVariableToCopy(copyNet, variable, () -> "a strategy"));
     }
     
     /** Returns a copy of this strategy in which each branch is followed by a copy of its sub-strategy. */

@@ -238,7 +238,7 @@ public class TreeWithExcludedEventsPotential extends Potential implements DESSim
     private List<Variable> variablesIn(ProbNet copyNet) {
         List<Variable> copied = new ArrayList<>();
         for (Variable variable : variables) {
-            copied.add(findVariableToCopy(copyNet, variable, this.toString()));
+            copied.add(findVariableToCopy(copyNet, variable, this::toString));
         }
         return copied;
     }

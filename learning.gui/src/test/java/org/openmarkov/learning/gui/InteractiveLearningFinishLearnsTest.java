@@ -12,6 +12,9 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIf;
 import org.junit.jupiter.api.io.TempDir;
+import org.openmarkov.core.action.base.PNEdit;
+import org.openmarkov.core.action.base.PNEditListener;
+import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.configuration.UserPreference;
 import org.openmarkov.gui.window.MainGUI;
@@ -23,9 +26,12 @@ import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import java.io.File;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.concurrent.atomic.AtomicReference;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.openmarkov.learning.gui.LearningInTheWindow.button;
 import static org.openmarkov.learning.gui.LearningInTheWindow.close;
@@ -33,6 +39,7 @@ import static org.openmarkov.learning.gui.LearningInTheWindow.describe;
 import static org.openmarkov.learning.gui.LearningInTheWindow.field;
 import static org.openmarkov.learning.gui.LearningInTheWindow.interactiveDialog;
 import static org.openmarkov.learning.gui.LearningInTheWindow.learn;
+import static org.openmarkov.learning.gui.LearningInTheWindow.learningListeners;
 import static org.openmarkov.learning.gui.LearningInTheWindow.links;
 import static org.openmarkov.learning.gui.LearningInTheWindow.startLearning;
 
@@ -97,5 +104,23 @@ class InteractiveLearningFinishLearnsTest {
             close(tab);
         });
         assertEquals(automatic, interactive.get());
+    }
+
+    @Test void finishDoesNotComputeTheProposalsAfterEachLink() throws Exception {
+        List<String> followersDuringFinish = new ArrayList<>();
+        SwingUtilities.invokeAndWait(() -> {
+            NetworkEditorPanel tab = startLearning(dataset, false);
+            ProbNet net = tab.getProbNet();
+            net.getPNESupport().addListener(new PNEditListener() {
+                @Override public void afterEditExecutes(PNEdit edit) {
+                    followersDuringFinish.add(learningListeners(net));
+                }
+            });
+            button(interactiveDialog(), "btnRun").doClick();
+            close(tab);
+        });
+        assertFalse(followersDuringFinish.isEmpty());
+        assertTrue(followersDuringFinish.stream().noneMatch(followers -> followers.contains("InteractiveLearningDialog")),
+                   followersDuringFinish.toString());
     }
 }
