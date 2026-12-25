@@ -385,6 +385,8 @@ Los \hyperref[err:787]{errores~787} a \hyperref[err:791]{791} salieron al repasa
 
 El \hyperref[err:792]{error~792} salió al comprobar, guardando y reabriendo redes, qué restricciones añadidas a mano vuelven al abrir el fichero. Se confirmó lanzando cada algoritmo de aprendizaje sin ventana.
 
+El \hyperref[err:793]{error~793} salió al escribir la prueba del \hyperref[err:590]{error~590}, que cambia la distribución de una fila en el diálogo de incertidumbre.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -438,9 +440,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{790 errores}; 646 de ellos son defectos nuevos: 169 encontrados al
-comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción y 1 al comprobar cómo se guardan las restricciones en el fichero. \textbf{89} necesitan antes una decisión del equipo. Por esfuerzo estimado: 711 pequeños, 67 medios y 1 grandes.
-De los 790, 668 están ya corregidos y 2 están cerrados sin arreglo.
+La lista tiene \textbf{791 errores}; 647 de ellos son defectos nuevos: 170 encontrados al
+comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción y 1 al comprobar cómo se guardan las restricciones en el fichero. \textbf{89} necesitan antes una decisión del equipo. Por esfuerzo estimado: 712 pequeños, 67 medios y 1 grandes.
+De los 791, 673 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -456,7 +458,7 @@ El apéndice recoge además 222 notas con lo que se comprobó y no entra en la l
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 34 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 36 \\
 \ref{sec:temporal}. Modelos temporales y evolución temporal & 26 \\
-\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 57 \\
+\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 58 \\
 \ref{sec:des}. Simulación de sucesos discretos & 48 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 79 \\
 \ref{sec:casos}. Bases de casos & 41 \\
@@ -606,7 +608,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:37]{37} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir un fichero no comprueba las restricciones de la red & \texttt{io} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:38]{38} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado puede quedarse con el nombre vacío o repetido & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:39]{39} & \textcolor{corregidoverde}{\textbf{Corregido}} · Ocho restricciones opcionales no llegan a ninguna red & \texttt{core} & M \hfill \textcolor{decisionrojo}{Sí}\\
-\hyperref[err:484]{484} & \textcolor{corregidoverde}{\textbf{Corregido en parte}} · Un suceso con padres se puede marcar como suceso inicial, y la red deja de cumplir sus restricciones & \texttt{core} & S \hfill No\\
+\hyperref[err:484]{484} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un suceso con padres se puede marcar como suceso inicial, y la red deja de cumplir sus restricciones & \texttt{core} & S \hfill No\\
 \hyperref[err:645]{645} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un enlace sin dirección cierra un ciclo o no según el orden en que se eligen sus nodos & \texttt{core} & S \hfill No\\
 \hyperref[err:787]{787} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cambiar el intervalo de tiempo de un nodo deja un enlace hacia atrás en el tiempo & \texttt{core} & S \hfill No\\
 \hyperref[err:788]{788} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Absorb node» puede dejar dos variables con el mismo nombre & \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -755,7 +757,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:501]{501} & \textcolor{corregidoverde}{\textbf{Corregido}} · En las gráficas «Plot» y de araña, solo la primera línea sale gruesa y sin marcas & \texttt{gui} & S \hfill No\\
 \hyperref[err:502]{502} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cada análisis «CE-Spider diagram» escribe todos sus resultados en la consola & \texttt{gui} & S \hfill No\\
 \hyperref[err:574]{574} & \textcolor{corregidoverde}{\textbf{Corregido}} · Si la utilidad no depende del parámetro, el análisis de sensibilidad dibuja curvas que caen a cero o falla & \texttt{inference}, \texttt{core}, \texttt{gui} & S \hfill No\\
-\hyperref[err:590]{590} & Un «Complement» con nombre se analiza con valor de referencia 1 y da utilidades sin sentido & \texttt{core}, \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:590]{590} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un «Complement» con nombre se analiza con valor de referencia 1 y da utilidades sin sentido & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:599]{599} & \textcolor{corregidoverde}{\textbf{Corregido}} · Copiar una red reescribe el dominio de sus utilidades y sus sucesos, que comparte con la copia & \texttt{core}, \texttt{inference} & S \hfill No\\
 \hyperref[err:600]{600} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con varios hilos, una simulación que falla deja el análisis probabilístico sin resultados y sin aviso & \texttt{inference} & S \hfill No\\
 \hyperref[err:636]{636} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con varios hilos, el análisis probabilístico de una red con un árbol sobre una variable numérica falla a ratos y vuelve a empezar con menos hilos & \texttt{core}, \texttt{inference} & S \hfill No\\
@@ -769,6 +771,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:778]{778} & Con el diálogo del análisis de sensibilidad abierto, quitar la incertidumbre de un parámetro hace que su «OK» dé «Unexpected error» & \texttt{sensitivityAnalysis}, \texttt{core} & S \hfill No\\
 \hyperref[err:780]{780} & Pedir un análisis de coste-efectividad y aceptar las opciones sin tocarlas deja la red como modificada & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:781]{781} & En el diálogo del análisis de sensibilidad, un texto o un campo vacío dan «Unexpected error», y «0» puntos da un tornado vacío & \texttt{sensitivityAnalysis} & S \hfill No\\
+\hyperref[err:793]{793} & Al cambiar la distribución de una fila, el diálogo de incertidumbre la compara con la de otra fila y no pide los parámetros & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:des}.\ Simulación de sucesos discretos}}\\
 \hyperref[err:95]{95} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una utilidad acumulativa vale cero hasta el primer suceso que la alcanza & \texttt{gui}, \texttt{inference.\allowbreak{}des} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:96]{96} & \textcolor{corregidoverde}{\textbf{Corregido}} · La simulación se cae si un nodo espera a un padre de un suceso no ocurrido & \texttt{gui} & S \hfill No\\
@@ -1144,7 +1147,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:759]{759} & Con propagación manual, un hallazgo sin propagar no dice en qué estado está & \texttt{gui} & S \hfill No\\
 \hyperref[err:762]{762} & «Edit probability» y «OK», sin tocar nada, cambia un valor fijo que está fuera del intervalo de su variable & \texttt{gui} & S \hfill No\\
 \hyperref[err:763]{763} & Un texto escrito en la casilla «Relevance» de las propiedades de un nodo da «Unexpected error» & \texttt{gui} & S \hfill No\\
-\hyperref[err:764]{764} & Un texto escrito en la casilla «Purpose» de las propiedades de un nodo se enseña como aceptado y se pierde sin avisar & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:764]{764} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un texto escrito en la casilla «Purpose» de las propiedades de un nodo se enseña como aceptado y se pierde sin avisar & \texttt{gui} & S \hfill No\\
 \hyperref[err:766]{766} & Tras mirar una tabla en modo inferencia, o la «Whole table» de un modelo canónico, escribir en una tabla mayor de otro nodo da «Unexpected error» & \texttt{gui} & S \hfill No\\
 \hyperref[err:767]{767} & En la «Whole table» de un modelo canónico, «Assign uncertainty» da «Unexpected error» & \texttt{gui} & S \hfill No\\
 \hyperref[err:768]{768} & Una casilla prohibida por una restricción de enlace sale en rojo pero admite un número, que se pierde al aceptar sin avisar & \texttt{gui} & S \hfill No\\
@@ -1205,7 +1208,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:630]{630} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con la pestaña de un árbol de decisión delante, las opciones del nodo seleccionado y «Auto-arrange network» siguen encendidas, y pulsarlas acaba en un puntero nulo & \texttt{gui} & S \hfill No\\
 \hyperref[err:632]{632} & \textcolor{corregidoverde}{\textbf{Corregido}} · La licencia de \texttt{com.\allowbreak{}github.\allowbreak{}rwl.\allowbreak{}optimization:1.3} no se abre desde el menú «Help»: acaba en «Unexpected error» & \texttt{gui} & S \hfill No\\
 \hyperref[err:633]{633} & \textcolor{corregidoverde}{\textbf{Corregido}} · Los mensajes de depuración del registro llenan la consola al usar el programa: cada clic o tecla en el editor de la red escribe varias líneas & \texttt{core} & S \hfill No\\
-\hyperref[err:644]{644} & En las propiedades de un nodo, la casilla «Always observed» o el propósito que la red rechaza se quedan puestos & \texttt{gui} & S \hfill No\\
+\hyperref[err:644]{644} & \textcolor{corregidoverde}{\textbf{Corregido}} · En las propiedades de un nodo, la casilla «Always observed» o el propósito que la red rechaza se quedan puestos & \texttt{gui} & S \hfill No\\
 \hyperref[err:648]{648} & Dos entradas del menú del árbol de decisión no tienen letra para elegirlas con el teclado & \texttt{gui} & S \hfill No\\
 \hyperref[err:658]{658} & La estrategia óptima y la intervención de un análisis de coste-efectividad se ven como un recuadro en blanco & \texttt{gui} & S \hfill No\\
 \hyperref[err:704]{704} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras pasar por el modo inferencia o por un árbol de decisión, «Paste» se queda apagado & \texttt{gui} & S \hfill No\\
@@ -1257,7 +1260,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:588]{588} & \textcolor{corregidoverde}{\textbf{Corregido}} · El aviso de un ProbModelXML con una versión no admitida acaba en dos puntos & \texttt{core}, \texttt{io} & S \hfill No\\
 \hyperref[err:619]{619} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una restricción sin nombre en un .pgmx se rechaza con «\texttt{\textgreater\textgreater\textgreater{}\ constraintName\ is\ null\ \textless\textless\textless}» & \texttt{io} & S \hfill No\\
 \hyperref[err:631]{631} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ventana de la relación se titula siempre «Edit probability», aunque el menú que la abre diga «Edit utility ...» o «View ...» & \texttt{gui} & S \hfill No\\
-\hyperref[err:646]{646} & El aviso de que solo puede haber un suceso inicial dice «multiple» también cuando hay uno, y le falta un verbo & \texttt{core} & S \hfill No\\
+\hyperref[err:646]{646} & \textcolor{corregidoverde}{\textbf{Corregido}} · El aviso de que solo puede haber un suceso inicial dice «multiple» también cuando hay uno, y le falta un verbo & \texttt{core} & S \hfill No\\
 \hyperref[err:695]{695} & Un aviso de error largo sale en una sola línea y puede no caber en la pantalla & \texttt{gui} & S \hfill No\\
 \hyperref[err:760]{760} & El aviso de un parámetro no válido de una distribución no dice cuál es ni por qué, y habla siempre de «Complement» & \texttt{gui} & S \hfill No\\
 \hyperref[err:761]{761} & El aviso de una relación que no se puede pasar a tabla la llama «Potential 2 Variables: ...» & \texttt{core} & S \hfill No\\
@@ -7170,9 +7173,9 @@ Detalle latente que hay que resolver a la vez: las anulaciones de un tipo solo t
 Tras decidir, vaciar la lista \texttt{WITHOUT\_\allowbreak{}A\_\allowbreak{}NETWORK} de \texttt{Every\allowbreak{}Constraint\allowbreak{}Reaches\allowbreak{}ANetwork\allowbreak{}Test}, que es la prueba de regresión. Si una restricción pasa a una red, revisar que sus dos vías (la de \texttt{check\allowbreak{}Prob\allowbreak{}Net} y la copia en cada edición) coincidan.
 
 \setcounter{subsection}{483}
-\subsection[Un suceso con padres se puede marcar como suceso inicial, y la red deja de cumplir sus restricciones]{\textcolor{corregidoverde}{[Corregido en parte]} En una red de sucesos, las propiedades de un nodo de suceso con padres aceptan el propósito «Initial event», que la restricción \texttt{Only\allowbreak{}One\allowbreak{}Orphan\allowbreak{}Initial\allowbreak{}Event} prohíbe; la comprobación de la red entera lo rechaza después}\label{err:484}
+\subsection[Un suceso con padres se puede marcar como suceso inicial, y la red deja de cumplir sus restricciones]{\textcolor{corregidoverde}{[Corregido]} En una red de sucesos, las propiedades de un nodo de suceso con padres aceptan el propósito «Initial event», que la restricción \texttt{Only\allowbreak{}One\allowbreak{}Orphan\allowbreak{}Initial\allowbreak{}Event} prohíbe; la comprobación de la red entera lo rechaza después}\label{err:484}
 \begin{ficha}
-\fichakey{Estado}Corregido en parte en el commit \texttt{6afc456a} (24-12-2026): un suceso con padres ya no se puede marcar como suceso inicial. La regla la mira ahora la propia restricción, \texttt{Only\allowbreak{}One\allowbreak{}Orphan\allowbreak{}Initial\allowbreak{}Event.\allowbreak{}check\allowbreak{}Edit}, que al contar los sucesos iniciales deja fuera el propio nodo; sus copias de \texttt{Purpose\allowbreak{}Edit} y \texttt{Add\allowbreak{}Link\allowbreak{}Edit} se han borrado. Prueba: \texttt{The\allowbreak{}Initial\allowbreak{}Event\allowbreak{}Is\allowbreak{}One\allowbreak{}And\allowbreak{}Has\allowbreak{}No\allowbreak{}Parents\allowbreak{}Test}. Sigue presente: «Initial event» se acepta en un nodo que no es un suceso, porque la restricción solo cuenta los sucesos; rechazarlo sería cambiar la regla. Por lo mismo, un enlace hacia un nodo que no es un suceso y lleva ese propósito ya no se rechaza
+\fichakey{Estado}Corregido en los commits \texttt{6afc456a} (24-12-2026) y \texttt{b37887a5} (25-12-2026). Un suceso con padres ya no se puede marcar como suceso inicial. La regla la mira ahora la propia restricción, \texttt{Only\allowbreak{}One\allowbreak{}Orphan\allowbreak{}Initial\allowbreak{}Event.\allowbreak{}check\allowbreak{}Edit}, que al contar los sucesos iniciales deja fuera el propio nodo; sus copias de \texttt{Purpose\allowbreak{}Edit} y \texttt{Add\allowbreak{}Link\allowbreak{}Edit} se han borrado. Prueba: \texttt{The\allowbreak{}Initial\allowbreak{}Event\allowbreak{}Is\allowbreak{}One\allowbreak{}And\allowbreak{}Has\allowbreak{}No\allowbreak{}Parents\allowbreak{}Test}. Desde el segundo, la lista «Purpose» solo ofrece «Initial event» en los sucesos, en cualquier tipo de red; un nodo que ya lo tenga sin serlo, por venir de un fichero o por haber cambiado de tipo, lo sigue enseñando. La restricción no ha cambiado: solo cuenta los sucesos. Prueba: \texttt{The\allowbreak{}Properties\allowbreak{}Of\allowbreak{}ANode\allowbreak{}Show\allowbreak{}What\allowbreak{}The\allowbreak{}Node\allowbreak{}Has\allowbreak{}After\allowbreak{}ARefusal\allowbreak{}Test}
 \fichakey{Módulo}core
 \fichakey{Paquete}org.openmarkov.core.action.core; org.openmarkov.core.model.network.constraint
 \fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/action/core/PurposeEdit.java:51-62} \newline \path{core/src/main/java/org/openmarkov/core/model/network/constraint/OnlyOneOrphanInitialEvent.java:22-29} \newline \path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/AddLinkEdit.java:150-155} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:832-845}
@@ -14366,15 +14369,15 @@ En los tres \texttt{VESensAn*}, añadir a la utilidad las variables de condició
 Prueba: en el caso de arriba, «Plot» con «Therapy» da 4 y 7,25 en los cinco puntos; con «Do test?» no falla; y con el ámbito global da 7,25 en los cinco puntos; el tornado, la araña y el mapa, igual.
 
 \setcounter{subsection}{589}
-\subsection[Un «Complement» con nombre se analiza con valor de referencia 1 y da utilidades sin sentido]{En el análisis de sensibilidad determinista, un valor «Complement» al que el usuario ha dado nombre se ofrece como parámetro con valor de referencia 1, su peso, y no su probabilidad; al variarlo, su casilla toma el doble de su probabilidad menos el valor del eje, que puede ser negativo, y la columna deja de sumar 1: las utilidades salen sin sentido (145,28, −0,73) o, con un intervalo escrito, van en sentido contrario}\label{err:590}
+\subsection[Un «Complement» con nombre se analiza con valor de referencia 1 y da utilidades sin sentido]{\textcolor{corregidoverde}{[Corregido]} En el análisis de sensibilidad determinista, un valor «Complement» al que el usuario ha dado nombre se ofrece como parámetro con valor de referencia 1, su peso, y no su probabilidad; al variarlo, su casilla toma el doble de su probabilidad menos el valor del eje, que puede ser negativo, y la columna deja de sumar 1: las utilidades salen sin sentido (145,28, −0,73) o, con un intervalo escrito, van en sentido contrario}\label{err:590}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{32b1817c} (25-12-2026): el análisis de sensibilidad no ofrece los «Complement», tengan o no nombre, y el diálogo de incertidumbre no deja escribir el nombre de una fila «Complement»; una fila que pasa a serlo pierde el suyo. El nombre que traiga un fichero se conserva. Pruebas: \texttt{AComplement\allowbreak{}Is\allowbreak{}Not\allowbreak{}AParameter\allowbreak{}Of\allowbreak{}The\allowbreak{}Analysis\allowbreak{}Test} y \texttt{AComplement\allowbreak{}Has\allowbreak{}No\allowbreak{}Name\allowbreak{}In\allowbreak{}The\allowbreak{}Uncertainty\allowbreak{}Dialog\allowbreak{}Test}
 \fichakey{Módulo}core, gui
 \fichakey{Paquete}org.openmarkov.core.model.network.modelUncertainty; org.openmarkov.gui.sensitivityAnalysis.dialog; org.openmarkov.gui.dialog.node
 \fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/modelUncertainty/UncertainParameter.java:40-45, 67-73} \newline \path{core/src/main/java/org/openmarkov/core/model/network/modelUncertainty/ComplementFunction.java:61-63, 77-79} \newline \path{core/src/main/java/org/openmarkov/core/model/network/modelUncertainty/SystematicSampling.java:324-344} \newline \path{gui/src/main/java/org/openmarkov/gui/sensitivityAnalysis/dialog/SensitivityAnalysisController.java:126-147} \newline \path{gui/src/main/java/org/openmarkov/gui/sensitivityAnalysis/dialog/ParametersPanel.java:105-106} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/UncertainValuesDialog.java:730-732, 848-850}
 \fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{ec14e630} (5-12-2026): sobre \path{0_miscellaneous/networks/id/ID-decide-test.pgmx}, con el nombre «no disease» puesto al «Complement» de \texttt{Disease} y «false positive» al de \texttt{Result of test} (Do test? = yes, absent), la lista de parámetros que ofrece el análisis (\texttt{Sensitivity\allowbreak{}Analysis\allowbreak{}Controller.\allowbreak{}by\allowbreak{}Label}), su valor de referencia, la columna muestreada por \texttt{System\allowbreak{}atic\allowbreak{}Sampling.\allowbreak{}sample\allowbreak{}Network} y la gráfica de «Plot» calculada con \texttt{VESens\allowbreak{}An\allowbreak{}Plot}, con 4 intervalos. Que la columna «Name» del diálogo de incertidumbre deje escribir en la fila del «Complement», y que el tornado, la araña, el mapa y la araña de coste-efectividad muestreen igual, se ha leído en el código; los diálogos no se han abierto
 \fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}Sí: si un «Complement» puede ser un parámetro del análisis (y entonces qué casillas de la columna ceden o reciben la probabilidad que él gana o pierde) o si el análisis no lo ofrece y el diálogo de incertidumbre no le deja poner nombre
+\fichakey{Decisión de equipo}No. Pedía decidir si un «Complement» puede ser un parámetro del análisis. Manuel Arias lo decidió el 25-12-2026: no puede
 \fichakey{Relacionados}\hyperref[err:309]{error~309}, \hyperref[err:499]{error~499}
 \end{ficha}
 \paragraph{Qué pasa}
@@ -14778,6 +14781,45 @@ Ninguna de las 111 redes del repositorio tiene una decisión así, y todas dan s
 Corregir la causa: cuando ninguna utilidad depende de la decisión que se elimina, no hay nada que maximizar, y \texttt{Decision\allowbreak{}Variable\allowbreak{}Elimination} no tiene que devolver ninguna utilidad. La versión en C++ y Qt lo hace así en este análisis. Debería corregir también la probabilidad que da \texttt{VEEvaluation} en \texttt{DAN-dating} y \texttt{DAN-reactor}. La otra manera, que \texttt{sum} de una lista vacía sea una utilidad, toca a todos los que la llaman.
 
 Prueba: la red de arriba da los mismos dos tramos sin hallazgos y con cada resultado, y con hallazgos imposibles sigue dando la partición de probabilidad cero.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{792}
+\subsection[Al cambiar la distribución de una fila, el diálogo de incertidumbre la compara con la de otra fila y no pide los parámetros]{En el diálogo de incertidumbre, al elegir otra distribución para una fila, el programa la compara con la de la fila simétrica, no con la que esa fila tenía: si coinciden, no pide los parámetros y deja los de antes, y al cancelar pone la distribución de la otra fila}\label{err:793}
+\begin{ficha}
+\fichakey{Estado}Pendiente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog.node
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/UncertainValuesDialog.java:530, 784-797}
+\fichakey{Comprobado}Ejecutándolo con el código de \texttt{32b1817c} (25-12-2026): el diálogo abierto desde una prueba con la columna de una variable de dos estados, una Beta y un «Complement», y la distribución cambiada en la celda de la tabla. No se ha hecho con el ratón
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:590]{error~590}
+\end{ficha}
+\paragraph{Qué pasa}
+Camino del usuario: en la tabla de un nodo de azar, el botón derecho sobre una columna que ya tiene incertidumbre, «Edit uncertainty», y elegir otra distribución en una fila.
+
+El diálogo recuerda la distribución de cada fila en la lista \texttt{distribution\allowbreak{}Types}, para saber si ha cambiado y para reponerla si el usuario cancela. La lista se llena en el orden de los estados (línea 530) y las filas van al revés, del último estado al primero, pero se consulta por el número de fila (líneas 784-797). Cada fila se compara, por tanto, con la simétrica. En una columna donde todas las filas tienen la misma distribución no se nota.
+
+Medido, con la fila «present» en Beta (14, 86) y la fila «absent» en «Complement»:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+absent, from Complement to Beta: does not ask for the parameters
+   present: Beta (14.0 86.0)         absent: Beta (1.0)
+   OK: ArrayIndexOutOfBoundsException: Index 1 out of bounds for length 1
+present, from Beta to Complement: does not ask for the parameters
+   present: Complement (14.0 86.0)   absent: Complement (1.0)
+   OK: accepted, with weights 14 (present) and 1 (absent)
+present, from Beta to Triangular, and Cancel in the parameters
+   present: Complement (14.0 86.0)   absent: Complement (1.0)
+absent, from Complement to Triangular, and Cancel in the parameters
+   present: Beta (14.0 86.0)         absent: Beta (1.0)
+\end{Verbatim}
+
+Cuando el que cancela acaba con un «Complement» que no eligió, la fila pierde además su nombre, porque un «Complement» no lo tiene (\hyperref[err:590]{error~590}).
+\paragraph{Cómo arreglarlo}
+Llenar la lista en el orden de las filas, del último estado al primero.
+
+Prueba: en esa columna, cambiar «absent» a Beta pide los parámetros, y cancelar un cambio deja la fila con la distribución, los parámetros y el nombre que tenía.
 
 \section{Simulación de sucesos discretos}\label{sec:des}
 
@@ -32161,15 +32203,15 @@ Prueba: «abc» en «Relevance» da un aviso y la casilla vuelve a 7.0.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{763}
-\subsection[Un texto escrito en la casilla «Purpose» de las propiedades de un nodo se enseña como aceptado y se pierde sin avisar]{En las propiedades de un nodo, un texto escrito en la casilla «Purpose» que no está en su lista se queda en la casilla hasta aceptar, y se pierde sin avisar: el nodo conserva su propósito}\label{err:764}
+\subsection[Un texto escrito en la casilla «Purpose» de las propiedades de un nodo se enseña como aceptado y se pierde sin avisar]{\textcolor{corregidoverde}{[Corregido]} En las propiedades de un nodo, un texto escrito en la casilla «Purpose» que no está en su lista se queda en la casilla hasta aceptar, y se pierde sin avisar: el nodo conserva su propósito}\label{err:764}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{b37887a5} (25-12-2026): la lista «Purpose» no admite texto libre. Prueba: \texttt{The\allowbreak{}Properties\allowbreak{}Of\allowbreak{}ANode\allowbreak{}Show\allowbreak{}What\allowbreak{}The\allowbreak{}Node\allowbreak{}Has\allowbreak{}After\allowbreak{}ARefusal\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.dialog.node
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:626, 841-854}
 \fichakey{Comprobado}En la ventana, con el código de \texttt{4bd4da1f} (23-12-2026), con los menús, el ratón y el teclado en \path{0_miscellaneous/networks/bn/BN-asia.pgmx}: «Smoker», Edit > «Node properties...», «Screening» en la casilla «Purpose», Enter, «OK», y el diálogo abierto de nuevo
 \fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}\textcolor{decisionrojo}{\textbf{Sí.}} Si el propósito de un nodo puede ser un texto que no esté en la lista
+\fichakey{Decisión de equipo}No. Pedía decidir si el propósito de un nodo puede ser un texto que no esté en la lista. Manuel Arias lo decidió el 25-12-2026: no puede
 \fichakey{Relacionados}\hyperref[err:644]{error~644}, \hyperref[err:763]{error~763}
 \end{ficha}
 \paragraph{Qué pasa}
@@ -34485,9 +34527,9 @@ Prueba: un mensaje de depuración llega al registro que se guarda, y la consola 
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{643}
-\subsection[En las propiedades de un nodo, la casilla «Always observed» o el propósito que la red rechaza se quedan puestos]{En las propiedades de un nodo, si la red rechaza marcar «Always observed» ---el nodo desciende de una decisión--- o el propósito elegido ---un segundo suceso inicial---, el programa enseña el aviso y deja el nodo como estaba, pero la casilla se queda marcada y la lista, en el propósito rechazado}\label{err:644}
+\subsection[En las propiedades de un nodo, la casilla «Always observed» o el propósito que la red rechaza se quedan puestos]{\textcolor{corregidoverde}{[Corregido]} En las propiedades de un nodo, si la red rechaza marcar «Always observed» ---el nodo desciende de una decisión--- o el propósito elegido ---un segundo suceso inicial---, el programa enseña el aviso y deja el nodo como estaba, pero la casilla se queda marcada y la lista, en el propósito rechazado}\label{err:644}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{b37887a5} (25-12-2026): si la red rechaza el cambio, la lista «Purpose» y la casilla «Always observed» vuelven a lo que tiene el nodo. Prueba: \texttt{The\allowbreak{}Properties\allowbreak{}Of\allowbreak{}ANode\allowbreak{}Show\allowbreak{}What\allowbreak{}The\allowbreak{}Node\allowbreak{}Has\allowbreak{}After\allowbreak{}ARefusal\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.dialog.node
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:841-852, 1025-1027, 1033-1044, 341-350} \newline \path{gui/src/main/java/org/openmarkov/gui/validator/AlwaysObservedPropertyValidator.java:24-29} \newline \path{core/src/main/java/org/openmarkov/core/action/core/NodeAlwaysObservedEdit.java:37-47} \newline \path{core/src/main/java/org/openmarkov/core/action/core/PurposeEdit.java:51-62}
@@ -36302,9 +36344,9 @@ Prueba: la ventana de la relación de un nodo de azar se titula «Edit probabili
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{645}
-\subsection[El aviso de que solo puede haber un suceso inicial dice «multiple» también cuando hay uno, y le falta un verbo]{El texto de \texttt{Only\allowbreak{}One\allowbreak{}Orphan\allowbreak{}Initial\allowbreak{}Event\allowbreak{}Exception}, «There can be only one orphan event node which the purpose of initial, but multiple have it:», no tiene verbo en la oración de relativo y dice «multiple» aunque la lista que sigue nombre un solo suceso inicial, o nodos que no lo son}\label{err:646}
+\subsection[El aviso de que solo puede haber un suceso inicial dice «multiple» también cuando hay uno, y le falta un verbo]{\textcolor{corregidoverde}{[Corregido]} El texto de \texttt{Only\allowbreak{}One\allowbreak{}Orphan\allowbreak{}Initial\allowbreak{}Event\allowbreak{}Exception}, «There can be only one orphan event node which the purpose of initial, but multiple have it:», no tiene verbo en la oración de relativo y dice «multiple» aunque la lista que sigue nombre un solo suceso inicial, o nodos que no lo son}\label{err:646}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{b37887a5} (25-12-2026): son dos avisos, «There can be only one initial event. Events that already have that purpose:» y «The initial event cannot have parents:», y los dos nombran solo sucesos iniciales. La red entera da uno por cada cosa que incumple. Prueba: \texttt{The\allowbreak{}Initial\allowbreak{}Event\allowbreak{}Is\allowbreak{}One\allowbreak{}And\allowbreak{}Has\allowbreak{}No\allowbreak{}Parents\allowbreak{}Test}
 \fichakey{Módulo}core
 \fichakey{Paquete}org.openmarkov.core.exception; org.openmarkov.core.action.core; org.openmarkov.core.action.base.linkEdits; org.openmarkov.core.model.network.constraint
 \fichakey{Ficheros}\path{core/src/main/resources/core/localize/core_class_localizations_en.xml:499-500} \newline \path{core/src/main/java/org/openmarkov/core/action/core/PurposeEdit.java:51-62} \newline \path{core/src/main/java/org/openmarkov/core/action/base/linkEdits/AddLinkEdit.java:145-150} \newline \path{core/src/main/java/org/openmarkov/core/model/network/constraint/OnlyOneOrphanInitialEvent.java:20-27}
