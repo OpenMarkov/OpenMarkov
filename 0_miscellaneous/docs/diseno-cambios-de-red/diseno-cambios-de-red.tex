@@ -1,0 +1,487 @@
+% ============================================================
+%  Las ediciones declaran cambios y las restricciones los juzgan
+%  Compilar:  make   (genera los PNG con PlantUML y compila el PDF)
+% ============================================================
+\documentclass[12pt,a4paper,spanish]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{xcolor}
+\usepackage{listings}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{enumitem}
+\usepackage{graphicx}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{microtype}
+\usepackage{lmodern}
+
+\definecolor{azulOM}{RGB}{30,90,160}
+\definecolor{grisFondo}{RGB}{245,245,245}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=azulOM,
+    urlcolor=azulOM,
+    pdftitle={Las ediciones declaran cambios y las restricciones los juzgan},
+    pdfauthor={OpenMarkov}
+}
+
+\renewcommand{\lstlistingname}{Listado}
+\lstset{
+    language=Java,
+    basicstyle=\ttfamily\footnotesize,
+    keywordstyle=\color{azulOM}\bfseries,
+    commentstyle=\color{gray!70!black}\itshape,
+    backgroundcolor=\color{grisFondo},
+    frame=single,
+    rulecolor=\color{gray!40},
+    breaklines=true,
+    tabsize=4,
+    showstringspaces=false,
+    literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1 {ñ}{{\~n}}1
+}
+
+\newcommand{\cod}[1]{\texttt{#1}}
+\setlength{\parskip}{0.5em}
+\setlength{\parindent}{0pt}
+
+\title{Las ediciones declaran cambios\\y las restricciones los juzgan\\[0.3em]
+\large Cómo ha quedado el diseño y por qué se prefirió a las alternativas}
+\author{OpenMarkov}
+\date{25 de diciembre de 2026}
+
+\begin{document}
+\sloppy
+\maketitle
+\tableofcontents
+\newpage
+
+% ------------------------------------------------------------
+\section{Resumen}
+
+Una red de OpenMarkov lleva una lista de \emph{restricciones} (clases que extienden
+\cod{PNConstraint}): sin ciclos, nombres distintos, solo enlaces con dirección, etc. La red se
+cambia con \emph{ediciones} (clases que extienden \cod{PNEdit}): añadir un enlace, cambiar un
+nombre. Antes de hacer una edición hay que saber si rompería alguna restricción.
+
+Desde el commit \cod{7012582f} esa pregunta se contesta así:
+
+\begin{enumerate}[leftmargin=1.5em]
+\item La edición \textbf{declara qué va a cambiar}, con un vocabulario pequeño y cerrado de quince
+  tipos de cambio (\cod{NetworkChange}): «un enlace nuevo de A a B», «un nombre nuevo para este
+  nodo».
+\item Cada restricción de la red \textbf{juzga cada cambio} (\cod{checkChange}) y dice si la
+  rompería.
+\end{enumerate}
+
+Ni la edición conoce las restricciones ni la restricción conoce las ediciones: las dos conocen solo
+los tipos de cambio.
+
+El documento describe el diseño (secciones \ref{sec:diseno} a \ref{sec:fuera}), lo compara con las
+alternativas que se consideraron (sección \ref{sec:alternativas}), explica cómo se extiende
+(sección \ref{sec:extender}) y dice con claridad qué no resuelve (sección \ref{sec:limites}).
+
+Un documento anterior, \cod{diseno-checkedit}, cuenta el paso previo (el método \cod{checkEdit}).
+Lo que allí se llama «diseño nuevo» es aquí la alternativa B.
+
+% ------------------------------------------------------------
+\section{El problema}
+
+Cada regla tiene que cumplirse en dos momentos:
+
+\begin{description}[leftmargin=1.5em]
+\item[Sobre una red entera.] Al abrir un fichero o antes de una inferencia. Lo hace
+  \cod{PNConstraint.checkProbNet}, que recorre la red y anota cada infracción.
+\item[Antes de una edición.] Para no dejar que el usuario, o un algoritmo, rompa la red. Aquí la
+  pregunta es otra: «¿se rompería la regla \emph{si} hago este cambio?».
+\end{description}
+
+La segunda pregunta tiene dos exigencias que condicionan todo el diseño:
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{Se hace sin tocar la red.} La ventana pregunta continuamente sin intención de hacer
+  el cambio: por ejemplo, para pintar de un color u otro la flecha de un enlace mientras el usuario
+  la arrastra.
+\item \textbf{Se hace muchísimas veces.} Un algoritmo de aprendizaje pregunta, en cada paso, por
+  cada enlace que podría añadir, quitar o invertir: del orden del cuadrado del número de nodos.
+\end{itemize}
+
+La respuesta depende de dos cosas: de qué restricción se trata y de qué cambia en la red. Hay 32
+restricciones y 73 clases de edición. La cuestión de diseño es dónde se escribe cada combinación y
+quién tiene que conocer a quién.
+
+% ------------------------------------------------------------
+\section{El diseño}
+\label{sec:diseno}
+
+\subsection{Las piezas}
+
+\begin{description}[leftmargin=1.5em]
+\item[\cod{NetworkChange}.] Una interfaz cerrada (\cod{sealed}: solo admite los tipos que ella
+  misma enumera) con quince tipos de dato, uno por cada cosa que una restricción puede querer
+  rechazar. Vive en el paquete de las restricciones.
+\item[\cod{PNEdit.changes()}.] Devuelve la lista de cambios que la edición haría en la red tal como
+  está en ese momento. Por defecto devuelve una lista vacía. No modifica nada.
+\item[\cod{PNConstraint.checkChange(red, cambio, comprobador)}.] Anota una infracción si ese cambio
+  rompería la restricción. Por defecto no hace nada.
+\item[\cod{PNEdit.checkConstraints(comprobador)}.] La única puerta. No se puede redefinir
+  (\cod{final}). Llama a la comprobación propia de la edición, que casi siempre está vacía, y
+  después pasa cada cambio declarado a cada restricción de la red.
+\end{description}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/clases.png}
+\caption{Las clases del diseño. Las flechas discontinuas dicen quién conoce a quién: las
+ediciones y las restricciones solo se tocan a través de los tipos de cambio.}
+\label{fig:clases}
+\end{figure}
+
+\subsection{Un ejemplo: añadir un enlace}
+
+\begin{lstlisting}[caption={La edición declara; la restricción juzga (nombres abreviados).},label={lst:ejemplo}]
+// AddLinkEdit
+@Override protected List<NetworkChange> changes() {
+    return List.of(new NetworkChange.LinkAdded(nodeFrom, nodeTo, isDirected));
+}
+
+// NoCycle
+@Override public void checkChange(ProbNet network, NetworkChange change,
+                                  ConstraintChecker checker) {
+    if (change instanceof NetworkChange.LinkAdded link
+            && link.directed()
+            && network.existsPath(link.to(), link.from(), true, List.of())) {
+        checker.addException(new ThereIsACycle(this, link.from(), link.to()));
+    }
+}
+\end{lstlisting}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\textwidth]{img/secuencia.png}
+\caption{Qué pasa al añadir un enlace.}
+\label{fig:secuencia}
+\end{figure}
+
+Todo el que necesita saber si una edición se puede hacer pasa por \cod{checkConstraints}:
+\cod{executeEdit()} antes de hacerla; \cod{tryConstraintsWillBeMet()} y
+\cod{constraintsWillBeMet()} cuando solo se pregunta; las ediciones compuestas, para cada una de
+sus partes; y los algoritmos de aprendizaje (\cod{LearningAlgorithm.isAllowed}). La ventana, las
+ediciones compuestas y el aprendizaje aplican, por tanto, exactamente las mismas reglas.
+
+% ------------------------------------------------------------
+\section{Los quince tipos de cambio}
+
+Hay uno por cada cosa distinta que alguna restricción lee. No hay ninguno que nadie lea.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}l >{\raggedright\arraybackslash}p{3.1cm} >{\raggedright\arraybackslash}X@{}}
+\toprule
+Tipo de cambio & Datos & Restricciones que lo juzgan \\
+\midrule
+\cod{LinkAdded} & origen, destino, si tiene dirección & 15: \cod{DistinctLinks},
+  \cod{EveryCycleHasAnEvent}, \cod{MaxNumParents}, \cod{ModelNetworkConstraint},
+  \cod{NoAlwaysObservedDescendantOfDecision}, \cod{NoBackwardLink}, \cod{NoCycle},
+  \cod{NoMixedParents}, \cod{NoMultipleLinks}, \cod{NoSelfLoop}, \cod{NoUtilityParent},
+  \cod{OnlyDirectedLinks}, \cod{OnlyOneOrphanInitialEvent},
+  \cod{OnlySelfLoopsWithEventAndChanceNodes}, \cod{OnlyUndirectedLinks} \\
+\cod{LinkRemoved} & origen, destino, dirección & \cod{ModelNetworkConstraint} \\
+\cod{NodeAdded} & variable, tipo de nodo & 9: \cod{DistinctVariableNames}, \cod{NoEmptyName},
+  \cod{NoEventNodes}, \cod{OnlyAtemporalVariables}, \cod{OnlyChanceNodes},
+  \cod{OnlyContinuousVariables}, \cod{OnlyDiscreteVariables}, \cod{OnlyOneAgent},
+  \cod{OnlyTemporalVariables} \\
+\cod{BaseNameChanged} & nodo, nombre base nuevo & \cod{DistinctVariableNames}, \cod{NoEmptyName} \\
+\cod{TimeSliceChanged} & nodo, intervalo nuevo, nombre nuevo & \cod{DistinctVariableNames},
+  \cod{NoBackwardLink} \\
+\cod{VariableTypeChanged} & nodo, tipo de variable nuevo & \cod{NoDiscretizedChanceNodes},
+  \cod{OnlyContinuousVariables}, \cod{OnlyDiscreteVariables} \\
+\cod{AlwaysObservedChanged} & nodo, valor nuevo & \cod{NoAlwaysObservedDescendantOfDecision} \\
+\cod{PurposeChanged} & nodo, propósito nuevo & \cod{OnlyOneOrphanInitialEvent} \\
+\cod{StateNamed} & nodo, nombre, estado renombrado & \cod{ValidState} \\
+\cod{StatesReplaced} & nodo, estados nuevos & \cod{ValidState} \\
+\cod{AgentAssigned} & nodo, agente nuevo & \cod{OnlyOneAgent} \\
+\cod{NetworkAgentsChanged} & si la red queda con agentes & \cod{OnlyOneAgent} \\
+\cod{CriterionNamed} & criterio, nombre nuevo & \cod{ValidCriterionName} \\
+\cod{LinkRestrictionAdded} & origen, destino & \cod{NoLinkRestriction} \\
+\cod{RevelationConditionAdded} & origen, destino & \cod{NoRevelationArc} \\
+\bottomrule
+\end{tabularx}
+\caption{Los tipos de cambio y quién los juzga. En total, 29 de las 32 restricciones juzgan algún
+cambio, en 41 comprobaciones.}
+\label{tab:cambios}
+\end{table}
+
+Las tres restricciones que no juzgan ningún cambio son las dos que describen una red terminada
+(\cod{UtilityNodes} y \cod{AllChanceVariablesHaveChancePotentials}, que una red a medio dibujar no
+puede cumplir) y \cod{OneRelationPerNode}, que ninguna edición puede romper.
+
+El nombre base y el intervalo de tiempo son dos tipos distintos a propósito: \cod{NoEmptyName} mira
+el nombre base, y un cambio de intervalo no debe volver a juzgar un nombre que no cambia.
+
+% ------------------------------------------------------------
+\section{Qué declara cada edición}
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}l X@{}}
+\toprule
+Edición & Declara \\
+\midrule
+\cod{AddLinkEdit} & \cod{LinkAdded} \\
+\cod{RemoveLinkEdit} & \cod{LinkRemoved} \\
+\cod{AddNodeEdit} & \cod{NodeAdded} \\
+\cod{NodeBaseNameEdit} & \cod{BaseNameChanged} \\
+\cod{TimeSliceEdit} & \cod{TimeSliceChanged} \\
+\cod{VariableTypeEdit} & \cod{VariableTypeChanged} \\
+\cod{NodeAlwaysObservedEdit} & \cod{AlwaysObservedChanged} \\
+\cod{PurposeEdit} & \cod{PurposeChanged} \\
+\cod{NodeStateEdit} & \cod{StateNamed} al añadir o renombrar un estado; nada al borrarlo o moverlo \\
+\cod{NodeReplaceStatesEdit} & \cod{StatesReplaced} \\
+\cod{NodeAgentEdit} & \cod{AgentAssigned} \\
+\cod{NetworkAgentEdit} & \cod{NetworkAgentsChanged}, salvo al borrar un agente \\
+\cod{DecisionCriteriaEdit} & \cod{CriterionNamed} al añadir o renombrar; nada en lo demás \\
+\cod{LinkRestrictionPotentialValueEdit} & \cod{LinkRestrictionAdded} cuando el valor nuevo es 0 \\
+\cod{RevelationStateEdit} & \cod{RevelationConditionAdded} cuando marca el estado \\
+\cod{RevelationIntervalEdit} & \cod{RevelationConditionAdded} cuando añade un intervalo \\
+\bottomrule
+\end{tabularx}
+\caption{Las 16 ediciones que declaran cambios.}
+\label{tab:ediciones}
+\end{table}
+
+La condición «cuándo hay algo que declarar» (el valor nuevo es 0, la acción es añadir) está en la
+edición, que es quien sabe lo que va a hacer. La restricción solo recibe cambios que ocurren.
+
+% ------------------------------------------------------------
+\section{Lo que queda fuera de los cambios declarados}
+\label{sec:fuera}
+
+No todas las ediciones se pueden describir con cambios sueltos. La figura \ref{fig:caminos} muestra
+el recorrido completo de una edición y los tres sitios donde se comprueba algo.
+
+\begin{figure}[H]
+\centering
+\includegraphics[height=0.8\textheight]{img/caminos.png}
+\caption{Los tres sitios donde se comprueba una edición.}
+\label{fig:caminos}
+\end{figure}
+
+\begin{description}[leftmargin=1.5em]
+\item[Ediciones compuestas de partes conocidas] (\cod{MultiAddLinkEdit}, \cod{COrientLinksEdit},
+  \cod{CRemoveNodeEdit}, \cod{RemoveSelectedEdit}, \cod{ListPNEdit}). No declaran nada propio:
+  preguntan a cada una de sus partes, que sí declaran.
+\item[Ediciones que deciden sus pasos al ejecutarse] (\cod{PasteEdit}, \cod{AbsorbParentsEdit},
+  \cod{ChangeNodeTypeEdit}). Cada paso es una edición que se comprueba cuando se ejecuta. Si un
+  paso falla, la red vuelve a la foto de antes.
+\item[Invertir u orientar un enlace.] Son \cod{InvertLinkEdit}, \cod{OrientLinkEdit} e
+  \cod{InvertLinkAndUpdatePotentialsEdit}. Una inversión es quitar un
+  enlace y añadir el contrario, y los dos cambios se afectan: juzgados por separado contra la red
+  actual, el enlace nuevo se rechazaría porque el viejo sigue ahí. Estas ediciones conservan su
+  comprobación propia; las dos inversiones hacen el cambio sobre una copia de la red y comprueban la
+  copia entera.
+\item[Ediciones que cambian las restricciones mismas] (\cod{VariableTypeConstraintEdit},
+  \cod{ChangeNetworkTypeEdit}). La restricción que habría que consultar aún no está en la red.
+  Comprueban la red entera contra las restricciones que van a poner.
+\item[Pegar y cambiar el tipo de un nodo] (\cod{PasteEdit}, \cod{SetNodeTypeEdit}). Comprueban la
+  red entera después del cambio y, si algo falla, se repone.
+\item[Las demás, 45.] Cambian algo que ninguna restricción lee (un comentario, una posición, los
+  números de un potencial) o solo pueden romper una regla de red terminada. No declaran nada.
+\end{description}
+
+Dos pruebas vigilan que nada se quede sin clasificar. Una exige que cada edición declare cambios o
+esté en una lista con su motivo; la otra, que cada restricción juzgue algún cambio o esté en una
+lista con el suyo. Una edición o una restricción nueva hace fallar una de las dos hasta que alguien
+la clasifica.
+
+% ------------------------------------------------------------
+\section{Las alternativas y por qué no}
+\label{sec:alternativas}
+
+\subsection{La raíz común de los dos diseños anteriores}
+
+Los dos diseños que precedieron a este respondían «¿qué cambia en la red?» con la \emph{clase de
+la edición}, y solo se diferenciaban en quién nombraba a quién (figura \ref{fig:dependencias}).
+Pero a una restricción no le importa la clase de la edición, sino que aparezca un enlace o cambie
+un nombre. Hay 73 clases de edición y solo quince clases de cambio. El diseño actual pone nombre a
+esa pieza que faltaba.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\textwidth]{img/dependencias.png}
+\caption{Quién nombra a quién en los tres diseños.}
+\label{fig:dependencias}
+\end{figure}
+
+\subsection{A. La edición lleva las reglas (diseño de partida)}
+
+Cada edición preguntaba a la red por las clases de restricción que conocía y llevaba escrita su
+propia copia de cada regla. \cod{AddLinkEdit} llevaba quince.
+
+\begin{itemize}[leftmargin=1.5em]
+\item La regla estaba escrita dos veces, en dos clases, y varias copias no decían lo mismo que la
+  regla de la red entera. Al juntarlas aparecieron cinco discrepancias.
+\item Una restricción nueva no se imponía a las ediciones hasta que alguien añadía su copia en cada
+  una.
+\end{itemize}
+
+\subsection{B. La restricción reconoce ediciones (\cod{checkEdit})}
+
+La regla pasó a la restricción, en un método \cod{checkEdit(edición)} que preguntaba de qué clase
+era la edición (\cod{instanceof}). Resolvió los dos defectos de A y se conserva casi entero en el
+diseño actual. Lo que no convencía:
+
+\begin{itemize}[leftmargin=1.5em]
+\item \textbf{La dependencia iba al revés.} Las reglas del modelo dependían de las órdenes que lo
+  cambian: 29 restricciones nombraban 16 clases concretas de edición.
+\item \textbf{Lo estable dependía de lo cambiante.} Las restricciones son pocas y cambian poco; las
+  ediciones son muchas y se añaden con frecuencia.
+\item \textbf{Una restricción no podía mirar una edición de otro módulo.} Las restricciones están
+  en \cod{core}; 17 ediciones están en el módulo de la ventana (\cod{gui}), que \cod{core} no
+  puede nombrar.
+\end{itemize}
+
+El paso de B al diseño actual fue pequeño: las reglas se quedaron donde estaban y cambió solo el
+tipo que miran. No cambió qué ediciones se aceptan o se rechazan.
+
+\subsection{D. Hacer el cambio, comprobar la red entera y reponer}
+
+No escribir ninguna regla «para un cambio»: tomar una foto de la red, hacer la edición, comprobar
+la red entera con \cod{checkProbNet} y reponer la foto. Tiene una ventaja real: la regla se escribe
+una sola vez. Es lo que hacen las ediciones de la sección \ref{sec:fuera} que no se pueden
+describir de otra manera.
+
+No sirve como mecanismo general por el coste de cada pregunta:
+
+\begin{table}[H]
+\centering
+\small
+\begin{tabularx}{\textwidth}{@{}X r r r r@{}}
+\toprule
+Red & Nodos & Red entera & Foto & Una pregunta \\
+\midrule
+\cod{ID-mediastinet} & 26 & 0,3 ms & 0,5 ms & 0,2 ms \\
+\cod{BN-cpcs179} & 179 & 2,5 ms & 0,9 ms & 0,01 ms \\
+\cod{BN-cpcs422b} & 422 & 8,3 ms & 5,2 ms & 0,01 ms \\
+\bottomrule
+\end{tabularx}
+\caption{Coste de comprobar la red entera, de tomar una foto y de una pregunta sobre un enlace
+nuevo con el diseño actual. Una sola pasada en una máquina: valen los órdenes de magnitud.}
+\label{tab:medidas}
+\end{table}
+
+Con D, cada pregunta cuesta una foto y dos comprobaciones de la red entera (antes y después, para
+no culpar a la edición de lo que ya estaba mal). Para la ventana sobraría. Para el aprendizaje no:
+con 422 nodos, un paso pregunta por unos 178\,000 enlaces, que son unos 2 segundos con el diseño
+actual y alrededor de una hora con D. Además, D toma y repone fotos continuamente, también mientras
+otra edición tiene la suya, y se cruza con el mecanismo de deshacer.
+
+\subsection{Otras tres, descartadas}
+
+\begin{description}[leftmargin=1.5em]
+\item[Visitor.] Un método por clase de edición en \cod{PNConstraint}. Quita el \cod{instanceof},
+  pero ata la clase base de las restricciones a las 73 ediciones, y las de \cod{gui} no caben.
+\item[Una tabla de parejas restricción--edición en una tercera clase.] Ni la restricción ni la
+  edición se conocen, pero la regla vuelve a estar lejos de su restricción, que era el defecto de A.
+\item[Vetar en las operaciones básicas de la red] (\cod{addLink}, \cod{addNode}\ldots). Nada se
+  olvida, porque todo pasa por ahí. Pero no contesta sin ejecutar, rechaza los estados intermedios
+  de una edición compuesta y obliga a comprobar también a los lectores de ficheros y a los
+  algoritmos, que construyen redes con esas mismas operaciones.
+\end{description}
+
+\subsection{Comparación}
+
+\begin{table}[H]
+\centering
+\footnotesize
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.6cm} >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X >{\raggedright\arraybackslash}X@{}}
+\toprule
+ & A. Reglas en la edición & B. \cod{checkEdit} & C. Cambios declarados (actual) & D. Red entera \\
+\midrule
+Quién nombra a quién & 11 ediciones a las restricciones & 29 restricciones a 16 ediciones &
+  ambas a 15 tipos de cambio & nadie \\
+Dónde vive la regla & partida en dos clases & en la restricción & en la restricción &
+  en la restricción, una sola forma \\
+Restricción nueva & tocar las ediciones & no toca nada & no toca nada & no toca nada \\
+Edición nueva & escribe sus copias & repasar las restricciones & declara sus cambios & nada \\
+Ediciones de \cod{gui} & sí & no & sí & sí \\
+Olvido posible & una restricción en una edición & una edición en una restricción &
+  un cambio sin declarar & ninguno \\
+Preguntar sin tocar la red & sí & sí & sí & no \\
+Coste por pregunta & bajo & bajo & bajo & de 5 a 1000 veces más \\
+\bottomrule
+\end{tabularx}
+\caption{Los cuatro diseños frente a los criterios que importan.}
+\label{tab:comparacion}
+\end{table}
+
+% ------------------------------------------------------------
+\section{Relación con deshacer y rehacer}
+
+El diseño no toca el deshacer y rehacer. El historial guarda, por cada edición hecha, la diferencia
+entre la foto de la red de antes y la de después; deshacer es reponer esa diferencia. Ni deshacer
+ni rehacer vuelven a ejecutar la edición ni vuelven a preguntar a las restricciones.
+
+Tres condiciones mantienen los dos mecanismos separados:
+
+\begin{itemize}[leftmargin=1.5em]
+\item \cod{changes()} solo lee: preguntar no deja rastro en la red ni en el historial.
+\item Los cambios se calculan al preguntar y no se guardan: describen lo que la edición haría sobre
+  la red tal como está en ese momento.
+\item Solo \cod{checkConstraints} los pide. Los oyentes que reciben la edición después de deshacer o
+  rehacer siguen leyendo sus datos de siempre.
+\end{itemize}
+
+% ------------------------------------------------------------
+\section{Cómo se extiende}
+\label{sec:extender}
+
+\begin{description}[leftmargin=1.5em]
+\item[Una restricción nueva.] Se escribe \cod{checkProbNet} para la red entera y
+  \cod{checkChange} para los tipos de cambio que pueden romperla, repasando la tabla
+  \ref{tab:cambios}. Se añade a la lista de \cod{ConstraintManager}. No se toca ninguna edición.
+\item[Una edición nueva.] Si lo que hace se puede decir con los tipos de cambio que ya existen, se
+  escribe \cod{changes()} y no se toca ninguna restricción. Vale también para una edición de otro
+  módulo. Si no cambia nada que una restricción lea, se la apunta con su motivo en la lista de la
+  prueba.
+\item[Un tipo de cambio nuevo.] Solo cuando una edición hace algo que ningún tipo describe y que
+  alguna restricción debe rechazar. Se añade el tipo a \cod{NetworkChange}, la edición lo declara y
+  cada restricción afectada gana su caso en \cod{checkChange}.
+\end{description}
+
+% ------------------------------------------------------------
+\section{Lo que el diseño no resuelve}
+\label{sec:limites}
+
+\begin{enumerate}[leftmargin=1.5em]
+\item \textbf{La regla sigue escrita en dos formas.} Están en la misma clase, pero la forma «para
+  un cambio» no se deduce de la forma «para la red entera». \cod{ValidState} y \cod{NoMixedParents}
+  usan un mismo método para las dos; otras, como \cod{NoCycle}, tienen dos trozos que alguien debe
+  mantener de acuerdo.
+\item \textbf{Declarar no es hacer.} Una edición puede declarar una cosa y hacer otra. Las pruebas
+  comprueban que cada edición declara algo o dice por qué no; no comprueban que lo declarado sea
+  todo lo que hace.
+\item \textbf{Los cambios se juzgan uno a uno contra la red actual.} Por eso invertir un enlace no
+  se puede declarar como «quitar y añadir», y por eso una edición compuesta puede recibir un «sí» a
+  la pregunta previa y fallar al ejecutarse, cuando cada parte se vuelve a comprobar; en ese caso
+  la red vuelve a la foto de antes.
+\item \textbf{Siguen conviviendo tres maneras de comprobar} (figura \ref{fig:caminos}). Los cambios
+  declarados cubren 16 ediciones; las demás que pueden romper una restricción se comprueban de
+  una de las otras dos maneras (sección~\ref{sec:fuera}).
+\item \textbf{Quedan dos enlaces del paquete de las restricciones hacia el de las ediciones.}
+  \cod{ModelNetworkConstraint} ofrece un método que recibe una edición de enlace, que usan las
+  tres ediciones de invertir y orientar, y la clase \cod{ConstraintChecker}, que recoge las
+  infracciones, vive por historia en el paquete de las ediciones.
+\end{enumerate}
+
+El fichero \cod{plan-siguientes-pasos.md}, en esta misma carpeta, describe los pasos previstos para
+los puntos 3, 4 y 5 y una prueba que ataque el punto 2. Cada uno necesita la aprobación del equipo.
+
+\end{document}

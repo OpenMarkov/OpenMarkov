@@ -1,0 +1,70 @@
+@startuml clases
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam classAttributeIconSize 0
+hide empty members
+
+package "action (ediciones)" {
+  abstract class PNEdit {
+    + executeEdit()
+    + {method} checkConstraints(checker) <<final>>
+    + checkConstraintsWillBeMet(checker)
+    # changes() : List<NetworkChange>
+    # {abstract} doEdit()
+  }
+  class AddLinkEdit {
+    # changes()
+    # doEdit()
+  }
+  class NodeBaseNameEdit {
+    # changes()
+    # doEdit()
+  }
+  PNEdit <|-- AddLinkEdit
+  PNEdit <|-- NodeBaseNameEdit
+}
+
+package "model.network.constraint (restricciones)" {
+  interface NetworkChange <<sealed>>
+  class LinkAdded <<record>> {
+    from : Node
+    to : Node
+    directed : boolean
+  }
+  class BaseNameChanged <<record>> {
+    node : Node
+    newBaseName : String
+  }
+  class "... (13 más)" as Otros <<record>>
+  NetworkChange <|.. LinkAdded
+  NetworkChange <|.. BaseNameChanged
+  NetworkChange <|.. Otros
+
+  abstract class PNConstraint {
+    + {abstract} checkProbNet(red, checker)
+    + checkChange(red, cambio, checker)
+  }
+  class NoCycle {
+    + checkProbNet(red, checker)
+    + checkChange(red, cambio, checker)
+  }
+  class DistinctVariableNames {
+    + checkProbNet(red, checker)
+    + checkChange(red, cambio, checker)
+  }
+  PNConstraint <|-- NoCycle
+  PNConstraint <|-- DistinctVariableNames
+}
+
+AddLinkEdit ..> LinkAdded : declara
+NodeBaseNameEdit ..> BaseNameChanged : declara
+PNEdit ..> PNConstraint : pregunta a todas\nlas de la red
+PNConstraint ..> NetworkChange : juzga
+NoCycle ..> LinkAdded : lee
+DistinctVariableNames ..> BaseNameChanged : lee
+
+note bottom of PNConstraint
+  Ninguna restricción nombra
+  una clase de edición.
+end note
+@enduml

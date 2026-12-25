@@ -1,0 +1,41 @@
+@startuml secuencia
+skinparam shadowing false
+skinparam defaultFontSize 11
+skinparam sequenceMessageAlign left
+hide footbox
+
+actor "quien edita" as U
+participant "edición :\nAddLinkEdit" as E
+participant "red :\nProbNet" as N
+participant "NoCycle" as K1
+participant "otra\nrestricción" as K2
+participant "comprobador :\nConstraintChecker" as C
+
+U -> E : executeEdit()
+activate E
+E -> E : checkConstraints(comprobador)
+activate E
+E -> E : checkConstraintsWillBeMet(comprobador)\n[comprobación propia: vacía en casi todas]
+E -> E : changes()
+note right of E
+  [ LinkAdded(A, B, con dirección) ]
+end note
+E -> N : getConstraints()
+E -> K1 : checkChange(red, LinkAdded, comprobador)
+K1 -> N : existsPath(B, A)
+K1 -> C : addException(ThereIsACycle)\n[si hay camino de B a A]
+E -> K2 : checkChange(red, LinkAdded, comprobador)
+note right of K2
+  no le importa este cambio:
+  no hace nada
+end note
+deactivate E
+E -> C : buildAndThrow()
+alt alguna restricción lo rechaza
+  E --> U : CannotDoEditException
+else ninguna lo rechaza
+  E -> E : doEdit()
+  E --> U
+end
+deactivate E
+@enduml

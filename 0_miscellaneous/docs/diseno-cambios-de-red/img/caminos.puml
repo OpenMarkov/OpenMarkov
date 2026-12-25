@@ -1,0 +1,45 @@
+@startuml caminos
+skinparam shadowing false
+skinparam defaultFontSize 11
+
+start
+:Alguien pregunta si una edición se puede hacer\n(o la ejecuta);
+:PNEdit.checkConstraints;
+partition "1. Comprobación propia de la edición" {
+  :checkConstraintsWillBeMet;
+  note right
+    Vacía en casi todas. La usan las ediciones compuestas
+    (preguntan a cada parte) y cuatro ediciones que no se
+    pueden describir con cambios sueltos; dos de ellas
+    comprueban aquí la red entera sobre una copia.
+  end note
+}
+partition "2. Cambios declarados" {
+  :cambios = changes();
+  while (¿queda alguna restricción de la red?) is (sí)
+    :checkChange(red, cambio, comprobador)\npara cada cambio;
+  endwhile (no)
+}
+if (¿alguna infracción?) then (sí)
+  :La edición se rechaza.\nLa red no se ha tocado;
+  stop
+else (no)
+  if (¿solo se preguntaba?) then (sí)
+    :Respuesta: se puede;
+    stop
+  else (no)
+    :Foto de la red (si hay historial);
+    :doEdit();
+    partition "3. Solo PasteEdit y SetNodeTypeEdit" {
+      :Comprueban la red entera\ndentro de doEdit();
+    }
+    if (¿doEdit() ha fallado?) then (sí)
+      :Se repone la foto;
+      stop
+    else (no)
+      :Se apunta en el historial\ny se avisa a los oyentes;
+      stop
+    endif
+  endif
+endif
+@enduml

@@ -1,0 +1,31 @@
+@startuml dependencias
+skinparam shadowing false
+skinparam defaultFontSize 11
+
+rectangle "A. Diseño de partida: la edición lleva las reglas\n \n \n " as A {
+  rectangle "ediciones" as A1
+  rectangle "restricciones" as A2
+  A1 -right-> A2 : 11 ediciones nombran\nclases de restricción\ny copian sus reglas
+}
+
+rectangle "B. checkEdit: la restricción reconoce ediciones\n \n \n " as B {
+  rectangle "ediciones" as B1
+  rectangle "restricciones" as B2
+  B1 -right-> B2 : PNEdit pregunta\na PNConstraint
+  B2 -left-> B1 : 29 restricciones nombran\n16 clases de edición\n(instanceof)
+}
+
+rectangle "C. Diseño actual: cambios declarados\n " as C {
+  rectangle "ediciones" as C1
+  rectangle "restricciones" as C2 {
+    card "NetworkChange\n(15 tipos de cambio)" as C3
+    card "PNConstraint\n(32 restricciones)" as C4
+  }
+  C1 -right-> C3 : 16 ediciones\ndeclaran cambios
+  C1 -right-> C4 : PNEdit pregunta
+  C4 -up-> C3 : juzga
+}
+
+A1 -[hidden]down- B1
+B1 -[hidden]down- C1
+@enduml
