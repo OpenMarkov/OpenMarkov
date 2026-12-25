@@ -49,8 +49,6 @@ class AnAcceptedEditLeavesNoNewViolationTest {
                       "no constraint judges a change of time slice"),
             Map.entry("OrientLinkEdit: a violation of OnlyUndirectedLinks",
                       "only the constraint of the model network judges the orientation of a link"),
-            Map.entry("InvertLinkEdit: a violation of MaxNumParents",
-                      "a constraint that the network already breaks is not judged again"),
             Map.entry("AddNodeEdit: a violation of NoDiscretizedChanceNodes",
                       "the constraint judges a change of type of variable, not a new node"),
             Map.entry("AddNodeEdit: a violation of OnlyContinuousVariables",

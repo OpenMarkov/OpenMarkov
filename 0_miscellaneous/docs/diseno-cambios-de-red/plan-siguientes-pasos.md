@@ -16,7 +16,7 @@ Fecha del plan: 25 de diciembre de 2026. Punto de partida: commit `7012582f` de 
 | F1 | `ModelNetworkConstraint` deja de nombrar ediciones | hecha | el que añade `isLinkOfTheModel` |
 | F2 | Inversión y orientación como tipos de cambio (**decisión de Manuel; recomendar Fable**) | hecha (Fable) | el que añade `LinkInverted` y `LinkOriented` |
 | F3 | `ConstraintChecker` sale del paquete de las ediciones; prueba que vigila la dependencia | hecha | el que añade `TheConstraintsDoNotDependOnTheEditsTest` |
-| F4 | Un solo criterio para «lo que la edición rompe» al comprobar la red entera (**hay que reproducir antes; recomendar Fable**) | reproducido; pendiente de la decisión de Manuel | |
+| F4 | Un solo criterio para «lo que la edición rompe» al comprobar la red entera (**hay que reproducir antes; recomendar Fable**) | hecha (2026-12-25) | las cuatro ediciones comparan infracción por infracción |
 | F5 | Prueba que compara la pregunta previa con la red entera (**recomendar Fable**) | hecha (2026-12-25) | seis casos conocidos en el mapa `KNOWN` |
 | F6 | Limpieza de métodos de consulta que ya nadie usa | sin empezar | |
 
@@ -577,3 +577,15 @@ tocados.
 - 2026-12-25 · Visto y no tocado: `ProbNet.getLink(nodo, nodo, false)` devuelve un enlace sin dirección
   cualquiera de ese nodo. `InvertLinkAndUpdatePotentialsEdit` lanza `UnrecoverableException` si un extremo es un
   nodo de utilidad; la ventana no lo ofrece para esos nodos.
+- 2026-12-25 · F4, paso 4 (Fable), por decisión de Manuel: las cuatro ediciones usan
+  `ProbNet.getConstraintViolationsNotIn(antes)`, que compara las infracciones por su mensaje; se borran
+  `checkConstraintsExcept`, `checkConstraintsIn(checker, unmetBefore)` y `constraintsExcept`. Prueba:
+  `ANetworkThatAlreadyBreaksAConstraintIsNotBrokenMoreTest` (los tres caminos, y que lo que no rompe nada se
+  sigue haciendo). El caso `InvertLinkEdit`→`MaxNumParents` sale del mapa `KNOWN` de la prueba de F5.
+- 2026-12-25 · F4, sonda: cambian 742 respuestas de 791381, todas de `InvertLinkEdit` en las variantes con
+  `MaxNumParents(2)`, y en todas lo único nuevo es `NodeHasMoreParentsThanAllowed` (496 pasan de aceptada a
+  rechazada; 246 ya se rechazaban por otra restricción y ganan esta). Incluye el nodo que ya pasaba del máximo
+  y recibe un padre más: el mensaje lleva el número de padres, así que cuenta como infracción nueva, igual que
+  hace `AddLinkEdit`. **El fichero de referencia de la sonda pasa a ser el de después de este cambio.**
+- 2026-12-25 · F4, mirado: cambiar el tipo de un nodo que una infracción anterior nombra no cambia el texto de
+  esa infracción en los casos probados (nueve cambios de tipo sobre tres nodos), así que no se rechaza por eso.

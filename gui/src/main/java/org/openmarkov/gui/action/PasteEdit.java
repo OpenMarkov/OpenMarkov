@@ -27,7 +27,7 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.NoLinkRestriction;
 import org.openmarkov.core.model.network.constraint.NoRevelationArc;
-import org.openmarkov.core.model.network.constraint.PNConstraint;
+import org.openmarkov.core.model.network.constraint.ConstraintChecker;
 import org.openmarkov.core.model.network.potential.CycleLengthShift;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -80,8 +80,8 @@ public class PasteEdit extends MultiStepEdit {
     }
 
     @Override protected void doMultiStepEdit(StepExecuter stepExecuter) throws DoEditException {
-        // What the network already broke does not count against the paste (error 31 of the pending list)
-        List<PNConstraint> unmetBefore = this.probNet.getUnsatisfiedConstraints();
+        // What the network already broke does not count against the paste
+        List<ConstraintViolatedException> brokenBefore = this.probNet.getConstraintViolations();
         this.newVariables = new HashMap<>();
         // Gather new node creation edits
         List<Node> nodes = this.clipboardContent.nodes();
@@ -204,7 +204,9 @@ public class PasteEdit extends MultiStepEdit {
         };
         stepExecuter.execute(finalizer);
         try {
-            this.probNet.checkConstraintsExcept(unmetBefore);
+            ConstraintChecker checker = new ConstraintChecker(this.probNet);
+            this.probNet.getConstraintViolationsNotIn(brokenBefore).forEach(checker::addException);
+            checker.buildAndThrow();
         } catch (ConstraintViolatedException e) {
             throw new DoEditException.CannotDoEditException(e, this);
         }

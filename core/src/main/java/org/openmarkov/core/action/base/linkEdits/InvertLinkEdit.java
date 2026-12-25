@@ -55,11 +55,11 @@ import java.util.List;
                                                       probNet.getNode(this.getVariableTo()), this.isDirected()));
     }
     
-    /** Inverts the link on a copy of the network and adds what the copy breaks of the constraints that the network meets. */
+    /** Inverts the link on a copy of the network and adds the breaches that the copy has and the network does not. */
     @Override protected void checkTheNetworkItWouldLeave(ConstraintChecker constraintChecker) {
         ProbNet copy = probNet.deepCopy();
         invert(copy, copy.getNode(parent.getName()), copy.getNode(child.getName()), isDirected);
-        copy.checkConstraintsIn(constraintChecker, probNet.getUnsatisfiedConstraints());
+        copy.getConstraintViolationsNotIn(probNet.getConstraintViolations()).forEach(constraintChecker::addException);
     }
     
     @Override protected void doEdit() {

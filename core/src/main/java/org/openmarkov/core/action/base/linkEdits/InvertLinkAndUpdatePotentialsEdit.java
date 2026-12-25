@@ -16,17 +16,14 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.ConstraintChecker;
 import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
-import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 
 import java.util.ArrayList;
-import java.util.HashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 
 /**
@@ -108,23 +105,7 @@ public final class InvertLinkAndUpdatePotentialsEdit extends BaseLinkEdit {
         for (Link<Node> link : newLinksAfter) {
             after.addLink(link.getFrom(), link.getTo(), true);
         }
-        Map<String, Integer> metBefore = new HashMap<>();
-        for (ConstraintViolatedException violation : violations(probNet)) {
-            metBefore.merge(violation.toString(), 1, Integer::sum);
-        }
-        for (ConstraintViolatedException violation : violations(after)) {
-            if (metBefore.merge(violation.toString(), -1, Integer::sum) < 0) {
-                constraintChecker.addException(violation);
-            }
-        }
-    }
-
-    private static List<ConstraintViolatedException> violations(ProbNet network) {
-        ConstraintChecker checker = new ConstraintChecker(network);
-        for (PNConstraint constraint : network.getConstraints()) {
-            constraint.checkProbNet(network, checker);
-        }
-        return checker.getViolations();
+        after.getConstraintViolationsNotIn(probNet.getConstraintViolations()).forEach(constraintChecker::addException);
     }
 
     /**

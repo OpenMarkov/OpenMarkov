@@ -19,7 +19,7 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.TemporalNetOperations;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.constraint.NoDiscretizedChanceNodes;
-import org.openmarkov.core.model.network.constraint.PNConstraint;
+import org.openmarkov.core.model.network.constraint.ConstraintChecker;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 
@@ -113,11 +113,13 @@ public class ChangeNodeTypeEdit extends MultiStepEdit {
         }
         
         @Override protected void doEdit() throws DoEditException {
-            // What the network already broke does not count against the change (error 31 of the pending list)
-            List<PNConstraint> unmetBefore = this.probNet.getUnsatisfiedConstraints();
+            // What the network already broke does not count against the change
+            List<ConstraintViolatedException> brokenBefore = this.probNet.getConstraintViolations();
             this.node.setNodeType(this.newNodeType);
             try {
-                this.probNet.checkConstraintsExcept(unmetBefore);
+                ConstraintChecker checker = new ConstraintChecker(this.probNet);
+                this.probNet.getConstraintViolationsNotIn(brokenBefore).forEach(checker::addException);
+                checker.buildAndThrow();
             } catch (ConstraintViolatedException e) {
                 // A step that fails is not written down, so nothing else undoes this one.
                 this.node.setNodeType(this.oldNodeType);
