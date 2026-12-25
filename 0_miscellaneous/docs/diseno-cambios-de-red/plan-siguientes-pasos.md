@@ -13,7 +13,7 @@ Fecha del plan: 25 de diciembre de 2026. Punto de partida: commit `7012582f` de 
 | Fase | Qué | Estado | Commit |
 |---|---|---|---|
 | F0 | Sonda de decisiones (red de seguridad) | hecha | el que añade `TheAnswerToEveryEditIsWrittenDownTest` |
-| F1 | `ModelNetworkConstraint` deja de nombrar ediciones | sin empezar | |
+| F1 | `ModelNetworkConstraint` deja de nombrar ediciones | hecha | el que añade `isLinkOfTheModel` |
 | F2 | Inversión y orientación como tipos de cambio (**decisión de Manuel; recomendar Fable**) | sin decidir | |
 | F3 | `ConstraintChecker` sale del paquete de las ediciones; prueba que vigila la dependencia | sin empezar | |
 | F4 | Un solo criterio para «lo que la edición rompe» al comprobar la red entera (**hay que reproducir antes; recomendar Fable**) | sin empezar | |
@@ -115,7 +115,6 @@ una lista). **Una edición o una restricción nueva hace fallar una de las dos h
 Lo que el paquete de las restricciones importa todavía del paquete de las ediciones:
 
 - `ConstraintChecker` (33 ficheros): vive en `action/base` aunque lo usa también `checkProbNet`.
-- `BaseLinkEdit` (solo `ModelNetworkConstraint`, por `canEditBeDone(BaseLinkEdit)`).
 - `StateAction` (solo `ValidState`, por un parámetro de `checkState`).
 
 ---
@@ -208,6 +207,8 @@ de la lista no se puede construir sobre las redes de muestra.
 ---
 
 ## 4. Fase 1 — `ModelNetworkConstraint` deja de nombrar ediciones
+
+> **Hecha** el 25-12-2026.
 
 **Qué.** `ModelNetworkConstraint.canEditBeDone(BaseLinkEdit)` es la única razón por la que una
 restricción importa una clase de edición. Se sustituye por un método que recibe las dos variables.
@@ -534,3 +535,4 @@ tocados.
   se ha comprobado si un usuario puede llegar.
 - 2026-12-25 · Visto y no tocado: la clase de prueba `SubstitutionsAreMet` (`staticAnalysis`) falla con
   `NoSuchElementException`, también sin la sonda. La batería no la ejecuta porque su nombre no acaba en `Test`.
+- 2026-12-25 · F1 hecha, como estaba previsto. La sonda da un fichero idéntico al de antes.

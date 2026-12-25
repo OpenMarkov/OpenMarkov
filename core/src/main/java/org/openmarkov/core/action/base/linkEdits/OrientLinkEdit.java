@@ -30,7 +30,7 @@ import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
     
     @Override public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
         if (probNet.getConstraintOfClass(ModelNetworkConstraint.class) instanceof ModelNetworkConstraint constraint
-                && !constraint.isLinkInversionAllowed() && !constraint.canEditBeDone(this)) {
+                && !constraint.isLinkInversionAllowed() && constraint.isLinkOfTheModel(getVariableFrom(), getVariableTo())) {
             constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowInvertingLink(constraint, this.variableTo, this.variableFrom));
         }
     }

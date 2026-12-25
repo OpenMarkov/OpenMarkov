@@ -476,9 +476,9 @@ Tres condiciones mantienen los dos mecanismos separados:
   declarados cubren 16 ediciones; las demás que pueden romper una restricción se comprueban de
   una de las otras dos maneras (sección~\ref{sec:fuera}).
 \item \textbf{Quedan dos enlaces del paquete de las restricciones hacia el de las ediciones.}
-  \cod{ModelNetworkConstraint} ofrece un método que recibe una edición de enlace, que usan las
-  tres ediciones de invertir y orientar, y la clase \cod{ConstraintChecker}, que recoge las
-  infracciones, vive por historia en el paquete de las ediciones.
+  La clase \cod{ConstraintChecker}, que recoge las infracciones, vive por historia en el paquete de
+  las ediciones, y \cod{ValidState} tiene un método con un parámetro de tipo \cod{StateAction}, que
+  también vive allí. Ninguna restricción nombra ya una clase de edición.
 \end{enumerate}
 
 El fichero \cod{plan-siguientes-pasos.md}, en esta misma carpeta, describe los pasos previstos para

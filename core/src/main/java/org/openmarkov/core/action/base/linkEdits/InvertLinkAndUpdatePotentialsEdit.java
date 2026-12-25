@@ -85,7 +85,7 @@ public final class InvertLinkAndUpdatePotentialsEdit extends BaseLinkEdit {
     @Override public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
         List<Link<Node>> newLinks = sharedParentLinks(probNet, parent, child);
         if (probNet.getConstraintOfClass(ModelNetworkConstraint.class) instanceof ModelNetworkConstraint constraint) {
-            if (!constraint.isLinkInversionAllowed() && !constraint.canEditBeDone(this)) {
+            if (!constraint.isLinkInversionAllowed() && constraint.isLinkOfTheModel(getVariableFrom(), getVariableTo())) {
                 constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowInvertingLink(
                         constraint, getVariableFrom(), getVariableTo()));
             }
@@ -93,7 +93,7 @@ public final class InvertLinkAndUpdatePotentialsEdit extends BaseLinkEdit {
                 Variable from = link.getFrom().getVariable();
                 Variable to = link.getTo().getVariable();
                 if (!constraint.isLinkAdditionAllowed()
-                        && !constraint.canEditBeDone(new AddLinkEdit(probNet, from, to, true))) {
+                        && constraint.isLinkOfTheModel(from, to)) {
                     constraintChecker.addException(
                             new ConstraintViolatedException.ModelDoesNotAllowAddingLink(constraint, from, to));
                 }

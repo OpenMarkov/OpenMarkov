@@ -102,7 +102,7 @@ import java.util.List;
             constraint.checkLink(probNet, constraintChecker, node2, node1, directed);
         }
         if (probNet.getConstraintOfClass(ModelNetworkConstraint.class) instanceof ModelNetworkConstraint constraint
-                && !constraint.isLinkInversionAllowed() && !constraint.canEditBeDone(this)) {
+                && !constraint.isLinkInversionAllowed() && constraint.isLinkOfTheModel(getVariableFrom(), getVariableTo())) {
             constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowInvertingLink(constraint, this.getVariableFrom(), this.getVariableTo()));
         }
         if (constraintChecker.getViolations().size() == violationsBefore) {

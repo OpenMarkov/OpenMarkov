@@ -10,11 +10,10 @@ package org.openmarkov.core.model.network.constraint;
 import io.github.jorgericovivas.rust_essentials.tuples.Tuple2Record;
 import io.github.jorgericovivas.rust_essentials.tuples.Tuples;
 import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.action.base.linkEdits.BaseLinkEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
-import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.Variable;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -56,16 +55,8 @@ public class ModelNetworkConstraint extends PNConstraint {
     @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {
     }
     
-    /**
-     * Returns {@code true} if the link that {@code simpleEdit} changes is not a directed link of the model network.
-     */
-    public boolean canEditBeDone(BaseLinkEdit simpleEdit) {
-        return !this.forbiddenLinksToModify.contains(Tuples.record(simpleEdit.getVariableFrom()
-                                                                             .getName(), simpleEdit.getVariableTo()
-                                                                                                   .getName()));
-    }
-    
-    private boolean isInTheModel(Node from, Node to) {
+    /** Returns {@code true} if the model network has a directed link between the variables with these names. */
+    public boolean isLinkOfTheModel(Variable from, Variable to) {
         return this.forbiddenLinksToModify.contains(Tuples.record(from.getName(), to.getName()));
     }
     
@@ -84,11 +75,11 @@ public class ModelNetworkConstraint extends PNConstraint {
     /** Refuses adding or removing a link that is a directed link of the model network, unless the user allowed it. */
     @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
         if (change instanceof NetworkChange.LinkAdded link && !linkAdditionAllowed
-                && isInTheModel(link.from(), link.to())) {
+                && isLinkOfTheModel(link.from().getVariable(), link.to().getVariable())) {
             constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowAddingLink(this, link.from().getVariable(), link.to().getVariable()));
         }
         if (change instanceof NetworkChange.LinkRemoved link && !linkRemovalAllowed
-                && isInTheModel(link.from(), link.to())) {
+                && isLinkOfTheModel(link.from().getVariable(), link.to().getVariable())) {
             constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowRemovingLink(this, link.from().getVariable(), link.to().getVariable()));
         }
     }
