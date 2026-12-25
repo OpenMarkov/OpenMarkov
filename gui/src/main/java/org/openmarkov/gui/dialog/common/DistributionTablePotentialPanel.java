@@ -17,9 +17,10 @@ import java.awt.BorderLayout;
 import java.awt.FlowLayout;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
+import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.Vector;
 
 /**
@@ -110,15 +111,14 @@ import java.util.Vector;
 	}
 
 	/**
-	 * Returns the combobox with the list of possible distributions
-	 * @return the combobox with the list of possible distributions
+	 * Returns the combobox with the list of possible distributions, in the order of their texts
+	 * @return the combobox with the list of possible distributions, in the order of their texts
 	 */
 	protected JComboBox<String> getJcDistribution() {
 
 		parametrizedFunctionManager = ParametrizedFunctionManager.getUniqueInstance();
-		Map<String, List<String>> distributionsMap = parametrizedFunctionManager.getDistributionsMap();
-		Set<String> keySet =distributionsMap.keySet();
-		String[] distributionNames = keySet.toArray(new String[keySet.size()]);
+		String[] distributionNames = parametrizedFunctionManager.getDistributionsMap().keySet().stream()
+				.sorted(Comparator.comparing(DistributionTexts::ofTableDistribution)).toArray(String[]::new);
 
 		if (jcDistribution == null){
 			jcDistribution = new JComboBox<String>(distributionNames);
@@ -131,13 +131,15 @@ import java.util.Vector;
 	}
 
 	/**
-	 * Populates jcParametrization with the parametrizations of selectedDistribution
+	 * Populates jcParametrization with the parametrizations of selectedDistribution, in the order of their texts
 	 * @param selectedDistribution distribution whose parametrizations are shown
 	 */
 	private void populateJcParametrization(String selectedDistribution){
 			parametrizedFunctionManager = ParametrizedFunctionManager.getUniqueInstance();
 			Map<String, List<String>> distributionsMap = parametrizedFunctionManager.getDistributionsMap();
-			List<String> parametrizations = distributionsMap.get(selectedDistribution);
+			List<String> parametrizations = new ArrayList<>(distributionsMap.get(selectedDistribution));
+			parametrizations.sort(Comparator.comparing(
+					parametrization -> DistributionTexts.ofTableParametrization(selectedDistribution, parametrization)));
 			jcParametrization.setModel( new DefaultComboBoxModel(new Vector<>( parametrizations )) );
 			jcParametrization.setRenderer(new JComboBoxFunctionRender<String>(
 					parametrization -> DistributionTexts.ofTableParametrization(selectedDistribution, parametrization)));

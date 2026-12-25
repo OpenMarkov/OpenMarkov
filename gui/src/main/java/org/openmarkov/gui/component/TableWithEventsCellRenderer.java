@@ -31,22 +31,27 @@ public class TableWithEventsCellRenderer extends DefaultTableCellRenderer {
 	 * to define the first editable row of the table
 	 */
 	protected int firstEditableRow;
+	/**
+	 * column of the whole table that is the first one of the table painted
+	 */
+	private final int firstColumn;
 
-	public TableWithEventsCellRenderer(int firstEditableRow) {
-		this.firstEditableRow = firstEditableRow;;
+	public TableWithEventsCellRenderer(int firstEditableRow, int firstColumn) {
+		this.firstEditableRow = firstEditableRow;
+		this.firstColumn = firstColumn;
 	}
 
 
 	/**
 	 * Paints the cell: gray backgrounds for the header rows (those above the first editable row) and for the first
-	 * column, a text color that changes from one header row to the next, and alternating row colors for the cells of
+	 * column of the whole table, a text color that changes from one header row to the next, and alternating row colors for the cells of
 	 * values. Decimal numbers are written with at most six decimals.
 	 */
 	public Component getTableCellRendererComponent(JTable table, Object value, boolean isSelected, boolean hasFocus,
 												   int row, int column) {
 		setHorizontalAlignment(SwingConstants.CENTER);
-		setCellFonts(table, value, isSelected, hasFocus, row, column);
-		setCellColors(table, value, isSelected, hasFocus, row, column);
+		setCellFonts(table, value, isSelected, hasFocus, row, column + firstColumn);
+		setCellColors(table, value, isSelected, hasFocus, row, column + firstColumn);
 		setCellBorders(table, value, isSelected, hasFocus, row, column);
 		setMinimumSize(table, value, isSelected, hasFocus, row, column);
 		if (value instanceof Double) {
@@ -68,7 +73,7 @@ public class TableWithEventsCellRenderer extends DefaultTableCellRenderer {
 	 * @param isSelected - true if the cell is selected by the user
 	 * @param hasFocus   - true if the cell has the focus by the user
 	 * @param row        - row of the cell
-	 * @param column     - column of the cell
+	 * @param column     - column of the cell in the whole table
 	 */
 	private void setCellFonts(JTable table, Object value, boolean isSelected, boolean hasFocus, int row, int column) {
 		Font sansboldFont = new Font("SansSerif", Font.BOLD, 30);
@@ -99,7 +104,7 @@ public class TableWithEventsCellRenderer extends DefaultTableCellRenderer {
 	 * @param isSelected - true if the cell is selected by the user
 	 * @param hasFocus   - true if the cell has the focus by the user
 	 * @param row        - row of the cell
-	 * @param column     - column of the cell
+	 * @param column     - column of the cell in the whole table
 	 */
 	protected void setCellColors(JTable table, Object value, boolean isSelected, boolean hasFocus, int row,
 			int column) {
@@ -119,7 +124,7 @@ public class TableWithEventsCellRenderer extends DefaultTableCellRenderer {
 			setForeground(GUIColors.Tables.HEADER_FOREGROUND_COLORS.get(row%GUIColors.Tables.HEADER_FOREGROUND_COLORS.size()).getColor());
 		}
 		if ((column >= ValuesTable.FIRST_EDITABLE_COLUMN) && firstEditableRow >= 0 && (row >= firstEditableRow)) {
-			ValuesTableCellRenderer.CellColor editableCellColor = GUIColors.Tables.EDITABLE_CELL_COLOR.getEditableCellColor(hasFocus && table.isCellEditable(row, column), row, column);
+			ValuesTableCellRenderer.CellColor editableCellColor = GUIColors.Tables.EDITABLE_CELL_COLOR.getEditableCellColor(hasFocus && table.isCellEditable(row, column - firstColumn), row, column);
 			setBackground(editableCellColor.background.getColor());
 			setForeground(editableCellColor.foreground.getColor());
 		}

@@ -7,6 +7,8 @@
 
 package org.openmarkov.gui.component;
 
+import net.sourceforge.jeval.EvaluationException;
+import net.sourceforge.jeval.Evaluator;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.PNEditListener;
 import org.openmarkov.core.exception.DoEditException;
@@ -22,13 +24,13 @@ import org.openmarkov.core.model.network.potential.TableWithEvents;
 import org.openmarkov.core.model.network.potential.TableWithFunctions;
 import org.openmarkov.gui.action.EventTablePotentialValueEdit;
 import org.openmarkov.gui.dialog.common.KeyTable;
+import org.openmarkov.gui.exception.MismatchedValueException;
 
 import javax.swing.JOptionPane;
 import javax.swing.JTable;
 import javax.swing.RowFilter;
 import javax.swing.SwingUtilities;
 import javax.swing.ToolTipManager;
-import javax.swing.event.UndoableEditEvent;
 import javax.swing.table.JTableHeader;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
@@ -36,7 +38,6 @@ import javax.swing.table.TableColumnModel;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
 import javax.swing.text.JTextComponent;
-import javax.swing.undo.UndoableEdit;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
@@ -346,12 +347,16 @@ public class ValuesTableWithEvents extends ValuesTable {
     }
     
     /**
-     * Changes a value through an {@link EventTablePotentialValueEdit}. For a variable with finite states, a negative
-     * value is replaced by the old one after a warning, and the edit adjusts the other values of the column so that
-     * they sum to one.
+     * Changes a value through an {@link EventTablePotentialValueEdit}; the cells take the new values when the edit tells
+     * this table. In a table of numbers, blank text changes nothing, and text that does not give a finite number throws
+     * an {@link UnrecoverableException}. For a variable with finite states, a negative value is replaced by the old one
+     * after a warning, and the edit adjusts the other values of the column so that they sum to one.
      */
     @Override public void setValueAt(Object newValue, int row, int column, Object source) {
         Object oldValue = getValueAt(row, column, source);
+        if (tableWithFunctions == null) {
+            newValue = finiteNumber(newValue, oldValue);
+        }
         // Not clear if I have to use equals
         if (oldValue.equals(newValue))
             return;
@@ -381,6 +386,29 @@ public class ValuesTableWithEvents extends ValuesTable {
             throw new UnrecoverableException(e);
         }
         
+    }
+    
+    /** Returns the number written, which may be a formula such as «2*3», or the old value when nothing is written. */
+    private static Object finiteNumber(Object written, Object oldValue) {
+        Object number = written instanceof String text && !text.isBlank() ? valueOf(text)
+                : ValuesTable.resolveNewDouble(written, oldValue);
+        if (number instanceof Double value && !Double.isFinite(value)) {
+            throw new UnrecoverableException(new MismatchedValueException("a number", written));
+        }
+        return number;
+    }
+    
+    /** Returns the value of a number or a formula, or NaN if {@code text} is neither. */
+    private static double valueOf(String text) {
+        try {
+            return Double.parseDouble(text);
+        } catch (NumberFormatException notANumber) {
+            try {
+                return new Evaluator().getNumberResult(text);
+            } catch (EvaluationException notAFormula) {
+                return Double.NaN;
+            }
+        }
     }
     
     /**
@@ -522,11 +550,12 @@ public class ValuesTableWithEvents extends ValuesTable {
         
     }
     
-    public void undoableEditHappened(UndoableEditEvent event) {
-        UndoableEdit edit = event.getEdit();
-        if (edit instanceof EventTablePotentialValueEdit) {
-            eventTablePotentialValueEditHappened((EventTablePotentialValueEdit) edit);
-            
+    /** Shows in the table the values changed by an {@link EventTablePotentialValueEdit}. */
+    @Override public void afterEditExecutes(PNEdit edit) {
+        if (edit instanceof EventTablePotentialValueEdit valueEdit) {
+            eventTablePotentialValueEditHappened(valueEdit);
+        } else {
+            super.afterEditExecutes(edit);
         }
     }
     

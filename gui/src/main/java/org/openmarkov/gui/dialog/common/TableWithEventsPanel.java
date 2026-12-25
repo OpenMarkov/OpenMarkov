@@ -20,6 +20,7 @@ import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.menutoolbar.menu.TableWithEventsContextualMenu;
 
 import javax.swing.JScrollPane;
+import javax.swing.JTable;
 import javax.swing.SwingUtilities;
 import javax.swing.table.TableCellRenderer;
 import java.awt.BorderLayout;
@@ -207,6 +208,7 @@ public class TableWithEventsPanel
         // Initialises a false an array which tells which data are modified
         valuesTableWithEvents.initializeDataModified(false);
         
+        valuesTableWithEvents.setFirstEditableRow(firstEditableRow);
         valuesTableWithEvents.setLastEditableRow(lastEditableRow);
         
         //show/hide rows based on the showingAllParameters attribute using a RowFilter mechanism.
@@ -361,7 +363,7 @@ public class TableWithEventsPanel
         // Adding the parent
         // The first variable is always the node variable
         for (int i = 1; i < tableVariables.size(); i++) {
-            values[i - 1][0] = tableVariables.get(i);
+            values[i - 1][0] = tableVariables.get(i).getName();
         }
         return values;
     }
@@ -654,7 +656,8 @@ public class TableWithEventsPanel
         if (actionCommand.equals(ActionCommands.ADD_FUNCTION.getCommandName())) {
             String functionString = valuesTableWithEvents.getValueAt(selectedRow, selectedColumn, e.getSource())
                                                          .toString();
-            ArithmeticExpressionDialog expressionDialog = new ArithmeticExpressionDialog(null, functionParameters, functionString);
+            ArithmeticExpressionDialog expressionDialog = new ArithmeticExpressionDialog(
+                    SwingUtilities.getWindowAncestor(this), functionParameters, functionString);
             expressionDialog.setVisible(true);
             if (expressionDialog.getSelectedOption() == OkCancelDialog.ChosenOption.Ok) {
                 functionString = expressionDialog.getExpression();
@@ -665,12 +668,10 @@ public class TableWithEventsPanel
 
     
     /**
-     * Creates a new contextual menu when the cell at {@code row} and {@code column} is editable.
-     *
-     * @return the last contextual menu created, or null if none has been created yet.
+     * Returns the contextual menu, which offers to write a function in a cell.
      */
-    protected TableWithEventsContextualMenu getTableWithEventsContextualMenu(int row, int column, MouseEvent e) {
-        if (valuesTableWithEvents.isCellEditable(row, column, e.getSource())) {
+    protected TableWithEventsContextualMenu getTableWithEventsContextualMenu() {
+        if (tableWithEventsContextualMenu == null) {
             tableWithEventsContextualMenu = new TableWithEventsContextualMenu(this);
         }
         return tableWithEventsContextualMenu;
@@ -683,52 +684,38 @@ public class TableWithEventsPanel
      */
     protected void setCellRenderers() {
         
-        TableCellRenderer cellRenderer = null;
-        // Creates the TableCellRenderer
-        cellRenderer = new TableWithEventsCellRenderer(firstEditableRow);
-        TableCellRenderer finalCellRenderer = cellRenderer;
-        valuesTableWithEvents.onTables(omjTable -> {
-            omjTable.setDefaultRenderer(Double.class, finalCellRenderer);
-            omjTable.setDefaultRenderer(String.class, finalCellRenderer);
-        });
+        valuesTableWithEvents.onStickyTable(names -> setCellRenderer(names, 0));
+        valuesTableWithEvents.onScrollableTable(
+                values -> setCellRenderer(values, valuesTableWithEvents.resolveMainColumnIndex(values, 0)));
+    }
+    
+    /** Sets the renderer of a table whose first column is the column {@code firstColumn} of the whole table. */
+    private void setCellRenderer(JTable table, int firstColumn) {
+        TableCellRenderer cellRenderer = new TableWithEventsCellRenderer(firstEditableRow, firstColumn);
+        table.setDefaultRenderer(Double.class, cellRenderer);
+        table.setDefaultRenderer(String.class, cellRenderer);
     }
     
     
     /**
-     * Adds to the table pane a mouse listener that stores the clicked row and column, starts editing that cell on a
-     * left click and, on a right click on a data cell of a panel that is not read only and allows functions, shows the
-     * contextual menu. The row and column are computed for the pane itself, for which they are -1.
+     * Adds to the table of the values a mouse listener that stores the clicked row and column, starts editing that cell
+     * on a left click and, on a right click on a cell that can be edited, shows the contextual menu if the panel allows
+     * functions.
      */
     protected void setTableSpecificListeners() {
-        valuesTableWithEvents.addMouseListener(new MouseAdapter() {
-            public void mouseClicked(MouseEvent e) {
-                int row = valuesTableWithEvents.rowAtPoint(e.getPoint(), e.getSource());
-                int column = valuesTableWithEvents.columnAtPoint(e.getPoint(), e.getSource());
-                selectedColumn = column;
-                selectedRow = row;
+        valuesTableWithEvents.onScrollableTable(table -> table.addMouseListener(new MouseAdapter() {
+            @Override public void mouseClicked(MouseEvent e) {
+                selectedRow = valuesTableWithEvents.rowAtPoint(e.getPoint(), table);
+                selectedColumn = valuesTableWithEvents.columnAtPoint(e.getPoint(), table);
                 if (SwingUtilities.isLeftMouseButton(e)) {
-                    valuesTableWithEvents
-                            .editCellAt(row, column,
-                                        e);
+                    valuesTableWithEvents.editCellAt(selectedRow, selectedColumn, valuesTableWithEvents);
                 }
-                if (SwingUtilities.isRightMouseButton(e)) {
-                    
-                    int selectedColumn = valuesTableWithEvents.columnAtPoint(e.getPoint(), e.getSource());
-                    if ((row > -1) && (column > 0) && !isReadOnly()) {
-//						if (getTableWithEventsContextualMenu() != null) {
-//							updateContextualMenuOptions();
-//							getTableWithEventsContextualMenu().show(valuesTableWithEvents, e.getX(), e.getY());
-//
-//                        }
-                        if (hasFunctions)
-                            getTableWithEventsContextualMenu(row, column, e).show(valuesTableWithEvents, e.getX(), e.getY());
-                        
-                    }
+                if (SwingUtilities.isRightMouseButton(e) && hasFunctions && !isReadOnly() && selectedRow > -1
+                        && valuesTableWithEvents.isCellEditable(selectedRow, selectedColumn, valuesTableWithEvents)) {
+                    getTableWithEventsContextualMenu().show(table, e.getX(), e.getY());
                 }
             }
-            
-        });
-//		valuesTableWithEvents.addMouseListener(new DoubleClickListener());
+        }));
     }
     
     

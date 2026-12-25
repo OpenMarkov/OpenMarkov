@@ -1,7 +1,5 @@
 package org.openmarkov.gui.action;
 
-import net.sourceforge.jeval.EvaluationException;
-import net.sourceforge.jeval.Evaluator;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.model.network.Node;
@@ -94,8 +92,7 @@ import java.util.List;
 	 *
 	 * @param node                 the node to be edited
 	 * @param tableWithEvents      the table to change
-	 * @param newValue             the new value: a {@code Double}, or a string with an expression that gives the
-	 *                             number (0 if it cannot be evaluated) or, when the table holds functions, the function
+	 * @param newValue             the new value: a {@code Double} or, when the table holds functions, the function
 	 * @param col                  the column in the edited table
 	 * @param row                  the row in the edited table
 	 * @param priorityList         the positions edited before in the same column, or an empty list for a new
@@ -112,16 +109,7 @@ import java.util.List;
 		this.col = col;
 		this.tablePotentialsPanelOperations = new PotentialsTablePanelOperations();
 		if (tableWithFunctions == null) {
-			try {
-				this.newDoubleValue = ((Double) newValue).doubleValue();
-			}catch (Exception e){
-				Evaluator evaluator = new Evaluator();
-				try {
-					this.newDoubleValue = evaluator.getNumberResult((String)newValue);
-				} catch (EvaluationException ex) {
-					ex.printStackTrace();
-				}
-			}
+			this.newDoubleValue = (Double) newValue;
 			this.newDoubleTable = this.tablePotential.getValues();
 		} else {
 			try{
