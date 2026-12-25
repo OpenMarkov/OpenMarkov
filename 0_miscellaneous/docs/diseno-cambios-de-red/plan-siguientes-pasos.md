@@ -12,7 +12,7 @@ Fecha del plan: 25 de diciembre de 2026. Punto de partida: commit `7012582f` de 
 
 | Fase | Qué | Estado | Commit |
 |---|---|---|---|
-| F0 | Sonda de decisiones (red de seguridad) | sin empezar | |
+| F0 | Sonda de decisiones (red de seguridad) | hecha | el que añade `TheAnswerToEveryEditIsWrittenDownTest` |
 | F1 | `ModelNetworkConstraint` deja de nombrar ediciones | sin empezar | |
 | F2 | Inversión y orientación como tipos de cambio (**decisión de Manuel; recomendar Fable**) | sin decidir | |
 | F3 | `ConstraintChecker` sale del paquete de las ediciones; prueba que vigila la dependencia | sin empezar | |
@@ -125,6 +125,9 @@ Lo que el paquete de las restricciones importa todavía del paquete de las edici
 **Para qué.** Las fases 1, 2, 3 y 6 no deben cambiar qué ediciones se aceptan o se rechazan. La sonda
 lo comprueba de forma mecánica: escribe en un fichero la respuesta de la pregunta previa para muchas
 ediciones sobre muchas redes. Se ejecuta antes y después de cada fase y los dos ficheros se comparan.
+
+> **Hecha.** La clase es `TheAnswerToEveryEditIsWrittenDownTest` y tarda alrededor de un minuto. Lo que
+> cambió respecto a la descripción de abajo está en el diario (sección 10); si no coinciden, gana la clase.
 
 **Qué es.** Una clase de prueba en
 `integrationTests/src/test/java/org/openmarkov/integrationTests/action/`, con nombre de frase como las
@@ -513,3 +516,21 @@ tocados.
 - 2026-12-25 · `0_miscellaneous/docs/diseno-checkedit/diseno-checkedit.tex` (el documento del paso anterior,
   `checkEdit`) lleva al principio una nota que remite al diseño actual y a este plan. No hay que ponerlo al
   día en cada fase: el documento que se mantiene es `diseno-cambios-de-red.tex`.
+- 2026-12-25 · F0 hecha. Distinto de lo previsto, aprobado por Manuel: recorre `0_miscellaneous/networks` (la
+  carpeta de `Networks`), con la ruta relativa de cada red; pregunta por orientar también los enlaces con
+  dirección, porque ninguna red de muestra tiene enlaces sin ella; añade dos redes hechas a mano (de eventos y
+  de enlaces sin dirección). Decidido al escribirla: pregunta con `checkConstraints`, que es la misma puerta y
+  da cada infracción por separado; anota los datos de cada infracción (origen, destino, nombre…), así que
+  detecta también argumentos cambiados de sitio; con `OnlyDiscreteVariables` y `OnlyContinuousVariables` no
+  pregunta por enlaces, que esas dos no miran; comprueba que preguntar no cambia la red.
+- 2026-12-25 · Dos redes de muestra no se leen y quedan anotadas como `NOT READ`: `ID-decide-test-0.4.0.pgmx` e
+  `ID-decide-test-0.5.0.pgmx`.
+- 2026-12-25 · La sonda no ve estas restricciones rechazar nada: `NoLinkRestriction` y `NoRevelationArc` (sus
+  ediciones quedan fuera a propósito).
+- 2026-12-25 · Visto y no tocado: `PNConstraint.isMetBy` compone el mensaje de todas las infracciones solo para
+  contestar sí o no. Hace lenta la inversión de un enlace en una red que ya incumple muchas veces algo.
+- 2026-12-25 · Visto y no tocado: `ProbNet.deepCopy` falla con `NullPointerException` (`Node.clone`) si un nodo de
+  utilidad no tiene criterio de decisión, y con ella `InvertLinkEdit`. Visto solo en una red armada a mano; no
+  se ha comprobado si un usuario puede llegar.
+- 2026-12-25 · Visto y no tocado: la clase de prueba `SubstitutionsAreMet` (`staticAnalysis`) falla con
+  `NoSuchElementException`, también sin la sonda. La batería no la ejecuta porque su nombre no acaba en `Test`.
