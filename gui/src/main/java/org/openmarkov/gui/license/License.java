@@ -27,6 +27,11 @@ public class License {
         this.comments = comments;
     }
     
+    /** Returns a license with the same data and no holder. */
+    License copy() {
+        return new License(this.name, this.URL, this.distribution, this.resource, this.comments);
+    }
+    
     public @NotNull String name() {
         return this.name;
     }

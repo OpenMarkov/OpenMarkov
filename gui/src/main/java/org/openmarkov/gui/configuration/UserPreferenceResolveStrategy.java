@@ -98,7 +98,7 @@ enum UserPreferenceResolveStrategy {
         try {
             switch (this) {
                 case BACKING_STORE ->
-                        UserPreferenceResolveStrategy.preferenceNodeFor(path).parent().remove(path.getLast());
+                        UserPreferenceResolveStrategy.preferenceNodeFor(path).remove(path.getLast());
                 case USER_FOLDER -> Files.delete(UserPreferenceResolveStrategy.userFileFor(path).toPath());
                 case INSTALLED_LOCATION -> Files.delete(UserPreferenceResolveStrategy.localFileFor(path).toPath());
                 case SESSION -> {

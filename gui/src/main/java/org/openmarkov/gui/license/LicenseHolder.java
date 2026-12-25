@@ -141,10 +141,8 @@ public record LicenseHolder(@NotNull String group, @NotNull String artifactID, @
                                 }
                                 licenses = licenses.stream()
                                                    .map(license -> {
-                                                       if (MANUALLY_MAPPED_LICENSE_FROM_URL.containsKey(license.URL)) {
-                                                           return MANUALLY_MAPPED_LICENSE_FROM_URL.get(license.URL);
-                                                       }
-                                                       return license;
+                                                       License mapped = MANUALLY_MAPPED_LICENSE_FROM_URL.get(license.URL);
+                                                       return mapped == null ? license : mapped.copy();
                                                    })
                                                    .sorted(Comparator.comparing(License::name)).toList();
                                 LicenseHolder licenseHolder = new LicenseHolder(groupId, artifactID, version, licenses);

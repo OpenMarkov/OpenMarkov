@@ -47,7 +47,7 @@ public final class UserPreference<T> {
     public static boolean IGNORE_STORAGE = false;
     
     /**
-     * The default resolve strategy is that which can put and clear a value two times.
+     * The default resolve strategy is that which can put and clear a value two times, and no longer has it.
      */
     private static final UserPreferenceResolveStrategy RESOLVE_STRATEGY = Arrays
             .stream(UserPreferenceResolveStrategy.values())
@@ -56,6 +56,7 @@ public final class UserPreference<T> {
                                     && strategy.clear(List.of("test.test"))
                                     && strategy.put(List.of("test.test"), "test")
                                     && strategy.clear(List.of("test.test"))
+                                    && !strategy.isSet(List.of("test.test"))
             )
             .findFirst()
             .orElse(UserPreferenceResolveStrategy.SESSION);

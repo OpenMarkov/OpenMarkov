@@ -16,11 +16,14 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertSame;
 
 /**
- * Every license listed under Help &gt; Third-party licenses has a text file that the license dialog can read.
+ * Every license listed under Help &gt; Third-party licenses has a text file that the license dialog can read, and the
+ * library it is listed under.
  *
  * @author Manuel Arias
  */
@@ -39,6 +42,13 @@ class EveryLicenseOfTheHelpMenuHasItsTextTest {
                                            .map(license -> license.holder().descriptor() + ": " + license.resource)
                                            .toList();
         assertEquals(List.of(), withoutText);
+    }
+
+    @Test
+    void everyLicenseNamesTheLibraryThatListsIt() {
+        assertAll(LicenseHolder.LICENSE_HOLDERS.stream()
+                                               .flatMap(holder -> holder.licenses().stream()
+                                                                        .map(license -> () -> assertSame(holder, license.holder()))));
     }
 
     private static boolean hasText(License license) {
