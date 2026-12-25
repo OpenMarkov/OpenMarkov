@@ -76,18 +76,6 @@ import java.util.List;
 		this.newValue = newValue;
 		this.isLower = isLower;
 	}
-	
-	public Node getFrom() {
-		return from;
-	}
-
-	public Node getTo() {
-		return to;
-	}
-
-	public StateAction getStateAction() {
-		return stateAction;
-	}
 
 	@Override protected List<NetworkChange> changes() {
 		if (stateAction != StateAction.ADD) {

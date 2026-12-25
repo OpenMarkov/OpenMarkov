@@ -46,13 +46,4 @@ import java.util.Arrays;
     @Override protected void doEdit() {
         this.node.getVariable().replaceStates(this.node, this.newStates);
     }
-    
-    public Node getNode() {
-        return node;
-    }
-    
-    /** Returns the states the variable will have. */
-    public State[] getNewStates() {
-        return newStates;
-    }
 }

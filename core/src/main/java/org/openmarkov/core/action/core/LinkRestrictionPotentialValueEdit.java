@@ -74,14 +74,6 @@ public class LinkRestrictionPotentialValueEdit extends PNEdit {
 		this.oldValue = (int) restrictions.getValues()[stateIndex1() * offsets[0] + stateIndex2() * offsets[1]];
 	}
 
-	public Node getFrom() {
-		return node1;
-	}
-
-	public Node getTo() {
-		return node2;
-	}
-
 	/** @return the link of the network, which may be another object than the one this edit was made with */
 	private Link<Node> link() {
 		return probNet.getLink(node1, node2, true);
@@ -114,15 +106,6 @@ public class LinkRestrictionPotentialValueEdit extends PNEdit {
 			LinkRestrictionPotentialOperations.updatePotentialByAddLinkRestriction(
 					node2, link.getRestrictionsPotential(), stateIndex1(), stateIndex2());
 		}
-	}
-
-	/**
-	 * Returns the link restriction potential.
-	 *
-	 * @return the restriction potential of the link, or {@code null} if the link has none
-	 */
-	public TablePotential getPotential() {
-		return link().getRestrictionsPotential();
 	}
 
 	/**

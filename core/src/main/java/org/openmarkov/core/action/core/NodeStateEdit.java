@@ -26,11 +26,6 @@ import java.util.List;
  */
 public class NodeStateEdit extends PNEdit {
     private static final long serialVersionUID = 4325259909756103849L;
-    
-    /**
-     * The new state
-     */
-    private final State newState;
     /**
      * The last state before the edition
      */
@@ -72,7 +67,6 @@ public class NodeStateEdit extends PNEdit {
         }
 
         State selectedState = variable.getStates()[selectedStateIndex];
-        this.newState = (stateAction != StateAction.RENAME) ? new State(newName) : selectedState;
 
         if (stateAction != StateAction.ADD) {
             this.oldState = selectedState;
@@ -97,36 +91,5 @@ public class NodeStateEdit extends PNEdit {
             // anything is changed; the window shows the reason it gives.
             throw new DoEditException.CannotDoEditException(refused, this);
         }
-    }
-    
-    /**
-     * Returns the renamed state for RENAME; for the other actions, a state with the name given to the constructor,
-     * which is not the object the edit puts in the variable.
-     */
-    public State getNewState() {
-        return newState;
-    }
-    
-    /**
-     * Returns the state the action is applied to; for ADD, an empty state that is not in the variable.
-     */
-    public State getLastState() {
-        return oldState;
-    }
-    
-    public Node getNode() {
-        return node;
-    }
-    
-    public StateAction getStateAction() {
-        return stateAction;
-    }
-    
-    public int getIndexState() {
-        return indexState;
-    }
-    
-    public String getNewName() {
-        return newName;
     }
 }

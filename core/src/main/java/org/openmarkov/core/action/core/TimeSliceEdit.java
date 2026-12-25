@@ -60,33 +60,15 @@ import java.util.List;
         }
     }
     
-    public Node getNode() {
-        return node;
-    }
-    
-    /** Returns the time slice the variable will have; {@link Variable#noTemporalTimeSlice} if it becomes atemporal. */
-    public int getNewTimeSlice() {
-        return newTimeSlice;
-    }
-    
     /**
      * Gets the new name of the node
      *
      * @return the new name of the node: the base name alone if it becomes atemporal
      */
-    public String getNewName() {
+    private String getNewName() {
         if (newTimeSlice == Variable.noTemporalTimeSlice) {
             return lastBaseName;
         }
         return lastBaseName + " " + "[" + String.valueOf(newTimeSlice) + "]";
-    }
-    
-    /**
-     * Gets the previous name of the node
-     *
-     * @return the previous name of the node
-     */
-    public String getPreviousName() {
-        return lastName;
     }
 }

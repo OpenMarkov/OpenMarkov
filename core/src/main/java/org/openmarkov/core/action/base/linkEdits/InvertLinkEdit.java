@@ -90,32 +90,6 @@ import java.util.List;
         }
     }
     
-    /**
-     * Method to compare two InvertLinkEdits comparing the names of
-     * the source and destination variable alphabetically.
-     *
-     * @param obj the edit to compare with
-     *
-     * @return Result of the comparison
-     */
-    public int compareTo(InvertLinkEdit obj) {
-        int result;
-        
-        if ((
-                result = variableFrom.getName().compareTo(obj.getVariableFrom().
-                                                             getName())
-        ) != 0) {
-            return result;
-        }
-        if ((
-                result = variableTo.getName().compareTo(obj.getVariableTo().
-                                                           getName())
-        ) != 0) {
-            return result;
-        }
-        return 0;
-    }
-    
     @Override public String getOperationName() {
         return "Invert link";
     }

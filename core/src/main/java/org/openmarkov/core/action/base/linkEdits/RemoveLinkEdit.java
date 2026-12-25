@@ -187,29 +187,6 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
         }
     }
     
-    /**
-     * Method to compare two RemoveLinkEdits comparing the names of
-     * the source and destination variable alphabetically.
-     *
-     * @param obj RemoveLinkEdit to be compared
-     * @return Result of comparison
-     */
-    public int compareTo(RemoveLinkEdit obj) {
-        int result;
-        
-        if ((
-                result = variableFrom.getName().compareTo(obj.getVariableFrom().
-                                                             getName())
-        ) != 0)
-            return result;
-        if ((
-                result = variableTo.getName().compareTo(obj.getVariableTo().
-                                                           getName())
-        ) != 0)
-            return result;
-        return 0;
-    }
-    
     @Override public String getOperationName() {
         return "Remove link";
     }

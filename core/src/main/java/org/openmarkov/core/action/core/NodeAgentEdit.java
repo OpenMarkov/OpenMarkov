@@ -35,15 +35,6 @@ import java.util.List;
 		this.currentAgent = node.getVariable().getAgent();
 		this.newAgent = agent;
 	}
-	
-	public Node getNode() {
-		return node;
-	}
-
-	/** Returns the agent the node will have; {@code null} if it is left without one. */
-	public StringWithProperties getNewAgent() {
-		return newAgent;
-	}
 
 	@Override protected List<NetworkChange> changes() {
 		return List.of(new NetworkChange.AgentAssigned(node, newAgent));

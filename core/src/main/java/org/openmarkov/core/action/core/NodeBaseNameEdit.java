@@ -41,13 +41,4 @@ import java.util.List;
     @Override protected void doEdit() {
         node.getVariable().setBaseName(newName);
     }
-    
-    public Node getNode() {
-        return node;
-    }
-    
-    /** Returns the base name the variable will have. */
-    public String getNewName() {
-        return newName;
-    }
 }

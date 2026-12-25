@@ -71,16 +71,4 @@ public class AddNodeEdit extends PNEdit {
     public Node getNode() {
         return newNode;
     }
-    
-    public Variable getVariable() {
-        return variable;
-    }
-    
-    public NodeType getNodeType() {
-        return nodeType;
-    }
-    
-    public Point2D.Double getCursorPosition() {
-        return cursorPosition;
-    }
 }

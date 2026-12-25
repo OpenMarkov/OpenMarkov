@@ -45,19 +45,6 @@ import java.util.List;
 		this.newState = state;
 
 	}
-	
-	public Node getFrom() {
-		return from;
-	}
-
-	public Node getTo() {
-		return to;
-	}
-
-	/** Returns whether this edit adds the state to those that reveal, rather than removing it. */
-	public boolean addsTheState() {
-		return selected;
-	}
 
 	@Override protected List<NetworkChange> changes() {
 		if (!selected) {

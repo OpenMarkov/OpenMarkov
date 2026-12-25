@@ -41,13 +41,9 @@ import java.util.List;
 		this.stateAction = stateAction;
 		this.dataTable = dataTable;
 	}
-	
-	public StateAction getStateAction() {
-		return stateAction;
-	}
 
 	/** Returns whether the network will have some agent once this edit is done. */
-	public boolean leavesAgents() {
+	private boolean leavesAgents() {
 		return switch (stateAction) {
 			case ADD -> true;
 			case REMOVE -> probNet.getAgents() != null && probNet.getAgents().stream()

@@ -55,14 +55,6 @@ public class VariableTypeEdit extends MultiStepEdit {
         this.updatePotential = updatePotential;
     }
     
-    public Node getNode() {
-        return node;
-    }
-    
-    public VariableType getNewType() {
-        return newType;
-    }
-    
     @Override protected List<NetworkChange> changes() {
         return List.of(new NetworkChange.VariableTypeChanged(node, newType));
     }
@@ -160,7 +152,7 @@ public class VariableTypeEdit extends MultiStepEdit {
      * child that is not a utility node only if it has any), and the potential of {@code node} itself if this edit was
      * created with {@code updatePotential}.
      */
-    public void setPotentialsNodeAndChildren(Node node, StepExecuter stepExecuter) throws DoEditException {
+    private void setPotentialsNodeAndChildren(Node node, StepExecuter stepExecuter) throws DoEditException {
         ProbNet probNet = node.getProbNet();
         if (this.updatePotential) {
             VariableTypeEdit.setUniformPotentialToNode(node, stepExecuter);
@@ -189,7 +181,7 @@ public class VariableTypeEdit extends MultiStepEdit {
     /**
      * Gives the node a uniform relation; a decision gets none, and loses its imposed policy if it had one.
      */
-    public static void setUniformPotentialToNode(Node node, StepExecuter stepExecuter) throws DoEditException {
+    private static void setUniformPotentialToNode(Node node, StepExecuter stepExecuter) throws DoEditException {
         if (node.getNodeType() == NodeType.DECISION) {
             if (node.hasPolicy()) {
                 stepExecuter.execute(new RawSetPotentialEdit(node, List.of()));

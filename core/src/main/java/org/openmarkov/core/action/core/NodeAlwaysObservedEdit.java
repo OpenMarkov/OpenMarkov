@@ -35,16 +35,4 @@ import java.util.List;
     @Override protected void doEdit() {
         node.setAlwaysObserved(newAlwaysObserved);
     }
-    
-    public boolean getNewAlwaysObserved() {
-        return newAlwaysObserved;
-    }
-    
-    public boolean getLastAlwaysObserved() {
-        return lastAlwaysObserved;
-    }
-    
-    public Node getNode() {
-        return node;
-    }
 }

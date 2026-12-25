@@ -50,27 +50,5 @@ public class PurposeEdit extends PNEdit {
 	@Override protected void doEdit() {
 		node.setPurpose(newPurpose);
 	}
-    
-	public Node getNode() {
-		return node;
-	}
-
-	/**
-	 * Gets the new purpose after the edition
-	 *
-	 * @return the new purpose
-	 */
-	public String getNewPurpose() {
-		return newPurpose;
-	}
-
-	/**
-	 * Gets the last purpose before the edition
-	 *
-	 * @return the last purpose
-	 */
-	public String getLastPurpose() {
-		return lastPurpose;
-	}
 }
 

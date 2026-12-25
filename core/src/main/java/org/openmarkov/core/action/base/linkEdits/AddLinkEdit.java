@@ -131,30 +131,6 @@ public final class AddLinkEdit extends BaseLinkEdit {
         return newPotentials;
     }
     
-    /**
-     * Method to compare two AddLinkEdits comparing the names of
-     * the source and destination variable alphabetically.
-     *
-     * @param obj AddLinkEdit to be compared
-     *
-     * @return result of the comparison
-     */
-    public int compareTo(AddLinkEdit obj) {
-        int result;
-        
-        if ((
-                result = variableFrom.getName().compareTo(obj.getVariableFrom().
-                                                             getName())
-        ) != 0)
-            return result;
-        if ((
-                result = variableTo.getName().compareTo(obj.getVariableTo().
-                                                           getName())
-        ) != 0)
-            return result;
-        return 0;
-    }
-    
     @Override public String getOperationName() {
         return "Add link";
     }

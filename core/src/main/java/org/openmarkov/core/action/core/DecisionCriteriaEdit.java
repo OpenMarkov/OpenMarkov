@@ -14,7 +14,6 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.StateAction;
 
-import java.util.ArrayList;
 import java.util.List;
 import org.openmarkov.core.model.network.constraint.NetworkChange;
 
@@ -24,7 +23,6 @@ import org.openmarkov.core.model.network.constraint.NetworkChange;
  */
 @SuppressWarnings("serial") public class DecisionCriteriaEdit extends PNEdit {
     private final StateAction stateAction;
-    private final List<Criterion> lastCriteria;
     private final Criterion modifiedCriterion;
     private final @Nullable String newName;
     
@@ -43,7 +41,6 @@ import org.openmarkov.core.model.network.constraint.NetworkChange;
             this.newName = null;
         }
         this.stateAction = stateAction;
-        this.lastCriteria = new ArrayList<>(probnet.getDecisionCriteria());
     }
     
     @Override protected List<NetworkChange> changes() {
@@ -69,22 +66,5 @@ import org.openmarkov.core.model.network.constraint.NetworkChange;
             default -> {
             }
         }
-    }
-    
-    public String getNewName() {
-        return newName;
-    }
-    
-    /** Returns the criterion that this edit adds, removes, renames or moves. */
-    public Criterion getModifiedCriterion() {
-        return modifiedCriterion;
-    }
-    
-    public StateAction getStateAction() {
-        return stateAction;
-    }
-    
-    public List<Criterion> getLastCriteria() {
-        return lastCriteria;
     }
 }

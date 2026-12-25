@@ -16,9 +16,9 @@ Fecha del plan: 25 de diciembre de 2026. Punto de partida: commit `7012582f` de 
 | F1 | `ModelNetworkConstraint` deja de nombrar ediciones | hecha | el que añade `isLinkOfTheModel` |
 | F2 | Inversión y orientación como tipos de cambio (**decisión de Manuel; recomendar Fable**) | hecha (Fable) | el que añade `LinkInverted` y `LinkOriented` |
 | F3 | `ConstraintChecker` sale del paquete de las ediciones; prueba que vigila la dependencia | hecha | el que añade `TheConstraintsDoNotDependOnTheEditsTest` |
-| F4 | Un solo criterio para «lo que la edición rompe» al comprobar la red entera (**hay que reproducir antes; recomendar Fable**) | hecha (2026-12-25) | las cuatro ediciones comparan infracción por infracción |
-| F5 | Prueba que compara la pregunta previa con la red entera (**recomendar Fable**) | hecha (2026-12-25) | seis casos conocidos en el mapa `KNOWN` |
-| F6 | Limpieza de métodos de consulta que ya nadie usa | sin empezar | |
+| F4 | Un solo criterio para «lo que la edición rompe» al comprobar la red entera (**hay que reproducir antes; recomendar Fable**) | hecha (2026-12-25) | `027abf8b` |
+| F5 | Prueba que compara la pregunta previa con la red entera (**recomendar Fable**) | hecha (2026-12-25) | el que añade `AnAcceptedEditLeavesNoNewViolationTest`; quedan cinco casos conocidos en el mapa `KNOWN` |
+| F6 | Limpieza de métodos de consulta que ya nadie usa | hecha (2026-12-25) | el de título «Seventeen edits lose the methods that nobody calls…» |
 
 Al terminar una fase: marca la fila, anota el commit y, si algo salió distinto de lo previsto, añade una
 línea en la sección 10 («Diario»).
@@ -589,3 +589,14 @@ tocados.
   hace `AddLinkEdit`. **El fichero de referencia de la sonda pasa a ser el de después de este cambio.**
 - 2026-12-25 · F4, mirado: cambiar el tipo de un nodo que una infracción anterior nombra no cambia el texto de
   esa infracción en los casos probados (nueve cambios de tipo sobre tres nodos), así que no se rechaza por eso.
+- 2026-12-25 · F6 hecha (Opus), con la lista aprobada por Manuel. Las llamadas se buscaron en el código compilado
+  de todos los módulos, pruebas incluidas, porque muchos nombres se repiten entre clases. Borrados 40 métodos de
+  consulta, los `compareTo` de `AddLinkEdit`, `InvertLinkEdit` y `RemoveLinkEdit`, y dos campos que solo leían
+  esos métodos (`DecisionCriteriaEdit.lastCriteria` y `NodeStateEdit.newState`); cuatro métodos pasan a privados.
+  La sonda da un fichero idéntico al de después de F4.
+- 2026-12-25 · F6, distinto de lo previsto: la lista aprobada tenía dos campos más, `lastAlwaysObserved` y
+  `lastPurpose`, que se quedan: los textos de `core_class_localizations_en.xml` leen por su nombre los campos de
+  cada edición, y `ValidateClassLocalizationTest` lo avisó. Un campo de una edición que ninguna clase lee puede
+  estar en uso por su texto (también `currentAgent`, `previousName` y `lastStates`).
+- 2026-12-25 · Visto y no tocado: métodos sin uso en ediciones que no declaran cambios (`RelevanceEdit`,
+  `PotentialChangeEdit`, `ICIPotentialEdit`, `ICITablePotentialValueEdit`, `NodePartitionedIntervalEdit`).
