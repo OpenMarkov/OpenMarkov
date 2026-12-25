@@ -149,12 +149,13 @@ public class TemporalEvolutionDialog extends OkCancelDialog {
     }
     
     /**
-     * Adds the scenario to the pre-resolution findings, stores the number of cycles in the network's temporal options
+     * Adds the scenario to a copy of the pre-resolution findings, stores the number of cycles in the network's temporal options
      * and opens the temporal evolution of the node, or of the criteria of the network when there is no node.
      */
     @Override protected boolean doOkClickBeforeHide() throws Exception {
         numSlices = InferenceOptionsDialog.numberOfCyclesIn(numSlicesTextField);
-        preResolutionEvidence.addFindings(scopeSelectorPanel.getSelectedFindings());
+        EvidenceCase evidence = new EvidenceCase(preResolutionEvidence);
+        evidence.addFindings(scopeSelectorPanel.getSelectedFindings());
         probNet.getInferenceOptions().getTemporalOptions().setHorizon(numSlices);
 
 //        /*
@@ -167,10 +168,10 @@ public class TemporalEvolutionDialog extends OkCancelDialog {
         
         if (selectedNode == null) {
             new TraceTemporalEvolutionDialog(getOwner(), probNet,
-                                             preResolutionEvidence, scopeSelectorPanel.getDecisionSelected());
+                                             evidence, scopeSelectorPanel.getDecisionSelected());
         } else { //Temporal evolution of selected node
             TraceTemporalEvolutionDialog dialog = new TraceTemporalEvolutionDialog(getOwner(), selectedNode,
-                                                                                   preResolutionEvidence, scopeSelectorPanel.getDecisionSelected());
+                                                                                   evidence, scopeSelectorPanel.getDecisionSelected());
         }
         
         return super.doOkClickBeforeHide();

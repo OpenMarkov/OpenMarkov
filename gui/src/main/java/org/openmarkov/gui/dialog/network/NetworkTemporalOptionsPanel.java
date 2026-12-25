@@ -8,6 +8,8 @@
 package org.openmarkov.gui.dialog.network;
 
 import java.awt.Component;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 
 import javax.swing.JComboBox;
 import javax.swing.JLabel;
@@ -73,8 +75,14 @@ public class NetworkTemporalOptionsPanel extends JPanel {
 		probNetScale = temporalUnit.getValue();
 
 		temporalUnits.setSelectedIndex(probNetUnit.ordinal());
+		temporalUnits.addActionListener(_ -> applyCycleLength());
 		if (unitScale != null) {
 			unitScale.setText(String.valueOf(probNetScale));
+			unitScale.addFocusListener(new FocusAdapter() {
+				@Override public void focusLost(FocusEvent e) {
+					applyCycleLength();
+				}
+			});
 		}
 	}
 	
@@ -113,6 +121,7 @@ public class NetworkTemporalOptionsPanel extends JPanel {
 	/**
 	 * Gives the network the cycle length written in the panel, if it is a different one, through an edit that can be
 	 * undone. A length that nobody has changed is not checked: the one that a file brings is kept, whatever it is.
+	 * The panel calls it when the user leaves the box of the length or chooses another unit.
 	 *
 	 * @return false, without changing the network, if the length is not a positive number
 	 */
@@ -143,6 +152,8 @@ public class NetworkTemporalOptionsPanel extends JPanel {
 				throw new UnreachableException(e);
 			}
 		}
+		probNetUnit = unit;
+		probNetScale = value;
 		return true;
 	}
 

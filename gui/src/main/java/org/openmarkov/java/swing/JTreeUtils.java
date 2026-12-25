@@ -78,6 +78,7 @@ public class JTreeUtils {
         }
     }
     
+    /** @return whether the node of {@code parentPath} and every node with children below it are expanded; false for a leaf */
     public static boolean allDescendantsAreExpanded(JTree tree, TreePath parentPath) {
         if (tree == null || parentPath == null || !tree.isExpanded(parentPath)) {
             return false;
@@ -98,7 +99,7 @@ public class JTreeUtils {
             Object child = model.getChild(parent, i);
             if (!model.isLeaf(child)) {
                 TreePath childPath = parentPath.pathByAddingChild(child);
-                if (!tree.isExpanded(childPath)) {
+                if (!allDescendantsAreExpanded(tree, childPath)) {
                     return false;
                 }
             }

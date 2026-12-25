@@ -628,8 +628,7 @@ public class InferenceOptionsDialog extends OkCancelDialog {
                         )
                 ) || (costEffectiveness.isSelected() && (column == CE_DISCOUNT_COLUMN || column == CE_SCALE_COLUMN))) {
                     if (aValue instanceof String) {
-                        double value = Double.parseDouble((String) aValue);
-                        super.setValueAt(value, row, column);
+                        super.setValueAt(finiteNumber((String) aValue, getValueAt(0, column).toString()), row, column);
                     }
                 } else {
                     super.setValueAt(aValue, row, column);
@@ -1113,6 +1112,26 @@ public class InferenceOptionsDialog extends OkCancelDialog {
                     written, StringDatabase.getUniqueInstance().getString("CostEffectiveness.NumberOfCycles"),
                     "it must be a whole number, " + Integer.MAX_VALUE + " at most"));
         }
+    }
+    
+    /**
+     * Returns the number that {@code written} stands for; {@code name} is what the user reads that number is for.
+     *
+     * @throws UnrecoverableException if it is not a finite number; its cause says it to the user
+     */
+    @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
+    static double finiteNumber(String written, String name) {
+        double number;
+        try {
+            number = Double.parseDouble(written);
+        } catch (NumberFormatException e) {
+            number = Double.NaN;
+        }
+        if (!Double.isFinite(number)) {
+            throw new UnrecoverableException(new InvalidArgumentException(
+                    written, name, "it must be a number, such as 0.5"));
+        }
+        return number;
     }
     
     /**

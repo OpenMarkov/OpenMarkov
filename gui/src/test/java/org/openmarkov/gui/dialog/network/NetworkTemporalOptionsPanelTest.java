@@ -19,6 +19,8 @@ import javax.swing.JLabel;
 import javax.swing.JTextField;
 import java.awt.Component;
 import java.awt.Container;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -75,6 +77,41 @@ class NetworkTemporalOptionsPanelTest {
         for (String value : new String[]{"", "six", "0", "-2"}) {
             assertFalse(write(panel, value, Unit.MONTH), value);
             assertEquals(Unit.YEAR, net.getCycleLength().getUnit());
+        }
+    }
+
+    /** The dialog fills the tab again when the type of the network changes. */
+    @Test
+    void theLengthWrittenIsKeptWhenTheTabIsFilledAgain() {
+        ProbNet net = oneYear();
+        NetworkTemporalOptionsPanel panel = new NetworkTemporalOptionsPanel(net);
+
+        leave(panel, "2");
+        ((JComboBox<?>) named(panel, "cycleLengthUnit")).setSelectedIndex(Unit.MONTH.ordinal());
+        panel.update(net);
+
+        assertEquals("2.0", ((JTextField) named(panel, "cycleLengthValue")).getText());
+        assertEquals(Unit.MONTH, net.getCycleLength().getUnit());
+        assertEquals(2, net.getCycleLength().getValue());
+    }
+
+    @Test
+    void theLengthCanGoBackToWhatItWas() {
+        ProbNet net = oneYear();
+        NetworkTemporalOptionsPanel panel = new NetworkTemporalOptionsPanel(net);
+
+        leave(panel, "2");
+        leave(panel, "1.0");
+
+        assertEquals(1, net.getCycleLength().getValue());
+    }
+
+    /** Writes the length and leaves its box, as when the user goes to another tab. */
+    private static void leave(NetworkTemporalOptionsPanel panel, String value) {
+        JTextField box = (JTextField) named(panel, "cycleLengthValue");
+        box.setText(value);
+        for (FocusListener listener : box.getFocusListeners()) {
+            listener.focusLost(new FocusEvent(box, FocusEvent.FOCUS_LOST));
         }
     }
 

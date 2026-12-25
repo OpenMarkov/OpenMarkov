@@ -239,7 +239,7 @@ class InferenceHandler {
     
     /**
      * Opens in a new tab, and selects, the decision tree of the network of {@code networkPanel}. It shows the
-     * inference options dialog first when the network is temporal or multicriteria, but goes on even if the user
+     * inference options dialog first when the network is temporal or multicriteria, and does nothing if the user
      * cancels it.
      *
      * @throws ConstraintViolatedException if the network breaks a constraint of its type
@@ -252,6 +252,9 @@ class InferenceHandler {
             InferenceOptionsDialog costEffectivenessDialog = new InferenceOptionsDialog(networkPanel.getProbNet(),
                                                                                         ComponentUtilities.getOwner(mainPanel), null);
             costEffectivenessDialog.showIfNeccesary();
+            if (costEffectivenessDialog.getSelectedOption() == OkCancelDialog.ChosenOption.Cancel) {
+                return;
+            }
             DecisionTreeEditor decisionTree = new DecisionTreeEditor(networkPanel);
             mainPanel.addCloseableTab("Decision tree for " + networkPanel.getProbNet().getName(), decisionTree);
             mainPanel.getTabPanels().setSelectedComponent(decisionTree);
