@@ -49,7 +49,7 @@
                   value="It was expecting {expected}, but {foundAsString} was found instead."/>
     <Localization class="org.openmarkov.gui.exception.NoNetOpenedException" value="There is no network opened."/>
     <Localization class="org.openmarkov.gui.exception.NoRowSelectedException"
-                  value="There is no row selected, and at least one it is required."/>
+                  value="No row is selected. Select at least one."/>
     <Localization class="org.openmarkov.gui.exception.NoSelectedNodeException"
                   value="There should be a node selected in the network."/>
     <Localization class="org.openmarkov.gui.exception.NotEnoughMemoryException"

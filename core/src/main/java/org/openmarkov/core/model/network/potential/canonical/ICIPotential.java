@@ -26,6 +26,7 @@ import org.openmarkov.core.model.network.potential.Projectable;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
+import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -619,10 +620,10 @@ public abstract class ICIPotential extends Potential implements Projectable {
         if (variable != variables.getFirst()) {
             return null;
         }
-        return "the states of " + variable.getName() + " cannot be put in another order while it"
-                + " carries a " + getClass().getSimpleName() + ", because that model combines the"
-                + " influences of its parents with a maximum or a minimum over the indices of"
-                + " those states, so its meaning depends on the order of its states";
+        return "the states of " + variable.getName() + " cannot be put in another order while it has a relation of"
+                + " type " + PotentialUtils.getPotentialName(getClass()) + ", because that relation combines the"
+                + " influences of its parents by the position of each state, so its meaning depends on the order of"
+                + " its states";
     }
 
     /**

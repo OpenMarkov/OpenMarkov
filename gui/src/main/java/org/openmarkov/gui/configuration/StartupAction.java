@@ -33,11 +33,11 @@ public enum StartupAction {
                     """;
             case RESTORE_LAST_SESSION -> """
                     <html>
-                    When starting OpenMarkov, the networks used in last session are reopened.<br><br>
+                    When starting OpenMarkov, the networks used in the last session are reopened.<br><br>
                     This only applies to networks saved into files. Unsaved networks or networks<br>
                     from URLs will not be restored.<br><br>
-                    If you open multiple instances of OpenMarkov at the same time, only one the <br>
-                    first one will restore the session.
+                    If you open multiple instances of OpenMarkov at the same time, only the first<br>
+                    one will restore the session.
                     </html>
                     """;
         };

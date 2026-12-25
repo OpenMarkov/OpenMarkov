@@ -170,9 +170,9 @@
     <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$OnlyDiscreteVariablesAllowed"
                   value="Variable {variable} must be discrete."/>
     <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$OnlyOneAgentAllowed"
-                  value="Variable {variable.getName} must have one and a single one agent."/>
+                  value="Variable {variable.getName} cannot have an agent, because this network does not admit agents."/>
     <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$OnlyOneAgentAllowedInNetwork"
-                  value="The network must have only one agent."/>
+                  value="This network does not admit agents."/>
     <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$OnlyTemporalVariablesAllowed"
                   value="Variable {variable.getName} must be temporal."/>
     <Localization
@@ -279,10 +279,10 @@
                   value="Variable {variable} cannot be found in evidence case {evidenceCase}"/>
     <Localization
             class="org.openmarkov.core.exception.NonProjectablePotentialException$PotentialCannotBeConvertedToATable"
-            value="Potential {potential} cannot be converted to a table"/>
+            value="{relation} cannot be converted to a table"/>
     <Localization
             class="org.openmarkov.core.exception.NonProjectablePotentialException$PotentialCannotBeConvertedToATableDueToVariable"
-            value="Potential {potential} cannot be converted to a table due to variable {variable.getName()} being a {variable.getVariableType()} variable"/>
+            value="{relation} cannot be converted to a table due to variable {variable.getName()} being a {variable.getVariableType()} variable"/>
     <Localization class="org.openmarkov.core.exception.NonProjectablePotentialException$SuperValueMustBeSumOrProduct"
                   value="Potential {potential} must be sum or product"/>
     <Localization class="org.openmarkov.core.exception.NonProjectablePotentialException$TopVariableNotInDomain"
@@ -448,7 +448,7 @@
     <Localization class="org.openmarkov.core.model.network.constraint.OnlyDiscreteVariables"
                   value="All variables must be discrete"/>
     <Localization class="org.openmarkov.core.model.network.constraint.OnlyOneAgent"
-                  value="There can be no more than one agent"/>
+                  value="There can be no agents"/>
     <Localization class="org.openmarkov.core.model.network.constraint.OnlyTemporalVariables"
                   value="All variables must be temporal."/>
     <Localization class="org.openmarkov.core.model.network.constraint.OnlyUndirectedLinks"

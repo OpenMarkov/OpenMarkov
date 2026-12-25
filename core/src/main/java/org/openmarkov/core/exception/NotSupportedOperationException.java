@@ -6,7 +6,7 @@ import org.jetbrains.annotations.Nullable;
  * An operation that is not supported for a certain target. Mostly used when a class has many
  * inheritors and some cannot implement a certain operation that most should.
  * <p>
- * The message names the method that creates the exception as the operation.
+ * The message is the reason or, without one, names the method that creates the exception as the operation.
  *
  * @author jrico
  */
@@ -36,11 +36,10 @@ public final class NotSupportedOperationException extends UnsupportedOperationEx
     }
     
     @Override public String getMessage() {
-        String message = "Operation " + this.operation.getMethodName() + " is not supported";
         if (this.reason != null && !this.reason.isBlank()) {
-            message += ": " + this.reason;
+            return Character.toUpperCase(this.reason.charAt(0)) + this.reason.substring(1);
         }
-        return message;
+        return "Operation " + this.operation.getMethodName() + " is not supported";
     }
 
     public StackTraceElement getOperation() {

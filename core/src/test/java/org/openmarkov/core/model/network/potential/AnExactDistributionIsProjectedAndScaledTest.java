@@ -14,6 +14,7 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.modelUncertainty.ExactFunction;
 import org.openmarkov.core.model.network.modelUncertainty.NormalFunction;
+import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.testTags.TestSpeed;
 
 import java.util.List;
@@ -59,7 +60,9 @@ public class AnExactDistributionIsProjectedAndScaledTest {
         UnivariateDistrPotential normal = new UnivariateDistrPotential(List.of(cost, implant), NormalFunction.class,
                 PotentialRole.UNSPECIFIED);
 
-        assertThrows(NonProjectablePotentialException.PotentialCannotBeConvertedToATable.class,
+        var refused = assertThrows(NonProjectablePotentialException.PotentialCannotBeConvertedToATable.class,
                 () -> normal.tableProject(new EvidenceCase(), null));
+        assertEquals("The relation of " + cost.getName() + " (" + PotentialUtils.getPotentialName(normal.getClass())
+                     + ") cannot be converted to a table", refused.getExceptionMessage());
     }
 }

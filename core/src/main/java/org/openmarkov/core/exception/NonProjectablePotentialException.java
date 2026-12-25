@@ -12,6 +12,7 @@ import org.openmarkov.core.expression.VariableExpression;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDBranch;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 
@@ -26,6 +27,14 @@ import java.util.List;
 // or shown with JOptionPanel, leading to further bugs. This might be a RuntimeException.
 public abstract sealed class NonProjectablePotentialException extends OpenMarkovException {
 
+    /** Names the relation as the user knows it: the node that has it and its type. */
+    private static String describe(Potential potential) {
+        Variable variable = potential.getConditionedVariable();
+        String type = PotentialUtils.getPotentialName(potential.getClass());
+        return (variable == null ? "A relation without variables" : "The relation of " + variable.getName())
+                + (type.isEmpty() ? "" : " (" + type + ")");
+    }
+
     /** A utility node whose utility function is being computed has a potential that is neither a sum nor a product. */
     public static final class SuperValueMustBeSumOrProduct extends NonProjectablePotentialException {
         public SuperValueMustBeSumOrProduct(Potential potential) {
@@ -39,9 +48,11 @@ public abstract sealed class NonProjectablePotentialException extends OpenMarkov
     public static final class PotentialCannotBeConvertedToATable extends NonProjectablePotentialException {
         public PotentialCannotBeConvertedToATable(Potential potential) {
             this.potential = potential;
+            this.relation = describe(potential);
         }
         
         public final Potential potential;
+        public final String relation;
     }
     
     /** A numeric variable with a uniform distribution has no value to compute with until it gets a finding. */
@@ -194,10 +205,12 @@ public abstract sealed class NonProjectablePotentialException extends OpenMarkov
         public PotentialCannotBeConvertedToATableDueToVariable(Potential potential, Variable variable) {
             this.potential = potential;
             this.variable = variable;
+            this.relation = describe(potential);
         }
         
         public final Potential potential;
         public final Variable variable;
+        public final String relation;
     }
     
     /** A potential that cannot be projected because the evidence has no finding on one of its variables. */

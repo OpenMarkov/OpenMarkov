@@ -16,6 +16,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.action.base.StateAction;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
 
@@ -59,6 +60,21 @@ class TheStatesOfANoisyModelKeepTheirOrderTest {
     @Test void theConditionedVariableRefuses() {
         MaxPotential max = noisyMax();
         assertThrows(NotSupportedOperationException.class, () -> max.reorder(child, reversed(child)));
+    }
+
+    @Tag(TestSpeed.FAST)
+    @Test void theReasonNamesTheRelationAsItsSelectorDoes() {
+        Variable y = new Variable("Y", "low", "medium", "high");
+        List<Variable> variables = List.of(y, new Variable("X", "low", "medium", "high"));
+        for (ICIPotential model : List.of(new MaxPotential(variables), new MinPotential(variables),
+                                          new TuningPotential(variables))) {
+            String type = PotentialUtils.getPotentialName(model.getClass());
+            assertEquals("The states of Y cannot be put in another order while it has a relation of type " + type
+                         + ", because that relation combines the influences of its parents by the position of each state,"
+                         + " so its meaning depends on the order of its states",
+                         assertThrows(NotSupportedOperationException.class, () -> model.reorder(y, y.getStates()))
+                                 .getExceptionMessage());
+        }
     }
 
     @Tag(TestSpeed.FAST)

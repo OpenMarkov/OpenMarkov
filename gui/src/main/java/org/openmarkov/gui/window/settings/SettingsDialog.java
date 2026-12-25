@@ -687,7 +687,7 @@ public final class SettingsDialog extends JDialog {
             
             createBackupButton.addActionListener(e -> {
                 var selectedPreferences = new HashSet<UserPreference<?>>();
-                if (showPreferenceChooser(gridbag, selectedPreferences, "Preferences to restore", null) != OkCancelDialog.ChosenOption.Ok) {
+                if (showPreferenceChooser(gridbag, selectedPreferences, "Preferences to back up", null) != OkCancelDialog.ChosenOption.Ok) {
                     return;
                 }
                 

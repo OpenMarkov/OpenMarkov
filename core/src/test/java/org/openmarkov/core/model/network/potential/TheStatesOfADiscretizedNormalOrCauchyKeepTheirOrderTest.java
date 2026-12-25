@@ -91,7 +91,7 @@ class TheStatesOfADiscretizedNormalOrCauchyKeepTheirOrderTest {
                                                new NodeStateEdit(nodeOfHeight, StateAction.DOWN, 0, "")::executeEdit);
 
         String why = refused.getExceptionMessage();
-        assertTrue(why.contains("the states of Height cannot be put in another order while it has a relation of type "
+        assertTrue(why.contains("The states of Height cannot be put in another order while it has a relation of type "
                                 + typeOfRelation) && why.contains("interval"), why);
         assertEquals(List.of("low", "medium", "high"), statesOf(height));
         assertArrayEquals(before, probabilitiesOfHeight());
