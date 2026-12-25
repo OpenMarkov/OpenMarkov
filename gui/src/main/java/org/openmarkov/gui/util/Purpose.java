@@ -8,6 +8,8 @@
 package org.openmarkov.gui.util;
 
 import org.openmarkov.core.localize.StringDatabase;
+import org.openmarkov.core.model.network.Node;
+import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.PurposeType;
 
 import java.util.List;
@@ -63,6 +65,19 @@ public class Purpose {
         String[] strings = new String[Purpose.LIST.size()];
         Purpose.LIST.toArray(strings);
         return strings;
+    }
+    
+    /**
+     * Returns the strings of the purposes that the user can choose for a node: all of them, except that of the initial
+     * event when the node is not an event and does not have it already.
+     */
+    public static String[] getListStringsFor(Node node) {
+        String initialEvent = PurposeType.INITIAL_EVENT.getName();
+        boolean canBeInitialEvent = node.getNodeType() == NodeType.EVENT || node.getPurpose().equals(initialEvent);
+        return Purpose.LIST.stream()
+                           .filter(purpose -> canBeInitialEvent || !purpose.equals(initialEvent))
+                           .map(Purpose::getString)
+                           .toArray(String[]::new);
     }
     
     /**

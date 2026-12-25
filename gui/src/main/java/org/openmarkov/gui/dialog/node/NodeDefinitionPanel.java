@@ -613,12 +613,11 @@ public final class NodeDefinitionPanel extends JPanel
      */
     private JComboBox<String> getJComboBoxNodePurpose() {
         if (jComboBoxNodePurpose == null) {
-            jComboBoxNodePurpose = new JComboBox<>(Purpose.getListStrings(false));
+            jComboBoxNodePurpose = new JComboBox<>(Purpose.getListStringsFor(node));
             jComboBoxNodePurpose.setName("jComboBoxNodePurpose");
             jComboBoxNodePurpose.setSelectedIndex(0);
             jComboBoxNodePurpose.setMaximumRowCount(9);
             // jComboBoxNodePurpose.addItemListener( this );
-            jComboBoxNodePurpose.setEditable(true);
         }
         return jComboBoxNodePurpose;
     }
@@ -840,6 +839,8 @@ public final class NodeDefinitionPanel extends JPanel
                         try {
                             new PurposeEdit(node, purposeString).executeEdit();
                         } catch (DoEditException ex) {
+                            showThePurposeOf(node);
+                            jComboBoxNodePurpose.hidePopup();
                             throw new UnrecoverableException(ex);
                         }
                         break;
@@ -967,14 +968,12 @@ public final class NodeDefinitionPanel extends JPanel
         // if (properties.getVariable().getVariableType() ==
         // VariableType.FINITE_STATES){
         jComboBoxNodeRelevance.removeItemListener(this);
-        jComboBoxNodePurpose.removeItemListener(this);
         jComboBoxNodeRelevance.setSelectedItem(node.getRelevance());
         jComboBoxNodeRelevance.setEnabled(true);
         // purpose
-        jComboBoxNodePurpose.setSelectedIndex(Purpose.getIndex(node.getPurpose()));
+        showThePurposeOf(node);
         jComboBoxNodePurpose.setEnabled(true);
         jComboBoxNodeRelevance.addItemListener(this);
-        jComboBoxNodePurpose.addItemListener(this);
         // }
         // node comment title
         MessageFormat messageForm = new MessageFormat(
@@ -988,6 +987,14 @@ public final class NodeDefinitionPanel extends JPanel
         if (node.getNodeType() == NodeType.EVENT) {
             jCheckboxAlwaysAppend.setSelected(node.isAlwaysAppend());
         }
+    }
+    
+    /** Selects the purpose of the node in its list, without editing the node; the last one if it is not in the list. */
+    private void showThePurposeOf(Node node) {
+        jComboBoxNodePurpose.removeItemListener(this);
+        String purpose = Purpose.getListStrings(false)[Purpose.getIndex(node.getPurpose())];
+        jComboBoxNodePurpose.setSelectedItem(purpose);
+        jComboBoxNodePurpose.addItemListener(this);
     }
     
     /**
@@ -1034,6 +1041,7 @@ public final class NodeDefinitionPanel extends JPanel
                 alwaysAppendPropertyHasChanged();
             }
         } catch (DoEditException e1) {
+            this.jCheckboxAlwaysObserved.setSelected(this.node.isAlwaysObserved());
             throw new UnrecoverableException(e1);
         }
     }

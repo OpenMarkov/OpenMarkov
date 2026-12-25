@@ -523,8 +523,10 @@
                   value="{eventVariable.getName} is an event node, which this network does not admit."/>
     <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$DiscretizedChanceNode"
                   value="{node.getName} cannot be divided into intervals: in a network of events, a chance node must have finite states or be numeric."/>
-    <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$OnlyOneOrphanInitialEventException"
-                  value="There can be only one orphan event node which the purpose of initial, but multiple have it:&#10;{orphanEventNodes, om, short}"/>
+    <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$SeveralInitialEvents"
+                  value="There can be only one initial event. Events that already have that purpose:&#10;{initialEvents, om, short}"/>
+    <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$InitialEventWithParents"
+                  value="The initial event cannot have parents:&#10;{initialEvent.getName}"/>
     <Localization
             class="org.openmarkov.core.exception.ConstraintViolatedException$OnlySelfLoopsWithEventAndChanceNodesException"
             value="Self loop can only be used if the node is event or chance, which is not applicable to {node.getName}."/>

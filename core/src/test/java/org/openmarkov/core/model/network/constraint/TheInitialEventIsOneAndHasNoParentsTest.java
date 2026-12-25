@@ -12,6 +12,7 @@ import org.openmarkov.core.action.base.ListPNEdit;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
 import org.openmarkov.core.action.core.PurposeEdit;
+import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
@@ -114,6 +115,45 @@ class TheInitialEventIsOneAndHasNoParentsTest {
         assertFalse(edit.constraintsWillBeMet());
         assertThrows(DoEditException.CannotDoEditException.class, edit::executeEdit);
         assertEquals("", checkup.getPurpose());
+    }
+    
+    @Test void theRefusalOfASecondInitialEventNamesOnlyTheOneThatIs() throws DoEditException {
+        Node relapse = event("Relapse");
+        new PurposeEdit(onset, INITIAL).executeEdit();
+        
+        assertEquals("There can be only one initial event. Events that already have that purpose:\n[Onset]",
+                     refusalOf(new PurposeEdit(relapse, INITIAL)));
+    }
+    
+    @Test void theRefusalOfAParentNamesOnlyTheInitialEvent() throws DoEditException {
+        assertEquals("The initial event cannot have parents:\nCheckup", refusalOf(new PurposeEdit(checkup, INITIAL)));
+        
+        new PurposeEdit(onset, INITIAL).executeEdit();
+        
+        assertEquals("The initial event cannot have parents:\nOnset", refusalOf(link(sex, onset, true)));
+    }
+    
+    @Test void theWholeNetworkTellsEachBreachApart() {
+        onset.setPurpose(INITIAL);
+        checkup.setPurpose(INITIAL);
+        
+        List<ConstraintViolatedException> violations = probNet.getConstraintViolations();
+        
+        assertEquals(2, violations.size());
+        assertEquals(List.of(onset, checkup), violations.stream()
+                .filter(ConstraintViolatedException.SeveralInitialEvents.class::isInstance)
+                .flatMap(violation -> ((ConstraintViolatedException.SeveralInitialEvents) violation).initialEvents.stream())
+                .toList());
+        assertEquals(List.of(checkup), violations.stream()
+                .filter(ConstraintViolatedException.InitialEventWithParents.class::isInstance)
+                .map(violation -> ((ConstraintViolatedException.InitialEventWithParents) violation).initialEvent)
+                .toList());
+    }
+    
+    /** What the refusal says after its first line, which names the constraint. */
+    private static String refusalOf(PNEdit edit) {
+        ConstraintViolatedException refusal = assertThrows(ConstraintViolatedException.class, edit::tryConstraintsWillBeMet);
+        return refusal.getExceptionMessage().split("\n", 2)[1];
     }
     
     @Test void aNetworkWithoutTheConstraintAcceptsTheSameEdits() {

@@ -18,10 +18,14 @@ import java.util.stream.Collectors;
 public class OnlyOneOrphanInitialEvent extends PNConstraint {
 	
 	@Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {
-		List<Node> initialEventList = initialEvents(probNet);
-		if ((initialEventList.size()>1)
-				|| ((initialEventList.size()==1) && initialEventList.get(0).getNumParents()>0)) {
-			constraintChecker.addException(new ConstraintViolatedException.OnlyOneOrphanInitialEventException(this, initialEventList));
+		List<Node> initialEvents = initialEvents(probNet);
+		if (initialEvents.size() > 1) {
+			constraintChecker.addException(new ConstraintViolatedException.SeveralInitialEvents(this, initialEvents));
+		}
+		for (Node initialEvent : initialEvents) {
+			if (initialEvent.getNumParents() > 0) {
+				constraintChecker.addException(new ConstraintViolatedException.InitialEventWithParents(this, initialEvent));
+			}
 		}
 	}
 	
@@ -31,16 +35,18 @@ public class OnlyOneOrphanInitialEvent extends PNConstraint {
 	 */
 	@Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
 		if (change instanceof NetworkChange.LinkAdded link && link.directed() && isInitialEvent(link.to())) {
-			constraintChecker.addException(new ConstraintViolatedException.OnlyOneOrphanInitialEventException(this, List.of(link.from(), link.to())));
+			constraintChecker.addException(new ConstraintViolatedException.InitialEventWithParents(this, link.to()));
 		}
 		if (change instanceof NetworkChange.PurposeChanged purpose) {
 			Node node = purpose.node();
 			if (node.getNodeType() == NodeType.EVENT && purpose.newPurpose().equals(PurposeType.INITIAL_EVENT.getName())) {
-				List<Node> initialEvents = initialEvents(network);
-				initialEvents.remove(node);
-				if (!initialEvents.isEmpty() || node.getNumParents() > 0) {
-					initialEvents.add(0, node);
-					constraintChecker.addException(new ConstraintViolatedException.OnlyOneOrphanInitialEventException(this, initialEvents));
+				List<Node> otherInitialEvents = initialEvents(network);
+				otherInitialEvents.remove(node);
+				if (!otherInitialEvents.isEmpty()) {
+					constraintChecker.addException(new ConstraintViolatedException.SeveralInitialEvents(this, otherInitialEvents));
+				}
+				if (node.getNumParents() > 0) {
+					constraintChecker.addException(new ConstraintViolatedException.InitialEventWithParents(this, node));
 				}
 			}
 		}

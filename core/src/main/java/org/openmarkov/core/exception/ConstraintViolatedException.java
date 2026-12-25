@@ -474,14 +474,25 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
     }
     
     
-    /** More than one event node without parents, in a network that admits only one initial event. */
-    public static class OnlyOneOrphanInitialEventException extends ConstraintViolatedException {
+    /** More than one initial event, in a network that admits only one; it holds those that already are. */
+    public static class SeveralInitialEvents extends ConstraintViolatedException {
         
-        public final List<Node> orphanEventNodes;
+        public final List<Node> initialEvents;
         
-        public OnlyOneOrphanInitialEventException(OnlyOneOrphanInitialEvent constraint, List<Node> orphanEventNodes) {
+        public SeveralInitialEvents(OnlyOneOrphanInitialEvent constraint, List<Node> initialEvents) {
             super(constraint);
-            this.orphanEventNodes = orphanEventNodes;
+            this.initialEvents = initialEvents;
+        }
+    }
+    
+    /** An initial event with parents. */
+    public static class InitialEventWithParents extends ConstraintViolatedException {
+        
+        public final Node initialEvent;
+        
+        public InitialEventWithParents(OnlyOneOrphanInitialEvent constraint, Node initialEvent) {
+            super(constraint);
+            this.initialEvent = initialEvent;
         }
     }
     
