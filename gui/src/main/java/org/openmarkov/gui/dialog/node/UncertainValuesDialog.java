@@ -94,6 +94,7 @@ public class UncertainValuesDialog extends OkCancelDialog {
     private JTable distributionTable;
     private final JPanel distributionsPanel;
     private Variable variable;
+    /** The distribution of each row of the table, in the order of the rows. */
     private final List<String> distributionTypes;
     private boolean isChanceVariable;
     // List of uncertain values
@@ -527,7 +528,7 @@ public class UncertainValuesDialog extends OkCancelDialog {
             UncertainValue uncertainValue = uncertainTable[i];
             ProbDensFunction probDensFunction = uncertainValue.getProbDensFunction();
             String distribution = probDensFunction.getClass().getAnnotation(ProbDensFunctionType.class).name();
-            distributionTypes.add(distribution);
+            distributionTypes.addFirst(distribution);
             int iPosInitialData = lastPosStates - i;
             Object[] initialDataIPosInitialData = initialData[iPosInitialData];
             initialDataIPosInitialData[STATE_COLUMN_INDEX] = states[i].getName();
@@ -791,14 +792,13 @@ public class UncertainValuesDialog extends OkCancelDialog {
                         distributionTableModel
                                 .setValueAt(parameterString.toString(), selectedRow, PARAMETERS_COLUMN_INDEX);
                         distributionTypes.set(selectedRow, distributionType);
+                        if (COMPLEMENT_DISTRIBUTION_NAME.equals(distributionType)) {
+                            distributionTableModel.setValueAt(null, selectedRow, NAME_COLUMN_INDEX);
+                        }
                     } else {
                         distributionTableModel
                                 .setValueAt(distributionTypes.get(selectedRow), selectedRow, DISTRIBUTION_COLUMN_INDEX);
                     }
-                }
-                if (COMPLEMENT_DISTRIBUTION_NAME.equals(
-                        distributionTableModel.getValueAt(selectedRow, DISTRIBUTION_COLUMN_INDEX))) {
-                    distributionTableModel.setValueAt(null, selectedRow, NAME_COLUMN_INDEX);
                 }
             }
         }
