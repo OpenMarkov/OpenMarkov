@@ -80,13 +80,21 @@ public class NoMixedParents extends PNConstraint {
         return metCondition;
     }
     
-    /** Refuses a new directed link into a utility node whose parents would break this constraint with the new one. */
+    /**
+     * Refuses a new directed link into a utility node whose parents would break this constraint with the new one,
+     * and the inversion of a link into a utility node that leaves it as such a parent of the other node.
+     */
     @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
         if (change instanceof NetworkChange.LinkAdded link && link.directed()) {
             Node child = link.to();
             List<Node> parents = new ArrayList<>(child.getParents());
             parents.add(link.from());
             checkParents(child, parents, constraintChecker);
+        }
+        if (change instanceof NetworkChange.LinkInverted link && link.to().getNodeType() == NodeType.UTILITY) {
+            List<Node> parents = new ArrayList<>(link.from().getParents());
+            parents.add(link.to());
+            checkParents(link.from(), parents, constraintChecker);
         }
     }
     

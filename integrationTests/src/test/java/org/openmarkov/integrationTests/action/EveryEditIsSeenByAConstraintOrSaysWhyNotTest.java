@@ -36,7 +36,6 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
     /** Edits that check the constraints in another way. */
     private static final Map<String, String> CHECKED_IN_ANOTHER_WAY = Map.ofEntries(
             entry("AbsorbNodeEdit", "gives the node that merges the utility children a name that no variable has"),
-            entry("InvertLinkEdit", "checks the whole network on a copy with the link inverted"),
             entry("InvertLinkAndUpdatePotentialsEdit", "checks the whole network on a copy with the link inverted"),
             entry("MultiAddLinkEdit", "each of its parts is an AddLinkEdit"),
             entry("ListPNEdit", "holds edits already done; each part is executed as an edit"),
@@ -101,8 +100,9 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
 
     /** Edits that can break a constraint and that nothing checks. When one is corrected it leaves this list. */
     private static final Map<String, String> PENDING = Map.ofEntries(
-            entry("OrientLinkEdit", "NoCycle, MaxNumParents and other constraints on links; only PC learning uses it"),
-            entry("COrientLinksEdit", "as OrientLinkEdit, which it executes; only PC learning uses it"),
+            entry("COrientLinksEdit", "executes OrientLinkEdit, whose change only the constraint of the model network "
+                                      + "judges: not NoCycle, MaxNumParents or other constraints on links; only PC "
+                                      + "learning uses it"),
             entry("RemoveMarkovNetNodeEdit", "adds links between the neighbours; only Hugin propagation uses it, on "
                                              + "its own network"),
             entry("AddPotentialEdit", "adds nodes, links and a potential; the program does not use it"),

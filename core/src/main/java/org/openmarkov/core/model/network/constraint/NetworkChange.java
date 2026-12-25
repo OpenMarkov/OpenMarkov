@@ -33,6 +33,14 @@ public sealed interface NetworkChange {
     record LinkRemoved(Node from, Node to, boolean directed) implements NetworkChange {
     }
 
+    /** The link from {@code from} to {@code to}, which is turned round. */
+    record LinkInverted(Node from, Node to, boolean directed) implements NetworkChange {
+    }
+
+    /** The undirected link between two nodes, which becomes a directed link from {@code from} to {@code to}. */
+    record LinkOriented(Node from, Node to) implements NetworkChange {
+    }
+
     /** A new node with this variable. */
     record NodeAdded(Variable variable, NodeType nodeType) implements NetworkChange {
     }

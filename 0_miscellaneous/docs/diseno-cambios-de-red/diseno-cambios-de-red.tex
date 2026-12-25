@@ -72,7 +72,7 @@ nombre. Antes de hacer una edición hay que saber si rompería alguna restricci�
 Desde el commit \cod{7012582f} esa pregunta se contesta así:
 
 \begin{enumerate}[leftmargin=1.5em]
-\item La edición \textbf{declara qué va a cambiar}, con un vocabulario pequeño y cerrado de quince
+\item La edición \textbf{declara qué va a cambiar}, con un vocabulario pequeño y cerrado de diecisiete
   tipos de cambio (\cod{NetworkChange}): «un enlace nuevo de A a B», «un nombre nuevo para este
   nodo».
 \item Cada restricción de la red \textbf{juzga cada cambio} (\cod{checkChange}) y dice si la
@@ -123,7 +123,7 @@ quién tiene que conocer a quién.
 
 \begin{description}[leftmargin=1.5em]
 \item[\cod{NetworkChange}.] Una interfaz cerrada (\cod{sealed}: solo admite los tipos que ella
-  misma enumera) con quince tipos de dato, uno por cada cosa que una restricción puede querer
+  misma enumera) con diecisiete tipos de dato, uno por cada cosa que una restricción puede querer
   rechazar. Vive en el paquete de las restricciones.
 \item[\cod{PNEdit.changes()}.] Devuelve la lista de cambios que la edición haría en la red tal como
   está en ese momento. Por defecto devuelve una lista vacía. No modifica nada.
@@ -131,7 +131,9 @@ quién tiene que conocer a quién.
   rompería la restricción. Por defecto no hace nada.
 \item[\cod{PNEdit.checkConstraints(comprobador)}.] La única puerta. No se puede redefinir
   (\cod{final}). Llama a la comprobación propia de la edición, que casi siempre está vacía, y
-  después pasa cada cambio declarado a cada restricción de la red.
+  después pasa cada cambio declarado a cada restricción de la red. Si nada ha rechazado la edición,
+  llama por último a \cod{checkTheNetworkItWouldLeave}, también vacía casi siempre
+  (sección~\ref{sec:fuera}).
 \end{description}
 
 \begin{figure}[H]
@@ -175,7 +177,7 @@ sus partes; y los algoritmos de aprendizaje (\cod{LearningAlgorithm.isAllowed}).
 ediciones compuestas y el aprendizaje aplican, por tanto, exactamente las mismas reglas.
 
 % ------------------------------------------------------------
-\section{Los quince tipos de cambio}
+\section{Los diecisiete tipos de cambio}
 
 Hay uno por cada cosa distinta que alguna restricción lee. No hay ninguno que nadie lea.
 
@@ -193,6 +195,10 @@ Tipo de cambio & Datos & Restricciones que lo juzgan \\
   \cod{OnlyDirectedLinks}, \cod{OnlyOneOrphanInitialEvent},
   \cod{OnlySelfLoopsWithEventAndChanceNodes}, \cod{OnlyUndirectedLinks} \\
 \cod{LinkRemoved} & origen, destino, dirección & \cod{ModelNetworkConstraint} \\
+\cod{LinkInverted} & origen y destino actuales, dirección & 6: \cod{DistinctLinks},
+  \cod{EveryCycleHasAnEvent}, \cod{ModelNetworkConstraint}, \cod{NoCycle}, \cod{NoMixedParents},
+  \cod{NoMultipleLinks} \\
+\cod{LinkOriented} & origen, destino & \cod{ModelNetworkConstraint} \\
 \cod{NodeAdded} & variable, tipo de nodo & 9: \cod{DistinctVariableNames}, \cod{NoEmptyName},
   \cod{NoEventNodes}, \cod{OnlyAtemporalVariables}, \cod{OnlyChanceNodes},
   \cod{OnlyContinuousVariables}, \cod{OnlyDiscreteVariables}, \cod{OnlyOneAgent},
@@ -214,7 +220,7 @@ Tipo de cambio & Datos & Restricciones que lo juzgan \\
 \bottomrule
 \end{tabularx}
 \caption{Los tipos de cambio y quién los juzga. En total, 29 de las 32 restricciones juzgan algún
-cambio, en 41 comprobaciones.}
+cambio, en 48 comprobaciones.}
 \label{tab:cambios}
 \end{table}
 
@@ -237,6 +243,8 @@ Edición & Declara \\
 \midrule
 \cod{AddLinkEdit} & \cod{LinkAdded} \\
 \cod{RemoveLinkEdit} & \cod{LinkRemoved} \\
+\cod{InvertLinkEdit} & \cod{LinkInverted} \\
+\cod{OrientLinkEdit} & \cod{LinkOriented} \\
 \cod{AddNodeEdit} & \cod{NodeAdded} \\
 \cod{NodeBaseNameEdit} & \cod{BaseNameChanged} \\
 \cod{TimeSliceEdit} & \cod{TimeSliceChanged} \\
@@ -253,7 +261,7 @@ Edición & Declara \\
 \cod{RevelationIntervalEdit} & \cod{RevelationConditionAdded} cuando añade un intervalo \\
 \bottomrule
 \end{tabularx}
-\caption{Las 16 ediciones que declaran cambios.}
+\caption{Las 18 ediciones que declaran cambios.}
 \label{tab:ediciones}
 \end{table}
 
@@ -265,12 +273,12 @@ edición, que es quien sabe lo que va a hacer. La restricción solo recibe cambi
 \label{sec:fuera}
 
 No todas las ediciones se pueden describir con cambios sueltos. La figura \ref{fig:caminos} muestra
-el recorrido completo de una edición y los tres sitios donde se comprueba algo.
+el recorrido completo de una edición y los cuatro sitios donde se comprueba algo.
 
 \begin{figure}[H]
 \centering
 \includegraphics[height=0.8\textheight]{img/caminos.png}
-\caption{Los tres sitios donde se comprueba una edición.}
+\caption{Los cuatro sitios donde se comprueba una edición.}
 \label{fig:caminos}
 \end{figure}
 
@@ -281,12 +289,20 @@ el recorrido completo de una edición y los tres sitios donde se comprueba algo.
 \item[Ediciones que deciden sus pasos al ejecutarse] (\cod{PasteEdit}, \cod{AbsorbParentsEdit},
   \cod{ChangeNodeTypeEdit}). Cada paso es una edición que se comprueba cuando se ejecuta. Si un
   paso falla, la red vuelve a la foto de antes.
-\item[Invertir u orientar un enlace.] Son \cod{InvertLinkEdit}, \cod{OrientLinkEdit} e
-  \cod{InvertLinkAndUpdatePotentialsEdit}. Una inversión es quitar un
-  enlace y añadir el contrario, y los dos cambios se afectan: juzgados por separado contra la red
-  actual, el enlace nuevo se rechazaría porque el viejo sigue ahí. Estas ediciones conservan su
-  comprobación propia; las dos inversiones hacen el cambio sobre una copia de la red y comprueban la
-  copia entera.
+\item[Invertir un enlace.] Una inversión es quitar un enlace y añadir el contrario, y los dos
+  cambios se afectan: juzgados por separado contra la red actual, el enlace nuevo se rechazaría
+  porque el viejo sigue ahí. Por eso la inversión es un tipo de cambio propio, \cod{LinkInverted},
+  que seis restricciones juzgan sabiendo que el enlace viejo desaparece. Para las demás
+  restricciones, \cod{InvertLinkEdit} invierte el enlace en una copia de la red y comprueba la copia
+  entera, en \cod{checkTheNetworkItWouldLeave}; como es caro, solo se hace si nada ha rechazado
+  antes la edición.
+\item[Invertir repartiendo los padres.] \cod{InvertLinkAndUpdatePotentialsEdit}, además de
+  invertir, da a cada nodo los padres del otro, y eso no se describe con cambios sueltos.
+  Conserva su comprobación propia: hace el cambio sobre una copia de la red y comprueba la copia
+  entera.
+\item[Orientar un enlace] (\cod{OrientLinkEdit}). Declara \cod{LinkOriented}, que hoy solo juzga
+  \cod{ModelNetworkConstraint}. Las demás restricciones sobre enlaces no miran la orientación; solo
+  la usa un algoritmo de aprendizaje, que comprueba los ciclos por su cuenta.
 \item[Ediciones que cambian las restricciones mismas] (\cod{VariableTypeConstraintEdit},
   \cod{ChangeNetworkTypeEdit}). La restricción que habría que consultar aún no está en la red.
   Comprueban la red entera contra las restricciones que van a poner.
@@ -310,7 +326,7 @@ la clasifica.
 Los dos diseños que precedieron a este respondían «¿qué cambia en la red?» con la \emph{clase de
 la edición}, y solo se diferenciaban en quién nombraba a quién (figura \ref{fig:dependencias}).
 Pero a una restricción no le importa la clase de la edición, sino que aparezca un enlace o cambie
-un nombre. Hay 73 clases de edición y solo quince clases de cambio. El diseño actual pone nombre a
+un nombre. Hay 73 clases de edición y solo diecisiete clases de cambio. El diseño actual pone nombre a
 esa pieza que faltaba.
 
 \begin{figure}[H]
@@ -406,7 +422,7 @@ otra edición tiene la suya, y se cruza con el mecanismo de deshacer.
  & A. Reglas en la edición & B. \cod{checkEdit} & C. Cambios declarados (actual) & D. Red entera \\
 \midrule
 Quién nombra a quién & 11 ediciones a las restricciones & 29 restricciones a 16 ediciones &
-  ambas a 15 tipos de cambio & nadie \\
+  ambas a 17 tipos de cambio & nadie \\
 Dónde vive la regla & partida en dos clases & en la restricción & en la restricción &
   en la restricción, una sola forma \\
 Restricción nueva & tocar las ediciones & no toca nada & no toca nada & no toca nada \\
@@ -469,12 +485,12 @@ Tres condiciones mantienen los dos mecanismos separados:
   comprueban que cada edición declara algo o dice por qué no; no comprueban que lo declarado sea
   todo lo que hace.
 \item \textbf{Los cambios se juzgan uno a uno contra la red actual.} Por eso invertir un enlace no
-  se puede declarar como «quitar y añadir», y por eso una edición compuesta puede recibir un «sí» a
+  se puede declarar como «quitar y añadir» y necesita un tipo de cambio propio, y por eso una edición compuesta puede recibir un «sí» a
   la pregunta previa y fallar al ejecutarse, cuando cada parte se vuelve a comprobar; en ese caso
   la red vuelve a la foto de antes.
-\item \textbf{Siguen conviviendo tres maneras de comprobar} (figura \ref{fig:caminos}). Los cambios
-  declarados cubren 16 ediciones; las demás que pueden romper una restricción se comprueban de
-  una de las otras dos maneras (sección~\ref{sec:fuera}).
+\item \textbf{Siguen conviviendo cuatro sitios donde se comprueba} (figura \ref{fig:caminos}). Los
+  cambios declarados cubren 18 ediciones; las demás que pueden romper una restricción se comprueban
+  de otra de las maneras de la sección~\ref{sec:fuera}.
 \item \textbf{Quedan dos enlaces del paquete de las restricciones hacia el de las ediciones.}
   La clase \cod{ConstraintChecker}, que recoge las infracciones, vive por historia en el paquete de
   las ediciones, y \cod{ValidState} tiene un método con un parámetro de tipo \cod{StateAction}, que

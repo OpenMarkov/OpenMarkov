@@ -39,17 +39,30 @@ public abstract class PNEdit implements ClassLocalizable {
     }
     
     /**
+     * Adds to {@code constraintChecker} the violations found in the whole network as this edit would leave it.
+     * {@link #checkConstraints(ConstraintChecker)} calls it only when nothing else has refused the edit. This
+     * default adds none.
+     */
+    protected void checkTheNetworkItWouldLeave(ConstraintChecker constraintChecker) {
+    }
+    
+    /**
      * Adds to {@code constraintChecker} a violation for each constraint of the network that doing this edit would
-     * break: those that the edit finds and those that each constraint finds in {@link PNConstraint#checkChange} for
-     * each of the {@link #changes()}.
+     * break: those that the edit finds, those that each constraint finds in {@link PNConstraint#checkChange} for
+     * each of the {@link #changes()} and, if there is none of them, those of
+     * {@link #checkTheNetworkItWouldLeave(ConstraintChecker)}.
      */
     public final void checkConstraints(ConstraintChecker constraintChecker) {
+        int violationsBefore = constraintChecker.getViolations().size();
         this.checkConstraintsWillBeMet(constraintChecker);
         List<NetworkChange> changes = this.changes();
         for (PNConstraint constraint : probNet.getConstraints()) {
             for (NetworkChange change : changes) {
                 constraint.checkChange(probNet, change, constraintChecker);
             }
+        }
+        if (constraintChecker.getViolations().size() == violationsBefore) {
+            this.checkTheNetworkItWouldLeave(constraintChecker);
         }
     }
     

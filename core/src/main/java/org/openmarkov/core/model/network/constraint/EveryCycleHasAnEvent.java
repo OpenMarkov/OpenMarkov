@@ -69,11 +69,15 @@ public class EveryCycleHasAnEvent extends PNConstraint {
         return node.getNodeType() == NodeType.EVENT;
     }
     
-    /** Refuses a new directed link that closes a cycle with no event node. */
+    /** Refuses a new directed link, or the one that an inversion leaves, that closes a cycle with no event node. */
     @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
         if (change instanceof NetworkChange.LinkAdded link && link.directed()
                 && closesACycleWithoutEvents(network, link.from(), link.to(), null, null)) {
             constraintChecker.addException(new ConstraintViolatedException.CycleWithoutAnEvent(this, link.from(), link.to()));
+        }
+        if (change instanceof NetworkChange.LinkInverted link
+                && closesACycleWithoutEvents(network, link.to(), link.from(), link.from(), link.to())) {
+            constraintChecker.addException(new ConstraintViolatedException.CycleWithoutAnEvent(this, link.to(), link.from()));
         }
     }
     

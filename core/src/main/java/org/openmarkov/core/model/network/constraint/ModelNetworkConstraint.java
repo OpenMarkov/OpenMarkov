@@ -23,8 +23,8 @@ import java.util.Set;
  * This constraint ensures that the editions done during the learning of a
  * network respect the structure of the model net and the constraints
  * selected by the user: a link that is a directed link of the model network can be added, removed, inverted or
- * oriented only if the user allowed that kind of change. {@link #checkChange} checks the addition and the
- * removal, and the edits that invert or orient a link check theirs; {@link #checkProbNet} checks nothing.
+ * oriented only if the user allowed that kind of change. {@link #checkChange} checks those changes;
+ * {@link #checkProbNet} checks nothing.
  *
  * <p>It needs the model network and the three permissions, so {@code LearningManager} creates it
  * explicitly and not {@link ConstraintManager}.
@@ -72,7 +72,10 @@ public class ModelNetworkConstraint extends PNConstraint {
         return this.linkInversionAllowed;
     }
     
-    /** Refuses adding or removing a link that is a directed link of the model network, unless the user allowed it. */
+    /**
+     * Refuses adding, removing, inverting or orienting a link that is a directed link of the model network, unless
+     * the user allowed that kind of change.
+     */
     @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
         if (change instanceof NetworkChange.LinkAdded link && !linkAdditionAllowed
                 && isLinkOfTheModel(link.from().getVariable(), link.to().getVariable())) {
@@ -81,6 +84,14 @@ public class ModelNetworkConstraint extends PNConstraint {
         if (change instanceof NetworkChange.LinkRemoved link && !linkRemovalAllowed
                 && isLinkOfTheModel(link.from().getVariable(), link.to().getVariable())) {
             constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowRemovingLink(this, link.from().getVariable(), link.to().getVariable()));
+        }
+        if (change instanceof NetworkChange.LinkInverted link && !linkInversionAllowed
+                && isLinkOfTheModel(link.from().getVariable(), link.to().getVariable())) {
+            constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowInvertingLink(this, link.from().getVariable(), link.to().getVariable()));
+        }
+        if (change instanceof NetworkChange.LinkOriented link && !linkInversionAllowed
+                && isLinkOfTheModel(link.from().getVariable(), link.to().getVariable())) {
+            constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowInvertingLink(this, link.to().getVariable(), link.from().getVariable()));
         }
     }
     

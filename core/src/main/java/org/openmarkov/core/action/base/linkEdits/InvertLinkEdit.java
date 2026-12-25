@@ -8,21 +8,14 @@
 package org.openmarkov.core.action.base.linkEdits;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.constraint.DistinctLinks;
-import org.openmarkov.core.model.network.constraint.EveryCycleHasAnEvent;
-import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
-import org.openmarkov.core.model.network.constraint.NoCycle;
-import org.openmarkov.core.model.network.constraint.NoMixedParents;
-import org.openmarkov.core.model.network.constraint.NoMultipleLinks;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
 import org.openmarkov.core.model.network.potential.Potential;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
@@ -57,59 +50,16 @@ import java.util.List;
     }
     
     
-    /**
-     * Refuses the inversion that breaks one of the constraints checked here. If none of them refuses it, the
-     * inversion is tried on a copy of the network, and it is refused if it breaks there any other constraint that
-     * the network meets.
-     */
-    @Override
-    public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
-        int violationsBefore = constraintChecker.getViolations().size();
-        if (probNet.getConstraintOfClass(DistinctLinks.class) instanceof DistinctLinks constraint) {
-            Node node1 = probNet.getNode(this.getVariableFrom());
-            Node node2 = probNet.getNode(this.getVariableTo());
-            boolean directed = this.isDirected();
-            if (!DistinctLinks.checkLink(probNet, node2, node1, directed)) {
-                constraintChecker.addException(new ConstraintViolatedException.LinkAlreadyExists(constraint, node2, node1));
-            }
-        }
-        if (probNet.getConstraintOfClass(NoCycle.class) instanceof NoCycle constraint) {
-            Node node1 = probNet.getNode(this.getVariableFrom());
-            Node node2 = probNet.getNode(this.getVariableTo());
-            boolean existsPath = probNet.existsPath(node1, node2, true, Collections.singletonList(probNet.getLink(parent, child, true)));
-            if (existsPath) {
-                constraintChecker.addException(new ConstraintViolatedException.ThereIsACycle(constraint, node2, node1));
-            }
-        }
-        if (probNet.getConstraintOfClass(EveryCycleHasAnEvent.class) instanceof EveryCycleHasAnEvent constraint) {
-            if (EveryCycleHasAnEvent.closesACycleWithoutEvents(probNet, child, parent, parent, child)) {
-                constraintChecker.addException(new ConstraintViolatedException.CycleWithoutAnEvent(constraint, child, parent));
-            }
-        }
-        if (probNet.getConstraintOfClass(NoMixedParents.class) instanceof NoMixedParents constraint) {
-            Node nodeTo = probNet.getNode(this.getVariableTo());
-            if (nodeTo.getNodeType() == NodeType.UTILITY) {
-                Node nodeFrom = probNet.getNode(this.getVariableFrom());
-                var newParents = new ArrayList<>(nodeFrom.getParents());
-                newParents.add(nodeTo);
-                constraint.checkParents(nodeFrom, newParents, constraintChecker);
-            }
-        }
-        if (probNet.getConstraintOfClass(NoMultipleLinks.class) instanceof NoMultipleLinks constraint) {
-            Node node1 = probNet.getNode(this.getVariableFrom());
-            Node node2 = probNet.getNode(this.getVariableTo());
-            boolean directed = this.isDirected();
-            constraint.checkLink(probNet, constraintChecker, node2, node1, directed);
-        }
-        if (probNet.getConstraintOfClass(ModelNetworkConstraint.class) instanceof ModelNetworkConstraint constraint
-                && !constraint.isLinkInversionAllowed() && constraint.isLinkOfTheModel(getVariableFrom(), getVariableTo())) {
-            constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowInvertingLink(constraint, this.getVariableFrom(), this.getVariableTo()));
-        }
-        if (constraintChecker.getViolations().size() == violationsBefore) {
-            ProbNet copy = probNet.deepCopy();
-            invert(copy, copy.getNode(parent.getName()), copy.getNode(child.getName()), isDirected);
-            copy.checkConstraintsIn(constraintChecker, probNet.getUnsatisfiedConstraints());
-        }
+    @Override protected List<NetworkChange> changes() {
+        return List.of(new NetworkChange.LinkInverted(probNet.getNode(this.getVariableFrom()),
+                                                      probNet.getNode(this.getVariableTo()), this.isDirected()));
+    }
+    
+    /** Inverts the link on a copy of the network and adds what the copy breaks of the constraints that the network meets. */
+    @Override protected void checkTheNetworkItWouldLeave(ConstraintChecker constraintChecker) {
+        ProbNet copy = probNet.deepCopy();
+        invert(copy, copy.getNode(parent.getName()), copy.getNode(child.getName()), isDirected);
+        copy.checkConstraintsIn(constraintChecker, probNet.getUnsatisfiedConstraints());
     }
     
     @Override protected void doEdit() {

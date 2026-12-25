@@ -49,6 +49,7 @@ loop each constraint of the network and each change
   E -> K : checkChange(network, change, checker)
   K -> CC : addException(violation)\n[if the change would break the constraint]
 end
+E -> E : checkTheNetworkItWouldLeave(checker)\n[only if nothing has refused the edit; most edits check nothing]
 deactivate E
 E -> CC : buildAndThrow()
 alt a constraint would be violated

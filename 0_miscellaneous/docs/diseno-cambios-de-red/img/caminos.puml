@@ -9,9 +9,10 @@ partition "1. Comprobación propia de la edición" {
   :checkConstraintsWillBeMet;
   note right
     Vacía en casi todas. La usan las ediciones compuestas
-    (preguntan a cada parte) y cuatro ediciones que no se
-    pueden describir con cambios sueltos; dos de ellas
-    comprueban aquí la red entera sobre una copia.
+    (preguntan a cada parte) y dos que comprueban aquí la
+    red entera: InvertLinkAndUpdatePotentialsEdit (sobre una
+    copia) y VariableTypeConstraintEdit (contra la
+    restricción que añade).
   end note
 }
 partition "2. Cambios declarados" {
@@ -19,6 +20,13 @@ partition "2. Cambios declarados" {
   while (¿queda alguna restricción de la red?) is (sí)
     :checkChange(red, cambio, comprobador)\npara cada cambio;
   endwhile (no)
+}
+partition "3. La red que dejaría (solo si nada ha rechazado)" {
+  :checkTheNetworkItWouldLeave;
+  note right
+    Vacía en casi todas. InvertLinkEdit invierte el enlace
+    en una copia de la red y comprueba la copia entera.
+  end note
 }
 if (¿alguna infracción?) then (sí)
   :La edición se rechaza.\nLa red no se ha tocado;
@@ -30,7 +38,7 @@ else (no)
   else (no)
     :Foto de la red (si hay historial);
     :doEdit();
-    partition "3. Solo PasteEdit y SetNodeTypeEdit" {
+    partition "4. Solo PasteEdit y SetNodeTypeEdit" {
       :Comprueban la red entera\ndentro de doEdit();
     }
     if (¿doEdit() ha fallado?) then (sí)

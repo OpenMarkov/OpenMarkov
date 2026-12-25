@@ -7,11 +7,11 @@
 
 package org.openmarkov.core.action.base.linkEdits;
 
-import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
-import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
+
+import java.util.List;
 
 /**
  * Converts an undirected link into a directed one between two variables.
@@ -28,11 +28,8 @@ import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
 		super(probNet, variable1, variable2, isDirected);
 	}
     
-    @Override public void checkConstraintsWillBeMet(ConstraintChecker constraintChecker) {
-        if (probNet.getConstraintOfClass(ModelNetworkConstraint.class) instanceof ModelNetworkConstraint constraint
-                && !constraint.isLinkInversionAllowed() && constraint.isLinkOfTheModel(getVariableFrom(), getVariableTo())) {
-            constraintChecker.addException(new ConstraintViolatedException.ModelDoesNotAllowInvertingLink(constraint, this.variableTo, this.variableFrom));
-        }
+    @Override protected List<NetworkChange> changes() {
+        return List.of(new NetworkChange.LinkOriented(probNet.getNode(variableFrom), probNet.getNode(variableTo)));
     }
     
     // Methods

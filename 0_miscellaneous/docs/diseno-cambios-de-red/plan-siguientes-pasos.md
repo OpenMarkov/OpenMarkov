@@ -14,7 +14,7 @@ Fecha del plan: 25 de diciembre de 2026. Punto de partida: commit `7012582f` de 
 |---|---|---|---|
 | F0 | Sonda de decisiones (red de seguridad) | hecha | el que añade `TheAnswerToEveryEditIsWrittenDownTest` |
 | F1 | `ModelNetworkConstraint` deja de nombrar ediciones | hecha | el que añade `isLinkOfTheModel` |
-| F2 | Inversión y orientación como tipos de cambio (**decisión de Manuel; recomendar Fable**) | sin decidir | |
+| F2 | Inversión y orientación como tipos de cambio (**decisión de Manuel; recomendar Fable**) | hecha (Fable) | el que añade `LinkInverted` y `LinkOriented` |
 | F3 | `ConstraintChecker` sale del paquete de las ediciones; prueba que vigila la dependencia | sin empezar | |
 | F4 | Un solo criterio para «lo que la edición rompe» al comprobar la red entera (**hay que reproducir antes; recomendar Fable**) | sin empezar | |
 | F5 | Prueba que compara la pregunta previa con la red entera (**recomendar Fable**) | sin empezar | |
@@ -79,30 +79,29 @@ Paquetes (todos en el módulo `core`, bajo `core/src/main/java/org/openmarkov/co
 
 Piezas:
 
-- `NetworkChange`: interfaz sellada con 15 tipos de dato (`LinkAdded`, `LinkRemoved`, `NodeAdded`,
+- `NetworkChange`: interfaz sellada con 17 tipos de dato (`LinkAdded`, `LinkRemoved`, `LinkInverted`, `LinkOriented`, `NodeAdded`,
   `BaseNameChanged`, `TimeSliceChanged`, `VariableTypeChanged`, `AlwaysObservedChanged`, `PurposeChanged`,
   `StateNamed`, `StatesReplaced`, `AgentAssigned`, `NetworkAgentsChanged`, `CriterionNamed`,
   `LinkRestrictionAdded`, `RevelationConditionAdded`).
-- `PNEdit.changes()`: protegido, devuelve la lista de cambios; vacío por defecto. Lo escriben 16 ediciones.
+- `PNEdit.changes()`: protegido, devuelve la lista de cambios; vacío por defecto. Lo escriben 18 ediciones.
 - `PNConstraint.checkChange(ProbNet, NetworkChange, ConstraintChecker)`: vacío por defecto. Lo escriben
   29 restricciones.
 - `PNEdit.checkConstraints(ConstraintChecker)`: `final`. Hace, en este orden: (1) la comprobación propia
   de la edición, `checkConstraintsWillBeMet`; (2) para cada restricción de la red y cada cambio declarado,
-  `checkChange`. Lo llaman `executeEdit()`, `tryConstraintsWillBeMet()`, `constraintsWillBeMet()`,
+  `checkChange`; (3) **solo si nada ha rechazado la edición**, `checkTheNetworkItWouldLeave`, vacío por
+  defecto. Lo llaman `executeEdit()`, `tryConstraintsWillBeMet()`, `constraintsWillBeMet()`,
   `MultiEdit` (para cada parte) y `LearningAlgorithm.isAllowed`.
 
 Ediciones con comprobación propia (redefinen `checkConstraintsWillBeMet`):
 
 - `MultiEdit`: pregunta a cada una de sus partes (`parte.checkConstraints`).
 - `MultiStepEdit`: la deja vacía; sus pasos se comprueban al ejecutarse.
-- `InvertLinkEdit`: seis bloques con reglas escritas en la edición (`DistinctLinks`, `NoCycle`,
-  `EveryCycleHasAnEvent`, `NoMixedParents`, `NoMultipleLinks`, `ModelNetworkConstraint`) y, **solo si
-  ninguno ha rechazado**, invierte el enlace en una copia y comprueba la red entera, sin contar las
-  restricciones que la red ya incumplía.
 - `InvertLinkAndUpdatePotentialsEdit`: un bloque de `ModelNetworkConstraint` y, **siempre**, la red entera
   sobre una copia, descontando infracción por infracción las que ya había.
-- `OrientLinkEdit`: un bloque de `ModelNetworkConstraint`.
 - `VariableTypeConstraintEdit`: comprueba la red contra la restricción que va a añadir.
+
+`InvertLinkEdit` redefine `checkTheNetworkItWouldLeave`: invierte el enlace en una copia y comprueba la red
+entera, sin contar las restricciones que la red ya incumplía.
 
 Ediciones que comprueban la red entera dentro de `doEdit()` y reponen si falla: `PasteEdit` y
 `SetNodeTypeEdit` (clase interna de `ChangeNodeTypeEdit`), las dos en el módulo `gui`.
@@ -236,6 +235,8 @@ restricción importa una clase de edición. Se sustituye por un método que reci
 ---
 
 ## 5. Fase 2 — Inversión y orientación como tipos de cambio (decisión de Manuel)
+
+> **Hecha** el 25-12-2026, con Fable. Manuel eligió hacerla.
 
 > **Modelo.** Si la sesión no es de Fable, recomienda a Manuel pasar a Fable antes de empezar (regla 12).
 > Motivo: es la única fase que toca la puerta común de todas las ediciones (`PNEdit.checkConstraints`) y
@@ -474,7 +475,7 @@ Las ediciones ganaron métodos públicos para que `checkEdit` leyera sus datos (
 `getNewStates()`, `getNewAgent()`, `leavesAgents()`, `getLastCriteria()`, `addsTheState()`, `getFrom()`,
 `getTo()`…). Ahora las restricciones leen los cambios.
 
-Para cada método público de las 16 ediciones que declaran cambios: búscalo con `grep` en **todos** los
+Para cada método público de las 18 ediciones que declaran cambios: búscalo con `grep` en **todos** los
 módulos, pruebas incluidas, y también en los `.xml` de localización. Si no tiene ninguna llamada fuera de
 su propia clase, bórralo (o hazlo privado si la clase lo usa). Si tiene alguna, déjalo. Enséñale la lista
 de borrados a Manuel antes de hacerlos.
@@ -536,3 +537,12 @@ tocados.
 - 2026-12-25 · Visto y no tocado: la clase de prueba `SubstitutionsAreMet` (`staticAnalysis`) falla con
   `NoSuchElementException`, también sin la sonda. La batería no la ejecuta porque su nombre no acaba en `Test`.
 - 2026-12-25 · F1 hecha, como estaba previsto. La sonda da un fichero idéntico al de antes.
+- 2026-12-25 · F2 hecha (Fable). La tabla de equivalencias coincidía con los seis bloques. La sonda da un
+  fichero idéntico al de antes. Tres cosas que cambian fuera de lo que la sonda ve, ninguna en qué se acepta:
+  (1) si una red tuviera dos restricciones de la misma clase, la inversión anota ahora una infracción por
+  cada una, como ya hacía `AddLinkEdit`, y antes solo la de la primera; (2) el orden de las infracciones en el
+  comprobador es el de las restricciones de la red; (3) `EveryCycleHasAnEvent` recibe los nodos que la red
+  tiene al preguntar, como las otras cinco, y no los que la edición guardó al crearse.
+- 2026-12-25 · `OrientLinkEdit` sale de la lista `PENDING` de la prueba del olvido porque ya declara su cambio,
+  pero lo que esa lista decía sigue siendo cierto: `NoCycle`, `MaxNumParents` y las demás restricciones sobre
+  enlaces no juzgan `LinkOriented`. Queda escrito en la entrada de `COrientLinksEdit`.

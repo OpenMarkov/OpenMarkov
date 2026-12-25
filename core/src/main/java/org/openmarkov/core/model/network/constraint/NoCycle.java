@@ -32,11 +32,19 @@ public class NoCycle extends PNConstraint {
 		}
 	}
     
-    /** Refuses a directed link when there is already a directed path from its destination to its origin. */
+    /**
+     * Refuses a directed link when there is already a directed path from its destination to its origin, and the
+     * inversion of a link when another directed path joins its nodes in the same direction.
+     */
     @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
         if (change instanceof NetworkChange.LinkAdded link && link.directed()
                 && network.existsPath(link.to(), link.from(), true, Collections.emptyList())) {
             constraintChecker.addException(new ConstraintViolatedException.ThereIsACycle(this, link.from(), link.to()));
+        }
+        if (change instanceof NetworkChange.LinkInverted link
+                && network.existsPath(link.from(), link.to(), true,
+                                      Collections.singletonList(network.getLink(link.from(), link.to(), true)))) {
+            constraintChecker.addException(new ConstraintViolatedException.ThereIsACycle(this, link.to(), link.from()));
         }
     }
     

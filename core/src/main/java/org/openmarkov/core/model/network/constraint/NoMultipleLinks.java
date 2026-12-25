@@ -68,10 +68,13 @@ public class NoMultipleLinks extends PNConstraint {
         }
     }
     
-    /** Refuses a new link between two nodes that already have a link of the other kind. */
+    /** Refuses a new link, or the one that an inversion leaves, between two nodes that have a link of the other kind. */
     @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
         if (change instanceof NetworkChange.LinkAdded link) {
             checkLink(network, constraintChecker, link.from(), link.to(), link.directed());
+        }
+        if (change instanceof NetworkChange.LinkInverted link) {
+            checkLink(network, constraintChecker, link.to(), link.from(), link.directed());
         }
     }
     

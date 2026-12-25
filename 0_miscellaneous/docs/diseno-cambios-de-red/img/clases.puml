@@ -10,6 +10,7 @@ package "action (ediciones)" {
     + {method} checkConstraints(checker) <<final>>
     + checkConstraintsWillBeMet(checker)
     # changes() : List<NetworkChange>
+    # checkTheNetworkItWouldLeave(checker)
     # {abstract} doEdit()
   }
   class AddLinkEdit {
@@ -35,7 +36,7 @@ package "model.network.constraint (restricciones)" {
     node : Node
     newBaseName : String
   }
-  class "... (13 más)" as Otros <<record>>
+  class "... (15 más)" as Otros <<record>>
   NetworkChange <|.. LinkAdded
   NetworkChange <|.. BaseNameChanged
   NetworkChange <|.. Otros

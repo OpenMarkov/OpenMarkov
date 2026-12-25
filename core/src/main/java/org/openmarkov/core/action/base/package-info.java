@@ -55,7 +55,9 @@
  * <li>If {@code doEdit()} cannot finish, it throws. The network is put back; the edit cleans up nothing.</li>
  * <li>What a constraint of the network may refuse is declared by the edit in {@link PNEdit#changes()} and checked
  *     in the constraint, in {@link org.openmarkov.core.model.network.constraint.PNConstraint#checkChange}, or it is
- *     checked in {@link PNEdit#checkConstraintsWillBeMet(ConstraintChecker)}. {@code executeEdit()} runs both before
+ *     checked in {@link PNEdit#checkConstraintsWillBeMet(ConstraintChecker)}. An edit whose changes must be seen
+ *     together, in the network they leave, checks that network in
+ *     {@link PNEdit#checkTheNetworkItWouldLeave(ConstraintChecker)}. {@code executeEdit()} runs all of it before
  *     {@code doEdit()}: an edit that fails after it has changed a network without history leaves it changed.</li>
  * <li>An edit that also changes something that is not in the network, such as the evidence or what a window
  *     shows, overrides {@link PNEdit#undoOutsideNetwork()} and {@link PNEdit#redoOutsideNetwork()} for that part

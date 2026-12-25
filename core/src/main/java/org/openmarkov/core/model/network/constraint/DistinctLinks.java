@@ -50,10 +50,13 @@ public class DistinctLinks extends PNConstraint {
         );
     }
     
-    /** Refuses a new link equal to one that the network already has. */
+    /** Refuses a new link, or the one that an inversion leaves, equal to one that the network already has. */
     @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
         if (change instanceof NetworkChange.LinkAdded link && !checkLink(network, link.from(), link.to(), link.directed())) {
             constraintChecker.addException(new ConstraintViolatedException.LinkAlreadyExists(this, link.from(), link.to()));
+        }
+        if (change instanceof NetworkChange.LinkInverted link && !checkLink(network, link.to(), link.from(), link.directed())) {
+            constraintChecker.addException(new ConstraintViolatedException.LinkAlreadyExists(this, link.to(), link.from()));
         }
     }
     
