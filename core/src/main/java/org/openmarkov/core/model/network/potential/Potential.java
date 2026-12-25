@@ -597,9 +597,9 @@ public abstract class Potential implements Localizable {
     
     /**
      * Returns a potential with the variables of this one plus {@code variable}. Unless a subclass says
-     * otherwise, the result is a new {@link UniformPotential} with the same role, or this potential
-     * itself when it already contains {@code variable}, except when {@code variable} is its first
-     * variable (a link from its node to itself), which is then added again.
+     * otherwise, the result is a new {@link UniformPotential} with the same role, comment, criterion
+     * and properties, or this potential itself when it already contains {@code variable}, except when
+     * {@code variable} is its first variable (a link from its node to itself), which is then added again.
      */
     public Potential addVariable(Variable variable) {
         Potential newPotential;
@@ -616,6 +616,9 @@ public abstract class Potential implements Localizable {
             } else{
                 newPotential = this;
             }
+        }
+        if (newPotential != this) {
+            newPotential.copyAttributesFrom(this);
         }
         return newPotential;
     }

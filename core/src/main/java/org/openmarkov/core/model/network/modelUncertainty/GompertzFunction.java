@@ -203,7 +203,8 @@ public class GompertzFunction extends ProbDensFunctionWithKnownInverseCDF {
 
 	/**
 	 * Returns Q(y | a, b) where Q is the inverse cumulative distribution (quantile function) for a Gompertz distribution
-	 * Inverse cumulative distribution Q( y |a, b) = (1/a)*ln(1 - (a/b)* ln(1-y )). For {@code a = 0} it returns NaN.
+	 * Inverse cumulative distribution Q( y |a, b) = (1/a)*ln(1 - (a/b)* ln(1-y )). For {@code a = 0} it is that of the
+	 * exponential of rate {@code b}.
 	 * @param y a probability, between 0 and 1
 	 * @return Q(y | a, b) where Q is the Inverse Cumulative Distribution for this Gompertz distribution
 	 * @throws OutOfRangeException if {@code y} is outside [0, 1]
@@ -214,7 +215,7 @@ public class GompertzFunction extends ProbDensFunctionWithKnownInverseCDF {
 		if (y < 0.0 || y > 1.0) {
 			throw new OutOfRangeException(y, 0.0, 1.0);
 		} else {
-			returnValue = (1/a)*Math.log(1 	- (a/b)*Math.log(1-y));
+			returnValue = a == 0 ? -Math.log(1 - y) / b : (1/a)*Math.log(1 	- (a/b)*Math.log(1-y));
 		}
 		return returnValue;
 	}

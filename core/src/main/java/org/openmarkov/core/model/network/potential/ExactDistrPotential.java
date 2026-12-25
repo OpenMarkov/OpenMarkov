@@ -295,6 +295,7 @@ public class ExactDistrPotential extends Potential
         newPotentialVariables.addAll(newOrderOfVariables);
         ExactDistrPotential potential = new ExactDistrPotential(newPotentialVariables, getPotentialRole());
         potential.setTablePotential(auxPotential);
+        potential.copyAttributesFrom(this);
         return potential;
     }
     

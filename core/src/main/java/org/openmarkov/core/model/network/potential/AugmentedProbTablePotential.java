@@ -212,6 +212,7 @@ public class AugmentedProbTablePotential extends Potential {
         AugmentedProbTablePotential newPotential = new AugmentedProbTablePotential(newOrderOfVariables, getPotentialRole());
         AugmentedProbTable newDistributionTable = (AugmentedProbTable) getAugmentedProbTable().reorder(newOrderOfVariables.subList(0, size));
         newPotential.setAugmentedProbTable(newDistributionTable);
+        newPotential.copyAttributesFrom(this);
         return newPotential;
     }
     

@@ -166,15 +166,11 @@ public class FunctionPotential extends GLMPotential implements DESSimulablePoten
      * @return a FunctionPotential with the new variable, or a copy of this one if it already has it
      */
     @Override public Potential addVariable(Variable variable) {
-        FunctionPotential newPotential;
+        FunctionPotential newPotential = new FunctionPotential(this);
         if (!variables.contains(variable)) {
             List<Variable> newVariables = new ArrayList<>(variables);
             newVariables.add(variable);
-            newPotential = new FunctionPotential(newVariables, this.role);
-            newPotential.setCovariates(covariates);
-            newPotential.setCoefficients(new double[]{1});
-        } else {
-            newPotential = new FunctionPotential(this);
+            newPotential.setVariables(newVariables);
         }
         return newPotential;
     }

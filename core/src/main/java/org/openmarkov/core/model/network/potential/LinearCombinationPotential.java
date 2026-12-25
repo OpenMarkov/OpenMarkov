@@ -149,31 +149,10 @@ public class LinearCombinationPotential extends GLMPotential implements Scalable
         scalePotential(factor);
     }
     
-    /**
-     * Returns a new potential with {@code variable} as a new parent and as a new covariate with
-     * coefficient 0, or a copy of this one if it already has the variable.
-     */
+    /** {@inheritDoc} If it already has the variable, it is a copy of this one. */
     @Override
     public Potential addVariable(Variable variable) {
-        LinearCombinationPotential newPotential;
-        if (!variables.contains(variable)) {
-            List<Variable> newVariables = new ArrayList<>(variables);
-            newVariables.add(variable);
-            newPotential = new LinearCombinationPotential(newVariables, this.role);
-            VariableExpression[] newCovariates = new VariableExpression[covariates.length + 1];
-            System.arraycopy(covariates, 0, newCovariates, 0, covariates.length);
-            newCovariates[covariates.length] = new VariableExpression(newVariables, "{" + variable.getName() + "}");
-            newPotential.setCovariates(newCovariates);
-            
-            double[] newCoefficients = new double[coefficients.length + 1];
-            System.arraycopy(coefficients, 0, newCoefficients, 0, coefficients.length);
-            newCoefficients[coefficients.length] = 0.0;
-            newPotential.setCoefficients(newCoefficients);
-        } else {
-            newPotential = new LinearCombinationPotential(this);
-        }
-        return newPotential;
-        
+        return variables.contains(variable) ? copy() : super.addVariable(variable);
     }
     
     /**

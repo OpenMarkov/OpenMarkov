@@ -24,7 +24,7 @@ import java.util.List;
 /**
  * A potential that makes a temporal variable equal to the same variable in the previous time slice
  * plus one cycle length: a numeric variable adds the cycle length to its value, and a finite-states
- * variable moves the probability of each state of the parent to the next state.
+ * variable moves the probability of each state of the parent to the next state, except the last one, which stays.
  *
  * @author Manuel Arias
  * @version 1.0
@@ -115,8 +115,8 @@ public class CycleLengthShift extends Potential {
      * Projects this shift onto a table potential. For a numeric conditioned
      * variable it returns a constant equal to the parent's numeric value plus
      * the cycle length, and throws if the parent has no finding; for a
-     * finite-states variable it returns the parent's projected potential with
-     * its values shifted one state.
+     * variable with states it returns the table that moves each state of the
+     * parent to the next one and leaves the last one in itself.
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> projectedPotentials) throws NonProjectablePotentialException {
@@ -134,31 +134,18 @@ public class CycleLengthShift extends Potential {
                     .getValue();
             return projectedPotential;
         }
-        // Build projected potential based on parent's potential
-        TablePotential projectedParentPotential = findPotentialByVariable(conditioningVariable,
-                                                                          projectedPotentials, evidenceCase,
-                                                                          inferenceOptions);
-        List<Variable> projectedVariables = projectedParentPotential.getVariables();
-        // replace parent variable with child variable in the list of
-        // variables of the projected potential
-        projectedVariables.remove(conditioningVariable);
-        projectedVariables.addFirst(conditionedVariable);
-        projectedPotential = new TablePotential(projectedVariables, role);
-        
-        int numStates = conditionedVariable.getNumStates();
-        int numStatesParent = conditioningVariable.getNumStates();
-        int configurationIndex = 0;
-        // Copy values from parent's projected potential, shifting values
-        // one state
-        for (int i = 0; i < projectedParentPotential.getValues().length; i += numStatesParent) {
-            projectedPotential.getValues()[configurationIndex * numStates] = 0;
-            for (int j = 0; j < numStatesParent; ++j) {
-                projectedPotential.getValues()[configurationIndex * numStates + j + 1] = projectedParentPotential.getValues()[
-                        i + j];
-            }
-            configurationIndex++;
+        TablePotential shift = new TablePotential(List.of(conditionedVariable, conditioningVariable), role);
+        double[] values = new double[shift.getValues().length];
+        for (int state = 0; state < conditioningVariable.getNumStates(); state++) {
+            values[state * conditionedVariable.getNumStates() + stateAfter(state)] = 1;
         }
-        return projectedPotential;
+        shift.setValues(values);
+        return shift.tableProject(evidenceCase, inferenceOptions, projectedPotentials);
+    }
+
+    /** The state one cycle later: the next one, and the last one stays as it is. */
+    private int stateAfter(int state) {
+        return Math.min(state + 1, getConditionedVariable().getNumStates() - 1);
     }
     
     /** Not supported for this potential; always throws {@link NotSupportedOperationException}. */
@@ -172,9 +159,10 @@ public class CycleLengthShift extends Potential {
         Variable conditioningVariable = variables.get((conditionedVariable == variables.getFirst()) ? 1 : 0);
         List<Finding> inducedFindings = new ArrayList<>();
         if (evidenceCase.contains(conditioningVariable) && !evidenceCase.contains(conditionedVariable)) {
-            double numericalValue = evidenceCase.getFinding(conditioningVariable).getNumericalValue() + cycleLength
-                    .getValue();
-            inducedFindings.add(new Finding(conditionedVariable, numericalValue));
+            Finding finding = evidenceCase.getFinding(conditioningVariable);
+            inducedFindings.add(conditionedVariable.getVariableType() == VariableType.NUMERIC
+                    ? new Finding(conditionedVariable, finding.getNumericalValue() + cycleLength.getValue())
+                    : new Finding(conditionedVariable, stateAfter(finding.getStateIndex())));
         }
         return inducedFindings;
     }

@@ -543,6 +543,7 @@ public class UnivariateDistrPotential extends TableWithEvents
         AugmentedProbTable newDistributionTable = (AugmentedProbTable) getAugmentedProbTable()
                 .reorder(newOrderOfVariables.subList(0, size));
         newPotential.setDistributionTable(newDistributionTable);
+        newPotential.copyAttributesFrom(this);
         return newPotential;
     }
     

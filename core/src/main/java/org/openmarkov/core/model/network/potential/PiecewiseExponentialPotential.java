@@ -1,8 +1,10 @@
 package org.openmarkov.core.model.network.potential;
 
 import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
+import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.expression.VariableExpression;
 import org.openmarkov.core.inference.InferenceOptions;
@@ -131,8 +133,7 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 	}
 
 	public PiecewiseExponentialPotential(PiecewiseExponentialPotential potential) {
-		// The table and the function are copied. deepCopy does not re-point numericVariables
-		// to the destination network: the field is final and derived in the constructor.
+		// The table and the function are copied
 		this(potential.getVariables(),potential.getPotentialRole(),
 				new TreeMap<>(potential.getPiecewiseTable()),
 				(FunctionPotential) potential.initTimeFunction.copy(),
@@ -358,17 +359,28 @@ public class PiecewiseExponentialPotential extends Potential implements DESSimul
 
 	@Override public Potential deepCopy(ProbNet copyNet) {
 		PiecewiseExponentialPotential potential = (PiecewiseExponentialPotential) super.deepCopy(copyNet);
+		potential.numericVariables.replaceAll(numeric -> potential.variables.get(variables.indexOf(numeric)));
+		potential.initTimeFunction = (FunctionPotential) initTimeFunction.deepCopy(copyNet);
 		return potential;
-
 	}
+
+	/** The reason of the formula of the starting time, which may use the position of a state as its value. */
+	@Override public @Nullable String whyStatesCannotBeReordered(Variable variable) {
+		return initTimeFunction.whyStatesCannotBeReordered(variable);
+	}
+
 	/** Reordering is not supported for this potential; always returns {@code null}. */
 	@Override
 	public Potential reorder(List<Variable> newOrderOfVariables) {
 		return null;
 	}
-	/** Does not depend on the order of the states of any variable: returns a copy. */
+	/** Returns a copy, unless {@link #whyStatesCannotBeReordered} gives a reason. */
 	@Override
 	public Potential reorder(Variable variable, State[] newOrder) {
+		String why = whyStatesCannotBeReordered(variable);
+		if (why != null) {
+			throw new NotSupportedOperationException(why);
+		}
 		return copy();
 	}
 
