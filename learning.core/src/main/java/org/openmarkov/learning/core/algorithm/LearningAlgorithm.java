@@ -11,6 +11,7 @@ import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.developmentStaticAnalysis.requirements.ImplementationRequirements;
 import org.openmarkov.core.developmentStaticAnalysis.requirements.RequiredConstructor;
 import org.openmarkov.core.exception.*;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -58,6 +59,9 @@ public abstract class LearningAlgorithm {
      */
     protected final List<LearningEditProposal> blockedEdits = new ArrayList<>();
     
+    /** Whether the learning has been asked to stop, and how far it has got, for whoever shows it. */
+    private InferenceProgress progress = new InferenceProgress();
+    
     /** Name of the class variable, used only by the discriminative algorithms. */
     protected String classVariableName;
     
@@ -67,6 +71,16 @@ public abstract class LearningAlgorithm {
     
     public void setClassVariableName(String classVariableName) {
         this.classVariableName = classVariableName;
+    }
+    
+    /** Makes the learning stop when {@code progress} is asked to. */
+    public void setProgress(InferenceProgress progress) {
+        this.progress = progress;
+    }
+    
+    /** @throws org.openmarkov.core.exception.InferenceStoppedException if the learning has been asked to stop */
+    protected void checkNotStopped() {
+        progress.checkNotStopped();
     }
     
     // Constructor
@@ -100,6 +114,7 @@ public abstract class LearningAlgorithm {
         /* Main loop */
         LearningEditProposal bestEdition = getBestEdit(true, true);
         while (bestEdition != null) {
+            checkNotStopped();
             PNEdit bestEdit = bestEdition.getEdit();
             try {
                 bestEdit.executeEdit();
@@ -201,6 +216,7 @@ public abstract class LearningAlgorithm {
      */
     public ProbNet parametricLearning() throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException, CannotNormalizePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         for (Node node : probNet.getNodes()) {
+            checkNotStopped();
             if (node.getNumPotentials() > 0) {    // Remove all the potentials of the node if any exists.
                 probNet.removePotentials(node);
             }

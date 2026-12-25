@@ -228,6 +228,7 @@ public class EMAlgorithm extends LearningAlgorithm {
             HuginPropagation inferenceAlgorithm = new HuginPropagation(expandedNet);
             inferenceAlgorithm.setStorageLevel(StorageLevel.FULL);
             for (Map.Entry<List<Integer>, Integer> entry : timesOfEachCase.entrySet()) {
+                checkNotStopped();
                 // Compute the joint of every conditional potential once for this case (keyed by
                 // its conditioned variable). Calling this once per potential instead would repeat
                 // the whole inference O(P) times per potential, i.e. O(P^2) per case.

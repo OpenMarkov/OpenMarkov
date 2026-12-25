@@ -155,6 +155,7 @@ public class Accuracy extends Metric {
         int counter = 0;
 
         for(int i=0; i<dataset.getTest().length; i++){
+            checkNotStopped();
             for (int[] row : dataset.getTest()[i]) {
                 if(row[getClassVariableIndex()]==predictClassValue(row, variables, i)){
                     counter++;
@@ -380,6 +381,7 @@ public class Accuracy extends Metric {
         double[][][][] crossTab = new double[KFOLD][fstStates][sndStates][rootStates];
 
         for(int it=0; it<KFOLD; it++){
+            checkNotStopped();
             // The table has the variables in the order (n1, class, n2), and the first one changes fastest
             double[] values = buildAbsoluteFreqCrossTab(probNet, caseDatabase, n1, n2, getRootNode(),  dataset.getTraining()[it]).getValues();
             for(int i=0; i<fstStates;i++){

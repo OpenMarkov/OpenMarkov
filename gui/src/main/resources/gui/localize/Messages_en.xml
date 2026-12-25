@@ -11,6 +11,7 @@
         <Propagation value="Computing the values of the nodes..."/>
         <Simulations value="Running the simulations..."/>
         <Parameters value="Varying the parameters..."/>
+        <Learning value="Learning the network..."/>
         <Stop value="Stop"/>
         <Stopping value="Stopping..."/>
         <SecondsLeft value="About ~ seconds left"/>

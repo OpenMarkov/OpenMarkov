@@ -4,6 +4,7 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -78,6 +79,7 @@ public class LearningController {
      * @param modelNet       optional model network (may be null)
      * @param modelNetUse    how the model network should be used (may be null)
      * @param classVariable  class variable name for discriminative algorithms (may be null or empty)
+     * @param progress       where the learning reads a request to stop
      * @return initialised {@link LearningManager}, ready to run
      */
     public static LearningManager initLearning(
@@ -85,13 +87,15 @@ public class LearningController {
             ConfiguredLearningAlgorithm<?> algorithm,
             ProbNet modelNet,
             ModelNetUse modelNetUse,
-            String classVariable) throws EmptyModelNetException, UnobservedVariablesException,
+            String classVariable,
+            InferenceProgress progress) throws EmptyModelNetException, UnobservedVariablesException,
             NodesWithoutProbabilityException, StatesNotInModelNetException, CasesWithZeroProbabilityException,
             NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException,
             IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
         LearningManager learningManager = new LearningManager(preprocessedDb, algorithm.description(), modelNet,
                                                               modelNetUse);
         LearningAlgorithm learningAlgorithm = algorithm.create(learningManager.getLearnedNet(), preprocessedDb);
+        learningAlgorithm.setProgress(progress);
         if (classVariable != null && !classVariable.isEmpty()) {
             learningAlgorithm.setClassVariableName(classVariable);
         }

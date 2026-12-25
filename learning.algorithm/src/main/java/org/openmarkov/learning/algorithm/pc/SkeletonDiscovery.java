@@ -220,6 +220,7 @@ class SkeletonDiscovery {
         separationSets.addAll(PCAlgorithm.subSetsOfSize(snapshotNeighborsWithout(nodeY, nodeX), adjacencySize));
 
         for (List<Node> separationSet : separationSets) {
+            pc.checkTheLearningIsNotStopped();
             double linkScore = pc.independenceTester.test(pc.database(), nodeX, nodeY, separationSet);
             if (linkScore > bestScore) {
                 bestScore = linkScore;

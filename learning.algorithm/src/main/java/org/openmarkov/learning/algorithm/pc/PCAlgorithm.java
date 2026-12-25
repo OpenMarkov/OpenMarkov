@@ -457,6 +457,10 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
     // are protected in LearningAlgorithm (a different package), so they are not
     // accessible through a PCAlgorithm reference from non-subclasses in this package.
 
+    void checkTheLearningIsNotStopped() {
+        checkNotStopped();
+    }
+
     ProbNet net() { return probNet; }
     CaseDatabase database() { return caseDatabase; }
     boolean checkBlocked(LearningEditProposal p) { return isBlocked(p); }

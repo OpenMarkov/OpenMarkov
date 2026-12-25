@@ -18,6 +18,7 @@ import org.openmarkov.java.swing.ComponentUtilities;
 
 import javax.swing.JButton;
 import javax.swing.JDialog;
+import javax.swing.JProgressBar;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
 import java.awt.Window;
@@ -91,6 +92,40 @@ class ALongTaskShowsItsProgressAndCanBeStoppedTest {
         });
         assertTrue(dialogSeen.get(), "the dialog was not shown");
         assertInstanceOf(InferenceStoppedException.class, outcome);
+    }
+
+    @Test @DisabledIf(value = SCREEN, disabledReason = "The dialog needs a screen")
+    void aLearningShowsNoPercentage() throws Exception {
+        InferenceProgress progress = new InferenceProgress();
+        AtomicBoolean percentageShown = new AtomicBoolean(true);
+        AtomicBoolean moving = new AtomicBoolean();
+        SwingUtilities.invokeAndWait(() -> {
+            Timer watcher = new Timer(100, _ -> {
+                for (Window window : Window.getWindows()) {
+                    if (window instanceof JDialog dialog && dialog.isShowing()
+                            && "longTaskDialog".equals(dialog.getName())) {
+                        JProgressBar bar = ComponentUtilities.findComponent(dialog.getContentPane(), JProgressBar.class,
+                                                                            _ -> true);
+                        percentageShown.set(bar.isStringPainted());
+                        moving.set(bar.isIndeterminate());
+                    }
+                }
+            });
+            watcher.start();
+            progress.start(InferenceProgress.Stage.LEARNING);
+            try {
+                LongTask.run(null, "title", progress, () -> {
+                    Thread.sleep(1000);
+                    return null;
+                });
+            } catch (Exception failure) {
+                throw new IllegalStateException(failure);
+            } finally {
+                watcher.stop();
+            }
+        });
+        assertFalse(percentageShown.get(), "a percentage was shown");
+        assertTrue(moving.get(), "the bar did not move");
     }
 
     /**

@@ -19,6 +19,7 @@ import org.openmarkov.core.exception.ParsingSourceException;
 import org.openmarkov.core.exception.ProbNetParserException;
 import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.exception.UnrecoverableException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.io.database.CaseDatabaseReader;
 import org.openmarkov.core.io.database.plugin.CaseDatabaseManager;
 import org.openmarkov.core.io.exception.NoReaderForExtension;
@@ -28,6 +29,7 @@ import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.gui.action.AutoArrangeEdit;
+import org.openmarkov.gui.dialog.common.LongTask;
 import org.openmarkov.gui.dialog.io.CaseDatabaseLoading;
 import org.openmarkov.gui.dialog.io.DBReaderOMFileChooser;
 import org.openmarkov.gui.dialog.io.DBWriterOMFileChooser;
@@ -912,30 +914,17 @@ public class LearningDialog extends JDialog {
         Class<? extends LearningAlgorithm> algorithm =
                 (Class<? extends LearningAlgorithm>) this.generalTabPanel.algorithmComboBox.getSelectedItem();
 
-        CaseDatabase preprocessedDb = LearningController.preprocessDatabase(
-                this.database, selectedVariables,
-                getSelectedMissingValuesOptions(), getSelectedDiscretizeOptions(), getSelectedNumIntervals(),
-                this.modelNet);
+        // An algorithm that does not learn the links proposes no edits to choose from
+        boolean automatic = this.generalTabPanel.automaticLearningRadioButton.isSelected()
+                || !LearningAlgorithmManager.info(algorithm).learnsStructure();
 
         try {
-            LearningManager learningManager = LearningController.initLearning(
-                    preprocessedDb,
-                    (this.optionsGUI != null) ? this.optionsGUI.configured()
-                                         : ConfiguredLearningAlgorithm.withDefaults(LearningAlgorithmManager.info(algorithm)),
-                    this.modelNet, modelNetUse, classVariable);
-            this.selectedClassVariable = classVariable;
-
             long start = System.currentTimeMillis();
+            LearningManager learningManager = learn(selectedVariables, algorithm, modelNetUse, classVariable, automatic);
+            this.selectedClassVariable = classVariable;
             
-            ProbNet probNet = learningManager.getLearnedNet();
-            int dotIndex = this.databaseName.lastIndexOf('.');
-            String baseName = dotIndex >= 0 ? this.databaseName.substring(0, dotIndex) : this.databaseName;
-            probNet.setName(baseName + this.stringDatabase.getString("Learning.NetSuffix"));
-            NetworkEditorPanel networkPanel = this.context.open(probNet);
-            // An algorithm that does not learn the links proposes no edits to choose from
-            if (this.generalTabPanel.automaticLearningRadioButton.isSelected()
-                || !LearningAlgorithmManager.info(algorithm).learnsStructure()) {
-                learningManager.learn();
+            NetworkEditorPanel networkPanel = this.context.open(learningManager.getLearnedNet());
+            if (automatic) {
                 long elapsedTimeMillis = System.currentTimeMillis() - start;
                 System.out.print(this.stringDatabase.getString("Learning.LearningFinished") +
                         LearningController.formatElapsedTime(elapsedTimeMillis) + "\n");
@@ -985,6 +974,54 @@ public class LearningDialog extends JDialog {
             throw new UnreachableException(e);
         }
     }// GEN-LAST:event_learnButtonActionPerformed
+
+    /**
+     * Prepares the database and the algorithm and, if {@code automatic}, learns the network in another thread, while a
+     * window lets the user stop it. The network must not be shown until this method ends.
+     *
+     * @throws org.openmarkov.core.exception.InferenceStoppedException if the user stops it
+     */
+    private LearningManager learn(List<Variable> selectedVariables, Class<? extends LearningAlgorithm> algorithm,
+                                  ModelNetUse modelNetUse, String classVariable, boolean automatic)
+            throws EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException,
+            StatesNotInModelNetException, CasesWithZeroProbabilityException, CannotNormalizePotentialException,
+            IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException,
+            NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
+        Map<String, MissingValues.Option> missingValues = getSelectedMissingValuesOptions();
+        Map<String, Discretization.Option> discretizations = getSelectedDiscretizeOptions();
+        Map<String, Integer> numIntervals = getSelectedNumIntervals();
+        ConfiguredLearningAlgorithm<?> configured = (this.optionsGUI != null) ? this.optionsGUI.configured()
+                : ConfiguredLearningAlgorithm.withDefaults(LearningAlgorithmManager.info(algorithm));
+        int dotIndex = this.databaseName.lastIndexOf('.');
+        String baseName = dotIndex >= 0 ? this.databaseName.substring(0, dotIndex) : this.databaseName;
+        String netName = baseName + this.stringDatabase.getString("Learning.NetSuffix");
+        InferenceProgress progress = new InferenceProgress();
+        progress.start(InferenceProgress.Stage.LEARNING);
+        LongTask.Work<LearningManager, Exception> learning = () -> {
+            CaseDatabase preprocessedDb = LearningController.preprocessDatabase(
+                    this.database, selectedVariables, missingValues, discretizations, numIntervals, this.modelNet);
+            LearningManager learningManager = LearningController.initLearning(
+                    preprocessedDb, configured, this.modelNet, modelNetUse, classVariable, progress);
+            // Undoing the first edit puts back the name that the network has now
+            learningManager.getLearnedNet().setName(netName);
+            if (automatic) {
+                learningManager.getLearnedNet().getPNESupport().setWithUndo(true);
+                learningManager.learn();
+            }
+            return learningManager;
+        };
+        try {
+            return automatic ? LongTask.run(this, getTitle(), progress, learning) : learning.compute();
+        } catch (EmptyModelNetException | UnobservedVariablesException | NodesWithoutProbabilityException
+                 | StatesNotInModelNetException | CasesWithZeroProbabilityException | CannotNormalizePotentialException
+                 | IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther | NonProjectablePotentialException
+                 | NotEvaluableNetworkException.NotApplicableNetwork | ConstraintViolatedException
+                 | RuntimeException failure) {
+            throw failure;
+        } catch (Exception failure) {
+            throw new UnreachableException(failure);
+        }
+    }
 
 
     private void numIntervalsCheckBoxActionPerformed(

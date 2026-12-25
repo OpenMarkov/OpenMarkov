@@ -108,7 +108,7 @@ public final class LongTask {
         dialog.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
         JLabel stage = new JLabel(textOf(progress.getStage(), texts));
         JProgressBar bar = new JProgressBar(0, 100);
-        bar.setStringPainted(true);
+        showInTheBar(bar, progress);
         JButton stop = new JButton(texts.getString("LongTask.Stop"));
         stop.setName("stopLongTaskButton");
         stop.addActionListener(_ -> {
@@ -136,7 +136,7 @@ public final class LongTask {
                 dialog.dispose();
                 return;
             }
-            bar.setValue((int) Math.round(100 * progress.getFraction()));
+            showInTheBar(bar, progress);
             timeLeft.setText(textOfTheTimeLeft(progress, texts));
             if (stop.isEnabled()) {
                 stage.setText(textOf(progress.getStage(), texts));
@@ -148,6 +148,14 @@ public final class LongTask {
         } finally {
             timer.stop();
         }
+    }
+
+    /** Shows the percentage done or, in a stage whose length is not known, that the computation goes on. */
+    private static void showInTheBar(JProgressBar bar, InferenceProgress progress) {
+        boolean lengthKnown = progress.getStage() != InferenceProgress.Stage.LEARNING;
+        bar.setIndeterminate(!lengthKnown);
+        bar.setStringPainted(lengthKnown);
+        bar.setValue((int) Math.round(100 * progress.getFraction()));
     }
 
     /**
@@ -165,6 +173,7 @@ public final class LongTask {
     private static String textOfTheTimeLeft(InferenceProgress progress, StringDatabase texts) {
         InferenceProgress.Stage stage = progress.getStage();
         boolean measuredByTheWork = stage != InferenceProgress.Stage.PROPAGATION
+                && stage != InferenceProgress.Stage.LEARNING
                 && (stage != InferenceProgress.Stage.OPTIMAL_STRATEGY || progress.isFollowed());
         long seconds = measuredByTheWork
                 ? secondsLeft(progress.getMillisecondsInTheStage(), progress.getFraction()) : -1;
@@ -182,6 +191,7 @@ public final class LongTask {
             case PROPAGATION -> "LongTask.Propagation";
             case SIMULATIONS -> "LongTask.Simulations";
             case PARAMETERS -> "LongTask.Parameters";
+            case LEARNING -> "LongTask.Learning";
         });
     }
 }

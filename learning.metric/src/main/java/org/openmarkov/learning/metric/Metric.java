@@ -16,6 +16,7 @@ import org.openmarkov.core.action.base.PNEditListener;
 import org.openmarkov.core.action.base.linkEdits.RemoveLinkEdit;
 import org.openmarkov.core.developmentStaticAnalysis.requirements.ImplementationRequirements;
 import org.openmarkov.core.developmentStaticAnalysis.requirements.RequiredConstructor;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -77,6 +78,9 @@ public abstract class Metric implements PNEditListener {
      */
     protected Map<String, Double> cachedNodeScores;
     
+    /** Whether the learning that uses this metric has been asked to stop. */
+    private InferenceProgress progress = new InferenceProgress();
+    
     // Constructor
     
     public Metric() {
@@ -92,6 +96,16 @@ public abstract class Metric implements PNEditListener {
         this.caseDatabase = caseDatabase;
         
         probNet.getPNESupport().addListener(this);
+    }
+    
+    /** Makes the computation of the scores stop when {@code progress} is asked to. */
+    public void setProgress(InferenceProgress progress) {
+        this.progress = progress;
+    }
+    
+    /** @throws org.openmarkov.core.exception.InferenceStoppedException if the learning has been asked to stop */
+    protected void checkNotStopped() {
+        progress.checkNotStopped();
     }
     
     /**
@@ -141,6 +155,7 @@ public abstract class Metric implements PNEditListener {
      * @return the score of the edit
      */
     protected double score(PNEdit edit) {
+        checkNotStopped();
         double newScore;
         Class<?> pNEditClass = edit.getClass();
         if (pNEditClass == AddLinkEdit.class) {

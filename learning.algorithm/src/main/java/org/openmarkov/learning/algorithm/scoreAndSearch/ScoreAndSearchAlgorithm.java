@@ -7,6 +7,7 @@
 
 package org.openmarkov.learning.algorithm.scoreAndSearch;
 
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.learning.metric.Metric;
@@ -42,6 +43,11 @@ public abstract class ScoreAndSearchAlgorithm extends LearningAlgorithm {
 		super(probNet, caseDatabase, alpha);
 		this.metric = metric;
 		this.metric.init(probNet, caseDatabase);
+	}
+
+	@Override public void setProgress(InferenceProgress progress) {
+		super.setProgress(progress);
+		metric.setProgress(progress);
 	}
 
 	@Override public void stopListening() {

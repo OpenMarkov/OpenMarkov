@@ -10,16 +10,16 @@ package org.openmarkov.core.inference;
 import org.openmarkov.core.exception.InferenceStoppedException;
 
 /**
- * How far an inference has got, and whether it has been asked to stop. The inference writes it from its thread
- * and whoever shows the progress reads it from another.
+ * How far an inference or the learning of a network has got, and whether it has been asked to stop. The computation
+ * writes it from its thread and whoever shows the progress reads it from another.
  *
  * @author Manuel Arias
  */
 public class InferenceProgress {
 
-    /** The parts of an inference that take time. */
+    /** The parts of a computation that take time. The part of {@code LEARNING} that is done is not known. */
     public enum Stage {
-        OPTIMAL_STRATEGY, PROPAGATION, SIMULATIONS, PARAMETERS
+        OPTIMAL_STRATEGY, PROPAGATION, SIMULATIONS, PARAMETERS, LEARNING
     }
 
     private volatile Stage stage = Stage.PROPAGATION;

@@ -9,6 +9,7 @@ package org.openmarkov.learning.gui;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.learning.algorithm.hillclimbing.HillClimbingAlgorithm;
@@ -69,7 +70,13 @@ final class LearningInTheWindow {
 
     /** Presses «Learn» in a new learning window and returns the tab of the learned network. */
     static NetworkEditorPanel startLearning(File dataset, boolean automatic) {
-        LearningDialog dialog = new LearningDialog(MainGUI.INSTANCE.mainPanel.toolContext());
+        return startLearning(dataset, automatic, HillClimbingAlgorithm.class, MainGUI.INSTANCE.mainPanel.toolContext());
+    }
+
+    /** Presses «Learn» in a new learning window, opened with {@code context}, and returns the tab of the network. */
+    static NetworkEditorPanel startLearning(File dataset, boolean automatic,
+                                            Class<? extends LearningAlgorithm> algorithm, ToolContext context) {
+        LearningDialog dialog = new LearningDialog(context);
         try {
             for (var entry : List.of(List.of("databasePath", dataset.getAbsolutePath()),
                                      List.of("databaseName", dataset.getName()))) {
@@ -82,7 +89,7 @@ final class LearningInTheWindow {
             loadCaseFile.invoke(dialog, dataset);
             ((ModelNetTabPanel) field(dialog, "modelNetTabPanel")).noModelNetRadioButton.doClick();
             GeneralTabPanel general = (GeneralTabPanel) field(dialog, "generalTabPanel");
-            general.algorithmComboBox.setSelectedItem(HillClimbingAlgorithm.class);
+            general.algorithmComboBox.setSelectedItem(algorithm);
             (automatic ? general.automaticLearningRadioButton : general.interactiveLearningRadioButton).doClick();
             ((JButton) field(dialog, "learnButton")).doClick();
         } catch (ReflectiveOperationException e) {

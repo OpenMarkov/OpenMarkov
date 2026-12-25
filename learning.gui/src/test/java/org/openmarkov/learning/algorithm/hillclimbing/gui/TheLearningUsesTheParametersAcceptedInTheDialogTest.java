@@ -10,6 +10,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIf;
 import org.openmarkov.core.exception.UnrecoverableException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.MaxNumParents;
@@ -99,7 +100,7 @@ class TheLearningUsesTheParametersAcceptedInTheDialogTest {
         Variable b = new Variable("B", "no", "yes");
         CaseDatabase database = new CaseDatabase(List.of(a, b), new int[][]{{0, 0}, {1, 1}, {1, 0}});
         LearningManager manager = LearningController.initLearning(database, created.get().configured(), null, null,
-                                                                  null);
+                                                                  null, new InferenceProgress());
         assertInstanceOf(HillClimbingAlgorithm.class, manager.getLearningAlgorithm());
         assertEquals(List.of(2), manager.getLearnedNet().getConstraints().stream()
                                         .filter(MaxNumParents.class::isInstance)

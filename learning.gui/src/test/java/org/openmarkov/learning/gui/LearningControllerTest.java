@@ -1,6 +1,7 @@
 package org.openmarkov.learning.gui;
 
 import org.junit.jupiter.api.Test;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
@@ -83,7 +84,8 @@ class LearningControllerTest {
                 modelNet);
         var hillClimbing = ConfiguredLearningAlgorithm.withDefaults(
                 LearningAlgorithmManager.info(HillClimbingAlgorithm.class));
-        LearningManager manager = LearningController.initLearning(preprocessed, hillClimbing, modelNet, use, null);
+        LearningManager manager = LearningController.initLearning(preprocessed, hillClimbing, modelNet, use, null,
+                                                                  new InferenceProgress());
         manager.learn();
         return manager.getLearnedNet();
     }
