@@ -43,10 +43,11 @@ activate E
 E -> E : checkConstraints(checker)
 activate E
 E -> E : checkConstraintsWillBeMet(checker)\n[what the edit checks by itself; most edits check nothing]
+E -> E : changes()\n[what the edit would change: a new link, a new name...]
 E -> N : getConstraints()
-loop each constraint of the network
-  E -> K : checkEdit(edit, checker)
-  K -> CC : addException(violation)\n[if the edit is of a class the constraint\nknows and it would break the constraint]
+loop each constraint of the network and each change
+  E -> K : checkChange(network, change, checker)
+  K -> CC : addException(violation)\n[if the change would break the constraint]
 end
 deactivate E
 E -> CC : buildAndThrow()

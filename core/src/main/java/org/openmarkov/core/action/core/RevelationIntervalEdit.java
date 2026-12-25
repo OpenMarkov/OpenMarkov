@@ -12,6 +12,8 @@ import org.openmarkov.core.action.base.StateAction;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.PartitionedInterval;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
+import java.util.List;
 
 /*****
  * Edit that adds, removes or changes the revealing intervals of a link. ADD appends an interval that
@@ -85,6 +87,13 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 
 	public StateAction getStateAction() {
 		return stateAction;
+	}
+
+	@Override protected List<NetworkChange> changes() {
+		if (stateAction != StateAction.ADD) {
+			return List.of();
+		}
+		return List.of(new NetworkChange.RevelationConditionAdded(from, to));
 	}
 
 	@Override protected void doEdit() {

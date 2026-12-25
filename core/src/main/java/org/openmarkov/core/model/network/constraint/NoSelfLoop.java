@@ -8,10 +8,9 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
+import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Node;
 
 /**
@@ -29,9 +28,9 @@ public class NoSelfLoop
 	}
 	
 	/** Refuses a link from a node to itself. */
-	@Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
-		if (edit instanceof AddLinkEdit addLink && addLink.getNodeFrom() == addLink.getNodeTo()) {
-			constraintChecker.addException(new ConstraintViolatedException.CannotSelfLink(this, addLink.getNodeFrom()));
+	@Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
+		if (change instanceof NetworkChange.LinkAdded link && link.from() == link.to()) {
+			constraintChecker.addException(new ConstraintViolatedException.CannotSelfLink(this, link.from()));
 		}
 	}
 	

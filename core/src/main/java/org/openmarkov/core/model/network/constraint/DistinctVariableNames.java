@@ -8,12 +8,9 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.action.core.AddNodeEdit;
-import org.openmarkov.core.action.core.NodeBaseNameEdit;
-import org.openmarkov.core.action.core.TimeSliceEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
+import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.Variable;
 
@@ -53,19 +50,20 @@ public class DistinctVariableNames extends PNConstraint {
     }
     
     /** Refuses a new node, or a new base name or time slice of a node, whose name another variable already has. */
-    @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
-        if (edit instanceof AddNodeEdit addNode
-                && edit.getProbNet().getVariablesNames().contains(addNode.getVariable().getName())) {
-            constraintChecker.addException(new ConstraintViolatedException.VariableNameIsAlreadyPresent(this, addNode.getVariable().getName()));
+    @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
+        if (change instanceof NetworkChange.NodeAdded added
+                && network.getVariablesNames().contains(added.variable().getName())) {
+            constraintChecker.addException(new ConstraintViolatedException.VariableNameIsAlreadyPresent(this, added.variable().getName()));
         }
-        if (edit instanceof NodeBaseNameEdit rename && nameIsAlreadyPresent(rename.getNode(), rename.getNewName())) {
-            constraintChecker.addException(new ConstraintViolatedException.VariableNameIsAlreadyPresent(this, rename.getNewName()));
+        if (change instanceof NetworkChange.BaseNameChanged rename
+                && nameIsAlreadyPresent(rename.node(), rename.newBaseName())) {
+            constraintChecker.addException(new ConstraintViolatedException.VariableNameIsAlreadyPresent(this, rename.newBaseName()));
         }
-        if (edit instanceof TimeSliceEdit timeSliceEdit) {
-            List<String> otherNames = edit.getProbNet().getVariablesNames();
-            otherNames.remove(timeSliceEdit.getPreviousName());
-            if (otherNames.contains(timeSliceEdit.getNewName())) {
-                constraintChecker.addException(new ConstraintViolatedException.VariableNameIsAlreadyPresent(this, timeSliceEdit.getNewName()));
+        if (change instanceof NetworkChange.TimeSliceChanged timeSlice) {
+            List<String> otherNames = network.getVariablesNames();
+            otherNames.remove(timeSlice.node().getVariable().getName());
+            if (otherNames.contains(timeSlice.newName())) {
+                constraintChecker.addException(new ConstraintViolatedException.VariableNameIsAlreadyPresent(this, timeSlice.newName()));
             }
         }
     }

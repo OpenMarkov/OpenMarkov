@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
 
 /**
  * Removes a directed or undirected link between two nodes and optionally
@@ -70,6 +71,10 @@ public final class RemoveLinkEdit extends BaseLinkEdit {
         this(probNet, variable1, variable2, isDirected, true);
     }
     
+    @Override protected List<NetworkChange> changes() {
+        return List.of(new NetworkChange.LinkRemoved(node1, node2, isDirected));
+    }
+
     @Override protected void doEdit() throws DoEditException.CannotDoEditException {
         probNet.removeLink(node1, node2, isDirected);
         if (updatePotentials) {

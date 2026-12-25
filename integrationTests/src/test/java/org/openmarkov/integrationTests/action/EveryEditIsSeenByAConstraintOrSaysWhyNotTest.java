@@ -13,7 +13,6 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.testTags.TestSpeed;
 
 import java.util.Map;
@@ -25,9 +24,9 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * Every edit of the program is either named by a constraint, which then checks it in {@code checkEdit}, or is in
- * one of the lists of this test with the reason why no constraint names it. An edit that is in neither place is
- * done without any constraint looking at it.
+ * Every edit of the program either declares in {@code changes()} what it would change, which the constraints then
+ * check in {@code checkChange}, or is in one of the lists of this test with the reason why it declares nothing. An
+ * edit that is in neither place is done without any constraint looking at it.
  *
  * @author Manuel Arias
  */
@@ -110,7 +109,7 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
             entry("RemovePotentialsEdit", "removes potentials; the program does not use it"));
 
     private static final Set<String> edits = new TreeSet<>();
-    private static final Set<String> seenByAConstraint = new TreeSet<>();
+    private static final Set<String> declaringItsChanges = new TreeSet<>();
 
     /** Whether {@code aClass} comes from the compiled tests of a module rather than from the program. */
     private static boolean isOfTheProgram(ClassInfo aClass) {
@@ -118,23 +117,27 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
     }
 
     @BeforeAll static void findTheEditsAndThoseThatAConstraintNames() {
-        try (ScanResult scan = new ClassGraph().enableClassInfo().enableInterClassDependencies()
-                                               .ignoreClassVisibility().acceptPackages("org.openmarkov").scan()) {
+        try (ScanResult scan = new ClassGraph().enableClassInfo().enableMethodInfo().ignoreClassVisibility()
+                                               .ignoreMethodVisibility().acceptPackages("org.openmarkov").scan()) {
             for (ClassInfo edit : scan.getSubclasses(PNEdit.class)) {
                 if (isOfTheProgram(edit) && !edit.isAbstract() && !edit.isAnonymousInnerClass()) {
                     edits.add(edit.getSimpleName());
-                }
-            }
-            for (ClassInfo constraint : scan.getSubclasses(PNConstraint.class)) {
-                if (isOfTheProgram(constraint)) {
-                    for (ClassInfo named : constraint.getClassDependencies()) {
-                        if (edits.contains(named.getSimpleName()) && named.extendsSuperclass(PNEdit.class)) {
-                            seenByAConstraint.add(named.getSimpleName());
-                        }
+                    if (declaresItsChanges(edit)) {
+                        declaringItsChanges.add(edit.getSimpleName());
                     }
                 }
             }
         }
+    }
+
+    /** Whether {@code edit}, or a class it extends other than {@link PNEdit}, has its own {@code changes()}. */
+    private static boolean declaresItsChanges(ClassInfo edit) {
+        if (edit.hasDeclaredMethod("changes")) {
+            return true;
+        }
+        return edit.getSuperclasses().stream()
+                   .anyMatch(parent -> !parent.getName().equals(PNEdit.class.getName())
+                                       && parent.hasDeclaredMethod("changes"));
     }
 
     private static Set<String> listed() {
@@ -146,17 +149,17 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
         return listed;
     }
 
-    @Test void theConstraintsNameSomeEdits() {
-        assertFalse(seenByAConstraint.isEmpty());
+    @Test void someEditsDeclareTheirChanges() {
+        assertFalse(declaringItsChanges.isEmpty());
     }
 
-    @Test void everyEditIsNamedByAConstraintOrIsInAList() {
+    @Test void everyEditDeclaresItsChangesOrIsInAList() {
         Set<String> inNeitherPlace = new TreeSet<>(edits);
-        inNeitherPlace.removeAll(seenByAConstraint);
+        inNeitherPlace.removeAll(declaringItsChanges);
         inNeitherPlace.removeAll(listed());
 
         assertEquals(Set.of(), inNeitherPlace,
-                     "no constraint names these edits and no list of this test says why");
+                     "these edits declare no change and no list of this test says why");
     }
 
     @Test void theListsHoldOnlyEditsOfTheProgram() {
@@ -166,11 +169,11 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
         assertEquals(Set.of(), gone, "these names in the lists of this test are not edits of the program");
     }
 
-    @Test void anEditThatAConstraintNamesIsInNoList() {
+    @Test void anEditThatDeclaresItsChangesIsInNoList() {
         Set<String> inBothPlaces = listed();
-        inBothPlaces.retainAll(seenByAConstraint);
+        inBothPlaces.retainAll(declaringItsChanges);
 
-        assertEquals(Set.of(), inBothPlaces, "a constraint names these edits: they leave the lists of this test");
+        assertEquals(Set.of(), inBothPlaces, "these edits declare their changes: they leave the lists of this test");
     }
 
     @Test void noEditIsInTwoLists() {

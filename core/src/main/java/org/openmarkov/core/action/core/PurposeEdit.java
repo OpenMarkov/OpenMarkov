@@ -11,6 +11,8 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.action.base.PNEdit;
 
 import javax.swing.JOptionPane;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
+import java.util.List;
 
 /**
  * Edit that changes the purpose of a node.
@@ -41,6 +43,10 @@ public class PurposeEdit extends PNEdit {
 		this.node = node;
 	}
 	
+	@Override protected List<NetworkChange> changes() {
+		return List.of(new NetworkChange.PurposeChanged(node, newPurpose));
+	}
+
 	@Override protected void doEdit() {
 		node.setPurpose(newPurpose);
 	}

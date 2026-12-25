@@ -11,7 +11,10 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.localize.ClassLocalizable;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
+
+import java.util.List;
 
 /**
  * Abstract class that defines the basic attribute (a {@code ProbNet})
@@ -28,13 +31,25 @@ public abstract class PNEdit implements ClassLocalizable {
     }
     
     /**
+     * What this edit would change in the network, as it is now, that a constraint may refuse. This default declares
+     * nothing.
+     */
+    protected List<NetworkChange> changes() {
+        return List.of();
+    }
+    
+    /**
      * Adds to {@code constraintChecker} a violation for each constraint of the network that doing this edit would
-     * break: those that the edit finds and those that each constraint finds in {@link PNConstraint#checkEdit}.
+     * break: those that the edit finds and those that each constraint finds in {@link PNConstraint#checkChange} for
+     * each of the {@link #changes()}.
      */
     public final void checkConstraints(ConstraintChecker constraintChecker) {
         this.checkConstraintsWillBeMet(constraintChecker);
+        List<NetworkChange> changes = this.changes();
         for (PNConstraint constraint : probNet.getConstraints()) {
-            constraint.checkEdit(this, constraintChecker);
+            for (NetworkChange change : changes) {
+                constraint.checkChange(probNet, change, constraintChecker);
+            }
         }
     }
     

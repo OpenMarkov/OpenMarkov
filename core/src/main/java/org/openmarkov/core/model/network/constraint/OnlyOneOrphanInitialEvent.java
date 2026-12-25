@@ -1,11 +1,9 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
-import org.openmarkov.core.action.core.PurposeEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
+import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.PurposeType;
@@ -32,15 +30,14 @@ public class OnlyOneOrphanInitialEvent extends PNConstraint {
 	 * Refuses a directed link into the initial event, and making initial an event that has parents or when another
 	 * event is already the initial one.
 	 */
-	@Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
-		if (edit instanceof AddLinkEdit addLink) {
-			if (addLink.isDirected() && isInitialEvent(addLink.getNodeTo())) {
-				constraintChecker.addException(new ConstraintViolatedException.OnlyOneOrphanInitialEventException(this, List.of(addLink.getNodeFrom(), addLink.getNodeTo())));
-			}
-		} else if (edit instanceof PurposeEdit purposeEdit) {
-			Node node = purposeEdit.getNode();
-			if (node.getNodeType() == NodeType.EVENT && purposeEdit.getNewPurpose().equals(PurposeType.INITIAL_EVENT.getName())) {
-				List<Node> initialEvents = initialEvents(edit.getProbNet());
+	@Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
+		if (change instanceof NetworkChange.LinkAdded link && link.directed() && isInitialEvent(link.to())) {
+			constraintChecker.addException(new ConstraintViolatedException.OnlyOneOrphanInitialEventException(this, List.of(link.from(), link.to())));
+		}
+		if (change instanceof NetworkChange.PurposeChanged purpose) {
+			Node node = purpose.node();
+			if (node.getNodeType() == NodeType.EVENT && purpose.newPurpose().equals(PurposeType.INITIAL_EVENT.getName())) {
+				List<Node> initialEvents = initialEvents(network);
 				initialEvents.remove(node);
 				if (!initialEvents.isEmpty() || node.getNumParents() > 0) {
 					initialEvents.add(0, node);

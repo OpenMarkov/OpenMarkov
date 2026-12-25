@@ -8,11 +8,10 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.GraphNetwork;
+import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Node;
 
 import java.util.List;
@@ -70,9 +69,9 @@ public class NoMultipleLinks extends PNConstraint {
     }
     
     /** Refuses a new link between two nodes that already have a link of the other kind. */
-    @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
-        if (edit instanceof AddLinkEdit addLink) {
-            checkLink(edit.getProbNet(), constraintChecker, addLink.getNodeFrom(), addLink.getNodeTo(), addLink.isDirected());
+    @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
+        if (change instanceof NetworkChange.LinkAdded link) {
+            checkLink(network, constraintChecker, link.from(), link.to(), link.directed());
         }
     }
     

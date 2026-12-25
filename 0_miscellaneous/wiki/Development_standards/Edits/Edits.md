@@ -18,7 +18,8 @@ new AddNodeEdit(probNet, variable, NodeType.CHANCE).executeEdit();
 
 When executing the edit, a few underlying actions take place: First the edit will check it won't
 violate any constraint via ``PNEdit#checkConstraints``, which asks each constraint of the network
-(``PNConstraint#checkEdit``)[^1], and then it will call
+about each change the edit declares in ``PNEdit#changes()`` (``PNConstraint#checkChange``)[^1], and
+then it will call
 ``PNEdit#doEdit()`` for the action to take place[^2]. Once the action has been done, it
 gets added[^3] to the Edits History to allow the user to use ````Ctrl + Z````.
 

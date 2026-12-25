@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 
 /**
- * Every constraint of the program either has its own {@code checkEdit}, with which it looks at the edits, or is in
- * one of the lists of this test with the reason why it looks at none.
+ * Every constraint of the program either has its own {@code checkChange}, with which it looks at what the edits
+ * would change, or is in one of the lists of this test with the reason why it looks at nothing.
  *
  * @author Manuel Arias
  */
@@ -45,21 +45,21 @@ class EveryConstraintLooksAtAnEditOrSaysWhyNotTest {
     private static final Map<String, String> PENDING = Map.ofEntries();
 
     private static final Set<String> constraints = new TreeSet<>();
-    private static final Set<String> withCheckEdit = new TreeSet<>();
+    private static final Set<String> withCheckChange = new TreeSet<>();
 
     /** Whether {@code aClass} comes from the compiled tests of a module rather than from the program. */
     private static boolean isOfTheProgram(ClassInfo aClass) {
         return !String.valueOf(aClass.getClasspathElementURI()).contains("/test-classes");
     }
 
-    @BeforeAll static void findTheConstraintsAndThoseWithCheckEdit() {
+    @BeforeAll static void findTheConstraintsAndThoseWithCheckChange() {
         try (ScanResult scan = new ClassGraph().enableClassInfo().enableMethodInfo().ignoreClassVisibility()
                                                .acceptPackages("org.openmarkov").scan()) {
             for (ClassInfo constraint : scan.getSubclasses(PNConstraint.class)) {
                 if (isOfTheProgram(constraint) && !constraint.isAbstract()) {
                     constraints.add(constraint.getSimpleName());
-                    if (constraint.hasDeclaredMethod("checkEdit")) {
-                        withCheckEdit.add(constraint.getSimpleName());
+                    if (constraint.hasDeclaredMethod("checkChange")) {
+                        withCheckChange.add(constraint.getSimpleName());
                     }
                 }
             }
@@ -74,17 +74,17 @@ class EveryConstraintLooksAtAnEditOrSaysWhyNotTest {
         return listed;
     }
 
-    @Test void someConstraintsHaveCheckEdit() {
-        assertFalse(withCheckEdit.isEmpty());
+    @Test void someConstraintsHaveCheckChange() {
+        assertFalse(withCheckChange.isEmpty());
     }
 
-    @Test void everyConstraintHasCheckEditOrIsInAList() {
+    @Test void everyConstraintHasCheckChangeOrIsInAList() {
         Set<String> inNeitherPlace = new TreeSet<>(constraints);
-        inNeitherPlace.removeAll(withCheckEdit);
+        inNeitherPlace.removeAll(withCheckChange);
         inNeitherPlace.removeAll(listed());
 
         assertEquals(Set.of(), inNeitherPlace,
-                     "these constraints have no checkEdit and no list of this test says why");
+                     "these constraints have no checkChange and no list of this test says why");
     }
 
     @Test void theListsHoldOnlyConstraintsOfTheProgram() {
@@ -94,11 +94,11 @@ class EveryConstraintLooksAtAnEditOrSaysWhyNotTest {
         assertEquals(Set.of(), gone, "these names in the lists of this test are not constraints of the program");
     }
 
-    @Test void aConstraintWithCheckEditIsInNoList() {
+    @Test void aConstraintWithCheckChangeIsInNoList() {
         Set<String> inBothPlaces = listed();
-        inBothPlaces.retainAll(withCheckEdit);
+        inBothPlaces.retainAll(withCheckChange);
 
-        assertEquals(Set.of(), inBothPlaces, "these constraints have checkEdit: they leave the lists of this test");
+        assertEquals(Set.of(), inBothPlaces, "these constraints have checkChange: they leave the lists of this test");
     }
 
     @Test void noConstraintIsInTwoLists() {

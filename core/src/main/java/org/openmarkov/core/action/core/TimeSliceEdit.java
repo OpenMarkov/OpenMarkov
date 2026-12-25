@@ -10,6 +10,8 @@ package org.openmarkov.core.action.core;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
+import java.util.List;
 
 /**
  * Edit that changes the time slice of a node's variable, and with it the time slice in brackets at the end of the
@@ -35,6 +37,10 @@ import org.openmarkov.core.model.network.Variable;
         this.node = node;
     }
     
+    @Override protected List<NetworkChange> changes() {
+        return List.of(new NetworkChange.TimeSliceChanged(node, newTimeSlice, getNewName()));
+    }
+
     @Override protected void doEdit() {
         //onlyTemporal && not only atemporal
         variable.setTimeSlice(newTimeSlice);

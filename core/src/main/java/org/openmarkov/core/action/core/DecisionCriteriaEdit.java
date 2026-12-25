@@ -16,6 +16,7 @@ import org.openmarkov.core.action.base.StateAction;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
 
 /**
  * Edit that adds, removes, renames, or moves up or down a decision criterion of the network. The other
@@ -45,6 +46,13 @@ import java.util.List;
         this.lastCriteria = new ArrayList<>(probnet.getDecisionCriteria());
     }
     
+    @Override protected List<NetworkChange> changes() {
+        if (stateAction != StateAction.ADD && stateAction != StateAction.RENAME) {
+            return List.of();
+        }
+        return List.of(new NetworkChange.CriterionNamed(modifiedCriterion, newName));
+    }
+
     @Override protected void doEdit() {
         List<Criterion> criteria = this.probNet.getDecisionCriteria();
         switch (this.stateAction) {

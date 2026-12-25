@@ -28,6 +28,7 @@ import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
 
 /**
  * Edit that changes the type of the variable of a node. A variable with a single state gets the default states of
@@ -62,6 +63,10 @@ public class VariableTypeEdit extends MultiStepEdit {
         return newType;
     }
     
+    @Override protected List<NetworkChange> changes() {
+        return List.of(new NetworkChange.VariableTypeChanged(node, newType));
+    }
+
     @Override protected void doMultiStepEdit(StepExecuter stepExecuter) throws DoEditException {
         // Save the current states and interval
         var originalStates = node.getVariable().getStates();

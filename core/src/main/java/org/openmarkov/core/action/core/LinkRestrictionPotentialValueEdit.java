@@ -14,6 +14,8 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.LinkRestrictionPotentialOperations;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
+import java.util.List;
 
 /**
  * Edit that modifies a single cell value in a link restriction potential table.
@@ -91,6 +93,13 @@ public class LinkRestrictionPotentialValueEdit extends PNEdit {
 
 	private int stateIndex2() {
 		return node2.getVariable().getNumStates() - row;
+	}
+
+	@Override protected List<NetworkChange> changes() {
+		if (newValue != 0) {
+			return List.of();
+		}
+		return List.of(new NetworkChange.LinkRestrictionAdded(node1, node2));
 	}
 
 	@Override protected void doEdit() {

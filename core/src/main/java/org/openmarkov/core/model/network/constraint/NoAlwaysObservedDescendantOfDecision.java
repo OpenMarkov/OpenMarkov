@@ -8,11 +8,9 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
-import org.openmarkov.core.action.core.NodeAlwaysObservedEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
+import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 
@@ -70,13 +68,13 @@ public class NoAlwaysObservedDescendantOfDecision
      * Refuses a new directed link that would put an always observed node below a decision, and marking as always
      * observed a node that is below one.
      */
-    @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
-        if (edit instanceof AddLinkEdit addLink && addLink.isDirected()) {
-            checkLink(edit.getProbNet(), constraintChecker, addLink.getNodeFrom(), addLink.getNodeTo());
+    @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
+        if (change instanceof NetworkChange.LinkAdded link && link.directed()) {
+            checkLink(network, constraintChecker, link.from(), link.to());
         }
-        if (edit instanceof NodeAlwaysObservedEdit observedEdit && observedEdit.getNewAlwaysObserved()) {
-            Node node = observedEdit.getNode();
-            for (Node decision : ancestorInList(edit.getProbNet(), node, edit.getProbNet().getNodes(NodeType.DECISION))) {
+        if (change instanceof NetworkChange.AlwaysObservedChanged observed && observed.alwaysObserved()) {
+            Node node = observed.node();
+            for (Node decision : ancestorInList(network, node, network.getNodes(NodeType.DECISION))) {
                 constraintChecker.addException(new ConstraintViolatedException.AlwaysObservedVariableIsDescendantOfDecisionNode(this, node, decision));
             }
         }

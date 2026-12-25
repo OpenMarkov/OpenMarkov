@@ -8,11 +8,9 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
-import org.openmarkov.core.action.core.TimeSliceEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
+import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.Variable;
 
@@ -49,22 +47,22 @@ public class NoBackwardLink
      * Refuses a directed link from a temporal variable to a temporal variable of an earlier time slice, and a new
      * time slice of a node that would leave one of its links like that.
      */
-    @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
-        if (edit instanceof AddLinkEdit addLink && addLink.isDirected()
-                && !allowedLink(addLink.getVariableFrom(), addLink.getVariableTo())) {
-            constraintChecker.addException(new ConstraintViolatedException.CannotAddLinkToAPreviousTimeSlice(this, addLink.getVariableFrom(), addLink.getVariableTo()));
+    @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
+        if (change instanceof NetworkChange.LinkAdded link && link.directed()
+                && !allowedLink(link.from().getVariable(), link.to().getVariable())) {
+            constraintChecker.addException(new ConstraintViolatedException.CannotAddLinkToAPreviousTimeSlice(this, link.from().getVariable(), link.to().getVariable()));
         }
-        if (edit instanceof TimeSliceEdit timeSliceEdit
-                && timeSliceEdit.getNewTimeSlice() != Variable.noTemporalTimeSlice) {
-            Node node = timeSliceEdit.getNode();
-            int newTimeSlice = timeSliceEdit.getNewTimeSlice();
-            for (Node child : edit.getProbNet().getChildren(node)) {
+        if (change instanceof NetworkChange.TimeSliceChanged timeSlice
+                && timeSlice.newTimeSlice() != Variable.noTemporalTimeSlice) {
+            Node node = timeSlice.node();
+            int newTimeSlice = timeSlice.newTimeSlice();
+            for (Node child : network.getChildren(node)) {
                 Variable childVariable = child.getVariable();
                 if (child != node && childVariable.isTemporal() && childVariable.getTimeSlice() < newTimeSlice) {
                     constraintChecker.addException(new ConstraintViolatedException.CannotAddLinkToAPreviousTimeSlice(this, node.getVariable(), childVariable));
                 }
             }
-            for (Node parent : edit.getProbNet().getParents(node)) {
+            for (Node parent : network.getParents(node)) {
                 Variable parentVariable = parent.getVariable();
                 if (parent != node && parentVariable.isTemporal() && newTimeSlice < parentVariable.getTimeSlice()) {
                     constraintChecker.addException(new ConstraintViolatedException.CannotAddLinkToAPreviousTimeSlice(this, parentVariable, node.getVariable()));

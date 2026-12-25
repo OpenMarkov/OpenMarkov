@@ -10,6 +10,9 @@ package org.openmarkov.core.action.core;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
+import java.util.List;
+import java.util.Arrays;
 
 /**
  * Edit that replaces the states of a node's variable. When the number of states changes, it also resets the
@@ -36,6 +39,10 @@ import org.openmarkov.core.model.network.State;
         this.lastStates = node.getVariable().getStates();
     }
     
+    @Override protected List<NetworkChange> changes() {
+        return List.of(new NetworkChange.StatesReplaced(node, Arrays.asList(newStates)));
+    }
+
     @Override protected void doEdit() {
         this.node.getVariable().replaceStates(this.node, this.newStates);
     }

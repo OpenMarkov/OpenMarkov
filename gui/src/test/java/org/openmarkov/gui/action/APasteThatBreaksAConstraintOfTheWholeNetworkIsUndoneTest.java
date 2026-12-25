@@ -9,7 +9,6 @@ package org.openmarkov.gui.action;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.model.network.GraphNetwork;
@@ -17,6 +16,7 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
 import org.openmarkov.core.model.network.constraint.NoEmptyName;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.core.model.network.potential.PotentialRole;
@@ -38,7 +38,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
  */
 class APasteThatBreaksAConstraintOfTheWholeNetworkIsUndoneTest {
 
-    /** At most two nodes; it looks at no edit. */
+    /** At most two nodes; it looks at no change of an edit. */
     private static final PNConstraint AT_MOST_TWO_NODES = new NoEmptyName() {
         @Override public void checkProbNet(GraphNetwork probNet, ConstraintChecker constraintChecker) {
             if (probNet.getNodes().size() > 2) {
@@ -46,7 +46,7 @@ class APasteThatBreaksAConstraintOfTheWholeNetworkIsUndoneTest {
             }
         }
 
-        @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
+        @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
         }
     };
 

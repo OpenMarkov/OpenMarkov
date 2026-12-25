@@ -9,11 +9,9 @@ package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.model.network.FileCharacters;
 import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.action.core.AddNodeEdit;
-import org.openmarkov.core.action.core.NodeBaseNameEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
+import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 
 /**
@@ -30,12 +28,12 @@ public class NoEmptyName
 	}
 	
 	/** Refuses a new node, or a new base name of a node, whose name is empty or has a character that a network file cannot keep. */
-	@Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
-		if (edit instanceof AddNodeEdit addNode) {
-			checkName(addNode.getVariable(), addNode.getVariable().getName(), constraintChecker);
+	@Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
+		if (change instanceof NetworkChange.NodeAdded added) {
+			checkName(added.variable(), added.variable().getName(), constraintChecker);
 		}
-		if (edit instanceof NodeBaseNameEdit rename) {
-			checkName(rename.getNode().getVariable(), rename.getNewName(), constraintChecker);
+		if (change instanceof NetworkChange.BaseNameChanged rename) {
+			checkName(rename.node().getVariable(), rename.newBaseName(), constraintChecker);
 		}
 	}
 	

@@ -14,6 +14,8 @@ import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.StateAction;
 
 import java.util.ArrayList;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
+import java.util.List;
 
 /**
  * Edit that adds, removes, renames, or moves up or down a state of a node's variable. The other
@@ -79,6 +81,14 @@ public class NodeStateEdit extends PNEdit {
         this.stateAction = stateAction;
     }
     
+    @Override protected List<NetworkChange> changes() {
+        return switch (stateAction) {
+            case ADD -> List.of(new NetworkChange.StateNamed(node, newName, null));
+            case RENAME -> List.of(new NetworkChange.StateNamed(node, newName, oldState));
+            default -> List.of();
+        };
+    }
+
     @Override protected void doEdit() throws DoEditException {
         try {
             node.getVariable().modifyState(node, stateAction, this.indexState, newName);

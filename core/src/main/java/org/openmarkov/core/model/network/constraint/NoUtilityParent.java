@@ -8,10 +8,9 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
+import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 
@@ -36,10 +35,10 @@ public class NoUtilityParent
     }
     
     /** Refuses a directed link from a utility node to a node that is not a utility node. */
-    @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
-        if (edit instanceof AddLinkEdit addLink && addLink.isDirected()) {
-            Node parent = addLink.getNodeFrom();
-            Node child = addLink.getNodeTo();
+    @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
+        if (change instanceof NetworkChange.LinkAdded link && link.directed()) {
+            Node parent = link.from();
+            Node child = link.to();
             if (parent.getNodeType() == NodeType.UTILITY && child.getNodeType() != NodeType.UTILITY) {
                 constraintChecker.addException(new ConstraintViolatedException.CannotHaveUtilityParent(this, child, parent));
             }

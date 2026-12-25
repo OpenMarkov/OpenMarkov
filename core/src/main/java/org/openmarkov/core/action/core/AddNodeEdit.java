@@ -12,6 +12,8 @@ import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.network.*;
 
 import java.util.Optional;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
+import java.util.List;
 
 /**
  * Edit that adds to the network a node for a variable, at a given position. The policy type of a new decision
@@ -54,6 +56,10 @@ public class AddNodeEdit extends PNEdit {
         this.variable = variable;
     }
     
+    @Override protected List<NetworkChange> changes() {
+        return List.of(new NetworkChange.NodeAdded(variable, nodeType));
+    }
+
     @Override protected void doEdit() {
         probNet.addNodeConsistently(variable,nodeType,cursorPosition);
         newNode = probNet.getNode(variable);

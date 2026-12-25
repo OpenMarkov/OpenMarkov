@@ -10,6 +10,8 @@ package org.openmarkov.core.action.core;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.StateAction;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
+import java.util.List;
 
 /**
  * Edit that adds, removes, renames or reorders the agents of a network.
@@ -52,6 +54,13 @@ import org.openmarkov.core.model.network.ProbNet;
 					.anyMatch(agent -> !agent.getString().equals(agentName));
 			default -> dataTable.length > 0;
 		};
+	}
+
+	@Override protected List<NetworkChange> changes() {
+		if (stateAction == StateAction.REMOVE) {
+			return List.of();
+		}
+		return List.of(new NetworkChange.NetworkAgentsChanged(leavesAgents()));
 	}
 
 	@Override protected void doEdit() {

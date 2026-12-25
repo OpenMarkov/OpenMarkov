@@ -9,6 +9,8 @@ package org.openmarkov.core.action.core;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.StringWithProperties;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
+import java.util.List;
 
 /**
  * Edit that changes the agent assigned to a node's variable.
@@ -41,6 +43,10 @@ import org.openmarkov.core.model.network.StringWithProperties;
 	/** Returns the agent the node will have; {@code null} if it is left without one. */
 	public StringWithProperties getNewAgent() {
 		return newAgent;
+	}
+
+	@Override protected List<NetworkChange> changes() {
+		return List.of(new NetworkChange.AgentAssigned(node, newAgent));
 	}
 
 	@Override protected void doEdit() {

@@ -277,7 +277,9 @@ Función parametrizada & \texttt{ParametrizedFunctionManager\allowbreak.PARAMETR
   \texttt{CONSTRAINTS}. Si un tipo de red la trata distinto de como dice la lista, se dice en el
   constructor de ese tipo, con \texttt{overrideConstraintBehavior}. Una restricción se comprueba de
   dos maneras, las dos escritas en su clase: para una red entera (\texttt{checkProbNet}) y para la
-  edición que la rompería (\texttt{checkEdit}); una regla nueva tiene que estar en las dos.
+  cambio que la rompería (\texttt{checkChange}), que recibe cada cambio que una edición declara en
+  \texttt{changes()}: un enlace nuevo, un nombre nuevo, etc.; una regla nueva tiene que estar en las
+  dos.
 \item[Un tipo de red] La clase, que extiende \texttt{NetworkType}, con su instancia única en
   \texttt{NETWORK\_TYPES} y sus nombres en el constructor.
 \item[Un formato de fichero o de base de casos] La clase lectora o escritora con su anotación y su

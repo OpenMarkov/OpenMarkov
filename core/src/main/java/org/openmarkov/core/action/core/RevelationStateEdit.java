@@ -11,6 +11,8 @@ import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.State;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
+import java.util.List;
 
 /**
  * Edit that adds a state to the revealing states of a link, or removes it from them.
@@ -55,6 +57,13 @@ import org.openmarkov.core.model.network.State;
 	/** Returns whether this edit adds the state to those that reveal, rather than removing it. */
 	public boolean addsTheState() {
 		return selected;
+	}
+
+	@Override protected List<NetworkChange> changes() {
+		if (!selected) {
+			return List.of();
+		}
+		return List.of(new NetworkChange.RevelationConditionAdded(from, to));
 	}
 
 	@Override protected void doEdit() {

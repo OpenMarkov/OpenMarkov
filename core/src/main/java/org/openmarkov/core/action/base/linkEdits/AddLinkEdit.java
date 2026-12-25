@@ -19,6 +19,7 @@ import org.openmarkov.core.model.network.potential.operation.PotentialOperations
 
 import java.util.ArrayList;
 import java.util.List;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
 
 /**
  * Creates a directed or undirected link between two nodes associated to two
@@ -64,6 +65,10 @@ public final class AddLinkEdit extends BaseLinkEdit {
         this.link = null;
     }
     
+    @Override protected List<NetworkChange> changes() {
+        return List.of(new NetworkChange.LinkAdded(nodeFrom, nodeTo, isDirected));
+    }
+
     @Override protected void doEdit() {
         List<Potential> potentials = updatePotentials ? potentialsWithTheNewParent() : List.of();
         probNet.addLink(nodeFrom, nodeTo, isDirected);

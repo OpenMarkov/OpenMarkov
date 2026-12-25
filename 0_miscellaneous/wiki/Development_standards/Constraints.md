@@ -30,8 +30,9 @@ implement the following methods:
 * ``boolean checkProbNet(ProbNet probNet)`` - returns whether the given ProbNet fulfills the
   constraint
 
-* ``boolean checkEdit(ProbNet probNet, PNEdit edit)`` - returns whether the ProbNet will still
-  fulfill the constraint after applying the action.
+* ``void checkChange(ProbNet network, NetworkChange change, ConstraintChecker checker)`` - records
+  a violation if the ProbNet would no longer fulfill the constraint after the change (a new link, a
+  new name...) that an action declares in ``PNEdit#changes()``.
 
 ## Relation between constraints and network types
 Each network type is characterized by a list of the constraints it must fulfill and those it cannot

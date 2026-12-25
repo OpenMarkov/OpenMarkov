@@ -7,12 +7,11 @@
 
 package org.openmarkov.core.model.network.constraint;
 
-import org.openmarkov.core.action.base.PNEdit;
-import org.openmarkov.core.action.core.LinkRestrictionPotentialValueEdit;
 import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.GraphNetwork;
+import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Node;
 
 /**
@@ -36,10 +35,10 @@ public class NoLinkRestriction
 	}
 
     /** Refuses marking two states of the nodes of a link as incompatible. */
-    @Override public void checkEdit(PNEdit edit, ConstraintChecker constraintChecker) {
-        if (edit instanceof LinkRestrictionPotentialValueEdit restriction && restriction.getNewValue() == 0) {
+    @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
+        if (change instanceof NetworkChange.LinkRestrictionAdded restriction) {
             constraintChecker.addException(new ConstraintViolatedException.NetworkCannotHaveLinkRestrictions(this,
-                    restriction.getFrom().getVariable(), restriction.getTo().getVariable()));
+                    restriction.from().getVariable(), restriction.to().getVariable()));
         }
     }
 
