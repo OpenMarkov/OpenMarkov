@@ -1,8 +1,7 @@
-package org.openmarkov.core.action.base;
+package org.openmarkov.core.model.network.constraint;
 
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.ProbNet;
-import org.openmarkov.core.model.network.constraint.PNConstraint;
 
 import java.util.ArrayList;
 import java.util.List;

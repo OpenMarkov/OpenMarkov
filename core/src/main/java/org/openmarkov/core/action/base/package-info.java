@@ -68,3 +68,5 @@
  * </ul>
  */
 package org.openmarkov.core.action.base;
+
+import org.openmarkov.core.model.network.constraint.ConstraintChecker;

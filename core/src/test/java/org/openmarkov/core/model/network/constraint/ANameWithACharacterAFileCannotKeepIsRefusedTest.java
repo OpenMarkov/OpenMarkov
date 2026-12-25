@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.action.base.StateAction;
 import org.openmarkov.core.action.core.NodeBaseNameEdit;
 import org.openmarkov.core.action.core.NodeStateEdit;

@@ -14,6 +14,7 @@ import org.openmarkov.core.model.network.ProbNet;
 
 import java.util.ArrayList;
 import java.util.stream.Stream;
+import org.openmarkov.core.model.network.constraint.ConstraintChecker;
 
 /**
  * A {@link MultiEdit} whose sub-edits a subclass decides and executes one at a time in

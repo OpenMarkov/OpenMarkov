@@ -7,11 +7,11 @@
 
 package org.openmarkov.core.action.base.linkEdits;
 
-import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.constraint.ConstraintChecker;
 import org.openmarkov.core.model.network.constraint.NetworkChange;
 import org.openmarkov.core.model.network.potential.Potential;
 

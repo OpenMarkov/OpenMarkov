@@ -15,7 +15,7 @@ Fecha del plan: 25 de diciembre de 2026. Punto de partida: commit `7012582f` de 
 | F0 | Sonda de decisiones (red de seguridad) | hecha | el que añade `TheAnswerToEveryEditIsWrittenDownTest` |
 | F1 | `ModelNetworkConstraint` deja de nombrar ediciones | hecha | el que añade `isLinkOfTheModel` |
 | F2 | Inversión y orientación como tipos de cambio (**decisión de Manuel; recomendar Fable**) | hecha (Fable) | el que añade `LinkInverted` y `LinkOriented` |
-| F3 | `ConstraintChecker` sale del paquete de las ediciones; prueba que vigila la dependencia | sin empezar | |
+| F3 | `ConstraintChecker` sale del paquete de las ediciones; prueba que vigila la dependencia | hecha | el que añade `TheConstraintsDoNotDependOnTheEditsTest` |
 | F4 | Un solo criterio para «lo que la edición rompe» al comprobar la red entera (**hay que reproducir antes; recomendar Fable**) | sin empezar | |
 | F5 | Prueba que compara la pregunta previa con la red entera (**recomendar Fable**) | sin empezar | |
 | F6 | Limpieza de métodos de consulta que ya nadie usa | sin empezar | |
@@ -111,10 +111,8 @@ Dos pruebas vigilan el olvido, en `integrationTests/src/test/java/org/openmarkov
 motivo) y `EveryConstraintLooksAtAnEditOrSaysWhyNotTest` (toda restricción tiene `checkChange` o está en
 una lista). **Una edición o una restricción nueva hace fallar una de las dos hasta que se la clasifica.**
 
-Lo que el paquete de las restricciones importa todavía del paquete de las ediciones:
-
-- `ConstraintChecker` (33 ficheros): vive en `action/base` aunque lo usa también `checkProbNet`.
-- `StateAction` (solo `ValidState`, por un parámetro de `checkState`).
+El paquete de las restricciones no usa nada de los paquetes de las ediciones; lo vigila
+`TheConstraintsDoNotDependOnTheEditsTest`.
 
 ---
 
@@ -351,6 +349,8 @@ tabla.
 
 ## 6. Fase 3 — `ConstraintChecker` sale del paquete de las ediciones
 
+> **Hecha** el 25-12-2026.
+
 **Qué.** `ConstraintChecker` recoge infracciones; lo usan `checkProbNet` y `checkChange`. Vive en
 `action/base` por historia. Se muda a `model/network/constraint`, y `ValidState` deja de usar
 `StateAction`. Con eso el paquete de las restricciones no importa nada del paquete de las ediciones, y
@@ -546,3 +546,11 @@ tocados.
 - 2026-12-25 · `OrientLinkEdit` sale de la lista `PENDING` de la prueba del olvido porque ya declara su cambio,
   pero lo que esa lista decía sigue siendo cierto: `NoCycle`, `MaxNumParents` y las demás restricciones sobre
   enlaces no juzgan `LinkOriented`. Queda escrito en la entrada de `COrientLinksEdit`.
+- 2026-12-25 · F3 hecha, como estaba previsto. La prueba nueva fallaba antes de la mudanza y pasa después; la
+  sonda da un fichero idéntico al de antes. `module-info.java` no se ha tocado. El diagrama `dependencias.puml`
+  no ha cambiado: ya mostraba las restricciones sin flechas hacia las ediciones.
+- 2026-12-25 · Visto y no tocado: `ProbNet`, `ProbNetAgentManager`, `Variable` y `VariableStateOperations`
+  (paquete `model/network`) siguen usando clases del paquete de las ediciones.
+- 2026-12-25 · Visto y no tocado: compilar el módulo `deployment` consulta la API de GitHub y reescribe
+  `full/src/main/resources/commits_history.json`. Tras muchas compilaciones seguidas GitHub rechaza la consulta y
+  la compilación falla (`API rate limit exceeded`). Con `-Dexec.skip=true` no consulta y las pruebas son las mismas.

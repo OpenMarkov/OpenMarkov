@@ -317,6 +317,11 @@ esté en una lista con su motivo; la otra, que cada restricción juzgue algún c
 lista con el suyo. Una edición o una restricción nueva hace fallar una de las dos hasta que alguien
 la clasifica.
 
+Una tercera prueba vigila la dirección de la dependencia: ninguna clase del paquete de las
+restricciones usa una clase de los paquetes de las ediciones. Lo que las dos partes comparten, los
+tipos de cambio y \cod{ConstraintChecker} (la clase que recoge las infracciones), está en el paquete
+de las restricciones.
+
 % ------------------------------------------------------------
 \section{Las alternativas y por qué no}
 \label{sec:alternativas}
@@ -491,13 +496,9 @@ Tres condiciones mantienen los dos mecanismos separados:
 \item \textbf{Siguen conviviendo cuatro sitios donde se comprueba} (figura \ref{fig:caminos}). Los
   cambios declarados cubren 18 ediciones; las demás que pueden romper una restricción se comprueban
   de otra de las maneras de la sección~\ref{sec:fuera}.
-\item \textbf{Quedan dos enlaces del paquete de las restricciones hacia el de las ediciones.}
-  La clase \cod{ConstraintChecker}, que recoge las infracciones, vive por historia en el paquete de
-  las ediciones, y \cod{ValidState} tiene un método con un parámetro de tipo \cod{StateAction}, que
-  también vive allí. Ninguna restricción nombra ya una clase de edición.
 \end{enumerate}
 
-El fichero \cod{plan-siguientes-pasos.md}, en esta misma carpeta, describe los pasos previstos para
-los puntos 3, 4 y 5 y una prueba que ataque el punto 2. Cada uno necesita la aprobación del equipo.
+El fichero \cod{plan-siguientes-pasos.md}, en esta misma carpeta, describe los pasos que
+quedan, entre ellos una prueba que ataque el punto 2. Cada uno necesita la aprobación del equipo.
 
 \end{document}

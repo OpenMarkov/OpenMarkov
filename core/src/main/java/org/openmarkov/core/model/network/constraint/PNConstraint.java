@@ -8,7 +8,6 @@
 package org.openmarkov.core.model.network.constraint;
 
 import org.jetbrains.annotations.NotNull;
-import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.localize.ClassLocalizable;
 import org.openmarkov.core.model.network.GraphNetwork;

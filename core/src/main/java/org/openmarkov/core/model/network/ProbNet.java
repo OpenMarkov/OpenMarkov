@@ -8,7 +8,6 @@
 package org.openmarkov.core.model.network;
 
 import org.jetbrains.annotations.Nullable;
-import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.action.base.PNESupport;
 import org.openmarkov.core.action.base.StateAction;
 import org.openmarkov.core.exception.ConstraintViolatedException;
@@ -18,6 +17,7 @@ import org.openmarkov.core.localize.ClassLocalizable;
 import org.openmarkov.core.model.graph.Graph;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Criterion.CECriterion;
+import org.openmarkov.core.model.network.constraint.ConstraintChecker;
 import org.openmarkov.core.model.network.constraint.ConstraintManager;
 import org.openmarkov.core.model.network.constraint.OnlyUndirectedLinks;
 import org.openmarkov.core.model.network.constraint.PNConstraint;

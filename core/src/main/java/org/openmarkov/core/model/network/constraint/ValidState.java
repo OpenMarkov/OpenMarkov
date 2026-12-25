@@ -9,8 +9,6 @@ package org.openmarkov.core.model.network.constraint;
 
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.model.network.FileCharacters;
-import org.openmarkov.core.action.base.ConstraintChecker;
-import org.openmarkov.core.action.base.StateAction;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.ProbNet;
@@ -32,11 +30,7 @@ public class ValidState extends PNConstraint {
      *
      * @param renamed the state being renamed, which may keep its own name; {@code null} when adding
      */
-    public void checkState(ConstraintChecker constraintChecker, String newName, Node node, StateAction stateAction,
-                           @Nullable State renamed) {
-        if (stateAction != StateAction.ADD && stateAction != StateAction.RENAME) {
-            return;
-        }
+    private void checkState(ConstraintChecker constraintChecker, String newName, Node node, @Nullable State renamed) {
         Variable variable = node.getVariable();
         if (variable.hasNamedStates() && (newName == null || newName.isBlank())) {
             constraintChecker.addException(new ConstraintViolatedException.NameOfStateCannotBeEmpty(this, node));
@@ -75,8 +69,7 @@ public class ValidState extends PNConstraint {
     /** Refuses a new or renamed state, or a new list of states, whose names break this constraint. */
     @Override public void checkChange(ProbNet network, NetworkChange change, ConstraintChecker constraintChecker) {
         if (change instanceof NetworkChange.StateNamed named) {
-            checkState(constraintChecker, named.newName(), named.node(),
-                       named.renamed() == null ? StateAction.ADD : StateAction.RENAME, named.renamed());
+            checkState(constraintChecker, named.newName(), named.node(), named.renamed());
         }
         if (change instanceof NetworkChange.StatesReplaced replaced) {
             checkStates(constraintChecker, replaced.node(), replaced.newStates().toArray(State[]::new));

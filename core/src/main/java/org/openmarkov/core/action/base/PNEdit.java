@@ -11,6 +11,7 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.localize.ClassLocalizable;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.constraint.ConstraintChecker;
 import org.openmarkov.core.model.network.constraint.NetworkChange;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 

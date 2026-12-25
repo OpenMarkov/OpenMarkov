@@ -8,7 +8,6 @@ package org.openmarkov.core.model.network.constraint;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.StateAction;
 import org.openmarkov.core.action.core.RevelationIntervalEdit;

@@ -9,7 +9,6 @@ package org.openmarkov.core.model.network.constraint;
 
 import io.github.jorgericovivas.rust_essentials.tuples.Tuple2Record;
 import io.github.jorgericovivas.rust_essentials.tuples.Tuples;
-import org.openmarkov.core.action.base.ConstraintChecker;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.model.network.GraphNetwork;
 import org.openmarkov.core.model.network.ProbNet;

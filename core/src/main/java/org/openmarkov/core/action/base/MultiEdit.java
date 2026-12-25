@@ -13,6 +13,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import java.util.Iterator;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
+import org.openmarkov.core.model.network.constraint.ConstraintChecker;
 
 /**
  * An edit made of several sub-edits, which are done in order.
