@@ -35,7 +35,6 @@ import javax.swing.JPanel;
 import javax.swing.ProgressMonitor;
 import javax.swing.SwingConstants;
 import java.awt.BorderLayout;
-import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
@@ -124,7 +123,7 @@ public class DESInference {
      * there are a criterion of cost and one of effectiveness. If the network cannot be simulated, a message tells the user why and nothing is
      * simulated.
      */
-    public DESInference(ProbNet probNet, ProgressMonitor simulationProgressMonitor) throws OpenMarkovException, IOException {
+    public DESInference(ProbNet probNet, ProgressMonitor simulationProgressMonitor) throws OpenMarkovException {
         long start = System.currentTimeMillis();
         try {
             if (!initialize(probNet))
@@ -220,7 +219,7 @@ public class DESInference {
      * @param probNet network to be simulated
      * @param psa     not used
      */
-    public DESInference(ProbNet probNet, ProgressMonitor simulationProgressMonitor, boolean psa) throws IOException, OpenMarkovException {
+    public DESInference(ProbNet probNet, ProgressMonitor simulationProgressMonitor, boolean psa) throws OpenMarkovException {
 
 
 //      System.out.println("Calling " + DistributionTablePotential.calling);
@@ -361,7 +360,7 @@ public class DESInference {
     }
 
     /** Prepares the simulation of {@code probNet} without running it, to simulate one individual at a time. */
-    DESInference(ProbNet probNet) throws OpenMarkovException, IOException {
+    DESInference(ProbNet probNet) throws OpenMarkovException {
         initialize(probNet);
     }
 
@@ -476,9 +475,9 @@ public class DESInference {
      * @return false, after telling the user why, if a cycle has no event, the network has fewer than two decision
      * criteria or more than one decision node
      * @throws OpenMarkovException if the network is not a DES network or a node cannot be simulated
-     * @throws IOException         if the data file cannot be read
+     * @throws org.openmarkov.core.exception.UnrecoverableException if the data file cannot be used or the file of the trace cannot be created
      */
-    protected boolean initialize(ProbNet probNet) throws OpenMarkovException, IOException {
+    protected boolean initialize(ProbNet probNet) throws OpenMarkovException {
         
         if (!(probNet.getNetworkType() instanceof DESNetworkType)) throw new OnlyDESNetsAllowedException(probNet);
         

@@ -133,8 +133,8 @@ public class UtilityEvaluation extends GenericEvaluation<UtilityRecord> {
             } catch (OpenMarkovException e) {
                 throw new UnrecoverableException(e);
             }
-            desInference.getDesLogTextWriter().logImmediateUtilityAccrual(utilityChildren);
         });
+        desInference.getDesLogTextWriter().logImmediateUtilityAccrual(utilityChildren);
 
     }
 

@@ -1,5 +1,7 @@
 package org.openmarkov.gui.desnets;
 
+import org.openmarkov.core.exception.InvalidArgumentException;
+import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.inference.MonteCarloOptions;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
@@ -48,14 +50,19 @@ class DESLogTextWriter {
     /**
      * Opens the log file, named after the network and the current date and time, if the Monte Carlo options of
      * {@code probNet} ask for a textual log.
+     *
+     * @throws UnrecoverableException if the file cannot be created; its cause says it to the user
      */
+    @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
     DESLogTextWriter(ProbNet probNet) {
         monteCarloOptions = probNet.getInferenceOptions().getMonteCarloOptions();
         if (!monteCarloOptions.isTextualLog()) return;
+        File file = createFilename(probNet.getName());
         try {
-            printWriter = new PrintWriter(createFilename(probNet.getName()));
+            printWriter = new PrintWriter(file);
         } catch (FileNotFoundException e) {
-            e.printStackTrace();
+            throw new UnrecoverableException(new InvalidArgumentException(
+                    "The file of the trace of the simulation, " + file.getAbsolutePath() + ", cannot be created."));
         }
     }
 

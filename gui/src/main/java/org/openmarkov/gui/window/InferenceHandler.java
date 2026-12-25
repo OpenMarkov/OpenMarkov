@@ -48,7 +48,6 @@ import javax.swing.JOptionPane;
 import javax.swing.ProgressMonitor;
 import javax.swing.SwingUtilities;
 import java.io.File;
-import java.io.IOException;
 import java.util.ArrayList;
 
 /**
@@ -369,7 +368,7 @@ class InferenceHandler {
             new Thread(() -> {
                 try {
                     new DESInference(probNet, simulationProgressMonitor);
-                } catch (IOException | OpenMarkovException e) {
+                } catch (OpenMarkovException e) {
                     throw new UnrecoverableException(e);
                 }
             }).start();

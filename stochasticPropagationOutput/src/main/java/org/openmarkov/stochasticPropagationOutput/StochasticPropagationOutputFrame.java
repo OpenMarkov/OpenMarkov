@@ -213,12 +213,33 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
     } // end of actionPerformed
     
     /**
+     * Returns the number of samples that {@code written} stands for.
+     *
+     * @throws UnrecoverableException if it is not a whole number of 1 or more; its cause says it to the user
+     */
+    @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
+    static int numberOfSamples(String written) {
+        try {
+            int number = Integer.parseInt(written.strip());
+            if (number > 0) {
+                return number;
+            }
+        } catch (NumberFormatException _) {
+            // Said below, as for a number below 1
+        }
+        throw new UnrecoverableException(new InvalidArgumentException(
+                written, StringDatabase.getUniqueInstance().getString("Dialog.NSamples"),
+                "it must be a whole number between 1 and " + Integer.MAX_VALUE));
+    }
+    
+    /**
      * Runs the chosen sampling algorithm and the Hugin algorithm with the evidence, asks for the file to save, closes
      * the dialog and writes the file in another thread. Nothing is written if the user cancels the file dialog.
      *
-     * @throws UnrecoverableException if the number of samples typed is not a whole number of 0 or more
+     * @throws UnrecoverableException if the number of samples typed is not a whole number of 1 or more
      */
     private void onActionRequest() throws IncompatibleEvidenceException, ConstraintViolatedException, NotEvaluableNetworkException.NotApplicableNetwork, NonProjectablePotentialException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
+        int sampleSize = numberOfSamples(sampleSizeNumber.getText());
         ButtonModel algorithmButton = algorithms.getSelection();
         ClusterPropagation exactAlgorithm;
         algorithmName = algorithmButton.getActionCommand();
@@ -243,13 +264,7 @@ public class StochasticPropagationOutputFrame extends JDialog implements ActionL
         exactAlgorithm.setPostResolutionEvidence(postResolutionEvidence);
         
         // Set the sample size from the GUI foreground field into the stochastic algorithm
-        int sampleSize;
-        try {
-            sampleSize = Integer.parseUnsignedInt(sampleSizeNumber.getText());
-            algorithm.setSampleSize(sampleSize);
-        } catch (NumberFormatException e) {
-            throw new UnrecoverableException(e);
-        }
+        algorithm.setSampleSize(sampleSize);
         
         // Set the stochastic algorithm to store the samples
         algorithm.setStoringSamples(true);

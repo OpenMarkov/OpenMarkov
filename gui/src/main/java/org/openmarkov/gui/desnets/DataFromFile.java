@@ -1,13 +1,16 @@
 package org.openmarkov.gui.desnets;
 
-import javax.swing.JOptionPane;
+import org.openmarkov.core.exception.InvalidArgumentException;
+import org.openmarkov.core.exception.UnrecoverableException;
+
 import java.io.IOException;
+import java.nio.charset.CharacterCodingException;
 import java.nio.file.Files;
-import java.nio.file.InvalidPathException;
+import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.regex.PatternSyntaxException;
 
 /**
  * This class deals with values from a data file. The format of the file is csv
@@ -26,11 +29,6 @@ import java.util.regex.PatternSyntaxException;
 public class DataFromFile {
     private final String CSV_SEPARATOR = ",";
     /**
-     * Data file
-     */
-     private  Path dataFilePath;
-
-    /**
      * Headers
      */
     private  String[] nodeNames;
@@ -46,36 +44,55 @@ public class DataFromFile {
 
 
     /**
-     * Reads the rows of the file {@code dataFilePath}; if it is null, there is no data.
+     * Reads the rows of the file {@code dataFilePath}; if it is null, there is no data. Blank lines are skipped.
      *
      * @param dataFilePath <code>File</code> where simulation data is stored, or null
-     * @throws IOException if the file cannot be read, after showing a message
+     * @throws UnrecoverableException if the file cannot be read or a value is missing; its cause says it to the user
      */
-    DataFromFile(Path dataFilePath) throws IOException {
+    DataFromFile(Path dataFilePath) {
         if (dataFilePath==null) return;
-        try{
-            //for Java version between 7 and 11 it should be using Paths.get
-            this.dataFilePath = dataFilePath;
-            List<String> lines = Files.readAllLines(this.dataFilePath);
+        List<String> lines = linesOf(dataFilePath);
 
-            //Header with the name of the nodes
-            nodeNames = lines.get(0).split(CSV_SEPARATOR);
+        //Header with the name of the nodes
+        nodeNames = lines.isEmpty() ? new String[0] : lines.getFirst().split(CSV_SEPARATOR);
 
-            //Data
-            data = new String[lines.size()-1][nodeNames.length];
-
-            for (int i = 0; i < data.length ; i++) {
-                data[i] = lines.get(i+1).split(CSV_SEPARATOR);
+        //Data
+        List<String[]> rows = new ArrayList<>();
+        for (int i = 1; i < lines.size(); i++) {
+            if (lines.get(i).isBlank()) {
+                continue;
             }
-
-            //FIXME catch for debugging; to be removed
-        } catch (IOException | InvalidPathException |
-                 PatternSyntaxException e) { //FIXME try-catch for debugging; to be removed
-
-            JOptionPane.showMessageDialog(null, "desResultsExcelWriter exception");
-            e.printStackTrace();
-            throw e;
+            String[] values = lines.get(i).split(CSV_SEPARATOR, -1);
+            for (int j = 0; j < nodeNames.length; j++) {
+                if (j >= values.length || values[j].isBlank()) {
+                    throw wrongFile(dataFilePath, "has no value for «" + nodeNames[j] + "» in line " + (i + 1) + ".");
+                }
+            }
+            rows.add(values);
         }
+        if (rows.isEmpty()) {
+            throw wrongFile(dataFilePath, "has no data: it must have a line with the names of the nodes and,"
+                    + " below, at least one line with their values.");
+        }
+        data = rows.toArray(String[][]::new);
+    }
+
+    @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
+    private static List<String> linesOf(Path dataFilePath) {
+        try {
+            return Files.readAllLines(dataFilePath);
+        } catch (NoSuchFileException e) {
+            throw wrongFile(dataFilePath, "does not exist.");
+        } catch (CharacterCodingException e) {
+            throw wrongFile(dataFilePath, "is not a text file in the encoding UTF-8.");
+        } catch (IOException e) {
+            throw wrongFile(dataFilePath, "cannot be read: " + e.getMessage());
+        }
+    }
+
+    private static UnrecoverableException wrongFile(Path dataFilePath, String whatHappens) {
+        return new UnrecoverableException(new InvalidArgumentException(
+                "The file of data for the simulation, " + dataFilePath + ", " + whatHappens));
     }
 
     /**
