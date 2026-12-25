@@ -27,6 +27,7 @@ import java.util.TreeSet;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -52,6 +53,8 @@ public class UndoRestoresTheNetworkTest {
         String before = write(net, "before");
         edit.executeEdit();
         String after = write(net, "after");
+        assertFalse(differences(before, after).isEmpty(),
+                    testCase + ": the edit leaves the file as it was, so this case checks nothing");
 
         net.getPNESupport().undo();
         assertSameNetwork(before, write(net, "undone"), testCase + ": undoing did not restore the network");

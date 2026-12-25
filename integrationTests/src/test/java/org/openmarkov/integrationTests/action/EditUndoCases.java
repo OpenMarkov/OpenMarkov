@@ -61,6 +61,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.constraint.OnlyDiscreteVariables;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
@@ -216,9 +217,9 @@ final class EditUndoCases {
         cases.add(passes(RelevanceEdit.class, "changing the relevance",
                 () -> new RelevanceEdit(bayesianNetwork().getNode("A"), 7.0)));
         cases.add(passes(UnitEdit.class, "changing the unit",
-                () -> new UnitEdit(bayesianNetwork().getNode("A"), "kilogram")));
+                () -> new UnitEdit(influenceDiagram().getNode("U"), "kilogram")));
         cases.add(passes(PrecisionEdit.class, "changing the precision",
-                () -> new PrecisionEdit(bayesianNetwork().getNode("A"), 0.5)));
+                () -> new PrecisionEdit(influenceDiagram().getNode("U"), 0.5)));
         cases.add(passes(TimeSliceEdit.class, "putting the node in a time slice",
                 () -> new TimeSliceEdit(bayesianNetwork().getNode("A"), 1)));
         cases.add(passes(NodeAlwaysObservedEdit.class, "marking the node as always observed",
@@ -300,14 +301,22 @@ final class EditUndoCases {
         cases.add(passes(ChangeNetworkTypeEdit.class, "turning a temporal network into a multiagent one",
                 () -> new ChangeNetworkTypeEdit(temporalNetwork(), DECPOMDPType.getUniqueInstance())));
         cases.add(passes(CycleLengthEdit.class, "changing the length of the cycle",
-                () -> new CycleLengthEdit(bayesianNetwork(), new CycleLength(CycleLength.Unit.MONTH, 3))));
-        cases.add(passes(TemporalOptionsEdit.class, "changing the temporal options",
-                () -> new TemporalOptionsEdit(bayesianNetwork(), new TemporalOptions())));
-        cases.add(passes(MonteCarloOptionsEdit.class, "changing the simulation options",
-                () -> new MonteCarloOptionsEdit(bayesianNetwork(), new MonteCarloOptions())));
-        cases.add(passes(MulticriteriaEdit.class, "changing the criteria of the network",
-                () -> new MulticriteriaEdit(influenceDiagram(), List.of(new Criterion("cost")),
-                        new MulticriteriaOptions())));
+                () -> new CycleLengthEdit(temporalNetwork(), new CycleLength(CycleLength.Unit.MONTH, 3))));
+        cases.add(passes(TemporalOptionsEdit.class, "changing the temporal options", () -> {
+            TemporalOptions options = new TemporalOptions();
+            options.setHorizon(30);
+            return new TemporalOptionsEdit(temporalNetwork(), options);
+        }));
+        cases.add(passes(MonteCarloOptionsEdit.class, "changing the simulation options", () -> {
+            MonteCarloOptions options = new MonteCarloOptions();
+            options.setNumSimulations(7);
+            return new MonteCarloOptionsEdit(eventNetwork(false, false), options);
+        }));
+        cases.add(passes(MulticriteriaEdit.class, "changing the criteria of the network", () -> {
+            MulticriteriaOptions options = new MulticriteriaOptions();
+            options.setMainUnit("euro");
+            return new MulticriteriaEdit(influenceDiagram(), List.of(new Criterion("cost")), options);
+        }));
         cases.add(passes(DecisionCriteriaEdit.class, "adding a decision criterion",
                          () -> new DecisionCriteriaEdit(influenceDiagram(), StateAction.ADD, new Criterion("new decision criteria"), "new decision criteria")));
         cases.add(passes(DecisionCriteriaEdit.class, "renaming a decision criterion", () -> {
@@ -323,9 +332,10 @@ final class EditUndoCases {
 
         // Constraints of the network
         cases.add(passes(RemoveConstraintEdit.class, "removing a constraint", () -> {
-            ProbNet net = bayesianNetwork();
-            net.addConstraint(new OnlyDiscreteVariables());
-            return new RemoveConstraintEdit(net, net.getConstraints().getLast());
+            ProbNet net = eventNetwork(false, false);
+            OnlyAtemporalVariables constraint = new OnlyAtemporalVariables();
+            net.addConstraint(constraint);
+            return new RemoveConstraintEdit(net, constraint);
         }));
         cases.add(passes(VariableTypeConstraintEdit.class, "changing the constraint on the type of variable",
                 () -> new VariableTypeConstraintEdit(bayesianNetwork(), new OnlyDiscreteVariables())));
