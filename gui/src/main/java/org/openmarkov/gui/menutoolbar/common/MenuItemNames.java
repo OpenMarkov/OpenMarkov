@@ -337,21 +337,6 @@ public class MenuItemNames {
     public static final String VIEW_GO_PREVIOUS_TAB = VIEW_MENU + ".GoPreviousTab";
 
 	/**
-	 * String database token for the item 'View - Nodes'.
-	 */
-	public static final String VIEW_NODES_MENU = VIEW_MENU + ".Nodes";
-
-	/**
-	 * String database token for the item 'View - Nodes - By name'.
-	 */
-	public static final String VIEW_NODES_BYNAME_MENUITEM = VIEW_NODES_MENU + ".ByName";
-
-	/**
-	 * String database token for the item 'View - Nodes - By title'.
-	 */
-	public static final String VIEW_NODES_BYTITLE_MENUITEM = VIEW_NODES_MENU + ".ByTitle";
-
-	/**
 	 * String database token for the item 'View - ZoomManager'.
 	 */
 	public static final String VIEW_ZOOM_MENU = VIEW_MENU + ".ZoomManager";

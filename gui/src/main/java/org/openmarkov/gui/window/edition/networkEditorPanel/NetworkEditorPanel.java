@@ -262,17 +262,6 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         return this.currentHeight;
     }
 
-    /**
-     * Records in every node whether it must show its title (true) or its name (false),
-     * and resizes and repaints the panel.
-     *
-     * @param value new value of the presentation mode of the foreground of the nodes.
-     */
-    public void setByTitle(boolean value) {
-        this.visualNetwork.setByTitle(value);
-        this.readjustAndRepaint();
-    }
-
     @Override
     protected void doPaint(Graphics2D graphics2D) {
         if (this.networkIsChanging) {
@@ -1211,16 +1200,6 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
      */
     public void removeSelectedObjects() {
         this.getVisualNetwork().removeSelectedObjects();
-    }
-
-    /**
-     * Returns the presentation mode of the foreground of the nodes.
-     *
-     * @return true if the nodes must show their titles; false if they must show
-     * their names.
-     */
-    public boolean getByTitle() {
-        return this.getVisualNetwork().getByTitle();
     }
 
     /**

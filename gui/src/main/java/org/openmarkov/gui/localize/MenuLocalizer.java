@@ -9,6 +9,8 @@ package org.openmarkov.gui.localize;
 
 import org.openmarkov.core.localize.StringDatabase;
 
+import javax.swing.AbstractButton;
+
 /**
  * Wrapper class for GUI localization
  *
@@ -43,13 +45,16 @@ public class MenuLocalizer {
 	}
 
 	/**
-	 * Returns the mnemonic character string for a menu item.
+	 * Gives a menu item the letter that the string database has for it, or none if it has no letter there.
 	 *
+	 * @param item     the menu item
 	 * @param stringId the resource identifier for the menu item (without the mnemonic suffix)
-	 * @return the mnemonic string (typically a single character)
 	 */
-	public static String getMnemonic(String stringId) {
-        return StringDatabase.getUniqueInstance().getString(stringId + MNEMONIC_SUFFIX);
+	public static void setMnemonic(AbstractButton item, String stringId) {
+        String mnemonic = StringDatabase.getUniqueInstance().getNullableString(stringId + MNEMONIC_SUFFIX);
+        if (mnemonic != null) {
+            item.setMnemonic(mnemonic.charAt(0));
+        }
 	}
 
 }

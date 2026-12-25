@@ -58,13 +58,6 @@ public class VisualNetwork implements PNEditListener {
     private final NetworkEditorPanel networkEditorPanel;
     
     /**
-     * This variable indicates if nodes must be drawn by title.
-     */
-    // TODO este valor debe asignarse usando las preferencias de usuario de
-    // visualización de redes
-    private boolean byTitle = false;
-    
-    /**
      * List of visual nodes.
      */
     private List<VisualNode> visualNodes = new ArrayList<VisualNode>();
@@ -207,7 +200,6 @@ public class VisualNetwork implements PNEditListener {
         for (Node node : nodesToAdd) {
             VisualNode visualNode = createVisualNode(node);
             this.visualNodes.add(visualNode);
-            visualNode.setByTitle(this.byTitle);
         }
         List<Link<Node>> links = this.probNet.getLinks();
         List<VisualLink> vLinksToDelete = new ArrayList<VisualLink>();
@@ -254,30 +246,6 @@ public class VisualNetwork implements PNEditListener {
                 return true;
         
         return false;
-    }
-    
-    /**
-     * Returns whether the nodes are set to show their title instead of their name.
-     */
-    public boolean getByTitle() {
-        return this.byTitle;
-    }
-    
-    /**
-     * Sets, here and in every visual node, whether the nodes are to show their title instead of their
-     * name. Painting does not read this value: the nodes always show their name.
-     *
-     * @param value true for the title, false for the name.
-     */
-    public void setByTitle(boolean value) {
-        
-        if (this.byTitle != value) {
-            this.byTitle = value;
-        }
-        for (VisualNode node : this.visualNodes) {
-            node.setByTitle(value);
-        }
-        
     }
     
     /**

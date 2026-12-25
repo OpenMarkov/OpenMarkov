@@ -69,15 +69,6 @@ class EditAndViewHandler {
         networkPanel.setBaseTool(newEditionMode);
     }
 
-    // ── View: by title / by name ──────────────────────────────────
-
-    void activateByTitle(NetworkEditorPanel actualNetwork, boolean byTitle) {
-        if (actualNetwork.getByTitle() != byTitle) {
-            actualNetwork.setByTitle(byTitle);
-            mainPanel.getMainPanelMenuAssistant().refresh();
-        }
-    }
-
     // ── Zoom ──────────────────────────────────────────────────────
 
     void incrementZoom(EditorPanel panel) {

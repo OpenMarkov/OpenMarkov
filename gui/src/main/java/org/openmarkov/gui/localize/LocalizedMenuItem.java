@@ -21,7 +21,7 @@ import javax.swing.KeyStroke;
     public LocalizedMenuItem(String name) {
         this.setName(name);
         this.setText(MenuLocalizer.getLabel(name));
-        this.setMnemonic(MenuLocalizer.getMnemonic(name).charAt(0));
+        MenuLocalizer.setMnemonic(this, name);
     }
     
     /**

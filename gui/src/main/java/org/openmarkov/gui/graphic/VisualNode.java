@@ -118,12 +118,6 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
     //     (esto no pasa en el caso del preResol.)
     
     /**
-     * Whether the node is to show its title instead of its name. Painting does not read it: the node
-     * always shows its name.
-     */
-    private boolean byTitle = false;
-    
-    /**
      * X coordinate where the node is drawn, at the left border of its bounds. While the node is being
      * moved, it differs from the coordinate stored in the node.
      */
@@ -296,17 +290,6 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
      */
     public void setInnerBox(InnerBox innerBox) {
         this.innerBox = innerBox;
-    }
-    
-    /**
-     * Sets whether the node is to show its title instead of its name. Painting does
-     * not read this value: the node always shows its name.
-     *
-     * @param newByTitle true if the title of the node will be shown; false if the name
-     *                   will be shown.
-     */
-    public void setByTitle(boolean newByTitle) {
-        this.byTitle = newByTitle;
     }
     
     /**

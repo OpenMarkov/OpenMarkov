@@ -205,15 +205,6 @@
         <MessageWindow value="Message window">
             <Mnemonic value="m"/>
         </MessageWindow>
-        <Nodes value="Nodes">
-            <ByTitle value="By title">
-                <Mnemonic value="t"/>
-            </ByTitle>
-            <Mnemonic value="n"/>
-            <ByName value="By name">
-                <Mnemonic value="n"/>
-            </ByName>
-        </Nodes>
         <Mnemonic value="v"/>
     </View>
     <Help value="Help">
@@ -232,11 +223,15 @@
         <ExpandNext value="Expand next level">
             <Mnemonic value="n"/>
         </ExpandNext>
-        <CollapsePrevious value="Collapse previous level"/>
+        <CollapsePrevious value="Collapse previous level">
+            <Mnemonic value="p"/>
+        </CollapsePrevious>
         <ExpandAll value="Expand all levels">
             <Mnemonic value="a"/>
         </ExpandAll>
-        <CollapseAll value="Collapse all"/>
+        <CollapseAll value="Collapse all">
+            <Mnemonic value="c"/>
+        </CollapseAll>
         <ExpandElement value="Expand">
             <Mnemonic value="n"/>
         </ExpandElement>

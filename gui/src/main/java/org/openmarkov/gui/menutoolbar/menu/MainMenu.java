@@ -110,7 +110,6 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
     private final ActionListener listener;
     
     private final ButtonGroup groupEditOptions = new ButtonGroup();
-    private final ButtonGroup groupByNameByTitle = new ButtonGroup();
     
     private JMenu fileMenu;
     private JMenu editMenu;
@@ -118,7 +117,6 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
     private JMenu inferenceMenu;
     private @Nullable JMenu toolsMenu;
     private JMenu helpMenu;
-    private JMenu viewNodesMenu;
     
     public MainMenu(MainPanel mainPanel, ActionListener newListener) {
         this.mainPanel = mainPanel;
@@ -286,10 +284,6 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
         createItem(MenuItemNames.INFERENCE_CONTRACT_NODE_MENUITEM, ActionCommands.NODE_CONTRACTION);
         createItem(MenuItemNames.INFERENCE_REMOVE_ALL_FINDINGS_MENUITEM, ActionCommands.NODE_REMOVE_ALL_FINDINGS);
         
-        // View
-        createCheckBox(MenuItemNames.VIEW_NODES_BYNAME_MENUITEM, ActionCommands.BYNAME_NODES, null, this.groupByNameByTitle);
-        createCheckBox(MenuItemNames.VIEW_NODES_BYTITLE_MENUITEM, ActionCommands.BYTITLE_NODES, null, this.groupByNameByTitle);
-        
         // Help
         createItem(MenuItemNames.HELP_SHORTCUTS_MENUITEM, ActionCommands.HELP_SHORTCUTS);
         createItem(MenuItemNames.HELP_ABOUT_MENUITEM, ActionCommands.HELP_ABOUT);
@@ -366,7 +360,7 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
             this.viewMenu = new JMenu();
             this.viewMenu.setName(MenuItemNames.VIEW_MENU);
             this.viewMenu.setText(MenuLocalizer.getLabel(MenuItemNames.VIEW_MENU));
-            this.viewMenu.setMnemonic(MenuLocalizer.getMnemonic(MenuItemNames.VIEW_MENU).charAt(0));
+            MenuLocalizer.setMnemonic(this.viewMenu, MenuItemNames.VIEW_MENU);
             
             LocalizedMenuItem goNextTab = new LocalizedMenuItem(MenuItemNames.VIEW_GO_NEXT_TAB, null,
                                                                 null, MainMenu.ctrlShift(KeyEvent.VK_RIGHT));
@@ -734,7 +728,6 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
         if (cmd == ActionCommands.CHANGE_WORKING_MODE || cmd == ActionCommands.CHANGE_TO_INFERENCE_MODE) {
             return this.items.get(ActionCommands.CHANGE_TO_EDITION_MODE);
         }
-        if (cmd == ActionCommands.NODES) return this.viewNodesMenu;
         return this.items.containsKey(cmd) ? this.items.get(cmd) : this.toolItems.get(cmd);
     }
     
@@ -787,7 +780,7 @@ public class MainMenu extends JMenuBar implements MenuToolBarBasic {
         var menu = new JMenu();
         menu.setName(menuItemName);
         menu.setText(MenuLocalizer.getLabel(menuItemName));
-        menu.setMnemonic(MenuLocalizer.getMnemonic(menuItemName).charAt(0));
+        MenuLocalizer.setMnemonic(menu, menuItemName);
         return menu;
     }
     

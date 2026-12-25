@@ -248,8 +248,6 @@ public class MainPanelListenerAssistant extends WindowAdapter
         onNetwork(ActionCommands.TEMPORAL_EVOLUTION_ACTION, NetworkEditorPanel::temporalEvolution);
         
         // ── View ──────────────────────────────────────────
-        onNetwork(ActionCommands.BYTITLE_NODES, network -> editAndViewHandler.activateByTitle(network, true));
-        onNetwork(ActionCommands.BYNAME_NODES, network -> editAndViewHandler.activateByTitle(network, false));
         commands.put(ActionCommands.ZOOM_IN, (situation, event) -> {
             if (situation.editor() != null) {
                 editAndViewHandler.incrementZoom(situation.editor());

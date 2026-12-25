@@ -28,7 +28,7 @@ import javax.swing.*;
 		this.setName(name);
 		this.setText(MenuLocalizer.getLabel(name));
 		if (useMnemonic) {
-			this.setMnemonic(MenuLocalizer.getMnemonic(name).charAt(0));
+			MenuLocalizer.setMnemonic(this, name);
 		}
 		this.setActionCommand(actionCommand);
 	}

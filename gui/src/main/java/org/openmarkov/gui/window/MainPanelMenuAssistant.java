@@ -118,10 +118,6 @@ public class MainPanelMenuAssistant extends MenuAssistant implements SelectionLi
 
         this.mainPanel.changeWorkingModeButton(situation.workingMode());
         this.mainPanel.getStandardToolBar().getDecisionTreeButton().setSelected(false);
-        if (situation.hasNetwork()) {
-            setOptionSelected(situation.network().getByTitle() ? ActionCommands.BYTITLE_NODES
-                                      : ActionCommands.BYNAME_NODES, true);
-        }
     }
 
     @Override public void objectsSelected() {
