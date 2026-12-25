@@ -14,10 +14,10 @@ Fecha del plan: 25 de diciembre de 2026. Punto de partida: commit `7012582f` de 
 |---|---|---|---|
 | F0 | Sonda de decisiones (red de seguridad) | sin empezar | |
 | F1 | `ModelNetworkConstraint` deja de nombrar ediciones | sin empezar | |
-| F2 | Inversión y orientación como tipos de cambio (**decisión de Manuel**) | sin decidir | |
+| F2 | Inversión y orientación como tipos de cambio (**decisión de Manuel; recomendar Fable**) | sin decidir | |
 | F3 | `ConstraintChecker` sale del paquete de las ediciones; prueba que vigila la dependencia | sin empezar | |
-| F4 | Un solo criterio para «lo que la edición rompe» al comprobar la red entera (**hay que reproducir antes**) | sin empezar | |
-| F5 | Prueba que compara la pregunta previa con la red entera | sin empezar | |
+| F4 | Un solo criterio para «lo que la edición rompe» al comprobar la red entera (**hay que reproducir antes; recomendar Fable**) | sin empezar | |
+| F5 | Prueba que compara la pregunta previa con la red entera (**recomendar Fable**) | sin empezar | |
 | F6 | Limpieza de métodos de consulta que ya nadie usa | sin empezar | |
 
 Al terminar una fase: marca la fila, anota el commit y, si algo salió distinto de lo previsto, añade una
@@ -58,9 +58,13 @@ este plan; si algo de aquí contradice a `CLAUDE.md`, gana `CLAUDE.md`.
     la fase cambia a propósito (por ejemplo, el nombre de un método), y se dice en la explicación.
 11. **Si algo de la sección «Parar si…» de una fase ocurre, para y cuéntaselo a Manuel.** No busques un
     rodeo.
-12. **Quién lo hace.** La memoria del proyecto dice que los cambios en ediciones y restricciones los hacía
-    Fable. Manuel dijo el 25-12-2026 que este plan puede ejecutarlo Opus. Si la sesión es de otro modelo,
-    pregunta antes.
+12. **Quién lo hace.** Manuel decidió el 25-12-2026 que este plan lo ejecute Opus, salvo las fases 2, 4
+    y 5, que piden más criterio que mecánica. **Si la sesión no es de Fable (`claude-fable-5-2`), al
+    llegar a F2, F4 o F5 no empieces: recomienda a Manuel pasar a Fable para esa fase** (con `/model
+    fable`) y dile en una línea por qué (el motivo está al principio de cada una de esas fases). Si
+    Manuel contesta que sigas con el modelo actual, sigue, y enséñale el cambio completo antes del
+    commit. Las fases 0, 1, 3 y 6 las hace cualquiera de los dos modelos. Si la sesión es de un modelo
+    distinto de Opus y de Fable, pregunta antes de empezar cualquier fase.
 
 ---
 
@@ -229,6 +233,10 @@ restricción importa una clase de edición. Se sustituye por un método que reci
 
 ## 5. Fase 2 — Inversión y orientación como tipos de cambio (decisión de Manuel)
 
+> **Modelo.** Si la sesión no es de Fable, recomienda a Manuel pasar a Fable antes de empezar (regla 12).
+> Motivo: es la única fase que toca la puerta común de todas las ediciones (`PNEdit.checkConstraints`) y
+> depende del orden en que se comprueban las cosas.
+
 Esta fase **no se empieza sin que Manuel elija** entre hacerla o dejar las tres ediciones como están.
 Preséntale este resumen.
 
@@ -378,6 +386,10 @@ una prueba lo vigila.
 
 ## 7. Fase 4 — Un solo criterio para «lo que la edición rompe» (reproducir antes de proponer)
 
+> **Modelo.** Si la sesión no es de Fable, recomienda a Manuel pasar a Fable antes de empezar (regla 12).
+> Motivo: hay que decidir si un usuario llega de verdad al defecto, y es fácil dar por reproducido algo
+> que no lo está, o al revés.
+
 **La sospecha.** Cuatro ediciones comprueban la red entera y descuentan lo que la red ya incumplía antes,
 con dos criterios distintos:
 
@@ -416,6 +428,10 @@ llega.
 ## 8. Fases 5 y 6
 
 ### Fase 5 — Prueba que compara la pregunta previa con la red entera
+
+> **Modelo.** Si la sesión no es de Fable, recomienda a Manuel pasar a Fable antes de empezar (regla 12).
+> Motivo: la prueba sacará una lista de casos y hay que distinguir un defecto real de un caso que la
+> propia prueba construye mal.
 
 **Para qué.** Las dos pruebas del olvido saben si una edición declara *algo* y si una restricción mira
 *algo*; no saben si a un cambio lo miran todas las restricciones que deberían. Esta prueba ataca ese
@@ -493,6 +509,7 @@ Una línea por hecho relevante: fecha, fase, qué pasó. Aquí van también los 
 tocados.
 
 - 2026-12-25 · Plan escrito. Punto de partida `7012582f`.
+- 2026-12-25 · Manuel decide: lo ejecuta Opus; en F2, F4 y F5, Opus recomienda pasar a Fable (regla 12).
 - 2026-12-25 · `0_miscellaneous/docs/diseno-checkedit/diseno-checkedit.tex` (el documento del paso anterior,
   `checkEdit`) lleva al principio una nota que remite al diseño actual y a este plan. No hay que ponerlo al
   día en cada fase: el documento que se mantiene es `diseno-cambios-de-red.tex`.
