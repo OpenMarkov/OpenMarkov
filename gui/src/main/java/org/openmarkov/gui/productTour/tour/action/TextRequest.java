@@ -28,7 +28,7 @@ public class TextRequest {
     public TextRequest(@NotNull JTextComponent component, String defaultText, Predicate<JTextComponent> validWhen) {
         this.component = component;
         
-        this.at = (ignored)-> component.getBounds();
+        this.at = TourEffects::whole;
         this.defaultText = defaultText;
         this.validWhen = validWhen;
     }

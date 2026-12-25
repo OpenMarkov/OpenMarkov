@@ -36,7 +36,7 @@ public class TestActionRequester extends ActionRequester {
                 .enterText(textRequest.getDefaultText());
     }
     
-    @Override protected void click(@NotNull ClickRequest clickRequest) {
+    @Override protected void click(@NotNull ClickRequest clickRequest, @NotNull Runnable done) {
         while (true) {
             try {
                 var component = clickRequest.getComponent();
@@ -64,7 +64,7 @@ public class TestActionRequester extends ActionRequester {
                         robot.releaseMouse(MouseButton.LEFT_BUTTON);
                         if (component instanceof JMenuItem jMenuItem) {
                             jMenuItem.doClick();
-                            this.semaphore.release();
+                            done.run();
                         }
                     }
                     case DOUBLE_CLICK -> {

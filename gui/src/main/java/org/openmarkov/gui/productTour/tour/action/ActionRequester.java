@@ -20,6 +20,7 @@ import java.util.List;
 import java.util.concurrent.Semaphore;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.function.Consumer;
 import java.util.function.Predicate;
 
 /**
@@ -32,24 +33,20 @@ public abstract class ActionRequester {
     
     protected final Tour tour;
     
-    /**
-     * Released when the requested action is done, which ends the wait; each request creates a new one.
-     */
-    protected Semaphore semaphore;
-    
     protected ActionRequester(Tour tour) {
         this.tour = tour;
         
     }
     
-    private void request(List<TourEffects.TourEffect> tourEffects, Runnable action) {
+    /** Runs {@code action}, which sets up the request, and waits until the semaphore that it receives is released. */
+    private void request(List<TourEffects.TourEffect> tourEffects, Consumer<Semaphore> action) {
         var previousOverrideInputs = this.tour.getAllOverrideInputs();
         this.tour.applyEffects(tourEffects);
-        this.semaphore = new Semaphore(0);
-        action.run();
+        Semaphore done = new Semaphore(0);
+        action.accept(done);
         try {
             this.tour.repaintWindows();
-            this.semaphore.acquire();
+            done.acquire();
         } catch (InterruptedException e) {
             throw new UnreachableException(e);
         }
@@ -75,7 +72,7 @@ public abstract class ActionRequester {
         effects.add(new TourEffects.SkipBackgroundOnComponent(textRequest.getComponent()));
         effects.add(new TourEffects.DrawBorderOn(Color.GREEN, textRequest.getComponent()));
         Collections.addAll(effects, configUI);
-        this.request(effects, () -> {
+        this.request(effects, done -> {
                          ComponentUtilities.parentsWithSelfUpToWindow(textRequest.getComponent())
                                            .forEach(component -> {
                                                this.tour.addOverrideInput(PredefinedOverrideInputs.allowHover(component));
@@ -86,7 +83,7 @@ public abstract class ActionRequester {
                                                             .allowProcessKeyEventWhen((keyEvent, component) -> true)
                                                             .afterProcessingKeyEvent(((keyEvent, component) -> {
                                                                 if (textRequest.getValidWhen().test(textRequest.getComponent())) {
-                                                                    this.semaphore.release();
+                                                                    done.release();
                                                                 }
                                                             })));
                          this.text(textRequest);
@@ -122,7 +119,7 @@ public abstract class ActionRequester {
         }
         Collections.addAll(effects, configUI);
         
-        this.request(effects, () -> {
+        this.request(effects, done -> {
                          ComponentUtilities.parentsWithSelfUpToWindow(clickRequest.getComponent())
                                            .forEach(component -> {
                                                this.tour.addOverrideInput(PredefinedOverrideInputs.allowHover(component));
@@ -136,14 +133,14 @@ public abstract class ActionRequester {
                                          case DOUBLE_CLICK, DOUBLE_RIGHT_CLICK -> true;
                                      };
                                      if (mouseEvent.getClickCount() == 2 && isDoubleClickRequested) {
-                                         this.semaphore.release();
+                                         done.release();
                                      }
                                  }
                                  case MouseEvent.MOUSE_EXITED -> isSelected.set(false);
-                                 case MouseEvent.MOUSE_CLICKED -> this.semaphore.release();
+                                 case MouseEvent.MOUSE_CLICKED -> done.release();
                                  case MouseEvent.MOUSE_RELEASED -> {
                                      if (isSelected.get()) {
-                                         this.semaphore.release();
+                                         done.release();
                                      }
                                  }
                              }
@@ -167,15 +164,17 @@ public abstract class ActionRequester {
                              case AFTER_LISTENERS -> actionExecutor.afterProcessingMouseEvent(inputProcessor);
                          };
                          this.tour.addOverrideInput(actionExecutor);
-                         this.click(clickRequest);
+                         this.click(clickRequest, done::release);
                      }
         );
     }
     
     /**
      * Called once a click request is set up, just before waiting for the user.
+     *
+     * @param done ends the wait, for who makes the click without sending the component the events of the mouse
      */
-    protected abstract void click(@NotNull ClickRequest clickRequest);
+    protected abstract void click(@NotNull ClickRequest clickRequest, @NotNull Runnable done);
     
     /**
      * Shows the contents in a message with a Continue button, placed with respect to the component, or to the active
@@ -183,12 +182,12 @@ public abstract class ActionRequester {
      * effects are applied meanwhile.
      */
     public void requestPopInfo(Component component, String contents, MessagePlacement placement, TourEffects.TourEffect... configUI) {
-        var message = new TourEffects.ShowMessage(component == null ? this.tour.getActiveWindow() : component, contents, placement, component1 -> component1.getBounds(),
+        var message = new TourEffects.ShowMessage(component == null ? this.tour.getActiveWindow() : component, contents, placement, TourEffects::whole,
                                                   new AtomicReference<>(null), true,
                                                   new AtomicReference<>(null), new AtomicReference<>(null));
         this.tour.applyEffects(message);
-        this.request(Arrays.asList(configUI), () -> {
-            message.onClicksContinueButton().set(() -> semaphore.release());
+        this.request(Arrays.asList(configUI), done -> {
+            message.onClicksContinueButton().set(done::release);
             this.doMessage(message);
         });
         this.tour.removeEffects(message);

@@ -1,5 +1,7 @@
 package org.openmarkov.gui.inputTracing;
 
+import org.jetbrains.annotations.Nullable;
+
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JFrame;
@@ -55,6 +57,7 @@ public class GlobalInputTracker {
      */
     static final Map<Integer, Integer> LET_GO_BY_THE_FOCUS = Collections.synchronizedMap(new HashMap<>());
     static MouseWheel currentMouseWheelState = MouseWheel.NONE;
+    private static @Nullable MouseEvent lastMouseEvent;
     
     // Timer to reset wheel state to NONE
     private static Timer wheelReleaseTimer;
@@ -102,7 +105,7 @@ public class GlobalInputTracker {
                     }
                     GlobalInputTracker.updateState("Global listener - Wheel DOWN", wheelEvent);
                 }
-            } else if (event instanceof MouseEvent mouseEvent) {
+            } else if (event instanceof MouseEvent mouseEvent && !GlobalInputTracker.isSentOn(mouseEvent)) {
                 int button = mouseEvent.getButton();
                 switch (mouseEvent.getID()) {
                     case MouseEvent.MOUSE_PRESSED -> {
@@ -139,6 +142,17 @@ public class GlobalInputTracker {
         });
     }
 
+    /**
+     * Returns whether the event is the last one again, sent on to another component, as the layer that a product tour
+     * puts over the window does; it keeps the kind, the button and the instant of the first.
+     */
+    private static boolean isSentOn(MouseEvent event) {
+        MouseEvent last = GlobalInputTracker.lastMouseEvent;
+        GlobalInputTracker.lastMouseEvent = event;
+        return last != null && last.getID() == event.getID() && last.getButton() == event.getButton()
+                && last.getWhen() == event.getWhen() && last.getComponent() != event.getComponent();
+    }
+    
     /** Records that {@code button} is held down with {@code clicks} clicks. */
     static void pressed(int button, int clicks, InputEvent event) {
         GlobalInputTracker.LET_GO_BY_THE_FOCUS.remove(button);

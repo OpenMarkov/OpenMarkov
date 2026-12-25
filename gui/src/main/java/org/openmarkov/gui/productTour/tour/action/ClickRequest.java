@@ -16,8 +16,7 @@ import java.util.function.Supplier;
 /**
  * A click that a tour asks the user for: on which component and in which area of it, of which kind, with which
  * message, and whether the tour reacts to it before or after the component's own listeners. It is built with chained
- * calls; by default it is a single left click in the area given by the component's {@code getBounds()}, handled after
- * the listeners.
+ * calls; by default it is a single left click anywhere on the component, handled after the listeners.
  */
 public class ClickRequest {
     
@@ -32,7 +31,7 @@ public class ClickRequest {
     private ClickRequest(@NotNull Component component) {
         this.component = component;
         this.clickKind = ClickKind.CLICK;
-        this.at = (ignored)-> component.getBounds();
+        this.at = TourEffects::whole;
         this.atWasManuallySet = false;
         this.reactionMode=ReactionMode.AFTER_LISTENERS;
     }

@@ -22,6 +22,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Optional;
+import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Predicate;
 import java.util.stream.Stream;
 
@@ -38,7 +39,7 @@ public abstract class Tour {
     
     private final @NotNull List<@NotNull OverrideInput> overrideInput;
     
-    private static final long MAX_TIME_TO_SEARCH_COMPONENTS = 1000;
+    private static final long MAX_TIME_TO_SEARCH_COMPONENTS = 10_000;
     
     private static final int MAX_RETRIES_TO_SEARCH_COMPONENTS = 1000;
     
@@ -49,9 +50,10 @@ public abstract class Tour {
     
     public Tour(@NotNull String name) {
         this.name = name;
-        this.openWindows = Collections.synchronizedList(new ArrayList<>());
-        this.overrideInput = Collections.synchronizedList(new ArrayList<>());
-        this.effects = Collections.synchronizedList(new ArrayList<>());
+        // The thread of the tour changes these lists while that of the interface goes through them
+        this.openWindows = new CopyOnWriteArrayList<>();
+        this.overrideInput = new CopyOnWriteArrayList<>();
+        this.effects = new CopyOnWriteArrayList<>();
         this.deniedEffects = Lazy.of(() -> Collections.synchronizedList(this.effects.stream()
                                                                                     .filter(TourEffects.Deny.class::isInstance)
                                                                                     .map(TourEffects.Deny.class::cast)
@@ -134,7 +136,7 @@ public abstract class Tour {
     /**
      * Returns the first component of the class that meets the predicate in the windows covered by the tour or in their
      * popup windows. It searches again until it finds one, and returns {@code null} only when it has found none after
-     * at least one second and a thousand searches.
+     * at least ten seconds and a thousand searches.
      */
     //It should always return a non null value, otherwise, something is wrong with the code of the caller, not here.
     @SuppressWarnings("DataFlowIssue")
@@ -228,12 +230,10 @@ public abstract class Tour {
      * window becomes the active one.
      */
     protected synchronized final <T extends Window & RootPaneContainer> void removeWindow(T jWindow) {
-        var iter = this.openWindows.iterator();
-        while (iter.hasNext()) {
-            var openWindow = iter.next();
+        for (var openWindow : this.openWindows) {
             if (openWindow.frame == jWindow) {
                 openWindow.frame.setGlassPane(openWindow.originalGlassPane);
-                iter.remove();
+                this.openWindows.remove(openWindow);
                 if (openWindow == this.activeWindow) {
                     this.activeWindow = this.openWindows.isEmpty() ? null : this.openWindows.getLast();
                 }

@@ -17,7 +17,7 @@ public final class UserActionRequester extends ActionRequester {
     
     }
     
-    @Override protected void click(@NotNull ClickRequest clickRequest) {
+    @Override protected void click(@NotNull ClickRequest clickRequest, @NotNull Runnable done) {
     
     }
     

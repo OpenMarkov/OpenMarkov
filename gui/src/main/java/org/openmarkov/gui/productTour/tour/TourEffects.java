@@ -91,7 +91,7 @@ public final class TourEffects {
      * that {@code componentBounds} gives for the component. With {@code hasContinueButton} the box has a Continue
      * button that runs the action in {@code onClicksContinueButton}. The glass pane stores in {@code drawnRect} and
      * {@code continueButtonRect} where it drew the box and the button. The constructors that omit them use
-     * {@link MessagePlacement#BOTTOM}, the bounds of the component and no Continue button.
+     * {@link MessagePlacement#BOTTOM}, the whole component and no Continue button.
      */
     public record ShowMessage(Component component, String message, MessagePlacement placement,
                               Function<Component, ? extends Shape> componentBounds,
@@ -110,7 +110,7 @@ public final class TourEffects {
         }
         
         public ShowMessage(Component component, String message, MessagePlacement placement) {
-            this(component, message, placement, Component::getBounds);
+            this(component, message, placement, TourEffects::whole);
         }
         
         public ShowMessage(Component component, String message, Function<Component, ? extends Shape> componentBounds) {
@@ -122,9 +122,14 @@ public final class TourEffects {
         }
         
         public ShowMessage(Component component, String message) {
-            this(component, message, MessagePlacement.BOTTOM, Component::getBounds);
+            this(component, message, MessagePlacement.BOTTOM, TourEffects::whole);
         }
         
+    }
+    
+    /** Returns the area of the whole component, in the coordinates of the component. */
+    public static Rectangle whole(Component component) {
+        return new Rectangle(component.getSize());
     }
     
     /**
