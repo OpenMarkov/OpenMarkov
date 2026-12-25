@@ -16,8 +16,8 @@ Fecha del plan: 25 de diciembre de 2026. Punto de partida: commit `7012582f` de 
 | F1 | `ModelNetworkConstraint` deja de nombrar ediciones | hecha | el que añade `isLinkOfTheModel` |
 | F2 | Inversión y orientación como tipos de cambio (**decisión de Manuel; recomendar Fable**) | hecha (Fable) | el que añade `LinkInverted` y `LinkOriented` |
 | F3 | `ConstraintChecker` sale del paquete de las ediciones; prueba que vigila la dependencia | hecha | el que añade `TheConstraintsDoNotDependOnTheEditsTest` |
-| F4 | Un solo criterio para «lo que la edición rompe» al comprobar la red entera (**hay que reproducir antes; recomendar Fable**) | sin empezar | |
-| F5 | Prueba que compara la pregunta previa con la red entera (**recomendar Fable**) | sin empezar | |
+| F4 | Un solo criterio para «lo que la edición rompe» al comprobar la red entera (**hay que reproducir antes; recomendar Fable**) | reproducido; pendiente de la decisión de Manuel | |
+| F5 | Prueba que compara la pregunta previa con la red entera (**recomendar Fable**) | hecha (2026-12-25) | seis casos conocidos en el mapa `KNOWN` |
 | F6 | Limpieza de métodos de consulta que ya nadie usa | sin empezar | |
 
 Al terminar una fase: marca la fila, anota el commit y, si algo salió distinto de lo previsto, añade una
@@ -554,3 +554,26 @@ tocados.
 - 2026-12-25 · Visto y no tocado: compilar el módulo `deployment` consulta la API de GitHub y reescribe
   `full/src/main/resources/commits_history.json`. Tras muchas compilaciones seguidas GitHub rechaza la consulta y
   la compilación falla (`API rate limit exceeded`). Con `-Dexec.skip=true` no consulta y las pruebas son las mismas.
+- 2026-12-25 · F4, paso 1 (Fable): **reproducido** por tres caminos que un usuario puede seguir. El criterio
+  «por restricción entera» es una decisión documentada (ficha del error 31, commit `9dd78b9`), no un descuido.
+  Casos, con la prueba provisional guardada fuera del proyecto: (a) aprendizaje por ascenso de colinas con
+  máximo de 2 padres, partiendo de una red modelo que ya tiene un nodo con 3: `InvertLinkEdit` deja a otro
+  nodo con 3 padres, mientras `AddLinkEdit` y `InvertLinkAndUpdatePotentialsEdit` lo rechazan; (b) pegar una
+  decisión con un hijo siempre observado en un diagrama de influencia que ya tiene otro caso así; (c) cambiar
+  a utilidad un nodo con hijos en un diagrama que ya tiene una utilidad con hijos. En (b) y (c) hace falta
+  abrir antes un fichero que ya incumple la restricción. Pendiente de Manuel: si entra en la lista de errores
+  y si se corrige (paso 4).
+- 2026-12-25 · F5 (Fable): prueba `AnAcceptedEditLeavesNoNewViolationTest` escrita; Manuel aceptó la lista de casos como conocidos (mapa `KNOWN`). El recorrido de la sonda está ahora en `EditsOnSampleNetworks`, que usan las dos;
+  la sonda da un fichero idéntico. Tarda unos 55 s. Seis clases de caso: `AddNodeEdit`→`NoDiscretizedChanceNodes`
+  (8), `AddNodeEdit`→`OnlyContinuousVariables` (2), `InvertLinkEdit`→`MaxNumParents` (31, es el caso de F4),
+  `OrientLinkEdit`→`OnlyUndirectedLinks` (48), `TimeSliceEdit`→`OnlyAtemporalVariables` (10850) y
+  `TimeSliceEdit`→`OnlyTemporalVariables` (185).
+- 2026-12-25 · F5, distinto de lo previsto: (1) solo cuenta una infracción nueva si la restricción tiene más
+  infracciones que antes, porque renombrar un nodo cambia el texto de las que ya tenía; (2) no compara la foto
+  entera al reponer, solo las infracciones: una tabla del grafo (`Graph.nodeLinks` y hermanas, que solo se usan
+  para buscar) vuelve con sus entradas en otro orden cuando ha crecido, y `changeSince` lo da por cambio; (3) no
+  ejecuta las ediciones sobre un enlace que no existe (orientar un enlace con dirección; el enlace sin
+  dirección de un nodo consigo mismo).
+- 2026-12-25 · Visto y no tocado: `ProbNet.getLink(nodo, nodo, false)` devuelve un enlace sin dirección
+  cualquiera de ese nodo. `InvertLinkAndUpdatePotentialsEdit` lanza `UnrecoverableException` si un extremo es un
+  nodo de utilidad; la ventana no lo ofrece para esos nodos.
