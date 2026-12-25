@@ -293,6 +293,22 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     }
 
     /**
+     * Closes the most recently opened sub-history and adds its edits, one by one, to the history below, where each of
+     * them can be undone. Does nothing if undo is disabled or no sub-history is open.
+     */
+    public void closeSubEditHistoryKeepingItsEdits() {
+        if (!this.withUndo || !this.editsHistoryStacker.isSubEditHistoryOpen()) {
+            return;
+        }
+        stateNow();
+        EditsHistory closed = this.editsHistoryStacker.closeSubEditHistory();
+        getCurrentEditHistory().append(closed);
+        if (closed.canUndo()) {
+            onEditChanges(closed.nextEditToUndo());
+        }
+    }
+
+    /**
      * Executes {@code edit} and closes the most recently opened sub-history. Everything that has changed in the
      * network since the sub-history was opened becomes one entry of the history below, with {@code edit} as its
      * edit, and the listeners are notified of that edit again. If {@code edit} fails, the sub-history stays open.

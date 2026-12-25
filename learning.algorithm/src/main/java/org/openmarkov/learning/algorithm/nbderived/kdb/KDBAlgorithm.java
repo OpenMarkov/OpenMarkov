@@ -92,6 +92,12 @@ public class KDBAlgorithm extends DiscriminativeAlgorithm {
     }
     
     
+    /** Undoing an edit does not give back the features taken after it, so they are remembered. */
+    @Override public Runnable rememberState() {
+        LinkedList<String> featuresNow = new LinkedList<>(domainFeatures);
+        return () -> domainFeatures = featuresNow;
+    }
+    
     @Override public LearningEditMotivation getMotivation(PNEdit edit) {
         return new ScoreEditMotivation(
                 (((BaseLinkEdit) edit).getVariableFrom()

@@ -42,7 +42,9 @@
  * <p>A dialog opens a sub-history with {@link PNESupport#openNewSubEditHistory()}. OK closes it with
  * {@link PNESupport#closeSubEditHistory()}, which leaves one entry in the history below with everything that
  * changed while the dialog was open; Cancel calls {@link PNESupport#cancelLastSubEditHistory()}, which puts the
- * network back as it was when the dialog opened, including what was written without an edit.
+ * network back as it was when the dialog opened, including what was written without an edit. A task that the user
+ * can stop also opens a sub-history; if it is not stopped, it closes it with
+ * {@link PNESupport#closeSubEditHistoryKeepingItsEdits()}, which leaves each of its edits in the history below.
  *
  * <p><img src="doc-files/sub-history.png" alt="Sequence diagram of a dialog that opens a sub-history"
  *         style="max-width:100%">

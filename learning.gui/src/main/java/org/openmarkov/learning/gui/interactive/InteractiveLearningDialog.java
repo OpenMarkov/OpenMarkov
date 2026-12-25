@@ -11,14 +11,17 @@ import org.jetbrains.annotations.Nullable;
 import org.jetbrains.annotations.UnknownNullability;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.PNEditListener;
+import org.openmarkov.core.action.base.PNESupport;
 import org.openmarkov.core.exception.CannotNormalizePotentialException;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.InferenceStoppedException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.exception.UnrecoverableException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
@@ -79,6 +82,7 @@ public class InteractiveLearningDialog extends JDialog
     private JLabel lblScore;
     private final EditProposalTable editionsTable;
     private final LearningManager learningManager;
+    private final NetworkEditorPanel networkPanel;
     private boolean onlyAllowed = true, onlyPositive = true;
     private final BlockedEditDialog blockedEditDialog;
     
@@ -86,17 +90,21 @@ public class InteractiveLearningDialog extends JDialog
      * Creates the dialog for the learning of {@code learningManager}: turns on undo in the learned network
      * and follows its edits until the dialog is closed. The dialog closes when the network of {@code networkPanel}
      * is closed.
+     *
+     * @param proposals the edits that the algorithm proposes for the network as it is (see {@link #findProposals})
      */
-    public InteractiveLearningDialog(JFrame parent, boolean modal, LearningManager learningManager, NetworkEditorPanel networkPanel) {
+    public InteractiveLearningDialog(JFrame parent, boolean modal, LearningManager learningManager,
+                                     NetworkEditorPanel networkPanel, List<LearningEditProposal> proposals) {
         super(parent, modal);
         this.learningManager = learningManager;
+        this.networkPanel = networkPanel;
         this.learningManager.getLearnedNet().getPNESupport().setWithUndo(true);
         this.learningManager.getLearnedNet().getPNESupport().addListener(this);
         editionsTable = new EditProposalTable(learningManager);
         editionsTable.addEditSelectionListener(this);
         initComponents();
         jScrollPane1.setViewportView(editionsTable);
-        updateEditionsTable(onlyAllowed, onlyPositive, learningManager.getLearningAlgorithm().getBlockedEdits());
+        showProposals(proposals);
         this.blockedEditDialog = new BlockedEditDialog(this, false, learningManager);
         ComponentUtilities
                 .findComponents(this, JButton.class, _ -> true)
@@ -216,15 +224,7 @@ public class InteractiveLearningDialog extends JDialog
         
         btnRun.setText(stringDatabase.getString("Learning.Interactive.Run"));
         btnRun.setMnemonic(KeyEvent.VK_E);
-        btnRun.addActionListener(evt -> {
-            try {
-                btnRunActionPerformed(evt);
-            } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther | NonProjectablePotentialException |
-                     CannotNormalizePotentialException | NotEvaluableNetworkException.NotApplicableNetwork |
-                     ConstraintViolatedException e) {
-                throw new UnrecoverableException(e);
-            }
-        });
+        btnRun.addActionListener(this::btnRunActionPerformed);
         btnRun.setToolTipText(stringDatabase.getString("Learning.Interactive.Run.ToolTip"));
         
         btnNextPhase.setText(stringDatabase.getString("Learning.Interactive.NextPhase"));
@@ -349,33 +349,52 @@ public class InteractiveLearningDialog extends JDialog
         updateUI();
     }//GEN-LAST:event_btnShowBlockedActionPerformed
     
-    private void btnRunActionPerformed(ActionEvent evt) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {//GEN-FIRST:event_btnRunActionPerformed
-        // The table of proposals is not needed again: the dialog closes when the learning ends
-        learningManager.getLearnedNet().getPNESupport().removeListener(this);
+    private void btnRunActionPerformed(ActionEvent evt) {//GEN-FIRST:event_btnRunActionPerformed
+        boolean stopped = false;
         try {
-            learningManager.learnFromTheCurrentState();
+            runInAnotherThread(() -> {
+                learningManager.learnFromTheCurrentState();
+                return null;
+            });
+        } catch (InferenceStoppedException e) {
+            stopped = true;
+            throw e;
         } finally {
-            dispose();
+            if (!stopped) {
+                dispose();
+            }
         }
     }//GEN-LAST:event_btnRunActionPerformed
     
     private void btnNextPhaseActionPerformed(
             ActionEvent evt) {//GEN-FIRST:event_btnNextPhaseActionPerformed
-        learningManager.getLearnedNet().getPNESupport().removeListener(this);
-        try {
+        showProposals(runInAnotherThread(() -> {
             learningManager.getLearningAlgorithm().runTillNextPhase();
             learningManager.runParametricLearning();
-            updateEditionsTable(onlyAllowed, onlyPositive, learningManager.getLearningAlgorithm().getBlockedEdits());
-        } catch (IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther | NonProjectablePotentialException |
-                 CannotNormalizePotentialException | NotEvaluableNetworkException.NotApplicableNetwork |
-                 ConstraintViolatedException e) {
-            throw new UnrecoverableException(e);
-        } finally {
-            // Also after a failure, so that the dialog keeps following the changes of the network
-            learningManager.getLearnedNet().getPNESupport().addListener(this);
-        }
-        updateUI();
+            return findProposals(learningManager, onlyAllowed, onlyPositive);
+        }));
     }//GEN-LAST:event_btnNextPhaseActionPerformed
+    
+    /**
+     * Runs a step of the learning while a window lets the user stop it, which puts everything back as it was before
+     * the step. Meanwhile, neither this dialog nor the tab of the network follows its edits.
+     */
+    private <T> T runInAnotherThread(LearningManager.Step<T> step) {
+        PNESupport edits = learningManager.getLearnedNet().getPNESupport();
+        InferenceProgress progress = new InferenceProgress();
+        progress.start(InferenceProgress.Stage.LEARNING);
+        edits.removeListener(this);
+        try {
+            return networkPanel.<T, Exception>runChangingTheNetwork(
+                    this, getTitle(), progress, () -> learningManager.runOrGoBack(progress, step));
+        } catch (RuntimeException failure) {
+            throw failure;
+        } catch (Exception failure) {
+            throw new UnrecoverableException(failure);
+        } finally {
+            edits.addListener(this);
+        }
+    }
     
     /** Closes the dialog: from then on, neither the dialog nor the algorithm follows the edits of the learned network. */
     @Override public void dispose() {
@@ -412,9 +431,7 @@ public class InteractiveLearningDialog extends JDialog
      * edit, sets the type of the learned network to Bayesian network.
      */
     public void updateUI() {
-        updateEditionsTable(onlyAllowed, onlyPositive, learningManager.getLearningAlgorithm().getBlockedEdits());
-        btnRedo.setEnabled(learningManager.getLearnedNet().getPNESupport().getCurrentEditHistory().canRedo());
-        btnUndo.setEnabled(learningManager.getLearnedNet().getPNESupport().getCurrentEditHistory().canUndo());
+        showProposals(findProposals(learningManager, onlyAllowed, onlyPositive));
     }
     
     @Override public void afterEditExecutes(@UnknownNullability PNEdit edit) {
@@ -435,14 +452,19 @@ public class InteractiveLearningDialog extends JDialog
         }
     }
     
-    private void updateEditionsTable(boolean onlyAllowed, boolean onlyPositive,
-                                     List<LearningEditProposal> blockedEdits) {
-        ArrayList<LearningEditProposal> showableEditProposals = new ArrayList<>();
+    /** Returns the edits that the algorithm proposes for the network as it is, up to {@link #SHOWING_EDIT_NUM}. */
+    public static List<LearningEditProposal> findProposals(LearningManager learningManager, boolean onlyAllowed,
+                                                           boolean onlyPositive) {
+        List<LearningEditProposal> proposals = new ArrayList<>();
         LearningEditProposal bestEdition = learningManager.getLearningAlgorithm().getBestEdit(onlyAllowed, onlyPositive);
-        while (showableEditProposals.size() < SHOWING_EDIT_NUM && bestEdition != null) {
-            showableEditProposals.add(bestEdition);
+        while (proposals.size() < SHOWING_EDIT_NUM && bestEdition != null) {
+            proposals.add(bestEdition);
             bestEdition = learningManager.getLearningAlgorithm().getNextEdit(onlyAllowed, onlyPositive);
         }
+        return proposals;
+    }
+    
+    private void showProposals(List<LearningEditProposal> showableEditProposals) {
         editionsTable.fill(showableEditProposals);
         if (showableEditProposals.isEmpty()) {
             try {
@@ -452,12 +474,13 @@ public class InteractiveLearningDialog extends JDialog
             }
         }
         if (blockedEditDialog != null) {
-            List<LearningEditProposal> blockedEditProposals = new ArrayList<LearningEditProposal>(blockedEdits);
-            blockedEditDialog.fill(blockedEditProposals);
+            blockedEditDialog.fill(new ArrayList<>(learningManager.getLearningAlgorithm().getBlockedEdits()));
         }
         var isFinished = showableEditProposals.isEmpty();
         btnNextPhase.setEnabled(!isFinished);
         btnEdit.setEnabled(!isFinished);
         btnBlockEdit.setEnabled(!isFinished);
+        btnRedo.setEnabled(learningManager.getLearnedNet().getPNESupport().getCanRedo());
+        btnUndo.setEnabled(learningManager.getLearnedNet().getPNESupport().getCanUndo());
     }
 }

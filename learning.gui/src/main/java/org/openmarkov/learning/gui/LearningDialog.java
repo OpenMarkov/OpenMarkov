@@ -61,6 +61,7 @@ import org.openmarkov.learning.core.exception.StatesNotInModelNetException;
 import org.openmarkov.learning.core.exception.UnobservedVariablesException;
 import org.openmarkov.learning.core.preprocess.Discretization;
 import org.openmarkov.learning.core.preprocess.MissingValues;
+import org.openmarkov.learning.core.util.LearningEditProposal;
 import org.openmarkov.learning.core.util.ModelNetUse;
 import org.openmarkov.learning.exception.FormatNotSupportedException;
 import org.openmarkov.learning.exception.LearningException;
@@ -920,9 +921,10 @@ public class LearningDialog extends JDialog {
 
         try {
             long start = System.currentTimeMillis();
-            LearningManager learningManager = learn(selectedVariables, algorithm, modelNetUse, classVariable, automatic);
+            Learning learning = learn(selectedVariables, algorithm, modelNetUse, classVariable, automatic);
             this.selectedClassVariable = classVariable;
             
+            LearningManager learningManager = learning.manager();
             NetworkEditorPanel networkPanel = this.context.open(learningManager.getLearnedNet());
             if (automatic) {
                 long elapsedTimeMillis = System.currentTimeMillis() - start;
@@ -939,7 +941,7 @@ public class LearningDialog extends JDialog {
             } else {
                 // INTERACTIVE LEARNING
                 InteractiveLearningDialog interactiveLearningGUI = new InteractiveLearningDialog(
-                        this.parent, false, learningManager, networkPanel);
+                        this.parent, false, learningManager, networkPanel, learning.proposals());
                 if ((modelNetUse == null) || (!modelNetUse.isUseNodePositions())) {
                     LearningController.placeNodesInCircle(networkPanel, this.selectedClassVariable);
                 }
@@ -947,13 +949,6 @@ public class LearningDialog extends JDialog {
                                                    140 + this.parent.getLocationOnScreen().y);
                 interactiveLearningGUI.setMinimumSize(new Dimension(Math.max(800, interactiveLearningGUI.getMinimumSize().width), interactiveLearningGUI.getMinimumSize().height));
                 interactiveLearningGUI.setVisible(true);
-                // The interactive dialog is not modal, so this runs as soon as it is shown:
-                // learns the parameters if some node has no potential yet.
-                boolean needsParametricLearning = learningManager.getLearnedNet().getNodes()
-                        .stream().anyMatch(node -> node.getNumPotentials() == 0);
-                if (needsParametricLearning) {
-                    learningManager.runParametricLearning();
-                }
                 SwingUtilities.invokeLater(() -> {
                     interactiveLearningGUI.toFront();
                     interactiveLearningGUI.requestFocusInWindow();
@@ -975,13 +970,18 @@ public class LearningDialog extends JDialog {
         }
     }// GEN-LAST:event_learnButtonActionPerformed
 
+    /** The learning of a network and, if it is interactive, the first edits that it proposes. */
+    private record Learning(LearningManager manager, List<LearningEditProposal> proposals) {
+    }
+
     /**
-     * Prepares the database and the algorithm and, if {@code automatic}, learns the network in another thread, while a
-     * window lets the user stop it. The network must not be shown until this method ends.
+     * Prepares the database and the algorithm and learns the network or, if not {@code automatic}, finds the first
+     * edits to propose. It does so in another thread, while a window lets the user stop it. The network must not be
+     * shown until this method ends.
      *
      * @throws org.openmarkov.core.exception.InferenceStoppedException if the user stops it
      */
-    private LearningManager learn(List<Variable> selectedVariables, Class<? extends LearningAlgorithm> algorithm,
+    private Learning learn(List<Variable> selectedVariables, Class<? extends LearningAlgorithm> algorithm,
                                   ModelNetUse modelNetUse, String classVariable, boolean automatic)
             throws EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException,
             StatesNotInModelNetException, CasesWithZeroProbabilityException, CannotNormalizePotentialException,
@@ -997,21 +997,28 @@ public class LearningDialog extends JDialog {
         String netName = baseName + this.stringDatabase.getString("Learning.NetSuffix");
         InferenceProgress progress = new InferenceProgress();
         progress.start(InferenceProgress.Stage.LEARNING);
-        LongTask.Work<LearningManager, Exception> learning = () -> {
-            CaseDatabase preprocessedDb = LearningController.preprocessDatabase(
-                    this.database, selectedVariables, missingValues, discretizations, numIntervals, this.modelNet);
-            LearningManager learningManager = LearningController.initLearning(
-                    preprocessedDb, configured, this.modelNet, modelNetUse, classVariable, progress);
-            // Undoing the first edit puts back the name that the network has now
-            learningManager.getLearnedNet().setName(netName);
-            if (automatic) {
-                learningManager.getLearnedNet().getPNESupport().setWithUndo(true);
-                learningManager.learn();
-            }
-            return learningManager;
-        };
         try {
-            return automatic ? LongTask.run(this, getTitle(), progress, learning) : learning.compute();
+            return LongTask.run(this, getTitle(), progress, () -> {
+                CaseDatabase preprocessedDb = LearningController.preprocessDatabase(
+                        this.database, selectedVariables, missingValues, discretizations, numIntervals, this.modelNet);
+                LearningManager learningManager = LearningController.initLearning(
+                        preprocessedDb, configured, this.modelNet, modelNetUse, classVariable, progress);
+                ProbNet learnedNet = learningManager.getLearnedNet();
+                // Undoing the first edit puts back the name that the network has now
+                learnedNet.setName(netName);
+                if (automatic) {
+                    learnedNet.getPNESupport().setWithUndo(true);
+                    learningManager.learn();
+                    return new Learning(learningManager, List.of());
+                }
+                List<LearningEditProposal> proposals = InteractiveLearningDialog.findProposals(learningManager, true, true);
+                if (learnedNet.getNodes().stream().anyMatch(node -> node.getNumPotentials() == 0)) {
+                    learningManager.runParametricLearning();
+                }
+                // What the user stops from now on is not this
+                learningManager.getLearningAlgorithm().setProgress(new InferenceProgress());
+                return new Learning(learningManager, proposals);
+            });
         } catch (EmptyModelNetException | UnobservedVariablesException | NodesWithoutProbabilityException
                  | StatesNotInModelNetException | CasesWithZeroProbabilityException | CannotNormalizePotentialException
                  | IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther | NonProjectablePotentialException

@@ -14,10 +14,12 @@ import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.learning.algorithm.hillclimbing.HillClimbingAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
+import org.openmarkov.java.swing.ComponentUtilities;
 import org.openmarkov.learning.gui.interactive.InteractiveLearningDialog;
 import org.openmarkov.learning.metric.Metric;
 
 import javax.swing.JButton;
+import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
 import java.awt.Window;
 import java.io.File;
@@ -55,6 +57,36 @@ final class LearningInTheWindow {
         // The dialog of the proposals is placed beside the main window
         SwingUtilities.invokeAndWait(() -> MainGUI.INSTANCE.setVisible(true));
         return Files.writeString(folder.resolve("dataset.csv"), cases).toFile();
+    }
+
+    /** Writes 10,000 cases of the given number of variables, each of which is usually equal to the one before. */
+    static File aChainOf(int variables, Path folder) throws Exception {
+        Random random = new Random(1);
+        StringBuilder cases = new StringBuilder("V0");
+        for (int i = 1; i < variables; i++) {
+            cases.append(",V").append(i);
+        }
+        for (int row = 0; row < 10_000; row++) {
+            boolean value = random.nextBoolean();
+            cases.append('\n').append(value ? "yes" : "no");
+            for (int i = 1; i < variables; i++) {
+                value ^= random.nextDouble() < 0.1;
+                cases.append(value ? ",yes" : ",no");
+            }
+        }
+        return Files.writeString(folder.resolve("chain.csv"), cases.append('\n')).toFile();
+    }
+
+    /** Presses «Stop» in the window with the progress, if it is shown. */
+    static boolean pressStop() {
+        for (Window window : Window.getWindows()) {
+            if (window instanceof JDialog dialog && dialog.isShowing() && "longTaskDialog".equals(dialog.getName())) {
+                ComponentUtilities.findComponent(dialog.getContentPane(), JButton.class,
+                                                 button -> "stopLongTaskButton".equals(button.getName())).doClick();
+                return true;
+            }
+        }
+        return false;
     }
 
     /** Learns in the window with no model network and returns the learned network. */

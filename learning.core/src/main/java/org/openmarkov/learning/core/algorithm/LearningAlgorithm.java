@@ -78,6 +78,14 @@ public abstract class LearningAlgorithm {
         this.progress = progress;
     }
     
+    /**
+     * Returns the action that puts the algorithm back as it is now, once the edits made since have been undone. An
+     * algorithm whose state does not go back when its edits are undone must override it.
+     */
+    public Runnable rememberState() {
+        return () -> { };
+    }
+    
     /** @throws org.openmarkov.core.exception.InferenceStoppedException if the learning has been asked to stop */
     protected void checkNotStopped() {
         progress.checkNotStopped();

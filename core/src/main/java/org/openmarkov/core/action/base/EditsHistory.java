@@ -48,6 +48,8 @@ public class EditsHistory {
     private final ArrayDeque<Entry> doneEdits = new ArrayDeque<>();
     private final ArrayDeque<Entry> undoneEdits = new ArrayDeque<>();
     private final @Nullable NetworkSnapshot stateWhenOpened;
+    /** What has changed in the network without an edit since the history was opened and before its first edit. */
+    private @Nullable NetworkSnapshot.Change changeBeforeTheFirstEdit;
 
     /** Creates the main history of a network. */
     EditsHistory() {
@@ -180,6 +182,18 @@ public class EditsHistory {
             Entry next = this.undoneEdits.removeFirst();
             this.undoneEdits.addFirst(next.with(unrecorded.reversed().then(next.change())));
         }
+        if (!canUndo() && !canRedo()) {
+            this.changeBeforeTheFirstEdit = this.changeBeforeTheFirstEdit == null ? unrecorded
+                    : this.changeBeforeTheFirstEdit.then(unrecorded);
+        }
+    }
+
+    /** Adds what has been done in {@code later}, a history opened when this one was as it is now. */
+    void append(EditsHistory later) {
+        if (later.changeBeforeTheFirstEdit != null) {
+            join(later.changeBeforeTheFirstEdit);
+        }
+        later.doneEdits.forEach(this::add);
     }
 
     /** The entries of the done edits, the most recent last. */

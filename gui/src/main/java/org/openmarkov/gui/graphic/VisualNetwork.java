@@ -877,7 +877,8 @@ public class VisualNetwork implements PNEditListener {
         refreshUI();
     }
     
-    private void refreshUI() {
+    /** Brings what is painted up to date with the network. */
+    public void refreshUI() {
         constructVisualInfo();
         if (getWorkingMode() != NetworkEditorPanel.WorkingMode.INFERENCE) {
             visualDecisionNodeRefresh();

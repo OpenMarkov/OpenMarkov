@@ -9,7 +9,9 @@ package org.openmarkov.learning.core;
 
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.action.base.PNEdit;
+import org.openmarkov.core.action.base.PNESupport;
 import org.openmarkov.core.exception.*;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
@@ -161,13 +163,48 @@ public class LearningManager {
     
     /**
      * Goes on learning from the network as it is, as the «Finish» button of the interactive learning does. Once it
-     * is over, the algorithm no longer follows the edits of the learned network.
+     * is over, the algorithm no longer follows the edits of the learned network; if it fails, it still does.
      */
     public void learnFromTheCurrentState() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
+        learningAlgorithm.runFromTheCurrentState();
+        learningAlgorithm.stopListening();
+    }
+    
+    /** A step of the learning, such as completing a phase. */
+    @FunctionalInterface
+    public interface Step<T> {
+        T run() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException;
+    }
+    
+    /**
+     * Runs a step that can be stopped. If {@code progress} is asked to stop, the network and the algorithm go back to
+     * where they were before the step. The network must have undo enabled.
+     *
+     * @throws InferenceStoppedException if the step has been stopped
+     */
+    public <T> T runOrGoBack(InferenceProgress progress, Step<T> step) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
+        PNESupport edits = learnedNet.getPNESupport();
+        edits.openNewSubEditHistory();
+        learningAlgorithm.setProgress(progress);
+        Runnable goBack = learningAlgorithm.rememberState();
+        boolean stopped = false;
         try {
-            learningAlgorithm.runFromTheCurrentState();
+            return step.run();
+        } catch (InferenceStoppedException e) {
+            stopped = true;
+            throw e;
         } finally {
-            learningAlgorithm.stopListening();
+            // The algorithm also computes when an edit is undone, and that must not be stopped
+            learningAlgorithm.setProgress(new InferenceProgress());
+            if (stopped) {
+                while (edits.getCanUndo()) {
+                    edits.undo();
+                }
+                edits.cancelLastSubEditHistory();
+                goBack.run();
+            } else {
+                edits.closeSubEditHistoryKeepingItsEdits();
+            }
         }
     }
     

@@ -19,21 +19,15 @@ import org.openmarkov.gui.configuration.UserPreference;
 import org.openmarkov.gui.toolplugin.ToolContext;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
-import org.openmarkov.java.swing.ComponentUtilities;
 import org.openmarkov.learning.algorithm.hillclimbing.HillClimbingAlgorithm;
 import org.openmarkov.learning.algorithm.pc.PCAlgorithm;
 
-import javax.swing.JButton;
-import javax.swing.JDialog;
 import javax.swing.SwingUtilities;
 import javax.swing.Timer;
-import java.awt.Window;
 import java.io.File;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Random;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -86,11 +80,11 @@ class TheLearnedNetworkOpensWhenTheLearningEndsTest {
     }
 
     @Test void stopOpensNoNetwork(@TempDir Path folder) throws Exception {
-        File dataset = aChainOfManyVariables(folder);
+        File dataset = LearningInTheWindow.aChainOf(30, folder);
         boolean[] progressSeen = new boolean[1];
         Throwable[] outcome = new Throwable[1];
         SwingUtilities.invokeAndWait(() -> {
-            Timer user = new Timer(20, _ -> progressSeen[0] |= pressStop());
+            Timer user = new Timer(20, _ -> progressSeen[0] |= LearningInTheWindow.pressStop());
             user.start();
             try {
                 LearningInTheWindow.startLearning(dataset, true, PCAlgorithm.class, notingTheLinks());
@@ -113,36 +107,5 @@ class TheLearnedNetworkOpensWhenTheLearningEndsTest {
             linksWhenOpened.add(LearningInTheWindow.links(learned));
             return context.open(learned);
         });
-    }
-
-    /** Writes 10,000 cases of 30 variables, each of which is usually equal to the one before. */
-    private static File aChainOfManyVariables(Path folder) throws Exception {
-        int variables = 30;
-        Random random = new Random(1);
-        StringBuilder cases = new StringBuilder("V0");
-        for (int i = 1; i < variables; i++) {
-            cases.append(",V").append(i);
-        }
-        for (int row = 0; row < 10_000; row++) {
-            boolean value = random.nextBoolean();
-            cases.append('\n').append(value ? "yes" : "no");
-            for (int i = 1; i < variables; i++) {
-                value ^= random.nextDouble() < 0.1;
-                cases.append(value ? ",yes" : ",no");
-            }
-        }
-        return Files.writeString(folder.resolve("chain.csv"), cases.append('\n')).toFile();
-    }
-
-    /** Presses «Stop» in the window with the progress, if it is shown. */
-    private static boolean pressStop() {
-        for (Window window : Window.getWindows()) {
-            if (window instanceof JDialog dialog && dialog.isShowing() && "longTaskDialog".equals(dialog.getName())) {
-                ComponentUtilities.findComponent(dialog.getContentPane(), JButton.class,
-                                                 button -> "stopLongTaskButton".equals(button.getName())).doClick();
-                return true;
-            }
-        }
-        return false;
     }
 }

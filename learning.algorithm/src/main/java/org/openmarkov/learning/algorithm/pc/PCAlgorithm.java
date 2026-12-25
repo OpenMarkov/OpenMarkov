@@ -332,6 +332,23 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
         return (phase.ordinal() >= Phase.REMAINING_LINKS_ORIENTATION.ordinal());
     }
 
+    /** Undoing the removal of a link keeps the last test of the link, so the tests are remembered too. */
+    @Override public Runnable rememberState() {
+        Map<NodePair, PCEditMotivation> cacheNow = new HashMap<>(cache);
+        Phase phaseNow = phase;
+        Phase searchPhaseNow = searchPhase;
+        COrientLinksEdit lastColliderEditNow = lastColliderEdit;
+        return () -> {
+            cache.clear();
+            cache.putAll(cacheNow);
+            phase = phaseNow;
+            searchPhase = searchPhaseNow;
+            lastColliderEdit = lastColliderEditNow;
+            skeleton.resetState();
+            resetHistory();
+        };
+    }
+
     // ---- PNEditListener callbacks ----
     // CRITICAL: CompoundEdit guard pattern.
     // When flattenEdit notifies sub-edits of a COrientLinksEdit, the order is:

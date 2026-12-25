@@ -12,6 +12,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.PNEditListener;
+import org.openmarkov.core.action.base.PNESupport;
 import org.openmarkov.core.action.core.AbsorbNodeEdit;
 import org.openmarkov.core.action.core.AbsorbParentsEdit;
 import org.openmarkov.core.action.core.RemovePolicyEdit;
@@ -25,6 +26,7 @@ import org.openmarkov.core.exception.ThereIsNoPotentialInNodeException;
 import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.exception.WriterException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.inference.tasks.OptimalPolicies;
 import org.openmarkov.core.io.ProbNetReader;
 import org.openmarkov.core.io.ProbNetWriter;
@@ -39,6 +41,7 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.gui.action.AutoArrangeEdit;
 import org.openmarkov.gui.action.PasteEdit;
 import org.openmarkov.gui.configuration.GUIColors;
+import org.openmarkov.gui.dialog.common.LongTask;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
 import org.openmarkov.gui.dialog.inference.temporalevolution.TemporalEvolutionDialog;
 import org.openmarkov.gui.dialog.io.Redirections;
@@ -140,6 +143,10 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     private final EditorCommandHandlerGenerator editorInputHandler;
     private final EvidenceManager evidenceManager;
     private final InferencePresenter inferencePresenter;
+    private final PNEditEventHandler editEventHandler;
+
+    /** Whether another thread is changing the network, which then must not be painted. */
+    private boolean networkIsChanging;
 
     private @NotNull BaseTool baseTool = BaseTool.SELECTION;
 
@@ -216,7 +223,8 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         this.zoomManager = new ZoomManager();
         this.visualNetwork = new VisualNetwork(probNet, this);
         this.evidenceManager = new EvidenceManager(this);
-        this.visualNetwork.getProbNet().getPNESupport().addListener(new PNEditEventHandler(this));
+        this.editEventHandler = new PNEditEventHandler(this);
+        probNet.getPNESupport().addListener(this.editEventHandler);
         this.automaticPropagation = true;
         this.propagationActive = true;
         this.editorInputHandler = new EditorCommandHandlerGenerator(this);
@@ -267,6 +275,9 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
 
     @Override
     protected void doPaint(Graphics2D graphics2D) {
+        if (this.networkIsChanging) {
+            return;
+        }
         graphics2D.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
         graphics2D.scale(this.zoomManager.getZoom(), this.zoomManager.getZoom());
         for (VisualLink visualLink : this.visualNetwork.getVisualLinks()) {
@@ -870,6 +881,28 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     @Override
     public boolean isFocusable() {
         return true;
+    }
+
+    /**
+     * Runs a work that changes the network, in another thread as {@link LongTask#run} does. Until it ends, this panel
+     * neither paints the network nor follows its edits; then it shows the network as the work has left it.
+     */
+    public <T, E extends Exception> T runChangingTheNetwork(Window owner, String title, InferenceProgress progress,
+                                                            LongTask.Work<T, E> work) throws E {
+        PNESupport edits = this.getProbNet().getPNESupport();
+        List<PNEditListener> followers = List.of(this, this.visualNetwork, this.editEventHandler);
+        followers.forEach(edits::removeListener);
+        this.networkIsChanging = true;
+        try {
+            return LongTask.run(owner, title, progress, work);
+        } finally {
+            this.networkIsChanging = false;
+            followers.forEach(edits::addListener);
+            this.visualNetwork.refreshUI();
+            this.readjustAndRepaint();
+            this.tellTheNetworkMayHaveChanged();
+            this.mainPanel.getMainPanelMenuAssistant().refresh();
+        }
     }
 
     public EvidenceManager getEvidenceManager() {
