@@ -7,7 +7,6 @@
 
 package org.openmarkov.gui.dialog.node;
 
-import org.openmarkov.core.developmentStaticAnalysis.ToCheck;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -587,13 +586,11 @@ public class UncertainValuesDialog extends OkCancelDialog {
     
     private static String getConfigurationDescription(Variable variable, boolean isChanceVariable,
                                                       EvidenceCase configuration) {
-        return ((isChanceVariable) ? "P" : "U")
-                + "(" + variable.getName() + " | "
-                + configuration.getFindings().stream().map(finding ->
-                                                                   finding.getVariable()
-                                                                          .getName() + " = '" + finding.getState() + "', ")
-                               .collect(Collectors.joining(", "))
-                + ")";
+        String conditions = configuration.getFindings().stream()
+                                         .map(finding -> finding.getVariable().getName() + " = '" + finding.getState() + "'")
+                                         .collect(Collectors.joining(", "));
+        return (isChanceVariable ? "P" : "U")
+                + "(" + variable.getName() + (conditions.isEmpty() ? "" : " | " + conditions) + ")";
     }
     
     /**
@@ -622,17 +619,9 @@ public class UncertainValuesDialog extends OkCancelDialog {
         List<UncertainValue> uncertainValues;
         try {
             uncertainValues = readDataFromTable();
-            verifyLocalConstraintsUncertainty(uncertainValues);
-        } catch (IllegalArgumentException ex) {
-            // Covers NumberFormatException (missing/non-numeric parameter) and InvalidArgumentException
-            // (e.g. a Complement nu <= 0). Show a message and keep the dialog open instead of letting
-            // an uncaught exception reach the event-dispatch thread.
-            JOptionPane.showMessageDialog(this,
-                    "Please enter a valid value for every distribution parameter.\n"
-                    + "For the Complement distribution, nu must be a number greater than 0\n"
-                    + "(it is only optional when there is a single Complement entry).",
-                    "Invalid distribution parameter",
-                    JOptionPane.ERROR_MESSAGE);
+        } catch (IllegalArgumentException wrong) {
+            JOptionPane.showMessageDialog(this, wrong.getMessage(), "Invalid distribution parameter",
+                                          JOptionPane.ERROR_MESSAGE);
             return false;
         }
         String repeated = repeatedName(uncertainValues, namesOfTheOtherParameters);
@@ -665,18 +654,15 @@ public class UncertainValuesDialog extends OkCancelDialog {
         return calculateReferenceValues(uncertainColumn);
     }
     
-    private void verifyLocalConstraintsUncertainty(List<UncertainValue> uncertainvalues) {
-        // Verify individual constraints for each Uncertain Value
-        for (int i = 0; i < uncertainvalues.size(); i++) {
-            @ToCheck(reasonKind = ToCheck.ReasonKind.USER_EXPERIENCE,
-                    reasonDescription = "The exception thrown here should tell which distribution and uncertain value failed")
-            UncertainValue uncertainValue = uncertainvalues.get(i);
-            /*
-            String distributionName = uncertainValue.getProbDensFunction().getClass()
-                                                    .getAnnotation(ProbDensFunctionType.class).name();
-            */
-            uncertainValue.verifyParametersDomain(isChanceVariable);
+    /** Tells the user which row of the table has parameters that its distribution does not admit, and why. */
+    private String whatIsWrong(String state, String distribution, String reason) {
+        String text = "The parameters of the distribution «" + DistributionTexts.ofDistribution(distribution) + "»"
+                + (isChanceVariable ? " of the state «" + state + "»" : "") + " are not valid.\n" + reason;
+        if (COMPLEMENT_DISTRIBUTION_NAME.equals(distribution)) {
+            text += "\nFor the Complement distribution, nu must be a number greater than 0\n"
+                    + "(it is only optional when there is a single Complement entry).";
         }
+        return text;
     }
     
     @SuppressWarnings("unused")
@@ -703,6 +689,7 @@ public class UncertainValuesDialog extends OkCancelDialog {
         return isChanceVariable;
     }
     
+    /** @throws IllegalArgumentException with a text for the user, if a distribution does not admit its parameters */
     private List<UncertainValue> readDataFromTable() {
         Vector<?> data = distributionTableModel.getDataVector();
         int numRows = data.size();
@@ -721,36 +708,52 @@ public class UncertainValuesDialog extends OkCancelDialog {
         for (int i = 0; i < numRows; i++) {
             Vector<?> row = (Vector<?>) data.get(i);
             String distributionType = row.get(DISTRIBUTION_COLUMN_INDEX).toString();
-            double[] parameterArray;
-            if (COMPLEMENT_DISTRIBUTION_NAME.equals(distributionType) && singleComplement) {
-                // Lone complement: nu is not needed (it takes all the remaining mass). Use 1 so the
-                // normalisation in ComplementFamily is well-defined regardless of what the user typed.
-                parameterArray = new double[] { 1.0 };
-            } else {
-                parameterArray = parseParameters(row.get(PARAMETERS_COLUMN_INDEX).toString());
+            try {
+                double[] parameterArray;
+                if (COMPLEMENT_DISTRIBUTION_NAME.equals(distributionType) && singleComplement) {
+                    // Lone complement: nu is not needed (it takes all the remaining mass). Use 1 so the
+                    // normalisation in ComplementFamily is well-defined regardless of what the user typed.
+                    parameterArray = new double[] { 1.0 };
+                } else {
+                    parameterArray = parseParameters(row.get(PARAMETERS_COLUMN_INDEX).toString());
+                }
+                String[] parameterNames = distributionManager.getParameters(distributionType);
+                if (parameterArray.length != parameterNames.length) {
+                    throw new IllegalArgumentException("The parameters must be " + parameterNames.length + " ("
+                                                       + String.join(", ", parameterNames) + "), not "
+                                                       + parameterArray.length + ".");
+                }
+                String name = (String) row.get(NAME_COLUMN_INDEX);
+                ProbDensFunction probDensFunction = distributionManager.newInstance(distributionType, parameterArray);
+                UncertainValue uncertainValue = new UncertainValue(probDensFunction, name);
+                uncertainValue.verifyParametersDomain(isChanceVariable);
+                uncertainValues.add(uncertainValue);
+            } catch (IllegalArgumentException wrong) {
+                throw new IllegalArgumentException(
+                        whatIsWrong(row.get(STATE_COLUMN_INDEX).toString(), distributionType, wrong.getMessage()), wrong);
             }
-            String name = (String) row.get(NAME_COLUMN_INDEX);
-            ProbDensFunction probDensFunction = distributionManager.newInstance(distributionType, parameterArray);
-            UncertainValue uncertainValue = new UncertainValue(probDensFunction, name);
-            uncertainValues.add(uncertainValue);
         }
         return uncertainValues;
     }
 
     /**
-     * Parses the space-separated parameters of a distribution cell. Throws {@link NumberFormatException}
-     * (a subclass of {@link IllegalArgumentException}, handled by {@link #doOkClickBeforeHide()}) when a
-     * value is missing or not a number, so the user gets a message instead of an uncaught exception.
+     * Parses the space-separated parameters of a distribution cell.
+     *
+     * @throws NumberFormatException if a value is missing or is not a number
      */
     private static double[] parseParameters(String cell) {
         String trimmed = cell.trim();
         if (trimmed.isEmpty()) {
-            throw new NumberFormatException("missing parameter value");
+            throw new NumberFormatException("The parameters are missing.");
         }
         String[] parameters = trimmed.split(" ");
         double[] parameterArray = new double[parameters.length];
         for (int j = 0; j < parameters.length; ++j) {
-            parameterArray[j] = Double.parseDouble(parameters[j].trim());
+            try {
+                parameterArray[j] = Double.parseDouble(parameters[j].trim());
+            } catch (NumberFormatException _) {
+                throw new NumberFormatException("«" + parameters[j] + "» is not a number.");
+            }
         }
         return parameterArray;
     }
