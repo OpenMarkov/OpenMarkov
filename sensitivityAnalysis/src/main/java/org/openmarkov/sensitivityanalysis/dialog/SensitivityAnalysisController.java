@@ -123,17 +123,17 @@ public class SensitivityAnalysisController {
 	}
 
 	/**
-	 * The named parameters, in their order, by the name the analysis shows, which is also set as the label of each
-	 * parameter. Two parameters with the same name, which a file can bring, are told apart by the name of the first
-	 * variable of their potential, and by a number if that is not enough (error 308).
+	 * The named parameters, complements aside, in their order, by the name the analysis shows, which is also set as the
+	 * label of each parameter. Two parameters with the same name, which a file can bring, are told apart by the name of
+	 * the first variable of their potential, and by a number if that is not enough (error 308).
 	 */
 	public static LinkedHashMap<String, UncertainParameter> byLabel(List<UncertainParameter> parameters) {
 		Map<String, Long> timesOfEachName = parameters.stream()
-				.filter(UncertainParameter::hasName)
+				.filter(UncertainParameter::isNamedParameter)
 				.collect(Collectors.groupingBy(UncertainParameter::getName, Collectors.counting()));
 		LinkedHashMap<String, UncertainParameter> byLabel = new LinkedHashMap<>();
 		for (UncertainParameter parameter : parameters) {
-			if (!parameter.hasName()) {
+			if (!parameter.isNamedParameter()) {
 				continue;
 			}
 			String label = timesOfEachName.get(parameter.getName()) == 1

@@ -88,6 +88,14 @@ public final class UncertainValue {
         return name != null && !name.isEmpty();
 	}
 
+	/**
+	 * Returns whether this value is a parameter that an analysis can vary by its name: it has a name and is not a
+	 * complement, which takes the probability that the others leave.
+	 */
+	public boolean isNamedParameter() {
+		return hasName() && !(probDensFunction instanceof ComplementFunction);
+	}
+
 	public UncertainValue copy() {
 		return new UncertainValue(this);
 	}

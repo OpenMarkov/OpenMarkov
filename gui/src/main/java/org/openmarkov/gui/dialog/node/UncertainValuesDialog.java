@@ -429,7 +429,7 @@ public class UncertainValuesDialog extends OkCancelDialog {
         List<String> ofThisColumn = new ArrayList<>(namesOfThisColumn);
         Map<String, String> nodeOfEachName = new HashMap<>();
         for (UncertainParameter parameter : parameters) {
-            if (!parameter.hasName()) {
+            if (!parameter.isNamedParameter()) {
                 continue;
             }
             String node = parameter.getPotential().getVariable(0).getName();
@@ -448,7 +448,7 @@ public class UncertainValuesDialog extends OkCancelDialog {
     static String repeatedName(List<UncertainValue> uncertainValues, Map<String, String> namesOfTheOtherParameters) {
         Set<String> namesOfThisColumn = new HashSet<>();
         for (UncertainValue uncertainValue : uncertainValues) {
-            if (!uncertainValue.hasName()) {
+            if (!uncertainValue.isNamedParameter()) {
                 continue;
             }
             String name = uncertainValue.getName();
@@ -771,7 +771,7 @@ public class UncertainValuesDialog extends OkCancelDialog {
     /**
      * Listener of the distribution column: when the user picks another distribution for a row, it asks for its
      * parameters with a {@link DistributionParameterDialog}, and puts the previous distribution back if the user
-     * cancels.
+     * cancels. A row that becomes a complement loses its name.
      */
     public class DistributionsTableListener implements TableModelListener {
         @Override public void tableChanged(TableModelEvent e) {
@@ -795,6 +795,10 @@ public class UncertainValuesDialog extends OkCancelDialog {
                         distributionTableModel
                                 .setValueAt(distributionTypes.get(selectedRow), selectedRow, DISTRIBUTION_COLUMN_INDEX);
                     }
+                }
+                if (COMPLEMENT_DISTRIBUTION_NAME.equals(
+                        distributionTableModel.getValueAt(selectedRow, DISTRIBUTION_COLUMN_INDEX))) {
+                    distributionTableModel.setValueAt(null, selectedRow, NAME_COLUMN_INDEX);
                 }
             }
         }
@@ -836,7 +840,8 @@ public class UncertainValuesDialog extends OkCancelDialog {
     }
     
     /**
-     * Model of the table of distributions, where only the distribution and the name columns can be edited.
+     * Model of the table of distributions, where only the distribution and the name can be edited, and the name of a
+     * complement cannot, as it is not a parameter of the analyses.
      */
     public static class DistributionTableModel extends DefaultTableModel {
         
@@ -847,7 +852,9 @@ public class UncertainValuesDialog extends OkCancelDialog {
         }
         
         @Override public boolean isCellEditable(int row, int col) {
-            return (col == DISTRIBUTION_COLUMN_INDEX) || (col == NAME_COLUMN_INDEX);
+            return (col == DISTRIBUTION_COLUMN_INDEX)
+                   || (col == NAME_COLUMN_INDEX
+                       && !COMPLEMENT_DISTRIBUTION_NAME.equals(getValueAt(row, DISTRIBUTION_COLUMN_INDEX)));
         }
     }
     

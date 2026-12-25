@@ -107,6 +107,11 @@ public class UncertainParameter {
 		return uncertainValue.hasName();
 	}
 
+	/** Returns whether an analysis can vary this parameter by its name; see {@link UncertainValue#isNamedParameter()}. */
+	public boolean isNamedParameter() {
+		return uncertainValue.isNamedParameter();
+	}
+
 	/** The name an analysis shows, when it is not the name of the value. */
 	private String label;
 
