@@ -97,9 +97,12 @@ public class ElviraScanner {
      */
     public ElviraToken getNextToken() throws ProbNetParserException, IOException {
         ReservedWord reservedWord = readNextToken(streamTokenizer);
-        if (reservedWord == null) {
+        while (reservedWord == null) {
             if (streamTokenizer.ttype == TT_RIGHTCB) {
                 return new ElviraToken(TokenType.RESERVED, ReservedWord.RIGHTCB);
+            }
+            if (streamTokenizer.ttype == StreamTokenizer.TT_EOF) {
+                throw new ProbNetParserException.MissingToken("}");
             }
             String identifier = readIdentifier(streamTokenizer, false);
             if (identifier != null) {
@@ -108,7 +111,7 @@ public class ElviraScanner {
                 return new ElviraToken(TokenType.IDENTIFIER, identifier);
             }
             readNextToken = true;
-            return getNextToken();
+            reservedWord = readNextToken(streamTokenizer);
         }
         
         // Is a reserved word

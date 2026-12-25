@@ -1,0 +1,126 @@
+/*
+ * Copyright (c) CISIAD, UNED, Spain, 2026. Licensed under the GPLv3 licence
+ * Unless required by applicable law or agreed to in writing,
+ * this code is distributed on an "AS IS" basis,
+ * WITHOUT WARRANTIES OF ANY KIND.
+ */
+package org.openmarkov.io.database.excel;
+
+import org.apache.poi.ss.usermodel.Cell;
+import org.apache.poi.ss.usermodel.CellStyle;
+import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.DateUtil;
+import org.jetbrains.annotations.Nullable;
+
+import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Writes the number or the date of a cell as the sheet shows it, in English and with a point for the decimals.
+ *
+ * @author Manuel Arias
+ */
+final class CellNumber {
+
+    private static final DataFormatter FORMATTER = new DataFormatter(Locale.ENGLISH);
+
+    /** A text between quotes, which is written as it is. */
+    private static final Pattern LITERAL = Pattern.compile("\"([^\"]*)\"");
+    /** What takes the place of a literal in the format of a date, which POI admits only without letters. */
+    private static final String PLACE_OF_A_LITERAL = ",:,";
+    private static final Pattern CONDITION = Pattern.compile("\\[\\s*[<>=]");
+
+    private CellNumber() {
+    }
+
+    /**
+     * @return what {@code cell}, which has a number, shows with its format, or null if it shows nothing. If its format
+     * is not known, has conditions or is for dates and the number is not one, it is written as if it had no format.
+     */
+    static @Nullable String shownBy(Cell cell) {
+        double value = cell.getNumericCellValue();
+        CellStyle style = cell.getCellStyle();
+        String format = style.getDataFormatString();
+        if (style.getDataFormat() == 0 || format == null || CONDITION.matcher(format).find()) {
+            return withoutFormat(value);
+        }
+        List<String> sections = sectionsOf(format);
+        if (sections.size() > 1) {
+            format = sections.get(value < 0 ? 1 : value == 0 && sections.size() > 2 ? 2 : 0);
+            value = Math.abs(value);
+        } else {
+            format = sections.getFirst();
+        }
+        String shown = shown(value, style.getDataFormat(), format, cell).strip();
+        return shown.isEmpty() ? null : shown;
+    }
+
+    /**
+     * @return {@code value} without a format of its own: a whole number with all its digits, where Excel would shorten
+     * the long ones to powers of ten, and any other as Excel shows it
+     */
+    static String withoutFormat(double value) {
+        if (Double.isFinite(value) && value == Math.rint(value)) {
+            return new BigDecimal(value).toBigInteger().toString();
+        }
+        return FORMATTER.formatRawCellContents(value, 0, "General");
+    }
+
+    private static String shown(double value, int formatIndex, String format, Cell cell) {
+        String withoutLiterals = LITERAL.matcher(format).replaceAll(PLACE_OF_A_LITERAL);
+        if (DateUtil.isADateFormat(formatIndex, withoutLiterals)) {
+            if (!DateUtil.isValidExcelDate(value)) {
+                return withoutFormat(value);
+            }
+            String date = FORMATTER.formatRawCellContents(value, formatIndex, withoutLiterals, countsFrom1904(cell));
+            for (Matcher literal = LITERAL.matcher(format); literal.find(); ) {
+                date = date.replaceFirst(PLACE_OF_A_LITERAL, Matcher.quoteReplacement(literal.group(1)));
+            }
+            return date;
+        }
+        if (!withoutLiterals.matches("(?i).*[0#@].*|general")) {
+            return value != 0 && withoutLiterals.contains("?") ? withoutFormat(value) : onlyText(format);
+        }
+        return FORMATTER.formatRawCellContents(value, formatIndex, format);
+    }
+
+    /** @return the text of a format without digits, such as that of the zeros in an accounting format */
+    private static String onlyText(String format) {
+        return format.replaceAll("\\[\\$([^\\]-]*)[^\\]]*]", "$1").replaceAll("\\[[^\\]]*]", "")
+                     .replaceAll("[_*].", "").replaceAll("[\"\\\\?]", "");
+    }
+
+    /** @return whether the workbook of {@code cell} counts the days from 1904 */
+    private static boolean countsFrom1904(Cell cell) {
+        return !cell.getLocalDateTimeCellValue().equals(DateUtil.getLocalDateTime(cell.getNumericCellValue()));
+    }
+
+    /** @return the sections of a format, for positive numbers, negative numbers and zeros; that of the texts is left out */
+    private static List<String> sectionsOf(String format) {
+        List<String> sections = new ArrayList<>();
+        StringBuilder section = new StringBuilder();
+        boolean quoted = false;
+        for (int i = 0; i < format.length(); i++) {
+            char sign = format.charAt(i);
+            quoted ^= sign == '"';
+            if (sign == ';' && !quoted) {
+                sections.add(section.toString());
+                section.setLength(0);
+                continue;
+            }
+            section.append(sign);
+            if (sign == '\\' && !quoted && i + 1 < format.length()) {
+                section.append(format.charAt(++i));
+            }
+        }
+        sections.add(section.toString());
+        if (sections.size() > 1 && sections.getLast().contains("@")) {
+            sections.removeLast();
+        }
+        return sections;
+    }
+}

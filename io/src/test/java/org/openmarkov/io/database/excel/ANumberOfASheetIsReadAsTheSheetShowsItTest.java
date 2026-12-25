@@ -6,6 +6,7 @@
  */
 package org.openmarkov.io.database.excel;
 
+import org.apache.poi.hssf.record.DateWindow1904Record;
 import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
@@ -13,6 +14,7 @@ import org.apache.poi.ss.usermodel.Sheet;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -125,5 +127,76 @@ class ANumberOfASheetIsReadAsTheSheetShowsItTest {
             percentage.setCellValue(1.0 / 3);
             percentage.setCellStyle(format(workbook, "0%"));
         }));
+    }
+
+    /** What is read from a cell with the number of each row and its format, all in one sheet. */
+    private List<String> read(String extension, Object[][] rows) throws Exception {
+        return read(extension, (workbook, sheet) -> {
+            for (int i = 0; i < rows.length; i++) {
+                Cell cell = cell(sheet, i + 1);
+                cell.setCellValue(((Number) rows[i][0]).doubleValue());
+                cell.setCellStyle(format(workbook, (String) rows[i][1]));
+            }
+        });
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
+    void aDateWithATextInItsFormatIsADate(String extension) throws Exception {
+        assertEquals(List.of("15 de March", "Wednesday, March 15, 2023", "15 de March de 2023", "12 h 05"),
+                     read(extension, new Object[][]{
+                             {45000.5, "d \"de\" mmmm"}, {45000.5, "dddd, mmmm d, yyyy"},
+                             {45000, "[$-C0A]d \"de\" mmmm \"de\" yyyy;@"}, {45000.0 + 725.0 / 1440, "h \"h\" mm"}}));
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
+    void aWorkbookThatCountsTheDaysFrom1904GivesItsDates(String extension) throws Exception {
+        assertEquals(List.of("16/03/2027", "0.25"), read(extension, (workbook, sheet) -> {
+            if (workbook instanceof XSSFWorkbook xlsx) {
+                xlsx.getCTWorkbook().getWorkbookPr().setDate1904(true);
+            } else {
+                ((DateWindow1904Record) ((HSSFWorkbook) workbook).getInternalWorkbook()
+                        .findFirstRecordBySid(DateWindow1904Record.sid)).setWindowing((short) 1);
+            }
+            Cell date = cell(sheet, 1);
+            date.setCellValue(45000.5);
+            date.setCellStyle(format(workbook, "dd/mm/yyyy"));
+            cell(sheet, 2).setCellValue(0.25);
+        }));
+    }
+
+    /** Excel has formats of its own, such as 55 in Japanese, that a workbook may use without writing them. */
+    @Test void aCellWhoseFormatIsNotInTheWorkbookIsReadWithoutFormat() throws Exception {
+        assertEquals(List.of("45000.5"), read("xlsx", (workbook, sheet) -> {
+            CellStyle style = workbook.createCellStyle();
+            style.setDataFormat((short) 55);
+            Cell cell = cell(sheet, 1);
+            cell.setCellValue(45000.5);
+            cell.setCellStyle(style);
+        }));
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
+    void whatACellShowsDoesNotDependOnTheOnesReadBefore(String extension) throws Exception {
+        assertEquals(List.of("-1", "00:00.0", "-1", "1899-12-31"), read(extension, new Object[][]{
+                {-1, "mm:ss.0"}, {0.5, "mm:ss.0"}, {-1, "yyyy-mm-dd"}, {0.5, "yyyy-mm-dd"}}));
+        assertEquals(List.of("00:00.0", "-1", "1899-12-31", "-1"), read(extension, new Object[][]{
+                {0.5, "mm:ss.0"}, {-1, "mm:ss.0"}, {0.5, "yyyy-mm-dd"}, {-1, "yyyy-mm-dd"}}));
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
+    void aFormatWithSectionsIsThatOfTheSignOfTheNumber(String extension) throws Exception {
+        String accounting = "_(* #,##0.00_);_(* \\(#,##0.00\\);_(* \"-\"??_);_(@_)";
+        assertEquals(List.of("1.05E+0", "1.05E+0", "15 de March", "(5)", "(5)", "12:00", "none", "(2.50)",
+                             "1,234.50", "(1,234.50)", "-"),
+                     read(extension, new Object[][]{
+                             {1.05, "0.##E+0"}, {1.05, "0.##E+0;-0.##E+0;0"}, {45000, "d \"de\" mmmm;-0;0"},
+                             {-5, "0;(0);0;@"}, {-5, "0;(0);0;@;x"}, {0.5, "[h]:mm;0;0"}, {0, "0;-0;\"none\""},
+                             {-2.5, "0.00;(0.00)"}, {1234.5, accounting}, {-1234.5, accounting}, {0, accounting}}));
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
+    void aFormatWithConditionsIsNotUsed(String extension) throws Exception {
+        assertEquals(List.of("1500", "2.5"), read(extension, new Object[][]{
+                {1500, "[>1000]0.0,\"K\";0"}, {2.5, "[<1]0.00;[>=1]0.0"}}));
     }
 }

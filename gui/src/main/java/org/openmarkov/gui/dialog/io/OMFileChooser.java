@@ -62,7 +62,7 @@ public class OMFileChooser extends JFileChooser {
         File selectedFile = super.getSelectedFile();
         if (selectedFile == null) return null;
         
-        return OMFileChooser.applyFilter(OMFileChooser.correctQuotes(selectedFile), getFileFilter());
+        return OMFileChooser.applyFilter(correctQuotes(selectedFile), getFileFilter());
     }
     
     
@@ -86,14 +86,18 @@ public class OMFileChooser extends JFileChooser {
         return file;
     }
     
-    private static File correctQuotes(File selectedFile) {
-        if (OperatingSystem.CURRENT_OS == OperatingSystem.WINDOWS) {
-            var absPath = selectedFile.getAbsolutePath();
-            if (absPath.indexOf('"') != absPath.lastIndexOf('"')) {
-                return new File(absPath.substring(absPath.indexOf('"') + 1, absPath.lastIndexOf('"')));
-            }
-        }
-        return selectedFile;
+    private File correctQuotes(File selectedFile) {
+        return OperatingSystem.CURRENT_OS == OperatingSystem.WINDOWS
+                ? withoutQuotes(selectedFile, getCurrentDirectory()) : selectedFile;
+    }
+    
+    /** Returns {@code file} without the quotes around its name; a name left without its folder is in {@code folder}. */
+    static File withoutQuotes(File file, File folder) {
+        String path = file.getPath();
+        int first = path.indexOf('"');
+        int last = path.lastIndexOf('"');
+        File unquoted = first == last ? file : new File(path.substring(first + 1, last));
+        return unquoted.isAbsolute() ? unquoted : new File(folder, unquoted.getPath());
     }
     
     /**
@@ -105,7 +109,7 @@ public class OMFileChooser extends JFileChooser {
         File[] selectedFiles = super.getSelectedFiles();
         if (selectedFiles == null) return null;
         return Arrays.stream(selectedFiles)
-                     .map(OMFileChooser::correctQuotes)
+                     .map(this::correctQuotes)
                      .map(file -> file.isAbsolute() ? file : new File(getCurrentDirectory(), file.getPath()))
                      .map(file -> OMFileChooser.applyFilter(file, getFileFilter()))
                      .toArray(File[]::new);

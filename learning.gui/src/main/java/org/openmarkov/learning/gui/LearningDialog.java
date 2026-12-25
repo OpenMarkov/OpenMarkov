@@ -1100,6 +1100,7 @@ public class LearningDialog extends DialogBase {
         this.modelNetTabPanel.deleteLinksModelNet.setEnabled(false);
         this.modelNetTabPanel.invertLinksModelNet.setEnabled(false);
         this.allVariablesRadioButton.setSelected(true);
+        updateVariableSelectionPanel();
     }//GEN-LAST:event_noModelNetRadioButtonActionPerformed
 
     private void fromOpenMarkovRadioButtonActionPerformed(
