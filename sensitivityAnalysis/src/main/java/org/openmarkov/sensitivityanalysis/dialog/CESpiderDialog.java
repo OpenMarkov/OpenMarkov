@@ -178,7 +178,8 @@ public class CESpiderDialog extends JDialog {
         veCESensAnSpider.setUncertainParameters(uncertainParameters);
         veCESensAnSpider.setAxisVariation(axisVariation);
         
-        this.uncertainParametersPotentials = veCESensAnSpider.getCEPotentials();
+        this.uncertainParametersPotentials = SensitivityAnalysisController.compute(
+                getOwner(), veCESensAnSpider.getProgress(), veCESensAnSpider::getCEPotentials);
         
     }
     

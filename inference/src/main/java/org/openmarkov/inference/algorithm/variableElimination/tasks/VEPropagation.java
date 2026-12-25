@@ -106,7 +106,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
         // If there are any remaining decision nodes in the network, they do not have imposed policies
         if (TaskUtilities.hasDecisionsWithoutImposedPolicy(probNet)) {
             VEEvaluation veEvaluation = new VEEvaluation(probNet);
-            veEvaluation.shareProgressOf(this);
+            veEvaluation.setProgress(getProgress());
             veEvaluation.setPreResolutionEvidence(preResolutionEvidence);
             
             // TODO - Remove

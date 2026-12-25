@@ -27,6 +27,7 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
@@ -133,10 +134,11 @@ public class MapDialog extends JDialog {
         this.decisionVariable = sensitivityAnalysisModel.getDecisionVariable();
         this.selectedScenario = sensitivityAnalysisModel.getSelectedScenario();
         
-        // Run the task
-        veSensAnMap = new VESensAnMap(probNet, preResolutionEvidence, hUncertainParameter, hAxisVariation,
-                                      vUncertainParameter, vAxisVariation, iterations, decisionVariable);
-        
+        InferenceProgress progress = new InferenceProgress();
+        veSensAnMap = SensitivityAnalysisController.compute(
+                owner, progress,
+                () -> new VESensAnMap(probNet, preResolutionEvidence, hUncertainParameter, hAxisVariation,
+                                      vUncertainParameter, vAxisVariation, iterations, decisionVariable, progress));
         
         initialize();
         

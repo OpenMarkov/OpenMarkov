@@ -32,6 +32,7 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
@@ -47,7 +48,6 @@ import org.openmarkov.gui.commonComponents.JComboBoxFunctionRender;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.loader.element.OpenMarkovLogoIcon;
 import org.openmarkov.gui.window.OMTabbedPane;
-import org.openmarkov.inference.algorithm.variableElimination.tasks.VEEvaluation;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VESensAnTornadoSpider;
 import org.openmarkov.sensitivityanalysis.model.SensitivityAnalysisModel;
 import org.openmarkov.sensitivityanalysis.model.TornadoBar;
@@ -182,15 +182,12 @@ public class TornadoSpiderDialog extends JDialog {
      * parameters
      */
     private void runSensitivityAnalysisTask() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
-        // Run the task without uncertainty and set the utility reference
-        VEEvaluation veEvaluation = new VEEvaluation(probNet);
-        veEvaluation.setPreResolutionEvidence(preResolutionEvidence);
-        this.utilityReference = veEvaluation.getUtility().getValues()[0];
-        // Run the task with uncertainty
-        veSensAnTornadoSpider = new VESensAnTornadoSpider(probNet, preResolutionEvidence, uncertainParameters,
-                                                          axisVariation, iterations, decisionVariable);
-        
-        
+        InferenceProgress progress = new InferenceProgress();
+        veSensAnTornadoSpider = SensitivityAnalysisController.compute(getOwner(), progress, () -> {
+            utilityReference = SensitivityAnalysisController.referenceUtility(probNet, preResolutionEvidence, progress);
+            return new VESensAnTornadoSpider(probNet, preResolutionEvidence, uncertainParameters, axisVariation,
+                                             iterations, decisionVariable, progress);
+        });
     }
     
     /**

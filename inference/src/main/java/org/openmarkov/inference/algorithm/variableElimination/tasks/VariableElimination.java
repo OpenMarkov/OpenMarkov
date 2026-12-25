@@ -51,9 +51,9 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 		return progress;
 	}
 
-	/** Makes this task write its progress where another one does. */
-	void shareProgressOf(VariableElimination task) {
-		this.progress = task.progress;
+	/** Makes this task write its progress in {@code progress}, and stop when that one is asked to. */
+	public void setProgress(InferenceProgress progress) {
+		this.progress = progress;
 	}
 
 	/*

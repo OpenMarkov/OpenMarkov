@@ -11,6 +11,7 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.inference.tasks.CEAnalysis;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
@@ -63,6 +64,8 @@ public class VECESensAnSpider extends VariableElimination  {
 		uncertainParametersPotentials = new HashMap<UncertainParameter, List<GTablePotential>>();
 		
 		ProbNet probnet  =probNet.copy();		
+		getProgress().start(InferenceProgress.Stage.PARAMETERS);
+		int pointsDone = 0;
 		
 		for (UncertainParameter uncertainParameter : uncertainParameters)  {
 			
@@ -79,6 +82,8 @@ public class VECESensAnSpider extends VariableElimination  {
 				veEvaluation.setPreResolutionEvidence(getPreResolutionEvidence());
 				veEvaluation.setDecisionVariable(this.decisionVariable);
 				ceaResults.add(veEvaluation.getUtility());
+				getProgress().advanceTo((double) ++pointsDone / (uncertainParameters.size() * (iterations + 1)));
+				getProgress().checkNotStopped();
 			}
 			uncertainParametersPotentials.put(uncertainParameter, ceaResults);			
 		}

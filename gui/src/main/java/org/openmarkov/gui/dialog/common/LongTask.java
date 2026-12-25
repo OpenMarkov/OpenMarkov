@@ -163,8 +163,11 @@ public final class LongTask {
 
     /** The time left is given only for the stages whose progress is measured by the work done. */
     private static String textOfTheTimeLeft(InferenceProgress progress, StringDatabase texts) {
-        long seconds = progress.getStage() == InferenceProgress.Stage.PROPAGATION
-                ? -1 : secondsLeft(progress.getMillisecondsInTheStage(), progress.getFraction());
+        InferenceProgress.Stage stage = progress.getStage();
+        boolean measuredByTheWork = stage != InferenceProgress.Stage.PROPAGATION
+                && (stage != InferenceProgress.Stage.OPTIMAL_STRATEGY || progress.isFollowed());
+        long seconds = measuredByTheWork
+                ? secondsLeft(progress.getMillisecondsInTheStage(), progress.getFraction()) : -1;
         if (seconds < 0) {
             return " ";
         }
@@ -178,6 +181,7 @@ public final class LongTask {
             case OPTIMAL_STRATEGY -> "LongTask.OptimalStrategy";
             case PROPAGATION -> "LongTask.Propagation";
             case SIMULATIONS -> "LongTask.Simulations";
+            case PARAMETERS -> "LongTask.Parameters";
         });
     }
 }

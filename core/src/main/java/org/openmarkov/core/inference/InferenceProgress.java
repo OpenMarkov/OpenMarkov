@@ -19,7 +19,7 @@ public class InferenceProgress {
 
     /** The parts of an inference that take time. */
     public enum Stage {
-        OPTIMAL_STRATEGY, PROPAGATION, SIMULATIONS
+        OPTIMAL_STRATEGY, PROPAGATION, SIMULATIONS, PARAMETERS
     }
 
     private volatile Stage stage = Stage.PROPAGATION;
@@ -60,6 +60,27 @@ public class InferenceProgress {
 
     public double getFraction() {
         return fraction;
+    }
+
+    /**
+     * Returns the progress of a task that is a part of this one, the part that goes from {@code from} to {@code to}:
+     * what the task advances is written here, without changing the stage, and it stops when this one is asked to.
+     */
+    public InferenceProgress part(double from, double to) {
+        InferenceProgress whole = this;
+        return new InferenceProgress() {
+            @Override public void start(Stage stage) {
+                // The stage is that of the whole
+            }
+
+            @Override public void advanceTo(double fraction) {
+                whole.advanceTo(from + (to - from) * Math.min(1, fraction));
+            }
+
+            @Override public void checkNotStopped() {
+                whole.checkNotStopped();
+            }
+        };
     }
 
     /** Asks the inference to stop; it does so the next time it checks. */

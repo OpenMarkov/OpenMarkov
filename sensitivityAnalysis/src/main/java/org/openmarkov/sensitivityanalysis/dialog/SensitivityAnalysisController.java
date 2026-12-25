@@ -15,6 +15,7 @@ import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.inference.CEPSAResults;
 import org.openmarkov.core.inference.MulticriteriaOptions;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
@@ -24,6 +25,7 @@ import org.openmarkov.core.model.network.modelUncertainty.UncertainParameter;
 import org.openmarkov.gui.dialog.common.LongTask;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VECEPSA;
+import org.openmarkov.inference.algorithm.variableElimination.tasks.VEEvaluation;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEPropagation;
 import org.openmarkov.sensitivityanalysis.exceptions.UncertainParameterException;
 import org.openmarkov.sensitivityanalysis.model.AnalysisType;
@@ -245,11 +247,23 @@ public class SensitivityAnalysisController {
 		analysis.setNumSimulations(model.getNumberOfIterationsSimulations());
 		analysis.setUseMultithreading(model.isMultithreading());
 		analysis.setSeed(model.getSeed());
+		return compute(owner, analysis.getProgress(),
+					   () -> CEPSAResults.fromPotentials(model.getDecisionVariable(), analysis.getCEPPotentials()));
+	}
+
+	/**
+	 * Returns what {@code analysis} computes as a {@link LongTask}: when it takes long, the user sees how far it has
+	 * got and can stop it.
+	 *
+	 * @param owner window that owns the dialog with the progress
+	 * @throws org.openmarkov.core.exception.InferenceStoppedException if the user stops it
+	 */
+	static <T> T compute(Window owner, InferenceProgress progress, LongTask.Work<T, Exception> analysis)
+			throws NonProjectablePotentialException, IncompatibleEvidenceException,
+			NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
 		try {
 			return LongTask.run(owner, StringDatabase.getUniqueInstance().getString("SensitivityAnalysis.Title"),
-								analysis.getProgress(),
-								() -> CEPSAResults.fromPotentials(model.getDecisionVariable(),
-																  analysis.getCEPPotentials()));
+								progress, analysis);
 		} catch (NonProjectablePotentialException | IncompatibleEvidenceException
 				 | NotEvaluableNetworkException.NotApplicableNetwork | ConstraintViolatedException
 				 | RuntimeException failure) {
@@ -257,6 +271,17 @@ public class SensitivityAnalysisController {
 		} catch (Exception failure) {
 			throw new IllegalStateException(failure);
 		}
+	}
+
+	/** Returns the utility of the network without varying any parameter, writing how far it has got in {@code progress}. */
+	static double referenceUtility(ProbNet probNet, EvidenceCase preResolutionEvidence, InferenceProgress progress)
+			throws NonProjectablePotentialException, IncompatibleEvidenceException,
+			NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
+		progress.start(InferenceProgress.Stage.OPTIMAL_STRATEGY);
+		VEEvaluation veEvaluation = new VEEvaluation(probNet);
+		veEvaluation.setProgress(progress);
+		veEvaluation.setPreResolutionEvidence(preResolutionEvidence);
+		return veEvaluation.getUtility().getValues()[0];
 	}
 
 	/** Reads again the pre-resolution evidence that the network of the analysis has now. */

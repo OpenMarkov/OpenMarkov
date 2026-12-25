@@ -11,6 +11,7 @@ import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.inference.tasks.SensitivityAnalysis;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
@@ -43,6 +44,15 @@ public class VESensAnMap implements SensitivityAnalysis {
 				numberOfIntervals, null);
 	}
 
+	/** Makes the analysis when nobody follows its progress. */
+	public VESensAnMap(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter hUncertainParameter,
+			AxisVariation hAxisVariation, UncertainParameter vUncertainParameter, AxisVariation vAxisVariation,
+			int numberOfIntervals, Variable decisionVariable)
+			throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NonProjectablePotentialException, ConstraintViolatedException {
+		this(probNet, preResolutionEvidence, hUncertainParameter, hAxisVariation, vUncertainParameter, vAxisVariation,
+				numberOfIntervals, decisionVariable, new InferenceProgress());
+	}
+
 	/**
 	 * Makes the analysis: each parameter takes the {@code numberOfIntervals + 1} equally spaced values between the
 	 * ends its axis variation gives, and a {@link VEEvaluation} of the sampled network gives the utility for each
@@ -52,10 +62,12 @@ public class VESensAnMap implements SensitivityAnalysis {
 	 * @param vUncertainParameter the parameter of the vertical axis
 	 * @param decisionVariable    a decision kept out of the elimination, so that the utility is also given for each
 	 *                            of its options; {@code null} for none
+	 * @param progress            where the part of the analysis that is done is written, and where a request to stop it is
+	 *                            read
 	 */
 	public VESensAnMap(ProbNet probNet, EvidenceCase preResolutionEvidence, UncertainParameter hUncertainParameter,
 			AxisVariation hAxisVariation, UncertainParameter vUncertainParameter, AxisVariation vAxisVariation,
-			int numberOfIntervals, Variable decisionVariable)
+			int numberOfIntervals, Variable decisionVariable, InferenceProgress progress)
 			throws IncompatibleEvidenceException, NotEvaluableNetworkException.NotApplicableNetwork, NonProjectablePotentialException, ConstraintViolatedException {
 
 		DistributionsOfAColumn.mustGoTogetherIn(probNet);
@@ -82,6 +94,7 @@ public class VESensAnMap implements SensitivityAnalysis {
 		}
         
         VEEvaluation veEvaluation = new VEEvaluation(sampledProbNet);
+		veEvaluation.setProgress(progress);
 		veEvaluation.setPreResolutionEvidence(preResolutionEvidence);
 		veEvaluation.setConditioningVariables(variablesConditioning);
 
