@@ -38,7 +38,7 @@ public class AmuaExporterTest {
         assertTrue(amuaExporter.getHasBeenValidatedDT());
         assertFalse(amuaExporter.getIsValidDT());
         assertNotNull(amuaExporter.getValidationErrorMessage());
-        assertEquals("NOT VALID: \nTree type not supported by Amua.", ex.getMessage());
+        assertEquals("NOT VALID: \nThe tree has no defined criteria.", ex.getMessage());
     }
 
 
@@ -167,7 +167,7 @@ public class AmuaExporterTest {
         probNet.addNode(U3, NodeType.UTILITY);
         probNet.addNode(U4, NodeType.UTILITY);
 
-        probNet.setDecisionCriteria(assignInvalidCriteriaList(0.0));
+        probNet.setDecisionCriteria(List.of());
 
         DecisionTreeNode decisionNode = new DecisionTreeNode(D, probNet);
         decisionNode.setEvaluation(new ProbAndUtilityAndStrategy(1.0, 0.0));
@@ -418,17 +418,6 @@ public class AmuaExporterTest {
         Criterion effectivenessCriterion = new Criterion("Effectiveness", "QALY");
         effectivenessCriterion.setCECriterion(Criterion.CECriterion.Effectiveness);
         return List.of(costCriterion, effectivenessCriterion);
-    }
-
-
-    private List<Criterion> assignInvalidCriteriaList(double wtp){
-        Criterion costCriterion = new Criterion("Cost", "$");
-        costCriterion.setCECriterion(Criterion.CECriterion.Cost);
-        costCriterion.setUnicriterizationScale(wtp);
-
-        Criterion costCriterionB = new Criterion("Cost", "$");
-        costCriterionB.setCECriterion(Criterion.CECriterion.Cost);
-        return List.of(costCriterion, costCriterionB);
     }
 
 

@@ -6,6 +6,7 @@ import org.openmarkov.io.amua.model.AmuaModel;
 
 import java.util.EnumSet;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Validates an OpenMarkov decision tree for AMUA export.
@@ -29,9 +30,9 @@ public class AmuaDTValidator {
     }
 
     /**
-     * Determines the AMUA decision tree type. The criteria must be either one or a cost and an effectiveness. The
-     * tree is of cost-effectiveness if it is evaluated in cost-effectiveness and begins with its only decision with
-     * options, and unicriterion if it is evaluated in one criterion and begins with a decision.
+     * Determines the AMUA decision tree type. The tree is of cost-effectiveness if it is evaluated in
+     * cost-effectiveness and begins with its only decision with options, and then the criteria must be a cost and an
+     * effectiveness. It is unicriterion if it is evaluated in one criterion and begins with a decision.
      *
      * @throws IllegalStateException if the decision tree type is not supported, with the reason in its message
      */
@@ -41,6 +42,11 @@ public class AmuaDTValidator {
         }
 
         boolean hasCE = hasCECriteria();
+        if (!hasCE && treeNode.getEvaluationType() == EvaluationType.CE) {
+            throw new IllegalStateException("A cost-effectiveness tree is exported to Amua only if the network has one "
+                                            + "criterion of cost and one of effectiveness, and its criteria are: "
+                                            + criteriaAndTypes() + ".");
+        }
 
         IllegalStateException ceError = null;
 
@@ -65,28 +71,30 @@ public class AmuaDTValidator {
         }
 
         // Try UNICRITERIA
-        // An inferred unicriteria tree may internally include cost-effectiveness criteria
-        // (hasCECriteria == true), even if they are not explicitly displayed.
-        if (criteria.size() == 1 || hasCE) {
-            try {
-                decisionNodeCount = 0;
-                decisionNode = null;
-                // Amua solves the decisions below the first one by their best option, as OpenMarkov does
-                hasValidStructure(treeNode, false);
-                checkDecisionIsTheRoot(treeNode);
-                return AmuaModel.UNICRITERIA_DT;
-            } catch (IllegalStateException e) {
-                if (isCriticalError(e)) {
-                    throw e;
-                }
-                if (ceError != null && treeNode.getEvaluationType() == EvaluationType.CE){
-                    throw ceError;
-                }
+        // A tree evaluated in one criterion has one number in each node, however many criteria the network has
+        try {
+            decisionNodeCount = 0;
+            decisionNode = null;
+            // Amua solves the decisions below the first one by their best option, as OpenMarkov does
+            hasValidStructure(treeNode, false);
+            checkDecisionIsTheRoot(treeNode);
+            return AmuaModel.UNICRITERIA_DT;
+        } catch (IllegalStateException e) {
+            if (isCriticalError(e)) {
                 throw e;
             }
+            if (ceError != null && treeNode.getEvaluationType() == EvaluationType.CE){
+                throw ceError;
+            }
+            throw e;
         }
+    }
 
-        throw new IllegalStateException("Tree type not supported by Amua.");
+
+    private String criteriaAndTypes() {
+        return criteria.stream()
+                       .map(criterion -> criterion.getCriterionName() + " (" + criterion.getCECriterion() + ")")
+                       .collect(Collectors.joining(", "));
     }
 
 

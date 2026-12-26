@@ -44,22 +44,25 @@ public class AmuaDTValidatorTest {
     void exceptionForDuplicatedCriterionTest() {
         AmuaDTValidator validator = new AmuaDTValidator(getWrongCriteria());
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> validator.determineAmuaDTType(ceaRoot));
-        assertEquals("Tree type not supported by Amua.", exception.getMessage());
+        assertTrue(exception.getMessage().endsWith("its criteria are: Cost (Cost), Effectiveness (Cost)."), exception.getMessage());
     }
 
     @Test
     void exceptionForOverloadedCriterion() {
         AmuaDTValidator validator = new AmuaDTValidator(getOverloadedCriteria());
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> validator.determineAmuaDTType(ceaRoot));
-        assertEquals("Tree type not supported by Amua.", exception.getMessage());
+        assertTrue(exception.getMessage().endsWith("its criteria are: Cost (Cost), Effectiveness (Effectiveness), anotherCriterion (Cost)."), exception.getMessage());
     }
 
     @Test
-    void exceptionWhenTreeTypeNotSupported() {
+    void aUnicriterionTreeIsValidWithAnyCriteria() {
         Criterion c1 = new Criterion("c1");
         Criterion c2 = new Criterion("c2");
-        AmuaDTValidator validator = new AmuaDTValidator(List.of(c1, c2));
-        assertThrows(IllegalStateException.class, () -> validator.determineAmuaDTType(null));
+        Criterion c3 = new Criterion("c3");
+        assertEquals(AmuaModel.UNICRITERIA_DT,
+                     new AmuaDTValidator(List.of(c1, c2)).determineAmuaDTType(unicriteriaRoot));
+        assertEquals(AmuaModel.UNICRITERIA_DT,
+                     new AmuaDTValidator(List.of(c1, c2, c3)).determineAmuaDTType(unicriteriaRoot));
     }
 
     @Test
