@@ -7,6 +7,8 @@
 
 package org.openmarkov.gui.dialog.inference.temporalevolution;
 
+import org.openmarkov.core.action.core.TemporalOptionsEdit;
+import org.openmarkov.core.inference.TemporalOptions;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -156,7 +158,11 @@ public class TemporalEvolutionDialog extends OkCancelDialog {
         numSlices = InferenceOptionsDialog.numberOfCyclesIn(numSlicesTextField);
         EvidenceCase evidence = new EvidenceCase(preResolutionEvidence);
         evidence.addFindings(scopeSelectorPanel.getSelectedFindings());
-        probNet.getInferenceOptions().getTemporalOptions().setHorizon(numSlices);
+        TemporalOptions options = probNet.getInferenceOptions().getTemporalOptions().clone();
+        if (options.getHorizon() != numSlices) {
+            options.setHorizon(numSlices);
+            new TemporalOptionsEdit(probNet, options).executeEdit();
+        }
 
 //        /*
 //        Window owner, Node node, EvidenceCase evidence,

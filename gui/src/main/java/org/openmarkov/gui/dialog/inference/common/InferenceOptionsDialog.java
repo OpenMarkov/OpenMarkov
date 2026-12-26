@@ -8,6 +8,7 @@
 package org.openmarkov.gui.dialog.inference.common;
 
 import org.openmarkov.core.action.core.MulticriteriaEdit;
+import org.openmarkov.core.action.core.TemporalOptionsEdit;
 import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.inference.MonteCarloOptions;
@@ -1035,8 +1036,8 @@ public class InferenceOptionsDialog extends OkCancelDialog {
     }
     
     /**
-     * Applies the options to the network: the criteria and the multicriteria options through an edit, only when they
-     * have changed; the temporal and the Monte Carlo options directly.
+     * Applies the options to the network: the criteria, the multicriteria and the temporal options through edits, only
+     * when they have changed; the Monte Carlo options directly.
      */
     @Override protected boolean doOkClickBeforeHide() throws Exception {
         super.doOkClickBeforeHide();
@@ -1079,7 +1080,9 @@ public class InferenceOptionsDialog extends OkCancelDialog {
                         this.temporalOptions.setTransition(TemporalOptions.TransitionTime.END);
                     }
                 }
-                probNet.getInferenceOptions().setTemporalOptions(temporalOptions);
+                if (!ReflectionEquality.areEquals(probNet.getInferenceOptions().getTemporalOptions(), temporalOptions)) {
+                    new TemporalOptionsEdit(probNet, temporalOptions.clone()).executeEdit();
+                }
             }
             
             if (isMonteCarloSimulation) {
