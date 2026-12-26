@@ -66,7 +66,7 @@ import java.util.ListIterator;
     /**
      * For a chance or a decision node, changes a parameter through an {@link ICITablePotentialValueEdit}, which
      * adjusts the other values of the column so that they still sum to one; the cells take the new values when the
-     * edit tells this table. Blank text changes nothing; a value that is not a non-negative number throws an
+     * edit tells this table. Blank text changes nothing; a value that is not a finite non-negative number throws an
      * {@link UnrecoverableException}.
      */
     @Override public void setValueAt(Object newValue, int row, int column, Object source) {
@@ -78,8 +78,7 @@ import java.util.ListIterator;
         }
         
         // TODO Verificar si la ubicación del siguiente código es adecuada
-        if (((Double) newValue).isNaN() || ((Double) newValue) < 0) {
-            newValue = oldValue;
+        if (((Double) newValue) < 0) {
             throw new UnrecoverableException(new MismatchedValueException("a positive number", newValue));
         }
         if (oldValue.equals(newValue)) {

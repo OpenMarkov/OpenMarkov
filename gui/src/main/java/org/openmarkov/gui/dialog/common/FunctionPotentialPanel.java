@@ -124,7 +124,7 @@ import java.util.List;
     
     private class FunctionTextAreaMouseListener extends MouseAdapter {
         @Override public void mouseClicked(MouseEvent e) {
-            if (e.getClickCount() == 2) {
+            if (e.getClickCount() == 2 && !isReadOnly()) {
                 List<Variable> availableVariables = potential.getVariables()
                                                              .subList(1, potential.getVariables().size());
                 ArithmeticExpressionDialog expressionDialog = new ArithmeticExpressionDialog(null, availableVariables, function.asStringExpression());

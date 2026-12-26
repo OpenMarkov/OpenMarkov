@@ -749,6 +749,10 @@ public class TableWithEventsPanel
     }
 
 
+    /** Does nothing: {@link #setReadOnly} already keeps the cells from being edited. */
+    @Override protected void turnOffTheControls() {
+    }
+
 //	/**
 //	 * This class overrides the double click listener calling the
 //	 *

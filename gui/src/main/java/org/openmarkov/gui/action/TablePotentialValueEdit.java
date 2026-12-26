@@ -179,6 +179,10 @@ public class TablePotentialValueEdit extends PotentialChangeEdit {
         return editable;
     }
     
+    public Node getNode() {
+        return node;
+    }
+    
     /**
      * Returns the changed copy of the table: the new potential itself, or the table of the new
      * {@link ExactDistrPotential}.

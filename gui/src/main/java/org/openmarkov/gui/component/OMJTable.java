@@ -1,15 +1,21 @@
 package org.openmarkov.gui.component;
 
 import org.jetbrains.annotations.Nullable;
+import org.openmarkov.gui.configuration.GUIColors;
 
+import javax.swing.JComponent;
 import javax.swing.JTable;
 import javax.swing.SwingUtilities;
+import javax.swing.border.Border;
+import javax.swing.border.LineBorder;
+import javax.swing.event.ChangeEvent;
 import javax.swing.event.ListSelectionEvent;
 import javax.swing.event.ListSelectionListener;
 import javax.swing.table.TableCellEditor;
 import javax.swing.text.JTextComponent;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
+import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
 import java.awt.event.FocusListener;
 import java.awt.event.KeyEvent;
@@ -23,7 +29,8 @@ import java.util.function.BiPredicate;
 /**
  * Table over an {@link OMTableModel} to which other objects can add conditions for a cell to get an editor, and actions
  * run when an editor is prepared or a cell starts being edited. When an editor loses the focus to a component outside
- * the table, the editing stops and the new value is kept.
+ * the table, the editing stops and the new value is kept. A cell whose new value is refused with an exception stays
+ * open, with a red border.
  */
 public class OMJTable extends JTable {
     
@@ -38,6 +45,22 @@ public class OMJTable extends JTable {
     private final ArrayList<OnEditCell> onEditCell;
     
     private @Nullable PrepareEditor prepareEditorAs;
+    
+    /** What the editor had when its value was refused, or null. */
+    private @Nullable Object refusedValue;
+    private @Nullable Border borderBeforeTheRefusal;
+    
+    private final FocusListener editorFocusListener = new FocusAdapter() {
+        @Override public void focusLost(FocusEvent e) {
+            Component componentToFocus = e.getOppositeComponent();
+            boolean isFocusingASubComponent = componentToFocus == OMJTable.this
+                    || Arrays.asList(OMJTable.this.getComponents()).contains(componentToFocus);
+            // A value already refused is not refused again: the message that says so also takes the focus
+            if (!isFocusingASubComponent && (refusedValue == null || !refusedValue.equals(whatTheEditorHas()))) {
+                OMJTable.this.stopCellEditing();
+            }
+        }
+    };
     
     public OMJTable(OMTableModel dm) {
         this.onPrepareEditor = new ArrayList<OnPrepareEditor>();
@@ -58,26 +81,40 @@ public class OMJTable extends JTable {
                 this.prepareEditorAs.prepareEditor(editor, row, column) :
                 super.prepareEditor(editor, row, column);
         this.onPrepareEditor.forEach(onPrepareEditor -> onPrepareEditor.onPrepareEditor(component, row, column));
-        component.addFocusListener(new FocusListener() {
-            @Override public void focusGained(FocusEvent e) {
-            
-            }
-            
-            @Override public void focusLost(FocusEvent e) {
-                Component componentToFocus = e.getOppositeComponent();
-                Component[] components = OMJTable.this.getComponents();
-                if (components == null) {
-                    components = new Component[]{};
-                }
-                boolean isFocusingASubComponent =
-                        componentToFocus == OMJTable.this
-                                || Arrays.stream(components).anyMatch(subComponent -> subComponent == componentToFocus);
-                if (!isFocusingASubComponent) {
-                    OMJTable.this.stopCellEditing();
-                }
-            }
-        });
+        component.removeFocusListener(this.editorFocusListener);
+        component.addFocusListener(this.editorFocusListener);
         return component;
+    }
+    
+    private Object whatTheEditorHas() {
+        return this.getEditorComponent() instanceof JTextComponent text ?
+                text.getText() : this.getCellEditor().getCellEditorValue();
+    }
+    
+    /**
+     * Stores the new value and closes the editor, which stays open with a red border when {@code setValueAt} throws an
+     * exception.
+     */
+    @Override public void editingStopped(ChangeEvent e) {
+        try {
+            super.editingStopped(e);
+        } catch (RuntimeException refusal) {
+            this.refusedValue = whatTheEditorHas();
+            if (this.borderBeforeTheRefusal == null && this.getEditorComponent() instanceof JComponent component) {
+                this.borderBeforeTheRefusal = component.getBorder();
+                component.setBorder(new LineBorder(GUIColors.General.WRONG.getColor()));
+            }
+            throw refusal;
+        }
+    }
+    
+    @Override public void removeEditor() {
+        if (this.borderBeforeTheRefusal != null && this.getEditorComponent() instanceof JComponent component) {
+            component.setBorder(this.borderBeforeTheRefusal);
+        }
+        this.borderBeforeTheRefusal = null;
+        this.refusedValue = null;
+        super.removeEditor();
     }
     
     /**

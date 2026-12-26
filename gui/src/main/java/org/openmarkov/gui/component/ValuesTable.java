@@ -27,15 +27,20 @@ import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.dialog.common.KeyTable;
 import org.openmarkov.gui.exception.MismatchedValueException;
 
+import javax.swing.DefaultCellEditor;
 import javax.swing.JTable;
+import javax.swing.JTextField;
 import javax.swing.RowFilter;
 import javax.swing.ToolTipManager;
+import javax.swing.border.LineBorder;
 import javax.swing.table.JTableHeader;
+import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
 import javax.swing.table.TableColumnModel;
 import javax.swing.table.TableModel;
 import javax.swing.table.TableRowSorter;
+import java.awt.Color;
 import java.awt.Component;
 import java.io.Serial;
 import java.util.Deque;
@@ -164,7 +169,7 @@ public class ValuesTable extends KeyTable implements PNEditListener {
     /**
      * Changes a value of the potential through a {@link TablePotentialValueEdit}, which, unless the potential is an
      * {@link ExactDistrPotential}, adjusts the other values of the column so that they sum to one; the cells take the
-     * new values when the edit tells this table. Blank text changes nothing; text that is not a number, or a negative
+     * new values when the edit tells this table. Blank text changes nothing; what is not a finite number, or a negative
      * value when the potential is not an {@link ExactDistrPotential}, throws an {@link UnrecoverableException}.
      */
     @Override public void setValueAt(Object newValue, int row, int column, Object source) {
@@ -210,20 +215,27 @@ public class ValuesTable extends KeyTable implements PNEditListener {
         }
     }
     
+    /** Returns the finite number written, or {@code oldValue} for a blank text; for anything else it throws. */
     static Object resolveNewDouble(Object newValue, Object oldValue) {
-        return switch (newValue) {
-            case String newValueString when newValueString.isBlank() -> oldValue;
-            case String newValueString -> {
+        if (newValue instanceof String text && text.isBlank()) {
+            return oldValue;
+        }
+        double number = switch (newValue) {
+            case String text -> {
                 try {
-                    yield Double.parseDouble(newValueString);
+                    yield Double.parseDouble(text);
                 } catch (NumberFormatException ex) {
-                    throw new UnrecoverableException(new MismatchedValueException("a number", newValue));
+                    yield Double.NaN;
                 }
             }
-            case Double newValueDouble -> newValueDouble;
-            case Integer newValueInteger -> Double.valueOf(newValueInteger);
-            case null, default -> throw new UnrecoverableException(new MismatchedValueException("a number", newValue));
+            case Double value -> value;
+            case Integer value -> value;
+            case null, default -> Double.NaN;
         };
+        if (!Double.isFinite(number)) {
+            throw new UnrecoverableException(new MismatchedValueException("a number", newValue));
+        }
+        return number;
     }
     
     /**
@@ -303,11 +315,20 @@ public class ValuesTable extends KeyTable implements PNEditListener {
             omjTable.setDefaultRenderer(Double.class, new ValuesTableCellRenderer(this, firstEditableRow, null));
             omjTable.setDefaultRenderer(String.class, new ValuesTableCellRenderer(this, firstEditableRow, null));
             omjTable.setDefaultRenderer(Object.class, new ValuesTableCellRenderer(this, firstEditableRow, null));
+            omjTable.setDefaultEditor(Double.class, textEditor());
             // next two lines is a cool trick to enhance table performance
             ToolTipManager.sharedInstance().unregisterComponent(omjTable);
             ToolTipManager.sharedInstance().unregisterComponent(omjTable.getTableHeader());
         });
         
+    }
+    
+    /** Returns an editor that gives the text as written, so that {@link #setValueAt} says what is wrong with it. */
+    private static TableCellEditor textEditor() {
+        JTextField field = new JTextField();
+        field.setName("Table.editor");
+        field.setBorder(new LineBorder(Color.BLACK));
+        return new DefaultCellEditor(field);
     }
     
     /**
@@ -396,13 +417,34 @@ public class ValuesTable extends KeyTable implements PNEditListener {
     }
     
     /**
-     * Shows in the table the values changed by a {@link TablePotentialValueEdit} or an {@link UncertainValuesEdit}.
+     * Shows in the table the values that a {@link TablePotentialValueEdit} or an {@link UncertainValuesEdit} has
+     * changed in its node.
      */
     @Override public void afterEditExecutes(@UnknownNullability PNEdit edit) {
-        if (edit instanceof TablePotentialValueEdit tpEdit) {
+        if (edit instanceof TablePotentialValueEdit tpEdit && this.isOfItsVariable(tpEdit.getNode())) {
             this.tablePotentialValueEditHappened(tpEdit);
-        } else if (edit instanceof UncertainValuesEdit uvEdit) {
+        } else if (edit instanceof UncertainValuesEdit uvEdit && this.isOfItsVariable(uvEdit.getNode())) {
             this.uncertainValuesEditHappened(uvEdit);
+        }
+    }
+    
+    private boolean isOfItsVariable(Node edited) {
+        return this.node != null && edited.getVariable() == this.node.getVariable();
+    }
+    
+    /** Starts listening to the edits of the network again, if {@link #removeNotify()} had stopped it. */
+    @Override public void addNotify() {
+        super.addNotify();
+        if (this.probNet != null) {
+            this.probNet.getPNESupport().addListener(this);
+        }
+    }
+    
+    /** Stops listening to the edits of the network when the table leaves its window or the window is closed. */
+    @Override public void removeNotify() {
+        super.removeNotify();
+        if (this.probNet != null) {
+            this.close();
         }
     }
     
@@ -464,7 +506,7 @@ public class ValuesTable extends KeyTable implements PNEditListener {
      * {@link TablePotentialValueEdit#getPotential()}.
      */
     @Override public void afterUndoingEdit(PNEdit edit) {
-        if (edit instanceof TablePotentialValueEdit tpEdit) {
+        if (edit instanceof TablePotentialValueEdit tpEdit && this.isOfItsVariable(tpEdit.getNode())) {
             TablePotential editPotential = tpEdit.getPotential();
             if (!tpEdit.getExactDistrPotential()) {
                 this.priorityList = tpEdit.getPriorityList();

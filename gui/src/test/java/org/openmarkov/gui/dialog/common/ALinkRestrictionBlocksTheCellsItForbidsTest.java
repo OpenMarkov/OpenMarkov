@@ -50,12 +50,13 @@ class ALinkRestrictionBlocksTheCellsItForbidsTest {
         LinkOperations.setCompatibilityValue(link, parent.getStates()[state], child.getVariable().getStates()[0], 0);
     }
 
-    /** The blocked cells of the table of {@code node}, as «row column». */
+    /** The blocked cells of the table of {@code node}, as «row column», which are the same on the screen. */
     private static TreeSet<String> blockedCells(Node node) throws Exception {
         boolean ignoreStorage = UserPreference.IGNORE_STORAGE;
         UserPreference.IGNORE_STORAGE = true;
         try {
-            Object[][] positions = new TablePotentialPanel(node, null).getNotEditablePositions();
+            TablePotentialPanel panel = new TablePotentialPanel(node, null);
+            Object[][] positions = panel.getNotEditablePositions();
             TreeSet<String> blocked = new TreeSet<>();
             for (int row = 0; row < positions.length; row++) {
                 for (int column = 0; column < positions[row].length; column++) {
@@ -64,6 +65,17 @@ class ALinkRestrictionBlocksTheCellsItForbidsTest {
                     }
                 }
             }
+            TreeSet<String> blockedOnTheScreen = new TreeSet<>();
+            panel.getValuesTable().onScrollableTable(table -> {
+                for (int row = 0; row < table.getRowCount(); row++) {
+                    for (int column = 0; column < table.getColumnCount(); column++) {
+                        if (!table.isCellEditable(row, column)) {
+                            blockedOnTheScreen.add(row + " " + (column + 1));
+                        }
+                    }
+                }
+            });
+            assertEquals(blocked, blockedOnTheScreen);
             return blocked;
         } finally {
             UserPreference.IGNORE_STORAGE = ignoreStorage;

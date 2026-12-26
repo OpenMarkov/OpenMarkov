@@ -475,6 +475,10 @@ import java.util.List;
         getICIValuesTable().setModifiable(!readOnly);
     }
     
+    /** Does nothing: {@link #setReadOnly} already keeps the cells from being edited, and the options only change what is seen. */
+    @Override protected void turnOffTheControls() {
+    }
+    
     @Override protected void setFirstEditableRow(int firstEditableRow) {
         super.setFirstEditableRow(firstEditableRow);
         this.iciValuesTable.setFirstEditableRow(firstEditableRow);

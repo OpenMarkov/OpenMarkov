@@ -12,6 +12,9 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.gui.exception.BinomialPotentialWrongValueException;
 
 import javax.swing.*;
+import javax.swing.text.JTextComponent;
+import java.awt.Component;
+import java.awt.Container;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -60,8 +63,29 @@ import java.util.List;
 		return readOnly;
 	}
 
+	/** Sets whether the relation can only be seen; if so, the controls of the panel are turned off for good. */
 	public void setReadOnly(boolean readOnly) {
 		this.readOnly = readOnly;
+		if (readOnly) {
+			turnOffTheControls();
+		}
+	}
+
+	/** Turns off everything with which the user can change the relation. */
+	protected void turnOffTheControls() {
+		turnOffTheControlsOf(this);
+	}
+
+	private static void turnOffTheControlsOf(Container container) {
+		for (Component component : container.getComponents()) {
+			switch (component) {
+				case AbstractButton _, JComboBox<?> _, JSpinner _, JTable _ -> component.setEnabled(false);
+				case JTextComponent text -> text.setEditable(false);
+				case JScrollBar _ -> { }
+				case Container inner -> turnOffTheControlsOf(inner);
+				default -> { }
+			}
+		}
 	}
 
 	/**

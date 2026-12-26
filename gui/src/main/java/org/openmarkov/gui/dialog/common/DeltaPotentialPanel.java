@@ -112,13 +112,8 @@ import java.awt.*;
             if (oldPotential != null) {
                 
                 double value = oldPotential.getNumericValue();
-                // If the value is in the bounds and is not equal to any Infinity (positive or negative)
-                // we put these value into the spinner
-                if (value >= minValue && value <= maxValue && (
-                        !(
-                                value == Double.POSITIVE_INFINITY || value == Double.NEGATIVE_INFINITY
-                        )
-                )) {
+                // A value outside the interval, which a file may bring, is shown too
+                if (Double.isFinite(value)) {
                     valueSpinner.setValue(value);
                 }
             }
@@ -134,6 +129,7 @@ import java.awt.*;
         }
     }
     
+    /** Puts in the node the state or the value chosen, unless the value is the one the relation already has. */
     @Override
     public boolean saveChanges() throws DoEditException, BinomialPotentialWrongValueException.ThetaValueIsWrong, BinomialPotentialWrongValueException.NValuesIsWrong {
         boolean result = super.saveChanges();
@@ -141,6 +137,9 @@ import java.awt.*;
         Potential newPotential = null;
         if (node.getVariable().getVariableType() != VariableType.FINITE_STATES) {
             double numericValue = Double.parseDouble(valueSpinner.getValue().toString());
+            if (oldPotential instanceof DeltaPotential fixedValue && fixedValue.getNumericValue() == numericValue) {
+                return result;
+            }
             PartitionedInterval domain = node.getVariable().getPartitionedInterval();
             if (numericValue > domain.getMax() || numericValue < domain.getMin()) {
                 throw new UnrecoverableException(new ValueOutOfDomainRangeException(numericValue, domain));

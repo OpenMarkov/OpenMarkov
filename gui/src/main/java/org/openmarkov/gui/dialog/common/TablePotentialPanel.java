@@ -39,7 +39,6 @@ import org.openmarkov.gui.menutoolbar.common.ActionCommands;
 import org.openmarkov.gui.menutoolbar.menu.UncertaintyContextualMenu;
 import org.openmarkov.java.swing.ComponentUtilities;
 
-import javax.swing.JButton;
 import javax.swing.JComponent;
 import javax.swing.JScrollPane;
 import javax.swing.SwingUtilities;
@@ -173,7 +172,6 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
         // If the ScrollPane is not created, initialise it and set the Viewport.
         // Then add the element to the Layout.
         add(getValuesTable(), BorderLayout.CENTER);
-        add(new JButton(), BorderLayout.NORTH);
         setTableSpecificListeners();
         
         repaint();
@@ -269,32 +267,27 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
         // set the Cell Renders according to NodeType (a different renderer for some DECISON nodes) and the uncertainty
         setCellRenderers(uncertaintyInColumns);
         
-        // getNotEditablePositions checked if there is any link restriction
-        // which make the correspondent cells no editable and returns an array with the size of the table
-        // with the not editable cells set to 1
-        
-        
-        this.getValuesTable().onScrollableTable(table -> table.getModel().clearEditability());
-        
-        int rowCount = this.getTableModel().getRowCount();
-        
-        for (int column = 0; column < uncertaintyInColumns.length; column++) {
-            if (uncertaintyInColumns[column]) {
-                for (int row = 0; row < rowCount; row++) {
-                    int finalColumn = column;
-                    int finalRow = row;
-                    this.getValuesTable().onScrollableTable(
-                            table -> table.getModel().setEditabilityOfCell(finalRow, finalColumn, false)
-                    );
-                }
-            }
-        }
-        
-        Object[][] notEditablePositions = getNotEditablePositions();
-        this.getTableModel().setNotEditablePositions(notEditablePositions);
+        blockTheCellsThatCannotBeEdited();
         
         // Establish the column width
         valuesTable.fitColumnsWidthToContent();
+    }
+    
+    /** Lets the user edit only the cells that {@link #getNotEditablePositions()} leaves out. */
+    private void blockTheCellsThatCannotBeEdited() throws ThereIsNoPotentialInNodeException {
+        Object[][] notEditablePositions = getNotEditablePositions();
+        this.getTableModel().setNotEditablePositions(notEditablePositions);
+        // The table on the screen has a model of its own, without the first column
+        this.getValuesTable().onScrollableTable(table -> {
+            table.getModel().clearEditability();
+            for (int row = 0; row < notEditablePositions.length; row++) {
+                for (int column = 1; column < notEditablePositions[row].length; column++) {
+                    if (notEditablePositions[row][column] != null) {
+                        table.getModel().setEditabilityOfCell(row, column - 1, false);
+                    }
+                }
+            }
+        });
     }
     
     /**
@@ -686,7 +679,7 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
         if (selectedColumn > 0) {
             valuesTable.onTables(omjTable -> ((ValuesTableCellRenderer) omjTable.getDefaultRenderer(Double.class)).setMark(selectedColumn - 1));
             getValuesTable().repaint();
-            this.getTableModel().setNotEditablePositions(getNotEditablePositions());
+            blockTheCellsThatCannotBeEdited();
         }
         if (owner instanceof PotentialEditPanel potentialEditPanel) {
             potentialEditPanel.reloadPotentialPanel();
@@ -778,7 +771,8 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
         }
         valuesTable.onTables(omjTable -> ((ValuesTableCellRenderer) omjTable.getDefaultRenderer(Double.class)).unMark(selectedColumn - 1));
         getValuesTable().repaint();
-        this.getTableModel().setNotEditablePositions(getNotEditablePositions());
+        uncertaintyInColumns[selectedColumn - 1] = false;
+        blockTheCellsThatCannotBeEdited();
     }
     
     /**
@@ -992,6 +986,10 @@ public class TablePotentialPanel extends ProbabilityTablePanel {
         }
         super.setReadOnly(readOnly);
         getValuesTable().setModifiable(!readOnly);
+    }
+    
+    /** Does nothing: {@link #setReadOnly} already keeps the cells from being edited. */
+    @Override protected void turnOffTheControls() {
     }
     
     /**
