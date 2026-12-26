@@ -7,6 +7,7 @@
 
 package org.openmarkov.sensitivityanalysis.dialog;
 
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainParameter;
 import org.openmarkov.sensitivityanalysis.model.ParameterType;
@@ -175,6 +176,42 @@ public class ParametersPanel extends JPanel {
 			}
 		}
 		updateParametersSelected();
+	}
+
+	/**
+	 * Selects the parameters with the given names, null for an axis the analysis does not have. If none of an axis is
+	 * shown, the selection stays as the panel starts with.
+	 *
+	 * @return whether each axis has some of its parameters
+	 */
+	boolean select(List<String> xAxis, @Nullable List<String> yAxis) {
+		if (config.getParameterType() == ParameterType.MULTI_PARAMETER) {
+			List<JCheckBox> parameters = uncertainParametersXCheckBoxes.subList(1, uncertainParametersXCheckBoxes.size());
+			if (!xAxis.isEmpty() && parameters.stream().noneMatch(parameter -> xAxis.contains(parameter.getText()))) {
+				return false;
+			}
+			parameters.forEach(parameter -> parameter.setSelected(xAxis.contains(parameter.getText())));
+			checkAllCheckBox();
+			updateParametersSelected();
+		} else if (config.getParameterType() == ParameterType.ONE_PARAMETER) {
+			JRadioButton ofXAxis = buttonOf(uncertainParametersXRadioButtons, xAxis);
+			JRadioButton ofYAxis = config.isBiaxial() ? buttonOf(uncertainParametersYRadioButtons, yAxis) : null;
+			if (ofXAxis == null || config.isBiaxial() && ofYAxis == null) {
+				return false;
+			}
+			ofXAxis.setSelected(true);
+			checkRadioButtonSelected(config.isBiaxial(), ofXAxis, uncertainParametersYRadioButtons);
+			if (ofYAxis != null) {
+				ofYAxis.setSelected(true);
+				checkRadioButtonSelected(true, ofYAxis, uncertainParametersXRadioButtons);
+			}
+		}
+		return true;
+	}
+
+	/** Returns the first button with one of {@code names}, or null if there is none. */
+	private static @Nullable JRadioButton buttonOf(List<JRadioButton> buttons, List<String> names) {
+		return buttons.stream().filter(button -> names.contains(button.getText())).findFirst().orElse(null);
 	}
 
 	/**

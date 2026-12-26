@@ -60,6 +60,7 @@
             <Unnamed value="unnamed"/>
             <Network value="Network:"/>
             <PointsPerParameter value="Points per parameter"/>
+            <ParametersChanged value="The uncertain parameters of the network have changed, and one that was selected is no longer there. Choose the parameters of the analysis and press OK again."/>
             <Simulations value="Simulations"/>
             <Multithreading value="Use multithreading"/>
             <Seed value="Seed">

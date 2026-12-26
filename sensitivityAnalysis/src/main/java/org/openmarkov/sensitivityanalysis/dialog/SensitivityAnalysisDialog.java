@@ -9,6 +9,7 @@ package org.openmarkov.sensitivityanalysis.dialog;
 
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
+import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
@@ -17,6 +18,7 @@ import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.NodeType;
+import org.openmarkov.core.model.network.modelUncertainty.UncertainParameter;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.dialog.ExceptionDialog;
 import org.openmarkov.gui.dialog.common.OkCancelDialog;
@@ -26,6 +28,7 @@ import org.openmarkov.sensitivityanalysis.exceptions.UncertainParameterException
 import org.openmarkov.sensitivityanalysis.model.AnalysisType;
 import org.openmarkov.sensitivityanalysis.model.ParameterType;
 import org.openmarkov.sensitivityanalysis.model.SensitivityAnalysisConfiguration;
+import org.openmarkov.sensitivityanalysis.model.SensitivityAnalysisModel;
 
 import javax.swing.UIManager;
 import javax.swing.BoxLayout;
@@ -87,6 +90,9 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
     /** The one on screen: the scenario is refreshed on it before each analysis. */
     private ScopePanel scopePanel;
     
+    /** The one on screen: it is built again before each analysis with the parameters the network has then. */
+    private ParametersPanel parametersPanel;
+    
     /**
      * Panel with the variation of each axis
      */
@@ -115,6 +121,7 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
     /** Every number with these digits fits in a long. */
     private static final int MAX_DIGITS_OF_THE_SEED = 18;
     private JTextField numSimulationsTextField;
+    private JComboBox<Integer> pointsPerParameterSelector;
     
     private JCheckBox chkUseMultiThreading;
     private JTextField seedTextField;
@@ -205,7 +212,7 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
                                                                                                .toString()));
             getOKButton().setEnabled(false);
         } else {
-            ParametersPanel parametersPanel = new ParametersPanel(controller);
+            parametersPanel = new ParametersPanel(controller);
             mainPanel.add(parametersPanel);
             mainPanel.add(getAxisVariationPanel());
             mainPanel.add(getScopePanel());
@@ -280,36 +287,24 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
                     stringDatabase.getString("SensitivityAnalysis.General.PointsPerParameter"));
             analysisTypePanel.add(analysisPointsPerParameterLabel);
             
-            JComboBox<Integer> pointPerParameterSelector = new JComboBox<>();
-            pointPerParameterSelector.addItem(10);
-            pointPerParameterSelector.addItem(20);
-            pointPerParameterSelector.addItem(50);
-            pointPerParameterSelector.addItem(100);
-            pointPerParameterSelector.addActionListener(new ActionListener() {
-                @Override @SuppressWarnings("unchecked") public void actionPerformed(ActionEvent e) {
-                    JComboBox<Integer> pointPerParameterSelector = (JComboBox<Integer>) e.getSource();
-                    controller.getSensitivityAnalysisModel()
-                              .setNumberOfIterationsSimulations((Integer) pointPerParameterSelector.getSelectedItem());
-                }
-            });
-            pointPerParameterSelector.setSelectedItem(50);
-            pointPerParameterSelector.setBackground(GUIColors.SensitivityAnalysis.POINT_PER_PARAMETER_BACKGROUND.getColor());
-            pointPerParameterSelector.setEditable(true);
+            pointsPerParameterSelector = new JComboBox<>();
+            pointsPerParameterSelector.addItem(10);
+            pointsPerParameterSelector.addItem(20);
+            pointsPerParameterSelector.addItem(50);
+            pointsPerParameterSelector.addItem(100);
+            pointsPerParameterSelector.addActionListener(e -> useIfValid(pointsPerParameterSelector.getSelectedItem()));
+            pointsPerParameterSelector.setSelectedItem(50);
+            pointsPerParameterSelector.setBackground(GUIColors.SensitivityAnalysis.POINT_PER_PARAMETER_BACKGROUND.getColor());
+            pointsPerParameterSelector.setEditable(true);
             
-            analysisTypePanel.add(pointPerParameterSelector);
+            analysisTypePanel.add(pointsPerParameterSelector);
         } else {
             JLabel numSimulationsLabel = new JLabel(
                     stringDatabase.getString("SensitivityAnalysis.General.Simulations"));
             analysisTypePanel.add(numSimulationsLabel);
             
             numSimulationsTextField = new JTextField(8);
-            numSimulationsTextField.addActionListener(new ActionListener() {
-                @Override public void actionPerformed(ActionEvent e) {
-                    JTextField numSimulationsTextField = (JTextField) e.getSource();
-                    controller.getSensitivityAnalysisModel()
-                              .setNumberOfIterationsSimulations(Integer.parseInt(numSimulationsTextField.getText()));
-                }
-            });
+            numSimulationsTextField.addActionListener(e -> useIfValid(numSimulationsTextField.getText()));
             
             numSimulationsTextField.addKeyListener(new KeyAdapter() {
                 @Override public void keyTyped(KeyEvent e) {
@@ -321,8 +316,7 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
             });
             
             numSimulationsTextField.setText("1000");
-            controller.getSensitivityAnalysisModel()
-                      .setNumberOfIterationsSimulations(Integer.parseInt(numSimulationsTextField.getText()));
+            useIfValid(numSimulationsTextField.getText());
             
             analysisTypePanel.add(numSimulationsTextField);
             
@@ -564,6 +558,81 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
         chkUseMultiThreading.setEnabled(!hasSeed);
     }
     
+    /** Passes to the model the number of points or simulations written; OK says what is wrong with one that is not valid. */
+    private void useIfValid(Object written) {
+        Integer number = numberIn(written);
+        if (number != null) {
+            controller.getSensitivityAnalysisModel().setNumberOfIterationsSimulations(number);
+        }
+    }
+    
+    /** @return the whole number greater than 0 that is written, or null if it is not one */
+    private static Integer numberIn(Object written) {
+        try {
+            int number = Integer.parseInt(String.valueOf(written).strip());
+            return number > 0 ? number : null;
+        } catch (NumberFormatException notANumber) {
+            return null;
+        }
+    }
+    
+    /**
+     * Passes to the model the number of points or simulations of the field on screen.
+     *
+     * @throws UnrecoverableException if it is not a whole number greater than 0; its cause names the field
+     */
+    private void readTheNumberOfPointsOrSimulations() {
+        boolean isDeterministic = controller.getConfiguration().isDeterministic();
+        Object written = isDeterministic ? pointsPerParameterSelector.getEditor().getItem()
+                : numSimulationsTextField.getText();
+        if (numberIn(written) == null) {
+            throw new UnrecoverableException(new InvalidArgumentException(
+                    written, stringDatabase.getString("SensitivityAnalysis.General."
+                                                      + (isDeterministic ? "PointsPerParameter" : "Simulations")),
+                    "it must be a whole number from 1 to " + Integer.MAX_VALUE));
+        }
+        useIfValid(written);
+    }
+    
+    /**
+     * Shows the uncertain parameters that the network has now, which may have changed since they were read, with the
+     * same ones selected.
+     *
+     * @return false, after telling the user why, if too few parameters or none of those selected are left
+     */
+    private boolean refreshTheParameters() {
+        SensitivityAnalysisModel model = controller.getSensitivityAnalysisModel();
+        List<String> shown = controller.getOrderedUncertainParametersKeys();
+        List<String> xAxis = labelsOf(model.getSelectedUncertainParametersXAxis());
+        List<String> yAxis = labelsOf(model.getSelectedUncertainParametersYAxis());
+        controller.readUncertainParametersFromNetwork();
+        List<String> present = controller.getOrderedUncertainParametersKeys();
+        if (present.size() < controller.getConfiguration().requiredUncertainParameters()) {
+            getContentFrame();
+            return false;
+        }
+        int position = mainPanel.getComponentZOrder(parametersPanel);
+        mainPanel.remove(parametersPanel);
+        parametersPanel = new ParametersPanel(controller);
+        mainPanel.add(parametersPanel, position);
+        // With all of them selected, new ones are too, as the panel starts with
+        boolean areAllSelected = controller.getConfiguration().getParameterType() == ParameterType.MULTI_PARAMETER
+                && xAxis.size() == shown.size();
+        boolean isSelectionKept = areAllSelected || parametersPanel.select(xAxis, yAxis);
+        if (!present.equals(shown)) {
+            pack();
+        }
+        if (!isSelectionKept) {
+            JOptionPane.showMessageDialog(this, stringDatabase.getString("SensitivityAnalysis.General.ParametersChanged"),
+                                          getTitle(), JOptionPane.WARNING_MESSAGE);
+        }
+        return isSelectionKept;
+    }
+    
+    private static List<String> labelsOf(List<UncertainParameter> parameters) {
+        return parameters == null ? List.of() : parameters.stream().map(UncertainParameter::getLabel).toList();
+    }
+    
     /** @return the seed written in {@code text}, or null if {@code text} is not a number of up to 18 digits */
     public static Long seedOf(String text) {
         String digits = text.trim();
@@ -571,17 +640,21 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
     }
     
     /**
-     * Checks the variations of the axes, reads again the findings before the resolution and the scenario, stores in the
-     * model the number of simulations, the multithreading choice and the seed of a probabilistic analysis, and runs
-     * the analysis with those findings plus, with a decision scope, those of the scenario. If a variation is wrong, it
-     * shows why and runs nothing.
+     * Checks the number of points or simulations and the variations of the axes, reads again the uncertain parameters,
+     * the findings before the resolution and the scenario, stores in the model the multithreading choice and the seed
+     * of a probabilistic analysis, and runs the analysis with those findings plus, with a decision scope, those of the
+     * scenario. If something is wrong, it says why and runs nothing.
      */
     protected void doOkClick() throws NonProjectablePotentialException, IncompatibleEvidenceException, NotSupportedOperationException, NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, ConstraintViolatedException, UncertainParameterException.ProbabilityAboveOne {
+        readTheNumberOfPointsOrSimulations();
         String invalidVariation = axisVariationPanel == null ? null : axisVariationPanel.problemWithTheVariations();
         if (invalidVariation != null) {
             JOptionPane.showMessageDialog(this, invalidVariation,
                                           stringDatabase.getString("SensitivityAnalysis.Axis.Invalid"),
                                           JOptionPane.ERROR_MESSAGE);
+            return;
+        }
+        if (!refreshTheParameters()) {
             return;
         }
         // This dialog stays open between analyses, so the user may have set evidence in the network
@@ -591,8 +664,6 @@ public class SensitivityAnalysisDialog extends OkCancelDialog implements Observe
             scopePanel.refreshScenarioFromEvidence();
         }
         if (!controller.getConfiguration().isDeterministic()) {
-            controller.getSensitivityAnalysisModel()
-                      .setNumberOfIterationsSimulations(Integer.parseInt(numSimulationsTextField.getText()));
             controller.getSensitivityAnalysisModel()
                       .setMultithreading(chkUseMultiThreading.isSelected());
             controller.getSensitivityAnalysisModel().setSeed(seedOf(seedTextField.getText()));

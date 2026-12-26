@@ -114,14 +114,16 @@ public class SensitivityAnalysisController {
                                                              .getMultiCriteriaOptions()
                                                              .getMulticriteriaType() == MulticriteriaOptions.Type.UNICRITERION);
 
-			// Get uncertain Parameters from the ProbNet
-			List<UncertainParameter> listUncertainParameters = SystematicSampling
-					.getUncertainParameters(this.probNet);
-			// Gets the named uncertain parameters of the network
-			LinkedHashMap<String, UncertainParameter> named = byLabel(listUncertainParameters);
-			this.uncertainParameters.putAll(named);
-			orderedUncertainParametersKeys = new ArrayList<>(named.keySet());
+			readUncertainParametersFromNetwork();
 		}
+	}
+
+	/** Reads again the named uncertain parameters that the network of the analysis has now. */
+	public void readUncertainParametersFromNetwork() {
+		LinkedHashMap<String, UncertainParameter> named = byLabel(SystematicSampling.getUncertainParameters(probNet));
+		uncertainParameters.clear();
+		uncertainParameters.putAll(named);
+		orderedUncertainParametersKeys = new ArrayList<>(named.keySet());
 	}
 
 	/**
