@@ -1,11 +1,10 @@
 package org.openmarkov.gui.window.edition.networkEditorPanel;
 
+import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.gui.dialog.inference.common.PropagationProgressDialog;
 import javax.swing.SwingUtilities;
 import org.openmarkov.core.exception.*;
-import org.openmarkov.core.inference.InferenceAlgorithm;
-import org.openmarkov.core.inference.annotation.InferenceManager;
 import org.openmarkov.core.inference.tasks.Propagation;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Finding;
@@ -27,7 +26,6 @@ import org.openmarkov.gui.graphic.VisualNode;
 import org.openmarkov.gui.graphic.VisualState;
 import org.openmarkov.gui.window.MainPanelMenuAssistant;
 import org.openmarkov.inference.algorithm.variableElimination.tasks.VEPropagation;
-import org.openmarkov.java.initialization.Lazy;
 import org.openmarkov.java.swing.ComponentUtilities;
 
 import java.util.ArrayList;
@@ -80,10 +78,6 @@ public class EvidenceManager {
      * Maximum value of the range of each utility node.
      */
     private final HashMap<Variable, Double> maxUtilityRange;
-    /**
-     * Inference algorithm used to evaluate this network
-     */
-    private final Lazy<InferenceAlgorithm> inferenceAlgorithm;
     
     EvidenceManager(NetworkEditorPanel networkEditorPanel) {
         this.networkEditorPanel = networkEditorPanel;
@@ -95,24 +89,6 @@ public class EvidenceManager {
         this.evidenceCasesCompilationState.add(this.currentCase, false);
         this.minUtilityRange = new HashMap<>();
         this.maxUtilityRange = new HashMap<>();
-        var inferenceManager = new InferenceManager();
-        this.inferenceAlgorithm = Lazy.of(()->{
-            InferenceAlgorithm inferenceAlgorithm = inferenceManager.getDefaultInferenceAlgorithm(this.networkEditorPanel.getVisualNetwork().getProbNet());
-            if (inferenceAlgorithm == null) {
-                throw new NotSupportedOperationException("there is no associated inference algorithm for " + this.networkEditorPanel.getVisualNetwork().getProbNet().localize());
-            }
-            return inferenceAlgorithm;
-        });
-    }
-    
-    
-    /**
-     * Returns the inference algorithm assigned to the panel.
-     *
-     * @return the inference algorithm assigned to the panel.
-     */
-    private InferenceAlgorithm getInferenceAlgorithm() {
-        return this.inferenceAlgorithm.get();
     }
     
     List<EvidenceCase> getPostResolutionEvidence() {
@@ -185,6 +161,7 @@ public class EvidenceManager {
                 }
             }
         }
+        this.markAsNotPropagated();
         try {
             if ((this.networkEditorPanel.isPropagationActive()) && (this.networkEditorPanel.getNetworkEditorPanel().getWorkingMode() == NetworkEditorPanel.WorkingMode.INFERENCE)) {
                 this.doPropagation(this.postResolutionEvidence.get(this.currentCase), this.currentCase);
@@ -204,6 +181,27 @@ public class EvidenceManager {
             this.networkEditorPanel.getVisualNetwork().setSelectedAllNodes(false);
             this.networkEditorPanel.repaint();
         }
+    }
+    
+    /**
+     * Marks as not propagated the evidence cases that a change of the findings affects: the current one in inference
+     * mode, and all of them in edition mode, where the findings are those of the pre-resolution evidence.
+     */
+    private void markAsNotPropagated() {
+        if (this.networkEditorPanel.getNetworkEditorPanel().getWorkingMode() == NetworkEditorPanel.WorkingMode.INFERENCE) {
+            this.evidenceCasesCompilationState.set(this.currentCase, false);
+        } else {
+            Collections.fill(this.evidenceCasesCompilationState, false);
+        }
+    }
+    
+    /**
+     * Returns the finding that {@code variable} has in the current evidence case or, if it has none, in the
+     * pre-resolution evidence; null if it has none in either.
+     */
+    public @Nullable Finding getFindingShown(Variable variable) {
+        Finding finding = this.getCurrentEvidenceCase().getFinding(variable);
+        return finding != null ? finding : this.preResolutionEvidence.getFinding(variable);
     }
     
     /**
@@ -424,48 +422,16 @@ public class EvidenceManager {
     }
     
     /**
-     * This method removes the findings that a node could have in all the
-     * post-resolution evidence cases in memory, and propagates again each case
-     * that changes when it is in inference mode with automatic propagation. It is
-     * invoked when a change takes place in properties or probabilities of the node
-     *
-     * @param node the node in which to remove the findings.
+     * Removes the findings that a node has in the post-resolution evidence cases, and marks the cases that had one as
+     * not propagated. It is invoked in edition mode, when the states or the probabilities of the node change.
      */
-    void removeNodeEvidenceInAllCases(Node node) throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
-        // Propagating belongs to the inference mode. This method is reached from the property and
-        // probability dialogs, which are gestures of the edition mode.
-        boolean isInferenceMode = this.networkEditorPanel.getNetworkEditorPanel().getWorkingMode()
-                == NetworkEditorPanel.WorkingMode.INFERENCE;
-        try {
-            for (int i = 0; i < this.postResolutionEvidence.size(); i++) {
-                List<Finding> findings = this.postResolutionEvidence.get(i).getFindings();
-                for (Finding finding : findings) {
-                    if (node.getVariable() == (finding.getVariable())) {
-                        this.postResolutionEvidence.get(i).removeFinding(finding.getVariable());
-                        if (isInferenceMode && this.networkEditorPanel.isAutomaticPropagation()
-                                && (this.getInferenceAlgorithm() != null)) {
-                            this.doPropagation(this.postResolutionEvidence.get(i), i);
-                        }
-                        if (i == this.currentCase) {
-                            List<VisualNode> visualNodes = this.networkEditorPanel.getVisualNetwork().getAllNodes();
-                            for (VisualNode visualNode : visualNodes) {
-                                if (visualNode.getNode() == node) {
-                                    visualNode.setPostResolutionFinding(false);// ...asaez....PENDIENTE........
-                                }
-                            }
-                        }
-                    }
-                }
+    void removeNodeEvidenceInAllCases(Node node) {
+        for (int i = 0; i < this.postResolutionEvidence.size(); i++) {
+            if (this.postResolutionEvidence.get(i).removeFinding(node.getVariable()) != null) {
+                this.evidenceCasesCompilationState.set(i, false);
             }
-        } catch (NotEvaluableNetworkException | NonProjectablePotentialException | NotEnoughMemoryException |
-                 IncompatibleEvidenceException | CannotNormalizePotentialException | ThereIsNoPotentialInNodeException e) {
-            this.networkEditorPanel.setPropagationActive(false);
-            throw e;
-        } finally {
-            this.networkEditorPanel.getVisualNetwork().setSelectedAllNodes(false);
-            this.networkEditorPanel.getNetworkEditorPanel().getMainPanel().getMainPanelMenuAssistant().refresh();
-            this.networkEditorPanel.repaint();
         }
+        this.updateNodesFindingState(this.getCurrentEvidenceCase());
     }
     
     /**
@@ -527,13 +493,10 @@ public class EvidenceManager {
             } else {
                 new AddFindingEdit(visualNode, evidenceCase, previousFinding, finding).executeEdit();
             }
+        } else if (isInferenceMode) {
+            visualNode.setPostResolutionFinding(false);
         }
-        // Flag current case as not compiled
-        if (isInferenceMode) {
-            this.evidenceCasesCompilationState.set(this.currentCase, false);
-        } else {
-            Collections.fill(this.evidenceCasesCompilationState, false);
-        }
+        this.markAsNotPropagated();
         this.networkEditorPanel.getVisualNetwork().setSelectedAllNodes(false);
         this.networkEditorPanel.getNetworkEditorPanel().getMainPanel()
                                .getInferenceToolBar()
@@ -604,7 +567,8 @@ public class EvidenceManager {
     /**
      * This method does the propagation of the evidence in the network, with the
      * pre-resolution evidence and {@code evidenceCase}, keeps the optimal policies
-     * it computes, shows the results in the nodes and marks the case as propagated.
+     * it computes, shows the results in the nodes and marks the case as propagated. The nodes marked as having a
+     * finding are those of the current case, whichever case is propagated.
      *
      * @param evidenceCase the evidence case with which the propagation must be
      *                     done.
@@ -630,7 +594,7 @@ public class EvidenceManager {
                 throw new NotEnoughMemoryException(e);
             }
         }
-        this.updateNodesFindingState(evidenceCase);
+        this.updateNodesFindingState(this.getCurrentEvidenceCase());
         this.networkEditorPanel.getInferencePresenter().paintInferenceResults(caseNumber, individualProbabilities, evidenceCase);
         this.evidenceCasesCompilationState.set(caseNumber, true);
         this.networkEditorPanel.repaint();

@@ -18,10 +18,12 @@ import org.openmarkov.core.action.base.linkEdits.MultiAddLinkEdit;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.model.graph.Link;
+import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Point2D;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.NoSelfLoop;
 import org.openmarkov.gui.action.RemoveSelectedEdit;
 import org.openmarkov.gui.configuration.GUIColors;
@@ -1105,6 +1107,11 @@ public class VisualNetwork implements PNEditListener {
     
     boolean isPropagationActive() {
         return this.isPropagationActive;
+    }
+    
+    /** Returns the finding that a variable of the network has in the evidence case on the screen, or null. */
+    @Nullable Finding getFindingShown(Variable variable) {
+        return this.networkEditorPanel.getEvidenceManager().getFindingShown(variable);
     }
     
     public void setPropagationActive(boolean isPropagationActive) {

@@ -103,6 +103,7 @@ import java.io.IOException;
 import java.io.Serial;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -438,9 +439,8 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
     
     /**
-     * Opens the properties dialog of {@code selectedNode}. If the user accepts it,
-     * removes the findings of the node from all the evidence cases and resizes and
-     * repaints the panel.
+     * Opens the properties dialog of {@code selectedNode}. If the user accepts it, resizes and repaints the panel and,
+     * if the states of the node have changed, removes its findings from all the evidence cases.
      *
      * @param selectedNode the selected node
      * @param newNode      whether the node has just been created
@@ -448,14 +448,29 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
      * @return whether the user accepted the dialog
      */
     boolean changeNodeProperties(VisualNode selectedNode, boolean newNode) throws NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, IncompatibleEvidenceException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
+        Variable before = new Variable(selectedNode.getNode().getVariable());
         boolean userAcceptedChanges = NetworkEditorPanel.requestNodePropertiesToUser2(ComponentUtilities.getOwner(this), this, selectedNode, newNode);
         if (userAcceptedChanges) {
             this.adjustPanelDimension();
-            selectedNode.updateNumCases(this.evidenceManager.getPostResolutionEvidence().size());
-            this.repaint();
-            this.evidenceManager.removeNodeEvidenceInAllCases(selectedNode.getNode());
+            if (newNode || !haveTheSameStates(before, selectedNode.getNode().getVariable())) {
+                selectedNode.updateNumCases(this.evidenceManager.getPostResolutionEvidence().size());
+                this.evidenceManager.removeNodeEvidenceInAllCases(selectedNode.getNode());
+            }
+            this.deselectAndRefresh();
         }
         return userAcceptedChanges;
+    }
+
+    private static boolean haveTheSameStates(Variable one, Variable other) {
+        return one.getVariableType() == other.getVariableType()
+                && Arrays.equals(one.getStates(), other.getStates())
+                && Objects.equals(one.getPartitionedInterval(), other.getPartitionedInterval());
+    }
+
+    private void deselectAndRefresh() {
+        this.visualNetwork.setSelectedAllNodes(false);
+        this.getMainPanel().getMainPanelMenuAssistant().refresh();
+        this.repaint();
     }
 
     /** Opens the properties dialog of the last selected node; does nothing if no node is selected. */
@@ -503,15 +518,18 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
     }
 
     /**
-     * Opens the relation dialog of the last selected node. If the user accepts it, removes the findings of the node
-     * from all the evidence cases and resizes and repaints the panel.
+     * Opens the relation dialog of the last selected node. If the user accepts it, resizes and repaints the panel and,
+     * unless the relation could only be seen, removes the findings of the node from all the evidence cases.
      */
     public void showPotentialDialog(boolean readOnly) throws IncompatibleEvidenceException, NotEvaluableNetworkException, NonProjectablePotentialException, NotEnoughMemoryException, ConstraintViolatedException, CannotNormalizePotentialException, ThereIsNoPotentialInNodeException {
         Node node = this.visualNetwork.getLastSelectedNode().getNode();
         if (this.requestPotentialValues(ComponentUtilities.getOwner(this), node, readOnly)) {
             // if the user has selected the ok button when closing the dialog
             this.readjustAndRepaint();
-            this.evidenceManager.removeNodeEvidenceInAllCases(node);
+            if (!readOnly) {
+                this.evidenceManager.removeNodeEvidenceInAllCases(node);
+            }
+            this.deselectAndRefresh();
         }
     }
 

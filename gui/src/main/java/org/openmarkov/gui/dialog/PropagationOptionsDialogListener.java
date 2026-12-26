@@ -53,24 +53,12 @@ public class PropagationOptionsDialogListener implements ActionListener {
         if (command.equals(stringDatabase.getString("OptionsInferenceDialog.jButtonOK"))) {
             if (inferenceType.equals(stringDatabase.getString("OptionsInferenceDialog.optionAuto"))) {
 				networkEditorPanel.setAutomaticPropagation(true);
-				networkEditorPanel.setPropagationActive(true);
-                if (networkEditorPanel.getNetworkEditorPanel().getWorkingMode() == NetworkEditorPanel.WorkingMode.INFERENCE) {
-					for (int caseIndex = 0; caseIndex < networkEditorPanel.getEvidenceManager().getNumberOfCases(); caseIndex++) {
-                        if (!networkEditorPanel.getEvidenceManager().getEvidenceCasesCompilationState(caseIndex)) {
-                            try {
-                                networkEditorPanel.getEvidenceManager().doPropagation(networkEditorPanel.getEvidenceManager().getEvidenceCase(caseIndex), caseIndex);
-                            } catch (NotEvaluableNetworkException | NonProjectablePotentialException |
-                                     NotEnoughMemoryException | IncompatibleEvidenceException |
-                                     ConstraintViolatedException | CannotNormalizePotentialException |
-									 ThereIsNoPotentialInNodeException e) {
-                                throw new UnrecoverableException(e);
-                            }
-                            networkEditorPanel.updateAllVisualStates("", caseIndex);
-						}
-					}
-					networkEditorPanel.getVisualNetwork().setSelectedAllNodes(false);
-					inferenceToolBar.setCurrentEvidenceCaseName(networkEditorPanel.getEvidenceManager().getCurrentCase());
-					networkEditorPanel.getEvidenceManager().updateNodesFindingState(networkEditorPanel.getEvidenceManager().getCurrentEvidenceCase());
+				try {
+					networkEditorPanel.propagateEvidence(networkEditorPanel.getMainPanel().getMainPanelMenuAssistant());
+				} catch (NotEvaluableNetworkException | NonProjectablePotentialException | NotEnoughMemoryException |
+						 IncompatibleEvidenceException | ConstraintViolatedException |
+						 CannotNormalizePotentialException | ThereIsNoPotentialInNodeException e) {
+					throw new UnrecoverableException(e);
 				}
             } else if (inferenceType.equals(stringDatabase.getString("OptionsInferenceDialog.optionManual"))) {
 				networkEditorPanel.setAutomaticPropagation(false);

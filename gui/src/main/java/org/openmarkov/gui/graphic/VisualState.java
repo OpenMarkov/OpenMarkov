@@ -8,6 +8,7 @@
 package org.openmarkov.gui.graphic;
 
 import org.openmarkov.core.localize.StringDatabase;
+import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.Point2D;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.gui.configuration.GUIColors;
@@ -72,10 +73,6 @@ public final class VisualState extends VisualElement {
      * selected (corresponding with the current evidence case).
      */
     private int currentStateValue;
-    /**
-     * Array of booleans that determine whether the state has evidence or not
-     */
-    private final List<Boolean> evidence;
     
     /**
      * Creates a new State.
@@ -91,7 +88,6 @@ public final class VisualState extends VisualElement {
         this.stateIndex = number;
         this.stateName = name;
         this.stateValues = new ArrayList<Double>(numValues);
-        this.evidence = new ArrayList<>(numValues);
         for (int i = 0; i < numValues; i++) {
             createNewStateValue();
         }
@@ -186,7 +182,6 @@ public final class VisualState extends VisualElement {
      */
     public void createNewStateValue() {
         this.stateValues.add(0.0);
-        this.evidence.add(false);
     }
     
     /**
@@ -196,8 +191,6 @@ public final class VisualState extends VisualElement {
     public void clearAllStateValues() {
         this.stateValues.clear();
         this.stateValues.add(0, 0.0);
-        this.evidence.clear();
-        this.evidence.add(false);
     }
     
     /**
@@ -402,32 +395,20 @@ public final class VisualState extends VisualElement {
                                                                               .intValue(),
                        Double.valueOf(xBar + barFullLength).intValue(),
                        Double.valueOf(yFirstBar + InnerBox.BAR_HEIGHT).intValue());
-            if (getVisualNode().hasAnyFinding()) {
-                if (this.evidence.get(this.currentStateValue)) {
-                    setColorCaseDependent(this.currentStateValue, g);
-                    g.fill(new Rectangle2D.Double(xBar, yFirstBar, barFullLength, InnerBox.BAR_HEIGHT));
-                    g.setPaint(GUIColors.Inference.STATE_BAR_BORDER.getColor());
-                } else {
-                    paintNotCompiled(xBar, yFirstBar, barFullLength, g);
-                }
+            Finding finding = this.visualNode.hasAnyFinding() ?
+                    this.visualNode.getVisualNetwork().getFindingShown(this.visualNode.getNode().getVariable()) : null;
+            if (finding != null && isNumeric) {
+                setColorCaseDependent(this.currentStateValue, g);
+                double barLength = ((NumericVariableBox) innerBox).barLength(finding.getNumericalValue(), barFullLength);
+                g.fill(new Rectangle2D.Double(xBar, yFirstBar, barLength, InnerBox.BAR_HEIGHT));
+                g.drawString(formatValue(finding.getNumericalValue()), (int) xValue, (int) yText);
+            } else if (finding != null && finding.getStateIndex() == this.stateIndex) {
+                setColorCaseDependent(this.currentStateValue, g);
+                g.fill(new Rectangle2D.Double(xBar, yFirstBar, barFullLength, InnerBox.BAR_HEIGHT));
             } else {
                 paintNotCompiled(xBar, yFirstBar, barFullLength, g);
             }
         }
         g.setPaint(GUIColors.Inference.BOX_TEXT.getColor());
-    }
-    
-    /**
-     * Marks this state as not being the finding of its node in the current evidence case.
-     */
-    public void removeFinding() {
-        this.evidence.set(this.currentStateValue, false);
-    }
-    
-    /**
-     * Marks this state as the finding of its node in the current evidence case.
-     */
-    public void addFinding() {
-        this.evidence.set(this.currentStateValue, true);
     }
 }
