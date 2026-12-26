@@ -29,10 +29,12 @@ public class ChanceEvaluation extends GenericEvaluation<ChanceRecord> {
      *
      * @param probNet DESnet in evaluation
      * @throws OpenMarkovException if a chance node cannot be simulated
+     * @throws org.openmarkov.core.exception.UnrecoverableException if the data file has a value that its node cannot take
      */
     ChanceEvaluation(ProbNet probNet, DESInference desInference) throws OpenMarkovException {
         super(probNet, NodeType.CHANCE, ChanceRecord.class, desInference);
         setChanceRecordParents();
+        orphanRecords.forEach(record -> desInference.getDataFromFile().checkValuesOf(record.getRecordVariable()));
     }
 
     private void setChanceRecordParents() {

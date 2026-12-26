@@ -2,6 +2,8 @@ package org.openmarkov.gui.desnets;
 
 import org.openmarkov.core.exception.InvalidArgumentException;
 import org.openmarkov.core.exception.UnrecoverableException;
+import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.VariableType;
 
 import java.io.IOException;
 import java.nio.charset.CharacterCodingException;
@@ -9,6 +11,7 @@ import java.nio.file.Files;
 import java.nio.file.NoSuchFileException;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
@@ -37,6 +40,13 @@ public class DataFromFile {
      */
     private  String[][] data;
 
+    private Path dataFilePath;
+
+    /**
+     * Line of the file where each row of {@code data} is.
+     */
+    private final List<Integer> lineNumbers = new ArrayList<>();
+
     /**
      * Row of {@code data} used in the current simulation; -1 before the first one.
      */
@@ -51,6 +61,7 @@ public class DataFromFile {
      */
     DataFromFile(Path dataFilePath) {
         if (dataFilePath==null) return;
+        this.dataFilePath = dataFilePath;
         List<String> lines = linesOf(dataFilePath);
 
         //Header with the name of the nodes
@@ -69,6 +80,7 @@ public class DataFromFile {
                 }
             }
             rows.add(values);
+            lineNumbers.add(i + 1);
         }
         if (rows.isEmpty()) {
             throw wrongFile(dataFilePath, "has no data: it must have a line with the names of the nodes and,"
@@ -93,6 +105,35 @@ public class DataFromFile {
     private static UnrecoverableException wrongFile(Path dataFilePath, String whatHappens) {
         return new UnrecoverableException(new InvalidArgumentException(
                 "The file of data for the simulation, " + dataFilePath + ", " + whatHappens));
+    }
+
+    /**
+     * Checks the values that the file gives to {@code variable}, if there are any.
+     *
+     * @throws UnrecoverableException if one is not a state of the variable or, when the variable has no states, a finite
+     *                                number; its cause says it to the user
+     */
+    void checkValuesOf(Variable variable) {
+        int column = data == null ? -1 : Arrays.asList(nodeNames).lastIndexOf(variable.getName());
+        if (column == -1) {
+            return;
+        }
+        boolean hasStates = variable.getVariableType() == VariableType.FINITE_STATES;
+        for (int row = 0; row < data.length; row++) {
+            String value = data[row][column];
+            if (!(hasStates ? variable.containsState(value) : isFiniteNumber(value))) {
+                throw wrongFile(dataFilePath, "has «" + value + "» in line " + lineNumbers.get(row) + ", which is not "
+                        + (hasStates ? "a state of «" : "a number, for «") + variable.getName() + "».");
+            }
+        }
+    }
+
+    private static boolean isFiniteNumber(String value) {
+        try {
+            return Double.isFinite(Double.parseDouble(value));
+        } catch (NumberFormatException e) {
+            return false;
+        }
     }
 
     /**
