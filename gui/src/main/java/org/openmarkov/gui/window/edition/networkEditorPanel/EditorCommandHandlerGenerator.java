@@ -758,10 +758,14 @@ public class EditorCommandHandlerGenerator {
     
     private void tryFinishNodesMovements() {
         List<VisualNode> movedNodes = this.networkEditorPanel.getVisualNetwork().selectedVisualNodes();
-        try {
-            new MoveNodeEdit(movedNodes).executeEdit();
-        } catch (DoEditException e) {
-            throw new UnreachableException(e);
+        if (movedNodes.isEmpty()) {
+            this.networkEditorPanel.getVisualNetwork().refreshUI();
+        } else {
+            try {
+                new MoveNodeEdit(movedNodes).executeEdit();
+            } catch (DoEditException e) {
+                throw new UnreachableException(e);
+            }
         }
         this.networkEditorPanel.adjustPanelDimension();
         this.setSelectionState(SelectionState.NOTHING);

@@ -78,7 +78,6 @@ import org.openmarkov.inference.algorithm.variableElimination.tasks.VEPropagatio
 import org.openmarkov.java.initialization.Lazy;
 import org.openmarkov.java.io.InputStreamUtils;
 import org.openmarkov.java.swing.ComponentUtilities;
-import org.openmarkov.java.swing.PointUtils;
 
 import javax.swing.JDialog;
 import javax.swing.JEditorPane;
@@ -103,7 +102,6 @@ import java.io.IOException;
 import java.io.Serial;
 import java.net.URL;
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.function.Consumer;
@@ -452,19 +450,13 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         boolean userAcceptedChanges = NetworkEditorPanel.requestNodePropertiesToUser2(ComponentUtilities.getOwner(this), this, selectedNode, newNode);
         if (userAcceptedChanges) {
             this.adjustPanelDimension();
-            if (newNode || !haveTheSameStates(before, selectedNode.getNode().getVariable())) {
+            if (!selectedNode.getNode().getVariable().hasTheSameStatesAs(before)) {
                 selectedNode.updateNumCases(this.evidenceManager.getPostResolutionEvidence().size());
                 this.evidenceManager.removeNodeEvidenceInAllCases(selectedNode.getNode());
             }
             this.deselectAndRefresh();
         }
         return userAcceptedChanges;
-    }
-
-    private static boolean haveTheSameStates(Variable one, Variable other) {
-        return one.getVariableType() == other.getVariableType()
-                && Arrays.equals(one.getStates(), other.getStates())
-                && Objects.equals(one.getPartitionedInterval(), other.getPartitionedInterval());
     }
 
     private void deselectAndRefresh() {
@@ -1086,6 +1078,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
         return this.editorInputHandler;
     }
     
+    /** The comment of a node is shown just below it and centred with it. */
     @Override
     public Point getToolTipLocation(MouseEvent event) {
         if (this.editorInputHandler.getVisualNodeOfToolTip() instanceof VisualNode visualNodeOfToolTip) {
@@ -1093,16 +1086,9 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
             tempTip.setTipText(this.getToolTipText(event));
             Dimension size = tempTip.getPreferredSize();
             Rectangle2D nodeBounds = visualNodeOfToolTip.getShape((Graphics2D) this.getGraphics()).getBounds2D();
-            Point thisLocation = this.getLocationOnScreen();
-            Point nodeLocation = new Point(
-                    (int) ((nodeBounds.getX() / 2 + nodeBounds.getWidth() / 3.4) * this.getZoomManager().getZoom()),
-                    (int) ((nodeBounds.getY() / 2 + nodeBounds.getHeight() / 2) * this.getZoomManager().getZoom())
-            );
-            return PointUtils.sumPoints(
-                    thisLocation,
-                    nodeLocation,
-                    new Point((int) (-size.width / 3.65), 0)
-            );
+            return new Point(
+                    (int) (this.zoomManager.panelToScreen(nodeBounds.getCenterX()) - size.width / 2.0),
+                    (int) this.zoomManager.panelToScreen(nodeBounds.getMaxY()));
         }
 
         return super.getToolTipLocation(event);

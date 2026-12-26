@@ -127,7 +127,7 @@ public class VisualNetwork implements PNEditListener {
         this.probNet.getPNESupport().addListener(this);
         
         //network.addNetworkChangeListener(this);
-        constructVisualInfo();
+        refreshUI();
     }
     
     public ProbNet getProbNet() {
@@ -162,43 +162,21 @@ public class VisualNetwork implements PNEditListener {
         
     }
     
-    @FunctionalInterface
-    interface NodeIsToKeep {
-        boolean nodeIsToKeep(VisualNode visualNode, List<Node> currentNodesToAdd);
-    }
-    
     /**
-     * Brings the lists of visual nodes and visual links up to date with the network. A visual node is
-     * kept only if its node is still in the network and it is drawn at the X coordinate stored in the
-     * node; otherwise it is replaced by a new one. Visual links are kept or replaced in the same way.
+     * Brings what is drawn up to date with the network. The drawing of a node or of a link lasts as long as the node or
+     * the link is in the network, and so does its selection.
      */
-    private void constructVisualInfo() {
-        reconstructVisualInfo((visualNode, currentNodesToAdd) ->
-                                      currentNodesToAdd.contains(visualNode.getNode())
-                                              && visualNode.getTemporalPosition().getX()
-                                              == currentNodesToAdd.get(currentNodesToAdd.indexOf(visualNode.getNode()))
-                                                                  .getCoordinateX()
-                                              && visualNode.getTemporalPosition().getX()
-                                              == currentNodesToAdd.get(currentNodesToAdd.indexOf(visualNode.getNode()))
-                                                                  .getCoordinateX());
-    }
-    
-    /**
-     * Removes the visual nodes that {@code nodeIsToKeep} rejects and creates one for each node of the
-     * network left without it. Then keeps the visual links whose link is still in the network and whose
-     * ends were kept, and creates one for each link left without it.
-     */
-    private void reconstructVisualInfo(NodeIsToKeep nodeIsToKeep) {
-        List<VisualNode> visualNodesToDelete = new ArrayList<VisualNode>();
+    public void refreshUI() {
         List<Node> nodesToAdd = this.probNet.getNodes();
+        List<VisualNode> removedNodes = new ArrayList<VisualNode>();
         for (VisualNode visualNode : this.visualNodes) {
-            if (nodeIsToKeep.nodeIsToKeep(visualNode, Collections.unmodifiableList(nodesToAdd))) {
-                nodesToAdd.remove(visualNode.getNode());
+            if (nodesToAdd.removeIf(node -> node == visualNode.getNode())) {
+                visualNode.followItsNode();
             } else {
-                visualNodesToDelete.add(visualNode);
+                removedNodes.add(visualNode);
             }
         }
-        this.visualNodes.removeAll(visualNodesToDelete);
+        this.visualNodes.removeAll(removedNodes);
         for (Node node : nodesToAdd) {
             VisualNode visualNode = createVisualNode(node);
             this.visualNodes.add(visualNode);
@@ -207,7 +185,7 @@ public class VisualNetwork implements PNEditListener {
         List<VisualLink> vLinksToDelete = new ArrayList<VisualLink>();
         for (VisualLink vLink : this.visualLinks) {
             Link<Node> linkToCheck = vLink.getLink();
-            if (links.contains(linkToCheck) && !containsNodeToDelete(linkToCheck, visualNodesToDelete)) {
+            if (links.contains(linkToCheck) && !containsNodeToDelete(linkToCheck, removedNodes)) {
                 links.remove(linkToCheck);
             } else {
                 vLinksToDelete.add(vLink);
@@ -236,6 +214,8 @@ public class VisualNetwork implements PNEditListener {
                 this.visualLinks.add(new VisualLink(link, vNode1, vNode2));
             }
         }
+        this.selectedElements.removeAll(removedNodes);
+        this.selectedElements.removeAll(vLinksToDelete);
     }
     
     /**
@@ -813,15 +793,7 @@ public class VisualNetwork implements PNEditListener {
     }
     
     @Override public void afterEditExecutes(PNEdit edit) {
-        constructVisualInfo();
-    }
-    
-    /**
-     * Replaces the visual nodes of the decision nodes with new ones.
-     */
-    private void visualDecisionNodeRefresh() {
-        reconstructVisualInfo((visualNode, currentNodesToAdd)
-                                      -> visualNode.getNode().getNodeType() != NodeType.DECISION);
+        refreshUI();
     }
     
     /**
@@ -845,14 +817,6 @@ public class VisualNetwork implements PNEditListener {
     
     @Override public void afterRedoingEdit(PNEdit edit) {
         refreshUI();
-    }
-    
-    /** Brings what is painted up to date with the network. */
-    public void refreshUI() {
-        constructVisualInfo();
-        if (getWorkingMode() != NetworkEditorPanel.WorkingMode.INFERENCE) {
-            visualDecisionNodeRefresh();
-        }
     }
     
     /**

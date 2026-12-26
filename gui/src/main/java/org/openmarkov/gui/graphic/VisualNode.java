@@ -14,6 +14,7 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Point2D;
 import org.openmarkov.core.model.network.PurposeType;
+import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.gui.configuration.GUIColor;
 import org.openmarkov.gui.configuration.GUIColors;
 import org.openmarkov.gui.configuration.GUIFonts;
@@ -97,6 +98,12 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
      */
     InnerBox innerBox;
     
+    /** The type of the node when the inner box was made. */
+    private NodeType nodeTypeOfTheBox;
+    
+    /** A copy of the variable of the node, as it was when the inner box was made. */
+    private Variable variableOfTheBox;
+    
     /**
      * This variable determines if the node is going to be painted
      * expanded (true) or contracted (false).
@@ -141,17 +148,23 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
         this.expanded = false;
         this.preResolutionFinding = false;
         this.postResolutionFinding = false;
-        this.innerBox = switch (this.node.getNodeType()) {
-            case CHANCE -> switch (node.getVariable().getVariableType()) {
-                case FINITE_STATES -> new FSVariableBox(this);
-                case DISCRETIZED -> new DiscretizedVariableBox(this);
-                case NUMERIC -> new NumericVariableBox(this);
-                case EVENT -> null; //TODO
-            };
-            case DECISION -> new FSVariableBox(this);
-            case UTILITY -> new NumericVariableBox(this, "  EU");
-            case EVENT, SV_PRODUCT, SV_SUM -> null;
-        };
+        this.updateNumCases(1);
+    }
+    
+    /**
+     * Draws the node where the network has it and, if its type or the states of its variable are not those of the inner
+     * box, makes the box again.
+     */
+    void followItsNode() {
+        this.setTemporalPosition(this.getPosition());
+        if (this.node.getNodeType() != this.nodeTypeOfTheBox
+                || !this.node.getVariable().hasTheSameStatesAs(this.variableOfTheBox)) {
+            this.updateNumCases(switch (this.innerBox) {
+                case FSVariableBox box -> box.getVisualState(0).getNumberOfValues();
+                case NumericVariableBox box -> box.getVisualState().getNumberOfValues();
+                case null -> 1;
+            });
+        }
     }
     
     /**
@@ -758,24 +771,24 @@ public final class VisualNode extends VisualElement implements ClassLocalizable 
     }
     
     /**
-     * Recreates the inner box of a chance node, to match the current type of its variable, and makes
-     * the inner box hold one value per evidence case.
+     * Makes the inner box again, to match the type of the node and its variable, with one value per evidence case.
      *
      * @param numCases the number of evidence cases in memory
      */
     public void updateNumCases(int numCases) {
-        switch (node.getNodeType()) {
-            case CHANCE -> {
-                innerBox = switch (node.getVariable().getVariableType()) {
-                    case FINITE_STATES -> new FSVariableBox(this);
-                    case DISCRETIZED -> new DiscretizedVariableBox(this);
-                    case NUMERIC -> new NumericVariableBox(this);
-                    case EVENT -> null;
-                };
-            }
-            case DECISION, SV_PRODUCT, SV_SUM, EVENT, UTILITY -> {
-            }
-        }
+        this.innerBox = switch (this.node.getNodeType()) {
+            case CHANCE -> switch (this.node.getVariable().getVariableType()) {
+                case FINITE_STATES -> new FSVariableBox(this);
+                case DISCRETIZED -> new DiscretizedVariableBox(this);
+                case NUMERIC -> new NumericVariableBox(this);
+                case EVENT -> null; //TODO
+            };
+            case DECISION -> new FSVariableBox(this);
+            case UTILITY -> new NumericVariableBox(this, "  EU");
+            case EVENT, SV_PRODUCT, SV_SUM -> null;
+        };
+        this.nodeTypeOfTheBox = this.node.getNodeType();
+        this.variableOfTheBox = new Variable(this.node.getVariable());
         if (this.innerBox != null) {
             this.innerBox.updateNumCases(numCases);
         }

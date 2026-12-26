@@ -318,6 +318,12 @@ public class Variable implements Cloneable, Comparable<Variable>, ClassLocalizab
         return -1;
     }
 
+    /** Returns whether the two variables have the same type, the same names of states in the same order, and the same intervals. */
+    public boolean hasTheSameStatesAs(Variable other) {
+        return this.variableType == other.variableType && Arrays.equals(this.states, other.states)
+                && Objects.equals(this.partitionedInterval, other.partitionedInterval);
+    }
+    
     /**
      * @return the state of this variable with the name of {@code state}, or {@code state} itself if this variable has
      * none; renaming a state changes the object, so whatever names a state of this variable must hold its own one
