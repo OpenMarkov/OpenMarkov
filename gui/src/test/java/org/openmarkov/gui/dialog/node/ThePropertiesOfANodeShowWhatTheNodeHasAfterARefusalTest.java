@@ -11,6 +11,8 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIf;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
@@ -23,6 +25,7 @@ import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.configuration.UserPreference;
+import org.openmarkov.gui.exception.MismatchedValueException;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.MainPanel;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
@@ -38,12 +41,13 @@ import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * In the properties of a node, the list "Purpose" and the box "Always observed" show what the node has: also after
- * the network refuses a change. The list only offers "Initial event" to the events, and admits no other text.
+ * In the properties of a node, the lists "Purpose" and "Relevance" and the box "Always observed" show what the node has:
+ * also after a change is refused. "Purpose" only offers "Initial event" to the events, and admits no other text.
  *
  * @author Manuel Arias
  */
@@ -98,6 +102,27 @@ class ThePropertiesOfANodeShowWhatTheNodeHasAfterARefusalTest {
 
             assertFalse(symptom.isAlwaysObserved());
             assertFalse(alwaysObserved.isSelected());
+        });
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"abc", "", "NaN", "Infinity"})
+    void aRelevanceThatIsNotANumberIsToldAndDoesNotStayInItsBox(String written) throws Exception {
+        ProbNet net = new ProbNet(BayesianNetworkType.getUniqueInstance());
+        Node sex = net.addNode(new Variable("Sex", "male", "female"), NodeType.CHANCE);
+        sex.setRelevance(7);
+
+        inThePropertiesOf(sex, dialog -> {
+            JComboBox<?> relevances = (JComboBox<?>) named(dialog, "jComboBoxNodeRelevance");
+            assertEquals(7.0, relevances.getSelectedItem());
+
+            var refusal = assertThrows(UnrecoverableException.class, () -> relevances.setSelectedItem(written));
+
+            assertInstanceOf(MismatchedValueException.class, refusal.getCause());
+            assertEquals(7.0, relevances.getSelectedItem());
+            assertEquals(7, sex.getRelevance());
+
+            relevances.setSelectedItem("3.5");
+            assertEquals(3.5, sex.getRelevance());
         });
     }
 

@@ -19,6 +19,7 @@ import org.openmarkov.core.action.core.NodeAgentEdit;
 import org.openmarkov.gui.action.NodeDecisionCriteriaEdit;
 import org.openmarkov.gui.commonComponents.JComboBoxFunctionRender;
 import org.openmarkov.gui.dialog.CommentListener;
+import org.openmarkov.gui.exception.MismatchedValueException;
 import org.openmarkov.gui.dialog.common.CommentHTMLScrollPane;
 import org.openmarkov.gui.util.Purpose;
 import org.openmarkov.gui.validator.AlwaysObservedPropertyValidator;
@@ -850,7 +851,7 @@ public final class NodeDefinitionPanel extends JPanel
             }
         } else if (comboBox.equals(jComboBoxNodeRelevance)) {
             if (itemSelected != null && e.getStateChange() == ItemEvent.SELECTED) {
-                RelevanceEdit relevanceEdit = new RelevanceEdit(node, Double.parseDouble(itemSelected));
+                RelevanceEdit relevanceEdit = new RelevanceEdit(node, relevanceIn(itemSelected));
                 try {
                     relevanceEdit.executeEdit();
                 } catch (DoEditException e1) {
@@ -967,13 +968,11 @@ public final class NodeDefinitionPanel extends JPanel
         // relevance
         // if (properties.getVariable().getVariableType() ==
         // VariableType.FINITE_STATES){
-        jComboBoxNodeRelevance.removeItemListener(this);
-        jComboBoxNodeRelevance.setSelectedItem(node.getRelevance());
+        showTheRelevanceOf(node);
         jComboBoxNodeRelevance.setEnabled(true);
         // purpose
         showThePurposeOf(node);
         jComboBoxNodePurpose.setEnabled(true);
-        jComboBoxNodeRelevance.addItemListener(this);
         // }
         // node comment title
         MessageFormat messageForm = new MessageFormat(
@@ -990,6 +989,32 @@ public final class NodeDefinitionPanel extends JPanel
     }
     
     /** Selects the purpose of the node in its list, without editing the node; the last one if it is not in the list. */
+    private void showTheRelevanceOf(Node node) {
+        jComboBoxNodeRelevance.removeItemListener(this);
+        jComboBoxNodeRelevance.setSelectedItem(node.getRelevance());
+        jComboBoxNodeRelevance.addItemListener(this);
+    }
+    
+    /**
+     * Returns the number that is written; if it is not a finite number, shows again the relevance of the node.
+     *
+     * @throws UnrecoverableException if it is not a finite number; its cause says it to the user
+     */
+    private double relevanceIn(String written) {
+        double relevance;
+        try {
+            relevance = Double.parseDouble(written);
+        } catch (NumberFormatException notANumber) {
+            relevance = Double.NaN;
+        }
+        if (Double.isFinite(relevance)) {
+            return relevance;
+        }
+        showTheRelevanceOf(node);
+        jComboBoxNodeRelevance.hidePopup();
+        throw new UnrecoverableException(new MismatchedValueException("a number", written));
+    }
+    
     private void showThePurposeOf(Node node) {
         jComboBoxNodePurpose.removeItemListener(this);
         String purpose = Purpose.getListStrings(false)[Purpose.getIndex(node.getPurpose())];
