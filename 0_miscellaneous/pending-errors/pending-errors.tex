@@ -446,8 +446,8 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{796 errores}; 652 de ellos son defectos nuevos: 175 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción y 1 al comprobar cómo se guardan las restricciones en el fichero. \textbf{89} necesitan antes una decisión del equipo. Por esfuerzo estimado: 716 pequeños, 68 medios y 1 grandes.
-De los 796, 732 están ya corregidos y 2 están cerrados sin arreglo.
-El apéndice recoge además 222 notas con lo que se comprobó y no entra en la lista.
+De los 796, 769 están ya corregidos y 2 están cerrados sin arreglo.
+El apéndice recoge además 223 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
 \begin{tabular}{@{}lr@{}}
@@ -714,7 +714,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:495]{495} & \textcolor{corregidoverde}{\textbf{Corregido}} · Al desplegar un modelo temporal, una «Probability distribution» sigue calculando con los padres del ciclo anterior & \texttt{core} & S \hfill No\\
 \hyperref[err:572]{572} & Con 0 ciclos o menos, la evolución temporal no se abre y no avisa & \texttt{gui}, \texttt{inference}, \texttt{core} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:573]{573} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras un «OK» fallido en la evolución temporal, cambiar el escenario hace fallar todo «OK» & \texttt{gui}, \texttt{core} & S \hfill No\\
-\hyperref[err:589]{589} & Cambiar el número de ciclos no marca la red como modificada: al cerrar no se pregunta y el cambio se pierde & \texttt{gui}, \texttt{core} & S \hfill No\\
+\hyperref[err:589]{589} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cambiar el número de ciclos no marca la red como modificada: al cerrar no se pregunta y el cambio se pierde & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:712]{712} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una red temporal sin nodos en el ciclo 0 no se puede desplegar: «Expand network» y el modo inferencia dan un error no previsto & \texttt{core} & S \hfill No\\
 \hyperref[err:765]{765} & En una red temporal, un límite escrito en «Domain» no llega a la misma variable del otro ciclo, y un cambio de precisión posterior sí lo lleva & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:coste}.\ Coste-efectividad y análisis de sensibilidad}}\\
@@ -772,9 +772,9 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:722]{722} & \textcolor{corregidoverde}{\textbf{Corregido}} · El coste-efectividad da números con algunos hallazgos imposibles, sin avisar & \texttt{inference}, \texttt{cost\allowbreak{}Effectiveness} & S \hfill No\\
 \hyperref[err:723]{723} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una opción que los hallazgos descartan sale con números o hace fallar las ventanas de sensibilidad & \texttt{inference}, \texttt{sensitivity\allowbreak{}Analysis}, \texttt{gui} & S \hfill No\\
 \hyperref[err:731]{731} & \textcolor{corregidoverde}{\textbf{Corregido}} · El coste-efectividad dice que los hallazgos son imposibles si nada depende de alguna decisión & \texttt{inference}, \texttt{core} & S \hfill No\\
-\hyperref[err:778]{778} & Con el diálogo del análisis de sensibilidad abierto, quitar la incertidumbre de un parámetro hace que su «OK» dé «Unexpected error» & \texttt{sensitivityAnalysis}, \texttt{core} & S \hfill No\\
+\hyperref[err:778]{778} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con el diálogo del análisis de sensibilidad abierto, quitar la incertidumbre de un parámetro hace que su «OK» dé «Unexpected error» & \texttt{sensitivityAnalysis}, \texttt{core} & S \hfill No\\
 \hyperref[err:780]{780} & Pedir un análisis de coste-efectividad y aceptar las opciones sin tocarlas deja la red como modificada & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
-\hyperref[err:781]{781} & En el diálogo del análisis de sensibilidad, un texto o un campo vacío dan «Unexpected error», y «0» puntos da un tornado vacío & \texttt{sensitivityAnalysis} & S \hfill No\\
+\hyperref[err:781]{781} & \textcolor{corregidoverde}{\textbf{Corregido}} · En el diálogo del análisis de sensibilidad, un texto o un campo vacío dan «Unexpected error», y «0» puntos da un tornado vacío & \texttt{sensitivityAnalysis} & S \hfill No\\
 \hyperref[err:793]{793} & \textcolor{corregidoverde}{\textbf{Corregido}} · Al cambiar la distribución de una fila, el diálogo de incertidumbre la compara con la de otra fila y no pide los parámetros & \texttt{gui} & S \hfill No\\
 \hyperref[err:795]{795} & \textcolor{corregidoverde}{\textbf{Corregido}} · En el diálogo de incertidumbre, un número de parámetros distinto del que pide la distribución no se avisa bien & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:des}.\ Simulación de sucesos discretos}}\\
@@ -819,14 +819,14 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:660]{660} & \textcolor{corregidoverde}{\textbf{Corregido}} · Añadir o quitar un enlace borra los árboles con sucesos y la exponencial a trozos & \texttt{core} & M \hfill No\\
 \hyperref[err:661]{661} & \textcolor{corregidoverde}{\textbf{Corregido}} · Añadir o quitar un estado deja uniformes a los hijos que son sucesos o tablas de transiciones & \texttt{core} & M \hfill No\\
 \hyperref[err:662]{662} & En una red de sucesos se ofrece «Hazard (Weibull)» en todos los nodos, y en el primer suceso la simulación da números equivocados sin aviso & \texttt{core}, \texttt{gui} & S \hfill Sí\\
-\hyperref[err:663]{663} & Si falla la relación de un suceso sin sucesos padre, la simulación sigue sin él y no avisa & \texttt{gui} & S \hfill No\\
+\hyperref[err:663]{663} & \textcolor{corregidoverde}{\textbf{Corregido}} · Si falla la relación de un suceso sin sucesos padre, la simulación sigue sin él y no avisa & \texttt{gui} & S \hfill No\\
 \hyperref[err:664]{664} & Un nodo con «Tree with Events» cuyo padre cambia por otro suceso para la simulación & \texttt{core} & S \hfill Sí\\
-\hyperref[err:665]{665} & Un suceso «Always append» programado dos veces ocurre las dos en el último tiempo, más allá del horizonte o en NaN & \texttt{gui} & M \hfill No\\
-\hyperref[err:666]{666} & Una hoja de un árbol en un suceso que se deja como sale hace que el suceso ocurra en el tiempo 0, sin aviso & \texttt{core}, \texttt{gui} & S \hfill No\\
-\hyperref[err:667]{667} & Un suceso enlazado a sí mismo con tiempo 0 no termina nunca y agota la memoria & \texttt{gui} & S \hfill No\\
-\hyperref[err:743]{743} & En una red de sucesos, una «Probability distribution» se sortea como si sus parámetros fueran probabilidades & \texttt{core} & S \hfill No\\
+\hyperref[err:665]{665} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un suceso «Always append» programado dos veces ocurre las dos en el último tiempo, más allá del horizonte o en NaN & \texttt{gui} & M \hfill No\\
+\hyperref[err:666]{666} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una hoja de un árbol en un suceso que se deja como sale hace que el suceso ocurra en el tiempo 0, sin aviso & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:667]{667} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un suceso enlazado a sí mismo con tiempo 0 no termina nunca y agota la memoria & \texttt{gui} & S \hfill No\\
+\hyperref[err:743]{743} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una red de sucesos, una «Probability distribution» se sortea como si sus parámetros fueran probabilidades & \texttt{core} & S \hfill No\\
 \hyperref[err:744]{744} & \textcolor{corregidoverde}{\textbf{Corregido}} · La simulación de sucesos no mira la unidad de tiempo al descontar: un 3 \% «per year» es un 3 \% al mes si la red va en meses & \texttt{gui} & S \hfill No\\
-\hyperref[err:798]{798} & Un valor del fichero de datos de la simulación que no es un estado del nodo se toma sin avisar, y uno que no es un número acaba en error no previsto & \texttt{gui} & S \hfill No\\
+\hyperref[err:798]{798} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un valor del fichero de datos de la simulación que no es un estado del nodo se toma sin avisar, y uno que no es un número acaba en error no previsto & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:ficheros}.\ Abrir y guardar redes}}\\
 \hyperref[err:111]{111} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un .pgmx mal escrito se abre sin aviso y con todas las tablas uniformes & \texttt{io} & S \hfill No\\
 \hyperref[err:112]{112} & \textcolor{corregidoverde}{\textbf{Corregido}} · Guardar en formato 1.0 deja la red sin poder evaluarse al reabrirla & \texttt{io} & M \hfill No\\
@@ -1083,21 +1083,21 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:532]{532} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Remove uncertainty» en una relación «Exact» sin incertidumbre acaba en NullPointerException & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:533]{533} & \textcolor{corregidoverde}{\textbf{Corregido}} · En las propiedades del nodo, «OK» pierde sin aviso una binomial no válida y «Cancel» da el error & \texttt{gui} & S \hfill No\\
 \hyperref[err:534]{534} & Ver la relación de un nodo que no tiene ninguna le pone una uniforme sin dejar rastro & \texttt{gui} & S \hfill No\\
-\hyperref[err:535]{535} & Tras ver «Whole table» y volver a «Canonical parameters», la tabla de parámetros deja de seguir el tamaño de la ventana & \texttt{gui} & S \hfill No\\
+\hyperref[err:535]{535} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras ver «Whole table» y volver a «Canonical parameters», la tabla de parámetros deja de seguir el tamaño de la ventana & \texttt{gui} & S \hfill No\\
 \hyperref[err:536]{536} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cambiar la variable de tiempo de un riesgo de Weibull da un error, y aceptar guarda la relación sin covariables & \texttt{gui} & S \hfill No\\
 \hyperref[err:537]{537} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo inferencia, ver una relación «UnivariateDistr» o «AugmentedProbTable» da un error & \texttt{gui} & S \hfill No\\
 \hyperref[err:538]{538} & \textcolor{corregidoverde}{\textbf{Corregido}} · Al quitar o mover una covariable de una regresión, sus varianzas pasan a otra covariable & \texttt{gui} & S \hfill No\\
 \hyperref[err:539]{539} & En modo inferencia, la ventana de solo lectura de una «DistributionTable» deja cambiar la distribución, y el cambio queda en la red & \texttt{gui} & S \hfill No\\
-\hyperref[err:540]{540} & Tras «Remove uncertainty», la columna sigue sin poder editarse hasta cerrar el diálogo & \texttt{gui} & S \hfill No\\
+\hyperref[err:540]{540} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras «Remove uncertainty», la columna sigue sin poder editarse hasta cerrar el diálogo & \texttt{gui} & S \hfill No\\
 \hyperref[err:541]{541} & \textcolor{corregidoverde}{\textbf{Corregido}} · En la tabla de distribuciones de un suceso no sale nunca el menú «Add function» & \texttt{gui} & S \hfill No\\
 \hyperref[err:542]{542} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una regresión acepta como covariable la variable de su propio nodo, y falla después al calcular & \texttt{gui} & S \hfill No\\
-\hyperref[err:543]{543} & Encima de la tabla de una relación hay un botón vacío que no hace nada & \texttt{gui} & S \hfill No\\
-\hyperref[err:544]{544} & Los clics en las tablas de intervalos no llegan: los botones del infinito no salen y un corchete de lo que revela un enlace no cambia & \texttt{gui} & S \hfill No\\
-\hyperref[err:545]{545} & Un número negativo en un parámetro de un OR ruidoso se avisa con el valor que había, no con el escrito & \texttt{gui} & S \hfill No\\
-\hyperref[err:546]{546} & Tras «Auto-arrange network», el nodo de más a la izquierda puede quedarse dibujado en su sitio viejo & \texttt{gui} & S \hfill No\\
+\hyperref[err:543]{543} & \textcolor{corregidoverde}{\textbf{Corregido}} · Encima de la tabla de una relación hay un botón vacío que no hace nada & \texttt{gui} & S \hfill No\\
+\hyperref[err:544]{544} & \textcolor{corregidoverde}{\textbf{Corregido}} · Los clics en las tablas de intervalos no llegan: los botones del infinito no salen y un corchete de lo que revela un enlace no cambia & \texttt{gui} & S \hfill No\\
+\hyperref[err:545]{545} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un número negativo en un parámetro de un OR ruidoso se avisa con el valor que había, no con el escrito & \texttt{gui} & S \hfill No\\
+\hyperref[err:546]{546} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras «Auto-arrange network», el nodo de más a la izquierda puede quedarse dibujado en su sitio viejo & \texttt{gui} & S \hfill No\\
 \hyperref[err:547]{547} & \textcolor{corregidoverde}{\textbf{Corregido}} · Restos de depuración del módulo gui escriben en la consola al usar el programa & \texttt{gui} & S \hfill No\\
 \hyperref[err:548]{548} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con un nodo cuyo nombre tiene «{[}» sin espacio delante, no se pueden crear nodos & \texttt{gui} & S \hfill No\\
-\hyperref[err:549]{549} & La ayuda con el comentario de un nodo sale lejos del nodo & \texttt{gui} & S \hfill No\\
+\hyperref[err:549]{549} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ayuda con el comentario de un nodo sale lejos del nodo & \texttt{gui} & S \hfill No\\
 \hyperref[err:550]{550} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo de inferencia, la ventana de un árbol deja cambiarlo, y lo cambiado se pierde al cerrar & \texttt{gui} & S \hfill No\\
 \hyperref[err:551]{551} & \textcolor{corregidoverde}{\textbf{Corregido}} · Doble clic o clic derecho en la fila de una referencia del árbol da un error inesperado & \texttt{gui} & S \hfill No\\
 \hyperref[err:552]{552} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Change interval» acepta un tramo al revés y deja ramas que se pisan y una que no se usa & \texttt{gui} & S \hfill No\\
@@ -1148,25 +1148,25 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:754]{754} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con la interfaz a escala 2 y la red desplazada, un clic no selecciona el nodo pulsado & \texttt{gui} & S \hfill No\\
 \hyperref[err:755]{755} & \textcolor{corregidoverde}{\textbf{Corregido}} · El doble clic en un nodo cerrado y movido le pone un hallazgo & \texttt{gui} & S \hfill No\\
 \hyperref[err:756]{756} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con la propagación apagada, las barras de los estados se dibujan 2 píxeles más abajo & \texttt{gui} & S \hfill No\\
-\hyperref[err:757]{757} & Pasar a propagación automática en un caso que no es el último deja en los nodos los números de otro caso & \texttt{gui} & S \hfill No\\
+\hyperref[err:757]{757} & \textcolor{corregidoverde}{\textbf{Corregido}} · Pasar a propagación automática en un caso que no es el último deja en los nodos los números de otro caso & \texttt{gui} & S \hfill No\\
 \hyperref[err:758]{758} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras aceptar un cambio en la ventana de una relación, la red no figura como modificada: «Save» sigue apagado y se cierra sin preguntar & \texttt{core}, \texttt{gui} & S \hfill No\\
-\hyperref[err:759]{759} & Con propagación manual, un hallazgo sin propagar no dice en qué estado está & \texttt{gui} & S \hfill No\\
-\hyperref[err:762]{762} & «Edit probability» y «OK», sin tocar nada, cambia un valor fijo que está fuera del intervalo de su variable & \texttt{gui} & S \hfill No\\
-\hyperref[err:763]{763} & Un texto escrito en la casilla «Relevance» de las propiedades de un nodo da «Unexpected error» & \texttt{gui} & S \hfill No\\
+\hyperref[err:759]{759} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con propagación manual, un hallazgo sin propagar no dice en qué estado está & \texttt{gui} & S \hfill No\\
+\hyperref[err:762]{762} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Edit probability» y «OK», sin tocar nada, cambia un valor fijo que está fuera del intervalo de su variable & \texttt{gui} & S \hfill No\\
+\hyperref[err:763]{763} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un texto escrito en la casilla «Relevance» de las propiedades de un nodo da «Unexpected error» & \texttt{gui} & S \hfill No\\
 \hyperref[err:764]{764} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un texto escrito en la casilla «Purpose» de las propiedades de un nodo se enseña como aceptado y se pierde sin avisar & \texttt{gui} & S \hfill No\\
-\hyperref[err:766]{766} & Tras mirar una tabla en modo inferencia, o la «Whole table» de un modelo canónico, escribir en una tabla mayor de otro nodo da «Unexpected error» & \texttt{gui} & S \hfill No\\
-\hyperref[err:767]{767} & En la «Whole table» de un modelo canónico, «Assign uncertainty» da «Unexpected error» & \texttt{gui} & S \hfill No\\
-\hyperref[err:768]{768} & Una casilla prohibida por una restricción de enlace sale en rojo pero admite un número, que se pierde al aceptar sin avisar & \texttt{gui} & S \hfill No\\
-\hyperref[err:769]{769} & Un texto en una casilla de probabilidades: el aviso sale dos veces, y otra más cada vez que la casilla pierde el foco; en un nodo sin padres no sale ninguno & \texttt{gui} & S \hfill No\\
-\hyperref[err:770]{770} & «NaN» escrito en una casilla de probabilidades se convierte en 0 sin avisar & \texttt{gui} & S \hfill No\\
-\hyperref[err:771]{771} & La ventana de solo lectura de una tasa de riesgo o una regresión deja cambiarlo todo, y «OK» lo descarta sin avisar & \texttt{gui} & S \hfill No\\
-\hyperref[err:772]{772} & Con propagación manual, tras «Remove Finding» siguen los números del hallazgo quitado y «Propagate evidence» no los corrige & \texttt{gui} & S \hfill No\\
-\hyperref[err:773]{773} & En modo inferencia, «OK» en las propiedades de un nodo lo deja con 0.0000 en todos sus estados & \texttt{gui} & S \hfill No\\
-\hyperref[err:774]{774} & En modo inferencia, «OK» en las propiedades de un nodo quita su hallazgo de todos los casos de evidencia sin avisar & \texttt{gui} & S \hfill No\\
-\hyperref[err:775]{775} & Tras «Auto-arrange network» el nodo seleccionado ya no se dibuja como tal, pero «Remove» lo borra y una flecha del teclado da «Unexpected error» & \texttt{gui} & S \hfill No\\
-\hyperref[err:776]{776} & En modo inferencia, «Auto-arrange network» cierra todos los nodos y les quita los números y el color de los hallazgos & \texttt{gui} & S \hfill No\\
-\hyperref[err:796]{796} & Con propagación manual, tras cambiar la red en modo edición, el modo inferencia enseña los números de antes & \texttt{gui} & S \hfill No\\
-\hyperref[err:797]{797} & En modo inferencia, cambiar la escala de un criterio en «Inference options» no cambia los números de los nodos & \texttt{gui} & S \hfill No\\
+\hyperref[err:766]{766} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras mirar una tabla en modo inferencia, o la «Whole table» de un modelo canónico, escribir en una tabla mayor de otro nodo da «Unexpected error» & \texttt{gui} & S \hfill No\\
+\hyperref[err:767]{767} & \textcolor{corregidoverde}{\textbf{Corregido}} · En la «Whole table» de un modelo canónico, «Assign uncertainty» da «Unexpected error» & \texttt{gui} & S \hfill No\\
+\hyperref[err:768]{768} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una casilla prohibida por una restricción de enlace sale en rojo pero admite un número, que se pierde al aceptar sin avisar & \texttt{gui} & S \hfill No\\
+\hyperref[err:769]{769} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un texto en una casilla de probabilidades: el aviso sale dos veces, y otra más cada vez que la casilla pierde el foco; en un nodo sin padres no sale ninguno & \texttt{gui} & S \hfill No\\
+\hyperref[err:770]{770} & \textcolor{corregidoverde}{\textbf{Corregido}} · «NaN» escrito en una casilla de probabilidades se convierte en 0 sin avisar & \texttt{gui} & S \hfill No\\
+\hyperref[err:771]{771} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ventana de solo lectura de una tasa de riesgo o una regresión deja cambiarlo todo, y «OK» lo descarta sin avisar & \texttt{gui} & S \hfill No\\
+\hyperref[err:772]{772} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con propagación manual, tras «Remove Finding» siguen los números del hallazgo quitado y «Propagate evidence» no los corrige & \texttt{gui} & S \hfill No\\
+\hyperref[err:773]{773} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo inferencia, «OK» en las propiedades de un nodo lo deja con 0.0000 en todos sus estados & \texttt{gui} & S \hfill No\\
+\hyperref[err:774]{774} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo inferencia, «OK» en las propiedades de un nodo quita su hallazgo de todos los casos de evidencia sin avisar & \texttt{gui} & S \hfill No\\
+\hyperref[err:775]{775} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras «Auto-arrange network» el nodo seleccionado ya no se dibuja como tal, pero «Remove» lo borra y una flecha del teclado da «Unexpected error» & \texttt{gui} & S \hfill No\\
+\hyperref[err:776]{776} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo inferencia, «Auto-arrange network» cierra todos los nodos y les quita los números y el color de los hallazgos & \texttt{gui} & S \hfill No\\
+\hyperref[err:796]{796} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con propagación manual, tras cambiar la red en modo edición, el modo inferencia enseña los números de antes & \texttt{gui} & S \hfill No\\
+\hyperref[err:797]{797} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo inferencia, cambiar la escala de un criterio en «Inference options» no cambia los números de los nodos & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
 \hyperref[err:172]{172} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Edits history» deja un núcleo al cien por cien y puede colgar el programa & \texttt{full} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -1297,10 +1297,10 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:452]{452} & \textcolor{corregidoverde}{\textbf{Corregido}} · El complemento de Spring Boot de \texttt{resttemplate} no tiene versión: Maven avisa y usa la última publicada, aunque sea de pruebas & \texttt{resttemplate} & S \hfill No\\
 \hyperref[err:453]{453} & \textcolor{corregidoverde}{\textbf{Corregido}} · \texttt{gui} declara dos veces la dependencia de \texttt{sensitivity\allowbreak{}Analysis}, y Maven avisa en cada construcción & \texttt{gui} & S \hfill No\\
 \hyperref[err:454]{454} & \textcolor{corregidoverde}{\textbf{Corregido}} · La wiki de construcción dice mal dónde salen los instaladores, no habla de IntelliJ ni de qué hacer tras instalar WiX, y achaca a Linux un mensaje de Windows & wiki & S \hfill No\\
-\hyperref[err:602]{602} & El diagrama del modelo del dominio dibuja ProbNet como hija de Graph & \texttt{core} & S \hfill No\\
-\hyperref[err:620]{620} & La documentación de las excepciones llama error de programación a la que el programa usa para avisar de un error previsto & \texttt{core}, \texttt{gui} & S \hfill No\\
-\hyperref[err:621]{621} & El diagrama de la búsqueda de plugins pide una anotación que ya no existe & \texttt{integration\allowbreak{}Tests} & S \hfill No\\
-\hyperref[err:626]{626} & Desde 9fbaa478, la prueba SubstitutionsAreMet acaba en error: el análisis no sabe tratar un registro declarado dentro de un método & \texttt{integration\allowbreak{}Tests}, \texttt{gui} & S \hfill No\\
+\hyperref[err:602]{602} & \textcolor{corregidoverde}{\textbf{Corregido}} · El diagrama del modelo del dominio dibuja ProbNet como hija de Graph & \texttt{core} & S \hfill No\\
+\hyperref[err:620]{620} & \textcolor{corregidoverde}{\textbf{Corregido}} · La documentación de las excepciones llama error de programación a la que el programa usa para avisar de un error previsto & \texttt{core}, \texttt{gui} & S \hfill No\\
+\hyperref[err:621]{621} & \textcolor{corregidoverde}{\textbf{Corregido}} · El diagrama de la búsqueda de plugins pide una anotación que ya no existe & \texttt{integration\allowbreak{}Tests} & S \hfill No\\
+\hyperref[err:626]{626} & \textcolor{corregidoverde}{\textbf{Corregido}} · Desde 9fbaa478, la prueba SubstitutionsAreMet acaba en error: el análisis no sabe tratar un registro declarado dentro de un método & \texttt{integration\allowbreak{}Tests}, \texttt{gui} & S \hfill No\\
 \hyperref[err:713]{713} & Dos pruebas de coste-efectividad tardan algunas veces, dentro de la batería completa, hasta doscientas veces más & \texttt{integration\allowbreak{}Tests} & M \hfill No\\
 \hyperref[err:716]{716} & \textcolor{corregidoverde}{\textbf{Corregido}} · La prueba del diálogo que guarda una base de casos falla algunas veces en el servidor: usa el selector de ficheros fuera del hilo de la ventana & \texttt{gui} & S \hfill No\\
 \hyperref[err:719]{719} & \textcolor{corregidoverde}{\textbf{Corregido}} · La prueba del Alt+clic sobre una decisión falla si no corre detrás de otras del módulo & \texttt{gui} & S \hfill No\\
@@ -11994,9 +11994,9 @@ En \texttt{do\allowbreak{}Ok\allowbreak{}Click\allowbreak{}Before\allowbreak{}Hi
 Prueba: con \texttt{MID-\allowbreak{}mammography}, un «OK» con «abc», el escenario cambiado y otro «OK» con «10» abren la evolución con el escenario nuevo.
 
 \setcounter{subsection}{588}
-\subsection[Cambiar el número de ciclos no marca la red como modificada: al cerrar no se pregunta y el cambio se pierde]{El número de ciclos y el momento de la transición que se cambian en «Edit → Inference options», en la ventana de opciones que sale antes de los análisis o en la evolución temporal no marcan la red como modificada ni se deshacen: al cerrar no se pregunta si se guarda y el cambio se pierde, salvo que la red se guarde por otro cambio}\label{err:589}
+\subsection[Cambiar el número de ciclos no marca la red como modificada: al cerrar no se pregunta y el cambio se pierde]{\textcolor{corregidoverde}{[Corregido]} El número de ciclos y el momento de la transición que se cambian en «Edit → Inference options», en la ventana de opciones que sale antes de los análisis o en la evolución temporal no marcan la red como modificada ni se deshacen: al cerrar no se pregunta si se guarda y el cambio se pierde, salvo que la red se guarde por otro cambio}\label{err:589}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{d79c11a1} (26-12-2026): los dos diálogos hacen el cambio con una edición, y solo si es distinto. Prueba: \texttt{A\allowbreak{}Change\allowbreak{}Of\allowbreak{}The\allowbreak{}Temporal\allowbreak{}Options\allowbreak{}Can\allowbreak{}Be\allowbreak{}Undone\allowbreak{}Test}
 \fichakey{Módulo}gui, core
 \fichakey{Paquete}org.openmarkov.gui.dialog.inference.common; org.openmarkov.gui.dialog.inference.temporalevolution; org.openmarkov.gui.window; org.openmarkov.core.action.core
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/inference/common/InferenceOptionsDialog.java:1038-1095} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/inference/temporalevolution/TemporalEvolutionDialog.java:151-158} \newline \path{core/src/main/java/org/openmarkov/core/action/core/TemporalOptionsEdit.java:19-51} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/NetworkEditorPanel.java:1212-1233} \newline \path{gui/src/main/java/org/openmarkov/gui/window/NetworkFileHandler.java:502-505}
@@ -16902,9 +16902,9 @@ Prueba: en DES-illness, «Hazard (Weibull)» no se ofrece donde no se puede simu
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{662}
-\subsection[Si falla la relación de un suceso sin sucesos padre, la simulación sigue sin él y no avisa]{Al empezar cada individuo, la simulación programa los sucesos que no tienen sucesos padre; si la relación de uno lanza una excepción, solo se escribe en la consola, el suceso no ocurre nunca y la ventana enseña resultados equivocados}\label{err:663}
+\subsection[Si falla la relación de un suceso sin sucesos padre, la simulación sigue sin él y no avisa]{\textcolor{corregidoverde}{[Corregido]} Al empezar cada individuo, la simulación programa los sucesos que no tienen sucesos padre; si la relación de uno lanza una excepción, solo se escribe en la consola, el suceso no ocurre nunca y la ventana enseña resultados equivocados}\label{err:663}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{695a1dba} (26-12-2026): el fallo para la simulación y nombra el nodo. Prueba: \texttt{A\allowbreak{}Simulation\allowbreak{}That\allowbreak{}Cannot\allowbreak{}Go\allowbreak{}On\allowbreak{}Names\allowbreak{}The\allowbreak{}Node\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.desnets
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/desnets/EventEvaluation.java:128-160} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:446-448, 473-475} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/ChanceEvaluation.java:181-183}
@@ -16961,9 +16961,9 @@ Prueba: con la red de arriba, la simulación de un individuo termina y Z tiene e
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{664}
-\subsection[Un suceso «Always append» programado dos veces ocurre las dos en el último tiempo, más allá del horizonte o en NaN]{En una red de sucesos, un suceso con «Always append» que se programa otra vez antes de ocurrir no queda dos veces en la cola con sus dos tiempos: todas sus copias llevan el último tiempo calculado, aunque pase del horizonte o sea NaN; los años de vida ajustados por calidad pasan del máximo posible y los resultados salen NaN}\label{err:665}
+\subsection[Un suceso «Always append» programado dos veces ocurre las dos en el último tiempo, más allá del horizonte o en NaN]{\textcolor{corregidoverde}{[Corregido]} En una red de sucesos, un suceso con «Always append» que se programa otra vez antes de ocurrir no queda dos veces en la cola con sus dos tiempos: todas sus copias llevan el último tiempo calculado, aunque pase del horizonte o sea NaN; los años de vida ajustados por calidad pasan del máximo posible y los resultados salen NaN}\label{err:665}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{695a1dba} (26-12-2026): el suceso ocurre en cada uno de sus tiempos. Prueba: \texttt{An\allowbreak{}Event\allowbreak{}Always\allowbreak{}Appended\allowbreak{}Happens\allowbreak{}At\allowbreak{}Each\allowbreak{}Of\allowbreak{}Its\allowbreak{}Times\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.desnets
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/desnets/GenericEvaluation.java:71-74} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/EventRecord.java:37, 135-145} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/EventEvaluation.java:108-119, 143-153} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:442, 472} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/UtilityRecord.java:91} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:704-705, 1029-1030}
@@ -17002,9 +17002,9 @@ Prueba: los cuatro casos de arriba dan lo que da la cuenta a mano.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{665}
-\subsection[Una hoja de un árbol en un suceso que se deja como sale hace que el suceso ocurra en el tiempo 0, sin aviso]{En una red de sucesos, un suceso con la relación «Tree/ADD» recibe en cada hoja nueva una tabla, una relación que en un suceso no se puede elegir; una hoja que se deja así hace que el suceso ocurra en el tiempo 0, sin ningún aviso, porque la comprobación de antes de simular no mira las hojas}\label{err:666}
+\subsection[Una hoja de un árbol en un suceso que se deja como sale hace que el suceso ocurra en el tiempo 0, sin aviso]{\textcolor{corregidoverde}{[Corregido]} En una red de sucesos, un suceso con la relación «Tree/ADD» recibe en cada hoja nueva una tabla, una relación que en un suceso no se puede elegir; una hoja que se deja así hace que el suceso ocurra en el tiempo 0, sin ningún aviso, porque la comprobación de antes de simular no mira las hojas}\label{err:666}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{695a1dba} (26-12-2026): cada rama de un árbol nuevo empieza con un tiempo fijo que no es 0, y una hoja que no se puede simular se rechaza antes de empezar. Quedan dos casos sin aviso, que dan 0: una hoja «Table» en el árbol de un nodo de azar numérico, y un árbol sin rama para el valor de un padre numérico. Pruebas: \texttt{A\allowbreak{}New\allowbreak{}Tree\allowbreak{}Of\allowbreak{}An\allowbreak{}Event\allowbreak{}Has\allowbreak{}A\allowbreak{}Fixed\allowbreak{}Time\allowbreak{}On\allowbreak{}Each\allowbreak{}Branch\allowbreak{}Test}, \texttt{A\allowbreak{}Simulation\allowbreak{}That\allowbreak{}Cannot\allowbreak{}Go\allowbreak{}On\allowbreak{}Names\allowbreak{}The\allowbreak{}Node\allowbreak{}Test}
 \fichakey{Módulo}core, gui
 \fichakey{Paquete}org.openmarkov.core.model.network.potential.treeadd; org.openmarkov.gui.desnets
 \fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/treeadd/TreeADDPotential.java:90-100, 320-366} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/TablePotential.java:130, 704} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:348-372}
@@ -17035,9 +17035,9 @@ Prueba: en la red de arriba, la hoja nueva no hace ocurrir el suceso en el tiemp
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{666}
-\subsection[Un suceso enlazado a sí mismo con tiempo 0 no termina nunca y agota la memoria]{En una red de sucesos, un suceso que es padre de sí mismo y cuyo tiempo hasta volver a ocurrir es 0 (un valor fijo de 0, que el panel admite, o una hoja de árbol que se deja como sale) se vuelve a programar en el mismo instante sin fin: la simulación no avanza, la memoria se agota y acaba en OutOfMemoryError}\label{err:667}
+\subsection[Un suceso enlazado a sí mismo con tiempo 0 no termina nunca y agota la memoria]{\textcolor{corregidoverde}{[Corregido]} En una red de sucesos, un suceso que es padre de sí mismo y cuyo tiempo hasta volver a ocurrir es 0 (un valor fijo de 0, que el panel admite, o una hoja de árbol que se deja como sale) se vuelve a programar en el mismo instante sin fin: la simulación no avanza, la memoria se agota y acaba en OutOfMemoryError}\label{err:667}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{695a1dba} (26-12-2026): la simulación se para con un aviso cuando ocurren 10\,000 sucesos en el mismo instante, y «Cancel» la para también dentro de un individuo. Prueba: \texttt{A\allowbreak{}Simulation\allowbreak{}That\allowbreak{}Cannot\allowbreak{}Go\allowbreak{}On\allowbreak{}Names\allowbreak{}The\allowbreak{}Node\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.desnets
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/desnets/EventEvaluation.java:73-91} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:323} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/DeltaPotentialPanel.java:138-150}
@@ -17067,9 +17067,9 @@ Prueba: con el «Delta» de 0 en el suceso enlazado a sí mismo, la simulación 
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{742}
-\subsection[En una red de sucesos, una «Probability distribution» se sortea como si sus parámetros fueran probabilidades]{En la simulación de una red de sucesos, un nodo con la relación «Probability distribution» no se sortea con su distribución: se toman sus parámetros como probabilidades y sale el puesto de uno de ellos. Un coste que vale exactamente 8 se sortea siempre como 0}\label{err:743}
+\subsection[En una red de sucesos, una «Probability distribution» se sortea como si sus parámetros fueran probabilidades]{\textcolor{corregidoverde}{[Corregido]} En la simulación de una red de sucesos, un nodo con la relación «Probability distribution» no se sortea con su distribución: se toman sus parámetros como probabilidades y sale el puesto de uno de ellos. Un coste que vale exactamente 8 se sortea siempre como 0}\label{err:743}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{695a1dba} (26-12-2026): se sortea con sus parámetros. Solo se llega con una relación conservada de una red de otro tipo o traída por un fichero. Prueba: \texttt{A\allowbreak{}Probability\allowbreak{}Distribution\allowbreak{}Is\allowbreak{}Sampled\allowbreak{}With\allowbreak{}Its\allowbreak{}Parameters\allowbreak{}Test}
 \fichakey{Módulo}core
 \fichakey{Paquete}org.openmarkov.core.model.network.potential
 \fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/UnivariateDistrPotential.java:557-560} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/TablePotential.java:704-722}
@@ -17092,9 +17092,9 @@ Prueba: con la distribución exacta de arriba y el padre en «man», el sorteo d
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{797}
-\subsection[Un valor del fichero de datos de la simulación que no es un estado del nodo se toma sin avisar, y uno que no es un número acaba en error no previsto]{En el fichero de datos de entrada de la simulación de sucesos, un valor que no es ningún estado de su nodo se toma como el estado $-1$ sin avisar, y un texto en la columna de un nodo numérico acaba en una \texttt{Number\allowbreak{}Format\allowbreak{}Exception}}\label{err:798}
+\subsection[Un valor del fichero de datos de la simulación que no es un estado del nodo se toma sin avisar, y uno que no es un número acaba en error no previsto]{\textcolor{corregidoverde}{[Corregido]} En el fichero de datos de entrada de la simulación de sucesos, un valor que no es ningún estado de su nodo se toma como el estado $-1$ sin avisar, y un texto en la columna de un nodo numérico acaba en una \texttt{Number\allowbreak{}Format\allowbreak{}Exception}}\label{err:798}
 \begin{ficha}
-\fichakey{Estado}Pendiente
+\fichakey{Estado}Corregido en el commit \texttt{12a3a338} (26-12-2026): los valores se comprueban antes de simular el primer individuo, y el aviso da el fichero, la línea, el valor y el nodo. Prueba: \texttt{A\allowbreak{}Value\allowbreak{}Of\allowbreak{}The\allowbreak{}File\allowbreak{}Of\allowbreak{}Data\allowbreak{}Fits\allowbreak{}Its\allowbreak{}Node\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.desnets
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/desnets/ChanceEvaluation.java} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DataFromFile.java}
@@ -17142,9 +17142,9 @@ Prueba: la red de arriba da los mismos valores descontados en años que en meses
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{777}
-\subsection[Con el diálogo del análisis de sensibilidad abierto, quitar la incertidumbre de un parámetro hace que su «OK» dé «Unexpected error»]{Con el diálogo del análisis de sensibilidad abierto, quitar en el editor la incertidumbre de un parámetro («Remove uncertainty») hace que el «OK» del diálogo acabe en «Unexpected error»}\label{err:778}
+\subsection[Con el diálogo del análisis de sensibilidad abierto, quitar la incertidumbre de un parámetro hace que su «OK» dé «Unexpected error»]{\textcolor{corregidoverde}{[Corregido]} Con el diálogo del análisis de sensibilidad abierto, quitar en el editor la incertidumbre de un parámetro («Remove uncertainty») hace que el «OK» del diálogo acabe en «Unexpected error»}\label{err:778}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{aba445b1} (26-12-2026): «OK» usa los parámetros que son inciertos en ese momento. Prueba: \texttt{Ok\allowbreak{}Uses\allowbreak{}The\allowbreak{}Parameters\allowbreak{}And\allowbreak{}Numbers\allowbreak{}There\allowbreak{}Are\allowbreak{}Then\allowbreak{}Test}
 \fichakey{Módulo}sensitivityAnalysis, core
 \fichakey{Paquete}org.openmarkov.sensitivityanalysis.dialog
 \fichakey{Ficheros}\path{sensitivityAnalysis/src/main/java/org/openmarkov/sensitivityanalysis/dialog/SensitivityAnalysisController.java:117} \newline \path{core/src/main/java/org/openmarkov/core/model/network/modelUncertainty/SystematicSampling.java:502}
@@ -17198,9 +17198,9 @@ Prueba: tras pedir un análisis y aceptar las opciones sin tocarlas, la red no f
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{780}
-\subsection[En el diálogo del análisis de sensibilidad, un texto o un campo vacío dan «Unexpected error», y «0» puntos da un tornado vacío]{En el diálogo del análisis de sensibilidad, «abc» en «Points per parameter» o el campo de simulaciones vacío acaban en «Unexpected error»; «0» en «Points per parameter» se acepta y abre un diagrama de tornado sin barras, sin ningún aviso}\label{err:781}
+\subsection[En el diálogo del análisis de sensibilidad, un texto o un campo vacío dan «Unexpected error», y «0» puntos da un tornado vacío]{\textcolor{corregidoverde}{[Corregido]} En el diálogo del análisis de sensibilidad, «abc» en «Points per parameter» o el campo de simulaciones vacío acaban en «Unexpected error»; «0» en «Points per parameter» se acepta y abre un diagrama de tornado sin barras, sin ningún aviso}\label{err:781}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{aba445b1} (26-12-2026): un número que no es un entero mayor que 0 se rechaza con un aviso. Prueba: \texttt{Ok\allowbreak{}Uses\allowbreak{}The\allowbreak{}Parameters\allowbreak{}And\allowbreak{}Numbers\allowbreak{}There\allowbreak{}Are\allowbreak{}Then\allowbreak{}Test}
 \fichakey{Módulo}sensitivityAnalysis
 \fichakey{Paquete}org.openmarkov.sensitivityanalysis.dialog
 \fichakey{Ficheros}\path{sensitivityAnalysis/src/main/java/org/openmarkov/sensitivityanalysis/dialog/SensitivityAnalysisDialog.java:292-325, 595}
@@ -26900,7 +26900,7 @@ Prueba: con el ascenso de colinas sobre \texttt{Head\allowbreak{}To\allowbreak{}
 \setcounter{subsection}{590}
 \subsection[Aprendizaje interactivo: crear o quitar un nodo en el editor da un error no previsto, y tras crear uno el aprendizaje no avanza]{Con la ventana «Interactive learning» abierta, la red que se aprende se puede editar en su pestaña: quitar un nodo con padres acaba en la ventana de error no previsto; tras crear un nodo, «Apply edit» y «Finish» fallan hasta deshacerlo, y con el ascenso de colinas o el TAN ya falla crear el nodo y los pasos aplicados antes dejan de poder deshacerse}\label{err:591}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en parte en el commit \texttt{8778397b} (26-12-2026): si falla la creación de un nodo, la red queda como estaba y «Undo» sigue alcanzando lo hecho antes. Prueba: \texttt{A\allowbreak{}Node\allowbreak{}That\allowbreak{}Cannot\allowbreak{}Be\allowbreak{}Created\allowbreak{}Leaves\allowbreak{}The\allowbreak{}History\allowbreak{}Open\allowbreak{}To\allowbreak{}Undo\allowbreak{}Test}. Queda lo demás, que necesita la decisión de abajo
 \fichakey{Módulo}learning.gui, learning.metric, learning.algorithm, learning.core, gui
 \fichakey{Paquete}org.openmarkov.learning.gui; org.openmarkov.learning.gui.interactive; org.openmarkov.learning.metric; org.openmarkov.learning.metric.cache; org.openmarkov.learning.algorithm.pc; org.openmarkov.learning.core; org.openmarkov.learning.core.util; org.openmarkov.gui.window.edition.networkEditorPanel
 \fichakey{Ficheros}\path{learning.gui/src/main/java/org/openmarkov/learning/gui/LearningDialog.java:934-935, 953-954} \newline \path{learning.gui/src/main/java/org/openmarkov/learning/gui/interactive/InteractiveLearningDialog.java:76-77, 388-392, 400-407} \newline \path{learning.metric/src/main/java/org/openmarkov/learning/metric/Metric.java:182-186, 269-273, 291-313, 351-353} \newline \path{learning.metric/src/main/java/org/openmarkov/learning/metric/cache/Cache.java:50-61, 88-93, 123-125} \newline \path{learning.algorithm/src/main/java/org/openmarkov/learning/algorithm/pc/SkeletonDiscovery.java:103-107, 122-125} \newline \path{learning.core/src/main/java/org/openmarkov/learning/core/LearningManager.java:165-169} \newline \path{learning.core/src/main/java/org/openmarkov/learning/core/util/Util.java:62-66} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/EditorCommandHandlerGenerator.java:867-889} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/EditorInputHandler.java:691-711}
@@ -30238,9 +30238,9 @@ En solo lectura, no tocar el nodo: si no tiene relación, el panel lo dice en ve
 Prueba: con el fichero de arriba, construir el panel en solo lectura deja a «X-ray» sin relaciones.
 
 \setcounter{subsection}{534}
-\subsection[Tras ver «Whole table» y volver a «Canonical parameters», la tabla de parámetros deja de seguir el tamaño de la ventana]{En la relación de un modelo canónico (por ejemplo, una OR con ruido), tras pasar a «Whole table» y volver a «Canonical parameters», la tabla de parámetros se queda con el tamaño que tenía y no sigue a la ventana; cada paso a «Whole table» deja además otra tabla oculta en el panel}\label{err:535}
+\subsection[Tras ver «Whole table» y volver a «Canonical parameters», la tabla de parámetros deja de seguir el tamaño de la ventana]{\textcolor{corregidoverde}{[Corregido]} En la relación de un modelo canónico (por ejemplo, una OR con ruido), tras pasar a «Whole table» y volver a «Canonical parameters», la tabla de parámetros se queda con el tamaño que tenía y no sigue a la ventana; cada paso a «Whole table» deja además otra tabla oculta en el panel}\label{err:535}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{c41a248f} (26-12-2026): las dos tablas se turnan en el centro del panel y siguen el tamaño de la ventana. Prueba: \texttt{The\allowbreak{}Whole\allowbreak{}Table\allowbreak{}Of\allowbreak{}A\allowbreak{}Canonical\allowbreak{}Model\allowbreak{}Is\allowbreak{}Only\allowbreak{}Seen\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.dialog.node; org.openmarkov.gui.dialog.common
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/ICIOptionListenerAssistant.java:84-139} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/ICIPotentialsTablePanel.java:59-70}
@@ -30417,9 +30417,9 @@ Que \texttt{Distribution\allowbreak{}Table\allowbreak{}Potential\allowbreak{}Pan
 Prueba: con la utilidad de prueba, el panel puesto de solo lectura tiene los desplegables apagados, y la relación sigue siendo «Exact» después de intentar elegir otra.
 
 \setcounter{subsection}{539}
-\subsection[Tras «Remove uncertainty», la columna sigue sin poder editarse hasta cerrar el diálogo]{En la tabla de la relación de un nodo, quitar la incertidumbre de una columna con «Remove uncertainty» la deja sin incertidumbre, pero sus casillas siguen bloqueadas hasta que se cierra el diálogo y se vuelve a abrir}\label{err:540}
+\subsection[Tras «Remove uncertainty», la columna sigue sin poder editarse hasta cerrar el diálogo]{\textcolor{corregidoverde}{[Corregido]} En la tabla de la relación de un nodo, quitar la incertidumbre de una columna con «Remove uncertainty» la deja sin incertidumbre, pero sus casillas siguen bloqueadas hasta que se cierra el diálogo y se vuelve a abrir}\label{err:540}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{c41a248f} (26-12-2026): la columna se puede editar en cuanto se quita su incertidumbre. Prueba: \texttt{A\allowbreak{}Link\allowbreak{}Restriction\allowbreak{}Blocks\allowbreak{}The\allowbreak{}Cells\allowbreak{}It\allowbreak{}Forbids\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.dialog.common
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/TablePotentialPanel.java:772-783} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/TablePotentialPanel.java:244-296} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/TablePotentialPanel.java:582-606} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/TablePotentialPanel.java:667-698}
@@ -30489,9 +30489,9 @@ Prueba: construido el panel de «Onset», el oyente del ratón está en la tabla
 \end{ficha}
 
 \setcounter{subsection}{542}
-\subsection[Encima de la tabla de una relación hay un botón vacío que no hace nada]{El panel de las relaciones en tabla (\texttt{Table\allowbreak{}Potential\allowbreak{}Panel}, el de «Table» y «Exact», entre otras) pone encima de la tabla un botón sin texto ni acción, que se ve como una franja estrecha a todo lo ancho}\label{err:543}
+\subsection[Encima de la tabla de una relación hay un botón vacío que no hace nada]{\textcolor{corregidoverde}{[Corregido]} El panel de las relaciones en tabla (\texttt{Table\allowbreak{}Potential\allowbreak{}Panel}, el de «Table» y «Exact», entre otras) pone encima de la tabla un botón sin texto ni acción, que se ve como una franja estrecha a todo lo ancho}\label{err:543}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{c41a248f} (26-12-2026): se ha quitado el botón.
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.dialog.common
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/TablePotentialPanel.java:178}
@@ -30517,9 +30517,9 @@ Quitar esa línea.
 Prueba: construido el panel de una relación «Table», no tiene ningún componente en \texttt{BorderLayout.\allowbreak{}NORTH}.
 
 \setcounter{subsection}{543}
-\subsection[Los clics en las tablas de intervalos no llegan: los botones del infinito no salen y un corchete de lo que revela un enlace no cambia]{En la tabla de los intervalos del dominio de un nodo, los botones «Insert positive infinity» e «Insert negative infinity» no salen nunca; en la de las condiciones de revelación de un enlace, elegir otro corchete cambia la casilla pero no el enlace}\label{err:544}
+\subsection[Los clics en las tablas de intervalos no llegan: los botones del infinito no salen y un corchete de lo que revela un enlace no cambia]{\textcolor{corregidoverde}{[Corregido]} En la tabla de los intervalos del dominio de un nodo, los botones «Insert positive infinity» e «Insert negative infinity» no salen nunca; en la de las condiciones de revelación de un enlace, elegir otro corchete cambia la casilla pero no el enlace}\label{err:544}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{33b076e9} (26-12-2026): se escucha el clic en la tabla. El corchete del enlace lo cambia su lista, y el del intervalo vecino cambia en el mismo paso. Pruebas: \texttt{The\allowbreak{}Buttons\allowbreak{}Of\allowbreak{}Infinity\allowbreak{}Appear\allowbreak{}On\allowbreak{}The\allowbreak{}Limit\allowbreak{}They\allowbreak{}Change\allowbreak{}Test}, \texttt{The\allowbreak{}Bracket\allowbreak{}Chosen\allowbreak{}For\allowbreak{}A\allowbreak{}Revealed\allowbreak{}Interval\allowbreak{}Is\allowbreak{}That\allowbreak{}Of\allowbreak{}The\allowbreak{}Link\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.component
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/DiscretizeTablePanel.java:170, 283-294, 346-390, 459-488, 846-875, 1030-1048, 1066-1097} \newline \path{gui/src/main/java/org/openmarkov/gui/component/RevelationArcDiscretizeTablePanel.java:40-48, 112-157, 159-254} \newline \path{gui/src/main/java/org/openmarkov/gui/component/StickyColumnsTablePane.java:318-348, 438-472}
@@ -30560,9 +30560,9 @@ En las condiciones de revelación, el corchete tiene que cambiar por un solo cam
 Prueba: en el panel del dominio de un nodo con intervalos acotados, un clic en el límite superior del último intervalo enseña «Insert positive infinity»; en un enlace con el tramo {[}−∞, 10), elegir «]» deja el enlace en {[}−∞, 10{]}.
 
 \setcounter{subsection}{544}
-\subsection[Un número negativo en un parámetro de un OR ruidoso se avisa con el valor que había, no con el escrito]{En la tabla de un modelo canónico (OR ruidoso y los demás), escribir un número negativo en un parámetro saca el aviso «It was expecting a positive number, but 0.9 was found instead.» con el valor que tenía la casilla, no con el que se escribió}\label{err:545}
+\subsection[Un número negativo en un parámetro de un OR ruidoso se avisa con el valor que había, no con el escrito]{\textcolor{corregidoverde}{[Corregido]} En la tabla de un modelo canónico (OR ruidoso y los demás), escribir un número negativo en un parámetro saca el aviso «It was expecting a positive number, but 0.9 was found instead.» con el valor que tenía la casilla, no con el que se escribió}\label{err:545}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{c41a248f} (26-12-2026): el aviso nombra el número escrito. Prueba: \texttt{The\allowbreak{}Table\allowbreak{}Of\allowbreak{}A\allowbreak{}Relation\allowbreak{}Says\allowbreak{}Once\allowbreak{}What\allowbreak{}Is\allowbreak{}Wrong\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.component
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/ICIValuesTable.java:72-104}
@@ -30589,9 +30589,9 @@ Quitar la línea 82 (\texttt{new\allowbreak{}Value\ =\ old\allowbreak{}Value}): 
 Prueba: con «-0.3» en esa casilla, el mensaje es «It was expecting a positive number, but -0.3 was found instead.» y la casilla sigue en 0.9.
 
 \setcounter{subsection}{545}
-\subsection[Tras «Auto-arrange network», el nodo de más a la izquierda puede quedarse dibujado en su sitio viejo]{Tras «Auto-arrange network», un nodo cuya x no cambia y su y sí ---casi siempre el de más a la izquierda, que el algoritmo deja siempre en x = 80--- se sigue dibujando donde estaba; la red lo tiene en el sitio nuevo y así lo guarda}\label{err:546}
+\subsection[Tras «Auto-arrange network», el nodo de más a la izquierda puede quedarse dibujado en su sitio viejo]{\textcolor{corregidoverde}{[Corregido]} Tras «Auto-arrange network», un nodo cuya x no cambia y su y sí ---casi siempre el de más a la izquierda, que el algoritmo deja siempre en x = 80--- se sigue dibujando donde estaba; la red lo tiene en el sitio nuevo y así lo guarda}\label{err:546}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{acd5cb3c} (26-12-2026): cada nodo se dibuja donde dice la red. Prueba: \texttt{The\allowbreak{}Drawing\allowbreak{}Of\allowbreak{}A\allowbreak{}Node\allowbreak{}Lasts\allowbreak{}As\allowbreak{}Long\allowbreak{}As\allowbreak{}The\allowbreak{}Node\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.graphic; org.openmarkov.gui.action; org.openmarkov.gui.layout.bayesian
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/graphic/VisualNetwork.java:176-190, 846-848} \newline \path{gui/src/main/java/org/openmarkov/gui/action/AutoArrangeEdit.java:44-51} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/NetworkEditorPanel.java:363-380} \newline \path{gui/src/main/java/org/openmarkov/gui/layout/bayesian/StressLayout.java:125-132} \newline \path{gui/src/main/java/org/openmarkov/gui/layout/bayesian/StressLayoutOptions.java:54-55}
@@ -30700,9 +30700,9 @@ Cortar el nombre solo si contiene « [», o usar el nombre base de la variable (
 Prueba: con un nodo llamado «Dose[mg]», el doble clic y el submenú «Add» crean un nodo nuevo.
 
 \setcounter{subsection}{548}
-\subsection[La ayuda con el comentario de un nodo sale lejos del nodo]{La ayuda emergente que muestra el comentario de un nodo al pasar el ratón sale lejos del nodo: la posición del lienzo en la pantalla se suma dos veces y la del nodo se divide por dos}\label{err:549}
+\subsection[La ayuda con el comentario de un nodo sale lejos del nodo]{\textcolor{corregidoverde}{[Corregido]} La ayuda emergente que muestra el comentario de un nodo al pasar el ratón sale lejos del nodo: la posición del lienzo en la pantalla se suma dos veces y la del nodo se divide por dos}\label{err:549}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{acd5cb3c} (26-12-2026): la ayuda sale justo debajo del nodo. Prueba: \texttt{The\allowbreak{}Comment\allowbreak{}Of\allowbreak{}A\allowbreak{}Node\allowbreak{}Is\allowbreak{}Shown\allowbreak{}Next\allowbreak{}To\allowbreak{}It\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.window.edition.networkEditorPanel
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/NetworkEditorPanel.java:1049-1069} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/EditorCommandHandlerGenerator.java:163-186}
@@ -32133,9 +32133,9 @@ Prueba: las entradas del desplegable salen por orden alfabético.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{756}
-\subsection[Pasar a propagación automática en un caso que no es el último deja en los nodos los números de otro caso]{En modo inferencia, con varios casos de evidencia sin propagar, elegir «Automatic» en las opciones de propagación desde un caso que no es el último deja escritos en los nodos los números del último caso, bajo el nombre del caso actual}\label{err:757}
+\subsection[Pasar a propagación automática en un caso que no es el último deja en los nodos los números de otro caso]{\textcolor{corregidoverde}{[Corregido]} En modo inferencia, con varios casos de evidencia sin propagar, elegir «Automatic» en las opciones de propagación desde un caso que no es el último deja escritos en los nodos los números del último caso, bajo el nombre del caso actual}\label{err:757}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{cca887ab} (26-12-2026): se propagan los casos que esperaban y se quedan en pantalla los números del actual. Prueba: \texttt{The\allowbreak{}Nodes\allowbreak{}Show\allowbreak{}The\allowbreak{}Numbers\allowbreak{}And\allowbreak{}Findings\allowbreak{}Of\allowbreak{}The\allowbreak{}Current\allowbreak{}Case\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.dialog
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/PropagationOptionsDialogListener.java:58-73}
@@ -32169,9 +32169,9 @@ Prueba: con los casos de arriba, tras elegir «Automatic» en el caso 2, el núm
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{758}
-\subsection[Con propagación manual, un hallazgo sin propagar no dice en qué estado está]{En modo inferencia y con propagación manual, un nodo con un hallazgo sin propagar cambia de color, pero todas sus filas enseñan la misma barra vacía: no se ve en qué estado está el hallazgo hasta que se propaga}\label{err:759}
+\subsection[Con propagación manual, un hallazgo sin propagar no dice en qué estado está]{\textcolor{corregidoverde}{[Corregido]} En modo inferencia y con propagación manual, un nodo con un hallazgo sin propagar cambia de color, pero todas sus filas enseñan la misma barra vacía: no se ve en qué estado está el hallazgo hasta que se propaga}\label{err:759}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{cca887ab} (26-12-2026): un hallazgo sin propagar llena la barra de su estado. Pruebas: \texttt{A\allowbreak{}Finding\allowbreak{}Is\allowbreak{}Drawn\allowbreak{}In\allowbreak{}Every\allowbreak{}Evidence\allowbreak{}Case\allowbreak{}Test}, \texttt{The\allowbreak{}Nodes\allowbreak{}Show\allowbreak{}The\allowbreak{}Numbers\allowbreak{}And\allowbreak{}Findings\allowbreak{}Of\allowbreak{}The\allowbreak{}Current\allowbreak{}Case\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.graphic
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/graphic/VisualState.java:398-412, 420-432}
@@ -32197,9 +32197,9 @@ Prueba: con la propagación apagada, tras poner un hallazgo, la barra de ese est
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{761}
-\subsection[«Edit probability» y «OK», sin tocar nada, cambia un valor fijo que está fuera del intervalo de su variable]{Abrir «Edit probability» de un nodo cuya relación es un valor fijo que queda fuera del intervalo de su variable y pulsar «OK», sin tocar nada, cambia ese valor por el centro del intervalo}\label{err:762}
+\subsection[«Edit probability» y «OK», sin tocar nada, cambia un valor fijo que está fuera del intervalo de su variable]{\textcolor{corregidoverde}{[Corregido]} Abrir «Edit probability» de un nodo cuya relación es un valor fijo que queda fuera del intervalo de su variable y pulsar «OK», sin tocar nada, cambia ese valor por el centro del intervalo}\label{err:762}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{c41a248f} (26-12-2026): el panel enseña el valor que tiene la relación y aceptarlo sin cambios no guarda nada. Prueba: \texttt{The\allowbreak{}Window\allowbreak{}Of\allowbreak{}A\allowbreak{}Relation\allowbreak{}Changes\allowbreak{}Only\allowbreak{}What\allowbreak{}The\allowbreak{}User\allowbreak{}Changes\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.dialog.common; org.openmarkov.gui.dialog.node
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/DeltaPotentialPanel.java:81, 117, 138-158} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:622}
@@ -32226,9 +32226,9 @@ Prueba: tras abrir y aceptar la ventana de ese nodo sin tocar nada, el valor es 
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{762}
-\subsection[Un texto escrito en la casilla «Relevance» de las propiedades de un nodo da «Unexpected error»]{En las propiedades de un nodo, escribir un texto que no es un número en la casilla «Relevance» y pulsar Enter acaba en «Unexpected error»}\label{err:763}
+\subsection[Un texto escrito en la casilla «Relevance» de las propiedades de un nodo da «Unexpected error»]{\textcolor{corregidoverde}{[Corregido]} En las propiedades de un nodo, escribir un texto que no es un número en la casilla «Relevance» y pulsar Enter acaba en «Unexpected error»}\label{err:763}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{13f31348} (26-12-2026): se rechaza con un aviso, y la casilla vuelve a enseñar la relevancia del nodo. Prueba: \texttt{The\allowbreak{}Properties\allowbreak{}Of\allowbreak{}A\allowbreak{}Node\allowbreak{}Show\allowbreak{}What\allowbreak{}The\allowbreak{}Node\allowbreak{}Has\allowbreak{}After\allowbreak{}A\allowbreak{}Refusal\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.dialog.node
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/NodeDefinitionPanel.java:556, 855-863}
@@ -32281,9 +32281,9 @@ Prueba: la casilla «Purpose» solo deja elegir de su lista.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{765}
-\subsection[Tras mirar una tabla en modo inferencia, o la «Whole table» de un modelo canónico, escribir en una tabla mayor de otro nodo da «Unexpected error»]{Tras mirar la tabla de un nodo con «View probability» en modo inferencia, o la «Whole table» de un modelo canónico, un número escrito en una tabla mayor de otro nodo acaba en «Unexpected error»: el número queda en el nodo pero no en la pantalla, y «Cancel» falla una vez más}\label{err:766}
+\subsection[Tras mirar una tabla en modo inferencia, o la «Whole table» de un modelo canónico, escribir en una tabla mayor de otro nodo da «Unexpected error»]{\textcolor{corregidoverde}{[Corregido]} Tras mirar la tabla de un nodo con «View probability» en modo inferencia, o la «Whole table» de un modelo canónico, un número escrito en una tabla mayor de otro nodo acaba en «Unexpected error»: el número queda en el nodo pero no en la pantalla, y «Cancel» falla una vez más}\label{err:766}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{c41a248f} (26-12-2026): una tabla solo atiende a las ediciones de su nodo, y mientras está en una ventana. Prueba: \texttt{The\allowbreak{}Window\allowbreak{}Of\allowbreak{}A\allowbreak{}Relation\allowbreak{}Changes\allowbreak{}Only\allowbreak{}What\allowbreak{}The\allowbreak{}User\allowbreak{}Changes\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.component; org.openmarkov.gui.dialog.node
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/ValuesTable.java:140, 401-407, 500-502} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:617-620, 664-667} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/ICIOptionListenerAssistant.java:115-121}
@@ -32314,9 +32314,9 @@ Prueba: tras abrir y cerrar la ventana de solo lectura de un nodo, la red tiene 
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{766}
-\subsection[En la «Whole table» de un modelo canónico, «Assign uncertainty» da «Unexpected error»]{En la vista «Whole table» de un modelo canónico, el menú del botón derecho ofrece «Assign uncertainty», y elegirlo acaba en «Unexpected error»}\label{err:767}
+\subsection[En la «Whole table» de un modelo canónico, «Assign uncertainty» da «Unexpected error»]{\textcolor{corregidoverde}{[Corregido]} En la vista «Whole table» de un modelo canónico, el menú del botón derecho ofrece «Assign uncertainty», y elegirlo acaba en «Unexpected error»}\label{err:767}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{c41a248f} (26-12-2026): la tabla entera no ofrece la incertidumbre. Prueba: \texttt{The\allowbreak{}Whole\allowbreak{}Table\allowbreak{}Of\allowbreak{}A\allowbreak{}Canonical\allowbreak{}Model\allowbreak{}Is\allowbreak{}Only\allowbreak{}Seen\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.dialog.node; org.openmarkov.gui.dialog.common
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/node/ICIOptionListenerAssistant.java:115-133} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/TablePotentialPanel.java:675} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/UncertainValuesDialog.java:210}
@@ -32342,9 +32342,9 @@ Prueba: en la «Whole table» de un modelo canónico, el menú del botón derech
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{767}
-\subsection[Una casilla prohibida por una restricción de enlace sale en rojo pero admite un número, que se pierde al aceptar sin avisar]{En la tabla de un nodo con una restricción de enlace, una casilla prohibida se pinta en rojo pero se puede editar; el número escrito se ve en la tabla y «OK» lo quita sin avisar}\label{err:768}
+\subsection[Una casilla prohibida por una restricción de enlace sale en rojo pero admite un número, que se pierde al aceptar sin avisar]{\textcolor{corregidoverde}{[Corregido]} En la tabla de un nodo con una restricción de enlace, una casilla prohibida se pinta en rojo pero se puede editar; el número escrito se ve en la tabla y «OK» lo quita sin avisar}\label{err:768}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{c41a248f} (26-12-2026): la casilla prohibida no se puede editar. Prueba: \texttt{A\allowbreak{}Link\allowbreak{}Restriction\allowbreak{}Blocks\allowbreak{}The\allowbreak{}Cells\allowbreak{}It\allowbreak{}Forbids\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.dialog.common; org.openmarkov.gui.component
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/TablePotentialPanel.java:293-294} \newline \path{gui/src/main/java/org/openmarkov/gui/component/StickyColumnsTablePane.java:49-51} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:784}
@@ -32369,9 +32369,9 @@ Prueba: una casilla prohibida por una restricción de enlace no abre el editor.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{768}
-\subsection[Un texto en una casilla de probabilidades: el aviso sale dos veces, y otra más cada vez que la casilla pierde el foco; en un nodo sin padres no sale ninguno]{Al escribir un texto que no es un número en una casilla de probabilidades de un nodo con padres, el aviso «Mismatched value» sale dos veces y otra más cada vez que la casilla pierde el foco; en un nodo sin padres no sale ningún aviso y la casilla no se puede dejar}\label{err:769}
+\subsection[Un texto en una casilla de probabilidades: el aviso sale dos veces, y otra más cada vez que la casilla pierde el foco; en un nodo sin padres no sale ninguno]{\textcolor{corregidoverde}{[Corregido]} Al escribir un texto que no es un número en una casilla de probabilidades de un nodo con padres, el aviso «Mismatched value» sale dos veces y otra más cada vez que la casilla pierde el foco; en un nodo sin padres no sale ningún aviso y la casilla no se puede dejar}\label{err:769}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{c41a248f} (26-12-2026): el aviso sale una vez y nombra lo escrito; la casilla sigue abierta con el borde rojo. Prueba: \texttt{The\allowbreak{}Table\allowbreak{}Of\allowbreak{}A\allowbreak{}Relation\allowbreak{}Says\allowbreak{}Once\allowbreak{}What\allowbreak{}Is\allowbreak{}Wrong\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.component
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/OMTableModel.java:112-131} \newline \path{gui/src/main/java/org/openmarkov/gui/component/ValuesTable.java:213-227} \newline \path{gui/src/main/java/org/openmarkov/gui/component/OMJTable.java:61-77}
@@ -32399,9 +32399,9 @@ Prueba: un texto en una casilla de probabilidades da un aviso, uno solo, con o s
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{769}
-\subsection[«NaN» escrito en una casilla de probabilidades se convierte en 0 sin avisar]{«NaN» escrito en una casilla de probabilidades se convierte en 0 sin avisar, y la otra casilla de la columna pasa a valer 1}\label{err:770}
+\subsection[«NaN» escrito en una casilla de probabilidades se convierte en 0 sin avisar]{\textcolor{corregidoverde}{[Corregido]} «NaN» escrito en una casilla de probabilidades se convierte en 0 sin avisar, y la otra casilla de la columna pasa a valer 1}\label{err:770}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{c41a248f} (26-12-2026): «NaN» e «Infinity» se rechazan con un aviso. Prueba: \texttt{The\allowbreak{}Table\allowbreak{}Of\allowbreak{}A\allowbreak{}Relation\allowbreak{}Says\allowbreak{}Once\allowbreak{}What\allowbreak{}Is\allowbreak{}Wrong\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.component
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/ValuesTable.java:178} \newline \path{gui/src/main/java/org/openmarkov/gui/component/PotentialsTablePanelOperations.java:221}
@@ -32425,9 +32425,9 @@ Prueba: «NaN» en una casilla de probabilidades da el aviso y deja la tabla com
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{770}
-\subsection[La ventana de solo lectura de una tasa de riesgo o una regresión deja cambiarlo todo, y «OK» lo descarta sin avisar]{En modo inferencia, «View probability» de una tasa de riesgo de Weibull tiene vivas sus listas, su botón «Add» y todas sus casillas; lo que se escribe se ve, y «OK» lo descarta sin avisar}\label{err:771}
+\subsection[La ventana de solo lectura de una tasa de riesgo o una regresión deja cambiarlo todo, y «OK» lo descarta sin avisar]{\textcolor{corregidoverde}{[Corregido]} En modo inferencia, «View probability» de una tasa de riesgo de Weibull tiene vivas sus listas, su botón «Add» y todas sus casillas; lo que se escribe se ve, y «OK» lo descarta sin avisar}\label{err:771}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{c41a248f} (26-12-2026): en modo inferencia, las listas, los botones y las casillas de esos paneles están apagados. Prueba: \texttt{The\allowbreak{}Window\allowbreak{}Of\allowbreak{}A\allowbreak{}Relation\allowbreak{}Changes\allowbreak{}Only\allowbreak{}What\allowbreak{}The\allowbreak{}User\allowbreak{}Changes\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.dialog.common; org.openmarkov.gui.dialog.node
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/PotentialPanel.java:63-65} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/node/PotentialEditPanel.java:618-620}
@@ -32453,9 +32453,9 @@ Prueba: en la ventana de solo lectura de una tasa de riesgo, ninguna casilla abr
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{771}
-\subsection[Con propagación manual, tras «Remove Finding» siguen los números del hallazgo quitado y «Propagate evidence» no los corrige]{En modo inferencia y con propagación manual, tras quitar un hallazgo con «Remove Finding» los nodos siguen enseñando los números calculados con él; «Propagate evidence» no calcula nada y se apaga}\label{err:772}
+\subsection[Con propagación manual, tras «Remove Finding» siguen los números del hallazgo quitado y «Propagate evidence» no los corrige]{\textcolor{corregidoverde}{[Corregido]} En modo inferencia y con propagación manual, tras quitar un hallazgo con «Remove Finding» los nodos siguen enseñando los números calculados con él; «Propagate evidence» no calcula nada y se apaga}\label{err:772}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{cca887ab} (26-12-2026): quitar un hallazgo deja su caso pendiente de propagar. Prueba: \texttt{The\allowbreak{}Nodes\allowbreak{}Show\allowbreak{}The\allowbreak{}Numbers\allowbreak{}And\allowbreak{}Findings\allowbreak{}Of\allowbreak{}The\allowbreak{}Current\allowbreak{}Case\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.window.edition.networkEditorPanel
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/EvidenceManager.java:159-207, 533}
@@ -32484,9 +32484,9 @@ Prueba: con propagación manual, tras quitar el único hallazgo y propagar, los 
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{772}
-\subsection[En modo inferencia, «OK» en las propiedades de un nodo lo deja con 0.0000 en todos sus estados]{En modo inferencia, tras abrir las propiedades de un nodo y pulsar «OK», ese nodo enseña 0.0000 en todos sus estados hasta que algo vuelve a propagar}\label{err:773}
+\subsection[En modo inferencia, «OK» en las propiedades de un nodo lo deja con 0.0000 en todos sus estados]{\textcolor{corregidoverde}{[Corregido]} En modo inferencia, tras abrir las propiedades de un nodo y pulsar «OK», ese nodo enseña 0.0000 en todos sus estados hasta que algo vuelve a propagar}\label{err:773}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{cca887ab} (26-12-2026): aceptar las propiedades en modo inferencia deja los números como estaban. Prueba: \texttt{The\allowbreak{}Nodes\allowbreak{}Show\allowbreak{}The\allowbreak{}Numbers\allowbreak{}And\allowbreak{}Findings\allowbreak{}Of\allowbreak{}The\allowbreak{}Current\allowbreak{}Case\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.window.edition.networkEditorPanel; org.openmarkov.gui.graphic
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/NetworkEditorPanel.java:454-459} \newline \path{gui/src/main/java/org/openmarkov/gui/graphic/FSVariableBox.java:85-88}
@@ -32512,9 +32512,9 @@ Prueba: en modo inferencia, tras aceptar las propiedades de un nodo, sus número
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{773}
-\subsection[En modo inferencia, «OK» en las propiedades de un nodo quita su hallazgo de todos los casos de evidencia sin avisar]{En modo inferencia, pulsar «OK» en las propiedades de un nodo quita el hallazgo de ese nodo en todos los casos de evidencia, sin avisar, y deja en el caso actual los colores de hallazgo de otro caso}\label{err:774}
+\subsection[En modo inferencia, «OK» en las propiedades de un nodo quita su hallazgo de todos los casos de evidencia sin avisar]{\textcolor{corregidoverde}{[Corregido]} En modo inferencia, pulsar «OK» en las propiedades de un nodo quita el hallazgo de ese nodo en todos los casos de evidencia, sin avisar, y deja en el caso actual los colores de hallazgo de otro caso}\label{err:774}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{cca887ab} (26-12-2026): en modo inferencia se conservan los hallazgos; en modo edición solo se quitan si cambian los estados del nodo. Prueba: \texttt{The\allowbreak{}Nodes\allowbreak{}Show\allowbreak{}The\allowbreak{}Numbers\allowbreak{}And\allowbreak{}Findings\allowbreak{}Of\allowbreak{}The\allowbreak{}Current\allowbreak{}Case\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.window.edition.networkEditorPanel
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/NetworkEditorPanel.java:454-459} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/EvidenceManager.java:434-469, 633}
@@ -32542,9 +32542,9 @@ Prueba: en modo inferencia, con un hallazgo de un nodo en otro caso, tras acepta
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{774}
-\subsection[Tras «Auto-arrange network» el nodo seleccionado ya no se dibuja como tal, pero «Remove» lo borra y una flecha del teclado da «Unexpected error»]{Tras seleccionar un nodo y elegir «Auto-arrange network», ningún nodo se dibuja seleccionado, pero «Cut», «Copy», «Remove» y «Node properties» siguen encendidos y actúan sobre él; una flecha del teclado acaba en «Unexpected error»}\label{err:775}
+\subsection[Tras «Auto-arrange network» el nodo seleccionado ya no se dibuja como tal, pero «Remove» lo borra y una flecha del teclado da «Unexpected error»]{\textcolor{corregidoverde}{[Corregido]} Tras seleccionar un nodo y elegir «Auto-arrange network», ningún nodo se dibuja seleccionado, pero «Cut», «Copy», «Remove» y «Node properties» siguen encendidos y actúan sobre él; una flecha del teclado acaba en «Unexpected error»}\label{err:775}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{acd5cb3c} (26-12-2026): el nodo conserva su dibujo y, con él, la selección. Prueba: \texttt{The\allowbreak{}Drawing\allowbreak{}Of\allowbreak{}A\allowbreak{}Node\allowbreak{}Lasts\allowbreak{}As\allowbreak{}Long\allowbreak{}As\allowbreak{}The\allowbreak{}Node\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.graphic; org.openmarkov.gui.window.edition.networkEditorPanel; org.openmarkov.gui.action
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/graphic/VisualNetwork.java:180-245, 778} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/EditorCommandHandlerGenerator.java:759-768} \newline \path{gui/src/main/java/org/openmarkov/gui/action/MoveNodeEdit.java:41}
@@ -32575,9 +32575,9 @@ Prueba: tras seleccionar un nodo y «Auto-arrange network», el nodo sigue dibuj
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{775}
-\subsection[En modo inferencia, «Auto-arrange network» cierra todos los nodos y les quita los números y el color de los hallazgos]{En modo inferencia, «Auto-arrange network» deja todos los nodos cerrados, sin números y sin el color de sus hallazgos; «Remove Finding» se apaga aunque el hallazgo sigue en el caso}\label{err:776}
+\subsection[En modo inferencia, «Auto-arrange network» cierra todos los nodos y les quita los números y el color de los hallazgos]{\textcolor{corregidoverde}{[Corregido]} En modo inferencia, «Auto-arrange network» deja todos los nodos cerrados, sin números y sin el color de sus hallazgos; «Remove Finding» se apaga aunque el hallazgo sigue en el caso}\label{err:776}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{acd5cb3c} (26-12-2026): los nodos conservan los números, el color de los hallazgos y si están abiertos. Prueba: \texttt{The\allowbreak{}Drawing\allowbreak{}Of\allowbreak{}A\allowbreak{}Node\allowbreak{}Lasts\allowbreak{}As\allowbreak{}Long\allowbreak{}As\allowbreak{}The\allowbreak{}Node\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.graphic
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/graphic/VisualNetwork.java:180-245} \newline \path{gui/src/main/java/org/openmarkov/gui/window/CommandRules.java:71}
@@ -32608,9 +32608,9 @@ Prueba: en modo inferencia, tras «Auto-arrange network», los nodos siguen abie
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{795}
-\subsection[Con propagación manual, tras cambiar la red en modo edición, el modo inferencia enseña los números de antes]{Con propagación manual, si se cambia la red en modo edición y se vuelve al modo inferencia, los casos que ya se habían propagado enseñan los números de la red de antes, y «Propagate evidence» no los corrige}\label{err:796}
+\subsection[Con propagación manual, tras cambiar la red en modo edición, el modo inferencia enseña los números de antes]{\textcolor{corregidoverde}{[Corregido]} Con propagación manual, si se cambia la red en modo edición y se vuelve al modo inferencia, los casos que ya se habían propagado enseñan los números de la red de antes, y «Propagate evidence» no los corrige}\label{err:796}
 \begin{ficha}
-\fichakey{Estado}Pendiente
+\fichakey{Estado}Corregido en el commit \texttt{c9daf1e2} (26-12-2026): toda edición, menos mover nodos, deja pendientes todos los casos. Prueba: \texttt{The\allowbreak{}Nodes\allowbreak{}Show\allowbreak{}The\allowbreak{}Numbers\allowbreak{}And\allowbreak{}Findings\allowbreak{}Of\allowbreak{}The\allowbreak{}Current\allowbreak{}Case\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.window.edition.networkEditorPanel
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/EvidenceManager.java} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/PNEditEventHandler.java}
@@ -32636,9 +32636,9 @@ Prueba: con propagación manual y dos casos propagados, tras cambiar la relació
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{796}
-\subsection[En modo inferencia, cambiar la escala de un criterio en «Inference options» no cambia los números de los nodos]{En modo inferencia, cambiar en «Edit → Inference options» la escala de un criterio deja en los nodos los números y las políticas de la escala de antes, también con propagación automática, hasta que se sale del modo inferencia y se vuelve a entrar}\label{err:797}
+\subsection[En modo inferencia, cambiar la escala de un criterio en «Inference options» no cambia los números de los nodos]{\textcolor{corregidoverde}{[Corregido]} En modo inferencia, cambiar en «Edit → Inference options» la escala de un criterio deja en los nodos los números y las políticas de la escala de antes, también con propagación automática, hasta que se sale del modo inferencia y se vuelve a entrar}\label{err:797}
 \begin{ficha}
-\fichakey{Estado}Pendiente
+\fichakey{Estado}Corregido en el commit \texttt{c9daf1e2} (26-12-2026): los casos quedan pendientes y, con propagación automática, se propagan cuando el diálogo ha hecho todas sus ediciones. Prueba: \texttt{The\allowbreak{}Numbers\allowbreak{}Follow\allowbreak{}The\allowbreak{}Options\allowbreak{}Changed\allowbreak{}In\allowbreak{}Inference\allowbreak{}Mode\allowbreak{}Test}
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.window; org.openmarkov.gui.window.edition.networkEditorPanel
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/InferenceHandler.java} \newline \path{gui/src/main/java/org/openmarkov/gui/window/edition/networkEditorPanel/EvidenceManager.java}
@@ -37245,7 +37245,7 @@ Prueba: en unicriterio, \texttt{ID-one-chance.\allowbreak{}pgmx} e \texttt{ID-on
 \setcounter{subsection}{423}
 \subsection[«Export to Amua» rechaza las redes cuyos criterios no son un coste y una efectividad, aun en unicriterio]{«Export to Amua» rechaza con «Tree type not supported by Amua» el árbol de una red cuyos criterios no son un coste y una efectividad, aunque sea unicriterio y Amua lo evalúe con los mismos números}\label{err:424}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en parte en el commit \texttt{8742a954} (26-12-2026): en un solo criterio, el árbol se exporta sean cuales sean los criterios de la red, y en coste-efectividad el aviso los nombra. Prueba: \texttt{A\allowbreak{}Unicriterion\allowbreak{}Tree\allowbreak{}Is\allowbreak{}Exported\allowbreak{}To\allowbreak{}Amua\allowbreak{}With\allowbreak{}Any\allowbreak{}Criteria\allowbreak{}Test}. Queda exportar en coste-efectividad una red con varios criterios de coste, que necesita la decisión de abajo
 \fichakey{Módulo}io
 \fichakey{Paquete}org.openmarkov.io.amua.adatper; org.openmarkov.io.amua.writer
 \fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/amua/adatper/AmuaDTValidator.java:57-76, 157-162} \newline \path{io/src/main/java/org/openmarkov/io/amua/adatper/AmuaDTAssignDimensions.java:40-67} \newline \path{io/src/main/java/org/openmarkov/io/amua/writer/AmuaDTWriter.java:252-259}
@@ -37463,9 +37463,9 @@ Corregir la carpeta en los cuatro sitios y decir que git no la sube; añadir un 
 Prueba: construir los instaladores de Linux con la orden de la página y ver que salen donde dice. La parte de Windows no se puede probar en Linux.
 
 \setcounter{subsection}{601}
-\subsection[El diagrama del modelo del dominio dibuja ProbNet como hija de Graph]{El diagrama \texttt{domain-\allowbreak{}model.\allowbreak{}puml} del Javadoc dibuja \texttt{Prob\allowbreak{}Net} como subclase de \texttt{Graph}, pero \texttt{Prob\allowbreak{}Net} no hereda de \texttt{Graph}: tiene uno dentro y le pasa las llamadas}\label{err:602}
+\subsection[El diagrama del modelo del dominio dibuja ProbNet como hija de Graph]{\textcolor{corregidoverde}{[Corregido]} El diagrama \texttt{domain-\allowbreak{}model.\allowbreak{}puml} del Javadoc dibuja \texttt{Prob\allowbreak{}Net} como subclase de \texttt{Graph}, pero \texttt{Prob\allowbreak{}Net} no hereda de \texttt{Graph}: tiene uno dentro y le pasa las llamadas}\label{err:602}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{94452927} (26-12-2026): el diagrama dice que \texttt{ProbNet} tiene un \texttt{Graph}.
 \fichakey{Módulo}core
 \fichakey{Paquete}org.openmarkov.core.model.network (documentación)
 \fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/doc-files/domain-model.puml:127} \newline \path{core/src/main/java/org/openmarkov/core/model/network/ProbNet.java:61, 1230}
@@ -37483,9 +37483,9 @@ Cambiar la línea por \texttt{ProbNet *-- Graph}, la composición.
 Prueba: la imagen del diagrama en el Javadoc enseña un rombo lleno en \texttt{Prob\allowbreak{}Net} y no una flecha de herencia hacia \texttt{Graph}.
 
 \setcounter{subsection}{619}
-\subsection[La documentación de las excepciones llama error de programación a la que el programa usa para avisar de un error previsto]{El diagrama \texttt{exception-\allowbreak{}overview.\allowbreak{}puml} y el Javadoc de \texttt{Open\allowbreak{}Markov\allowbreak{}Exception} ponen \texttt{Unrecoverable\allowbreak{}Exception} entre los errores de programación, pero el programa la usa para marcar como prevista la excepción de OpenMarkov que envuelve, y el núcleo envuelve en ella errores del dominio}\label{err:620}
+\subsection[La documentación de las excepciones llama error de programación a la que el programa usa para avisar de un error previsto]{\textcolor{corregidoverde}{[Corregido]} El diagrama \texttt{exception-\allowbreak{}overview.\allowbreak{}puml} y el Javadoc de \texttt{Open\allowbreak{}Markov\allowbreak{}Exception} ponen \texttt{Unrecoverable\allowbreak{}Exception} entre los errores de programación, pero el programa la usa para marcar como prevista la excepción de OpenMarkov que envuelve, y el núcleo envuelve en ella errores del dominio}\label{err:620}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{94452927} (26-12-2026): la documentación y el diagrama dicen que también lleva errores previstos que el código no puede declarar.
 \fichakey{Módulo}core, gui
 \fichakey{Paquete}org.openmarkov.core.exception (documentación); org.openmarkov.gui.dialog
 \fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/exception/doc-files/exception-overview.puml:38-42} \newline \path{core/src/main/java/org/openmarkov/core/exception/OpenMarkovException.java:21-23} \newline \path{core/src/main/java/org/openmarkov/core/exception/UnrecoverableException.java:5-8} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/OMExceptionHandler.java:59-77}
@@ -37508,9 +37508,9 @@ Sacar \texttt{Unrecoverable\allowbreak{}Exception} de la caja de los errores de 
 Prueba: la imagen del Javadoc no pone \texttt{Unrecoverable\allowbreak{}Exception} entre los errores de programación, y el Javadoc de las dos clases dice lo mismo que \texttt{type\allowbreak{}Of}.
 
 \setcounter{subsection}{620}
-\subsection[El diagrama de la búsqueda de plugins pide una anotación que ya no existe]{El diagrama \texttt{plugin-\allowbreak{}discovery.\allowbreak{}puml} del Javadoc dibuja la búsqueda que comprueba la lista de restricciones pidiendo las clases con la anotación \texttt{@Constraint}, que se borró en \texttt{1ad4760f}; la prueba que hace esa búsqueda ya no la usa}\label{err:621}
+\subsection[El diagrama de la búsqueda de plugins pide una anotación que ya no existe]{\textcolor{corregidoverde}{[Corregido]} El diagrama \texttt{plugin-\allowbreak{}discovery.\allowbreak{}puml} del Javadoc dibuja la búsqueda que comprueba la lista de restricciones pidiendo las clases con la anotación \texttt{@Constraint}, que se borró en \texttt{1ad4760f}; la prueba que hace esa búsqueda ya no la usa}\label{err:621}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{94452927} (26-12-2026): el diagrama describe la búsqueda de hoy.
 \fichakey{Módulo}integrationTests
 \fichakey{Paquete}org.openmarkov.plugin (documentación)
 \fichakey{Ficheros}\path{integrationTests/src/main/java/org/openmarkov/plugin/doc-files/plugin-discovery.puml:28-29} \newline \path{integrationTests/src/main/java/org/openmarkov/plugin/package-info.java:14-16} \newline \path{integrationTests/src/test/java/org/openmarkov/integrationTests/plugins/EveryAnnotatedClassIsInTheListOfItsRegistryTest.java:72-76, 86-90}
@@ -37530,9 +37530,9 @@ Prueba: la imagen del Javadoc enseña los mismos pasos que \texttt{Every\allowbr
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{625}
-\subsection[Desde 9fbaa478, la prueba SubstitutionsAreMet acaba en error: el análisis no sabe tratar un registro declarado dentro de un método]{Desde \texttt{9fbaa478}, \texttt{Substitutions\allowbreak{}Are\allowbreak{}Met} acaba en \texttt{No\allowbreak{}Such\allowbreak{}Element\allowbreak{}Exception}: \texttt{Object\allowbreak{}Creations} pide el nombre completo de la clase de cada objeto que el código crea, y el registro \texttt{Entry} que \texttt{Main\allowbreak{}Menu.\allowbreak{}items\allowbreak{}In\allowbreak{}Menu\allowbreak{}Order} declara dentro del método no lo tiene. Maven no ejecuta esa prueba, por su nombre, así que el juego de pruebas no lo enseña}\label{err:626}
+\subsection[Desde 9fbaa478, la prueba SubstitutionsAreMet acaba en error: el análisis no sabe tratar un registro declarado dentro de un método]{\textcolor{corregidoverde}{[Corregido]} Desde \texttt{9fbaa478}, \texttt{Substitutions\allowbreak{}Are\allowbreak{}Met} acaba en \texttt{No\allowbreak{}Such\allowbreak{}Element\allowbreak{}Exception}: \texttt{Object\allowbreak{}Creations} pide el nombre completo de la clase de cada objeto que el código crea, y el registro \texttt{Entry} que \texttt{Main\allowbreak{}Menu.\allowbreak{}items\allowbreak{}In\allowbreak{}Menu\allowbreak{}Order} declara dentro del método no lo tiene. Maven no ejecuta esa prueba, por su nombre, así que el juego de pruebas no lo enseña}\label{err:626}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{9b0bc0f8} (26-12-2026): un tipo declarado dentro de un método se deja fuera, como los demás sin clase. Prueba: \texttt{Substitutions\allowbreak{}Are\allowbreak{}Met}
 \fichakey{Módulo}integrationTests, gui
 \fichakey{Paquete}org.openmarkov.staticAnalysis.utils; org.openmarkov.gui.menutoolbar.menu
 \fichakey{Ficheros}\path{integrationTests/src/main/java/org/openmarkov/staticAnalysis/utils/ObjectCreations.java:52-59} \newline \path{gui/src/main/java/org/openmarkov/gui/menutoolbar/menu/MainMenu.java:439-442} \newline \path{integrationTests/src/test/java/org/openmarkov/integrationTests/staticAnalysis/SubstitutionsAreMet.java:46}
@@ -37832,6 +37832,7 @@ cambia algo (por ejemplo, un código que hoy no llama nadie empieza a usarse), s
 \textbf{218}\phantomsection\label{nota:218} & \textbf{Los paneles de las tablas de transiciones y de distribuciones cambian la relación del nodo al construirse}\newline \texttt{Transition\allowbreak{}Table\allowbreak{}Potential\allowbreak{}Panel.\allowbreak{}replace\allowbreak{}Uniform} (líneas 33-39) y el constructor de \texttt{Distribution\allowbreak{}Table\allowbreak{}Potential\allowbreak{}Panel} (líneas 65-69) ponen en el nodo una relación nueva, sin edición que se pueda deshacer, cuando la que tiene no es de su clase. Nunca pasa: el editor elige el panel por la clase de la relación (\texttt{Potential\allowbreak{}Panel\allowbreak{}Manager.\allowbreak{}create\allowbreak{}Potential\allowbreak{}Panel}), y una relación uniforme recibe el panel vacío; medido sin ventana con el código de \texttt{c8e03ba2} al comprobar el \hyperref[err:661]{error~661}. \\[3pt]
 \textbf{221}\phantomsection\label{nota:221} & \textbf{Proyectar un riesgo de Weibull con un hallazgo en la variable del tiempo se sale de su tabla}\newline \texttt{Weibull\allowbreak{}Hazard\allowbreak{}Potential.\allowbreak{}table\allowbreak{}Project} (línea 222) escribe fuera de su tabla cuando la variable del tiempo tiene un hallazgo después de pasar las variables numéricas a estados. Medido sin ventana con el código de \texttt{4cb620f1}, dando a mano un hallazgo a «Time in state [3]» y «Time in state [4]» de MID-CHAP-Ryan-Griffin-1-0: \texttt{Index 21 out of bounds for length 20}. La evaluación real de CHAP no llega (da 192,887), y no se ha encontrado un camino del usuario que llegue. No es de los árboles. Se vio al revisar a fondo el diseño de los árboles (15-12-2026). \\[3pt]
 \textbf{222}\phantomsection\label{nota:222} & \textbf{Los límites del algoritmo EM que quedan, y que no son errores}\newline Se compararon 84\,000 redes al azar, con variables ocultas, valores que faltan y modelos canónicos, con otro EM escrito aparte que enumera todas las combinaciones. Ninguna diferencia viene de un número mal calculado. Lo que hay que saber: 1) EM llega a un máximo cercano a los números de partida, que no tiene por qué ser el mejor, y se para a las 100 vueltas: le pasa a una de cada ocho redes al azar, y solo lo dice el registro. 2) Si dos estados de una variable oculta tienen los mismos números y los demás no, esos dos siguen iguales hasta que el redondeo los separa, y el resultado puede depender del orden de los casos: 16 de las 84\,000. 3) Un caso cuya probabilidad es menor que $10^{-308}$ se rechaza como imposible; hacen falta cerca de mil variables. 4) Con «BN-nasonet», de 111 nodos, se rechaza con «Argument variables is invalid because the product of their numbers of states exceeds the maximum table size», porque un grupo de la propagación no cabe en una tabla. 5) El alfa reparte $\alpha$ casos entre los estados en proporción a la tabla de partida, mientras que los demás algoritmos suman $\alpha$ a cada casilla, con el mismo rótulo. Visto al probar a fondo EM (17-12-2026). \\[3pt]
+\textbf{223}\phantomsection\label{nota:223} & \textbf{Código del editor que ya no usa nadie}\newline Desde la corrección del \hyperref[err:544]{error~544}, \texttt{Node\allowbreak{}Partitioned\allowbreak{}Interval\allowbreak{}Edit} solo lo usan las pruebas, y a \texttt{Wrong\allowbreak{}Interval\allowbreak{}Exception} no la lanza nadie. Tampoco crea nadie un \texttt{Editor\allowbreak{}Input\allowbreak{}Handler}: solo se usa su método \texttt{create\allowbreak{}Node}, que es estático. \\[3pt]
 \end{longtable}
 
 \subsection*{Fuera de alcance por decisión de equipo}\addcontentsline{toc}{subsection}{Fuera de alcance por decisión de equipo}
