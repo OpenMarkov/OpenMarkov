@@ -25,13 +25,11 @@ deactivate L
 S --> C : search
 deactivate S
 
-C -> S : annotatedWith(Constraint.class)
-S --> C : search that keeps the classes with that annotation
 C -> S : childrenOf(PNConstraint.class)
 S --> C : search that keeps the subclasses of PNConstraint
 C -> S : stream()
 S --> C : Stream<Class<? extends PNConstraint>>
-C -> C : compares the names of the classes\nwith the list of ConstraintManager
+C -> C : leaves out the abstract classes and compares the names\nof the others with the list of ConstraintManager
 
 note over C, S
   Each filter returns a new PluginSearch over the same lazy stream: the classes are filtered

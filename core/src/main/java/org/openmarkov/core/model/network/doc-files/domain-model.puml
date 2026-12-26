@@ -123,10 +123,8 @@ class Finding <<evidence>> {
   + getState() : String
 }
 
-' === Inheritance ===
-Graph <|-- ProbNet
-
 ' === Composition (filled diamond) ===
+ProbNet *-up- "1" Graph : delegates to >
 ProbNet *-down- NodeTypeDepot : indexes >
 Node *-down- "1" Variable : owns >
 Node *-right- "0..*" Potential : contains >

@@ -18,9 +18,9 @@ package org.openmarkov.core.exception;
  * is made from the class name, and subclasses only need an entry for their full class name
  * in a class localization bundle to get a message.
  * <p>
- * Infrastructure exceptions ({@link UnreachableException}, {@link UnrecoverableException})
- * do NOT extend this class — they represent programming errors or fatal system
- * conditions, not domain errors.
+ * {@link UnreachableException} does NOT extend this class — it represents a programming error, not a
+ * domain error. Neither does {@link UnrecoverableException}, which carries another exception where it
+ * cannot be declared: a domain error wrapped in it is still an expected one.
  *
  * @see IBundledOpenMarkovException
  */

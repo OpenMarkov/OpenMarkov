@@ -38,15 +38,21 @@ IOpenMarkovException <|.. NotSupportedOperationException
 package "Programming errors (extend RuntimeException only)" <<Rectangle>> {
   class UnreachableException
   class UnreachableCodeException
-  class UnrecoverableException
 }
 UnreachableException -[hidden]- UnreachableCodeException
-UnreachableCodeException -[hidden]- UnrecoverableException
+
+class "UnrecoverableException\n(extends RuntimeException)" as UnrecoverableException
+UnrecoverableException o-- "cause" IOpenMarkovException
 
 note right of IOpenMarkovException
   of(Exception) returns the exception itself when it already
   implements IOpenMarkovException, and otherwise a
   LocalizedJavaException or an UnlocalizedJavaException.
+end note
+note bottom of UnrecoverableException
+  Carries an exception through code that does not
+  declare it. An IOpenMarkovException in it is an
+  expected error, shown to the user as such.
 end note
 note right of OpenMarkovException
   Its message comes from the localization bundle,
