@@ -25,7 +25,7 @@ public class ObjectCreations {
     
     /**
      * Every {@code new} expression of {@link ParseUtils#baseOpenMarkovParsedClasses()} whose created class is found,
-     * computed the first time it is read.
+     * computed the first time it is read. A type declared inside a method is not found.
      */
     public static final Lazy<List<ObjectCreationWithClass>> OBJECT_CREATIONS =
             Lazy.of(() ->
@@ -50,13 +50,13 @@ public class ObjectCreations {
                                                                                                                                 .resolve()
                                                                                                                                 .getQualifiedName());
                                                           case JavaParserInterfaceDeclaration interfaceDeclaration ->
-                                                                  ObjectCreations.findByQualifiedName(interfaceDeclaration.getWrappedNode()
-                                                                                                                          .getFullyQualifiedName()
-                                                                                                                          .get());
+                                                                  interfaceDeclaration.getWrappedNode().getFullyQualifiedName()
+                                                                                      .map(ObjectCreations::findByQualifiedName)
+                                                                                      .orElse(null);
                                                           case JavaParserRecordDeclaration recordDeclaration ->
-                                                                  ObjectCreations.findByQualifiedName(recordDeclaration.getWrappedNode()
-                                                                                                                       .getFullyQualifiedName()
-                                                                                                                       .get());
+                                                                  recordDeclaration.getWrappedNode().getFullyQualifiedName()
+                                                                                   .map(ObjectCreations::findByQualifiedName)
+                                                                                   .orElse(null);
                                                           case null, default -> null;
                                                       };
                                               default -> null;
