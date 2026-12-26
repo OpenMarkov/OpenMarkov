@@ -85,14 +85,14 @@ class DESLogTextWriter {
      *
      * @param scheduledEventList - list of scheduled events
      */
-    public void logScheduledEventList(List<EventRecord> scheduledEventList) {
+    void logScheduledEventList(List<EventEvaluation.ScheduledEvent> scheduledEventList) {
         if (!monteCarloOptions.isTextualLog()) return;
         printWriter.println();
         String empty = scheduledEventList.isEmpty()?" empty":"";
         printWriter.println("Resulting queue:"+empty);
-        for (EventRecord eventRecord : scheduledEventList) {
-            printWriter.println("\tEvent scheduled: " + eventRecord.getRecordNode().getName());
-            printWriter.println("\t\tTime to occur: " + decimalFormat.format(eventRecord.getTimeOfOccurrence()));
+        for (EventEvaluation.ScheduledEvent scheduled : scheduledEventList) {
+            printWriter.println("\tEvent scheduled: " + scheduled.event().getRecordNode().getName());
+            printWriter.println("\t\tTime to occur: " + decimalFormat.format(scheduled.time()));
         }
     }
 

@@ -152,34 +152,29 @@ public class ChanceEvaluation extends GenericEvaluation<ChanceRecord> {
 
         Configuration configuration = new Configuration();
 
-        try {
-            if (nodeToComputeRecord.hasDecisionParent()) {
-                configuration.addFinding(decisionFinding);
-            }
-            //The event is added to the configuration of parents iff is parent of nodeToComputeRecord
-            if ((eventHappened != null) && (nodeToComputeRecord.getRecordNode().isParent(eventHappened.getRecordNode()))) {
-                configuration.addFinding(eventHappened.getRecordVariable(), eventHappened.getVariableValue());
-            }
-            for (Node chanceParent : nodeToComputeRecord.getParentsByType(NodeType.CHANCE)) {
-                //check commented code; why is it there?
-                //When having a loop and the computeNodeRecord is being initialised at the beginning of each simulation
+        if (nodeToComputeRecord.hasDecisionParent()) {
+            configuration.addFinding(decisionFinding);
+        }
+        //The event is added to the configuration of parents iff is parent of nodeToComputeRecord
+        if ((eventHappened != null) && (nodeToComputeRecord.getRecordNode().isParent(eventHappened.getRecordNode()))) {
+            configuration.addFinding(eventHappened.getRecordVariable(), eventHappened.getVariableValue());
+        }
+        for (Node chanceParent : nodeToComputeRecord.getParentsByType(NodeType.CHANCE)) {
+            //check commented code; why is it there?
+            //When having a loop and the computeNodeRecord is being initialised at the beginning of each simulation
 //                if (nodeToComputeRecord.getRecordNode().equals(chanceParent) && !nodeToComputeRecord.isEvaluated()) {
 //                    continue;
 //                }
-                //check end
-                Variable parentVariable = chanceParent.getVariable();
+            //check end
+            Variable parentVariable = chanceParent.getVariable();
 
-                //TODO Check if there is a problem with creating findings
-                Finding chanceFinding = null;
-                if (parentVariable.getVariableType().equals(VariableType.FINITE_STATES))
-                    chanceFinding = new Finding(parentVariable, (int) getDesRecordHashMap().get(chanceParent).getVariableValue());
-                else
-                    chanceFinding = new Finding(parentVariable, getDesRecordHashMap().get(chanceParent).getVariableValue());
-                configuration.addFinding(chanceFinding);
-            }
-
-        } catch (OpenMarkovException e) {
-            e.printStackTrace();
+            //TODO Check if there is a problem with creating findings
+            Finding chanceFinding = null;
+            if (parentVariable.getVariableType().equals(VariableType.FINITE_STATES))
+                chanceFinding = new Finding(parentVariable, (int) getDesRecordHashMap().get(chanceParent).getVariableValue());
+            else
+                chanceFinding = new Finding(parentVariable, getDesRecordHashMap().get(chanceParent).getVariableValue());
+            configuration.addFinding(chanceFinding);
         }
         nodeToComputeRecord.setVariableValue(configuration);
         nodeToComputeRecord.setEvaluated();

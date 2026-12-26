@@ -370,6 +370,8 @@ class InferenceHandler {
                     new DESInference(probNet, simulationProgressMonitor);
                 } catch (OpenMarkovException e) {
                     throw new UnrecoverableException(e);
+                } finally {
+                    simulationProgressMonitor.close();
                 }
             }).start();
         }

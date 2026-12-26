@@ -1,6 +1,5 @@
 package org.openmarkov.gui.desnets;
 
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.model.network.Configuration;
 import org.openmarkov.core.model.network.Finding;
@@ -9,6 +8,7 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -29,10 +29,14 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
 //    private final Node initialEvent;
     private final List<EventRecord> orphanEvents = new ArrayList<>();
 
+    /** An event and the time at which it will happen. An event that is always appended may be scheduled several times. */
+    record ScheduledEvent(EventRecord event, double time) {
+    }
+
     /**
      * Queue of possible events ordered by closer time of occurrence
      */
-    private List<EventRecord> queue = new ArrayList<>();
+    private List<ScheduledEvent> queue = new ArrayList<>();
 
 
     //Constructor
@@ -81,7 +85,7 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
         }
         if (eventHappened.getEventChildren().contains(eventHappened))
             updateChildEvent(eventHappened, eventHappened);
-        queue.sort((EventRecord s1, EventRecord s2) -> (int) Math.signum(s1.getTimeOfOccurrence() - s2.getTimeOfOccurrence()));
+        queue.sort(Comparator.comparingDouble(ScheduledEvent::time));
 
         if (!eventHappened.isTerminal()) {
             desInference.getDesLogTextWriter().logScheduledEventList(queue);
@@ -91,72 +95,48 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
     
     private void updateChildEvent(EventRecord eventHappened, EventRecord eventRecord) throws OpenMarkovException {
         Configuration configuration = new Configuration();
-        
-            configuration.addFinding(eventHappened.getRecordVariable(), eventHappened.getVariableValue());
-            //Compute tte
-            if (eventRecord.hasDecisionParent()) {
-                configuration.addFinding(decisionFinding);
-            }
-            for (Node chanceParent : eventRecord.getParentsByType(NodeType.CHANCE)) {
-                configuration.addFinding(chanceParent.getVariable(), desInference.getChanceEvaluation().getDESRecord(chanceParent).getVariableValue());
-            }
+        configuration.addFinding(eventHappened.getRecordVariable(), eventHappened.getVariableValue());
+        schedule(eventRecord, configuration, eventHappened.getTimeOfOccurrence());
+    }
 
-            eventRecord.setVariableValue(configuration, eventHappened.getTimeOfOccurrence());
+    /**
+     * Samples the time of occurrence of {@code eventRecord} from {@code clock} on, given {@code configuration}, to which
+     * the decision and the chance parents are added, and puts the event in the queue if it happens within the horizon.
+     */
+    private void schedule(EventRecord eventRecord, Configuration configuration, double clock) throws OpenMarkovException {
+        //Compute tte
+        if (eventRecord.hasDecisionParent()) {
+            configuration.addFinding(decisionFinding);
+        }
+        for (Node chanceParent : eventRecord.getParentsByType(NodeType.CHANCE)) {
+            configuration.addFinding(chanceParent.getVariable(), desInference.getChanceEvaluation().getDESRecord(chanceParent).getVariableValue());
+        }
+        eventRecord.setVariableValue(configuration, clock);
 
 //The event is added to the queue depending on its behaviour
-            if (!eventRecord.getRecordNode().isAlwaysAppend()) {
-                String finalEventName = eventRecord.getRecordNode().getName();
-                //Method equals in "org.openmarkov.core.model.network.Node" checks equality in Variable which is not overridden
-                queue.removeIf(queuedEvent -> queuedEvent.getRecordNode().getName().equals(finalEventName));
-            }
+        if (!eventRecord.getRecordNode().isAlwaysAppend()) {
+            String finalEventName = eventRecord.getRecordNode().getName();
+            //Method equals in "org.openmarkov.core.model.network.Node" checks equality in Variable which is not overridden
+            queue.removeIf(scheduled -> scheduled.event().getRecordNode().getName().equals(finalEventName));
+        }
 
-
-            if ((eventRecord.getTimeOfOccurrence()) <= desInference.getTimeHorizon()) {
-                queue.add(eventRecord);
-                //Log the event
-                desInference.getDesLogTextWriter().logScheduledEvent(eventRecord);
-            }
-        
-        
+        if ((eventRecord.getTimeOfOccurrence()) <= desInference.getTimeHorizon()) {
+            queue.add(new ScheduledEvent(eventRecord, eventRecord.getTimeOfOccurrence()));
+            //Log the event
+            desInference.getDesLogTextWriter().logScheduledEvent(eventRecord);
+        }
     }
 
     /**
      * Adds orphan events to queue at clock=0;
-     * FIXME: merge with #update
      */
-    void updateOrphanEvents() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
+    void updateOrphanEvents() throws OpenMarkovException {
         //Calculating TTE
         for (EventRecord eventRecord : orphanEvents) {
 //FIXME deal with Configurations
-            Configuration configuration = new Configuration();
-            try {
-                //Compute tte
-                if (eventRecord.hasDecisionParent()) {
-                    configuration.addFinding(decisionFinding);
-                }
-                for (Node chanceParent : eventRecord.getParentsByType(NodeType.CHANCE)) {
-                    configuration.addFinding(chanceParent.getVariable(), desInference.getChanceEvaluation().getDESRecord(chanceParent).getVariableValue());
-                }
-                eventRecord.setVariableValue(configuration,0);
-//The event is added to the queue depending on its behaviour; FIXME check
-                if (!eventRecord.getRecordNode().isAlwaysAppend()) {
-                    String finalEventName = eventRecord.getRecordNode().getName();
-                    //Method equals in "org.openmarkov.core.model.network.Node" checks equality in Variable which is not overridden
-                    queue.removeIf(queuedEvent -> queuedEvent.getRecordNode().getName().equals(finalEventName));
-                }
-
-                if ((eventRecord.getTimeOfOccurrence()) <= desInference.getTimeHorizon()) {
-                    queue.add(eventRecord);
-                    //Log the event
-                    desInference.getDesLogTextWriter().logScheduledEvent(eventRecord);
-                }
-
-            } catch (OpenMarkovException e) {
-                e.printStackTrace();
-            }
-
+            schedule(eventRecord, new Configuration(), 0);
         }
-        queue.sort((EventRecord s1, EventRecord s2) -> (int) Math.signum(s1.getTimeOfOccurrence() - s2.getTimeOfOccurrence()));
+        queue.sort(Comparator.comparingDouble(ScheduledEvent::time));
 
 
         desInference.getDesLogTextWriter().logScheduledEventList(queue);
@@ -164,12 +144,14 @@ public class EventEvaluation extends GenericEvaluation<EventRecord> {
 
 
     /**
-     * Extracts the first event from the event queue and logs it.
+     * Extracts the first event from the event queue, gives its record the time for which it was scheduled and logs it.
      *
      * @return the first event from the event queue
      */
     EventRecord getNextEvent() {
-        EventRecord eventHappened = queue.remove(0);
+        ScheduledEvent next = queue.remove(0);
+        EventRecord eventHappened = next.event();
+        eventHappened.happensAt(next.time());
         desInference.getDesLogTextWriter().logEvent(eventHappened);
         return eventHappened;
     }

@@ -24,6 +24,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.potential.DESSimulablePotential;
+import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
@@ -34,6 +35,7 @@ import org.openmarkov.core.model.network.potential.UncertainTablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
 import org.openmarkov.core.model.network.potential.operation.AuxiliaryOperations;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
+import org.openmarkov.core.model.network.potential.plugin.PotentialUtils;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -100,9 +102,13 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
 
     /**
      * A new leaf for a branch of this tree over {@code variables}, the first of which is the variable of the tree: for
-     * a utility, whose role is unspecified, every value is 0; otherwise it is a uniform table.
+     * an event, the fixed time of a new event; for a utility, whose role is unspecified, every value is 0; otherwise it
+     * is a uniform table.
      */
     public Potential newLeaf(List<Variable> variables) {
+        if (variables.getFirst().getVariableType() == VariableType.EVENT) {
+            return new DeltaPotential(variables, role, PotentialUtils.TIME_TO_A_NEW_EVENT);
+        }
         return role == PotentialRole.UNSPECIFIED ? new ExactDistrPotential(variables, role)
                 : new TablePotential(variables, role);
     }
@@ -533,6 +539,23 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
                     Stream.ofNullable(treeWithExcludedEvents.getNoEventTree()).toList();
             case null, default -> List.of();
         };
+    }
+
+    /** Returns the potentials in which the branches of this tree end, at any depth. */
+    public List<Potential> getLeaves() {
+        List<Potential> leaves = new ArrayList<>();
+        addLeaves(root, leaves);
+        return leaves;
+    }
+
+    private static void addLeaves(TreeADDQuestion question, List<Potential> leaves) {
+        for (TreeADDBranch branch : question.getBranches()) {
+            if (branch.getSubtree() != null) {
+                addLeaves(branch.getSubtree(), leaves);
+            } else if (branch.getLeaf() != null) {
+                leaves.add(branch.getLeaf());
+            }
+        }
     }
 
     /** Returns the branches of this tree, at any depth, that have a label, keyed by that label. */

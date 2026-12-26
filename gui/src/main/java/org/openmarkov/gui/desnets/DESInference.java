@@ -18,16 +18,19 @@ import org.openmarkov.core.model.network.constraint.EveryCycleHasAnEvent;
 import org.openmarkov.core.model.network.potential.DESSimulablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.gui.dialog.costeffectiveness.CEProbabilisticPanel;
 import org.openmarkov.gui.dialog.node.PotentialEditPanel;
 import org.openmarkov.inference.DES.DESRandomProvider;
 import org.openmarkov.inference.DES.DESRecord;
 import org.openmarkov.inference.DES.exception.ChanceNodeCannotBeDiscretized;
+import org.openmarkov.inference.DES.exception.LeafOfATreeCannotBeSimulated;
 import org.openmarkov.inference.DES.exception.NodesCannotBeSimulated;
 import org.openmarkov.inference.DES.exception.OnlyDESNetsAllowedException;
 import org.openmarkov.inference.DES.exception.RelationCannotBeSimulated;
 import org.openmarkov.inference.DES.exception.RelationDoesNotTakeEventsIntoAccount;
+import org.openmarkov.inference.DES.exception.TheClockDoesNotAdvance;
 
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
@@ -39,6 +42,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Random;
+import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -112,6 +116,9 @@ public class DESInference {
     private DESLogTextWriter desLogTextWriter;
     
     private int progress;
+    
+    /** With more events than these at the same instant, the simulation is taken as one that would never end. */
+    private static final int MAX_EVENTS_AT_ONE_INSTANT = 10_000;
     
     /** Source of the samples of the uncertain values and of the seeds of the records. */
     private Random random;
@@ -290,7 +297,11 @@ public class DESInference {
                 desLogTextWriter.newSimulation(series, individual, decisionVariable.getName(), decisionState.getName());
                 Finding decisionFinding = new Finding(decisionVariable, decisionState);
                 //The nodes in the DESnet have the random generator with the sequence established and the index of the sequence (@see DESRecord)
-                CriteriaValues simulationValues = evaluateIndividual(decisionFinding, dataIndex);
+                CriteriaValues simulationValues = evaluateIndividual(decisionFinding, dataIndex,
+                                                                     simulationProgressMonitor::isCanceled);
+                if (simulationValues == null) {
+                    return false;
+                }
                 
                 desLogTextWriter.logOneSimulationResults(simulationValues);
                 simulationSummaryResults.addCriteriaValues(series, decisionState, individual, simulationValues);
@@ -305,7 +316,8 @@ public class DESInference {
      * relation; a chance node divided into intervals (error 106); a relation of a kind that cannot be simulated, such
      * as the uniform one; and a relation that has an event among its parents but does not take events into account,
      * such as a table, which the simulation would read out of when the event happens (error 98). Whether a relation
-     * takes them into account is what the editor asks to offer it. A single node is refused with its own reason.
+     * takes them into account is what the editor asks to offer it. The relations at the end of the branches of a tree
+     * are checked too. A single node is refused with its own reason.
      */
     static void checkThatEveryNodeCanBeSimulated(ProbNet probNet) throws OpenMarkovException {
         List<OpenMarkovException> reasons = new ArrayList<>();
@@ -342,15 +354,23 @@ public class DESInference {
         }
         for (Variable variable : relation.getVariables()) {
             if (variable != node.getVariable() && variable.getVariableType() == VariableType.EVENT
-                    && !takesEventsIntoAccount(node, relation)) {
+                    && !isAdmitted(node, relation)) {
                 return new RelationDoesNotTakeEventsIntoAccount(node, relationName, probNet.getNode(variable));
+            }
+        }
+        for (TreeADDPotential tree : TreeADDPotential.treesIn(relation)) {
+            for (Potential leaf : tree.getLeaves()) {
+                // A table in a tree of an event would be read as the time to the event
+                if (!(leaf instanceof DESSimulablePotential) || nodeType == NodeType.EVENT && !isAdmitted(node, leaf)) {
+                    return new LeafOfATreeCannotBeSimulated(node, PotentialEditPanel.relationTypeName(leaf.getClass(), node));
+                }
             }
         }
         return null;
     }
 
     /** @return whether the kind of {@code relation} admits its variables in {@code node}, as the editor asks it */
-    private static boolean takesEventsIntoAccount(Node node, Potential relation) {
+    private static boolean isAdmitted(Node node, Potential relation) {
         try {
             return (Boolean) relation.getClass().getMethod("validate", Node.class, List.class, PotentialRole.class)
                                      .invoke(null, node, relation.getVariables(), relation.getPotentialRole());
@@ -371,7 +391,7 @@ public class DESInference {
         forAllRandomProviders(DESRandomProvider::resetIndex);
         desRecords.forEach(record -> record.getRecordPotential().resetSimulation());
         desLogTextWriter.newSimulation(0, 0, decisionVariable.getName(), decisionState.getName());
-        return evaluateIndividual(new Finding(decisionVariable, decisionState), -1);
+        return evaluateIndividual(new Finding(decisionVariable, decisionState), -1, () -> false);
     }
 
     /**
@@ -387,10 +407,12 @@ public class DESInference {
      *
      * @param decisionFinding decision for which the simulation is performed
      * @param dataIndex       row of the data file for this individual, or -1 for none
+     * @param cancelled       whether the user has cancelled the simulation; it is asked before each event
      *
-     * @return the simulation results
+     * @return the simulation results, or null if the user cancelled the simulation
+     * @throws TheClockDoesNotAdvance if events happen without end at the same instant
      */
-    private CriteriaValues evaluateIndividual(Finding decisionFinding, int dataIndex) throws OpenMarkovException {
+    private CriteriaValues evaluateIndividual(Finding decisionFinding, int dataIndex, BooleanSupplier cancelled) throws OpenMarkovException {
 //
 
 //Result of the simulation
@@ -410,20 +432,24 @@ public class DESInference {
         utilityEvaluation.startSimulation(decisionFinding);
         
         EventRecord eventHappened = null;
+        int eventsAtThisInstant = 0;
 //2 Loop performing the simulation
         while (eventEvaluation.isEventInQueue()) {
+            if (cancelled.getAsBoolean()) {
+                return null;
+            }
 
 //2.1 Get event from scheduledEventList (queue)
             eventHappened = eventEvaluation.getNextEvent();
 
 //2.2 Advancing time
+            eventsAtThisInstant = eventHappened.getTimeOfOccurrence() == clock ? eventsAtThisInstant + 1 : 1;
             clock = eventHappened.getTimeOfOccurrence();
-//2.3 Accrue cumulative utilities
-            try {
-                utilityEvaluation.accrueCumulativeUtility(clock);
-            } catch (OpenMarkovException e) {
-                e.printStackTrace();
+            if (eventsAtThisInstant > MAX_EVENTS_AT_ONE_INSTANT) {
+                throw new TheClockDoesNotAdvance(eventHappened.getRecordNode(), clock);
             }
+//2.3 Accrue cumulative utilities
+            utilityEvaluation.accrueCumulativeUtility(clock);
 //2.4 Update value of Chance and Utility Variables
             chanceEvaluation.update(eventHappened);
             utilityEvaluation.update(eventHappened);
@@ -444,13 +470,10 @@ public class DESInference {
         }
 //3. Compute criteria results.Out of the loop because scheduledEventList if empty.
 //There is no necessity of an event;
-        if ((eventHappened == null) || (!eventHappened.isTerminal()))
-            try {
-                desLogTextWriter.logTimeHorizon(timeHorizon);
-                utilityEvaluation.accrueCumulativeUtility(timeHorizon);
-            } catch (OpenMarkovException e) {
-                e.printStackTrace();
-            }
+        if ((eventHappened == null) || (!eventHappened.isTerminal())) {
+            desLogTextWriter.logTimeHorizon(timeHorizon);
+            utilityEvaluation.accrueCumulativeUtility(timeHorizon);
+        }
         criteriaResults = utilityEvaluation.computeCriteriaResults();
         
         return criteriaResults;

@@ -12,6 +12,12 @@
                   value="{node} must be utility."/>
     <Localization class="org.openmarkov.inference.DES.exception.RelationCannotBeSimulated"
                   value="The relation of {node.getName} is «{relation}», which the simulation cannot use. Choose another relation in the window of the node."/>
+    <Localization class="org.openmarkov.inference.DES.exception.RelationFailedInTheSimulation"
+                  value="The simulation has stopped because the relation of {node.getName} cannot give a value: {reason}"/>
+    <Localization class="org.openmarkov.inference.DES.exception.LeafOfATreeCannotBeSimulated"
+                  value="In the tree of {node.getName} there is a branch whose relation is «{relation}», which the simulation cannot use for this node. Choose another relation for that branch in the window of the node."/>
+    <Localization class="org.openmarkov.inference.DES.exception.TheClockDoesNotAdvance"
+                  value="The simulation has stopped because {event.getName} happens again and again at time {time}. When an event is linked to itself, or several events form a cycle, the time until it happens again must be greater than 0."/>
     <Localization class="org.openmarkov.inference.DES.exception.NodesCannotBeSimulated"
                   value="The simulation cannot use these nodes:&#10;{reasons}"/>
     <Localization class="org.openmarkov.inference.DES.exception.RelationDoesNotTakeEventsIntoAccount"

@@ -145,7 +145,7 @@ public class UtilityEvaluation extends GenericEvaluation<UtilityRecord> {
      *
      * @param clock time up to which the utilities are accrued
      */
-    void accrueCumulativeUtility(double clock) throws OpenMarkovException {
+    void accrueCumulativeUtility(double clock) {
         cumulativeRecords.forEach(utilityRecord -> utilityRecord.accrueCumulativeUtility(previousEvaluationTime, clock));
         desInference.getDesLogTextWriter().logCumulativeUtilityAccrual(cumulativeRecords,previousEvaluationTime,clock);
         previousEvaluationTime = clock;

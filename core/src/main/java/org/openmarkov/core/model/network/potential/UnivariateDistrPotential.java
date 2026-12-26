@@ -9,7 +9,6 @@ package org.openmarkov.core.model.network.potential;
 
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
-import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.expression.ReferencedExpression;
 import org.openmarkov.core.expression.VariableExpression;
@@ -24,6 +23,7 @@ import org.openmarkov.core.model.network.modelUncertainty.ExactFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunction;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionManager;
 import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionType;
+import org.openmarkov.core.model.network.modelUncertainty.ProbDensFunctionWithKnownInverseCDF;
 import org.openmarkov.core.model.network.modelUncertainty.UncertainValue;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 
@@ -33,6 +33,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Random;
 import java.util.stream.Collectors;
 
 /**
@@ -555,9 +556,15 @@ public class UnivariateDistrPotential extends TableWithEvents
         return copy;
     }
     
+    /** Returns the value that the distribution for the configuration {@code parents} gives to the random number. */
     @Override
-    public double sampleConditionedVariable(double[] randomNumbers, EvidenceCase parents) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther {
-        return distributionTable.sampleConditionedVariable(randomNumbers, convert(parents));
+    public double sampleConditionedVariable(double[] randomNumbers, EvidenceCase parents)
+            throws NonProjectablePotentialException.CannotEvaluate, NonProjectablePotentialException.CannotResolveVariable {
+        ProbDensFunction distribution = probDensFunction(parents);
+        if (distribution instanceof ProbDensFunctionWithKnownInverseCDF invertible) {
+            return invertible.getInverseCumulativeDistributionFunction(randomNumbers[0]);
+        }
+        return distribution.getSample(new Random(Double.doubleToLongBits(randomNumbers[0])));
     }
     
 }

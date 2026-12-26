@@ -7,6 +7,7 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.DESSimulablePotential;
+import org.openmarkov.inference.DES.exception.RelationFailedInTheSimulation;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -230,10 +231,21 @@ public class DESRecord {
     /**
      * Samples the value of the variable from {@link #recordPotential} given the values of the parents in
      * {@code configuration}, with as many random numbers of {@link #desRandomProvider} as the potential needs.
+     *
+     * @throws RelationFailedInTheSimulation if the potential cannot give a value; it names the node
      */
     public void setVariableValue(Configuration configuration) throws OpenMarkovException {
-//            variableValue = recordPotential.sampleConditionedVariable(desRandomProvider.getRandomNumber(), configuration);
-        variableValue = recordPotential.sampleConditionedVariable(desRandomProvider.getRandomNumbers(recordPotential.numRandomNumbersNeeded()), configuration);
+        variableValue = sampleTheRelation(configuration);
+    }
+    
+    /** Returns a value sampled as {@link #setVariableValue(Configuration)} says. */
+    protected double sampleTheRelation(Configuration configuration) throws RelationFailedInTheSimulation {
+        try {
+            return recordPotential.sampleConditionedVariable(
+                    desRandomProvider.getRandomNumbers(recordPotential.numRandomNumbersNeeded()), configuration);
+        } catch (OpenMarkovException reason) {
+            throw new RelationFailedInTheSimulation(recordNode, reason);
+        }
     }
     
     public void setVariableValue(double variableValue) {

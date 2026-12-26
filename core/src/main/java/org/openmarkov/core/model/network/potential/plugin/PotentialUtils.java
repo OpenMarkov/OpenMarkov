@@ -33,6 +33,9 @@ import java.util.*;
  * @author Manuel Arias
  */
 public class PotentialUtils {
+    
+    /** The time until it happens that a new event has. */
+    public static final double TIME_TO_A_NEW_EVENT = 0.02;
 
     /** Whether a kind of potential suits a node whose potential has the given variables and role. */
     @FunctionalInterface public interface Validator {
@@ -258,7 +261,8 @@ public class PotentialUtils {
             case DECISION, SV_PRODUCT, SV_SUM -> null;
             case CHANCE -> new TablePotential(variableAndParents, PotentialRole.CONDITIONAL_PROBABILITY);
             case UTILITY -> new ExactDistrPotential(variableAndParents, PotentialRole.UNSPECIFIED);
-            case EVENT -> new DeltaPotential(variableAndParents, PotentialRole.CONDITIONAL_PROBABILITY, 0.02);
+            case EVENT -> new DeltaPotential(variableAndParents, PotentialRole.CONDITIONAL_PROBABILITY,
+                                             TIME_TO_A_NEW_EVENT);
         };
     }
     

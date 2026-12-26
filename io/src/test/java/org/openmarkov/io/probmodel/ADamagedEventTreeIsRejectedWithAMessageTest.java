@@ -131,7 +131,7 @@ public class ADamagedEventTreeIsRejectedWithAMessageTest {
     /** As with any other relation, a value that is not a number does not let the network open. */
     @Test public void aValueThatIsNotANumberIsRejected() throws Exception {
         String text = withTreeOfDeath(saved(new TreeWithEventsPotential(variablesOfDeath, PotentialRole.CONDITIONAL_PROBABILITY)),
-                                      "<Values>1.0</Values>", "<Values>abc</Values>");
+                                      "<NumericValue>0.02</NumericValue>", "<NumericValue>abc</NumericValue>");
 
         var rejected = assertThrows(PGMXParserException.PartCannotBeRead.class, () -> deathIn(text));
 

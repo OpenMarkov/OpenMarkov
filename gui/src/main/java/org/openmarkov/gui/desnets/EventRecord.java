@@ -133,15 +133,13 @@ public class EventRecord extends DESRecord {
      * and also the value of the variable, to that time plus {@code clock}.
      */
     public void setVariableValue(Configuration configuration, double clock) throws OpenMarkovException {
-//        super.setVariableValue(configuration);
-//        timeOfOccurrence =variableValue + clock;
-        
-//            variableValue = recordPotential.sampleConditionedVariable(desRandomProvider.getRandomNumber(), configuration);
-            variableValue = recordPotential.sampleConditionedVariable(desRandomProvider.getRandomNumbers(recordPotential.numRandomNumbersNeeded()), configuration);
-            timeOfOccurrence =variableValue + clock;
-            variableValue = timeOfOccurrence;
+        happensAt(sampleTheRelation(configuration) + clock);
+    }
 
-
+    /** Sets {@code time} as the time of occurrence and as the value of the variable. */
+    void happensAt(double time) {
+        timeOfOccurrence = time;
+        variableValue = time;
     }
 
     @Override
