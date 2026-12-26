@@ -755,9 +755,6 @@
         <Authors>
             <Text value="J.Diaz; M.Calleja y otros"/>
         </Authors>
-        <OpenMarkovLogoImage>
-            <URL value="/images/OpenMarkovSplash.jpg"/>
-        </OpenMarkovLogoImage>
         <OK>
             <Text value="Aceptar"/>
         </OK>

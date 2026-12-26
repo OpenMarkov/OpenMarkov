@@ -10,10 +10,12 @@ package org.openmarkov.gui.dialog;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.logging.OpenMarkovLogger;
 import org.openmarkov.gui.configuration.GUIColors;
+import org.openmarkov.gui.configuration.ThemedItem;
 import org.openmarkov.gui.inputTracing.GlobalInputTracker;
 import org.openmarkov.gui.loader.element.ImageLoader;
 import org.openmarkov.gui.window.MainGUI;
 
+import javax.swing.BorderFactory;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
@@ -41,24 +43,25 @@ import java.util.Objects;
 public class SplashScreenLoader {
     
     /**
-     * the logo file
+     * The image of the window: light or dark, like the main window that opens after it.
      */
-    private static final String LOGO_FILE = "/images/openmarkov-splash.png";
+    static final ThemedItem<String> IMAGE_FILE = new ThemedItem<>("/images/openmarkov-splash-light.png")
+            .inDark("/images/openmarkov-splash-dark.png");
 
     /**
-     * Where the progress bar sits on the image: the gap between the two columns and the footer.
+     * Where the progress bar sits on the image: the gap between the diagram and the footer.
      */
-    private static final Rectangle PROGRESS_BAR_BOUNDS = new Rectangle(130, 762, 1092, 2);
+    static final Rectangle PROGRESS_BAR_BOUNDS = new Rectangle(48, 444, 864, 2);
 
     /**
      * Where the message sits on the image: the footer, between the two texts in the corners.
      */
-    private static final Rectangle MESSAGE_BOUNDS = new Rectangle(322, 786, 760, 34);
+    static final Rectangle MESSAGE_BOUNDS = new Rectangle(240, 462, 480, 28);
 
     /**
      * Italic and spaced out, like the text the image has in the other two corners of the footer.
      */
-    private static final Font MESSAGE_FONT = new Font(Font.SERIF, Font.ITALIC, 23)
+    private static final Font MESSAGE_FONT = new Font(Font.SERIF, Font.ITALIC, 18)
             .deriveFont(Map.of(TextAttribute.TRACKING, 0.11f));
     
     private static List<Operation> LOADING_OPERATIONS = Arrays.asList(
@@ -82,7 +85,7 @@ public class SplashScreenLoader {
             content.setLayout(new BorderLayout());
             
             var splashImage = new JLabel("",
-                                         ImageLoader.load(Objects.requireNonNull(SplashScreenLoader.class.getResource(SplashScreenLoader.LOGO_FILE)), ImageLoader.ImageOptions.SkipAutoScale),
+                                         ImageLoader.load(Objects.requireNonNull(SplashScreenLoader.class.getResource(SplashScreenLoader.IMAGE_FILE.get())), ImageLoader.ImageOptions.SkipAutoScale),
                     SwingConstants.CENTER);
             splashImage.setLayout(null);
             content.add(splashImage, BorderLayout.CENTER);
@@ -91,6 +94,8 @@ public class SplashScreenLoader {
             // A plain rectangle: the look and feel rounds the bar and gives it a height of its own.
             progressBar.setUI(new BasicProgressBarUI());
             progressBar.setBorderPainted(false);
+            // Not painted, the border of some looks and feels still takes the two pixels of the bar.
+            progressBar.setBorder(BorderFactory.createEmptyBorder());
             progressBar.setForeground(GUIColors.SplashScreen.PROGRESS_BAR_FOREGROUND.getColor());
             progressBar.setBackground(GUIColors.SplashScreen.PROGRESS_BAR_BACKGROUND.getColor());
             progressBar.setBounds(SplashScreenLoader.PROGRESS_BAR_BOUNDS);

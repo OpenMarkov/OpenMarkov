@@ -40,6 +40,10 @@ public class AboutBox extends JDialog implements ActionListener {
      * Version and date of the build, written by Maven
      */
     private static final String BUILD_PROPERTIES = "/gui/build.properties";
+    /**
+     * Width of the logo, in pixels, which is also the width of the window
+     */
+    static final int LOGO_WIDTH = 676;
     private final BorderLayout borderLayoutAboutBox = new BorderLayout();
     private final JPanel jPanelAboutText = new JPanel();
     private final JPanel jPanelAboutButton = new JPanel();
@@ -83,16 +87,10 @@ public class AboutBox extends JDialog implements ActionListener {
         String copyright = stringDatabase.getFormattedString("AboutBox.Copyright.Text", date.substring(0, 4));
         String license = stringDatabase.getString("AboutBox.License.Text");
         String advertisement = stringDatabase.getString("AboutBox.Advertisement.Text");
-        String openMarkovLogoImage = stringDatabase.getString("AboutBox.OpenMarkovLogoImage.URL");
 
         getContentPane().setLayout(borderLayoutAboutBox);
-        // the splash screen at half its size
-        Image splash = ImageLoader.load(AboutBox.class.getResource(openMarkovLogoImage),
-                                        ImageLoader.ImageOptions.SkipAutoScale).getImage();
-        Image logo = splash.getScaledInstance(splash.getWidth(null) / 2, splash.getHeight(null) / 2,
-                                              Image.SCALE_SMOOTH);
         jLabelLogo.setHorizontalAlignment(SwingConstants.CENTER);
-        jLabelLogo.setIcon(ImageLoader.createImage(logo, ImageLoader.ImageOptions.SkipAutoScale));
+        jLabelLogo.setIcon(logo());
         this.getContentPane().add(jLabelLogo, BorderLayout.NORTH);
         // set the items and add to the panel and then to the box
         setTextInLabelAligned(jLabelProduct, product, SwingConstants.CENTER);
@@ -111,7 +109,7 @@ public class AboutBox extends JDialog implements ActionListener {
         jPanelAboutText.add(jLabelLicense);
         jPanelAboutText.add(jLabelAdvertisement);
         // the authors and the disclaimer, below the lines of the same height, as wide as the logo without the margins
-        int paragraphWidth = splash.getWidth(null) / 2 - 40;
+        int paragraphWidth = LOGO_WIDTH - 40;
         JPanel jPanelDisclaimer = new JPanel(new BorderLayout(0, 10));
         jPanelDisclaimer.setBorder(BorderFactory.createEmptyBorder(10, 20, 0, 20));
         jPanelDisclaimer.add(authorsLabel(paragraphWidth), BorderLayout.NORTH);
@@ -131,6 +129,16 @@ public class AboutBox extends JDialog implements ActionListener {
         setLocationRelativeTo(parent);
         this.setVisible(true);
         anAboutBox = this;
+    }
+
+    /**
+     * The image of the splash screen in the current theme, as wide as the window.
+     */
+    static ImageIcon logo() {
+        Image splash = ImageLoader.load(AboutBox.class.getResource(SplashScreenLoader.IMAGE_FILE.get()),
+                                        ImageLoader.ImageOptions.SkipAutoScale).getImage();
+        return ImageLoader.createImage(splash.getScaledInstance(LOGO_WIDTH, -1, Image.SCALE_SMOOTH),
+                                       ImageLoader.ImageOptions.SkipAutoScale);
     }
 
     /**

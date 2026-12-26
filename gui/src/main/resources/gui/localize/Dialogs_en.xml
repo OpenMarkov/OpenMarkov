@@ -805,9 +805,6 @@
         <License>
             <Text value="Licensed under the GNU General Public License v3"/>
         </License>
-        <OpenMarkovLogoImage>
-            <URL value="/images/openmarkov-splash.png"/>
-        </OpenMarkovLogoImage>
         <OK>
             <Text value="OK"/>
         </OK>
