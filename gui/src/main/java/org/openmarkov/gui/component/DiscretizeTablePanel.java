@@ -12,7 +12,6 @@ import org.openmarkov.core.action.base.StateAction;
 import org.openmarkov.core.action.core.NodeStateEdit;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.DoEditException;
-import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.localize.StringDatabase;
 import org.openmarkov.core.model.network.Node;
@@ -24,10 +23,8 @@ import org.openmarkov.core.model.network.TemporalNetOperations;
 import org.openmarkov.core.model.network.Util;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.gui.action.NodePartitionedIntervalEdit;
 import org.openmarkov.gui.action.PartitionedIntervalEdit;
 import org.openmarkov.gui.dialog.common.KeyTablePanel;
-import org.openmarkov.gui.exception.WrongIntervalException;
 import org.openmarkov.gui.loader.element.IconBind;
 import org.openmarkov.gui.util.GUIDefaultStates;
 
@@ -49,8 +46,8 @@ import javax.swing.table.TableCellRenderer;
 import javax.swing.table.TableColumn;
 import java.awt.Component;
 import java.awt.event.ActionEvent;
+import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
-import java.awt.event.MouseListener;
 import java.math.BigDecimal;
 import java.util.Arrays;
 import java.util.Collections;
@@ -67,14 +64,14 @@ import java.util.Vector;
  * from a list.</li>
  * <li>States can be added, with a default name, and removed.</li>
  * <li>A state can be moved up or down with the buttons or by dragging its row.</li>
- * <li>Two buttons set an infinite lower or upper limit.</li>
+ * <li>Two buttons set an infinite lower or upper limit; each one appears after a click on the limit it changes.</li>
  * </ul>
  *
  * @author jlgozalo
  * @author myebra
  * @version 1.0
  */
-public class DiscretizeTablePanel extends KeyTablePanel implements TableModelListener, MouseListener {
+public class DiscretizeTablePanel extends KeyTablePanel implements TableModelListener {
     
     /**
      * number of the columns in this type of table
@@ -167,7 +164,11 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         // define the look and feel for the table element
         defineTableLookAndFeel();
         // define specific listeners
-        valuesTable.addMouseListener(this);
+        valuesTable.onTables(table -> table.addMouseListener(new MouseAdapter() {
+            @Override public void mousePressed(MouseEvent e) {
+                offerTheInfinities(valuesTable.rowAtPoint(e.getPoint(), table), valuesTable.columnAtPoint(e.getPoint(), table));
+            }
+        }));
         valuesTable.canGenerateEditorWhen((row, column) -> valuesTable.getModel().isCellEditable(row, column));
         valuesTable.makeRowsMovable()
                    .onRowMoved((from, to) -> {
@@ -319,82 +320,6 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         return upperSymbolComboBox;
     }
     
-    
-    enum IntervalSide {
-        LOWER(DiscretizeTablePanel.LOWER_BOUND_VALUE_COLUMN_INDEX, DiscretizeTablePanel.LOWER_BOUND_SYMBOL_COLUMN_INDEX, "(", "[", 1),
-        UPPER(DiscretizeTablePanel.UPPER_BOUND_VALUE_COLUMN_INDEX, DiscretizeTablePanel.UPPER_BOUND_SYMBOL_COLUMN_INDEX, ")", "]", -1);
-        
-        final int valueColumnIndex;
-        final int symbolColumnIndex;
-        final String openIntervalSymbol;
-        final String closedIntervalSymbol;
-        final int relativeNextIntervalColumn;
-        
-        IntervalSide(int valueColumnIndex, int symbolColumnIndex, String openIntervalSymbol, String closedIntervalSymbol, int relativeNextIntervalColumn) {
-            this.valueColumnIndex = valueColumnIndex;
-            this.symbolColumnIndex = symbolColumnIndex;
-            this.openIntervalSymbol = openIntervalSymbol;
-            this.closedIntervalSymbol = closedIntervalSymbol;
-            this.relativeNextIntervalColumn = relativeNextIntervalColumn;
-        }
-    }
-    
-    /**
-     * This method is used to change the interval's type in a discretize Table
-     * To closed from opened To opened from closed
-     */
-    private void changeLimitIntervalDiscretize(int row, int column, Object source) throws DoEditException, WrongIntervalException.InfinityInIntervalNotAllowed, WrongIntervalException.LimitsValuesAreWrong {
-        if (column != DiscretizeTablePanel.LOWER_BOUND_SYMBOL_COLUMN_INDEX && column != DiscretizeTablePanel.UPPER_BOUND_SYMBOL_COLUMN_INDEX) {
-            return;
-        }
-        String value = (String) valuesTable.getValueAt(row, column, source);
-        boolean lower = column == DiscretizeTablePanel.LOWER_BOUND_SYMBOL_COLUMN_INDEX;
-        IntervalSide editingLimit = lower ? IntervalSide.LOWER : IntervalSide.UPPER;
-        IntervalSide oppositeLimit = switch (editingLimit) {
-            case LOWER -> IntervalSide.UPPER;
-            case UPPER -> IntervalSide.LOWER;
-        };
-        boolean isNotFirstOrLastSideOfIntervals = switch (editingLimit) {
-            case LOWER -> row + 1 < valuesTable.getRowCount();
-            case UPPER -> row > 0;
-        };
-        
-        if (value.equals(editingLimit.openIntervalSymbol)) {
-            if (valuesTable.getValueAt(row, editingLimit.valueColumnIndex, source) == DiscretizeTablePanel.INFINITY
-                    || valuesTable.getValueAt(row, editingLimit.valueColumnIndex, source) == DiscretizeTablePanel.POSITIVE_INFINITY
-                    || valuesTable.getValueAt(row, editingLimit.valueColumnIndex, source) == DiscretizeTablePanel.NEGATIVE_INFINITY) {
-                throw new WrongIntervalException.InfinityInIntervalNotAllowed();
-            }
-            if (isNotFirstOrLastSideOfIntervals
-                    && valuesTable.getValueAt(row + editingLimit.relativeNextIntervalColumn, editingLimit.symbolColumnIndex, source)
-                    == editingLimit.closedIntervalSymbol
-                    && valuesTable.getValueAt(row + editingLimit.relativeNextIntervalColumn, DiscretizeTablePanel.LOWER_BOUND_VALUE_COLUMN_INDEX, source)
-                    == valuesTable.getValueAt(row + editingLimit.relativeNextIntervalColumn, DiscretizeTablePanel.UPPER_BOUND_VALUE_COLUMN_INDEX, source)) {
-                throw new WrongIntervalException.LimitsValuesAreWrong();
-            }
-            valuesTable.setValueAt(editingLimit.closedIntervalSymbol, row, column, source);
-            if (isNotFirstOrLastSideOfIntervals) {
-                valuesTable.setValueAt(oppositeLimit.openIntervalSymbol, row + editingLimit.relativeNextIntervalColumn, editingLimit.symbolColumnIndex, source);
-            }
-        } else if (value.equals(editingLimit.closedIntervalSymbol)) {
-            if (valuesTable.getValueAt(row, DiscretizeTablePanel.LOWER_BOUND_VALUE_COLUMN_INDEX, source) == valuesTable
-                    .getValueAt(row, DiscretizeTablePanel.UPPER_BOUND_VALUE_COLUMN_INDEX, source)
-                    && valuesTable.getValueAt(row, oppositeLimit.symbolColumnIndex, source) == oppositeLimit.closedIntervalSymbol) {
-                throw new WrongIntervalException.LimitsValuesAreWrong();
-            }
-            valuesTable.setValueAt(editingLimit.openIntervalSymbol, row, column, source);
-            if (isNotFirstOrLastSideOfIntervals) {
-                valuesTable.setValueAt(oppositeLimit.closedIntervalSymbol, row + editingLimit.relativeNextIntervalColumn, oppositeLimit.symbolColumnIndex, source);
-            }
-        } else {
-            //There is nothing to do if the value doesn't match an interval start, that is (, [, ), or ].
-            return;
-        }
-        NodePartitionedIntervalEdit nodePartitionedIntervalEdit =
-                new NodePartitionedIntervalEdit(node, StateAction.MODIFY_DELIMITER_INTERVAL, row, lower);
-        nodePartitionedIntervalEdit.executeEdit();
-        propagateNodePartitionedIntervalEditRelatedVariables(StateAction.MODIFY_DELIMITER_INTERVAL, row, lower);
-    }
     
     /**
      * This method initializes buttonPanel.
@@ -658,6 +583,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
     @Override public void setData(Object[][] newData) {
         if (newData != null) {
             data = fillDataKeys(newData);
+            offerTheInfinities(-1, -1);
             discretizeTableModel = new DiscretizeTableModel(data, columns);
             valuesTable.setModel(discretizeTableModel);
             this.defineTableLookAndFeel();
@@ -704,9 +630,9 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         super.actionPerformed(e);
         try {
             if (e.getSource().equals(this.positiveInfinityButton)) {
-                actionPerformedPositiveInfinityValue(e);
+                setInfiniteLimit(true);
             } else if (e.getSource().equals(this.negativeInfinityButton)) {
-                actionPerformedNegativeInfinityValue(e);
+                setInfiniteLimit(false);
             }
         } catch (DoEditException ex) {
             throw new UnrecoverableException(ex);
@@ -848,38 +774,17 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         valuesTable.setRowSelectionInterval(selectedRow - 1, selectedRow - 1);
     }
     
-    /**
-     * Invoked when the button 'InfinitePositive' is pressed.
-     */
-    protected void actionPerformedPositiveInfinityValue(ActionEvent e) throws DoEditException {
-        int selectedRow = valuesTable.getSelectedRow();
-        int selectedColumn = valuesTable.getSelectedColumn(e.getSource());
+    /** Makes the upper limit of the last interval plus infinity, or the lower limit of the first one minus infinity. */
+    private void setInfiniteLimit(boolean upper) throws DoEditException {
         cancelCellEditing();
-        double[] limits = node.getVariable().getPartitionedInterval().getLimits();
-        boolean[] belongs = node.getVariable().getPartitionedInterval().getBelongsToLeftSide();
-        limits[limits.length - 1] = Double.POSITIVE_INFINITY;
-        belongs[limits.length - 1] = false;
-        PartitionedInterval newPartitionedInterval = new PartitionedInterval(limits, belongs);
-        new PartitionedIntervalEdit(node, newPartitionedInterval).executeEdit();
-        valuesTable.setValueAt(DiscretizeTablePanel.POSITIVE_INFINITY, selectedRow, selectedColumn, e.getSource());
-    }
-    
-    /**
-     * Invoked when the button 'InfiniteNegative' is pressed.
-     */
-    protected void actionPerformedNegativeInfinityValue(ActionEvent e) throws DoEditException {
-        int selectedRow = valuesTable.getSelectedRow();
-        int selectedColumn = valuesTable.getSelectedColumn(e.getSource());
-        cancelCellEditing();
-        double[] limits = node.getVariable().getPartitionedInterval().getLimits();
-        boolean[] belongs = node.getVariable().getPartitionedInterval().getBelongsToLeftSide();
-        limits[0] = Double.NEGATIVE_INFINITY;
-        belongs[0] = true;
-        PartitionedInterval newPartitionedInterval = new PartitionedInterval(limits, belongs);
-        PartitionedIntervalEdit partitionedIntervalEdit = new PartitionedIntervalEdit(node, newPartitionedInterval);
-        ProbNet probNet = node.getProbNet();
-        partitionedIntervalEdit.executeEdit();
-        valuesTable.setValueAt(DiscretizeTablePanel.NEGATIVE_INFINITY, selectedRow, selectedColumn, e.getSource());
+        Variable variable = node.getVariable();
+        double[] limits = variable.getPartitionedInterval().getLimits().clone();
+        boolean[] belongsToLeftSide = variable.getPartitionedInterval().getBelongsToLeftSide().clone();
+        int limit = upper ? limits.length - 1 : 0;
+        limits[limit] = upper ? Double.POSITIVE_INFINITY : Double.NEGATIVE_INFINITY;
+        belongsToLeftSide[limit] = !upper;
+        new PartitionedIntervalEdit(node, new PartitionedInterval(limits, belongsToLeftSide)).executeEdit();
+        setDataFromPartitionedInterval(variable.getPartitionedInterval(), variable.getStates());
     }
     
     /**
@@ -1078,49 +983,18 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         getButtonPanel().setVisible(b);
     }
     
-    @Override public void mouseClicked(MouseEvent e) {
-        int row = valuesTable.rowAtPoint(e.getPoint(), e.getSource());
-        int column = valuesTable.columnAtPoint(e.getPoint(), e.getSource());
-        Variable variable = node.getVariable();
-        if (variable.getVariableType() == VariableType.NUMERIC
-                || variable.getVariableType() == VariableType.DISCRETIZED) {
-            if (column == DiscretizeTablePanel.LOWER_BOUND_SYMBOL_COLUMN_INDEX || column == DiscretizeTablePanel.UPPER_BOUND_SYMBOL_COLUMN_INDEX) {
-                try {
-                    changeLimitIntervalDiscretize(row, column, e.getSource());
-                } catch (WrongIntervalException.InfinityInIntervalNotAllowed |
-                         WrongIntervalException.LimitsValuesAreWrong ex) {
-                    throw new UnrecoverableException(ex);
-                } catch (DoEditException ex) {
-                    throw new UnreachableException(ex);
-                }
-            } else if (column == DiscretizeTablePanel.LOWER_BOUND_VALUE_COLUMN_INDEX || column == DiscretizeTablePanel.UPPER_BOUND_VALUE_COLUMN_INDEX) {
-                // infinity buttons management
-                int numIntervals = variable.getPartitionedInterval().getNumSubintervals();
-                
-                boolean showNegInfinity = (column == DiscretizeTablePanel.LOWER_BOUND_VALUE_COLUMN_INDEX) && (
-                        isUpMonotony() ? row == numIntervals - 1 : row == 0
-                );
-                boolean showInfinity = (column == DiscretizeTablePanel.UPPER_BOUND_VALUE_COLUMN_INDEX) && (
-                        isUpMonotony() ? row == 0 : row == numIntervals - 1
-                );
-                getNegativeInfinityButton().setVisible(showNegInfinity);
-                getNegativeInfinityButton().setEnabled(showNegInfinity);
-                getPositiveInfinityButton().setVisible(showInfinity);
-                getPositiveInfinityButton().setEnabled(showInfinity);
-            }
-        }
-    }
-    
-    @Override public void mouseEntered(MouseEvent e) {
-    }
-    
-    @Override public void mouseExited(MouseEvent e) {
-    }
-    
-    @Override public void mousePressed(MouseEvent e) {
-    }
-    
-    @Override public void mouseReleased(MouseEvent e) {
+    /**
+     * Shows the button of plus infinity only if the cell is the upper limit of the last interval, and that of minus
+     * infinity only if it is the lower limit of the first one.
+     */
+    protected void offerTheInfinities(int row, int column) {
+        int lastRow = valuesTable.getRowCount() - 1;
+        boolean plus = column == DiscretizeTablePanel.UPPER_BOUND_VALUE_COLUMN_INDEX && row == (isUpMonotony() ? 0 : lastRow);
+        boolean minus = column == DiscretizeTablePanel.LOWER_BOUND_VALUE_COLUMN_INDEX && row == (isUpMonotony() ? lastRow : 0);
+        getPositiveInfinityButton().setVisible(plus);
+        getPositiveInfinityButton().setEnabled(plus);
+        getNegativeInfinityButton().setVisible(minus);
+        getNegativeInfinityButton().setEnabled(minus);
     }
     
     private void propagateNodeStateEditRelatedVariables(StateAction stateAction, int selectedRow, String option) throws DoEditException {
@@ -1140,28 +1014,6 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
                 }
             }
         }
-    }
-    
-    private void propagateNodePartitionedIntervalEditRelatedVariables(StateAction stateAction, int selectedRow,
-                                                                      boolean option) throws DoEditException {
-        // First we get the nodes in the same time slide as the node currently being edited
-        List<Node> nodeRelatedNodes = TemporalNetOperations.getRelatedNodesOtherTimeSlices(node);
-        // We create a variable to store the edit of the related node
-        NodePartitionedIntervalEdit nodePartitionedIntervalEdit;
-        // We iterate the related nodes, if any
-        if (nodeRelatedNodes != null) {
-            if (!nodeRelatedNodes.isEmpty()) {
-                for (Node relatedNode : nodeRelatedNodes) {
-                    // we create the edit for the realted node
-                    nodePartitionedIntervalEdit = new NodePartitionedIntervalEdit(relatedNode, stateAction,
-                                                                                  selectedRow, option);
-                    // and we perform the edit
-                    ProbNet probNet = relatedNode.getProbNet();
-                    nodePartitionedIntervalEdit.executeEdit();
-                }
-            }
-        }
-        
     }
     
     /**

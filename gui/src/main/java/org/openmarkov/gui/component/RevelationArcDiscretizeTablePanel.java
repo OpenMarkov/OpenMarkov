@@ -7,6 +7,8 @@
 
 package org.openmarkov.gui.component;
 
+import org.openmarkov.core.action.base.ListPNEdit;
+import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.StateAction;
 import org.openmarkov.core.exception.DoEditException;
 import org.openmarkov.core.exception.InvalidArgumentException;
@@ -18,7 +20,7 @@ import org.openmarkov.core.action.core.RevelationIntervalEdit;
 
 import javax.swing.event.TableModelEvent;
 import java.awt.event.ActionEvent;
-import java.awt.event.MouseEvent;
+import java.util.ArrayList;
 import java.util.List;
 
 /******
@@ -105,9 +107,9 @@ public class RevelationArcDiscretizeTablePanel extends DiscretizeTablePanel {
     }
     
     /****
-     * Applies to the link a new value of a bound typed in the table. Throws an {@link UnrecoverableException} if the
-     * value would put the lower limit of the interval above its upper limit or overlap the previous or the next
-     * interval.
+     * Applies to the link a new value of a bound typed in the table, or a bracket chosen in it. Throws an
+     * {@link UnrecoverableException} if the value would put the lower limit of the interval above its upper limit or
+     * overlap the previous or the next interval.
      */
     @Override public void tableChanged(TableModelEvent tableEvent) {
         int column = tableEvent.getColumn();
@@ -115,11 +117,17 @@ public class RevelationArcDiscretizeTablePanel extends DiscretizeTablePanel {
         DiscretizeTableModel table = (DiscretizeTableModel) tableEvent.getSource();
         int numRows = table.getRowCount();
         boolean lower = (column - 1 == DiscretizeTablePanel.LOWER_BOUND_SYMBOL_COLUMN_INDEX);
-        if (!(tableEvent.getType() == TableModelEvent.UPDATE && table
-                .getValueAt(row, column) instanceof Double newValue)) {
+        if (tableEvent.getType() != TableModelEvent.UPDATE) {
             return;
         }
         if (this.valuesTable.getRowMoveTransferHandler() instanceof RowMoveTransferHandler rowMoveTransferHandler && rowMoveTransferHandler.isMovingRows()) {
+            return;
+        }
+        if (column == LOWER_BOUND_SYMBOL_COLUMN_INDEX || column == UPPER_BOUND_SYMBOL_COLUMN_INDEX) {
+            changeBracket(row, column == LOWER_BOUND_SYMBOL_COLUMN_INDEX, (String) table.getValueAt(row, column));
+            return;
+        }
+        if (!(table.getValueAt(row, column) instanceof Double newValue)) {
             return;
         }
         if (lower) {
@@ -156,101 +164,41 @@ public class RevelationArcDiscretizeTablePanel extends DiscretizeTablePanel {
         setPartitionedInterval();
     }
     
-    @Override public void mouseClicked(MouseEvent e) {
-        int row = valuesTable.rowAtPoint(e.getPoint(), e.getSource());
-        int column = valuesTable.columnAtPoint(e.getPoint(), e.getSource());
-        if (row == -1 && column == -1) {
+    /**
+     * Gives the bracket to the lower or the upper bound of the interval. A bound of the neighbouring interval at the
+     * same value changes with it, so that the value is still in one of the two intervals and only in one.
+     */
+    private void changeBracket(int interval, boolean lower, String bracket) {
+        boolean belongsToLeftSide = bracket.equals("(") || bracket.equals("]");
+        if (limitBelongsToLeftSide(interval, lower) == belongsToLeftSide) {
             return;
         }
-        try {
-            changeIntervalDiscretize(row, column,e);
-        } catch (DoEditException ex) {
-            throw new UnrecoverableException(ex);
+        List<PNEdit> edits = new ArrayList<>();
+        edits.add(new RevelationIntervalEdit(link, StateAction.MODIFY_DELIMITER_INTERVAL, interval, 0, lower));
+        int neighbour = lower ? interval - 1 : interval + 1;
+        if (neighbour >= 0 && neighbour < link.getRevealingIntervals().size()
+                && limit(neighbour, !lower) == limit(interval, lower)
+                && limitBelongsToLeftSide(neighbour, !lower) != belongsToLeftSide) {
+            edits.add(new RevelationIntervalEdit(link, StateAction.MODIFY_DELIMITER_INTERVAL, neighbour, 0, !lower));
         }
-        
+        try {
+            new ListPNEdit(link.getFrom().getProbNet(), edits).executeEdit();
+        } catch (DoEditException e) {
+            throw new UnrecoverableException(e);
+        }
+        setPartitionedInterval();
     }
     
-    /****
-     * Toggles between open and closed the bound whose symbol is at {@code row} and {@code column} and, when the
-     * neighbouring interval meets it at the same value, the facing bound of that interval; the link is changed for
-     * this interval and for its neighbour, if any.
-     *
-     * @param e the click, whose source tells in which table the row and the column are
-     */
-    private void changeIntervalDiscretize(int row, int column, MouseEvent e) throws DoEditException {
-        switch (column) {
-            case LOWER_BOUND_VALUE_COLUMN_INDEX, UPPER_BOUND_VALUE_COLUMN_INDEX -> {
-                // A click on a limit changes nothing.
-            }
-            case LOWER_BOUND_SYMBOL_COLUMN_INDEX, UPPER_BOUND_SYMBOL_COLUMN_INDEX -> {
-                boolean lower = column == LOWER_BOUND_SYMBOL_COLUMN_INDEX;
-                String aux = (String) valuesTable.getValueAt(row, column, e.getSource());
-                RevelationIntervalEdit relatedIntervalEdit = null;
-                switch (column) {
-                    case LOWER_BOUND_SYMBOL_COLUMN_INDEX -> {
-                        if (aux.equals("(")) {
-                            valuesTable.setValueAt("[", row, column, e.getSource());
-                            
-                            if (row > 0) {
-                                Double lowerLimit = (Double) valuesTable.getValueAt(row, LOWER_BOUND_VALUE_COLUMN_INDEX, e.getSource());
-                                Double upperLimit = (Double) valuesTable.getValueAt(row - 1, UPPER_BOUND_VALUE_COLUMN_INDEX, e.getSource());
-                                if (lowerLimit.equals(upperLimit))
-                                    valuesTable.setValueAt(")", row - 1, UPPER_BOUND_SYMBOL_COLUMN_INDEX, e.getSource());
-                                relatedIntervalEdit = new RevelationIntervalEdit(link, StateAction.MODIFY_DELIMITER_INTERVAL,
-                                                                                 row - 1, 0, false);
-                            }
-                            // checkIntervalDiscretize("[", row, columna,upMonotony);
-                        } else {
-                            valuesTable.setValueAt("(", row, column, e.getSource());
-                            if (row > 0) {
-                                Double lowerLimit = (Double) valuesTable.getValueAt(row, LOWER_BOUND_VALUE_COLUMN_INDEX, e.getSource());
-                                Double upperLimit = (Double) valuesTable.getValueAt(row - 1, UPPER_BOUND_VALUE_COLUMN_INDEX, e.getSource());
-                                if (lowerLimit.equals(upperLimit))
-                                    valuesTable.setValueAt("]", row - 1, UPPER_BOUND_SYMBOL_COLUMN_INDEX, e.getSource());
-                                relatedIntervalEdit = new RevelationIntervalEdit(link, StateAction.MODIFY_DELIMITER_INTERVAL,
-                                                                                 row - 1, 0, false);
-                            }
-                            // checkIntervalDiscretize("(", row, columna,upMonotony);
-                        }
-                    }
-                    case UPPER_BOUND_SYMBOL_COLUMN_INDEX -> {
-                        if (aux.equals(")")) {
-                            valuesTable.setValueAt("]", row, column, e.getSource());
-                            if (row < valuesTable.getRowCount() - 1) {
-                                Double lowerLimit = (Double) valuesTable.getValueAt(row, UPPER_BOUND_VALUE_COLUMN_INDEX, e.getSource());
-                                Double upperLimit = (Double) valuesTable.getValueAt(row + 1, LOWER_BOUND_VALUE_COLUMN_INDEX, e.getSource());
-                                if (lowerLimit.equals(upperLimit))
-                                    valuesTable.setValueAt("(", row + 1, LOWER_BOUND_SYMBOL_COLUMN_INDEX, e.getSource());
-                                relatedIntervalEdit = new RevelationIntervalEdit(link, StateAction.MODIFY_DELIMITER_INTERVAL,
-                                                                                 row + 1, 0, true);
-                            }
-                            // checkIntervalDiscretize("]", row, columna,upMonotony);
-                        } else {
-                            valuesTable.setValueAt(")", row, column, e.getSource());
-                            if (row < valuesTable.getRowCount() - 1) {
-                                Double lowerLimit = (Double) valuesTable.getValueAt(row, UPPER_BOUND_VALUE_COLUMN_INDEX, e.getSource());
-                                Double upperLimit = (Double) valuesTable.getValueAt(row + 1, LOWER_BOUND_VALUE_COLUMN_INDEX, e.getSource());
-                                if (lowerLimit.equals(upperLimit))
-                                    valuesTable.setValueAt("[", row + 1, LOWER_BOUND_SYMBOL_COLUMN_INDEX, e.getSource());
-                                relatedIntervalEdit = new RevelationIntervalEdit(link, StateAction.MODIFY_DELIMITER_INTERVAL,
-                                                                                 row + 1, 0, true);
-                            }
-                            // checkIntervalDiscretize(")", row, columna,upMonotony);
-                        }
-                    }
-                }
-                
-                RevelationIntervalEdit intervalEdit = new RevelationIntervalEdit(link, StateAction.MODIFY_DELIMITER_INTERVAL,
-                                                                                 row, 0, lower);
-                
-                intervalEdit.executeEdit();
-                if (relatedIntervalEdit != null) {
-                    relatedIntervalEdit.executeEdit();
-                }
-            }
-            
-        }
-        
+    private double limit(int interval, boolean lower) {
+        return link.getRevealingIntervals().get(interval).getLimit(lower ? 0 : 1);
+    }
+    
+    private boolean limitBelongsToLeftSide(int interval, boolean lower) {
+        return link.getRevealingIntervals().get(interval).getBelongsToLeftSide(lower ? 0 : 1);
+    }
+    
+    /** The limits of the conditions are only written: the buttons of infinity are never shown. */
+    @Override protected void offerTheInfinities(int row, int column) {
     }
     
 }
