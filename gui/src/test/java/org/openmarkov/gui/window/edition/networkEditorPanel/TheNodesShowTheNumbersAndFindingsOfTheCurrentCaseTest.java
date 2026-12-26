@@ -11,6 +11,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIf;
+import org.openmarkov.core.action.core.SetPotentialEdit;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
@@ -163,6 +164,29 @@ class TheNodesShowTheNumbersAndFindingsOfTheCurrentCaseTest {
             });
             assertTrue(evidence.getEvidenceCase(1).isEmpty());
             assertFalse(evidence.getEvidenceCasesCompilationState(1));
+        });
+    }
+
+    @Test void withManualPropagationTheNumbersAreThoseOfTheNetworkAsItIsNow() throws Exception {
+        inInferenceMode(() -> {
+            tab.setAutomaticPropagation(false);
+            tab.setPropagationActive(false);
+            addCaseWith(b, "yes");
+            tab.propagateEvidence(mainPanel.getMainPanelMenuAssistant());
+            assertEquals(List.of("0.2000", "0.6364"), probabilitiesOfA());
+
+            tab.setWorkingMode(NetworkEditorPanel.WorkingMode.EDITION);
+            new SetPotentialEdit(nodeA, new TablePotential(List.of(a), PotentialRole.CONDITIONAL_PROBABILITY,
+                                                           new double[]{0.5, 0.5})).executeEdit();
+            assertFalse(evidence.getEvidenceCasesCompilationState(0) || evidence.getEvidenceCasesCompilationState(1));
+            tab.setPropagationActive(false);
+            tab.setWorkingMode(NetworkEditorPanel.WorkingMode.INFERENCE);
+            tab.updateIndividualProbabilitiesAndUtilities();
+            assertTrue(evidence.getEvidenceCasesCompilationState(1));
+            assertFalse(evidence.getEvidenceCasesCompilationState(0));
+
+            tab.propagateEvidence(mainPanel.getMainPanelMenuAssistant());
+            assertEquals(List.of("0.5000", "0.8750"), probabilitiesOfA());
         });
     }
 

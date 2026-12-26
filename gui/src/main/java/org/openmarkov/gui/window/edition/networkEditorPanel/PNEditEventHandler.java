@@ -8,6 +8,7 @@ import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.gui.action.MoveNodeEdit;
 import org.openmarkov.gui.action.PasteEdit;
 import org.openmarkov.gui.graphic.VisualNode;
 import org.openmarkov.gui.window.edition.SelectedContent;
@@ -42,7 +43,7 @@ class PNEditEventHandler implements PNEditListener {
             visualNode.setPreResolutionFinding(isPreResolution);
         }
         this.networkEditorPanel.readjustAndRepaint();
-        refreshTheWindow();
+        refreshTheWindow(edit);
     }
     
     @Override
@@ -66,7 +67,7 @@ class PNEditEventHandler implements PNEditListener {
             }
         }
         this.networkEditorPanel.readjustAndRepaint();
-        refreshTheWindow();
+        refreshTheWindow(edit);
     }
     
     @Override public void onEditFailed(PNEdit edit, DoEditException exception) {
@@ -80,11 +81,17 @@ class PNEditEventHandler implements PNEditListener {
     
     @Override public void afterRedoingEdit(PNEdit edit) {
         this.networkEditorPanel.readjustAndRepaint();
-        refreshTheWindow();
+        refreshTheWindow(edit);
     }
 
-    /** The menus and toolbars of the main window follow the network as the edit has left it. */
-    private void refreshTheWindow() {
+    /**
+     * The evidence cases, unless the edit only moves nodes, and the menus and toolbars of the main window follow the
+     * network as the edit has left it.
+     */
+    private void refreshTheWindow(PNEdit edit) {
+        if (!(edit instanceof MoveNodeEdit)) {
+            this.networkEditorPanel.getEvidenceManager().networkEdited();
+        }
         this.networkEditorPanel.getMainPanel().getMainPanelMenuAssistant().refresh();
     }
 }

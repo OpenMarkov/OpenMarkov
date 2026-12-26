@@ -196,6 +196,34 @@ public class EvidenceManager {
     }
     
     /**
+     * Marks every evidence case as not propagated, because their numbers are those of the network before the edit. In
+     * inference mode, if propagation is automatic, they are propagated again when the current event ends.
+     */
+    void networkEdited() {
+        Collections.fill(this.evidenceCasesCompilationState, false);
+        this.forgetOptimalPolicies();
+        if (this.networkEditorPanel.getNetworkEditorPanel().getWorkingMode() == NetworkEditorPanel.WorkingMode.INFERENCE) {
+            this.networkEditorPanel.setPropagationActive(this.networkEditorPanel.isAutomaticPropagation());
+            SwingUtilities.invokeLater(this::propagateAfterAnEdit);
+        }
+    }
+    
+    /** Propagates the evidence cases if propagation is active in inference mode and one of them is not propagated. */
+    private void propagateAfterAnEdit() {
+        if (!this.networkEditorPanel.isPropagationActive() || !this.evidenceCasesCompilationState.contains(false)
+                || this.networkEditorPanel.getNetworkEditorPanel().getWorkingMode() != NetworkEditorPanel.WorkingMode.INFERENCE) {
+            return;
+        }
+        try {
+            this.updateIndividualProbabilitiesAndUtilities();
+        } catch (NotEvaluableNetworkException | NonProjectablePotentialException | NotEnoughMemoryException |
+                 IncompatibleEvidenceException | ConstraintViolatedException | CannotNormalizePotentialException e) {
+            this.networkEditorPanel.setPropagationActive(false);
+            throw new UnrecoverableException(e);
+        }
+    }
+    
+    /**
      * Returns the finding that {@code variable} has in the current evidence case or, if it has none, in the
      * pre-resolution evidence; null if it has none in either.
      */

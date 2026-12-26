@@ -898,6 +898,7 @@ public final class NetworkEditorPanel extends EditorPanel implements PNEditListe
             this.networkIsChanging = false;
             followers.forEach(edits::addListener);
             this.visualNetwork.refreshUI();
+            this.evidenceManager.networkEdited();
             this.readjustAndRepaint();
             this.tellTheNetworkMayHaveChanged();
             this.mainPanel.getMainPanelMenuAssistant().refresh();
