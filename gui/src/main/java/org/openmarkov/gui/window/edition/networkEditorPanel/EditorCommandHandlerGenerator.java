@@ -868,6 +868,7 @@ public class EditorCommandHandlerGenerator {
         if (nodeType == NodeType.UTILITY && decisionCriteria != null) {
             variable.setDecisionCriterion(decisionCriteria.getFirst());
         }
+        boolean done = false;
         try {
             currentNetwork.getPNESupport().setWithUndo(true);
             currentNetwork.getPNESupport().openNewSubEditHistory();
@@ -885,12 +886,16 @@ public class EditorCommandHandlerGenerator {
             visualNode.setTemporalCoordinateY(visualNode.getTemporalPosition().y - (visualNodeShape.getBounds2D()
                                                                                                    .getHeight() / 2));
             new MoveNodeEdit(List.of(visualNode)).executeEdit();
+            done = true;
             currentNetwork.getPNESupport().closeSubEditHistory();
             lastOperationProducedNode = visualNode.getNode();
             return visualNode;
         } catch (DoEditException e) {
             throw new UnreachableException(e);
         } finally {
+            if (!done) {
+                currentNetwork.getPNESupport().cancelLastSubEditHistory();
+            }
             networkEditorPanel.adjustPanelDimension();
             networkEditorPanel.repaint();
         }

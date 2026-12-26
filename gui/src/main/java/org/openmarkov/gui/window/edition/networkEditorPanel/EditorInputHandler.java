@@ -664,7 +664,7 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
     /**
      * Adds to {@code currentNetwork} a new node of type {@code nodeType}, centred at {@code position}, with the
      * next free default name and the default states of its type, and resizes and repaints the panel. It turns
-     * undo on for the network.
+     * undo on for the network. If the creation fails, the network is left as it was.
      */
     public static void createNode(ProbNet currentNetwork, NodeType nodeType, Point2D.Double position, NetworkEditorPanel networkEditorPanel) {
         HashSet<String> existingNames = new HashSet<>();
@@ -688,6 +688,7 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
         if (nodeType == NodeType.UTILITY && decisionCriteria != null) {
             variable.setDecisionCriterion(decisionCriteria.getFirst());
         }
+        boolean done = false;
         try {
             currentNetwork.getPNESupport().setWithUndo(true);
             currentNetwork.getPNESupport().openNewSubEditHistory();
@@ -705,9 +706,14 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
             visualNode.setTemporalCoordinateY(visualNode.getTemporalPosition().y - (visualNodeShape.getBounds2D()
                                                                                                    .getHeight() / 2));
             new MoveNodeEdit(List.of(visualNode)).executeEdit();
+            done = true;
             currentNetwork.getPNESupport().closeSubEditHistory();
         } catch (DoEditException e) {
             throw new UnreachableException(e);
+        } finally {
+            if (!done) {
+                currentNetwork.getPNESupport().cancelLastSubEditHistory();
+            }
         }
         
         networkEditorPanel.adjustPanelDimension();
