@@ -14,7 +14,6 @@ import javax.swing.JMenu;
 import javax.swing.JPanel;
 import javax.swing.JPopupMenu;
 import javax.swing.KeyStroke;
-import javax.swing.text.JTextComponent;
 import java.awt.Component;
 import java.awt.Container;
 import java.awt.FlowLayout;
@@ -288,10 +287,10 @@ public class ComponentUtilities {
     private static final Pattern HTML_TAG_PATTERN = Pattern.compile("<[^>]*>");
     
     /**
-     * Lets the user press each button with the key of the first letter of its text, which is underlined, while the
-     * window of {@code keyReader} has the focus. A key taken by an earlier button is not given again; a button left
-     * with no key loses the HTML tags of its text. Pressing the key presses the button, unless a text component has
-     * the focus, and releasing it clicks the button. Escape releases the pressed buttons without clicking them or,
+     * Lets the user press each button with the key of the first letter of its text, which is underlined: with Alt
+     * always, and alone while a button of the window of {@code keyReader} has the focus. A key taken by an earlier
+     * button is not given again; a button left with no key loses the HTML tags of its text. Pressing the key presses
+     * the button and releasing it clicks the button. Escape releases the pressed buttons without clicking them or,
      * when none is pressed, calls {@code onCancel}.
      */
     public static void assignButtonsToKeys(JComponent keyReader, Iterable<? extends JButton> buttons, Consumer<ActionEvent> onCancel) {
@@ -326,7 +325,7 @@ public class ComponentUtilities {
                             Component focusedComponent = KeyboardFocusManager
                                     .getCurrentKeyboardFocusManager()
                                     .getFocusOwner();
-                            if (focusedComponent instanceof JTextComponent) {
+                            if (!(focusedComponent instanceof JButton)) {
                                 return;
                             }
                             button.getModel().setArmed(true);
