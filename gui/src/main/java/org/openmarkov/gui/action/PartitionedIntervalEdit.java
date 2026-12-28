@@ -10,9 +10,13 @@ package org.openmarkov.gui.action;
 import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.PartitionedInterval;
+import org.openmarkov.core.model.network.TemporalNetOperations;
+
+import java.util.List;
 
 /**
- * Edit that replaces the partitioned interval of a node's variable.
+ * Edit that replaces the partitioned interval of a node's variable, also in the other time slices, where it leaves as
+ * it is an interval with another number of parts.
  */
 @SuppressWarnings("serial") public class PartitionedIntervalEdit extends PNEdit {
 
@@ -37,6 +41,15 @@ import org.openmarkov.core.model.network.PartitionedInterval;
 	
 	@Override protected void doEdit() {
 		node.getVariable().setPartitionedInterval(newPartitionedInterval);
-
+		List<Node> otherSlices = TemporalNetOperations.getRelatedNodesOtherTimeSlices(node);
+		if (otherSlices == null) {
+			return;
+		}
+		for (Node other : otherSlices) {
+			PartitionedInterval replaced = other.getVariable().getPartitionedInterval();
+			if (replaced != null && replaced.getNumSubintervals() == newPartitionedInterval.getNumSubintervals()) {
+				other.getVariable().setPartitionedInterval(newPartitionedInterval.clone());
+			}
+		}
 	}
 }

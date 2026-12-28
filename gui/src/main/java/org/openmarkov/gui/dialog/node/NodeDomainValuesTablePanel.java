@@ -1043,25 +1043,6 @@ public class NodeDomainValuesTablePanel extends JPanel implements ItemListener, 
                 } catch (DoEditException e) {
                     throw new UnrecoverableException(e);
                 }
-                // Issue 145.
-                // https://bitbucket.org/cisiad/org.openmarkov.issues/issue/145/domains-in-mpads-related-variables
-                // Propagation of the domain in related variables in temporal models
-                if (nodeRelatedNodes != null) {
-                    if (!nodeRelatedNodes.isEmpty()) {
-                        for (Node relatedNode : nodeRelatedNodes) {
-                            partitionedIntervalEdit = new PartitionedIntervalEdit(relatedNode,
-                                                                                  newPartitionedInterval);
-                            ProbNet probNet = relatedNode.getProbNet();
-                            try {
-                                partitionedIntervalEdit.executeEdit();
-                            } catch (DoEditException e) {
-                                throw new UnrecoverableException(e);
-                            }
-                        }
-                    }
-                    
-                }
-                // @@@
                 PartitionedInterval newPartitionInterval = node.getVariable().getPartitionedInterval();
                 State[] states = node.getVariable().getStates();
                 getDiscretizedStatesPanel().setDataFromPartitionedInterval(newPartitionInterval, states);

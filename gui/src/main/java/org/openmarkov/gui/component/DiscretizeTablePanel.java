@@ -656,7 +656,7 @@ public class DiscretizeTablePanel extends KeyTablePanel implements TableModelLis
         NodeStateEdit nodeStateEdit = new NodeStateEdit(node, StateAction.ADD, newStateIndex, newStateName);
         ProbNet probNet = node.getProbNet();
         nodeStateEdit.executeEdit();
-        propagateNodeStateEditRelatedVariables(StateAction.ADD, newIndex, newStateName);
+        propagateNodeStateEditRelatedVariables(StateAction.ADD, newStateIndex, newStateName);
         //
         if (variable.getVariableType() == VariableType.DISCRETIZED) {
             PartitionedInterval newPartitionedInterval = variable.getPartitionedInterval();
