@@ -446,7 +446,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{796 errores}; 652 de ellos son defectos nuevos: 175 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción y 1 al comprobar cómo se guardan las restricciones en el fichero. \textbf{89} necesitan antes una decisión del equipo. Por esfuerzo estimado: 716 pequeños, 68 medios y 1 grandes.
-De los 796, 769 están ya corregidos y 2 están cerrados sin arreglo.
+De los 796, 773 están ya corregidos y 2 están cerrados sin arreglo.
 El apéndice recoge además 223 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -685,7 +685,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:491]{491} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cancel en las opciones de inferencia no detiene el árbol de decisión & \texttt{gui} & S \hfill No\\
 \hyperref[err:492]{492} & \textcolor{corregidoverde}{\textbf{Corregido}} · Tras rechazar un nombre repetido de agente o de criterio, la tabla se queda con él y la siguiente edición cambia otro & \texttt{gui} & S \hfill No\\
 \hyperref[err:571]{571} & \textcolor{corregidoverde}{\textbf{Corregido}} · En las ventanas de la estrategia óptima y de la intervención, el botón derecho o el doble clic en una rama da un error no previsto & \texttt{gui}, \texttt{core} & S \hfill No\\
-\hyperref[err:647]{647} & Desde 980ba8ab, la ventana del árbol de decisión ya no puede ampliar el árbol más allá de los cinco niveles con que se abre & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:647]{647} & \textcolor{corregidoverde}{\textbf{Corregido}} · Desde 980ba8ab, la ventana del árbol de decisión ya no puede ampliar el árbol más allá de los cinco niveles con que se abre & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:649]{649} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Expand all children» se apaga con los hijos abiertos aunque los nietos estén plegados & \texttt{gui} & S \hfill No\\
 \hyperref[err:683]{683} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una utilidad exponencial con un criterio de escala negativa da menos infinito o NaN, sin aviso & \texttt{core} & S \hfill No\\
 \hyperref[err:710]{710} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Show optimal strategy» da un error no previsto si la estrategia lleva una variable con menos estados que en la red & \texttt{gui} & S \hfill No\\
@@ -818,7 +818,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:576]{576} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una fila del fichero de datos de la simulación con menos valores que la cabecera da un error no previsto & \texttt{gui} & S \hfill No\\
 \hyperref[err:660]{660} & \textcolor{corregidoverde}{\textbf{Corregido}} · Añadir o quitar un enlace borra los árboles con sucesos y la exponencial a trozos & \texttt{core} & M \hfill No\\
 \hyperref[err:661]{661} & \textcolor{corregidoverde}{\textbf{Corregido}} · Añadir o quitar un estado deja uniformes a los hijos que son sucesos o tablas de transiciones & \texttt{core} & M \hfill No\\
-\hyperref[err:662]{662} & En una red de sucesos se ofrece «Hazard (Weibull)» en todos los nodos, y en el primer suceso la simulación da números equivocados sin aviso & \texttt{core}, \texttt{gui} & S \hfill Sí\\
+\hyperref[err:662]{662} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una red de sucesos se ofrece «Hazard (Weibull)» en todos los nodos, y en el primer suceso la simulación da números equivocados sin aviso & \texttt{core}, \texttt{gui} & S \hfill Sí\\
 \hyperref[err:663]{663} & \textcolor{corregidoverde}{\textbf{Corregido}} · Si falla la relación de un suceso sin sucesos padre, la simulación sigue sin él y no avisa & \texttt{gui} & S \hfill No\\
 \hyperref[err:664]{664} & Un nodo con «Tree with Events» cuyo padre cambia por otro suceso para la simulación & \texttt{core} & S \hfill Sí\\
 \hyperref[err:665]{665} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un suceso «Always append» programado dos veces ocurre las dos en el último tiempo, más allá del horizonte o en NaN & \texttt{gui} & M \hfill No\\
@@ -1002,7 +1002,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:526]{526} & \textcolor{corregidoverde}{\textbf{Corregido}} · La exactitud del superpadre usa la frecuencia de la clase de toda la base y un suavizado que depende del número de características & \texttt{learning.\allowbreak{}metric} & S \hfill No\\
 \hyperref[err:527]{527} & «Show individual probabilities» no hace nada en la validación cruzada & \texttt{bn\allowbreak{}Evaluation} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:528]{528} & \textcolor{corregidoverde}{\textbf{Corregido}} · Evaluar una red bayesiana con un nodo sin tabla da «Index 0 out of bounds for length 0» & \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
-\hyperref[err:529]{529} & Con una red modelo discretizada, un valor por encima del último intervalo se cuenta como del primero & \texttt{learning.\allowbreak{}core} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:529]{529} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con una red modelo discretizada, un valor por encima del último intervalo se cuenta como del primero & \texttt{learning.\allowbreak{}core} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:530]{530} & \textcolor{corregidoverde}{\textbf{Corregido}} · EM con un «OR / MAX» recién creado en la red modelo falla en el primer paso, y la ventana aconseja un alfa que no lo arregla & \texttt{learning.\allowbreak{}algorithm}, \texttt{learning.\allowbreak{}gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:531]{531} & El PC interactivo enseña otro conjunto separador para la misma red según los clics anteriores & \texttt{learning.\allowbreak{}algorithm} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:577]{577} & \textcolor{corregidoverde}{\textbf{Corregido}} · Aprendizaje interactivo: «Block edit» con la tabla vacía y «Unblock edit» sin nada bloqueado dan un error no previsto & \texttt{learning.\allowbreak{}gui} & S \hfill No\\
@@ -1227,7 +1227,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:709]{709} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Undo» se ofrece en modo inferencia después de cambiar de pestaña y volver & \texttt{gui} & S \hfill No\\
 \hyperref[err:720]{720} & \textcolor{corregidoverde}{\textbf{Corregido}} · La evolución temporal enseña como error imprevisto el aviso de que a una variable numérica le falta un hallazgo & \texttt{inference} & S \hfill No\\
 \hyperref[err:746]{746} & La moneda de las redes nuevas que se elige en los ajustes no tiene efecto & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
-\hyperref[err:782]{782} & En un diálogo con una tabla, la letra «o» o «c» escrita sobre una casilla pulsa «OK» o «Cancel» & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:782]{782} & \textcolor{corregidoverde}{\textbf{Corregido}} · En un diálogo con una tabla, la letra «o» o «c» escrita sobre una casilla pulsa «OK» o «Cancel» & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:783]{783} & \textcolor{corregidoverde}{\textbf{Corregido}} · En «Inference options», la casilla «Scale» con «1,5» da «Unexpected error», y con «NaN» lo acepta & \texttt{gui} & S \hfill No\\
 \hyperref[err:784]{784} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Restore config backup file...» con un fichero que no es una copia da «Unexpected error» o una ventana más alta que la pantalla & \texttt{gui} & S \hfill No\\
 \hyperref[err:785]{785} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cuatro diálogos no se cierran con Escape ni tienen botón por defecto, y «Propagation options» no sale centrado & \texttt{gui}, \texttt{learning.gui}, \texttt{dbGenerator} & S \hfill No\\
@@ -10586,9 +10586,9 @@ Prueba: en «Optimal strategy» de \texttt{ID-\allowbreak{}decide-\allowbreak{}t
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{646}
-\subsection[Desde 980ba8ab, la ventana del árbol de decisión ya no puede ampliar el árbol más allá de los cinco niveles con que se abre]{Desde \texttt{980ba8ab}, «Expand next level» y «Expand all levels» del menú del árbol de decisión solo abren las filas que el árbol ya tiene, y con todo abierto se apagan diciendo «Already expanded to the maximum depth»; en un árbol más hondo que los cinco niveles con que se construye, los nodos cortados siguen marcados como que se puede seguir, y ya no hay manera de seguir}\label{err:647}
+\subsection[Desde 980ba8ab, la ventana del árbol de decisión ya no puede ampliar el árbol más allá de los cinco niveles con que se abre]{\textcolor{corregidoverde}{[Corregido]} Desde \texttt{980ba8ab}, «Expand next level» y «Expand all levels» del menú del árbol de decisión solo abren las filas que el árbol ya tiene, y con todo abierto se apagan diciendo «Already expanded to the maximum depth»; en un árbol más hondo que los cinco niveles con que se construye, los nodos cortados siguen marcados como que se puede seguir, y ya no hay manera de seguir}\label{err:647}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{5082f47b} (28-12-2026): «Expand next level» enseña lo plegado y, si no queda nada plegado, calcula un nivel más; «Expand all levels» calcula los que faltan. Una ventana permite parar, y el árbol se queda con lo calculado hasta entonces. Pruebas: \texttt{The\allowbreak{}Menu\allowbreak{}Of\allowbreak{}The\allowbreak{}Tree\allowbreak{}Expands\allowbreak{}The\allowbreak{}Levels\allowbreak{}Not\allowbreak{}Built\allowbreak{}Yet\allowbreak{}Test} y \texttt{The\allowbreak{}Decision\allowbreak{}Tree\allowbreak{}Window\allowbreak{}Expands\allowbreak{}With\allowbreak{}The\allowbreak{}New\allowbreak{}Algorithm\allowbreak{}Test}.
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.gui.window.decisiontree; org.openmarkov.gui.window.decisiontree.elements; org.openmarkov.java.swing
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/window/decisiontree/DecisionTreeEditor.java:61-66, 177-188, 218-241} \newline \path{gui/src/main/java/org/openmarkov/gui/window/decisiontree/TreeContextualMenu.java:115-153} \newline \path{gui/src/main/java/org/openmarkov/gui/window/decisiontree/elements/DecisionTreeNodePanel.java:98-114} \newline \path{gui/src/main/java/org/openmarkov/java/swing/JTreeUtils.java:122} \newline \path{inference/src/main/java/org/openmarkov/inference/decisiontree/operation/DecisionTreeManagerImpl.java:83}
@@ -16861,9 +16861,9 @@ Prueba: añadir y quitar un estado de Sex en DES-illness deja una red que se sim
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{661}
-\subsection[En una red de sucesos se ofrece «Hazard (Weibull)» en todos los nodos, y en el primer suceso la simulación da números equivocados sin aviso]{En una red de sucesos, la ventana ofrece la relación «Hazard (Weibull)» en todos los nodos: la decisión, los nodos de azar, los sucesos y las utilidades. Elegida en el primer suceso, la simulación sigue sin él y da resultados equivocados sin avisar; en otros nodos se para con un mensaje que no dice qué nodo es; y, aun bien configurada, el tiempo hasta el suceso sale siempre 0 o 1}\label{err:662}
+\subsection[En una red de sucesos se ofrece «Hazard (Weibull)» en todos los nodos, y en el primer suceso la simulación da números equivocados sin aviso]{\textcolor{corregidoverde}{[Corregido]} En una red de sucesos, la ventana ofrece la relación «Hazard (Weibull)» en todos los nodos: la decisión, los nodos de azar, los sucesos y las utilidades. Elegida en el primer suceso, la simulación sigue sin él y da resultados equivocados sin avisar; en otros nodos se para con un mensaje que no dice qué nodo es; y, aun bien configurada, el tiempo hasta el suceso sale siempre 0 o 1}\label{err:662}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{0f6ead5d} (28-12-2026): la relación ya no se ofrece en las redes de sucesos, y si viene en un fichero se rechaza antes de simular, con el nombre del nodo. Un tiempo con distribución de Weibull se puede dar con «DistributionTable». Pruebas: \texttt{AHazard\allowbreak{}Is\allowbreak{}Not\allowbreak{}Offered\allowbreak{}In\allowbreak{}ANetwork\allowbreak{}Of\allowbreak{}Events\allowbreak{}Test} y \texttt{ANode\allowbreak{}That\allowbreak{}Cannot\allowbreak{}Be\allowbreak{}Simulated\allowbreak{}Is\allowbreak{}Named\allowbreak{}Before\allowbreak{}Simulating\allowbreak{}Test}.
 \fichakey{Módulo}core, gui
 \fichakey{Paquete}org.openmarkov.core.model.network.potential; org.openmarkov.gui.desnets
 \fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/WeibullHazardPotential.java:96-101, 320-365} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/EventRecord.java:135-145} \newline \path{gui/src/main/java/org/openmarkov/gui/desnets/DESInference.java:348-382}
@@ -26588,9 +26588,9 @@ Que \texttt{check\allowbreak{}Network\allowbreak{}Evaluability} rechace un nodo 
 Prueba: con las dos redes de \emph{Medido}, el diálogo no las acepta y el aviso nombra A y B, o B.
 
 \setcounter{subsection}{528}
-\subsection[Con una red modelo discretizada, un valor por encima del último intervalo se cuenta como del primero]{Al discretizar una columna de números como en la red modelo, un valor mayor que el límite superior del último intervalo se asigna sin aviso al primer intervalo}\label{err:529}
+\subsection[Con una red modelo discretizada, un valor por encima del último intervalo se cuenta como del primero]{\textcolor{corregidoverde}{[Corregido]} Al discretizar una columna de números como en la red modelo, un valor mayor que el límite superior del último intervalo se asigna sin aviso al primer intervalo}\label{err:529}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{928d9713} (28-12-2026): se rechaza la base con un aviso que dice cada variable, sus valores de fuera y lo que cubren los intervalos, tanto por arriba como por abajo. Prueba: \texttt{AValue\allowbreak{}Outside\allowbreak{}The\allowbreak{}Intervals\allowbreak{}Of\allowbreak{}The\allowbreak{}Model\allowbreak{}Network\allowbreak{}Is\allowbreak{}Refused\allowbreak{}Test}.
 \fichakey{Módulo}learning.core
 \fichakey{Paquete}org.openmarkov.learning.core.preprocess
 \fichakey{Ficheros}\path{learning.core/src/main/java/org/openmarkov/learning/core/preprocess/Discretization.java:791-806}
@@ -35006,9 +35006,9 @@ Prueba: en el primer caso, una red nueva con la libra elegida en los ajustes tie
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{781}
-\subsection[En un diálogo con una tabla, la letra «o» o «c» escrita sobre una casilla pulsa «OK» o «Cancel»]{En las propiedades de un nodo o de la red, tras un clic en una casilla de una tabla, la primera letra que se escribe pulsa el botón que empieza por ella: «o» acepta el diálogo y deja un estado llamado «o»; «c» lo cancela}\label{err:782}
+\subsection[En un diálogo con una tabla, la letra «o» o «c» escrita sobre una casilla pulsa «OK» o «Cancel»]{\textcolor{corregidoverde}{[Corregido]} En las propiedades de un nodo o de la red, tras un clic en una casilla de una tabla, la primera letra que se escribe pulsa el botón que empieza por ella: «o» acepta el diálogo y deja un estado llamado «o»; «c» lo cancela}\label{err:782}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{77aa3228} (28-12-2026): la letra sola pulsa un botón únicamente cuando el foco está en otro botón, como en las ventanas de pregunta. «Alt» y la letra siguen funcionando siempre. Prueba: \texttt{ALetter\allowbreak{}Presses\allowbreak{}AButton\allowbreak{}Only\allowbreak{}From\allowbreak{}Another\allowbreak{}Button\allowbreak{}Test}.
 \fichakey{Módulo}gui
 \fichakey{Paquete}org.openmarkov.java.swing; org.openmarkov.gui.dialog.common
 \fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/java/swing/ComponentUtilities.java:297-372} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/OkCancelDialog.java:102} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/BottomPanelButtonDialog.java:117}
