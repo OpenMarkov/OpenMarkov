@@ -8,6 +8,8 @@
 package org.openmarkov.learning.algorithm.pc;
 
 import org.openmarkov.core.action.base.PNEdit;
+import org.openmarkov.core.action.base.linkEdits.AddLinkEdit;
+import org.openmarkov.core.action.base.linkEdits.BaseLinkEdit;
 import org.openmarkov.core.action.base.linkEdits.RemoveLinkEdit;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.learning.algorithm.pc.util.NodePair;
@@ -24,6 +26,10 @@ import java.util.*;
  * Each pair is tested with the conditioning sets taken from the neighbors of both of its
  * nodes, so the skeleton does not depend on which of the two comes first. Only an exact
  * tie between two tests is still resolved by the order of the nodes.
+ * <p>
+ * The test of a pair is the best one of the first depth where one is above the significance
+ * level or, if there is none, of the last depth. It depends only on the network, not on the
+ * edits that led to it.
  *
  * @author Manuel Arias
  */
@@ -51,6 +57,12 @@ class SkeletonDiscovery {
 
     private final Set<PNEdit> lastRemovedEdits = new HashSet<>();
 
+    /**
+     * For each edit that removed or added a link, the tests it changes, as they were before it. Kept only while
+     * the network can undo its edits.
+     */
+    private final Map<BaseLinkEdit, Map<NodePair, PCEditMotivation>> testsBefore = new IdentityHashMap<>();
+
     SkeletonDiscovery(PCAlgorithm pc) {
         this.pc = pc;
     }
@@ -61,6 +73,9 @@ class SkeletonDiscovery {
      * Iterates over increasing conditioning-set depths using a frozen adjacency snapshot
      * per depth, so that removals within a depth do not affect the conditioning sets used
      * for other pairs at the same depth.
+     * <p>
+     * The removals whose test is above the significance level come first, whether or not only
+     * positive edits are asked for; the others come after them, once every depth is explored.
      *
      * @return the best removal proposal, or {@code null} when no more removals are possible
      */
@@ -71,7 +86,7 @@ class SkeletonDiscovery {
 
         while (hasAnyPairAtDepth(stableDepth)) {
             separationSetsLogic(stableDepth);
-            LearningEditProposal proposal = getOptimalEditFromCache(onlyAllowedEdits, onlyPositiveEdits);
+            LearningEditProposal proposal = getOptimalEditFromCache(onlyAllowedEdits, true);
             if (proposal != null) {
                 return proposal;
             }
@@ -79,7 +94,7 @@ class SkeletonDiscovery {
             takeAdjacencySnapshot();
         }
 
-        return null;
+        return onlyPositiveEdits ? null : getOptimalEditFromCache(onlyAllowedEdits, false);
     }
 
     /**
@@ -96,7 +111,7 @@ class SkeletonDiscovery {
     }
 
     /**
-     * Called when a {@link RemoveLinkEdit} is executed: marks the pair as done in the cache,
+     * Called when a {@link RemoveLinkEdit} is executed or redone: marks the pair as done in the cache,
      * invalidates neighbors whose conditioning set included the removed node, and resets
      * skeleton state so the next call restarts at depth 0 with a fresh snapshot.
      */
@@ -104,6 +119,7 @@ class SkeletonDiscovery {
         Node nodeX = pc.net().getNode(edit.getVariableFrom());
         Node nodeY = pc.net().getNode(edit.getVariableTo());
 
+        rememberTestsBefore(edit);
         PCEditMotivation cachedScore = pc.cache.get(new NodePair(nodeX, nodeY));
         List<Node> separationSet = cachedScore != null ? cachedScore.getSeparationSet() : new ArrayList<>();
         pc.cache.put(new NodePair(nodeX, nodeY), new PCEditMotivation(ALREADY_DONE, separationSet));
@@ -117,18 +133,54 @@ class SkeletonDiscovery {
     }
 
     /**
-     * Called when a {@link RemoveLinkEdit} is undone: re-tests the pair and updates the cache.
+     * Called when the user adds a link, or redoes it: forgets the tests of the pairs with either of its nodes,
+     * whose conditioning sets are now others. A link that had been removed stays marked as done.
      */
-    void onEditUndone(RemoveLinkEdit edit) {
-        Node nodeX = pc.net().getNode(edit.getVariableFrom());
-        Node nodeY = pc.net().getNode(edit.getVariableTo());
-        List<Node> separationSet = pc.cache.get(new NodePair(nodeX, nodeY)).getSeparationSet();
-        double linkScore = pc.independenceTester.test(pc.database(), nodeX, nodeY, separationSet);
-        pc.cache.put(new NodePair(nodeX, nodeY), new PCEditMotivation(linkScore, separationSet));
+    void onEditExecuted(AddLinkEdit edit) {
+        rememberTestsBefore(edit);
+        pc.cache.entrySet().removeIf(entry -> entry.getValue().getScore() != ALREADY_DONE
+                && isChangedBy(edit, entry.getKey(), entry.getValue()));
+        resetState();
+    }
+
+    /** Called when the removal or the addition of a link is undone: leaves the tests as they were before it. */
+    void onEditUndone(BaseLinkEdit edit) {
+        restoreTestsBefore(edit);
         resetState();
     }
 
     // ---- internal ----
+
+    /** Keeps the tests that the edit changes or, if it had been executed before, leaves them as they were then. */
+    private void rememberTestsBefore(BaseLinkEdit edit) {
+        if (testsBefore.containsKey(edit)) {
+            restoreTestsBefore(edit);
+        } else if (pc.net().getPNESupport().isWithUndo()) {
+            Map<NodePair, PCEditMotivation> tests = new HashMap<>();
+            pc.cache.forEach((pair, test) -> {
+                if (isChangedBy(edit, pair, test)) {
+                    tests.put(pair, test);
+                }
+            });
+            testsBefore.put(edit, tests);
+        }
+    }
+
+    private void restoreTestsBefore(BaseLinkEdit edit) {
+        pc.cache.entrySet().removeIf(entry -> isChangedBy(edit, entry.getKey(), entry.getValue()));
+        pc.cache.putAll(testsBefore.getOrDefault(edit, Map.of()));
+    }
+
+    /**
+     * Returns true for the pair of the edit and for the pairs with either of its nodes, except those whose link
+     * is already removed.
+     */
+    private boolean isChangedBy(BaseLinkEdit edit, NodePair pair, PCEditMotivation test) {
+        Node nodeX = pc.net().getNode(edit.getVariableFrom());
+        Node nodeY = pc.net().getNode(edit.getVariableTo());
+        boolean withX = pair.contains(nodeX), withY = pair.contains(nodeY);
+        return withX && withY || (withX || withY) && test.getScore() != ALREADY_DONE;
+    }
 
     private void invalidateNeighborCache(Node node, Node removedNeighbor) {
         for (Node neighborNode : PCAlgorithm.sorted(node.getNeighbors())) {
@@ -188,6 +240,7 @@ class SkeletonDiscovery {
                 if (!pc.alreadyConsidered(removeLinkEdit, lastRemovedEdits)) {
                     PCEditMotivation motivation = pc.cache.get(new NodePair(nodeX, nodeY));
                     if (motivation == null || (motivation.getScore() != ALREADY_DONE
+                            && motivation.getScore() <= pc.significanceLevel
                             && motivation.getSeparationSet().size() < adjacencySize)) {
                         evaluateSeparationSets(nodeX, nodeY, adjacencySize);
                     }
@@ -207,8 +260,8 @@ class SkeletonDiscovery {
      * Evaluates separation sets for a given pair of nodes and updates the cache.
      * The candidate sets are the subsets of the neighbors of X and those of the neighbors of Y.
      * Always caches the best separation set found regardless of the significance level;
-     * the significance level is applied later, by {@link #getOptimalEditFromCache} when
-     * onlyPositiveEdits is true. Nothing is cached when no test scores above 0.
+     * the significance level is applied later, by {@link #separationSetsLogic} and
+     * {@link #getOptimalEditFromCache}. Nothing is cached when no test scores above 0.
      */
     private void evaluateSeparationSets(Node nodeX, Node nodeY, int adjacencySize) {
         double bestScore = 0.0;

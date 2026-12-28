@@ -332,7 +332,7 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
         return (phase.ordinal() >= Phase.REMAINING_LINKS_ORIENTATION.ordinal());
     }
 
-    /** Undoing the removal of a link keeps the last test of the link, so the tests are remembered too. */
+    /** The tests done so far are remembered too, with the phase. */
     @Override public Runnable rememberState() {
         Map<NodePair, PCEditMotivation> cacheNow = new HashMap<>(cache);
         Phase phaseNow = phase;
@@ -372,7 +372,7 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
             probNet.removeLink(nodeX, nodeY, true);
             probNet.addLink(nodeX, nodeY, false);
             phase = Phase.INITIAL_PHASE;
-            skeleton.resetState();
+            skeleton.onEditExecuted(addLinkEdit);
         } else if (edit instanceof COrientLinksEdit colliderEdit) {
             // After applying a v-structure orientation, the search goes on in HEAD_TO_HEAD_ORIENTATION.
             phase = Phase.HEAD_TO_HEAD_ORIENTATION;
@@ -403,6 +403,7 @@ public class PCAlgorithm extends IndependenceRelationsAlgorithm
             Node nodeY = probNet.getNode(addLinkEdit.getVariableTo());
             probNet.removeLink(nodeX, nodeY, false);
             phase = Phase.INITIAL_PHASE;
+            skeleton.onEditUndone(addLinkEdit);
         } else if (edit instanceof COrientLinksEdit) {
             phase = Phase.INITIAL_PHASE;
         } else if (edit instanceof OrientLinkEdit) {

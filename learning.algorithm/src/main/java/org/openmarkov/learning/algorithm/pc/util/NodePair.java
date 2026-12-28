@@ -71,6 +71,11 @@ public record NodePair(Node first, Node second) {
         }
     }
 
+    /** Returns true if {@code node} is one of the two. */
+    public boolean contains(Node node) {
+        return first.equals(node) || second.equals(node);
+    }
+
     @Override
     public String toString() {
         return "(" + first.getName() + ", " + second.getName() + ")";
