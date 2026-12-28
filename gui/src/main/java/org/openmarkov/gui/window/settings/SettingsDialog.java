@@ -625,7 +625,7 @@ public final class SettingsDialog extends JDialog {
             var helpToolTip = GUIUtils.generateTooltipElement("""
                                                                       <html>
                                                                       The cost of a new network is measured in this currency.<br>
-                                                                      The currency of a network is changed in "Network properties → Decision criteria".
+                                                                      The unit of each criterion of a network is changed in "Network properties → Decision criteria".
                                                                       </html>""");
             gridbag.anchor(SimplifiedGridBagConstraint.Anchor.WEST)
                    .add(ComponentUtilities.joinComponents(FlowLayout.CENTER, currencyLabel, helpToolTip))
