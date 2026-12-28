@@ -12,12 +12,15 @@ import org.openmarkov.java.swing.ComponentUtilities;
 
 import javax.swing.BorderFactory;
 import javax.swing.JDialog;
+import javax.swing.JEditorPane;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JProgressBar;
 import javax.swing.SwingUtilities;
 import javax.swing.SwingWorker;
+import javax.swing.event.HyperlinkEvent;
 import java.awt.BorderLayout;
+import java.awt.Desktop;
 import java.awt.Dimension;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -26,6 +29,8 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
@@ -37,6 +42,8 @@ import java.util.List;
 import java.util.concurrent.ExecutionException;
 
 public class UpdateHandler {
+    
+    private static final String JAR_URL = "https://openmarkov.github.io/OpenMarkov/OpenMarkov.jar";
     
     private static final String UPDATE_SCRIPT = """
             $appPid = @PID@
@@ -120,7 +127,7 @@ public class UpdateHandler {
                 }
                 try {
                     if (get()) {
-                        askAndUpdate();
+                        askAndUpdate(OperatingSystem.CURRENT_OS);
                     } else {
                         showMessageDialog("No new update", "<html>You are already on the latest version</html>");
                     }
@@ -142,16 +149,46 @@ public class UpdateHandler {
         worker.execute();
     }
     
-    private static void askAndUpdate() {
-        if (!theUserAcceptsTheUpdate()) {
+    /** On Windows, installs the update if the user accepts it; on any other system, says where to download it. */
+    static void askAndUpdate(OperatingSystem system) {
+        if (system != OperatingSystem.WINDOWS) {
+            showWhereToDownloadTheUpdate();
+        } else if (theUserAcceptsTheUpdate()) {
+            downloadForWindows();
+        }
+    }
+    
+    private static void showWhereToDownloadTheUpdate() {
+        var text = new JEditorPane("text/html", "<html>A new experimental update has been found.<br><br>"
+                + "On this system OpenMarkov does not install it by itself. Download it from:<br><br>"
+                + "<a href=\"" + JAR_URL + "\">" + JAR_URL + "</a><br><br>"
+                + "It runs with Java 25: java -jar OpenMarkov.jar</html>");
+        text.putClientProperty(JEditorPane.HONOR_DISPLAY_PROPERTIES, Boolean.TRUE);
+        text.setEditable(false);
+        text.setOpaque(false);
+        text.setBorder(BorderFactory.createEmptyBorder(12, 16, 12, 16));
+        text.addHyperlinkListener(event -> {
+            if (event.getEventType() == HyperlinkEvent.EventType.ACTIVATED) {
+                openInTheBrowser(event.getURL());
+            }
+        });
+        var dialog = new JDialog(MainGUI.INSTANCE);
+        dialog.setTitle("New update");
+        dialog.getContentPane().add(text);
+        dialog.pack();
+        dialog.setModal(true);
+        ComponentUtilities.showDialog(dialog);
+    }
+    
+    /** Opens {@code url} in the browser of the system; does nothing if Java cannot open one. */
+    private static void openInTheBrowser(URL url) {
+        if (!Desktop.isDesktopSupported() || !Desktop.getDesktop().isSupported(Desktop.Action.BROWSE)) {
             return;
         }
-        switch (OperatingSystem.CURRENT_OS) {
-            case WINDOWS -> downloadForWindows();
-            case LINUX -> {
-            }
-            case OTHER -> {
-            }
+        try {
+            Desktop.getDesktop().browse(url.toURI());
+        } catch (IOException | URISyntaxException e) {
+            throw new UnrecoverableException(e);
         }
     }
     
