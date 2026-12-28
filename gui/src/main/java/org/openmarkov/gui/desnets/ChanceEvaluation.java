@@ -8,7 +8,6 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
-import org.openmarkov.core.model.network.potential.TransitionTablePotential;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -91,7 +90,7 @@ public class ChanceEvaluation extends GenericEvaluation<ChanceRecord> {
 
     /**
      * Computes again the values of the chance descendants of {@code eventHappened}, parents before children, and logs
-     * them. A node whose relation is a transition table keeps its value unless the event is its parent.
+     * them, except those that keep their value (see {@link #keepsItsValue}).
      *
      * @param eventHappened - Event happened data
      */
@@ -105,21 +104,11 @@ public class ChanceEvaluation extends GenericEvaluation<ChanceRecord> {
 
         while (!remainingDescendants.isEmpty()) {
             ChanceRecord chanceRecord = nextReady(remainingDescendants);
-            if (!transitionsOnlyOnItsOwnEvents(chanceRecord, eventHappened)) {
+            if (!keepsItsValue(chanceRecord, eventHappened)) {
                 computeChanceValue(chanceRecord, eventHappened);
             }
         }
         desInference.getDesLogTextWriter().logChanceChange(new ArrayList<>(eventHappened.getChanceDescendants()));
-    }
-
-    /**
-     * A transition table says what happens when one of its events occurs: another event, which reaches the node
-     * through a chance parent, makes no transition, and the node keeps its value.
-     */
-    private static boolean transitionsOnlyOnItsOwnEvents(ChanceRecord chanceRecord, EventRecord eventHappened) {
-        Node node = chanceRecord.getRecordNode();
-        return node.getPotentials().getFirst() instanceof TransitionTablePotential
-               && !node.isParent(eventHappened.getRecordNode());
     }
 
     /**

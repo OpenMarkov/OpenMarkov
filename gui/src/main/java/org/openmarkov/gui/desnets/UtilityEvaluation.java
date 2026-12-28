@@ -77,7 +77,8 @@ public class UtilityEvaluation extends GenericEvaluation<UtilityRecord> {
     }
 
     /**
-     * Computes again the values of the utility descendants of {@code eventHappened} and logs them.
+     * Computes again the values of the utility descendants of {@code eventHappened}, except those that keep their value
+     * (see {@link #keepsItsValue}), and logs them.
      *
      * @param eventHappened - Event happened data
      */
@@ -85,6 +86,9 @@ public class UtilityEvaluation extends GenericEvaluation<UtilityRecord> {
     void update(EventRecord eventHappened) throws OpenMarkovException {
         Collection<UtilityRecord> utilityDescendants = eventHappened.getUtilityDescendants();
         for (var utilityRecord : utilityDescendants) {
+            if (keepsItsValue(utilityRecord, eventHappened)) {
+                continue;
+            }
             //                utilityRecord.setVariableValue(null);
             Configuration configuration = new Configuration();
             //FIXME duplicate code.

@@ -6,6 +6,9 @@ import org.openmarkov.core.model.network.Finding;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.potential.Potential;
+import org.openmarkov.core.model.network.potential.TransitionTablePotential;
+import org.openmarkov.core.model.network.potential.treeadd.TreeWithEventsPotential;
 import org.openmarkov.inference.DES.DESRecord;
 
 import java.lang.reflect.Constructor;
@@ -124,6 +127,17 @@ public abstract class GenericEvaluation<T extends DESRecord> {
      * @param eventHappened - Event happened data
      */
     abstract void update(EventRecord eventHappened) throws OpenMarkovException;
+
+    /**
+     * Whether the node of {@code record} keeps its value after {@code eventHappened}, which reaches it through a chance
+     * parent: a transition table and a tree with events only say what happens when one of their events occurs.
+     */
+    static boolean keepsItsValue(DESRecord record, EventRecord eventHappened) {
+        Node node = record.getRecordNode();
+        Potential relation = node.getPotentials().getFirst();
+        return (relation instanceof TransitionTablePotential || relation instanceof TreeWithEventsPotential)
+               && !node.isParent(eventHappened.getRecordNode());
+    }
 
     public HashMap<Node, T> getDesRecordHashMap() {
         return desRecordHashMap;
