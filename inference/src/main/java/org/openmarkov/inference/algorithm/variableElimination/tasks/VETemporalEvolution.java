@@ -18,6 +18,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 
@@ -65,6 +66,10 @@ public class VETemporalEvolution extends VariableElimination implements Temporal
 		VEPropagation propagation = new VEPropagation(this.probNet);
 		propagation.shareProgressOf(this);
 		propagation.takeTheNetworkAsExpanded();
+		if (decisionVariable != null) {
+			// its value is the probability of the evidence under each option
+			variablesOfInterest.add(decisionVariable);
+		}
 		propagation.setVariablesOfInterest(variablesOfInterest);
 		propagation.setPreResolutionEvidence(getPreResolutionEvidence());
 		if (decisionVariable != null) {
@@ -72,23 +77,41 @@ public class VETemporalEvolution extends VariableElimination implements Temporal
 		}
 		temporalEvolution = propagation.getPosteriorValues();
 		if (decisionVariable != null) {
-			temporalEvolution.replaceAll(this::conditionedOnTheDecision);
+			TablePotential ofTheDecision = temporalEvolution.remove(decisionVariable);
+			// a constant when the evidence does not depend on the decision: every option is possible
+			double[] probabilityOfTheEvidence = ofTheDecision != null
+					&& ofTheDecision.getVariables().equals(List.of(decisionVariable)) ? ofTheDecision.getValues() : null;
+			temporalEvolution.replaceAll((variable, values) ->
+					conditionedOnTheDecision(variable, values, probabilityOfTheEvidence));
 		}
 	}
 
 	/**
+	 * @param probabilityOfTheEvidence the probability of the evidence under each option of the decision, or
+	 *                                 {@code null} if it does not depend on the decision
 	 * @return the values of {@code variable} with the decision as their last variable, even where they do not depend
-	 * on it; for a chance variable, ordered as P(variable | decision), with each option adding up to one
+	 * on it; for a chance variable, ordered as P(variable | decision), with each option adding up to one. An option
+	 * under which the evidence is impossible is left at zero: a variable with a finding, or a utility whose parents
+	 * are observed, did not tell it apart from the possible ones
 	 */
-	private TablePotential conditionedOnTheDecision(Variable variable, TablePotential values) {
+	private TablePotential conditionedOnTheDecision(Variable variable, TablePotential values,
+			double[] probabilityOfTheEvidence) {
 		if (!values.getVariables().contains(decisionVariable)) {
 			values = values.addVariable(decisionVariable);
 		}
-		if (probNet.getNode(variable).getNodeType() == NodeType.UTILITY) {
-			return values;
+		List<Variable> decisionLast = new ArrayList<>(values.getVariables());
+		decisionLast.remove(decisionVariable);
+		decisionLast.add(decisionVariable);
+		values = values.reorder(decisionLast);
+		if (probNet.getNode(variable).getNodeType() != NodeType.UTILITY) {
+			normalizeEachOption(values, variable.getNumStates());
 		}
-		values = values.reorder(List.of(variable, decisionVariable));
-		normalizeEachOption(values, variable.getNumStates());
+		int valuesPerOption = values.getValues().length / decisionVariable.getNumStates();
+		for (int option = 0; option < decisionVariable.getNumStates(); option++) {
+			if (probabilityOfTheEvidence != null && probabilityOfTheEvidence[option] == 0) {
+				Arrays.fill(values.getValues(), option * valuesPerOption, (option + 1) * valuesPerOption, 0);
+			}
+		}
 		return values;
 	}
 

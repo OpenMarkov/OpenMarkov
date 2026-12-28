@@ -320,7 +320,9 @@ public class VEPropagation extends VariableElimination implements Propagation {
         } else {
             posteriorValue = variableEliminationCore.getProbability();
             if (posteriorValue != null) {
-                if (posteriorValue.getVariables().get(0) != variableOfInterest) {
+                // A constant, when pruning leaves out the variable, as a decision without policy
+                if (!posteriorValue.getVariables().isEmpty()
+                        && posteriorValue.getVariables().getFirst() != variableOfInterest) {
                     // TODO - Comprobar este código
                     List<Variable> oldOrderVariables = new ArrayList<>(posteriorValue.getVariables());
                     oldOrderVariables.remove(variableOfInterest);

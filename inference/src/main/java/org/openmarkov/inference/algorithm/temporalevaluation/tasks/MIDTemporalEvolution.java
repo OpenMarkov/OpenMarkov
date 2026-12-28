@@ -103,8 +103,22 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      * First slice in which the temporal variable sequence appears. Not necessary when having aggregated values.
      */
     private int firstSlice = 0;
-    
-    
+
+    /**
+     * The last time slice with a finding of the pre-resolution evidence given, not induced; 0 if there is none. The
+     * findings induced by the deterministic potentials go from the parents to the children, so they tell nothing
+     * about the slices before them.
+     */
+    private int lastSliceWithAFinding = 0;
+
+    /**
+     * For each time slice k before {@code lastSliceWithAFinding}, the factors of the probability of the findings of
+     * the slices after k given the variables of slice k, the atemporal ones and the conditioning decision. The forward
+     * pass, which has only the findings up to slice k, multiplies by them to evaluate slice k with all the findings.
+     */
+    private final Map<Integer, List<TablePotential>> evidenceAhead = new HashMap<>();
+
+
     /**
      * Creates a MIDTemporalEvolution object
      *
@@ -352,7 +366,12 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         //Replaces decision nodes with policies or informationalPredecessors with chance nodes
         //Not done in TemporalEvaluation
         TaskUtilities.imposePolicies(probNet);
-        
+
+        lastSliceWithAFinding = Math.min(getPreResolutionEvidence().getVariables().stream()
+                                                                   .filter(Variable::isTemporal)
+                                                                   .mapToInt(Variable::getTimeSlice)
+                                                                   .max().orElse(0),
+                                         probNet.getInferenceOptions().getTemporalOptions().getHorizon());
         replacePreResolutionEvidence(TaskUtilities.extendPreResolutionEvidence(probNet, getPreResolutionEvidence()));
 //        if (isUtility) {
 //            probNet = TaskUtilities.applyDiscounts(probNet, isTemporal);
@@ -464,6 +483,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         for (TablePotential utilityPotential : utilityPotentialAtemporal) {
             markovForInference.addPotential(utilityPotential);
         }
+        addTheEvidenceAhead(markovForInference, 0);
         // Create heuristic instance
         EliminationHeuristic heuristic = heuristicFactory(markovForInference, new ArrayList<>(),
                                                           getPreResolutionEvidence().getVariables(), getConditioningVariables(),
@@ -499,6 +519,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         for (TablePotential tablePotential : utilityPotentialBySlice.get(slice)) {
             markovForInference.addPotential(tablePotential, probNet);
         }
+        addTheEvidenceAhead(markovForInference, slice);
 //        utilityPotentialBySlice.get(slice).stream().map(tablePotential ->  markovForInference.addPotential(tablePotential,probNet));
         if (!isUtility)
             variablesToEliminate.remove(temporalVariableSlice);
@@ -512,10 +533,13 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         if (firstSlice <= slice) {
             if (isUtility) {
                 TablePotential posteriorUtility = variableEliminationCore.getUtility();
-                posteriorValues.put(temporalVariableSlice, posteriorUtility);
+                posteriorValues.put(temporalVariableSlice, withTheImpossibleOptionsAtZero(
+                        posteriorUtility, variableEliminationCore.getProbability()));
             } else {
                 if (getPreResolutionEvidence().contains(temporalVariableSlice)) {
-                    posteriorValues.put(temporalVariableSlice, createDeterministicPotential(temporalVariableSlice));
+                    posteriorValues.put(temporalVariableSlice, withTheImpossibleOptionsAtZero(
+                            createDeterministicPotential(temporalVariableSlice),
+                            variableEliminationCore.getProbability()));
                 } else {
                     posteriorValues.put(temporalVariableSlice, computePosteriorProbability(variableEliminationCore, temporalVariableSlice));
                 }
@@ -534,23 +558,60 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      * @return the Markov ProbNet without the previous slice variables
      */
     private ProbNet removePreviousSlice(ProbNet markovToEvaluate, int previousSlice) {
-        final List<Variable> previousVariables = new ArrayList<>();
-        probabilityPotentialBySlice.get(previousSlice).forEach(potential -> {
-            try {
-                //I
-                previousVariables.add(potential.getVariable(0));
-            } catch (IndexOutOfBoundsException ignored) {
-            }
-        });
-        EliminationHeuristic heuristic = heuristicFactory(markovToEvaluate, new ArrayList<>(),
-                                                          getPreResolutionEvidence().getVariables(), conditioningVariables, previousVariables);
-        VariableEliminationCore variableEliminationCore = new VariableEliminationCore(markovToEvaluate, heuristic, isUnicriterion);
-        return variableEliminationCore.getMarkovDecisionNetwork();
+        return eliminate(markovToEvaluate, variablesOfSlice(markovToEvaluate, previousSlice));
+    }
+
+    /** Eliminates {@code variables} from {@code markov}, and returns the network that remains. */
+    private ProbNet eliminate(ProbNet markov, List<Variable> variables) {
+        EliminationHeuristic heuristic = heuristicFactory(markov, new ArrayList<>(),
+                                                          getPreResolutionEvidence().getVariables(), conditioningVariables, variables);
+        return new VariableEliminationCore(markov, heuristic, isUnicriterion).getMarkovDecisionNetwork();
+    }
+
+    /**
+     * The variables of {@code markov} in time slice {@code slice} but the conditioning decision. A variable with a
+     * finding is not among them: its potentials are projected on its finding.
+     */
+    private List<Variable> variablesOfSlice(ProbNet markov, int slice) {
+        return markov.getChanceAndDecisionVariables().stream()
+                     .filter(variable -> variable.isTemporal() && variable.getTimeSlice() == slice
+                             && !conditioningVariables.contains(variable))
+                     .toList();
+    }
+
+    /**
+     * Backward pass: computes {@code evidenceAhead} from {@code lastSliceWithAFinding} down to slice 0. The factors of
+     * slice k-1 come from eliminating the variables of slice k from its probability potentials and the factors of
+     * slice k; so the network is built slice by slice also backwards, and only those factors are kept.
+     */
+    private void computeTheEvidenceAhead() {
+        List<TablePotential> ahead = Collections.emptyList();
+        for (int slice = lastSliceWithAFinding; slice > 0; slice--) {
+            List<TablePotential> potentials = new ArrayList<>(probabilityPotentialBySlice.get(slice));
+            potentials.addAll(ahead);
+            ProbNet markov = probNet.buildMarkovDecisionNetwork(potentials);
+            ahead = eliminate(markov, variablesOfSlice(markov, slice)).getPotentials().stream()
+                                                                      .map(TablePotential.class::cast)
+                                                                      .toList();
+            evidenceAhead.put(slice - 1, ahead);
+        }
+    }
+
+    /**
+     * Adds to {@code markovForInference} copies of the factors of the findings after {@code slice}, if there is any;
+     * copies, because the inference may change the potentials it multiplies in place.
+     */
+    private void addTheEvidenceAhead(ProbNet markovForInference, int slice) {
+        for (TablePotential factor : evidenceAhead.getOrDefault(slice, Collections.emptyList())) {
+            markovForInference.addPotential(new TablePotential(factor), probNet);
+        }
     }
     
     /**
      * Computes the values of every time slice from 0 to {@code numSlices}, after the atemporal utility for utilities,
-     * adding the probability potentials of each slice and then eliminating the variables of the previous one. After
+     * adding the probability potentials of each slice and then eliminating the variables of the previous one. The
+     * findings of the slices after the one evaluated come in through {@code evidenceAhead}, computed first by a pass
+     * backwards from the last slice with a finding: without them each slice had only the findings up to it. After
      * each slice it notifies the threads waiting on {@code MIDTemporalEvolution.class}, and it stops if the current
      * thread has been interrupted.
      */
@@ -560,7 +621,8 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
         // probability potentials.
         //Network containing the probabilistic part of the processed extended network evaluated in slice I
         ProbNet markovToEvaluate = buildAtemporalAndFirstSlice();
-        
+        computeTheEvidenceAhead();
+
         //Evaluate no temporal utilities corresponding to upfront values
         if (isUtility) {
             evaluateAtemporalNetwork(markovToEvaluate);
@@ -628,6 +690,40 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
             probPotential = probPotential.addVariable(conditioningDecision);
         }
         return probPotential;
+    }
+
+    /**
+     * Leaves at zero the values of each option of the conditioning decision under which the evidence is impossible;
+     * a value that does not depend on the decision, such as the utility of a slice whose parents are observed or a
+     * variable with a finding, did not tell them apart from the possible ones.
+     *
+     * @param values                   the value of a slice
+     * @param probabilityOfTheEvidence the probability of the evidence, up to a constant, for each option of the
+     *                                 conditioning decision, or a constant if it does not depend on it
+     *
+     * @return {@code values}, with the conditioning decision as its last variable if some option is impossible
+     */
+    private TablePotential withTheImpossibleOptionsAtZero(TablePotential values,
+                                                          TablePotential probabilityOfTheEvidence) {
+        if (conditioningDecision == null
+                || !probabilityOfTheEvidence.getVariables().equals(List.of(conditioningDecision))
+                || Arrays.stream(probabilityOfTheEvidence.getValues()).noneMatch(probability -> probability == 0)) {
+            return values;
+        }
+        if (!values.getVariables().contains(conditioningDecision)) {
+            values = values.addVariable(conditioningDecision);
+        }
+        List<Variable> decisionLast = new ArrayList<>(values.getVariables());
+        decisionLast.remove(conditioningDecision);
+        decisionLast.add(conditioningDecision);
+        values = values.reorder(decisionLast);
+        int valuesPerOption = values.getValues().length / conditioningDecision.getNumStates();
+        for (int option = 0; option < conditioningDecision.getNumStates(); option++) {
+            if (probabilityOfTheEvidence.getValues()[option] == 0) {
+                Arrays.fill(values.getValues(), option * valuesPerOption, (option + 1) * valuesPerOption, 0);
+            }
+        }
+        return values;
     }
     
     
