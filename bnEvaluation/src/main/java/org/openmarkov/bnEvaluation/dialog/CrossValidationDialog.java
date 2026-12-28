@@ -304,7 +304,7 @@ public final class CrossValidationDialog extends OkCancelDialog {
     /** Returns the measures panel, creating it the first time. */
     private MeasuresPanel getMeasuresPanel() {
         if (this.measuresPanel == null) {
-            this.measuresPanel = new MeasuresPanel();
+            this.measuresPanel = new MeasuresPanel(false);
             this.measuresPanel.setEnabled(false);
             measuresPanel.allMeasureRelatedCheckboxes()
                           .forEach(metricCheckbox -> metricCheckbox.addChangeListener(e -> checkOkButton()));

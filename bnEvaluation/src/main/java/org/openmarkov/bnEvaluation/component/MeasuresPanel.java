@@ -43,7 +43,13 @@ public class MeasuresPanel extends JPanel {
     private JCheckBox MDLMetricCheck;
     
     public MeasuresPanel() {
+        this(true);
+    }
+    
+    /** @param offersIndividualProbabilities whether the panel has the checkbox "Show individual probabilities" */
+    public MeasuresPanel(boolean offersIndividualProbabilities) {
         initialize();
+        showIndProbCheckBox.setVisible(offersIndividualProbabilities);
     }
     
     /**
