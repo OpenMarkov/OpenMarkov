@@ -154,7 +154,9 @@ public class TemporalEvolutionDialog extends OkCancelDialog {
      */
     @Override protected boolean doOkClickBeforeHide() throws Exception {
         numSlices = InferenceOptionsDialog.numberOfCyclesIn(numSlicesTextField);
-        preResolutionEvidence.addFindings(scopeSelectorPanel.getSelectedFindings());
+        // A new copy each time: an "OK" that fails leaves the dialog open, and the scenario may change
+        EvidenceCase evidence = new EvidenceCase(this.preResolutionEvidence);
+        evidence.addFindings(scopeSelectorPanel.getSelectedFindings());
         probNet.getInferenceOptions().getTemporalOptions().setHorizon(numSlices);
 
 //        /*
@@ -167,10 +169,10 @@ public class TemporalEvolutionDialog extends OkCancelDialog {
         
         if (selectedNode == null) {
             new TraceTemporalEvolutionDialog(getOwner(), probNet,
-                                             preResolutionEvidence, scopeSelectorPanel.getDecisionSelected());
+                                             evidence, scopeSelectorPanel.getDecisionSelected());
         } else { //Temporal evolution of selected node
             TraceTemporalEvolutionDialog dialog = new TraceTemporalEvolutionDialog(getOwner(), selectedNode,
-                                                                                   preResolutionEvidence, scopeSelectorPanel.getDecisionSelected());
+                                                                                   evidence, scopeSelectorPanel.getDecisionSelected());
         }
         
         return super.doOkClickBeforeHide();

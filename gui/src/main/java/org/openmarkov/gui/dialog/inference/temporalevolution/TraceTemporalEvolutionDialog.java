@@ -33,6 +33,7 @@ import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotAllNodesHavePoliciesException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
+import org.openmarkov.core.exception.OpenMarkovException;
 import org.openmarkov.core.exception.UnexpectedInferenceException;
 import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.exception.UnrecoverableException;
@@ -48,7 +49,9 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.gui.configuration.GUIColors;
+import org.openmarkov.core.model.network.CycleSum;
 import org.openmarkov.gui.dialog.common.CommonOptions;
+import org.openmarkov.gui.dialog.common.LongTask;
 import org.openmarkov.gui.dialog.common.OptionDialog;
 import org.openmarkov.gui.dialog.io.OMFileChooser;
 import org.openmarkov.gui.loader.element.ImageLoader;
@@ -107,9 +110,9 @@ import java.util.stream.IntStream;
 
 /**
  * Dialog that shows the temporal evolution of a chance or utility node, or of each decision criterion of a network,
- * in a chart and in a table, conditioned on a decision when one is given. The evaluation runs in another thread with a
- * progress monitor, and the dialog opens when it ends. The user can choose the states or criteria shown and how they
- * are aggregated, and save the chart as a PNG image or the table as an Excel file.
+ * in a chart and in a table, conditioned on a decision when one is given. The evaluation runs with a progress monitor,
+ * and the dialog opens when it ends. The user can choose the states or criteria shown and how they are aggregated, how
+ * the cycles of a utility node are added up, and save the chart as a PNG image or the table as an Excel file.
  *
  * @author myebra
  * @version 2
@@ -277,12 +280,19 @@ public class TraceTemporalEvolutionDialog extends JDialog {
      * Reflect the states, or the criteria, to be displayed
      */
     private boolean[] markedCheckBoxes;
-    
+
     private ProgressMonitor progressMonitor;
-    
+
+    /**
+     * How the values of the cycles of a utility are added up; at first, as the moment of the transitions of the
+     * network says, which is how the cost-effectiveness analysis adds them up
+     */
+    private CycleSum cycleSum;
+
     private TraceTemporalEvolutionDialog(Window owner, ProbNet probNet, Variable decisionSelected) throws NotAllNodesHavePoliciesException {
         super(owner);
         this.originalProbNet = probNet;
+        this.cycleSum = CycleSum.of(probNet.getInferenceOptions().getTemporalOptions().getTransition());
         //error message when there is more than one node without policy
         MIDTemporalEvolution.checkDecision(this.originalProbNet, this.originalProbNet.getNode(decisionSelected));
         this.numSlices = originalProbNet.getInferenceOptions().getTemporalOptions().getHorizon();
@@ -312,36 +322,24 @@ public class TraceTemporalEvolutionDialog extends JDialog {
      * @param decisionSelected conditioning decision, or {@code null}; it is not used when the node is a decision
      *                         without policy
      * @throws NotAllNodesHavePoliciesException if there is a conditioning decision and another decision has no policy
+     * @throws org.openmarkov.core.exception.InferenceStoppedException if the user stops the evaluation
      */
-    public TraceTemporalEvolutionDialog(Window owner, Node node, EvidenceCase evidence, Variable decisionSelected) throws NotAllNodesHavePoliciesException {
+    public TraceTemporalEvolutionDialog(Window owner, Node node, EvidenceCase evidence, Variable decisionSelected) throws OpenMarkovException {
         this(owner, node.getProbNet(), conditioningDecision(node, decisionSelected));
         this.isUtility = node.getNodeType() == NodeType.UTILITY;
-        progressMonitor.setMaximum(numSlices);
-        Thread evaluationThread = new Thread(() -> {
-            try {
-                this.variableOfInterest = node.getVariable();
-//			TemporalEvolution temporalEvolution = new VETemporalEvolution(probNet, node.getVariable());
-                TemporalEvolution temporalEvolution = new MIDTemporalEvolution(originalProbNet, variableOfInterest);
-                temporalEvolution.setPreResolutionEvidence(evidence);
-                temporalEvolution.setDecisionVariable(conditioningDecision(node, decisionSelected));
-                //no discounted or probabilistic elements
-                this.temporalEvolutionResults = temporalEvolution.getTemporalEvolution();
-                this.expandedNetwork = temporalEvolution.getExpandedNetwork();
-                //discounted elements for utility nodes
-                if (isUtility) {
-                    this.temporalEvolutionDiscount = temporalEvolution.getTemporalEvolutionWithDiscount();
-                }
-                initialize(owner);
-            } catch (IncompatibleEvidenceException | NonProjectablePotentialException | ConstraintViolatedException |
-                     CannotNormalizePotentialException | NotEvaluableNetworkException.NotApplicableNetwork |
-                     NotEvaluableNetworkException.VariableIsNotTemporal e) {
-                throw new UnrecoverableException(e);
-            } catch (IndexOutOfBoundsException ignore) {
-                //When pressing "Cancel" in progressMonitor
-            }
-        });
-        evaluationThread.start();
-        progressMonitorThread(evaluationThread).start();
+        this.variableOfInterest = node.getVariable();
+        VETemporalEvolution temporalEvolution = new VETemporalEvolution(originalProbNet, variableOfInterest);
+        temporalEvolution.setPreResolutionEvidence(evidence);
+        temporalEvolution.setDecisionVariable(conditioningDecision(node, decisionSelected));
+        temporalEvolution.getProgress().follow();
+        // The raw value of each cycle: the sum over the cycles and the discounts are applied when they are shown
+        this.temporalEvolutionResults = LongTask.run(owner, stringDatabase.getString(
+                "ProgressMonitor.Message.TemporalEvolution"), temporalEvolution.getProgress(), temporalEvolution::getTemporalEvolution);
+        this.expandedNetwork = temporalEvolution.getExpandedNetwork();
+        if (isUtility) {
+            this.temporalEvolutionDiscount = temporalEvolution.getTemporalEvolutionWithDiscount();
+        }
+        initialize(owner);
     }
     
     /** The evolution of a decision without policy is the one under the optimal strategy, with no decision left. */
@@ -446,7 +444,9 @@ public class TraceTemporalEvolutionDialog extends JDialog {
     }
     
     /**
-     * Selects and prepares the series to be displayed
+     * Selects and prepares the series of a utility, or of the criteria, to be displayed: the value of each cycle, the
+     * curve whose area is added up, or, when the values are cumulative, what each block of cycles contributes as
+     * {@code cycleSum} adds them up
      *
      * @param isDiscounted if true, discounted series are shown
      * @param showUpfront  if true, upfront values are added to time 0
@@ -454,12 +454,11 @@ public class TraceTemporalEvolutionDialog extends JDialog {
      * @return List of {@link XYSeries} ready to be displayed
      */
     private List<XYSeries> displaySeries(boolean isDiscounted, boolean showUpfront) {
-        List<XYSeries> display;
-        if (isDiscounted) {
-            display = new ArrayList<>(arrayXYSeriesDiscount);
-        } else {
-            display = new ArrayList<>(arrayXYSeries);
-        }
+        List<XYSeries> display = (isDiscounted ? arrayXYSeriesDiscount : arrayXYSeries).stream()
+                                                                                       .map(series -> isCumulative ?
+                                                                                               contributions(series) :
+                                                                                               series)
+                                                                                       .collect(Collectors.toList());
         if (showUpfront) {
             for (int seriesNumber = 0; seriesNumber < display.size(); seriesNumber++) {
                 //Cannot change values from arrayXYSeriesDiscount and
@@ -476,13 +475,33 @@ public class TraceTemporalEvolutionDialog extends JDialog {
                                                                                    .doubleValue());
                 xySeriesWithUpfront.add(firstDataItem);
                 display.add(seriesNumber, xySeriesWithUpfront);
-                
+
             }
-            
+
         }
         return display;
     }
-    
+
+    /**
+     * @param valuesOfTheCycles the value of a utility in each cycle; a cycle without a value counts as 0
+     * @return what each block of cycles contributes as {@code cycleSum} adds them up, in the cycle where the block
+     * ends, and 0 in cycle 0; adding them up to a cycle gives the total up to it
+     */
+    private XYSeries contributions(XYSeries valuesOfTheCycles) {
+        double[] values = new double[numSlices + 1];
+        for (int item = 0; item < valuesOfTheCycles.getItemCount(); item++) {
+            values[valuesOfTheCycles.getX(item).intValue()] = valuesOfTheCycles.getY(item).doubleValue();
+        }
+        double[] contributions = cycleSum.contributions(values);
+        XYSeries series = new XYSeries(valuesOfTheCycles.getKey());
+        for (int cycle = 0; cycle < contributions.length; cycle++) {
+            if (!Double.isNaN(contributions[cycle])) {
+                series.add(cycle, contributions[cycle]);
+            }
+        }
+        return series;
+    }
+
     /**
      * Displays in chartPanel the series of the criteria marked in markedCheckBoxes, cumulative or not as
      * {@code isCumulative} says, creating the series the first time.
@@ -1057,7 +1076,47 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         if ((!isByCriterion) && (variableOfInterest.getNumStates() <= 1 || isUtility)) {
             getCheckBoxesPanel().setVisible(false);
         }
+        if (isUtility) {
+            panel.add(getCycleSumPanel(), BorderLayout.PAGE_END);
+        }
         return panel;
+    }
+
+    /**
+     * Panel with a radio button for each way of adding up the values of the cycles; a sum that cannot add up the
+     * cycles of the evolution is disabled and says why.
+     */
+    private JPanel getCycleSumPanel() {
+        JPanel panel = new JPanel();
+        panel.setBorder(new TitledBorder(stringDatabase.getString("TemporalEvolutionResultDialog.CycleSum")));
+        panel.setLayout(new BoxLayout(panel, BoxLayout.PAGE_AXIS));
+        ButtonGroup group = new ButtonGroup();
+        for (CycleSum sum : CycleSum.values()) {
+            JRadioButton button = new JRadioButton(
+                    stringDatabase.getString("TemporalEvolutionResultDialog.CycleSum." + sum.name()), sum == cycleSum);
+            if (!sum.admits(numSlices)) {
+                button.setEnabled(false);
+                button.setToolTipText(stringDatabase.getString("TemporalEvolutionResultDialog.CycleSum." + switch (
+                        sum.getIntervalsPerBlock()) {
+                    case 1 -> "AtLeastOneCycle";
+                    case 2 -> "EvenNumberOfCycles";
+                    default -> "MultipleOf3Cycles";
+                }));
+            }
+            button.addActionListener(e -> cycleSumChanged(sum));
+            group.add(button);
+            panel.add(button);
+        }
+        return panel;
+    }
+
+    /**
+     * Shows the cumulative values added up as {@code sum} says; the instantaneous values, the curve, do not depend on
+     * it. Simpson's rules give a cumulative value only where a block of cycles ends.
+     */
+    private void cycleSumChanged(CycleSum sum) {
+        cycleSum = sum;
+        checkBoxChanged();
     }
     
     /**
@@ -1320,13 +1379,8 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         if (arrayXYSeries == null) {
             createSeries();
         }
-        List<XYSeries> displaySeries;
-        if (isDiscounted) {
-            displaySeries = arrayXYSeriesDiscount;
-        } else {
-            displaySeries = arrayXYSeries;
-        }
-        
+        List<XYSeries> displaySeries = displaySeries(isDiscounted, false);
+
         if (isCumulative) {
             for (int i = 0; i < displaySeries.size(); i++) {
                 String nameOfSerie = (String) displaySeries.get(i).getKey();

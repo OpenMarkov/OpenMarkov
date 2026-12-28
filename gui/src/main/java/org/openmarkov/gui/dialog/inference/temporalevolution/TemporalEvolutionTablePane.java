@@ -225,8 +225,6 @@ public class TemporalEvolutionTablePane extends JScrollPane {
         }
 
 
-        //first slice when variable sequence exists
-        int firstSlice = arrayXYSeries.get(0).getX(0).intValue();
 
 
         NonEditableModel model = new NonEditableModel();
@@ -271,26 +269,19 @@ public class TemporalEvolutionTablePane extends JScrollPane {
 
         }
 
-        //Values
+        //Values, each in the column of its cycle; a cycle without a value shows "-"
         row = 0;
         seriesIndex = 0;
         for (XYSeries xySeries : arrayXYSeries) {
             if (showRow[seriesIndex++]) {
-                columnIndex = firstDataColumn;
-                //Temporal sequence doesn't exist
-                for (int slice = 0; slice < firstSlice; slice++) {
-                    model.setValueAt("-", row, columnIndex++);
+                for (int slice = 0; slice <= timeSlice; slice++) {
+                    model.setValueAt("-", row, firstDataColumn + slice);
                 }
-                //Temporal sequence first value
-                model.setValueAt(xySeries.getY(0), row, columnIndex++);
-                //Temporal sequence rest of values
-                for (int slice = 1; slice < xySeries.getItemCount(); slice++) {
-                    if (isCumulative) {
-                        double previousValue = ((Number) (model.getValueAt(row, columnIndex - 1))).doubleValue();
-                        model.setValueAt(previousValue + xySeries.getY(slice).doubleValue(), row, columnIndex++);
-                    } else {
-                        model.setValueAt(xySeries.getY(slice), row, columnIndex++);
-                    }
+                double accumulated = 0;
+                for (int item = 0; item < xySeries.getItemCount(); item++) {
+                    accumulated += xySeries.getY(item).doubleValue();
+                    model.setValueAt(isCumulative ? accumulated : xySeries.getY(item).doubleValue(), row,
+                                     firstDataColumn + xySeries.getX(item).intValue());
                 }
                 row++;
             }

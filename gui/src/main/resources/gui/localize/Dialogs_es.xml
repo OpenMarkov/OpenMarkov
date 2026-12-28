@@ -22,6 +22,16 @@
             <Upfront value="Incluye desembolso inicial"/>
             <Discount value="Discounted values"/>
         </Display>
+        <CycleSum value="Suma de los ciclos">
+            <RIGHT_RIEMANN_SUM value="Principio del ciclo (suma de Riemann por la derecha)"/>
+            <TRAPEZOIDAL_RULE value="Mitad del ciclo (regla trapezoidal)"/>
+            <LEFT_RIEMANN_SUM value="Final del ciclo (suma de Riemann por la izquierda)"/>
+            <SIMPSONS_ONE_THIRD_RULE value="Regla 1/3 de Simpson"/>
+            <SIMPSONS_THREE_EIGHTHS_RULE value="Regla 3/8 de Simpson"/>
+            <AtLeastOneCycle value="Necesita al menos un ciclo"/>
+            <EvenNumberOfCycles value="Necesita un número par de ciclos"/>
+            <MultipleOf3Cycles value="Necesita un número de ciclos múltiplo de 3"/>
+        </CycleSum>
     </TemporalEvolutionResultDialog>
     <TemporalEvolutionTable>
         <Title value="Tabla"/>
