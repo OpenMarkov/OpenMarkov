@@ -23,6 +23,7 @@ import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmManager;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
 import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
+import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.CasesWithZeroProbabilityException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
@@ -65,6 +66,13 @@ public class LearningManager {
      * Case database
      */
     private final CaseDatabase caseDatabase;
+    
+    /** The constraints of the network before those that are only for learning it. */
+    private final List<PNConstraint> ownConstraints;
+    
+    private List<PNConstraint> constraintsAddedToLearn = List.of();
+    
+    private List<PNConstraint> constraintsRemovedToLearn = List.of();
     
     // Constructor
     
@@ -117,6 +125,12 @@ public class LearningManager {
             }
         }
         checkEachNodeHasATable(algorithm, learnedNet);
+        this.ownConstraints = List.copyOf(learnedNet.getConstraints());
+        if (modelNetUse != null && modelNetUse.isUseModelNet() && modelNetUse.isStartFromModelNet()) {
+            learnedNet.addConstraint(new ModelNetworkConstraint(modelNet, modelNetUse.isLinkAdditionAllowed(),
+                                                                modelNetUse.isLinkRemovalAllowed(),
+                                                                modelNetUse.isLinkInversionAllowed()));
+        }
         
         this.modelNetUse = modelNetUse;
     }
@@ -146,28 +160,40 @@ public class LearningManager {
         
         this.learningAlgorithm = learningAlgorithm;
         learningAlgorithm.init(modelNetUse);
+        List<PNConstraint> constraints = learnedNet.getConstraints();
+        this.constraintsAddedToLearn = constraints.stream().filter(each -> !ownConstraints.contains(each)).toList();
+        this.constraintsRemovedToLearn = ownConstraints.stream().filter(each -> !constraints.contains(each)).toList();
         learningAlgorithm.checkInitialNetwork();
     }
     
     /**
-     * Main method to launch the learning process. Once it is over, the algorithm no longer follows the edits of the
-     * learned network.
+     * Leaves the learned network to the user: the algorithm no longer follows its edits, and its constraints are again
+     * those it would have without having been learned. Undoing the edits of the learning does not bring the others back.
      */
+    public void endLearning() {
+        learningAlgorithm.stopListening();
+        learnedNet.getPNESupport().changeOutsideTheHistory(() -> {
+            learnedNet.removeConstraints(constraintsAddedToLearn);
+            constraintsRemovedToLearn.forEach(learnedNet::addConstraint);
+        });
+    }
+    
+    /** Main method to launch the learning process, which then ends (see {@link #endLearning()}). */
     public void learn() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         try {
             learningAlgorithm.run(modelNetUse);
         } finally {
-            learningAlgorithm.stopListening();
+            endLearning();
         }
     }
     
     /**
-     * Goes on learning from the network as it is, as the «Finish» button of the interactive learning does. Once it
-     * is over, the algorithm no longer follows the edits of the learned network; if it fails, it still does.
+     * Goes on learning from the network as it is, as the «Finish» button of the interactive learning does, and ends
+     * the learning (see {@link #endLearning()}), unless it fails.
      */
     public void learnFromTheCurrentState() throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException, CannotNormalizePotentialException, NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         learningAlgorithm.runFromTheCurrentState();
-        learningAlgorithm.stopListening();
+        endLearning();
     }
     
     /** A step of the learning, such as completing a phase. */
@@ -253,8 +279,7 @@ public class LearningManager {
      * Builds the network to be learned from the model network. If node positions are to be used, it has one chance
      * node per variable of the database, placed where the model network places it. If learning starts from the model
      * network, it is a copy of it, with its own variables and potentials, plus a chance node for each database
-     * variable it lacks, with a {@link ModelNetworkConstraint} that limits the link changes; the database is then
-     * adapted to the variables of that copy.
+     * variable it lacks; the database is then adapted to the variables of that copy.
      *
      * @param algorithm      the learning algorithm
      * @param database       the case database
@@ -301,8 +326,6 @@ public class LearningManager {
                 }
             }
             
-            // ModelNetworkConstraint
-            probNet.addConstraint(new ModelNetworkConstraint(modelNet, modelNetUse.isLinkAdditionAllowed(), modelNetUse.isLinkRemovalAllowed(), modelNetUse.isLinkInversionAllowed()));
             adaptDatabaseToNetwork(database, probNet, algorithm.supportsUnobservedVariables());
         }
         

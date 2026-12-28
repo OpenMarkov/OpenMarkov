@@ -157,6 +157,20 @@ public class PNESupport implements PNEditListener /*extends UndoableEditSupport*
     }
 
     /**
+     * Runs {@code change}, which changes the network without an edit, and leaves it out of the history: undoing or
+     * redoing the edits done before keeps it.
+     */
+    public void changeOutsideTheHistory(Runnable change) {
+        if (!this.withUndo) {
+            change.run();
+            return;
+        }
+        stateNow();
+        change.run();
+        this.lastSnapshot = this.lastSnapshot.takeAgain();
+    }
+
+    /**
      * Returns the state the network has now. If the network has changed without an edit since the last state
      * known, the current history takes that change in ({@link EditsHistory#join}).
      */

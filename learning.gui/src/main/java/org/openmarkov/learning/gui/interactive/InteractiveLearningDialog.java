@@ -396,10 +396,10 @@ public class InteractiveLearningDialog extends JDialog
         }
     }
     
-    /** Closes the dialog: from then on, neither the dialog nor the algorithm follows the edits of the learned network. */
+    /** Closes the dialog and ends the learning: the dialog no longer follows the edits of the learned network. */
     @Override public void dispose() {
         learningManager.getLearnedNet().getPNESupport().removeListener(this);
-        learningManager.getLearningAlgorithm().stopListening();
+        learningManager.endLearning();
         super.dispose();
     }
     
