@@ -19,6 +19,7 @@ import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.CycleLength;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
+import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.UtilityOperations;
 import org.openmarkov.core.model.network.constraint.OnlyAtemporalVariables;
 import org.openmarkov.core.model.network.type.DESNetworkType;
@@ -1054,7 +1055,7 @@ public class InferenceOptionsDialog extends OkCancelDialog {
             }
         }
         boolean hasCycles = isTemporal && !(probNet.getNetworkType() instanceof DESNetworkType);
-        int numSlices = hasCycles ? numberOfCyclesIn(numSlicesTextField) : 0;
+        int numSlices = hasCycles ? numberOfCyclesIn(numSlicesTextField, probNet) : 0;
         
         // One operation, closed even if an edit fails, so that no sub-history is left open
         probNet.getPNESupport().openNewSubEditHistory();
@@ -1101,20 +1102,32 @@ public class InferenceOptionsDialog extends OkCancelDialog {
     }
     
     /**
-     * Returns the number of cycles written in {@code field}.
+     * Returns the number of cycles written in {@code field} to evaluate {@code network}.
      *
-     * @throws UnrecoverableException if it is not a whole number; its cause says it to the user
+     * @throws UnrecoverableException if it is not a whole number, or is less than 1 or than the last cycle that the
+     * network has drawn; its cause says it to the user
      */
     @SuppressWarnings("ThrowInsideCatchBlockWhichIgnoresCaughtException")
-    public static int numberOfCyclesIn(JTextField field) {
+    public static int numberOfCyclesIn(JTextField field, ProbNet network) {
         String written = field.getText().strip();
+        String name = StringDatabase.getUniqueInstance().getString("CostEffectiveness.NumberOfCycles");
+        int cycles;
         try {
-            return Integer.parseInt(written);
+            cycles = Integer.parseInt(written);
         } catch (NumberFormatException e) {
             throw new UnrecoverableException(new InvalidArgumentException(
-                    written, StringDatabase.getUniqueInstance().getString("CostEffectiveness.NumberOfCycles"),
-                    "it must be a whole number, " + Integer.MAX_VALUE + " at most"));
+                    written, name, "it must be a whole number, " + Integer.MAX_VALUE + " at most"));
         }
+        int lastCycleDrawn = network.getVariables().stream().filter(Variable::isTemporal)
+                                    .mapToInt(Variable::getTimeSlice).max().orElse(0);
+        if (cycles < lastCycleDrawn) {
+            throw new UnrecoverableException(new InvalidArgumentException(
+                    written, name, "it must be at least " + lastCycleDrawn + ", the last cycle drawn in the network"));
+        }
+        if (cycles < 1) {
+            throw new UnrecoverableException(new InvalidArgumentException(written, name, "it must be at least 1"));
+        }
+        return cycles;
     }
     
     /**

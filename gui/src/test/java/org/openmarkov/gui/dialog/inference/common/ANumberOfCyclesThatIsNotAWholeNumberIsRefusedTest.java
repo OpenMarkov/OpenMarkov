@@ -43,8 +43,8 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The inference options refuse a number of cycles that is not a whole number: the dialog stays open and the network
- * is left as it was. An OK that fails, for this or for another reason, does not stop the following edits from marking
+ * The inference options refuse a number of cycles that is not a whole number or is less than 1: the dialog stays open
+ * and the network is left as it was. An OK that fails, for this or for another reason, does not stop the following edits from marking
  * the network as modified.
  *
  * @author Manuel Arias
@@ -83,7 +83,7 @@ class ANumberOfCyclesThatIsNotAWholeNumberIsRefusedTest {
     }
 
     @ParameterizedTest(name = "«{0}»")
-    @ValueSource(strings = {"abc", "10.5", ""})
+    @ValueSource(strings = {"abc", "10.5", "", "0", "-3"})
     void theDialogNamesTheFieldAndStaysOpen(String written) throws Exception {
         RuntimeException thrown = pressOkWith(written);
 

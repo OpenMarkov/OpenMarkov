@@ -30,8 +30,8 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The options of the temporal evolution refuse a number of cycles that is not a whole number: the dialog stays open
- * and the network keeps the number it had.
+ * The options of the temporal evolution refuse a number of cycles that is not a whole number or is less than 1: the
+ * dialog stays open and the network keeps the number it had.
  *
  * @author Manuel Arias
  */
@@ -40,7 +40,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TheTemporalEvolutionRefusesANumberOfCyclesThatIsNotAWholeNumberTest {
 
     @ParameterizedTest(name = "«{0}»")
-    @ValueSource(strings = {"abc", "10.5", ""})
+    @ValueSource(strings = {"abc", "10.5", "", "0", "-3"})
     void theDialogNamesTheFieldAndStaysOpen(String written) throws Exception {
         ProbNet network = new PGMXReader().read(getClass().getResource("/MID-decision-in-a-cycle.pgmx")).probNet();
         network.getInferenceOptions().getTemporalOptions().setHorizon(5);

@@ -155,7 +155,7 @@ public class TemporalEvolutionDialog extends OkCancelDialog {
      * and opens the temporal evolution of the node, or of the criteria of the network when there is no node.
      */
     @Override protected boolean doOkClickBeforeHide() throws Exception {
-        numSlices = InferenceOptionsDialog.numberOfCyclesIn(numSlicesTextField);
+        numSlices = InferenceOptionsDialog.numberOfCyclesIn(numSlicesTextField, probNet);
         EvidenceCase evidence = new EvidenceCase(preResolutionEvidence);
         evidence.addFindings(scopeSelectorPanel.getSelectedFindings());
         TemporalOptions options = probNet.getInferenceOptions().getTemporalOptions().clone();
