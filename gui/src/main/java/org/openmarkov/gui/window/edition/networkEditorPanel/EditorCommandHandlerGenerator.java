@@ -30,11 +30,13 @@ import org.openmarkov.gui.bindings.BindingCommandReactor;
 import org.openmarkov.gui.bindings.Bindings;
 import org.openmarkov.gui.dialog.node.NodeTypeInfo;
 import org.openmarkov.gui.exception.NotEnoughMemoryException;
+import org.openmarkov.gui.graphic.SelectionRectangle;
 import org.openmarkov.gui.graphic.VisualElement;
 import org.openmarkov.gui.graphic.VisualLink;
 import org.openmarkov.gui.graphic.VisualNetwork;
 import org.openmarkov.gui.graphic.VisualNode;
 import org.openmarkov.gui.graphic.VisualState;
+import org.openmarkov.gui.inputTracing.GlobalInputTracker;
 import org.openmarkov.gui.loader.element.CursorLoader;
 import org.openmarkov.gui.menutoolbar.menu.ContextualMenu;
 import org.openmarkov.gui.menutoolbar.menu.ContextualMenuFactory;
@@ -100,6 +102,9 @@ public class EditorCommandHandlerGenerator {
                                                                                                                                    .screenToPanel(e.getY()));
                 EditorCommandHandlerGenerator.this.pressPosition.setLocation(EditorCommandHandlerGenerator.this.cursorPosition);
                 EditorCommandHandlerGenerator.this.mouseIgnoredUntilReleased = false;
+                EditorCommandHandlerGenerator.this.pressedToAddToSelection =
+                        Bindings.Network.ADD_ELEMENT_TO_SELECTION.isMet(Binding.MeetCondition.HELD, true)
+                                || Bindings.Network.ADD_ELEMENT_TO_SELECTION_ALTERNATIVE.isMet(Binding.MeetCondition.HELD, true);
             }
             
             @Override
@@ -263,6 +268,9 @@ public class EditorCommandHandlerGenerator {
         };
         
         
+        var rectangleBindings = new BindingCommandGroup.BindingGroup.BindingList(
+                Bindings.Network.SELECTION_RECTANGLE,
+                Bindings.Network.ADD_ELEMENT_TO_SELECTION, Bindings.Network.ADD_ELEMENT_TO_SELECTION_ALTERNATIVE);
         this.bindingReactor = new BindingCommandReactor(
                 BindingCommandGroup.of(Bindings.General.EXIT, Binding.MeetCondition.ON_GAIN, true, InputEvent.class, List.of(BindingCommandGroup.OnEvent.KEY_PRESSED, BindingCommandGroup.OnEvent.MOUSE_WHEEL_MOVED, BindingCommandGroup.OnEvent.MOUSE_RELEASED))
                                    .withAction((_, _) -> {
@@ -277,8 +285,7 @@ public class EditorCommandHandlerGenerator {
                                                        this.networkEditorPanel.getZoomManager()
                                                                               .screenToPanel(lastMousePos.y));
                                                this.networkEditorPanel.getVisualNetwork()
-                                                                      .finishSelectionRectangle(position);
-                                               this.networkEditorPanel.setSelectedAllObjects(false);
+                                                                      .cancelSelectionRectangle(position);
                                                this.setSelectionState(SelectionState.NOTHING);
                                                this.mouseIgnoredUntilReleased = true;
                                            }
@@ -350,34 +357,41 @@ public class EditorCommandHandlerGenerator {
                                                               .setSelectionOfElement(selectedElement, !isSelected);
                                    }),
                 
-                BindingCommandGroup.of(Bindings.Network.SELECTION_RECTANGLE, Binding.MeetCondition.HELD, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_MOVED, BindingCommandGroup.OnEvent.MOUSE_DRAGGED))
+                BindingCommandGroup.of(rectangleBindings, Binding.MeetCondition.HELD, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_MOVED, BindingCommandGroup.OnEvent.MOUSE_DRAGGED))
                                    .processIf((_, _) -> networkEditorPanel.getBaseTool() == NetworkEditorPanel.BaseTool.SELECTION && this.selectionState == SelectionState.NOTHING &&
+                                           (this.pressedToAddToSelection || Bindings.Network.SELECTION_RECTANGLE.isMet(Binding.MeetCondition.HELD, true)) &&
                                            !this.mouseIgnoredUntilReleased && this.visualNetwork.getElementInPosition(this.pressPosition, this.graphics) == null)
                                    .withAction((_, _) -> {
                                        this.networkEditorPanel.requestFocusInWindow();
-                                       this.visualNetwork.setSelectedAllObjects(false);
-                                       this.visualNetwork.startSelectionRectangle(this.pressPosition);
+                                       if (!this.pressedToAddToSelection) {
+                                           this.visualNetwork.setSelectedAllObjects(false);
+                                       }
+                                       this.visualNetwork.startSelectionRectangle(this.pressPosition, this.pressedToAddToSelection);
                                        this.visualNetwork.updateSelectionRectangle(this.cursorPosition.x - this.pressPosition.x,
                                                                                    this.cursorPosition.y - this.pressPosition.y, this.graphics);
                                        this.setSelectionState(SelectionState.SELECTING);
                                    }),
                 
-                BindingCommandGroup.of(Bindings.Network.SELECTION_RECTANGLE, Binding.MeetCondition.HELD, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_MOVED, BindingCommandGroup.OnEvent.MOUSE_DRAGGED))
+                BindingCommandGroup.of(rectangleBindings, Binding.MeetCondition.HELD, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_MOVED, BindingCommandGroup.OnEvent.MOUSE_DRAGGED))
                                    .processIf((_, _) -> networkEditorPanel.getBaseTool() == NetworkEditorPanel.BaseTool.SELECTION && this.selectionState == SelectionState.SELECTING)
-                                   .withAction((_, _) -> this.networkEditorPanel.getVisualNetwork()
-                                                                                .updateSelectionRectangle(this.diffX, this.diffY, this.graphics)),
+                                   .withAction((_, _) -> {
+                                       SelectionRectangle rectangle = this.visualNetwork.getSelection();
+                                       this.visualNetwork.updateSelectionRectangle(this.cursorPosition.x - this.pressPosition.x - rectangle.getWidth(),
+                                                                                   this.cursorPosition.y - this.pressPosition.y - rectangle.getHeight(), this.graphics);
+                                   }),
                 
                 BindingCommandGroup.of(Bindings.Network.SELECTION_RECTANGLE, Binding.MeetCondition.ON_LOSE, false, InputEvent.class, BindingCommandGroup.OnEvent.ALL)
                                    .processIf((_, _) -> {
-                                       return networkEditorPanel.getBaseTool() == NetworkEditorPanel.BaseTool.SELECTION && this.selectionState == SelectionState.SELECTING;
+                                       return networkEditorPanel.getBaseTool() == NetworkEditorPanel.BaseTool.SELECTION && this.selectionState == SelectionState.SELECTING
+                                               && !this.pressedToAddToSelection;
                                    })
-                                   .withAction((_, _) -> {
-                                       Point2D.Double position = new Point2D.Double(
-                                               this.networkEditorPanel.getZoomManager().screenToPanel(lastMousePos.x),
-                                               this.networkEditorPanel.getZoomManager().screenToPanel(lastMousePos.y));
-                                       this.networkEditorPanel.getVisualNetwork().finishSelectionRectangle(position);
-                                       this.setSelectionState(SelectionState.NOTHING);
-                                   }),
+                                   .withAction((_, _) -> this.finishSelectionRectangle()),
+                
+                // The rectangle that adds to the selection goes on until the mouse is released, whatever the keys
+                BindingCommandGroup.of(Bindings.Network.SELECTION_RECTANGLE, Binding.MeetCondition.NOT_PRESENT, false, InputEvent.class, BindingCommandGroup.OnEvent.ALL)
+                                   .processIf((_, _) -> this.selectionState == SelectionState.SELECTING && this.pressedToAddToSelection
+                                           && GlobalInputTracker.getHeldMouseButtons().isEmpty())
+                                   .withAction((_, _) -> this.finishSelectionRectangle()),
                 
                 BindingCommandGroup.of(Bindings.Network.CREATE_NEW_NODE_IN_NODE_CREATION, Binding.MeetCondition.ON_GAIN, true, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_PRESSED))
                                    .processIf((_, _) -> this.selectionState == SelectionState.NOTHING
@@ -730,6 +744,14 @@ public class EditorCommandHandlerGenerator {
         );
     }
     
+    private void finishSelectionRectangle() {
+        Point2D.Double position = new Point2D.Double(
+                this.networkEditorPanel.getZoomManager().screenToPanel(lastMousePos.x),
+                this.networkEditorPanel.getZoomManager().screenToPanel(lastMousePos.y));
+        this.visualNetwork.finishSelectionRectangle(position);
+        this.setSelectionState(SelectionState.NOTHING);
+    }
+    
     private void requestPropertiesAfterCreateNode(VisualNode visualNode) {
         try {
             boolean userAcceptedChanges = this.networkEditorPanel.changeNodeProperties(visualNode, true);
@@ -812,6 +834,9 @@ public class EditorCommandHandlerGenerator {
     
     /** Whether Escape cancelled a band or a drag whose mouse button has not been released yet. */
     private boolean mouseIgnoredUntilReleased;
+    
+    /** Whether the mouse button was last pressed with the keys of «Add to selection». */
+    private boolean pressedToAddToSelection;
     
     /**
      * Object that creates the contextual menus.

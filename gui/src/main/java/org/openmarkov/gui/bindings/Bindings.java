@@ -153,6 +153,8 @@ public class Bindings {
                             "Add to selection",
                             """
                                     Adds the element to the selection. If it was already present, it removes it.
+                                    
+                                    If you start on an empty place and drag, it adds all elements within the rectangle.
                                     """,
                             "Network editor",
                             "General",
@@ -167,6 +169,8 @@ public class Bindings {
                             "Add to selection",
                             """
                                     Adds the element to the selection. If it was already present, it removes it.
+                                    
+                                    If you start on an empty place and drag, it adds all elements within the rectangle.
                                     """,
                             "Network editor",
                             "General",

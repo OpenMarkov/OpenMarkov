@@ -74,6 +74,9 @@ public class VisualNetwork implements PNEditListener {
      */
     private final LinkedHashSet<VisualElement> selectedElements = new LinkedHashSet<>();
     
+    /** What was selected before the selection rectangle in course, when it adds to it; empty otherwise. */
+    private final LinkedHashSet<VisualElement> selectedBeforeRectangle = new LinkedHashSet<>();
+    
     
     record NewLinkInfo(VisualArrow arrow, VisualNode source) {
     }
@@ -216,6 +219,8 @@ public class VisualNetwork implements PNEditListener {
         }
         this.selectedElements.removeAll(removedNodes);
         this.selectedElements.removeAll(vLinksToDelete);
+        this.selectedBeforeRectangle.removeAll(removedNodes);
+        this.selectedBeforeRectangle.removeAll(vLinksToDelete);
     }
     
     /**
@@ -577,16 +582,16 @@ public class VisualNetwork implements PNEditListener {
     
     /**
      * Selects the nodes and links that are inside the selection rectangle and deselects
-     * the ones that are outside. The links between two selected nodes are selected too.
+     * the ones that are outside, except those that the rectangle adds to. The links between
+     * two selected nodes are selected too, unless both were selected before the rectangle.
      *
      * @param selection object that manages the selection.
      * @param g         graphics where the network is painted.
      */
     private void selectElementsInsideSelection(SelectionRectangle selection, Graphics2D g) {
-        setSelectedAllNodes(false);
-        setSelectedAllLinks(false);
+        selectOnlyWhatWasBeforeRectangle();
         // Select nodes
-        ArrayList<VisualNode> selectedVisualNodes = new ArrayList<VisualNode>();
+        List<VisualNode> selectedVisualNodes = getSelectedNodes();
         for (VisualNode node : this.visualNodes) {
             if (selection.containsNode(node, g)) {
                 setSelectionOfElement(node, true);
@@ -601,8 +606,16 @@ public class VisualNetwork implements PNEditListener {
         }
         // Select links of nodes
         for (VisualLink selectedLink : getLinksOfNodes(selectedVisualNodes, true)) {
-            setSelectionOfElement(selectedLink, true);
+            if (!this.selectedBeforeRectangle.contains(selectedLink.getSourceNode())
+                    || !this.selectedBeforeRectangle.contains(selectedLink.getDestinationNode())) {
+                setSelectionOfElement(selectedLink, true);
+            }
         }
+    }
+    
+    private void selectOnlyWhatWasBeforeRectangle() {
+        setSelectedAllObjects(false);
+        this.selectedBeforeRectangle.forEach(element -> setSelectionOfElement(element, true));
     }
     
     /**
@@ -1048,8 +1061,21 @@ public class VisualNetwork implements PNEditListener {
     
     
     public void startSelectionRectangle(Point2D.Double position) {
+        startSelectionRectangle(position, false);
+    }
+    
+    /**
+     * Starts a selection rectangle.
+     *
+     * @param addsToSelection if true, what is selected now stays selected, and the rectangle adds to it
+     */
+    public void startSelectionRectangle(Point2D.Double position, boolean addsToSelection) {
         this.selection = new SelectionRectangle();
         this.selection.initSelection(position, 0, 0);
+        this.selectedBeforeRectangle.clear();
+        if (addsToSelection) {
+            this.selectedBeforeRectangle.addAll(this.selectedElements);
+        }
     }
     
     /**
@@ -1058,11 +1084,21 @@ public class VisualNetwork implements PNEditListener {
      */
     public void finishSelectionRectangle(Point2D.Double position) {
         this.selection.clearSelectionSquare();
+        this.selectedBeforeRectangle.clear();
+    }
+    
+    /**
+     * Finishes the selection rectangle and leaves selected only what was selected before it, if it added to it, or
+     * nothing.
+     */
+    public void cancelSelectionRectangle(Point2D.Double position) {
+        selectOnlyWhatWasBeforeRectangle();
+        finishSelectionRectangle(position);
     }
     
     /**
      * Grows the selection rectangle by the given amounts and selects exactly the nodes and links inside
-     * it, together with the links between two selected nodes.
+     * it and those that it adds to, together with the links between two selected nodes.
      */
     public void updateSelectionRectangle(double diffX, double diffY, Graphics2D g) {
         this.selection.setSize(this.selection.getWidth() + diffX, this.selection.getHeight() + diffY);
