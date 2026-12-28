@@ -266,20 +266,14 @@ public class ExactDistrPotential extends Potential
     /**
      * In a discrete-event simulation network, returns true if the variable of {@code node} is
      * numeric and none of {@code variables} is an event. In any other network, returns true if the
-     * node is not a chance node, its variable is numeric, or some parent is numeric.
+     * node is not a chance node or its variable is numeric.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
         //11/01/2023 FIXME Provisional; validate for DESnets
         if ((node.getProbNet().getNetworkType() instanceof DESNetworkType)){
             return !variables.stream().anyMatch(variable -> variable.getVariableType()==VariableType.EVENT) && node.getVariable().getVariableType() == VariableType.NUMERIC;
         }
-        if (node.getNodeType() != NodeType.CHANCE) {
-            return true;
-        }
-        if (node.getVariable().getVariableType() == VariableType.NUMERIC) {
-            return true;
-        }
-        return variables.stream().skip(1).anyMatch(parent -> parent.getVariableType() == VariableType.NUMERIC);
+        return node.getNodeType() != NodeType.CHANCE || node.getVariable().getVariableType() == VariableType.NUMERIC;
     }
     
     
