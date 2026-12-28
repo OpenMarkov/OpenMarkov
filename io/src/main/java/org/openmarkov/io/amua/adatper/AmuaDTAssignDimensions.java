@@ -18,15 +18,17 @@ import java.util.Objects;
 public class AmuaDTAssignDimensions {
 
     /**
-     * Creates an AmuaDTDimensions instance based on the provided criteria, tree type, and root node.
+     * Creates an AmuaDTDimensions instance based on the provided criteria, tree type, and root node. The criteria of
+     * cost are a single dimension, because each node of the tree has the sum of them.
      *
      * @param criteria list of decision criteria associated with the tree
+     * @param mainUnit unit of the total cost, if the network has several criteria of cost
      * @param amuaModel type of AMUA tree (UNICRITERIA or COST_EFFECTIVENESS)
      * @param tree root node of the decision tree
      * @return fully populated AmuaDTDimensions instance
      * @throws IllegalStateException if required criteria are missing or type is unsupported
      */
-    public AmuaDTDimensions assignDimensions(List<Criterion> criteria, AmuaModel amuaModel, AmuaDTNode<?> tree) {
+    public AmuaDTDimensions assignDimensions(List<Criterion> criteria, String mainUnit, AmuaModel amuaModel, AmuaDTNode<?> tree) {
 
         Objects.requireNonNull(tree, "tree cannot be null");
 
@@ -41,15 +43,13 @@ public class AmuaDTAssignDimensions {
         switch (amuaModel) {
 
             case COST_EFFECTIVENESS_DT:
-                for (int i = 0; i < criteria.size(); i++) {
-                    Criterion c = criteria.get(i);
-                    String symbol = Objects.requireNonNullElse(c.getCriterionUnit(), "");
-                    dimensions.add(new AmuaDimensionInfo(c.getCriterionName(), symbol, DEFAULT_DECIMALS));
-
-                    if (c.getCECriterion() == Criterion.CECriterion.Cost) {
-                        costDim = i;
+                for (Criterion c : criteria) {
+                    if (c.getCECriterion() == Criterion.CECriterion.Cost && costDim == -1) {
+                        costDim = dimensions.size();
+                        dimensions.add(costDimension(criteria, mainUnit));
                     } else if (c.getCECriterion() == Criterion.CECriterion.Effectiveness) {
-                        effectDim = i;
+                        effectDim = dimensions.size();
+                        dimensions.add(dimensionOf(c));
                     }
                 }
 
@@ -87,6 +87,29 @@ public class AmuaDTAssignDimensions {
                 WTP,
                 extendedDim
         );
+    }
+
+
+    /**
+     * The dimension of the only criterion of cost or, if there are several, that of their sum: «Cost», in the main unit
+     * if some of them has it, and otherwise in that of the first one.
+     */
+    private static AmuaDimensionInfo costDimension(List<Criterion> criteria, String mainUnit) {
+        List<Criterion> costs = criteria.stream()
+                                        .filter(criterion -> criterion.getCECriterion() == Criterion.CECriterion.Cost)
+                                        .toList();
+        Criterion first = costs.getFirst();
+        if (costs.size() == 1) {
+            return dimensionOf(first);
+        }
+        boolean isAUnitOfCost = costs.stream().anyMatch(cost -> Objects.equals(cost.getCriterionUnit(), mainUnit));
+        String unit = isAUnitOfCost ? mainUnit : Objects.requireNonNullElse(first.getCriterionUnit(), "");
+        return new AmuaDimensionInfo(Criterion.CECriterion.Cost.name(), unit, DEFAULT_DECIMALS);
+    }
+
+    private static AmuaDimensionInfo dimensionOf(Criterion criterion) {
+        return new AmuaDimensionInfo(criterion.getCriterionName(),
+                                     Objects.requireNonNullElse(criterion.getCriterionUnit(), ""), DEFAULT_DECIMALS);
     }
 
 

@@ -23,6 +23,7 @@ public class AmuaExporter {
     private AmuaModel amuaModel;
     private AmuaDTNode<?> amuaTreeNode;
     private AmuaDTDimensions amuaDimInfo;
+    private final String mainUnit;
 
     private boolean isValidDT;
     private boolean hasBeenValidatedDT;
@@ -48,6 +49,7 @@ public class AmuaExporter {
 
         this.treeNode = treeNode;
         this.criteria = probNet.getDecisionCriteria();
+        this.mainUnit = probNet.getInferenceOptions().getMultiCriteriaOptions().getMainUnit();
 
     }
 
@@ -89,7 +91,7 @@ public class AmuaExporter {
             amuaTreeNode = converter.convertToAmuaTree(treeNode);
 
             AmuaDTAssignDimensions dimAssigner = new AmuaDTAssignDimensions();
-            amuaDimInfo = dimAssigner.assignDimensions(criteria, amuaModel, amuaTreeNode);
+            amuaDimInfo = dimAssigner.assignDimensions(criteria, mainUnit, amuaModel, amuaTreeNode);
 
             hasBeenValidatedDT = true;
             isValidDT = true;

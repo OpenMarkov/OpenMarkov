@@ -31,20 +31,20 @@ public class AmuaDTAssignDimensionsTest {
     void ceMissingCriterionThrows() {
         List<Criterion> wrongCriteria = List.of(new Criterion("Effectiveness", "QALY"));
         AmuaDTAssignDimensions dimAssign = new AmuaDTAssignDimensions();
-        assertThrows(IllegalStateException.class, () -> dimAssign.assignDimensions(wrongCriteria, AmuaModel.COST_EFFECTIVENESS_DT, amuaDTCENode));
+        assertThrows(IllegalStateException.class, () -> dimAssign.assignDimensions(wrongCriteria, "€", AmuaModel.COST_EFFECTIVENESS_DT, amuaDTCENode));
     }
 
     @Test
     void decisionNodeNotFoundThrows() {
         AmuaDTAssignDimensions dimAssign = new AmuaDTAssignDimensions();
         AmuaDTCENode nodeWithoutDecision = new AmuaDTCENode();
-        assertThrows(IllegalArgumentException.class, () -> dimAssign.assignDimensions(criteria, AmuaModel.COST_EFFECTIVENESS_DT, nodeWithoutDecision));
+        assertThrows(IllegalArgumentException.class, () -> dimAssign.assignDimensions(criteria, "€", AmuaModel.COST_EFFECTIVENESS_DT, nodeWithoutDecision));
     }
 
     @Test
     void unsupportedModelThrows() {
         AmuaDTAssignDimensions dimAssign = new AmuaDTAssignDimensions();
-        assertThrows(NullPointerException.class, () -> dimAssign.assignDimensions(criteria, null, amuaDTCENode));
+        assertThrows(NullPointerException.class, () -> dimAssign.assignDimensions(criteria, "€", null, amuaDTCENode));
     }
 
     @Test
@@ -88,7 +88,7 @@ public class AmuaDTAssignDimensionsTest {
     @Test
     void assignDimensionsUnicriteriaTest() {
         AmuaDTAssignDimensions dimAsssign = new AmuaDTAssignDimensions();
-        AmuaDTDimensions result = dimAsssign.assignDimensions(criteria, AmuaModel.UNICRITERIA_DT, amuaUnicriteriaNode);
+        AmuaDTDimensions result = dimAsssign.assignDimensions(criteria, "€", AmuaModel.UNICRITERIA_DT, amuaUnicriteriaNode);
 
         assertEquals(unicriteriaDimensions.get(0).getName(), result.getDimensions().get(0).getName());
         assertEquals(unicriteriaDimensions.get(0).getSymbols(), result.getDimensions().get(0).getSymbols());
@@ -105,7 +105,7 @@ public class AmuaDTAssignDimensionsTest {
     @Test
     void assignDimensionsCETest() {
         AmuaDTAssignDimensions dimAsssign = new AmuaDTAssignDimensions();
-        AmuaDTDimensions result = dimAsssign.assignDimensions(criteria, AmuaModel.COST_EFFECTIVENESS_DT, amuaDTCENode);
+        AmuaDTDimensions result = dimAsssign.assignDimensions(criteria, "€", AmuaModel.COST_EFFECTIVENESS_DT, amuaDTCENode);
 
         for (int i = 0; i < criteria.size(); i++) {
             assertEquals(ceDimensions.get(i).getName(), result.getDimensions().get(i).getName());
@@ -119,6 +119,30 @@ public class AmuaDTAssignDimensionsTest {
         assertEquals(0, result.getExtendedDim());
         assertNotNull(result.getBaseScenario());
         assertEquals(defaultWTP, result.getWTP());
+    }
+
+    @Test
+    void severalCostsAreOneDimensionInTheMainUnit() {
+        assertCostDimension("€", "€", "$", "€");
+        assertCostDimension("$", "QALY", "$", "€");
+    }
+
+    /** The dimension of cost of a network with an effectiveness and criteria of cost in {@code units}. */
+    private void assertCostDimension(String expectedUnit, String mainUnit, String... units) {
+        List<Criterion> severalCosts = new ArrayList<>(List.of(criteria.get(1)));
+        for (String unit : units) {
+            Criterion cost = new Criterion("Cost in " + unit, unit);
+            cost.setCECriterion(Criterion.CECriterion.Cost);
+            severalCosts.add(cost);
+        }
+
+        AmuaDTDimensions result = new AmuaDTAssignDimensions()
+                .assignDimensions(severalCosts, mainUnit, AmuaModel.COST_EFFECTIVENESS_DT, amuaDTCENode);
+
+        assertEquals(List.of("Effectiveness", "Cost"), result.getDimensions().stream().map(AmuaDimensionInfo::getName).toList());
+        assertEquals(expectedUnit, result.getDimensions().get(1).getSymbols());
+        assertEquals(1, result.getCostDim());
+        assertEquals(0, result.getEffectDim());
     }
 
     private void configCriteriaList(){

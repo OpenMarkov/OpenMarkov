@@ -51,7 +51,7 @@ public class AmuaDTValidatorTest {
     void exceptionForOverloadedCriterion() {
         AmuaDTValidator validator = new AmuaDTValidator(getOverloadedCriteria());
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> validator.determineAmuaDTType(ceaRoot));
-        assertTrue(exception.getMessage().endsWith("its criteria are: Cost (Cost), Effectiveness (Effectiveness), anotherCriterion (Cost)."), exception.getMessage());
+        assertTrue(exception.getMessage().endsWith("its criteria are: Cost (Cost), Effectiveness (Effectiveness), anotherCriterion (Effectiveness)."), exception.getMessage());
     }
 
     @Test
@@ -303,6 +303,7 @@ public class AmuaDTValidatorTest {
         Criterion eff = new Criterion("Effectiveness", "units");
         eff.setCECriterion(Criterion.CECriterion.Effectiveness);
         Criterion extra = new Criterion("anotherCriterion", "units");
+        extra.setCECriterion(Criterion.CECriterion.Effectiveness);
         return List.of(cost, eff, extra);
     }
 }

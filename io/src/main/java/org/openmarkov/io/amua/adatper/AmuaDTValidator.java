@@ -4,7 +4,6 @@ import org.openmarkov.core.model.network.*;
 import org.openmarkov.core.model.decisiontree.*;
 import org.openmarkov.io.amua.model.AmuaModel;
 
-import java.util.EnumSet;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -44,7 +43,7 @@ public class AmuaDTValidator {
         boolean hasCE = hasCECriteria();
         if (!hasCE && treeNode.getEvaluationType() == EvaluationType.CE) {
             throw new IllegalStateException("A cost-effectiveness tree is exported to Amua only if the network has one "
-                                            + "criterion of cost and one of effectiveness, and its criteria are: "
+                                            + "criterion of effectiveness and the others are of cost, and its criteria are: "
                                             + criteriaAndTypes() + ".");
         }
 
@@ -180,13 +179,12 @@ public class AmuaDTValidator {
     /**
      * Checks whether the criteria correspond to a Cost-Effectiveness (CEA) analysis.
      *
-     * @return true if there are exactly two criteria: Cost and Effectiveness
+     * @return true if there are one criterion of effectiveness and one or more of cost, and no other
      */
     private boolean hasCECriteria(){
-        if (criteria.size() != 2) return false;
-        EnumSet<Criterion.CECriterion> types = EnumSet.noneOf(Criterion.CECriterion.class);
-        for (Criterion c : criteria) types.add(c.getCECriterion());
-        return types.contains(Criterion.CECriterion.Cost) && types.contains(Criterion.CECriterion.Effectiveness);
+        long costs = criteria.stream().filter(c -> c.getCECriterion() == Criterion.CECriterion.Cost).count();
+        long effectivenesses = criteria.stream().filter(c -> c.getCECriterion() == Criterion.CECriterion.Effectiveness).count();
+        return costs >= 1 && effectivenesses == 1 && costs + effectivenesses == criteria.size();
     }
 
 

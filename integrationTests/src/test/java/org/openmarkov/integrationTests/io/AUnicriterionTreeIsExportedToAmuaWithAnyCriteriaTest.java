@@ -26,6 +26,7 @@ import org.openmarkov.io.probmodel.reader.PGMXReader;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -37,7 +38,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * The decision tree of a network evaluated in one criterion has one number in each node, so it is exported to Amua
- * whatever the criteria of the network are. In cost-effectiveness, the message names the criteria.
+ * whatever the criteria of the network are. In cost-effectiveness each node has the sum of the costs, which is exported
+ * as one cost; with two criteria of effectiveness it is refused, and the message names the criteria.
  *
  * @author Manuel Arias
  */
@@ -63,11 +65,34 @@ class AUnicriterionTreeIsExportedToAmuaWithAnyCriteriaTest {
         assertEquals(Set.of(0.0, 10.0, 1.2, 20_509.9, 20_504.0, 70_909.3, 70_906.5), payoffs);
     }
 
-    @Test void inCostEffectivenessTheMessageNamesTheCriteria() throws Exception {
+    @Test void inCostEffectivenessSeveralCostsAreExportedAsTheirSum() throws Exception {
         ProbNet net = withFollowUpCost(networkEvaluatedIn(MulticriteriaOptions.Type.COST_EFFECTIVENESS));
 
+        String file = exported(net);
+
+        assertEquals(List.of("Cost", "Effectiveness"), textsOf("dimNames", file));
+        assertEquals(net.getDecisionCriteria().getFirst().getCriterionUnit(), textsOf("dimSymbols", file).getFirst());
+        List<String> payoffs = textsOf("payoff", file);
+        Set<List<String>> costsAndEffectivenesses = new HashSet<>();
+        for (int i = 0; i < payoffs.size(); i += 2) {
+            costsAndEffectivenesses.add(payoffs.subList(i, i + 2));
+        }
+        costsAndEffectivenesses.remove(List.of("0", "0"));
+        assertEquals(Set.of(List.of("0", "10"), List.of("0", "1.2"), List.of("20500", "9.9"), List.of("20500", "4"),
+                            List.of("70900", "9.3"), List.of("70900", "6.5")), costsAndEffectivenesses);
+    }
+
+    @Test void inCostEffectivenessTheMessageNamesTheCriteria() throws Exception {
+        ProbNet net = withFollowUpCost(networkEvaluatedIn(MulticriteriaOptions.Type.COST_EFFECTIVENESS));
+        net.getDecisionCriteria().getLast().setCECriterion(Criterion.CECriterion.Effectiveness);
+
         String refusal = assertThrows(IllegalStateException.class, () -> exported(net)).getMessage();
-        assertTrue(refusal.contains("Follow-up cost (Cost)"), refusal);
+        assertTrue(refusal.contains("Follow-up cost (Effectiveness)"), refusal);
+    }
+
+    private static List<String> textsOf(String tag, String file) {
+        return Pattern.compile("<" + tag + ">(.*?)</" + tag + ">").matcher(file).results()
+                      .map(result -> result.group(1)).toList();
     }
 
     /** Its tree begins with its only decision, «Therapy», with three options. */
