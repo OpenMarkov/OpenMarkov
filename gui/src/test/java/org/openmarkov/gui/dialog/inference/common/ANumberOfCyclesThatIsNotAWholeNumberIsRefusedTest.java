@@ -122,6 +122,8 @@ class ANumberOfCyclesThatIsNotAWholeNumberIsRefusedTest {
             }
         };
         network.getPNESupport().addListener(refusal);
+        // The dialog holds another discount, so OK changes the criteria
+        network.getDecisionCriteria().getFirst().setDiscount(0.5);
         assertInstanceOf(IllegalStateException.class, pressOkWith("12"));
         network.getPNESupport().removeListener(refusal);
 

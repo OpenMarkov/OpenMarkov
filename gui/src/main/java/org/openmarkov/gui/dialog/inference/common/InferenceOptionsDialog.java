@@ -149,6 +149,8 @@ public class InferenceOptionsDialog extends OkCancelDialog {
      * Boolean attribute that indicates if the probnet is temporal or not
      */
     private final boolean isTemporal;
+    /** The multicriteria options as the dialog proposes them on opening, with the type of the analysis asked for. */
+    private MulticriteriaOptions proposedOptions;
     /**
      * Boolean attribute that indicates if the probnet have multicriteria
      */
@@ -318,6 +320,8 @@ public class InferenceOptionsDialog extends OkCancelDialog {
                 multicriteriaOptions.setCeOptionsShowed(true);
             }
         }
+        
+        proposedOptions = multicriteriaOptions.clone();
         
         this.pack();
         this.setResizable(false);
@@ -1038,7 +1042,7 @@ public class InferenceOptionsDialog extends OkCancelDialog {
     
     /**
      * Applies the options to the network: the criteria, the multicriteria and the temporal options through edits, only
-     * when they have changed; the Monte Carlo options directly.
+     * when the user has changed them; the Monte Carlo options, and what the dialog itself proposes, directly.
      */
     @Override protected boolean doOkClickBeforeHide() throws Exception {
         super.doOkClickBeforeHide();
@@ -1057,6 +1061,10 @@ public class InferenceOptionsDialog extends OkCancelDialog {
         boolean hasCycles = isTemporal && !(probNet.getNetworkType() instanceof DESNetworkType);
         int numSlices = hasCycles ? numberOfCyclesIn(numSlicesTextField, probNet) : 0;
         
+        if (isMulticriteria && !ReflectionEquality.areEquals(probNet.getInferenceOptions().getMultiCriteriaOptions(), proposedOptions)) {
+            probNet.getPNESupport().changeOutsideTheHistory(
+                    () -> probNet.getInferenceOptions().setMultiCriteriaOptions(proposedOptions.clone()));
+        }
         // One operation, closed even if an edit fails, so that no sub-history is left open
         probNet.getPNESupport().openNewSubEditHistory();
         boolean done = false;
