@@ -9,6 +9,7 @@ package org.openmarkov.gui.desnets;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.DisabledIf;
+import org.openmarkov.core.expression.VariableExpression;
 import org.openmarkov.core.model.network.Criterion;
 import org.openmarkov.core.model.network.EqualCriterion;
 import org.openmarkov.core.model.network.NodeType;
@@ -17,9 +18,9 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
+import org.openmarkov.core.model.network.potential.FunctionPotential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
-import org.openmarkov.core.model.network.potential.WeibullHazardPotential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
@@ -68,12 +69,13 @@ class ASimulationThatCannotGoOnNamesTheNodeTest {
     }
 
     @Test void aRelationThatFailsStopsTheSimulation() throws Exception {
-        network.getNode(onset).setPotential(new WeibullHazardPotential(new ArrayList<>(List.of(onset)), ROLE));
+        network.getNode(onset).setPotential(new FunctionPotential(new ArrayList<>(List.of(onset)), ROLE,
+                                                                  new VariableExpression(List.of(), "{Rate} + 1")));
 
         RelationFailedInTheSimulation stop = assertThrows(RelationFailedInTheSimulation.class, this::simulate);
 
         assertTrue(stop.toString().startsWith("The simulation has stopped because the relation of Onset cannot give a "
-                                              + "value: This potential has no time variable"), stop.toString());
+                                              + "value: "), stop.toString());
     }
 
     @Test void theLeavesOfATreeAreCheckedBeforeSimulating() throws Exception {

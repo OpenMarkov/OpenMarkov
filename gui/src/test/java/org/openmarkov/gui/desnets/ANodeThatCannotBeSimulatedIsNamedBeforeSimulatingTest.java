@@ -22,9 +22,11 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.IndicatorPotential;
+import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.TransitionTablePotential;
+import org.openmarkov.core.model.network.potential.WeibullHazardPotential;
 import org.openmarkov.core.model.network.type.DESNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.inference.DES.exception.ChanceNodeCannotBeDiscretized;
@@ -42,7 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 /**
  * Before simulating, every chance node, event and utility of the network is checked, and a node that the simulation
  * cannot use stops it with a message that names the node: one with the uniform relation, with a table that has an event
- * among its parents, or divided into intervals. The network: «Onset» happens at year 3 and makes «Ill» pass to «yes»;
+ * among its parents, with a hazard, or divided into intervals. The network: «Onset» happens at year 3 and makes «Ill» pass to «yes»;
  * the utility «QALY» is 1.0 if «Ill» is «no» and 0.6 if it is «yes».
  *
  * @author Manuel Arias
@@ -102,6 +104,21 @@ class ANodeThatCannotBeSimulatedIsNamedBeforeSimulatingTest {
 
         RelationCannotBeSimulated thrown = assertThrows(RelationCannotBeSimulated.class, () -> new DESInference(probNet));
         assertTrue(message(thrown).startsWith("The relation of QALY is «Uniform»"), message(thrown));
+    }
+
+    /** A hazard says whether something happens in a cycle, not when, whatever the node: it may come from a file. */
+    @Test void aHazardIsNamed() {
+        for (Variable variable : List.of(onset, qaly)) {
+            Potential before = probNet.getNode(variable).getPotential();
+            probNet.getNode(variable).setPotential(
+                    new WeibullHazardPotential(new ArrayList<>(List.of(variable)), before.getPotentialRole()));
+
+            RelationCannotBeSimulated thrown = assertThrows(RelationCannotBeSimulated.class,
+                                                            () -> new DESInference(probNet));
+            assertTrue(message(thrown).startsWith("The relation of " + variable.getName() + " is «Hazard (Weibull)»"),
+                       message(thrown));
+            probNet.getNode(variable).setPotential(before);
+        }
     }
 
     /**

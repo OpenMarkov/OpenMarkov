@@ -36,7 +36,7 @@ import java.util.Map;
  * parameterized by a shape parameter (gamma) and covariates. Used in cost-effectiveness
  * and temporal Bayesian network models.
  */
-public class WeibullHazardPotential extends GLMPotential implements DESSimulablePotential {
+public class WeibullHazardPotential extends GLMPotential {
     
     protected static final VariableExpression[] MANDATORY_COVARIATES = new VariableExpression[]{
             VariableExpression.Common.GAMMA,
@@ -92,15 +92,14 @@ public class WeibullHazardPotential extends GLMPotential implements DESSimulable
     }
     
     /**
-     * Returns whether the first variable is temporal, finite-states and with two states, or the network
-     * of {@code node} is a discrete-event simulation network.
+     * Returns whether the network of {@code node} is not a discrete-event simulation network and the first variable is
+     * temporal, finite-states and with two states.
      */
     public static boolean validate(Node node, List<Variable> variables, PotentialRole role) {
-        return !variables.isEmpty() && variables.get(0).isTemporal()
+        return !(node.getProbNet().getNetworkType() instanceof DESNetworkType)
+                && !variables.isEmpty() && variables.get(0).isTemporal()
                 && variables.get(0).getVariableType() == VariableType.FINITE_STATES
-                && variables.get(0).getNumStates() == 2
-                // 21/11/2023 - for DESnets vs MIDs; FIXME currently only checks it is a DESnet
-                || node.getProbNet().getNetworkType() instanceof DESNetworkType;
+                && variables.get(0).getNumStates() == 2;
     }
     
     /**
@@ -307,8 +306,6 @@ public class WeibullHazardPotential extends GLMPotential implements DESSimulable
 //	}
     
     /**
-     * {@inheritDoc}
-     * <p>
      * Samples the binary conditioned variable for a single cycle: it computes the one-cycle Weibull
      * transition probability from the shape parameter, the lambda finding and the time finding, and
      * returns the index {@code 1} if the event occurs in this cycle or {@code 0} otherwise.
@@ -318,7 +315,6 @@ public class WeibullHazardPotential extends GLMPotential implements DESSimulable
      * @throws InvalidArgumentException if no covariate is gamma, or there is no parent named Lambda or no
      *                                  finding for it
      */
-    @Override
     public double sampleConditionedVariable(double[] randomNumbers, EvidenceCase parents)
             throws ThereIsNoTimeVariableInWeibullHazardPotential, NonProjectablePotentialException.HazardLambdaIsNegative,
                    NonProjectablePotentialException.HazardIsNotAProbability {
