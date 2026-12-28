@@ -9,6 +9,8 @@ package org.openmarkov.core.model.network;
 
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.openmarkov.core.exception.IntervalsAreNotEvenException;
 import org.openmarkov.core.exception.IntervalsAreNotMultipleOf3Exception;
 import org.openmarkov.core.inference.MulticriteriaOptions.Type;
@@ -196,6 +198,30 @@ public class UtilityOperationsTest {
                 .applyCompositeSimpsonsThreeEighthsRule(values, numberOfSubintervalsPerCycle);
         Assertions.assertEquals(122331, compositeSimpsonsThreeEighthsRule, delta);
         double a = compositeSimpsonsOneThirdRule + compositeSimpsonsThreeEighthsRule;
+    }
+
+    /**
+     * The same 54 cycles divided into several subintervals each: Simpson's rules are exact for that cubic, and the
+     * five sums give the length of the horizon for a constant 1.
+     */
+    @ParameterizedTest(name = "{0} subintervals per cycle")
+    @ValueSource(ints = {2, 12, 52, 365})
+    void theSumsOverTheCyclesHoldWithSeveralSubintervalsPerCycle(int subintervalsPerCycle) throws Exception {
+        int subintervals = 54 * subintervalsPerCycle;
+        double[] cubic = new double[subintervals + 1];
+        double[] constant = new double[subintervals + 1];
+        for (int i = 0; i <= subintervals; i++) {
+            double x = (double) i / subintervalsPerCycle;
+            cubic[i] = (1.0 / 18.0) * (x + 5) * (x + 1) * (x - 4);
+            constant[i] = 1;
+        }
+        Assertions.assertEquals(122331, UtilityOperations.applyCompositeSimpsonsOneThirdRule(cubic, subintervalsPerCycle), 1E-6);
+        Assertions.assertEquals(122331, UtilityOperations.applyCompositeSimpsonsThreeEighthsRule(cubic, subintervalsPerCycle), 1E-6);
+        Assertions.assertEquals(54, UtilityOperations.applyLeftRiemannSum(constant, subintervalsPerCycle), 1E-9);
+        Assertions.assertEquals(54, UtilityOperations.applyRightRiemannSum(constant, subintervalsPerCycle), 1E-9);
+        Assertions.assertEquals(54, UtilityOperations.applyTrapezoidalRule(constant, subintervalsPerCycle), 1E-9);
+        Assertions.assertEquals(54, UtilityOperations.applyCompositeSimpsonsOneThirdRule(constant, subintervalsPerCycle), 1E-9);
+        Assertions.assertEquals(54, UtilityOperations.applyCompositeSimpsonsThreeEighthsRule(constant, subintervalsPerCycle), 1E-9);
     }
 
     private static Criterion criterion(String name, CECriterion role, double scale) {

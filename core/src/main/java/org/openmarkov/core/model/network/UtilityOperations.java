@@ -117,111 +117,68 @@ public class UtilityOperations {
 	}
 
 	/**
-	 * Left Riemann sum defined in Elbasha 2016
+	 * Left Riemann sum defined in Elbasha 2016: the transitions at the end of the cycle.
 	 *
-	 * @param values        Array of values where each value represents the value of the cycle defined by the index in the array
-	 * @param lenghtOfCycle Number of cycles in a year (For example, with monthly cycles, n = 12)
-	 * @return result of applying the Left Riemann sum
+	 * @param values        Array of values where each value represents the value of the subinterval defined by the index in the array
+	 * @param lenghtOfCycle Number of subintervals in a cycle (For example, with a yearly cycle and monthly values, n = 12)
+	 * @return result of applying the Left Riemann sum, in cycles
 	 */
 	public static double applyLeftRiemannSum(double[] values, int lenghtOfCycle) {
-		double[] newValues = new double[values.length];
-		double summatory = 0;
-		int numberOfCycles = values.length / lenghtOfCycle;
-		for (int k = 1; k < numberOfCycles; k++) {
-			newValues[k] = values[k - 1];
-			summatory += newValues[k];
-		}
-
-		summatory = (1.0 / lenghtOfCycle) * summatory;
-		return summatory;
+		return CycleSum.LEFT_RIEMANN_SUM.total(values) / lenghtOfCycle;
 	}
 
 	/**
-	 * Right Riemann sum defined in Elbasha 2016
+	 * Right Riemann sum defined in Elbasha 2016: the transitions at the beginning of the cycle.
 	 *
-	 * @param values        Array of values where each value represents the value of the cycle defined by the index in the array
-	 * @param lenghtOfCycle Number of cycles in a year (For example, with monthly cycles, n = 12)
-	 * @return result of applying the Right Riemann sum
+	 * @param values        Array of values where each value represents the value of the subinterval defined by the index in the array
+	 * @param lenghtOfCycle Number of subintervals in a cycle (For example, with a yearly cycle and monthly values, n = 12)
+	 * @return result of applying the Right Riemann sum, in cycles
 	 */
 	public static double applyRightRiemannSum(double[] values, int lenghtOfCycle) {
-        //TODO: newValues is just initialized from the values array, but newValues is never used in the function, nor it
-        // is returned. Why is it created then?
-		double[] newValues = new double[values.length];
-		double summatory = 0;
-		int numberOfCycles = values.length / lenghtOfCycle;
-		for (int k = 1; k < numberOfCycles; k++) {
-			newValues[k] = values[k];
-			summatory += values[k];
-		}
-
-		summatory = (1.0 / lenghtOfCycle) * summatory;
-		return summatory;
+		return CycleSum.RIGHT_RIEMANN_SUM.total(values) / lenghtOfCycle;
 	}
 
 	/**
 	 * Half-cycle correction: Trapezoidal rule defined in Elbasha 2016 (is the same than the life-table method)
 	 *
-	 * @param values        Array of values where each value represents the value of the cycle defined by the index in the array
-	 * @param lenghtOfCycle Number of cycles in a year (For example, with monthly cycles, n = 12)
-	 * @return result of applying the trapezoidal rule
+	 * @param values        Array of values where each value represents the value of the subinterval defined by the index in the array
+	 * @param lenghtOfCycle Number of subintervals in a cycle (For example, with a yearly cycle and monthly values, n = 12)
+	 * @return result of applying the trapezoidal rule, in cycles
 	 */
 	public static double applyTrapezoidalRule(double[] values, int lenghtOfCycle) {
-		double[] newValues = new double[values.length];
-		double summatory = 0;
-		int numberOfCycles = values.length / lenghtOfCycle;
-		for (int k = 1; k < numberOfCycles; k++) {
-			newValues[k] = (1.0 / (2 * lenghtOfCycle)) * (values[k - 1] + values[k]);
-			summatory += newValues[k];
-		}
-		return summatory;
+		return CycleSum.TRAPEZOIDAL_RULE.total(values) / lenghtOfCycle;
 	}
 
 	/**
 	 * Half-cycle correction: Composite Simpson’s 1/3rd Rule defined in Elbasha 2016
 	 * This correction requires that the total number of subintervals or time horizon to be even.
 	 *
-	 * @param values        Array of values where each value represents the value of the cycle defined by the index in the array
-	 * @param lenghtOfCycle Number of cycles in a year (For example, with monthly cycles, n = 12)
-	 * @return result of applying the Composite Simpson’s 1/3rd Rule
+	 * @param values        Array of values where each value represents the value of the subinterval defined by the index in the array
+	 * @param lenghtOfCycle Number of subintervals in a cycle (For example, with a yearly cycle and monthly values, n = 12)
+	 * @return result of applying the Composite Simpson’s 1/3rd Rule, in cycles
 	 * @throws IntervalsAreNotEvenException if the intervals are not even
 	 */
 	public static double applyCompositeSimpsonsOneThirdRule(double[] values, int lenghtOfCycle) throws IntervalsAreNotEvenException {
-		if ((values.length * lenghtOfCycle) % 2 == 0 || (values.length * lenghtOfCycle) <= 1) {
+		if (!CycleSum.SIMPSONS_ONE_THIRD_RULE.admits(values.length - 1)) {
 			throw new IntervalsAreNotEvenException(values, lenghtOfCycle);
 		}
-		double[] newValues = new double[values.length];
-		double summatory = 0;
-		int numberOfCycles = values.length / lenghtOfCycle;
-		for (int k = 1; k < numberOfCycles; k += 2) {
-			newValues[k] = (1.0 / (3 * lenghtOfCycle)) * (values[k - 1] + 4 * values[k] + values[k + 1]);
-			summatory += newValues[k];
-		}
-		return summatory;
+		return CycleSum.SIMPSONS_ONE_THIRD_RULE.total(values) / lenghtOfCycle;
 	}
 
 	/**
 	 * Half-cycle correction: Composite Simpson’s 3/8th Rule defined in Elbasha 2016
 	 * This correction requires that the total number of subintervals is multiple of three.
 	 *
-	 * @param values        Array of values where each value represents the value of the cycle defined by the index in the array
-	 * @param lenghtOfCycle Number of cycles in a year (For example, with monthly cycles, n = 12)
-	 * @return result of applying the Composite Simpson’s 3/8th Rule
+	 * @param values        Array of values where each value represents the value of the subinterval defined by the index in the array
+	 * @param lenghtOfCycle Number of subintervals in a cycle (For example, with a yearly cycle and monthly values, n = 12)
+	 * @return result of applying the Composite Simpson’s 3/8th Rule, in cycles
 	 * @throws IntervalsAreNotMultipleOf3Exception if the intervals are not a multiple of 3
 	 */
 	public static double applyCompositeSimpsonsThreeEighthsRule(double[] values, int lenghtOfCycle) throws IntervalsAreNotMultipleOf3Exception {
-		if ((values.length * lenghtOfCycle - 1) % 3 != 0) {
+		if (!CycleSum.SIMPSONS_THREE_EIGHTHS_RULE.admits(values.length - 1)) {
 			throw new IntervalsAreNotMultipleOf3Exception(values, lenghtOfCycle);
 		}
-		double[] newValues = new double[values.length];
-		double summatory = 0;
-		int numberOfCycles = values.length / lenghtOfCycle;
-		for (int k = 0; k < numberOfCycles - 3; k += 3) {
-			newValues[k] = (3.0 / (8 * lenghtOfCycle)) * (
-					values[k] + 3 * values[k + 1] + 3 * values[k + 2] + values[k + 3]
-			);
-			summatory += newValues[k];
-		}
-		return summatory;
+		return CycleSum.SIMPSONS_THREE_EIGHTHS_RULE.total(values) / lenghtOfCycle;
 	}
 
 }
