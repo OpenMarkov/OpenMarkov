@@ -665,7 +665,8 @@ public class EditorCommandHandlerGenerator {
                 BindingCommandGroup.of(Bindings.Network.MOVE_NODE_MOUSE, Binding.MeetCondition.HELD, false, MouseEvent.class, List.of(BindingCommandGroup.OnEvent.MOUSE_DRAGGED, BindingCommandGroup.OnEvent.MOUSE_MOVED))
                                    .processIf((_, _) -> switch (this.selectionState) {
                                        case NOTHING -> {
-                                           if (this.visualNetwork.getElementInPosition(this.pressPosition, this.graphics) instanceof VisualNode visualNode) {
+                                           VisualElement pressed = this.visualNetwork.getElementInPosition(this.pressPosition, this.graphics);
+                                           if (pressed instanceof VisualNode visualNode) {
                                                if (!visualNode.isSelected()) {
                                                    if (!Bindings.Network.ADD_ELEMENT_TO_SELECTION.isMet(Binding.MeetCondition.HELD, true) ||
                                                            Bindings.Network.ADD_ELEMENT_TO_SELECTION_ALTERNATIVE.isMet(Binding.MeetCondition.HELD, true)) {
@@ -675,6 +676,8 @@ public class EditorCommandHandlerGenerator {
                                                }
                                            }
                                            yield !this.mouseIgnoredUntilReleased
+                                                   && pressed != null
+                                                   && this.visualNetwork.isSelected(pressed)
                                                    && !this.networkEditorPanel.getVisualNetwork()
                                                                               .getSelectedNodes()
                                                                               .isEmpty();

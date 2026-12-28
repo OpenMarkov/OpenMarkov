@@ -20,27 +20,33 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.type.BayesianNetworkType;
 import org.openmarkov.core.testTags.TestSpeed;
 import org.openmarkov.gui.configuration.UserPreference;
+import org.openmarkov.gui.graphic.VisualLink;
 import org.openmarkov.gui.graphic.VisualNode;
 import org.openmarkov.gui.inputTracing.GlobalInputTracker;
 import org.openmarkov.gui.window.MainGUI;
 import org.openmarkov.gui.window.edition.ZoomManager;
 
 import javax.swing.SwingUtilities;
+import java.awt.Graphics2D;
 import java.awt.KeyboardFocusManager;
 import java.awt.event.InputEvent;
 import java.awt.event.KeyEvent;
 import java.awt.event.MouseEvent;
+import java.util.stream.IntStream;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * In the network editor, with A selected, a drag from the empty canvas with Shift or Control held does move A.
+ * In the network editor, with A selected, a drag moves nodes only if the button is pressed on what is selected: from
+ * the empty canvas with Shift or Control held, or from a link that is not selected, A stays where it was. Pressing on
+ * a node selects it, so that node does move.
  *
  * @author Manuel Arias
  */
 @Tag(TestSpeed.MEDIUM)
 @DisabledIf(value = "java.awt.GraphicsEnvironment#isHeadless", disabledReason = "The main window needs a screen")
-class AModifiedDragFromTheEmptyCanvasMovesNodesToExpectedPositions {
+class AModifiedDragFromTheEmptyCanvasMovesNothingTest {
 
     private static boolean ignoreStorage;
 
@@ -50,15 +56,14 @@ class AModifiedDragFromTheEmptyCanvasMovesNodesToExpectedPositions {
     @BeforeAll static void ignoreTheStoredPreferences() {
         ignoreStorage = UserPreference.IGNORE_STORAGE;
         UserPreference.IGNORE_STORAGE = true;
-        // The program follows the keys from the first event it handles; alone, this test's first key would be lost
-        GlobalInputTracker.getHeldKeyCodes();
+        GlobalInputTracker.start();
     }
 
     @AfterAll static void restoreTheStoredPreferences() {
         UserPreference.IGNORE_STORAGE = ignoreStorage;
     }
 
-    /** A Bayesian network with A at (100, 100), selected, and B at (600, 100), at a zoom of 100 %. */
+    /** A Bayesian network with A at (100, 100), selected, and its child B at (600, 100), at a zoom of 100 %. */
     @BeforeEach void openTwoNodes() throws Exception {
         ProbNet net = new ProbNet(BayesianNetworkType.getUniqueInstance());
         net.setName("two nodes");
@@ -68,6 +73,7 @@ class AModifiedDragFromTheEmptyCanvasMovesNodesToExpectedPositions {
         net.getNode(a).setCoordinateY(100);
         net.addNode(b, NodeType.CHANCE).setCoordinateX(600);
         net.getNode(b).setCoordinateY(100);
+        net.addLink(net.getNode(a), net.getNode(b), true);
         SwingUtilities.invokeAndWait(() -> {
             tab = MainGUI.INSTANCE.mainPanel.getMainPanelListenerAssistant().createNewFrame(net);
             tab.setZoom(1);
@@ -93,46 +99,70 @@ class AModifiedDragFromTheEmptyCanvasMovesNodesToExpectedPositions {
         KeyboardFocusManager.getCurrentKeyboardFocusManager().redispatchEvent(tab, key);
     }
 
-    /** Holds {@code keyCode}, drags the mouse from (300, 300) by ten steps of (10, 10) and lets go of both. */
+    /** Holds {@code keyCode} and drags the mouse from the empty canvas, at (300, 300). */
     private void dragFromTheEmptyCanvasHolding(int keyCode, int keyMask) throws Exception {
         SwingUtilities.invokeAndWait(() -> {
-            long now = System.currentTimeMillis();
-            double x = 300, y = 300;
-            key(KeyEvent.KEY_PRESSED, now, keyCode, keyMask);
-            tab.dispatchEvent(event(MouseEvent.MOUSE_MOVED, ++now, keyMask, x, y, MouseEvent.NOBUTTON));
-            tab.dispatchEvent(event(MouseEvent.MOUSE_PRESSED, ++now, keyMask | InputEvent.BUTTON1_DOWN_MASK, x, y,
-                                    MouseEvent.BUTTON1));
-            for (int step = 0; step < 10; step++) {
-                x += 10;
-                y += 10;
-                tab.dispatchEvent(event(MouseEvent.MOUSE_DRAGGED, ++now, keyMask | InputEvent.BUTTON1_DOWN_MASK, x, y,
-                                        MouseEvent.NOBUTTON));
-            }
-            tab.dispatchEvent(event(MouseEvent.MOUSE_RELEASED, ++now, keyMask, x, y, MouseEvent.BUTTON1));
-            key(KeyEvent.KEY_RELEASED, ++now, keyCode, 0);
+            key(KeyEvent.KEY_PRESSED, System.currentTimeMillis(), keyCode, keyMask);
+            assertTrue(GlobalInputTracker.getHeldKeyCodes().contains(keyCode), "The key is held");
+            drag(300, 300, keyMask);
+            key(KeyEvent.KEY_RELEASED, System.currentTimeMillis(), keyCode, 0);
         });
+    }
+
+    /** Drags the mouse from (x, y) by ten steps of (10, 10). */
+    private void drag(double x, double y, int keyMask) {
+        long now = System.currentTimeMillis();
+        tab.dispatchEvent(event(MouseEvent.MOUSE_MOVED, now, keyMask, x, y, MouseEvent.NOBUTTON));
+        tab.dispatchEvent(event(MouseEvent.MOUSE_PRESSED, ++now, keyMask | InputEvent.BUTTON1_DOWN_MASK, x, y,
+                                MouseEvent.BUTTON1));
+        for (int step = 0; step < 10; step++) {
+            x += 10;
+            y += 10;
+            tab.dispatchEvent(event(MouseEvent.MOUSE_DRAGGED, ++now, keyMask | InputEvent.BUTTON1_DOWN_MASK, x, y,
+                                    MouseEvent.NOBUTTON));
+        }
+        tab.dispatchEvent(event(MouseEvent.MOUSE_RELEASED, ++now, keyMask, x, y, MouseEvent.BUTTON1));
+    }
+
+    /** The height at which the link is drawn halfway between the nodes. */
+    private double heightOfTheLink() {
+        Graphics2D graphics = (Graphics2D) tab.getGraphics();
+        return IntStream.range(0, 200).filter(y -> tab.getVisualNetwork().getElementInPosition(
+                new Point2D.Double(350, y), graphics) instanceof VisualLink).average().orElseThrow();
     }
 
     private VisualNode node(String name) {
         return tab.getVisualNetwork().getAllNodes().stream().filter(node -> node.getNode().getName().equals(name))
                   .findFirst().orElseThrow();
     }
-    
-    @Test void withShiftTheSelectedNodeMovesProperly() throws Exception {
-        Point2D.Double originalPosition = node("A").getPosition().clone();
-        dragFromTheEmptyCanvasHolding(KeyEvent.VK_SHIFT, InputEvent.SHIFT_DOWN_MASK);
-        
-        Point2D.Double newPosition = node("A").getPosition();
-        assertEquals(originalPosition.x, newPosition.x - 100, 1e-9);
-        assertEquals(originalPosition.y, newPosition.y - 100, 1e-9);
+
+    private void assertAt(double x, double y, String name) {
+        assertEquals(x, node(name).getPosition().x, 1e-9);
+        assertEquals(y, node(name).getPosition().y, 1e-9);
     }
-    
-    @Test void withControlTheSelectedNodeMovesProperly() throws Exception {
-        Point2D.Double originalPosition = node("A").getPosition().clone();
+
+    @Test void withShiftTheSelectedNodeStaysWhereItWas() throws Exception {
+        dragFromTheEmptyCanvasHolding(KeyEvent.VK_SHIFT, InputEvent.SHIFT_DOWN_MASK);
+
+        assertAt(100, 100, "A");
+    }
+
+    @Test void withControlTheSelectedNodeStaysWhereItWas() throws Exception {
         dragFromTheEmptyCanvasHolding(KeyEvent.VK_CONTROL, InputEvent.CTRL_DOWN_MASK);
-        
-        Point2D.Double newPosition = node("A").getPosition();
-        assertEquals(originalPosition.x, newPosition.x - 100, 1e-9);
-        assertEquals(originalPosition.y, newPosition.y - 100, 1e-9);
+
+        assertAt(100, 100, "A");
+    }
+
+    @Test void fromALinkNotSelectedTheSelectedNodeStaysWhereItWas() throws Exception {
+        SwingUtilities.invokeAndWait(() -> drag(350, heightOfTheLink(), 0));
+
+        assertAt(100, 100, "A");
+    }
+
+    @Test void aNodeNotSelectedIsSelectedAndMoves() throws Exception {
+        SwingUtilities.invokeAndWait(() -> drag(600, 100, 0));
+
+        assertAt(100, 100, "A");
+        assertAt(700, 200, "B");
     }
 }
