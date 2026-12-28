@@ -276,19 +276,20 @@ public class DiscretePotentialOperationsAlgebraicInvariantsTest {
         // tpAB * 2: each row sums to 2.0 before normalization
         double[] doubled = Arrays.stream(u.tpAB.getValues()).map(v -> v * 2.0).toArray();
         TablePotential unnormalized = new TablePotential(u.variablesAB,
-                PotentialRole.CONDITIONAL_PROBABILITY, doubled);
+                PotentialRole.CONDITIONAL_PROBABILITY, doubled.clone());
 
-        DiscretePotentialOperations.normalize(unnormalized);
+        TablePotential normalized = DiscretePotentialOperations.normalize(unnormalized);
 
+        assertArrayEquals(doubled, unnormalized.getValues(), 0.0, "The potential received must not change");
         int rowSize = u.a.getNumStates(); // 3 — first variable's state count
-        for (int i = 0; i < unnormalized.getValues().length; i += rowSize) {
+        for (int i = 0; i < normalized.getValues().length; i += rowSize) {
             double rowSum = 0.0;
-            for (int j = 0; j < rowSize; j++) rowSum += unnormalized.getValues()[i + j];
+            for (int j = 0; j < rowSize; j++) rowSum += normalized.getValues()[i + j];
             assertEquals(1.0, rowSum, DELTA,
                     "Row starting at index " + i + " must sum to 1.0 after normalization");
         }
         // No negative values
-        for (double v : unnormalized.getValues()) {
+        for (double v : normalized.getValues()) {
             assertTrue(v >= 0.0, "Normalized value must be non-negative");
         }
     }
@@ -303,11 +304,12 @@ public class DiscretePotentialOperationsAlgebraicInvariantsTest {
         TablePotential joint = new TablePotential(u.variablesAB,
                 PotentialRole.JOINT_PROBABILITY, u.tpAB.getValues().clone());
 
-        DiscretePotentialOperations.normalize(joint);
+        TablePotential normalized = DiscretePotentialOperations.normalize(joint);
 
-        double sum = Arrays.stream(joint.getValues()).sum();
+        assertArrayEquals(u.tpAB.getValues(), joint.getValues(), 0.0, "The potential received must not change");
+        double sum = Arrays.stream(normalized.getValues()).sum();
         assertEquals(1.0, sum, DELTA);
-        for (double v : joint.getValues()) {
+        for (double v : normalized.getValues()) {
             assertTrue(v >= 0.0, "Normalized value must be non-negative");
         }
     }
@@ -315,9 +317,6 @@ public class DiscretePotentialOperationsAlgebraicInvariantsTest {
     /**
      * Normalizing a JOINT_PROBABILITY potential that already sums to 1 must not
      * change its values (idempotency).
-     *
-     * <p>Note: {@code normalize} mutates the input in place, so we work on clones
-     * to be able to compare before/after independently.</p>
      */
     @Test
     public void normalize_alreadyNormalized_isIdempotent() throws CannotNormalizePotentialException {
@@ -326,8 +325,9 @@ public class DiscretePotentialOperationsAlgebraicInvariantsTest {
         TablePotential joint = new TablePotential(u.variablesA,
                 PotentialRole.JOINT_PROBABILITY, table.clone());
 
-        double[] afterOnce = DiscretePotentialOperations.normalize(joint).getValues().clone();
-        double[] afterTwice = DiscretePotentialOperations.normalize(joint).getValues().clone();
+        TablePotential once = DiscretePotentialOperations.normalize(joint);
+        double[] afterOnce = once.getValues();
+        double[] afterTwice = DiscretePotentialOperations.normalize(once).getValues();
 
         assertArrayEquals(new double[]{0.5, 0.4, 0.1}, afterOnce, DELTA);
         assertArrayEquals(afterOnce, afterTwice, DELTA,
@@ -344,8 +344,9 @@ public class DiscretePotentialOperationsAlgebraicInvariantsTest {
         TablePotential joint = new TablePotential(u.variablesAB,
                 PotentialRole.JOINT_PROBABILITY, u.tpAB.getValues().clone());
 
-        double[] afterOnce = DiscretePotentialOperations.normalize(joint).getValues().clone();
-        double[] afterTwice = DiscretePotentialOperations.normalize(joint).getValues().clone();
+        TablePotential once = DiscretePotentialOperations.normalize(joint);
+        double[] afterOnce = once.getValues();
+        double[] afterTwice = DiscretePotentialOperations.normalize(once).getValues();
 
         assertArrayEquals(afterOnce, afterTwice, DELTA,
                 "normalize(normalize(f)) must equal normalize(f)");

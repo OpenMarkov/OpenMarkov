@@ -209,13 +209,13 @@ public final class DiscretePotentialOperations {
     }
     
     /**
-     * Normalizes {@code potential} in place and returns it. A conditional probability is normalized
-     * over its first variable for each configuration of the others, and a joint probability over the
-     * whole table; a potential with any other role is left unchanged.
+     * Returns a normalized copy of {@code potential}, which is left unchanged. A conditional probability is
+     * normalized over its first variable for each configuration of the others, and a joint probability over the
+     * whole table; the copy of a potential with any other role has the same values.
      *
      * @throws CannotNormalizePotentialException if all the values are zero or, in a conditional
      *                                           probability, all those of some configuration of the
-     *                                           other variables; the potential is then left unchanged
+     *                                           other variables
      */
     public static TablePotential normalize(TablePotential potential) throws CannotNormalizePotentialException {
         return TablePotentialTransform.normalize(potential);

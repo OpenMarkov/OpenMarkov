@@ -325,7 +325,7 @@ public class VEPropagation extends VariableElimination implements Propagation {
                 // TODO - Realizar la normalización condicionada
                 if (getConditioningVariables() == null || getConditioningVariables().isEmpty()) {
                     try {
-                        DiscretePotentialOperations.normalize(posteriorValue);
+                        posteriorValue = DiscretePotentialOperations.normalize(posteriorValue);
                     } catch (CannotNormalizePotentialException e) {
                         // Every state has probability zero: either the evidence is impossible, or the variable
                         // does not exist, which is left as zeros
