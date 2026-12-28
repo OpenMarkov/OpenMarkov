@@ -446,7 +446,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{796 errores}; 652 de ellos son defectos nuevos: 175 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción y 1 al comprobar cómo se guardan las restricciones en el fichero. \textbf{89} necesitan antes una decisión del equipo. Por esfuerzo estimado: 716 pequeños, 68 medios y 1 grandes.
-De los 796, 789 están ya corregidos y 6 están cerrados sin arreglo.
+De los 796, 790 están ya corregidos y 6 están cerrados sin arreglo.
 El apéndice recoge además 223 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -1301,7 +1301,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:620]{620} & \textcolor{corregidoverde}{\textbf{Corregido}} · La documentación de las excepciones llama error de programación a la que el programa usa para avisar de un error previsto & \texttt{core}, \texttt{gui} & S \hfill No\\
 \hyperref[err:621]{621} & \textcolor{corregidoverde}{\textbf{Corregido}} · El diagrama de la búsqueda de plugins pide una anotación que ya no existe & \texttt{integration\allowbreak{}Tests} & S \hfill No\\
 \hyperref[err:626]{626} & \textcolor{corregidoverde}{\textbf{Corregido}} · Desde 9fbaa478, la prueba SubstitutionsAreMet acaba en error: el análisis no sabe tratar un registro declarado dentro de un método & \texttt{integration\allowbreak{}Tests}, \texttt{gui} & S \hfill No\\
-\hyperref[err:713]{713} & Dos pruebas de coste-efectividad tardan algunas veces, dentro de la batería completa, hasta doscientas veces más & \texttt{integration\allowbreak{}Tests} & M \hfill No\\
+\hyperref[err:713]{713} & \textcolor{corregidoverde}{\textbf{Corregido}} · Dos pruebas de coste-efectividad tardan algunas veces, dentro de la batería completa, hasta doscientas veces más & \texttt{integration\allowbreak{}Tests} & M \hfill No\\
 \hyperref[err:716]{716} & \textcolor{corregidoverde}{\textbf{Corregido}} · La prueba del diálogo que guarda una base de casos falla algunas veces en el servidor: usa el selector de ficheros fuera del hilo de la ventana & \texttt{gui} & S \hfill No\\
 \hyperref[err:719]{719} & \textcolor{corregidoverde}{\textbf{Corregido}} · La prueba del Alt+clic sobre una decisión falla si no corre detrás de otras del módulo & \texttt{gui} & S \hfill No\\
 \bottomrule
@@ -37567,22 +37567,31 @@ Prueba: \texttt{Substitutions\allowbreak{}Are\allowbreak{}Met}, pedida por su no
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{712}
-\subsection[Dos pruebas de coste-efectividad tardan algunas veces, dentro de la batería completa, hasta doscientas veces más]{Dentro de la batería completa, \texttt{In\allowbreak{}Several\allowbreak{}Threads\allowbreak{}ATree\allowbreak{}On\allowbreak{}ANumeric\allowbreak{}Variable\allowbreak{}Gives\allowbreak{}The\allowbreak{}Same\allowbreak{}Numbers\allowbreak{}Test} y \texttt{CEAGlobal\allowbreak{}Analysis\allowbreak{}Test} tardan algunas veces entre diez y doscientas veces más de lo normal, las dos a la vez: la batería pasa de tres minutos y medio a doce}\label{err:713}
+\subsection[Dos pruebas de coste-efectividad tardan algunas veces, dentro de la batería completa, hasta doscientas veces más]{\textcolor{corregidoverde}{[Corregido]} Dentro de la batería completa, \texttt{In\allowbreak{}Several\allowbreak{}Threads\allowbreak{}ATree\allowbreak{}On\allowbreak{}ANumeric\allowbreak{}Variable\allowbreak{}Gives\allowbreak{}The\allowbreak{}Same\allowbreak{}Numbers\allowbreak{}Test} y \texttt{CEAGlobal\allowbreak{}Analysis\allowbreak{}Test} tardan algunas veces entre diez y doscientas veces más de lo normal, las dos a la vez: la batería pasa de tres minutos y medio a doce}\label{err:713}
 \begin{ficha}
-\fichakey{Estado}Presente. Visto en dos baterías completas, el 18 y el 19-12-2026; la causa no está establecida. No se ha repetido en las 42 baterías completas guardadas hasta el 28-12-2026, en las que tardan 49 y 40 segundos como mucho
+\fichakey{Estado}Corregido el 28-12-2026, en el mismo commit que pone al día esta ficha: JaCoCo, la herramienta con la que \texttt{mvn test} mide qué líneas se prueban, ya no mide el paquete \texttt{org.\allowbreak{}openmarkov.\allowbreak{}inference.\allowbreak{}heuristic.\allowbreak{}rollout}, tres clases que eligen el orden en que se eliminan las variables. Visto en dos baterías completas, el 18 y el 19-12-2026. Las 42 baterías guardadas en las que no se repitió se pasaron sin JaCoCo
 \fichakey{Módulo}integrationTests
 \fichakey{Paquete}org.openmarkov.integrationTests.costeffectiveness
-\fichakey{Ficheros}\path{integrationTests/src/test/java/org/openmarkov/integrationTests/costeffectiveness/InSeveralThreadsATreeOnANumericVariableGivesTheSameNumbersTest.java} \newline \path{integrationTests/src/test/java/org/openmarkov/integrationTests/costeffectiveness/CEAGlobalAnalysisTest.java}
-\fichakey{Comprobado}Pasando la batería completa (\texttt{mvn test}, sin el módulo \texttt{deployment}, con pantalla) el 19-12-2026 con el código que después se subió como \texttt{9d951b9c}; a continuación, las dos pruebas solas, dos veces, y la batería completa otra vez, sin pantalla. Los tiempos del 18-12-2026 son de una batería de la rama \texttt{main-window-step-7}. No se ha buscado la causa
+\fichakey{Ficheros}\path{integrationTests/src/test/java/org/openmarkov/integrationTests/costeffectiveness/InSeveralThreadsATreeOnANumericVariableGivesTheSameNumbersTest.java} \newline \path{integrationTests/src/test/java/org/openmarkov/integrationTests/costeffectiveness/CEAGlobalAnalysisTest.java} \newline \path{pom.xml}
+\fichakey{Comprobado}Pasando la batería completa (\texttt{mvn test}, sin el módulo \texttt{deployment}, con pantalla) el 19-12-2026 con el código que después se subió como \texttt{9d951b9c}; a continuación, las dos pruebas solas, dos veces, y la batería completa otra vez, sin pantalla. Los tiempos del 18-12-2026 son de una batería de la rama \texttt{main-window-step-7}. La causa se midió el 28-12-2026 con el código de \texttt{0ea67ee2}, haciendo el análisis de la primera prueba con 8 simulaciones en un equipo de 8 procesadores
 \fichakey{Esfuerzo}Medio (días)
 \fichakey{Decisión de equipo}No
 \end{ficha}
 \paragraph{Qué pasa}
 Las dos pruebas hacen análisis de coste-efectividad; la primera, con varios hilos. Lo normal es que la primera tarde entre 2,5 y 18 segundos y la segunda unos 4,5. En dos baterías completas tardaron mucho más, las dos a la vez, y pasaron. Justo después, solas y con el mismo código, tardaron lo normal, y en la batería siguiente también.
 
-Mientras dura, quien pasa la batería antes de un commit espera unos nueve minutos más. No se sabe si la causa está en las pruebas o en el cálculo con varios hilos, que es el que usa el programa.
+Mientras dura, quien pasa la batería antes de un commit espera unos nueve minutos más. Lo causa JaCoCo. Apunta cada paso del programa en una tabla común a todos los hilos, y las dos pruebas reparten el cálculo entre todos los procesadores, que se estorban al escribir en ella. Casi todo el tiempo se va en el bucle que elige el orden de eliminación. Pasa solo algunas veces porque depende de cómo optimice Java ese bucle en cada ejecución. OpenMarkov no lleva JaCoCo, así que a sus usuarios no les pasa.
 
-Medido:
+Medido el 28-12-2026, 8 simulaciones:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+                                      Java optimises little (forced)   as usual
+without JaCoCo                        2.5 s                            2.8 s
+with JaCoCo                           62 s                             4 s; 11.4 s and 28.4 s in 2 of 13 runs
+with JaCoCo, that loop not measured   3.4 s                            3.1 to 7.0 s in 20 runs
+\end{Verbatim}
+
+Medido el 18 y el 19-12-2026:
 
 \begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
                                              normal        18-12-2026   19-12-2026
@@ -37593,7 +37602,7 @@ whole suite                                  3 min 31 s    > 580 s      12 min 1
 19-12-2026, the next whole suite, without a screen: 8.5 s the first; the suite, 2 min 43 s
 \end{Verbatim}
 \paragraph{Cómo arreglarlo}
-Establecer primero la causa: repetir la batería y, cuando una de las dos pruebas pase de un minuto, guardar qué hace cada hilo en ese momento.
+Que JaCoCo no mida esas tres clases y siga midiendo el resto. La otra opción era apagar JaCoCo salvo que se pida; no se tomó porque la medida del resto sirve para saber qué métodos no ejecuta ninguna prueba.
 
 
 % ══════════════════════════════════════════════════════════════════════

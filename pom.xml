@@ -223,6 +223,15 @@
                             <goals>
                                 <goal>prepare-agent</goal>
                             </goals>
+                            <configuration>
+                                <!--
+                                    The choice of the elimination order is not measured: it runs in several
+                                    threads, and measuring it can make a test tens of times slower.
+                                -->
+                                <excludes>
+                                    <exclude>org.openmarkov.inference.heuristic.rollout.*</exclude>
+                                </excludes>
+                            </configuration>
                         </execution>
                         <execution>
                             <id>jacoco-report</id>
@@ -242,6 +251,10 @@
                                 <includes>
                                     <include>**/*.class</include>
                                 </includes>
+                                <!-- Not measured, see above; the report would show it as never run -->
+                                <excludes>
+                                    <exclude>org/openmarkov/inference/heuristic/rollout/*</exclude>
+                                </excludes>
                             </configuration>
                         </execution>
                     </executions>
