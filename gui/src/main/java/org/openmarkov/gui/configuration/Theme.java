@@ -88,6 +88,7 @@ public enum Theme {
     }
     
     static {
+        Runtime.getRuntime().addShutdownHook(new Thread(Theme::closeSystemThemeWatcher));
         com.jthemedetecor.OsThemeDetector.getDetector().registerListener(newIsDark -> {
             if (!mustFollowTheSystem(systemIsDark, UserPreferences.PREFERRED_THEME.get(), newIsDark)) {
                 return;
@@ -101,6 +102,13 @@ public enum Theme {
                 }
             });
         });
+    }
+
+    /** Closes the program that the theme detector opens on Linux to hear of the changes of the system theme. */
+    private static void closeSystemThemeWatcher() {
+        ProcessHandle.current().children()
+                     .filter(child -> child.info().command().orElse("").endsWith("/gsettings"))
+                     .forEach(ProcessHandle::destroy);
     }
 
     /**
