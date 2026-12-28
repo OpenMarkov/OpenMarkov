@@ -81,7 +81,7 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 	 * the moment of the transitions.
 	 */
 	void generalPreprocessing() throws IncompatibleEvidenceException.FindingIsNotTheFixedValue {
-        boolean isTemporal = !probNet.hasConstraintOfClass(OnlyAtemporalVariables.class);
+        boolean isTemporal = expandsTheCycles() && !probNet.hasConstraintOfClass(OnlyAtemporalVariables.class);
 
 		// 2. If the network has temporal nodes, expand the network to the specified horizon.
 		if (isTemporal) {
@@ -109,6 +109,14 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 	 * (beginning, half or end of the cycle) applies to
 	 */
 	boolean accumulatesOverTheCycles() {
+		return true;
+	}
+
+	/**
+	 * @return whether the preprocessing of a temporal network expands it over its time slices and applies the
+	 * discounts and the moment of the transitions; not when the task is given the network already expanded
+	 */
+	boolean expandsTheCycles() {
 		return true;
 	}
 

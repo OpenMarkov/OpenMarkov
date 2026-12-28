@@ -132,16 +132,24 @@ public class VEPropagation extends VariableElimination implements Propagation {
         return optimalPolicies;
     }
 
-    private boolean momentOfTheTransitionsApplies = false;
-
-    /** Each utility node gets the value of its own cycle, whatever the moment of the transitions, unless asked. */
+    /** Each utility node gets the value of its own cycle, whatever the moment of the transitions. */
     @Override boolean accumulatesOverTheCycles() {
-        return momentOfTheTransitionsApplies;
+        return false;
     }
 
-    /** Makes the moment of the transitions apply, as it does when the cycles are added up. */
-    void applyTheMomentOfTheTransitions() {
-        momentOfTheTransitionsApplies = true;
+    /** Whether the network was given already expanded over its time slices. */
+    private boolean givenExpanded = false;
+
+    @Override boolean expandsTheCycles() {
+        return !givenExpanded;
+    }
+
+    /**
+     * Takes the network as already expanded over its time slices: it is not expanded again, and the discounts are
+     * not applied, so that each cycle gets its raw value.
+     */
+    void takeTheNetworkAsExpanded() {
+        givenExpanded = true;
     }
 
     /** The network with its numeric variables already made discrete and no node absorbed yet. */

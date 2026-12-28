@@ -210,11 +210,11 @@ public class midChancellorTests {
 		// ProbNet network, Variable temporalVariable, EvidenceCase preResolutionEvidence, Variable decisionVariable)
 			TemporalEvolution veTemporalEvolution = new VETemporalEvolution(probNet, stateVariable);
 			veTemporalEvolution.setPreResolutionEvidence(preResolutionEvidence);
-			HashMap<Variable, TablePotential> posteriorValues = veTemporalEvolution.getTemporalEvolution();
+			HashMap<Variable, TablePotential> posteriorValues = veTemporalEvolution.getTemporalEvolutionWithDiscount();
 
 			// Check Cost lamivudine [0]
 			Variable variableToCheck = veTemporalEvolution.getExpandedNetwork().getVariable("Cost lamivudine", 0);
-			double[] valuesToCheck = { 0 };
+			double[] valuesToCheck = { 2085.50445 };
 			Assertions.assertArrayEquals(valuesToCheck, posteriorValues.get(variableToCheck).getValues(), deltaEquals);
 
 			// Check Cost lamivudine [1]
@@ -241,11 +241,11 @@ public class midChancellorTests {
 		// ProbNet network, Variable temporalVariable, EvidenceCase preResolutionEvidence, Variable decisionVariable)
 			TemporalEvolution veTemporalEvolution = new VETemporalEvolution(probNet, stateVariable);
 			veTemporalEvolution.setPreResolutionEvidence(preResolutionEvidence);
-			HashMap<Variable, TablePotential> posteriorValues = veTemporalEvolution.getTemporalEvolution();
+			HashMap<Variable, TablePotential> posteriorValues = veTemporalEvolution.getTemporalEvolutionWithDiscount();
 
 			// Check Cost AZT [0]
 			Variable variableToCheck = veTemporalEvolution.getExpandedNetwork().getVariable("Cost AZT", 0);
-			double[] valuesToCheck = { 0 };
+			double[] valuesToCheck = { 2278 };
 			Assertions.assertArrayEquals(valuesToCheck, posteriorValues.get(variableToCheck).getValues(), deltaEquals);
 
 			// Check Cost AZT [1]
@@ -297,11 +297,11 @@ public class midChancellorTests {
 		// ProbNet network, Variable temporalVariable, EvidenceCase preResolutionEvidence, Variable decisionVariable)
 			TemporalEvolution veTemporalEvolution = new VETemporalEvolution(probNet, stateVariable);
 			veTemporalEvolution.setPreResolutionEvidence(preResolutionEvidence);
-			HashMap<Variable, TablePotential> posteriorValues = veTemporalEvolution.getTemporalEvolution();
+			HashMap<Variable, TablePotential> posteriorValues = veTemporalEvolution.getTemporalEvolutionWithDiscount();
 
 			// Check Direct medical cost [0]
 			Variable variableToCheck = veTemporalEvolution.getExpandedNetwork().getVariable("Direct medical cost", 0);
-			double[] valuesToCheck = { 0 };
+			double[] valuesToCheck = { 1701 };
 			Assertions.assertArrayEquals(valuesToCheck, posteriorValues.get(variableToCheck).getValues(), deltaEquals);
 
 			// Check Direct medical cost [1]
@@ -351,11 +351,11 @@ public class midChancellorTests {
 		// ProbNet network, Variable temporalVariable, EvidenceCase preResolutionEvidence, Variable decisionVariable)
 			TemporalEvolution veTemporalEvolution = new VETemporalEvolution(probNet, stateVariable);
 			veTemporalEvolution.setPreResolutionEvidence(preResolutionEvidence);
-			HashMap<Variable, TablePotential> posteriorValues = veTemporalEvolution.getTemporalEvolution();
+			HashMap<Variable, TablePotential> posteriorValues = veTemporalEvolution.getTemporalEvolutionWithDiscount();
 
 			// Check Community care cost [0]
 			Variable variableToCheck = veTemporalEvolution.getExpandedNetwork().getVariable("Community care cost", 0);
-			double[] valuesToCheck = { 0 };
+			double[] valuesToCheck = { 1055 };
 			Assertions.assertArrayEquals(valuesToCheck, posteriorValues.get(variableToCheck).getValues(), deltaEquals);
 
 			// Check Community care cost [1]

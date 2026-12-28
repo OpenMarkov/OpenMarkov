@@ -375,18 +375,9 @@ public class TemporalNetOperations {
                 // Get a deep copy of the potential. Deep copy re-links the potential to their variaible in the
                 // probNet
                 Potential potential = utilityNode.getPotentials().get(0).deepCopy(probNet);
-                int timeSlice = utilityVariable.getTimeSlice();
-                double discount = CycleLength.getTemporalAdjustedDiscount(probNet.getCycleLength().getUnit(),
-                                                                          probNet.getCycleLength()
-                                                                                 .getValue(), utilityVariable.getDecisionCriterion()
-                                                                                                             .getDiscountUnit(),
-                                                                          utilityVariable.getDecisionCriterion()
-                                                                                         .getDiscount());
-                // Get the discount rate
-                double discountRate = 1.0 / (Math.pow((1.0 + discount), timeSlice));
-                // Scale the potential by the discount rate
                 try {
-                    potential.scalePotential(discountRate);
+                    potential.scalePotential(discountRate(probNet, utilityVariable.getDecisionCriterion(),
+                                                          utilityVariable.getTimeSlice()));
                 } catch (NotSupportedOperationException e) {
                     throw new UnreachableException(e);
                 }
@@ -394,7 +385,18 @@ public class TemporalNetOperations {
             }
         }
     }
-    
+
+    /**
+     * @return 1 / (1 + d)^t, where d is the discount of {@code criterion} adapted to the cycle length of
+     * {@code probNet} and t is {@code timeSlice}: what a value of that cycle is multiplied by to discount it
+     */
+    public static double discountRate(ProbNet probNet, Criterion criterion, int timeSlice) {
+        double discount = CycleLength.getTemporalAdjustedDiscount(probNet.getCycleLength().getUnit(),
+                                                                  probNet.getCycleLength().getValue(),
+                                                                  criterion.getDiscountUnit(), criterion.getDiscount());
+        return 1.0 / Math.pow(1.0 + discount, timeSlice);
+    }
+
     //	/**
     //	 * TODO - This method is not working, the TreeADDPotential cannot be casted to a TablePotential
     //	 * @param expandedNetwork
