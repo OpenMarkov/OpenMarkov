@@ -391,6 +391,9 @@ El \hyperref[err:794]{error~794} salió al corregir el \hyperref[err:779]{error~
 
 El \hyperref[err:795]{error~795} salió al corregir el \hyperref[err:760]{error~760}; el \hyperref[err:796]{796} y el \hyperref[err:797]{797}, al corregir los de la propagación manual (\hyperref[err:757]{757} y \hyperref[err:772]{772}); y el \hyperref[err:798]{798}, al corregir el \hyperref[err:576]{576}.
 
+\paragraph{Errores añadidos el 28 de diciembre}
+Los \hyperref[err:799]{errores~799} a \hyperref[err:802]{802} salieron al comparar el cálculo exacto con soluciones calculadas aparte, sin usar OpenMarkov, en miles de redes y diagramas de influencia hechos al azar. Se confirmaron sin ventana.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -444,9 +447,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{796 errores}; 652 de ellos son defectos nuevos: 175 encontrados al
-comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción y 1 al comprobar cómo se guardan las restricciones en el fichero. \textbf{89} necesitan antes una decisión del equipo. Por esfuerzo estimado: 716 pequeños, 68 medios y 1 grandes.
-De los 796, 790 están ya corregidos y 6 están cerrados sin arreglo.
+La lista tiene \textbf{800 errores}; 656 de ellos son defectos nuevos: 175 encontrados al
+comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero y 4 al comparar el cálculo exacto con soluciones calculadas aparte. \textbf{89} necesitan antes una decisión del equipo. Por esfuerzo estimado: 720 pequeños, 68 medios y 1 grandes.
+De los 800, 790 están ya corregidos, 6 están cerrados sin arreglo y 4 siguen sin corregir.
 El apéndice recoge además 223 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -459,8 +462,8 @@ El apéndice recoge además 223 notas con lo que se comprobó y no entra en la l
 \ref{sec:relaciones}. Relaciones definidas por fórmulas, regresiones, árboles y sucesos & 31 \\
 \ref{sec:ediciones}. Ediciones de la red: deshacer, cancelar y pegar & 77 \\
 \ref{sec:restricciones}. Restricciones de red & 10 \\
-\ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 34 \\
-\ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 36 \\
+\ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 37 \\
+\ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 37 \\
 \ref{sec:temporal}. Modelos temporales y evolución temporal & 26 \\
 \ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 59 \\
 \ref{sec:des}. Simulación de sucesos discretos & 49 \\
@@ -654,6 +657,9 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:487]{487} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con solo redes aprendidas o expandidas abiertas, el botón de inferencia no cambia de modo & \texttt{gui}, \texttt{learning.\allowbreak{}gui} & S \hfill No\\
 \hyperref[err:488]{488} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con propagación manual, «Propagate evidence» repite el caso actual y no propaga los demás & \texttt{gui} & S \hfill No\\
 \hyperref[err:681]{681} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Export stochastic propagation data» con un árbol acaba en un error inesperado & \texttt{core}, \texttt{stochastic\allowbreak{}Propagation\allowbreak{}Output} & S \hfill No\\
+\hyperref[err:799]{799} & Entrar en modo inferencia cambia los números de la tabla de un nodo sin padres & \texttt{core}, \texttt{inference} & S \hfill No\\
+\hyperref[err:800]{800} & Un hallazgo hace fallar la propagación si otra variable tiene un solo estado y algún padre & \texttt{inference} & S \hfill No\\
+\hyperref[err:801]{801} & «Export stochastic propagation data» falla si un nodo de estados sin padres tiene una relación «Delta» & \texttt{core}, \texttt{inference} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:decisiones}.\ Decisiones: políticas, criterios, agentes y árbol de decisión}}\\
 \hyperref[err:50]{50} & \textcolor{corregidoverde}{\textbf{Corregido}} · El árbol de decisión falla en casi todas las redes en formato 1.0 & \texttt{inference} & M \hfill No\\
 \hyperref[err:51]{51} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Show optimal policy» y «Show expected utility» no llegan a abrirse & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -691,6 +697,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:710]{710} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Show optimal strategy» da un error no previsto si la estrategia lleva una variable con menos estados que en la red & \texttt{gui} & S \hfill No\\
 \hyperref[err:745]{745} & \textcolor{corregidoverde}{\textbf{Corregido}} · El árbol de decisión guardado para Graphviz sale sin enlaces: la flecha es «→» en vez de «->» & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:748]{748} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un estado con «<» o «\&» en el nombre pierde su etiqueta en el árbol guardado para Graphviz & \texttt{gui} & S \hfill No\\
+\hyperref[err:802]{802} & Con una política impuesta, la decisión siguiente olvida lo que se decidió y lo que se sabía antes & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:temporal}.\ Modelos temporales y evolución temporal}}\\
 \hyperref[err:67]{67} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con evidencia, las curvas de la evolución temporal no suman uno & \texttt{inference} & M \hfill No\\
 \hyperref[err:68]{68} & \textcolor{corregidoverde}{\textbf{Corregido}} · La evolución temporal de una variable que empieza en el ciclo 1 falla & \texttt{inference} & S \hfill No\\
@@ -8945,6 +8952,116 @@ Que la herramienta pase a tablas las relaciones que no sabe muestrear (los árbo
 Prueba: con X como árbol, los dos algoritmos dan lo mismo que con X como tabla, con y sin el hallazgo.
 
 % ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{798}
+\subsection[Entrar en modo inferencia cambia los números de la tabla de un nodo sin padres]{Entrar en modo inferencia escribe en la tabla de los nodos sin padres de la red abierta: «0.7 0.2 0.1» pasa a «0.7000000000000001 0.20000000000000004 0.10000000000000002», y una tabla que no suma uno, «0.5 0.4», a «0.5555555555555556 0.4444444444444445». La red no consta como modificada, y al guardarla se guardan los números nuevos}\label{err:799}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, inference
+\fichakey{Paquete}org.openmarkov.core.model.network.potential.operation; org.openmarkov.inference.algorithm.variableElimination.tasks
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/operation/TablePotentialTransform.java:45-88} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VEPropagation.java:304-336} \newline \path{core/src/main/java/org/openmarkov/core/model/network/ProbNetCopier.java:39-64} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/TablePotential.java:168-177} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/operation/TablePotentialArithmetic.java:58-67}
+\fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{951f2f91} (28-12-2026): la red se abre de un fichero, se propaga con \texttt{VEPropagation} como lo hace \texttt{Evidence\allowbreak{}Manager.\allowbreak{}do\allowbreak{}Propagation}, y se vuelve a escribir. Que en cada paso la tabla es el mismo objeto, comprobado también al ejecutarlo
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:5]{error~5}, \hyperref[err:485]{error~485}
+\end{ficha}
+\paragraph{Qué pasa}
+Las probabilidades que se ven en modo inferencia son las correctas. Lo que está mal es que calcularlas cambia la red.
+
+Para calcular la probabilidad de cada nodo, \texttt{VEPropagation} trabaja sobre una copia de la red, pero esa copia comparte las tablas con la original (\texttt{Prob\allowbreak{}Net\allowbreak{}Copier.\allowbreak{}shallow\allowbreak{}Copy}). En un nodo sin padres no hay nada que calcular, porque su probabilidad es su propia tabla, y cada paso devuelve la tabla que recibe en vez de hacer una nueva:
+\begin{enumerate}
+  \item sin hallazgos en sus variables, \texttt{Table\allowbreak{}Potential.\allowbreak{}table\allowbreak{}Project} devuelve la misma tabla (línea 176);
+  \item el producto de una sola tabla es esa misma tabla (\texttt{Table\allowbreak{}Potential\allowbreak{}Arithmetic.\allowbreak{}multiply}, línea 64);
+  \item \texttt{Discrete\allowbreak{}Potential\allowbreak{}Operations.\allowbreak{}normalize} divide cada columna por su suma, y escribe el resultado en la tabla que recibe (\texttt{Table\allowbreak{}Potential\allowbreak{}Transform.\allowbreak{}normalize}).
+\end{enumerate}
+Así, el último paso escribe en la tabla de la red del usuario. En un nodo con padres no pasa, porque sumar o multiplicar varias tablas crea una nueva.
+
+Medido, con el fichero de antes y el de después de propagar:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+0.7 0.2 0.1  ->  0.7000000000000001 0.20000000000000004 0.10000000000000002
+0.5 0.4      ->  0.5555555555555556 0.4444444444444445
+\end{Verbatim}
+
+En los dos casos la red sigue sin constar como modificada. El primero es una tabla correcta: en el ordenador, 0.7 + 0.2 + 0.1 da 0.9999999999999999, y dividir por esa suma cambia la última cifra. De las 4851 tablas de tres estados con dos decimales cambian 204, como mucho en $1.1 \cdot 10^{-16}$; de las 99 de dos estados, ninguna.
+
+En el segundo cambian los números de verdad. OpenMarkov abre una red así después de avisar de que la columna no suma uno. Si la suma se aparta de uno en una milésima o menos no pasa, porque \texttt{Inference\allowbreak{}Algorithm} pone antes una tabla corregida en su copia.
+\paragraph{Cómo arreglarlo}
+Que \texttt{normalize} devuelva una tabla nueva y no escriba en la que recibe, y que \texttt{VEPropagation} se quede con la que devuelve, porque hoy no recoge el resultado (línea 328). Los otros que la llaman (\texttt{Cluster\allowbreak{}Propagation} y \texttt{Learning\allowbreak{}Algorithm}) ya usan lo que devuelve.
+
+Copiar la tabla solo en \texttt{VEPropagation} también lo arregla, pero deja a los demás el mismo riesgo.
+
+Prueba: con las dos tablas de arriba, propagar no cambia los valores de la tabla de la red, y el resultado suma uno.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{799}
+\subsection[Un hallazgo hace fallar la propagación si otra variable tiene un solo estado y algún padre]{En una red con un nodo de un solo estado que tiene algún padre, poner un hallazgo en cualquier otro nodo acaba en una \texttt{Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}}\label{err:800}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}inference
+\fichakey{Paquete}org.openmarkov.inference.algorithm.variableElimination.tasks
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VEPropagation.java:313-315} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/operation/TablePotentialArithmetic.java:58-88}
+\fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{951f2f91} (28-12-2026): el estado se quita con la edición que usa la ventana (\texttt{Node\allowbreak{}State\allowbreak{}Edit}), y se propaga con \texttt{VEPropagation}
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:294]{error~294}, \hyperref[nota:185]{nota~185}
+\end{ficha}
+\paragraph{Qué pasa}
+Camino del usuario: en las propiedades de un nodo que tiene algún padre, quitar estados hasta dejar uno; pasar a modo inferencia, y poner un hallazgo en otro nodo.
+
+Al multiplicar, una tabla de una sola casilla se toma por una constante y sus variables se quedan fuera del resultado (\hyperref[nota:185]{nota~185}). Con un hallazgo, el resultado para el nodo de un estado es una tabla sin ninguna variable, y \texttt{VEPropagation} pide la primera (línea 315).
+
+Medido con A, su hijo B de un solo estado, y C:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+sin hallazgos      P(B) = [1.0]
+hallazgo en C      IndexOutOfBoundsException: Index 0 out of bounds for length 0
+hallazgo en A      IndexOutOfBoundsException: Index 0 out of bounds for length 0
+\end{Verbatim}
+
+Si el nodo de un estado no tiene padres no falla. Por eso no pasa con una red aprendida de una base de casos con una columna constante, en la que ese nodo queda sin padres.
+
+Con dos nodos de un estado encadenados, \texttt{Hugin\allowbreak{}Propagation} da para uno de ellos 0.167 en vez de 1, porque tampoco le queda una variable por la que normalizar. Es el algoritmo que calcula los valores exactos de «Export stochastic propagation data»; lo que escribiría la herramienta se ha leído, no medido.
+\paragraph{Cómo arreglarlo}
+Que una variable de un solo estado sin hallazgo tenga siempre probabilidad 1, sin pasar por la eliminación, en \texttt{VEPropagation} y en \texttt{Cluster\allowbreak{}Propagation}. Los hallazgos imposibles tienen que seguir avisándose.
+
+Conservar esas variables en el producto sería más general, pero la \hyperref[nota:185]{nota~185} cuenta dos cosas que hoy funcionan y se romperían.
+
+Prueba: en la red de arriba, con el hallazgo en C y con el hallazgo en A, P(B) es [1]; y lo mismo con dos nodos de un estado encadenados, con los dos algoritmos.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{800}
+\subsection[«Export stochastic propagation data» falla si un nodo de estados sin padres tiene una relación «Delta»]{En una red bayesiana con un nodo de estados, sin padres y con una relación «Delta», «Export stochastic propagation data» acaba en un error inesperado, con los dos algoritmos que ofrece}\label{err:801}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core, inference, stochasticPropagationOutput
+\fichakey{Paquete}org.openmarkov.core.model.network.potential; org.openmarkov.inference.algorithm.huginPropagation; org.openmarkov.stochasticPropagationOutput
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/DeltaPotential.java:144-164} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:577-580} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/huginPropagation/ClusterPropagation.java:296-307} \newline \path{stochasticPropagationOutput/src/main/java/org/openmarkov/stochasticPropagationOutput/StochasticPropagationOutputFrame.java:240-275}
+\fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{951f2f91} (28-12-2026): una red A → B abierta de un fichero, y los algoritmos llamados en el orden en que los llama la herramienta. No se ha pulsado en la ventana
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:681]{error~681}, \hyperref[err:108]{error~108}
+\end{ficha}
+\paragraph{Qué pasa}
+La relación «Delta» se ofrece para un nodo de estados sin padres, y en modo inferencia funciona. La herramienta falla en dos sitios:
+\begin{itemize}
+  \item El cálculo exacto pasa las relaciones a tablas sin evidencia, con un nulo (\texttt{Cluster\allowbreak{}Propagation.\allowbreak{}compile\allowbreak{}Prior\allowbreak{}Potentials}, línea 299), y \texttt{Delta\allowbreak{}Potential.\allowbreak{}table\allowbreak{}Project} la usa sin mirar si la hay (línea 152). Las tablas sí lo miran.
+  \item Los dos muestreos piden a la relación \texttt{sample\allowbreak{}Conditioned\allowbreak{}Variable}, que «Delta» no tiene para un nodo de estados.
+\end{itemize}
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+modo inferencia        P(A) = [0.0, 1.0]   P(B) = [0.6, 0.4]
+cálculo exacto         NullPointerException en DeltaPotential.tableProject
+LikelihoodWeighting    UnsupportedOperationException: sampleConditionedVariable not implemented for DeltaPotential
+LogicSampling          UnsupportedOperationException: sampleConditionedVariable not implemented for DeltaPotential
+\end{Verbatim}
+
+Es lo que pasaba con los árboles (\hyperref[err:681]{error~681}). Generar una base de casos con la misma red no falla: dice que el nodo A no se puede muestrear. El aprendizaje con EM usa el mismo cálculo exacto; no se ha probado con una red modelo que tenga un «Delta».
+\paragraph{Cómo arreglarlo}
+Que \texttt{Delta\allowbreak{}Potential.\allowbreak{}table\allowbreak{}Project} admita que no haya evidencia, como las tablas, y que un «Delta» de estados se sepa muestrear, siempre con su estado, y dar la probabilidad de un caso, 1 o 0. Con eso también se podrían generar casos de una red así.
+
+Prueba: la red de arriba da, con los dos algoritmos y en el cálculo exacto, los mismos números que con la relación de A como tabla, con y sin un hallazgo en B.
+
+% ══════════════════════════════════════════════════════════════════════
 \section{Decisiones: políticas, criterios, agentes y árbol de decisión}\label{sec:decisiones}
 
 Todo lo que tiene que ver con los nodos de decisión: la utilidad esperada y la política óptima que se enseñan desde el menú, las políticas impuestas, los criterios de decisión, los agentes, las redes de análisis de decisiones y el árbol de decisión.
@@ -10759,6 +10876,41 @@ El resto del árbol se dibuja bien.
 Cambiar en los nombres «\&», «<» y «>» por \texttt{\&amp;}, \texttt{\&lt;} y \texttt{\&gt;} al escribir las etiquetas de los nodos y de las ramas.
 
 Prueba: la etiqueta de un estado «<{}5» lleva \texttt{\&lt;5}.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{801}
+\subsection[Con una política impuesta, la decisión siguiente olvida lo que se decidió y lo que se sabía antes]{En un diagrama de influencia, al imponer una política a una decisión, la decisión siguiente deja de saber qué se decidió y qué se sabía entonces: la utilidad esperada y la política óptima salen mal, sin ningún aviso. En el ejemplo, 0.6 en vez de 1}\label{err:802}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.inference.tasks
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/inference/tasks/TaskUtilities.java:163-215}
+\fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{951f2f91} (28-12-2026): la evaluación, la propagación y el árbol de decisión, comparados con la solución calculada aparte, probando todas las combinaciones. En 589 diagramas al azar sin políticas impuestas no hubo ninguna diferencia; en 312 en los que podía haberlas, hubo en 8
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\end{ficha}
+\paragraph{Qué pasa}
+Antes de calcular, \texttt{Task\allowbreak{}Utilities.\allowbreak{}replace\allowbreak{}Decisions\allowbreak{}With\allowbreak{}Policies\allowbreak{}By\allowbreak{}Chance\allowbreak{}Nodes} cambia cada decisión con política por un nodo de azar. Al hacerlo quita el nodo y vuelve a poner sus enlaces hacia los nodos de azar y de utilidad, pero no los que van a otras decisiones. Esos enlaces dicen qué se sabe al decidir. Sin ellos, la decisión siguiente no conoce lo que se hizo en la anterior, ni lo que se había observado para hacerlo.
+
+Ejemplo: C es un nodo de azar (0.6 y 0.4), A es una decisión que conoce C, B es una decisión que conoce A, y la utilidad vale 1 si B coincide con C. Como al decidir B se recuerda lo que ya se sabía, B puede acertar siempre, y la utilidad es 1 sea cual sea la política de A:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+política de A             utilidad    la política de B depende de
+ninguna                   1.0         C
+copiar C                  0.6         nada
+0.5 y 0.5, sin mirar C    0.6         nada
+siempre lo mismo          0.6         nada
+\end{Verbatim}
+
+Con un enlace de C a B puesto a mano, las cuatro dan 1. Si lo que B necesita es la propia A, no hay enlace que lo remedie: con una política de 0.6 y 0.4 en A y una utilidad de 1 si B coincide con A, sale 0.6 en vez de 1.
+
+La evaluación, el modo inferencia y el árbol de decisión dan el mismo número equivocado, así que compararlos entre sí no lo descubre. Por el mismo método pasan el análisis de coste-efectividad y los modelos temporales; en ellos no se ha medido.
+\paragraph{Cómo arreglarlo}
+Al cambiar la decisión por un nodo de azar, poner en cada decisión a la que iba un enlace otro desde el nodo nuevo, y uno más desde cada nodo que la decisión sustituida conocía.
+
+Poner solo el enlace desde el nodo nuevo no basta: arregla lo que se decidió, pero no lo que se sabía entonces.
+
+Prueba: las cuatro filas de la tabla dan 1; el ejemplo de la utilidad que compara B con A da 1; y con dos decisiones seguidas con política impuesta, la tercera recuerda lo de las dos.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Modelos temporales y evolución temporal}\label{sec:temporal}
@@ -38638,6 +38790,10 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:734]{Error 734} & hallazgo nuevo, al corregir el error 727, el 21-12-2026 \\
 \hyperref[err:735]{Error 735} & hallazgo nuevo, al corregir el error 728, el 21-12-2026 \\
 \hyperref[err:736]{Error 736} & hallazgo nuevo, al corregir el error 489, el 21-12-2026 \\
+\hyperref[err:799]{Error 799} & hallazgo nuevo, al comparar el cálculo exacto con soluciones calculadas aparte, el 28-12-2026 \\
+\hyperref[err:800]{Error 800} & hallazgo nuevo, al comparar el cálculo exacto con soluciones calculadas aparte, el 28-12-2026 \\
+\hyperref[err:801]{Error 801} & hallazgo nuevo, al comparar el cálculo exacto con soluciones calculadas aparte, el 28-12-2026 \\
+\hyperref[err:802]{Error 802} & hallazgo nuevo, al comparar el cálculo exacto con soluciones calculadas aparte, el 28-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
