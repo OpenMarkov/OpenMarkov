@@ -11,6 +11,7 @@ import org.openmarkov.core.model.network.constraint.AllChanceVariablesHaveChance
 import org.openmarkov.core.model.network.constraint.DistinctLinks;
 import org.openmarkov.core.model.network.constraint.DistinctVariableNames;
 import org.openmarkov.core.model.network.constraint.EveryCycleHasAnEvent;
+import org.openmarkov.core.model.network.constraint.FixedNodes;
 import org.openmarkov.core.model.network.constraint.MaxNumParents;
 import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
 import org.openmarkov.core.model.network.constraint.NoAlwaysObservedDescendantOfDecision;
@@ -238,6 +239,28 @@ public abstract class ConstraintViolatedException extends OpenMarkovException {
         
         public final Variable from;
         public final Variable to;
+    }
+    
+    /** A new node in a network that is being learned. */
+    public static class CannotAddNodeWhileLearning extends ConstraintViolatedException {
+        
+        public CannotAddNodeWhileLearning(FixedNodes constraint, Variable variable) {
+            super(constraint);
+            this.variable = variable;
+        }
+        
+        public final Variable variable;
+    }
+    
+    /** The removal of a node of a network that is being learned. */
+    public static class CannotRemoveNodeWhileLearning extends ConstraintViolatedException {
+        
+        public CannotRemoveNodeWhileLearning(FixedNodes constraint, Node node) {
+            super(constraint);
+            this.node = node;
+        }
+        
+        public final Node node;
     }
     
     /** A chance variable without a potential of its own. */

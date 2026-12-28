@@ -709,7 +709,7 @@ public class EditorInputHandler implements MouseListener, MouseMotionListener, K
             done = true;
             currentNetwork.getPNESupport().closeSubEditHistory();
         } catch (DoEditException e) {
-            throw new UnreachableException(e);
+            throw new UnrecoverableException(e);
         } finally {
             if (!done) {
                 currentNetwork.getPNESupport().cancelLastSubEditHistory();

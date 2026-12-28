@@ -130,6 +130,10 @@
                   value="Node {child.getName} must have parents that are only be utility nodes, or chance or decision nodes, but it has parents that belong to both:&#10;Chance/Decision nodes: {chanceOrDecisionNodes, om, short}&#10;Utility nodes: {utilityNodes, om, short}."/>
     <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$MixedParentDoesntAllowThisNodeType"
                   value="Node {child.getName} cannot be child of {parent.getName}, as parents can only be utility nodes, or chance or decision nodes."/>
+    <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$CannotAddNodeWhileLearning"
+                  value="Node {variable.getName} cannot be added: the network has the variables of the database until the interactive learning ends."/>
+    <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$CannotRemoveNodeWhileLearning"
+                  value="Node {node.getName} cannot be removed: the network has the variables of the database until the interactive learning ends."/>
     <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$ModelDoesNotAllowAddingLink"
                   value="Model doesn't allow adding links, meaning it is impossible to add one from {from.getName} to {to.getName}."/>
     <Localization class="org.openmarkov.core.exception.ConstraintViolatedException$ModelDoesNotAllowInvertingLink"
@@ -406,6 +410,8 @@
     <Localization class="org.openmarkov.core.model.network.constraint.OneRelationPerNode" value="Only one relation per node allowed."/>
     <Localization class="org.openmarkov.core.model.network.constraint.DistinctVariableNames"
                   value="Variables have distinct names"/>
+    <Localization class="org.openmarkov.core.model.network.constraint.FixedNodes"
+                  value="No node can be added or removed."/>
     <Localization class="org.openmarkov.core.model.network.constraint.MaxNumParents"
                   value="All nodes contain no more than {maxNumParents} parents."/>
     <Localization class="org.openmarkov.core.model.network.constraint.ModelNetworkConstraint"

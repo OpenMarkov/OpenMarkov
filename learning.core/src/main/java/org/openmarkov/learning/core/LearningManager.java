@@ -22,6 +22,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithm;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmManager;
 import org.openmarkov.learning.core.algorithm.LearningAlgorithmDescription;
+import org.openmarkov.core.model.network.constraint.FixedNodes;
 import org.openmarkov.core.model.network.constraint.ModelNetworkConstraint;
 import org.openmarkov.core.model.network.constraint.PNConstraint;
 import org.openmarkov.learning.core.exception.EmptyModelNetException;
@@ -32,6 +33,7 @@ import org.openmarkov.learning.core.exception.UnobservedVariablesException;
 import org.openmarkov.learning.core.util.ModelNetUse;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 /**
  * Entry point of learning: builds the network to be learned from a case database (and, if asked, a model
@@ -164,6 +166,14 @@ public class LearningManager {
         this.constraintsAddedToLearn = constraints.stream().filter(each -> !ownConstraints.contains(each)).toList();
         this.constraintsRemovedToLearn = ownConstraints.stream().filter(each -> !constraints.contains(each)).toList();
         learningAlgorithm.checkInitialNetwork();
+    }
+    
+    /** Refuses to add nodes to the learned network and to remove them from it until {@link #endLearning()}. */
+    public void keepItsNodes() {
+        FixedNodes fixedNodes = new FixedNodes();
+        learnedNet.addConstraint(fixedNodes);
+        this.constraintsAddedToLearn =
+                Stream.concat(constraintsAddedToLearn.stream(), Stream.of(fixedNodes)).toList();
     }
     
     /**

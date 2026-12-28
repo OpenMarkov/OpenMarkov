@@ -38,6 +38,7 @@ public class EveryConstraintReachesANetworkTest {
     private static final Map<String, String> ADDED_BY_HAND = new LinkedHashMap<>();
 
     static {
+        ADDED_BY_HAND.put("FixedNodes", "the learning manager, during an interactive learning");
         ADDED_BY_HAND.put("MaxNumParents", "five learning algorithms, each with its own number");
         ADDED_BY_HAND.put("ModelNetworkConstraint", "the learning manager, with the network the user chose");
         ADDED_BY_HAND.put("OnlyDiscreteVariables", "the dialog of properties of the network");

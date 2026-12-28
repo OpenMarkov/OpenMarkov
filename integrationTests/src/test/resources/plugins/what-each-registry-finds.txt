@@ -5,6 +5,7 @@ ConstraintManager | org.openmarkov.core.model.network.constraint.AllChanceVariab
 ConstraintManager | org.openmarkov.core.model.network.constraint.DistinctLinks | YES
 ConstraintManager | org.openmarkov.core.model.network.constraint.DistinctVariableNames | YES
 ConstraintManager | org.openmarkov.core.model.network.constraint.EveryCycleHasAnEvent | NO
+ConstraintManager | org.openmarkov.core.model.network.constraint.FixedNodes | ADDED_BY_CALLER
 ConstraintManager | org.openmarkov.core.model.network.constraint.MaxNumParents | ADDED_BY_CALLER
 ConstraintManager | org.openmarkov.core.model.network.constraint.ModelNetworkConstraint | ADDED_BY_CALLER
 ConstraintManager | org.openmarkov.core.model.network.constraint.NoAlwaysObservedDescendantOfDecision | YES

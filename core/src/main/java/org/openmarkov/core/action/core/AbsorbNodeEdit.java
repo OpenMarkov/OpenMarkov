@@ -16,6 +16,7 @@ import org.openmarkov.core.model.network.NodeAbsorptionHandler;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.operation.DiscretePotentialOperations;
 
@@ -47,6 +48,10 @@ import java.util.stream.Collectors;
         this.absorbedNode = probNet.getNode(absorbedVariable);
         
         LogManager.getLogger(AbsorbNodeEdit.class.getName());
+    }
+
+    @Override protected List<NetworkChange> changes() {
+        return List.of(new NetworkChange.NodeRemoved(absorbedNode));
     }
 
     @Override

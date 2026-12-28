@@ -13,7 +13,10 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.constraint.NetworkChange;
 import org.openmarkov.core.action.base.UsesVariable;
+
+import java.util.List;
 
 /**
  * Edit that removes a node, and every link that touches it, from a {@code ProbNet}.
@@ -46,6 +49,10 @@ import org.openmarkov.core.action.base.UsesVariable;
     }
     
     // Methods
+    @Override protected List<NetworkChange> changes() {
+        return node == null ? List.of() : List.of(new NetworkChange.NodeRemoved(node));
+    }
+    
     @Override protected void doEdit() throws DoEditException.NodeIsNull {
         if (node == null) {
             throw new DoEditException.NodeIsNull(probNet, this);

@@ -891,7 +891,7 @@ public class EditorCommandHandlerGenerator {
             lastOperationProducedNode = visualNode.getNode();
             return visualNode;
         } catch (DoEditException e) {
-            throw new UnreachableException(e);
+            throw new UnrecoverableException(e);
         } finally {
             if (!done) {
                 currentNetwork.getPNESupport().cancelLastSubEditHistory();

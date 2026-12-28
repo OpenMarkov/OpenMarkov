@@ -88,7 +88,7 @@ public class InteractiveLearningDialog extends JDialog
     
     /**
      * Creates the dialog for the learning of {@code learningManager}: turns on undo in the learned network
-     * and follows its edits until the dialog is closed. The dialog closes when the network of {@code networkPanel}
+     * and, until the dialog is closed, follows its edits and refuses those that add or remove a node. The dialog closes when the network of {@code networkPanel}
      * is closed.
      *
      * @param proposals the edits that the algorithm proposes for the network as it is (see {@link #findProposals})
@@ -98,6 +98,7 @@ public class InteractiveLearningDialog extends JDialog
         super(parent, modal);
         this.learningManager = learningManager;
         this.networkPanel = networkPanel;
+        this.learningManager.keepItsNodes();
         this.learningManager.getLearnedNet().getPNESupport().setWithUndo(true);
         this.learningManager.getLearnedNet().getPNESupport().addListener(this);
         editionsTable = new EditProposalTable(learningManager);

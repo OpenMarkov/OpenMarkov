@@ -259,6 +259,7 @@ AllChanceVariablesHaveChancePotentials
 DistinctLinks
 DistinctVariableNames
 EveryCycleHasAnEvent
+FixedNodes
 MaxNumParents
 ModelNetworkConstraint
 NoAlwaysObservedDescendantOfDecision
@@ -291,6 +292,7 @@ org.openmarkov.core.model.network.constraint.AllChanceVariablesHaveChancePotenti
 org.openmarkov.core.model.network.constraint.DistinctLinks
 org.openmarkov.core.model.network.constraint.DistinctVariableNames
 org.openmarkov.core.model.network.constraint.EveryCycleHasAnEvent
+org.openmarkov.core.model.network.constraint.FixedNodes
 org.openmarkov.core.model.network.constraint.MaxNumParents
 org.openmarkov.core.model.network.constraint.ModelNetworkConstraint
 org.openmarkov.core.model.network.constraint.NoAlwaysObservedDescendantOfDecision

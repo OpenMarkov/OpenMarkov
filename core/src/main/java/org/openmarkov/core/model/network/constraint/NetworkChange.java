@@ -45,6 +45,10 @@ public sealed interface NetworkChange {
     record NodeAdded(Variable variable, NodeType nodeType) implements NetworkChange {
     }
 
+    /** A node that is removed, with its links. */
+    record NodeRemoved(Node node) implements NetworkChange {
+    }
+
     /** A new base name of a node: its name without the time slice. */
     record BaseNameChanged(Node node, String newBaseName) implements NetworkChange {
     }

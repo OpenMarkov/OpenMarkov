@@ -35,7 +35,6 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
 
     /** Edits that check the constraints in another way. */
     private static final Map<String, String> CHECKED_IN_ANOTHER_WAY = Map.ofEntries(
-            entry("AbsorbNodeEdit", "gives the node that merges the utility children a name that no variable has"),
             entry("InvertLinkAndUpdatePotentialsEdit", "checks the whole network on a copy with the link inverted"),
             entry("MultiAddLinkEdit", "each of its parts is an AddLinkEdit"),
             entry("ListPNEdit", "holds edits already done; each part is executed as an edit"),
@@ -84,7 +83,6 @@ class EveryEditIsSeenByAConstraintOrSaysWhyNotTest {
      * checked against: UtilityNodes and AllChanceVariablesHaveChancePotentials.
      */
     private static final Map<String, String> BREAKS_ONLY_A_RULE_OF_A_FINISHED_NETWORK = Map.ofEntries(
-            entry("RemoveNodeEdit", "can remove the last utility node"),
             entry("CRemoveNodeEdit", "executes RemoveNodeEdit"),
             entry("RemoveSelectedEdit", "executes CRemoveNodeEdit"),
             entry("SetPotentialEdit", "replaces the potentials of a node by one or by none"),

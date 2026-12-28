@@ -64,6 +64,7 @@ public class ConstraintManager {
             kind("DistinctLinks", DistinctLinks.class, ConstraintBehavior.YES, DistinctLinks::new),
             kind("DistinctVariableNames", DistinctVariableNames.class, ConstraintBehavior.YES, DistinctVariableNames::new),
             kind("EveryCycleHasAnEvent", EveryCycleHasAnEvent.class, ConstraintBehavior.NO, EveryCycleHasAnEvent::new),
+            builtByItsCaller("FixedNodes", FixedNodes.class),
             builtByItsCaller("MaxNumParents", MaxNumParents.class),
             builtByItsCaller("ModelNetworkConstraint", ModelNetworkConstraint.class),
             kind("NoAlwaysObservedDescendantOfDecision", NoAlwaysObservedDescendantOfDecision.class, ConstraintBehavior.YES, NoAlwaysObservedDescendantOfDecision::new),
