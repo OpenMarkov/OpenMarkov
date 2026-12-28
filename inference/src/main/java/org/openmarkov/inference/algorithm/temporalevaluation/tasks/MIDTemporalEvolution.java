@@ -587,6 +587,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
     private void computeTheEvidenceAhead() {
         List<TablePotential> ahead = Collections.emptyList();
         for (int slice = lastSliceWithAFinding; slice > 0; slice--) {
+            getProgress().checkNotStopped();
             List<TablePotential> potentials = new ArrayList<>(probabilityPotentialBySlice.get(slice));
             potentials.addAll(ahead);
             ProbNet markov = probNet.buildMarkovDecisionNetwork(potentials);
@@ -637,7 +638,9 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
             // Delete slice slice-1 part of the network;
             // Remove the probability variables of the previous slice (keeping always atemporal probabilities)
             markovToEvaluate = removePreviousSlice(markovToEvaluate, slice - 1);
-            // Progress monitor
+            getProgress().checkNotStopped();
+            getProgress().advanceTo((double) slice / numSlices);
+            // Progress monitor of the window by criterion
             synchronized (MIDTemporalEvolution.class) {
                 MIDTemporalEvolution.class.notifyAll();
             }

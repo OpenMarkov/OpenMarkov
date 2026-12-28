@@ -328,7 +328,8 @@ public class TraceTemporalEvolutionDialog extends JDialog {
         this(owner, node.getProbNet(), conditioningDecision(node, decisionSelected));
         this.isUtility = node.getNodeType() == NodeType.UTILITY;
         this.variableOfInterest = node.getVariable();
-        VETemporalEvolution temporalEvolution = new VETemporalEvolution(originalProbNet, variableOfInterest);
+        // Builds the network cycle by cycle: with Cochlear, 7 to 17 times faster than VETemporalEvolution
+        MIDTemporalEvolution temporalEvolution = new MIDTemporalEvolution(originalProbNet, variableOfInterest);
         temporalEvolution.setPreResolutionEvidence(evidence);
         temporalEvolution.setDecisionVariable(conditioningDecision(node, decisionSelected));
         temporalEvolution.getProgress().follow();
