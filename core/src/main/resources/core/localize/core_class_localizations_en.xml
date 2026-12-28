@@ -511,6 +511,8 @@
                   value="Learning cannot start from a network that gives probability zero to some cases of the database:\n{reasons}\nChange those zeros in the model network."/>
     <Localization class="org.openmarkov.learning.core.exception.StatesNotInModelNetException"
                   value="Some values of the database are not states of the model network:\n{unknownStates}\nGive them the same names in both."/>
+    <Localization class="org.openmarkov.learning.core.exception.ValuesOutsideTheIntervalsException"
+                  value="Some values of the database are outside the intervals of the model network:\n{valuesOutside}\nWiden those intervals, remove those cases or discretize the variable in another way."/>
     <Localization class="org.openmarkov.core.action.base.linkEdits.MultiAddLinkEdit"
                   value="Add link(s): {edits}"/>
     <Localization class="org.openmarkov.core.action.core.EventNodeAlwaysAppendEdit"

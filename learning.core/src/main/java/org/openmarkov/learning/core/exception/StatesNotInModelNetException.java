@@ -40,7 +40,7 @@ public class StatesNotInModelNetException extends OpenMarkovException {
     /** The unknown values of each variable, with the states that the variable has, one variable per line. */
     public final String unknownStates;
 
-    private static String list(Collection<String> names) {
+    static String list(Collection<String> names) {
         return names.stream().limit(MAX_STATES_SHOWN).collect(Collectors.joining(", "))
                 + (names.size() > MAX_STATES_SHOWN ? ", ..." : "");
     }

@@ -20,6 +20,7 @@ import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
 import org.openmarkov.learning.core.exception.StatesNotInModelNetException;
 import org.openmarkov.learning.core.exception.UnobservedVariablesException;
+import org.openmarkov.learning.core.exception.ValuesOutsideTheIntervalsException;
 import org.openmarkov.learning.core.preprocess.Discretization;
 import org.openmarkov.learning.core.preprocess.FilterDatabase;
 import org.openmarkov.learning.core.preprocess.MissingValues;
@@ -51,6 +52,7 @@ public class LearningController {
      * @param modelNet            optional model network (may be null)
      * @return the preprocessed, discretized {@link CaseDatabase}, which shares no variable with {@code database} nor
      * with {@code modelNet}
+     * @throws ValuesOutsideTheIntervalsException if some value is outside the intervals of the model network
      */
     public static CaseDatabase preprocessDatabase(
             CaseDatabase database,
@@ -58,7 +60,7 @@ public class LearningController {
             Map<String, MissingValues.Option> missingValuesOptions,
             Map<String, Discretization.Option> discretizeOptions,
             Map<String, Integer> numIntervals,
-            ProbNet modelNet) {
+            ProbNet modelNet) throws ValuesOutsideTheIntervalsException {
         CaseDatabase preprocessed = FilterDatabase.filter(database, selectedVariables);
         preprocessed = MissingValues.process(preprocessed, missingValuesOptions);
         preprocessed = Discretization.process(preprocessed, discretizeOptions, numIntervals, modelNet);

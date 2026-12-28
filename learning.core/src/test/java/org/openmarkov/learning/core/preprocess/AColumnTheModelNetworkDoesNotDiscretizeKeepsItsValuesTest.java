@@ -42,7 +42,7 @@ class AColumnTheModelNetworkDoesNotDiscretizeKeepsItsValuesTest {
     }
 
     private static CaseDatabase discretize(CaseDatabase database, Discretization.Option option, int intervals,
-                                           ProbNet modelNet) {
+                                           ProbNet modelNet) throws Exception {
         Map<String, Discretization.Option> options = new HashMap<>(Map.of("X", option));
         Map<String, Integer> numIntervals = new HashMap<>(Map.of("X", intervals));
         return Discretization.process(database, options, numIntervals, modelNet);
@@ -53,7 +53,7 @@ class AColumnTheModelNetworkDoesNotDiscretizeKeepsItsValuesTest {
     }
 
     @Test
-    void whenTheModelNetworkGivesItStatesWithoutIntervals() {
+    void whenTheModelNetworkGivesItStatesWithoutIntervals() throws Exception {
         ProbNet modelNet = new ProbNet();
         modelNet.addNode(new Variable("X", "0", "1"), NodeType.CHANCE);
         CaseDatabase result = discretize(database(), Discretization.Option.MODEL_NET, 2, modelNet);
@@ -62,7 +62,7 @@ class AColumnTheModelNetworkDoesNotDiscretizeKeepsItsValuesTest {
     }
 
     @Test
-    void aValueTheModelNetworkLacksIsKeptAsAnotherState() {
+    void aValueTheModelNetworkLacksIsKeptAsAnotherState() throws Exception {
         ProbNet modelNet = new ProbNet();
         modelNet.addNode(new Variable("X", "1", "0"), NodeType.CHANCE);
         CaseDatabase database = new CaseDatabase(List.of(new Variable("X", "0", "1", "2")), new int[][] {{0}, {2}, {1}});
@@ -72,14 +72,14 @@ class AColumnTheModelNetworkDoesNotDiscretizeKeepsItsValuesTest {
     }
 
     @Test
-    void whenThereIsNoModelNetwork() {
+    void whenThereIsNoModelNetwork() throws Exception {
         CaseDatabase result = discretize(database(), Discretization.Option.MODEL_NET, 2, null);
         assertEquals(List.of("0", "1"), states(result));
         assertArrayEquals(CASES, result.getCases());
     }
 
     @Test
-    void whenTheModelNetworkLacksTheVariable() {
+    void whenTheModelNetworkLacksTheVariable() throws Exception {
         ProbNet modelNet = new ProbNet();
         modelNet.addNode(new Variable("Y", "0", "1"), NodeType.CHANCE);
         CaseDatabase result = discretize(database(), Discretization.Option.MODEL_NET, 2, modelNet);
@@ -88,14 +88,14 @@ class AColumnTheModelNetworkDoesNotDiscretizeKeepsItsValuesTest {
     }
 
     @Test
-    void whenKMeansHasFewerObservedValuesThanIntervals() {
+    void whenKMeansHasFewerObservedValuesThanIntervals() throws Exception {
         CaseDatabase result = discretize(database(), Discretization.Option.KMEANS, 6, null);
         assertEquals(List.of("0", "1"), states(result));
         assertArrayEquals(CASES, result.getCases());
     }
 
     @Test
-    void aColumnTheModelNetworkDiscretizesTakesItsIntervals() {
+    void aColumnTheModelNetworkDiscretizesTakesItsIntervals() throws Exception {
         ProbNet modelNet = new ProbNet();
         modelNet.addNode(new Variable("X", new State[] {new State("low"), new State("high")},
                                       new PartitionedInterval(new double[] {0, 0.5, 1}, new boolean[] {false, true, true}), 0.001),

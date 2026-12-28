@@ -8,6 +8,7 @@
 package org.openmarkov.learning.core.preprocess;
 
 import org.jetbrains.annotations.NotNull;
+import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.localize.Localizable;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.PartitionedInterval;
@@ -15,6 +16,7 @@ import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.stringformat.LocalizationFormatter;
+import org.openmarkov.learning.core.exception.ValuesOutsideTheIntervalsException;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -22,10 +24,12 @@ import java.util.Collections;
 import java.util.Comparator;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
+import java.util.TreeSet;
 
 /**
  * Discretization of the numeric variables of a case database: each variable chosen is replaced by one whose states
@@ -79,9 +83,11 @@ public class Discretization {
      * @param numIntervalsPerVariable  number of intervals per variable name
      * @param modelNet                 optional model network for MODEL_NET discretization
      * @return {@code CaseDatabase} updated database
+     * @throws ValuesOutsideTheIntervalsException if some value is outside the intervals of the model network
      */
     public static CaseDatabase process(CaseDatabase database, Map<String, Option> discretizeOptions,
-                                       Map<String, Integer> numIntervalsPerVariable, ProbNet modelNet) {
+                                       Map<String, Integer> numIntervalsPerVariable, ProbNet modelNet)
+            throws ValuesOutsideTheIntervalsException {
         return process(database, discretizeOptions, numIntervalsPerVariable, modelNet, null);
     }
 
@@ -96,10 +102,11 @@ public class Discretization {
      * @param classVariable            class variable used by supervised discretization (MDLP and ChiMerge); may be
      *                                 null otherwise
      * @return {@code CaseDatabase} updated database
+     * @throws ValuesOutsideTheIntervalsException if some value is outside the intervals of the model network
      */
     public static CaseDatabase process(CaseDatabase database, Map<String, Option> discretizeOptions,
                                        Map<String, Integer> numIntervalsPerVariable, ProbNet modelNet,
-                                       Variable classVariable) {
+                                       Variable classVariable) throws ValuesOutsideTheIntervalsException {
 
         List<Variable> newVariables = new ArrayList<>();
 
@@ -134,7 +141,11 @@ public class Discretization {
      */
     public static CaseDatabase process(CaseDatabase database, Map<String, Option> discretizeOptions,
                                        Map<String, Integer> numIntervalsPerVariable) {
-        return process(database, discretizeOptions, numIntervalsPerVariable, null);
+        try {
+            return process(database, discretizeOptions, numIntervalsPerVariable, null);
+        } catch (ValuesOutsideTheIntervalsException e) {
+            throw new UnreachableException(e);
+        }
     }
     
     /**
@@ -155,7 +166,7 @@ public class Discretization {
             numIntervalsPerVariable.put(variable.getName(), numIntervals);
         }
         
-        return process(database, discretizeOptions, numIntervalsPerVariable, null);
+        return process(database, discretizeOptions, numIntervalsPerVariable);
     }
     
     /**
@@ -164,8 +175,10 @@ public class Discretization {
      * @param database the case database to discretize
      * @param modelNet the model network whose discretization intervals are used
      * @return {@code CaseDatabase} updated database
+     * @throws ValuesOutsideTheIntervalsException if some value is outside the intervals of the model network
      */
-    public static CaseDatabase process(CaseDatabase database, ProbNet modelNet) {
+    public static CaseDatabase process(CaseDatabase database, ProbNet modelNet)
+            throws ValuesOutsideTheIntervalsException {
         Map<String, Option> discretizeOptions = new HashMap<>();
         Map<String, Integer> numIntervalsPerVariable = new HashMap<>();
         
@@ -767,9 +780,12 @@ public class Discretization {
      * @param database          the original database
      * @param newVariables the new variables
      * @param discretizeOptions the discretization option selected for each variable, keyed by variable name
+     * @throws ValuesOutsideTheIntervalsException if no interval of the new variable contains some value
      */
     private static int[][] discretizeCases(CaseDatabase database, List<Variable> newVariables,
-                                           Map<String, Option> discretizeOptions) {
+                                           Map<String, Option> discretizeOptions)
+            throws ValuesOutsideTheIntervalsException {
+        Map<Variable, Set<Double>> valuesOutside = new LinkedHashMap<>();
         int[][] oldCases = database.getCases();
         int[][] newCases = new int[oldCases.length][newVariables.size()];
         
@@ -779,14 +795,12 @@ public class Discretization {
             int indexOfNewVariable = getIndexOfNewVariable(newVariables, oldVariable);
             Variable newVariable = newVariables.get(indexOfNewVariable);
             PartitionedInterval partitionedInterval = newVariable.getPartitionedInterval();
-            double[] newIntervals = (partitionedInterval != null) ? partitionedInterval.getLimits() : null;
-            boolean[] belongsToLeft = (partitionedInterval != null) ? partitionedInterval.getBelongsToLeftSide() : null;
             boolean isNumeric = isNumeric(oldVariable);
             int missingValeStateIndex = newVariable.getStateIndex("?");
             
             for (int i = 0; i < oldCases.length; i++) {
                 
-                if (isNumeric && newIntervals != null) {
+                if (isNumeric && partitionedInterval != null) {
                     switch (discretizeOptions.get(oldVariable.getName())) {
                         case NONE:
                             State state = oldVariable.getStates()[oldCases[i][j]];
@@ -800,15 +814,11 @@ public class Discretization {
                                 newCases[i][j] = missingValeStateIndex;
                             } else {
                                 double value = Double.parseDouble(oldStates[oldCases[i][j]].getName());
-                                // We search for the interval in which the value is contained
-                                int k = 1;
-                                boolean matched = false;
-                                while (!matched && k < newIntervals.length) {
-                                    if (value <= newIntervals[k]) {
-                                        newCases[i][j] = (value < newIntervals[k] || belongsToLeft[k]) ? k - 1 : k;
-                                        matched = true;
-                                    }
-                                    ++k;
+                                int interval = partitionedInterval.indexOfSubinterval(value);
+                                if (interval == -1) {
+                                    valuesOutside.computeIfAbsent(newVariable, _ -> new TreeSet<>()).add(value);
+                                } else {
+                                    newCases[i][j] = interval;
                                 }
                             }
                             break;
@@ -821,6 +831,9 @@ public class Discretization {
                     }
                 }
             }
+        }
+        if (!valuesOutside.isEmpty()) {
+            throw new ValuesOutsideTheIntervalsException(valuesOutside);
         }
         
         return newCases;

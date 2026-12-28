@@ -60,6 +60,7 @@ import org.openmarkov.learning.core.exception.EmptyModelNetException;
 import org.openmarkov.learning.core.exception.NodesWithoutProbabilityException;
 import org.openmarkov.learning.core.exception.StatesNotInModelNetException;
 import org.openmarkov.learning.core.exception.UnobservedVariablesException;
+import org.openmarkov.learning.core.exception.ValuesOutsideTheIntervalsException;
 import org.openmarkov.learning.core.preprocess.Discretization;
 import org.openmarkov.learning.core.preprocess.MissingValues;
 import org.openmarkov.learning.core.util.LearningEditProposal;
@@ -963,7 +964,7 @@ public class LearningDialog extends DialogBase {
                                           e.getExceptionMessage() + "\n" + this.stringDatabase.getString("Learning.Alpha.SmoothingAdvice"),
                     e.getExceptionTitle(), JOptionPane.ERROR_MESSAGE);
         } catch (UnobservedVariablesException | NodesWithoutProbabilityException | StatesNotInModelNetException
-                 | CasesWithZeroProbabilityException e) {
+                 | ValuesOutsideTheIntervalsException | CasesWithZeroProbabilityException e) {
             throw new UnrecoverableException(e);
         } catch (EmptyModelNetException | DoEditException e) {
             throw new UnreachableException(e);
@@ -984,8 +985,9 @@ public class LearningDialog extends DialogBase {
     private Learning learn(List<Variable> selectedVariables, Class<? extends LearningAlgorithm> algorithm,
                                   ModelNetUse modelNetUse, String classVariable, boolean automatic)
             throws EmptyModelNetException, UnobservedVariablesException, NodesWithoutProbabilityException,
-            StatesNotInModelNetException, CasesWithZeroProbabilityException, CannotNormalizePotentialException,
-            IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException,
+            StatesNotInModelNetException, ValuesOutsideTheIntervalsException, CasesWithZeroProbabilityException,
+            CannotNormalizePotentialException, IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther,
+            NonProjectablePotentialException,
             NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
         Map<String, MissingValues.Option> missingValues = getSelectedMissingValuesOptions();
         Map<String, Discretization.Option> discretizations = getSelectedDiscretizeOptions();
@@ -1020,7 +1022,8 @@ public class LearningDialog extends DialogBase {
                 return new Learning(learningManager, proposals);
             });
         } catch (EmptyModelNetException | UnobservedVariablesException | NodesWithoutProbabilityException
-                 | StatesNotInModelNetException | CasesWithZeroProbabilityException | CannotNormalizePotentialException
+                 | StatesNotInModelNetException | ValuesOutsideTheIntervalsException | CasesWithZeroProbabilityException
+                 | CannotNormalizePotentialException
                  | IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther | NonProjectablePotentialException
                  | NotEvaluableNetworkException.NotApplicableNetwork | ConstraintViolatedException
                  | RuntimeException failure) {

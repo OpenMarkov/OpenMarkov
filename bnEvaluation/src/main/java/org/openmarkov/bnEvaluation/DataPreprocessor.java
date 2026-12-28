@@ -7,8 +7,10 @@
 
 package org.openmarkov.bnEvaluation;
 
+import org.openmarkov.core.exception.UnreachableException;
 import org.openmarkov.core.model.database.CaseDatabase;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.learning.core.exception.ValuesOutsideTheIntervalsException;
 import org.openmarkov.learning.core.preprocess.Discretization;
 import org.openmarkov.learning.core.preprocess.FeatureSelection;
 import org.openmarkov.learning.core.preprocess.FilterDatabase;
@@ -78,8 +80,12 @@ public final class DataPreprocessor {
         CaseDatabase result = FilterDatabase.filter(request.database(), request.selectedVariables());
         result = Outliers.process(result, sameOptionForEveryVariable(result, request.outliersOption()));
         result = MissingValues.process(result, request.missingValuesOptions());
-        result = Discretization.process(result, request.discretizeOptions(), request.numIntervals(),
-                                        null, request.classVariable());
+        try {
+            result = Discretization.process(result, request.discretizeOptions(), request.numIntervals(),
+                                            null, request.classVariable());
+        } catch (ValuesOutsideTheIntervalsException e) {
+            throw new UnreachableException(e);
+        }
         FeatureSelection.Method method = request.featureSelectionMethod();
         if (method != null && method != FeatureSelection.Method.NONE) {
             Variable classInResult = (request.classVariable() != null)

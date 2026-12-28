@@ -200,7 +200,7 @@ public class DiscretizationTests {
 	}
 
 	@Tag(TestSpeed.SLOW)
-	@Test public void testDiscretizeModelNet() {
+	@Test public void testDiscretizeModelNet() throws Exception {
 
 		State[] statesA = { new State("(-Infinity, -2]"), new State("(-2, 2]"), new State("(2, +Infinity]"),
 				new State("?") };
@@ -230,7 +230,7 @@ public class DiscretizationTests {
 		Assertions.assertEquals(1, newCases[7][1]);
 	}
 
-	@Test public void testDiscretizeMDLPCleanSplit() {
+	@Test public void testDiscretizeMDLPCleanSplit() throws Exception {
 		// X = 1..4 → class 0, X = 5..8 → class 1. MDLP should find a single cut at 4.5.
 		Variable varX = new Variable("X", "1", "2", "3", "4", "5", "6", "7", "8");
 		Variable varY = new Variable("Y", "c0", "c1");
@@ -266,7 +266,7 @@ public class DiscretizationTests {
 		Assertions.assertEquals(1, newCases[7][0]); // X=8 → bin 1
 	}
 
-	@Test public void testDiscretizeMDLPNoSignalKeepsSingleInterval() {
+	@Test public void testDiscretizeMDLPNoSignalKeepsSingleInterval() throws Exception {
 		// Class alternates with X: no informative cut survives the MDL criterion.
 		Variable varX = new Variable("X", "1", "2", "3", "4", "5");
 		Variable varY = new Variable("Y", "c0", "c1");
@@ -300,7 +300,7 @@ public class DiscretizationTests {
 				() -> Discretization.process(database, opts, numIntervals, null, null));
 	}
 
-	@Test public void testDiscretizeChiMergeCleanSplit() {
+	@Test public void testDiscretizeChiMergeCleanSplit() throws Exception {
 		// Same clean-signal pattern used for MDLP: X = 1..4 → c0, X = 5..8 → c1.
 		Variable varX = new Variable("X", "1", "2", "3", "4", "5", "6", "7", "8");
 		Variable varY = new Variable("Y", "c0", "c1");
@@ -363,7 +363,7 @@ public class DiscretizationTests {
 		Assertions.assertEquals(12.0, limits[2], 1e-9);
 	}
 
-	@Test public void testDiscretizeModelNetFS() {
+	@Test public void testDiscretizeModelNetFS() throws Exception {
 
 		List<Variable> variables = new ArrayList<>();
 		varA = new Variable("A", "st.quo", "higher", "lower");
