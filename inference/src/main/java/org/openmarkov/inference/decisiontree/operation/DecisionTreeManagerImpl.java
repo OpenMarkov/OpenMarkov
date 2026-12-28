@@ -11,6 +11,7 @@ import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.exception.PotentialOperationException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.model.decisiontree.DecisionTreeBranch;
 import org.openmarkov.core.model.decisiontree.DecisionTreeNode;
 import org.openmarkov.core.model.decisiontree.DecisionTreeVisualNode;
@@ -75,19 +76,25 @@ public class DecisionTreeManagerImpl implements DecisionTreeManager {
     }
 
     /**
-     * Expands each leaf the tree can still go on from by the given number of
-     * levels: the leaf is replaced by the tree built from its own network and
-     * evidence, whose root is the variable of the leaf.
+     * {@inheritDoc}
+     * <p>
+     * Each leaf is replaced by the tree built from its own network and evidence,
+     * whose root is the variable of the leaf.
      */
     @Override
-    public void expandLevels(DecisionTreeVisualNode root, int levels)
+    public void expandLevels(DecisionTreeVisualNode root, int levels, InferenceProgress progress)
             throws NotEvaluableNetworkException, IncompatibleEvidenceException,
             NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates,
             NotSupportedOperationException {
-        for (DecisionTreeNode leaf : leavesThatCanBeExpanded(root, new ArrayList<>())) {
-            DecisionTreeBranch subtree = (DecisionTreeBranch) buildDecisionTree(leaf.getNetwork(), levels,
-                                                                                leaf.getEvidence());
-            leaf.getParentBranch().setChild(subtree.getChild());
+        List<DecisionTreeNode> leaves = leavesThatCanBeExpanded(root, new ArrayList<>());
+        for (int level = 0; level < levels && !leaves.isEmpty(); level++) {
+            for (DecisionTreeNode leaf : leaves) {
+                progress.checkNotStopped();
+                DecisionTreeBranch subtree = (DecisionTreeBranch) buildDecisionTree(leaf.getNetwork(), 1,
+                                                                                    leaf.getEvidence());
+                leaf.getParentBranch().setChild(subtree.getChild());
+            }
+            leaves = leavesThatCanBeExpanded(root, new ArrayList<>());
         }
     }
 

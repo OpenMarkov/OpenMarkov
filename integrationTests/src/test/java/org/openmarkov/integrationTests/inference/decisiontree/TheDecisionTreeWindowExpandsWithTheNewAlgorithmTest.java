@@ -9,6 +9,8 @@ package org.openmarkov.integrationTests.inference.decisiontree;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.openmarkov.core.exception.InferenceStoppedException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.model.decisiontree.DecisionTreeBranch;
 import org.openmarkov.core.model.decisiontree.DecisionTreeNode;
 import org.openmarkov.core.model.decisiontree.DecisionTreeVisualNode;
@@ -23,6 +25,7 @@ import org.openmarkov.io.probmodel.reader.PGMXReader;
 import java.util.Locale;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 /**
  * The window of the decision tree builds it with the new algorithm. Expanding a tree by some levels gives
@@ -51,7 +54,7 @@ class TheDecisionTreeWindowExpandsWithTheNewAlgorithmTest {
         DecisionTreeManagerImpl manager = new DecisionTreeManagerImpl();
 
         DecisionTreeVisualNode expanded = manager.buildDecisionTree(net, depth);
-        manager.expandLevels(expanded, levels);
+        manager.expandLevels(expanded, levels, new InferenceProgress());
 
         assertThat(text(expanded)).isEqualTo(text(manager.buildDecisionTree(net, depth + levels)));
     }
@@ -62,8 +65,33 @@ class TheDecisionTreeWindowExpandsWithTheNewAlgorithmTest {
         DecisionTreeManagerImpl manager = new DecisionTreeManagerImpl();
 
         DecisionTreeVisualNode expanded = manager.buildDecisionTree(net, 0);
-        manager.expandLevels(expanded, Integer.MAX_VALUE);
+        manager.expandLevels(expanded, Integer.MAX_VALUE, new InferenceProgress());
 
+        assertThat(text(expanded)).isEqualTo(text(manager.buildDecisionTree(net, Integer.MAX_VALUE)));
+    }
+
+    @Test
+    void anExpansionThatIsStoppedCanGoOnLater() throws Exception {
+        ProbNet net = load("03.4-ID-decide-test.pgmx");
+        DecisionTreeManagerImpl manager = new DecisionTreeManagerImpl();
+        DecisionTreeVisualNode expanded = manager.buildDecisionTree(net, 1);
+        String before = text(expanded);
+        InferenceProgress stoppedAtTheFourthLeaf = new InferenceProgress() {
+            private int leaves;
+
+            @Override public void checkNotStopped() {
+                if (++leaves == 4) {
+                    stop();
+                }
+                super.checkNotStopped();
+            }
+        };
+
+        assertThatThrownBy(() -> manager.expandLevels(expanded, Integer.MAX_VALUE, stoppedAtTheFourthLeaf))
+                .isInstanceOf(InferenceStoppedException.class);
+
+        assertThat(text(expanded)).isNotEqualTo(before);
+        manager.expandLevels(expanded, Integer.MAX_VALUE, new InferenceProgress());
         assertThat(text(expanded)).isEqualTo(text(manager.buildDecisionTree(net, Integer.MAX_VALUE)));
     }
 

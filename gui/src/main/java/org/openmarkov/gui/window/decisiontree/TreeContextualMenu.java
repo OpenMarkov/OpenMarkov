@@ -116,7 +116,7 @@ public class TreeContextualMenu extends ContextualMenu {
         if (expandNextMenuItem == null) {
             expandNextMenuItem = new LocalizedMenuItem(MenuItemNames.TREE_EXPAND_NEXT_MENUITEM);
             expandNextMenuItem.addActionListener(_ -> TreeContextualMenu.this.decisionTreeEditor.inferenceExpandNextLevel());
-            if (this.decisionTreeEditor.currentDepth() instanceof JTreeUtils.Expansion.AllExpanded) {
+            if (!this.decisionTreeEditor.hasLevelsToExpand()) {
                 expandNextMenuItem.setEnabled(false);
                 expandNextMenuItem.setToolTipText("Already expanded to the maximum depth");
             }
@@ -144,7 +144,7 @@ public class TreeContextualMenu extends ContextualMenu {
         if (expandAllMenuItem == null) {
             expandAllMenuItem = new LocalizedMenuItem(MenuItemNames.TREE_EXPAND_ALL_MENUITEM);
             expandAllMenuItem.addActionListener(_ -> TreeContextualMenu.this.decisionTreeEditor.inferenceExpandAllLevels());
-            if (this.decisionTreeEditor.currentDepth() instanceof JTreeUtils.Expansion.AllExpanded) {
+            if (!this.decisionTreeEditor.hasLevelsToExpand()) {
                 expandAllMenuItem.setEnabled(false);
                 expandAllMenuItem.setToolTipText("Already expanded to the maximum depth");
             }

@@ -152,7 +152,7 @@ public final class LongTask {
 
     /** Shows the percentage done or, in a stage whose length is not known, that the computation goes on. */
     private static void showInTheBar(JProgressBar bar, InferenceProgress progress) {
-        boolean lengthKnown = progress.getStage() != InferenceProgress.Stage.LEARNING;
+        boolean lengthKnown = progress.getStage().isLengthKnown();
         bar.setIndeterminate(!lengthKnown);
         bar.setStringPainted(lengthKnown);
         bar.setValue((int) Math.round(100 * progress.getFraction()));
@@ -173,7 +173,7 @@ public final class LongTask {
     private static String textOfTheTimeLeft(InferenceProgress progress, StringDatabase texts) {
         InferenceProgress.Stage stage = progress.getStage();
         boolean measuredByTheWork = stage != InferenceProgress.Stage.PROPAGATION
-                && stage != InferenceProgress.Stage.LEARNING
+                && stage.isLengthKnown()
                 && (stage != InferenceProgress.Stage.OPTIMAL_STRATEGY || progress.isFollowed());
         long seconds = measuredByTheWork
                 ? secondsLeft(progress.getMillisecondsInTheStage(), progress.getFraction()) : -1;
@@ -192,6 +192,7 @@ public final class LongTask {
             case SIMULATIONS -> "LongTask.Simulations";
             case PARAMETERS -> "LongTask.Parameters";
             case LEARNING -> "LongTask.Learning";
+            case DECISION_TREE -> "LongTask.DecisionTree";
         });
     }
 }

@@ -11,6 +11,7 @@ import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.exception.PotentialOperationException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.model.decisiontree.DecisionTreeVisualNode;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.ProbNet;
@@ -49,12 +50,15 @@ public interface DecisionTreeManager {
 
     /**
      * Expands by the given number of levels each leaf of the tree that can still be
-     * expanded, changing the tree in place.
+     * expanded, changing the tree in place, one level after another. If it is stopped,
+     * the tree keeps what has been expanded so far and can be expanded again.
      *
-     * @param root   The current root or branch to expand.
-     * @param levels The number of levels to expand.
+     * @param root     The current root or branch to expand.
+     * @param levels   The number of levels to expand.
+     * @param progress Asked before each leaf whether to stop.
+     * @throws org.openmarkov.core.exception.InferenceStoppedException if {@code progress} is asked to stop
      */
-    void expandLevels(DecisionTreeVisualNode root, int levels)
+    void expandLevels(DecisionTreeVisualNode root, int levels, InferenceProgress progress)
             throws NotEvaluableNetworkException, IncompatibleEvidenceException,
             NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates,
             NotSupportedOperationException;

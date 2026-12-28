@@ -12,8 +12,10 @@ import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.PotentialOperationException;
 import org.openmarkov.core.exception.UnrecoverableException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.localize.StringDatabase;
+import org.openmarkov.core.model.decisiontree.DecisionTreeBranch;
 import org.openmarkov.core.model.decisiontree.DecisionTreeNode;
 import org.openmarkov.core.model.decisiontree.DecisionTreeVisualNode;
 import org.openmarkov.core.model.decisiontree.ProbAndCEP;
@@ -22,9 +24,11 @@ import org.openmarkov.core.model.network.CEP;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.gui.configuration.GUIColors;
+import org.openmarkov.gui.dialog.common.LongTask;
 import org.openmarkov.gui.dialog.costeffectiveness.CEPDialog;
 import org.openmarkov.gui.dialog.io.FileFilterByExtension;
 import org.openmarkov.gui.dialog.io.OMFileChooser;
+import org.openmarkov.gui.exception.NotEnoughMemoryException;
 import org.openmarkov.gui.menutoolbar.menu.ContextualMenuFactory;
 import org.openmarkov.gui.util.TreeNodeToDot;
 import org.openmarkov.gui.window.EditorPanel;
@@ -61,8 +65,8 @@ import java.util.List;
 /**
  * The content of a tab of the main window that shows the decision tree of the network of a network editor, as a tree
  * of panels for its nodes and branches, built five levels deep and fully expanded. Its contextual menu lets the user
- * expand the next level or all the levels, open the network of a node in a new tab, show the cost-effectiveness
- * partition of a node, save the subtree of a node in Graphviz format, and export the tree to Amua.
+ * expand the next level or all the levels, also those not built yet, open the network of a node in a new tab, show the
+ * cost-effectiveness partition of a node, save the subtree of a node in Graphviz format, and export the tree to Amua.
  */
 @SuppressWarnings("serial")
 public final class DecisionTreeEditor extends EditorPanel {
@@ -216,12 +220,12 @@ public final class DecisionTreeEditor extends EditorPanel {
     }
     
     /**
-     * Expands by one level each leaf of the tree that can still be expanded, and shows the tree again fully expanded.
+     * Shows one more level of the tree. If all those built are shown, builds the next one: expands by one level each
+     * leaf that can still be expanded.
      */
     public void inferenceExpandNextLevel() {
         switch (JTreeUtils.getExpandedLevel(this.jTree)) {
-            case JTreeUtils.Expansion.AllExpanded allExpanded -> {
-            }
+            case JTreeUtils.Expansion.AllExpanded _ -> buildLevels(1);
             case JTreeUtils.Expansion.Level level -> JTreeUtils.expandToLevel(this.jTree, level.level() + 1);
         }
     }
@@ -236,8 +240,58 @@ public final class DecisionTreeEditor extends EditorPanel {
         }
     }
     
+    /** Builds the levels of the tree that are not built yet and shows them all. */
     void inferenceExpandAllLevels() {
-        JTreeUtils.expandToLevel(this.jTree, Integer.MAX_VALUE);
+        if (canBeExpanded()) {
+            buildLevels(Integer.MAX_VALUE);
+        } else {
+            JTreeUtils.expandToLevel(this.jTree, Integer.MAX_VALUE);
+        }
+    }
+    
+    /** Whether there are levels of the tree that are not shown or not built yet. */
+    boolean hasLevelsToExpand() {
+        return currentDepth() instanceof JTreeUtils.Expansion.Level || canBeExpanded();
+    }
+    
+    private boolean canBeExpanded() {
+        return canBeExpanded(getRootBranch());
+    }
+    
+    private static boolean canBeExpanded(DecisionTreeVisualNode element) {
+        return element instanceof DecisionTreeNode node && node.canBeExpanded()
+                || element.getChildren().stream().anyMatch(DecisionTreeEditor::canBeExpanded);
+    }
+    
+    /**
+     * Builds {@code levels} more levels of the tree and shows it fully expanded. The user can stop it, and then the
+     * tree has what has been built so far.
+     */
+    private void buildLevels(int levels) {
+        DecisionTreeBranch root = getRootBranch();
+        InferenceProgress progress = new InferenceProgress();
+        progress.start(InferenceProgress.Stage.DECISION_TREE);
+        try {
+            try {
+                LongTask.run(SwingUtilities.getWindowAncestor(this),
+                             StringDatabase.getUniqueInstance().getString("DecisionTree.ToolTip"), progress, () -> {
+                            this.decisionTreeManager.expandLevels(root, levels, progress);
+                            return null;
+                        });
+            } finally {
+                updateVisualInformation(root);
+            }
+        } catch (OutOfMemoryError e) {
+            throw new UnrecoverableException(new NotEnoughMemoryException(e));
+        } catch (RuntimeException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new UnrecoverableException(e);
+        }
+    }
+    
+    private DecisionTreeBranch getRootBranch() {
+        return ((DecisionTreeBranchPanel) this.jTree.getModel().getRoot()).getTreeBranch();
     }
     
     public void inferenceCollapseAllLevels() {

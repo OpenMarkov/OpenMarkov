@@ -17,9 +17,21 @@ import org.openmarkov.core.exception.InferenceStoppedException;
  */
 public class InferenceProgress {
 
-    /** The parts of a computation that take time. The part of {@code LEARNING} that is done is not known. */
+    /** The parts of a computation that take time. */
     public enum Stage {
-        OPTIMAL_STRATEGY, PROPAGATION, SIMULATIONS, PARAMETERS, LEARNING
+        OPTIMAL_STRATEGY(true), PROPAGATION(true), SIMULATIONS(true), PARAMETERS(true), LEARNING(false),
+        DECISION_TREE(false);
+
+        private final boolean lengthKnown;
+
+        Stage(boolean lengthKnown) {
+            this.lengthKnown = lengthKnown;
+        }
+
+        /** @return whether it can be told which part of this stage is done */
+        public boolean isLengthKnown() {
+            return lengthKnown;
+        }
     }
 
     private volatile Stage stage = Stage.PROPAGATION;

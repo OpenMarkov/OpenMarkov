@@ -12,6 +12,7 @@ import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.NotEvaluableNetworkException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.exception.PotentialOperationException;
+import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.model.decisiontree.DecisionTreeBranch;
 import org.openmarkov.core.model.decisiontree.DecisionTreeNode;
 import org.openmarkov.core.model.decisiontree.DecisionTreeVisualNode;
@@ -86,7 +87,7 @@ class DecisionTreeManagerImplTest {
         assertTrue(leaf.getChildBranches().isEmpty(), "depth 0 must produce a single leaf");
         assertTrue(leaf.canBeExpanded());
 
-        manager.expandLevels(root, DEFAULT_DEPTH);
+        manager.expandLevels(root, DEFAULT_DEPTH, new InferenceProgress());
 
         DecisionTreeNode expanded = (DecisionTreeNode) root.getChildren().get(0);
         assertEquals(leaf.getVariable(), expanded.getVariable());
@@ -137,7 +138,7 @@ class DecisionTreeManagerImplTest {
         DecisionTreeVisualNode root = manager.buildDecisionTree(id, 1);
         String before = canonicalSnapshot(root);
 
-        manager.expandLevels(root, 1);
+        manager.expandLevels(root, 1, new InferenceProgress());
         String after = canonicalSnapshot(root);
 
         // Expansion must keep the original root reachable; the canonical
