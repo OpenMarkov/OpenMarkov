@@ -33,6 +33,7 @@ import org.openmarkov.gui.toolplugin.ToolPluginManager;
 import org.openmarkov.gui.window.edition.ZoomManager;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel;
 import org.openmarkov.gui.window.edition.networkEditorPanel.NetworkEditorPanel.RelationDialog;
+import org.openmarkov.inference.algorithm.variableElimination.tasks.VariableElimination;
 
 import java.util.Collections;
 import java.util.EnumMap;
@@ -87,8 +88,13 @@ public final class CommandRules {
         rule(ActionCommands.NEXT_SLICE_NODE, s -> s.onlyNode() != null && isTemporal(s.onlyNode())
                 && !s.onlyNode().getNode().getProbNet()
                      .containsShiftedVariable(s.onlyNode().getNode().getVariable(), 1));
-        rule(List.of(ActionCommands.LOG, ActionCommands.TEMPORAL_EVOLUTION_ACTION),
+        rule(ActionCommands.LOG,
              s -> s.onlyNode() != null && isTemporal(s.onlyNode()) && !isNumericChance(s.onlyNode().getNode()));
+        rule(ActionCommands.TEMPORAL_EVOLUTION_ACTION,
+             s -> s.onlyNode() != null && isTemporal(s.onlyNode()) && !isNumericChance(s.onlyNode().getNode())
+                     && VariableElimination.evaluatesTheTypeOf(s.probNet()));
+        rule(ActionCommands.TEMPORAL_EVOLUTION_BY_CRITERION,
+             s -> s.hasNetwork() && VariableElimination.evaluatesTheTypeOf(s.probNet()));
         rule(ActionCommands.DECISION_IMPOSE_POLICY,
              s -> s.inEdition() && isDecision(s.onlyNode()) && s.onlyNode().getNode().getPotentials().isEmpty());
         rule(List.of(ActionCommands.DECISION_EDIT_POLICY, ActionCommands.DECISION_REMOVE_POLICY),

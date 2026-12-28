@@ -138,7 +138,16 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 		probNet = TaskUtilities.scaleUtilitiesCostEffectiveness(probNet);
 	}
 
+	/** @return whether variable elimination evaluates the networks of the type of {@code probNet} */
+	public static boolean evaluatesTheTypeOf(ProbNet probNet) {
+		return networkTypes().contains(probNet.getNetworkType());
+	}
+
 	@Override protected List<NetworkType> getPossibleNetworkTypes() {
+		return networkTypes();
+	}
+
+	private static List<NetworkType> networkTypes() {
 		List<NetworkType> possibleNetworkTypes = new ArrayList<>();
 		possibleNetworkTypes.add(BayesianNetworkType.getUniqueInstance());
 		possibleNetworkTypes.add(InfluenceDiagramType.getUniqueInstance());
