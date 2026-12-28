@@ -23,7 +23,11 @@ import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Map;
+import java.util.Set;
 
 /**
  * Steps that the inference tasks apply to a network before evaluating it: expanding a temporal network, imposing
@@ -162,7 +166,8 @@ public class TaskUtilities {
 
 	/**
 	 * Replaces each decision node that has a policy, its first potential, by a chance node whose potential is that
-	 * policy. Decision nodes in 'informationalPredecessors' are not changed.
+	 * policy. Decision nodes in 'informationalPredecessors' are not changed. The decisions without policy still know
+	 * what they knew: see {@link #knownThroughThePolicies}.
 	 *
 	 * @param informationalPredecessors decisions to leave unchanged; null for none
 	 */
@@ -171,6 +176,7 @@ public class TaskUtilities {
 		// Change decision nodes by chance nodes whose probability potential
 		// is given by the corresponding policy
 		List<Node> decisions = probNet.getNodes(NodeType.DECISION);
+		Map<Node, Set<Variable>> known = knownThroughThePolicies(decisions);
 		for (Node decision : decisions) {
 			Variable varDecision = decision.getVariable();
 
@@ -212,6 +218,40 @@ public class TaskUtilities {
 				}
 			}
 		}
+		known.forEach((decision, variables) -> {
+			for (Variable variable : variables) {
+				Node node = probNet.getNode(variable);
+				if (!decision.isParent(node)) {
+					probNet.addLink(node, decision, true);
+				}
+			}
+		});
+	}
+
+	/**
+	 * For each decision without policy that comes after decisions with one, those decisions and what was known when
+	 * they were made. A decision comes after its ancestors.
+	 */
+	private static Map<Node, Set<Variable>> knownThroughThePolicies(List<Node> decisions) {
+		Map<Node, Set<Variable>> known = new LinkedHashMap<>();
+		List<Node> withPolicy = decisions.stream().filter(Node::hasPolicy).toList();
+		if (withPolicy.isEmpty()) {
+			return known;
+		}
+		for (Node decision : decisions) {
+			if (!decision.hasPolicy()) {
+				Set<Node> ancestors = ProbNetOperations.getNodeAncestors(decision);
+				Set<Variable> variables = new LinkedHashSet<>();
+				for (Node previous : withPolicy) {
+					if (ancestors.contains(previous)) {
+						previous.getParents().forEach(parent -> variables.add(parent.getVariable()));
+						variables.add(previous.getVariable());
+					}
+				}
+				known.put(decision, variables);
+			}
+		}
+		return known;
 	}
 
 	/**
