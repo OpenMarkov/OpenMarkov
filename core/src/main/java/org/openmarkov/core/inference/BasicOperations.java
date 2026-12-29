@@ -348,7 +348,7 @@ public class BasicOperations {
      *
      * @return true if all the parents of a node can be absorbed. It must be fulfill
      * three conditions: 1) It is a numeric node 2) Its parents are all
-     * numeric 3) Its grandparents all have finite states
+     * numeric 3) Its grandparents all have finite states or are divided into intervals
      */
     public static boolean areAllItsParentsAbsorbable(Node node) {
         
@@ -365,7 +365,8 @@ public class BasicOperations {
                 Set<Node> grandParents = new HashSet<>();
                 parents.forEach(x -> grandParents.addAll(x.getParents()));
                 List<Node> grandParentsList = new ArrayList<>(grandParents);
-                areAbsorbable = areAllVariablesOfType(grandParentsList, VariableType.FINITE_STATES);
+                areAbsorbable = grandParentsList.stream().map(BasicOperations::getVariableType)
+                        .allMatch(type -> type == VariableType.FINITE_STATES || type == VariableType.DISCRETIZED);
             }
         }
         
