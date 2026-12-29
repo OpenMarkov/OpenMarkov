@@ -1,7 +1,9 @@
 package org.openmarkov.core.expression;
 
 import java.math.BigDecimal;
+import net.sourceforge.jeval.EvaluationConstants;
 import net.sourceforge.jeval.EvaluationException;
+import net.sourceforge.jeval.Evaluator;
 import org.jetbrains.annotations.Nullable;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.java.regexUtils.SplitByRegex;
@@ -21,6 +23,8 @@ import java.util.stream.Collectors;
  */
 public class ReferencedExpression<T> {
     private static final Pattern EXTRACT_VARIABLE_PATTERN = Pattern.compile("\\{([^\\{]+?)\\}");
+    /** The functions of jeval, only read: an evaluator that loads its own ones takes longer than most expressions. */
+    private static final Map<?, ?> JEVAL_FUNCTIONS = new Evaluator().getFunctions();
     private final Function<T, String> stringifyReference;
     private final List<? extends ExpressionContent<T>> contents;
     private final Function<T, @Nullable String> resolveToJEval;
@@ -141,7 +145,9 @@ public class ReferencedExpression<T> {
         String processedExpression = this.processedExpression(variablesValues);
         String result;
         try {
-            result = new net.sourceforge.jeval.Evaluator().evaluate(processedExpression);
+            Evaluator evaluator = new Evaluator(EvaluationConstants.SINGLE_QUOTE, true, false, false, true);
+            evaluator.setFunctions(JEVAL_FUNCTIONS);
+            result = evaluator.evaluate(processedExpression);
         } catch (EvaluationException e) {
             throw new NonProjectablePotentialException.CannotEvaluate(processedExpression, e);
         }

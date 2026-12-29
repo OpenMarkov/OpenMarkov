@@ -20,6 +20,15 @@ class VariableExpressionTest {
         assertEquals(5.0, Double.parseDouble(expression.evaluateWith(Map.of())));
     }
 
+    /** The functions are shared by all the evaluators, also by those that jeval creates for the nested calls. */
+    @Test
+    void theFunctionsOfJevalCanBeNested() throws Exception {
+        VariableExpression expression = new VariableExpression(List.of(), "max(abs(-3), sqrt(pow(2, 4)))");
+
+        assertEquals(4.0, Double.parseDouble(expression.evaluateWith(Map.of())));
+        assertEquals("'b'", new VariableExpression(List.of(), "charAt('abc', 1)").evaluateWith(Map.of()));
+    }
+
     /** jeval answers a division by zero with the string "Infinity" instead of failing. */
     @Test
     void aDivisionByZeroIsReportedInsteadOfHandingBackInfinity() {
