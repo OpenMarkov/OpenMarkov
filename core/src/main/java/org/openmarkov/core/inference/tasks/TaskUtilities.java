@@ -10,17 +10,20 @@ package org.openmarkov.core.inference.tasks;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
 import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.inference.BasicOperations;
+import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.ProbNetOperations;
+import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.TemporalNetOperations;
 import org.openmarkov.core.model.network.UtilityOperations;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.constraint.OnlyChanceNodes;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.TablePotential;
+import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -167,7 +170,7 @@ public class TaskUtilities {
 	/**
 	 * Replaces each decision node that has a policy, its first potential, by a chance node whose potential is that
 	 * policy. Decision nodes in 'informationalPredecessors' are not changed. The decisions without policy still know
-	 * what they knew: see {@link #knownThroughThePolicies}.
+	 * what they knew: see {@link #knownThroughThePolicies} and, for a decision analysis network, {@link #reveal}.
 	 *
 	 * @param informationalPredecessors decisions to leave unchanged; null for none
 	 */
@@ -177,6 +180,11 @@ public class TaskUtilities {
 		// is given by the corresponding policy
 		List<Node> decisions = probNet.getNodes(NodeType.DECISION);
 		Map<Node, Set<Variable>> known = knownThroughThePolicies(decisions);
+		Map<Variable, List<Variable>> madeAfter = new LinkedHashMap<>();
+		if (probNet.getNetworkType() instanceof DecisionAnalysisNetworkType) {
+			decisions.stream().filter(Node::hasPolicy)
+					.forEach(decision -> madeAfter.put(decision.getVariable(), lastDecisionsBefore(decision)));
+		}
 		for (Node decision : decisions) {
 			Variable varDecision = decision.getVariable();
 
@@ -186,6 +194,10 @@ public class TaskUtilities {
 
 				if (policy != null) {
 					List<Node> childrenOfDecision = probNet.getNode(varDecision).getChildren();
+					Map<Node, List<State>> revealingStates = new LinkedHashMap<>();
+					for (Node child : childrenOfDecision) {
+						revealingStates.put(child, probNet.getLink(decision, child, true).getRevealingStates());
+					}
 					// Remove decision
 					probNet.removeNode(decision);
 					// Create a chance node for the same variable
@@ -195,8 +207,8 @@ public class TaskUtilities {
 					for (Node child : childrenOfDecision) {
 						NodeType type = child.getNodeType();
 						if (type == NodeType.CHANCE || type == NodeType.UTILITY) {
-                            probNet.addLink(varDecision, child.getVariable(), true);
-                        }
+							probNet.addLink(decisionNode, child, true).setRevealingStates(revealingStates.get(child));
+						}
 					}
 
 					// Incoming Links for the variable
@@ -226,6 +238,34 @@ public class TaskUtilities {
 				}
 			}
 		});
+		madeAfter.forEach((variable, previous) -> reveal(probNet, probNet.getNode(variable), previous));
+	}
+
+	/** The decisions that come before this one and before no other that also does. */
+	private static List<Variable> lastDecisionsBefore(Node decision) {
+		List<Node> previous = ProbNetOperations.getPredecessorDecisions(decision, decision.getProbNet());
+		return previous.stream()
+				.filter(node -> previous.stream()
+						.noneMatch(other -> ProbNetOperations.getNodeAncestors(other).contains(node)))
+				.map(Node::getVariable).toList();
+	}
+
+	/**
+	 * Makes a node of a decision analysis network known since the decisions in {@code previous} are made, or from the
+	 * beginning if there are none.
+	 */
+	private static void reveal(ProbNet probNet, Node node, List<Variable> previous) {
+		if (previous.isEmpty()) {
+			node.setAlwaysObserved(true);
+		}
+		for (Variable variable : previous) {
+			Node decision = probNet.getNode(variable);
+			Link<Node> link = probNet.getLink(decision, node, true);
+			if (link == null) {
+				link = probNet.addLink(decision, node, true);
+			}
+			link.setRevealingStates(List.of(variable.getStates()));
+		}
 	}
 
 	/**

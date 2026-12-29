@@ -414,8 +414,8 @@ public class BasicOperations {
      * Returns the partial order of the chance and decision variables of the network, as a list of groups: for each
      * decision, from the first to the last, the chance variables observed before it that are not in an earlier group,
      * then the decision alone; the chance variables never observed come last. In a decision analysis network, the
-     * variables observed before the first decision are the always-observed ones, and before each other decision
-     * those that the previous decision reveals.
+     * variables observed before the first decision are the always-observed ones and those that they reveal, and before
+     * each other decision those that the previous decision reveals.
      *
      * @throws InvalidArgumentException if the decisions cannot be ordered because the network has a cycle
      */
@@ -446,7 +446,7 @@ public class BasicOperations {
             if (probNet.getNetworkType() != DecisionAnalysisNetworkType.getUniqueInstance()) {
                 parentsCandidates = probNet.getParents(decisionNode);
             } else {
-                parentsCandidates = (i == 0) ? ProbNetOperations.getAlwaysObservedVariables(probNet)
+                parentsCandidates = (i == 0) ? getVariablesKnownFromTheBeginning(probNet)
                         : getVariablesRevealedTransitivelyByVariable(decisionsList.get(i - 1), probNet);
             }
             for (Node parent : parentsCandidates) {
@@ -475,6 +475,15 @@ public class BasicOperations {
             partialOrder.add(remainingVariables);
         }
         return partialOrder;
+    }
+    
+    /** Returns the always-observed variables of a DAN and those that they reveal. */
+    private static List<Node> getVariablesKnownFromTheBeginning(ProbNet probNet) {
+        Set<Node> known = new LinkedHashSet<>(ProbNetOperations.getAlwaysObservedVariables(probNet));
+        for (Node observed : new ArrayList<>(known)) {
+            known.addAll(getVariablesRevealedTransitivelyByVariable(observed.getVariable(), probNet));
+        }
+        return new ArrayList<>(known);
     }
     
     /**
