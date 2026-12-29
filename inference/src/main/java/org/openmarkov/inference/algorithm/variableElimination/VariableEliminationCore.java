@@ -175,6 +175,8 @@ public class VariableEliminationCore {
                 progress.advanceTo(totalWork > 0 ? workDone / totalWork : (double) eliminated / toEliminate);
             }
         }
+        // The network may be eliminated again, with other variables that this heuristic does not know
+        pneSupport.removeListener(heuristic);
     }
     
     /**
