@@ -114,6 +114,44 @@ public class TimeSliceEliminationTest {
 		assertEquals(3, order.size(), "Should eliminate all 3 temporal variables");
 	}
 
+	/** The last group is eliminated first, even if it only has variables of earlier slices than the other groups. */
+	@Tag(TestSpeed.FAST)
+	@Test
+	public void testEliminatesTheGroupsFromTheLastToTheFirst() {
+		ProbNet probNet = buildTemporalChain();
+		Variable decision = new Variable("D", "no", "yes");
+		probNet.addNode(decision, NodeType.DECISION);
+		List<Variable> x = probNet.getVariables().stream().filter(Variable::isTemporal).toList();
+		TimeSliceElimination heuristic = new TimeSliceElimination(probNet,
+				List.of(List.of(x.get(2)), List.of(decision), List.of(x.get(0), x.get(1))));
+
+		List<Variable> order = new ArrayList<>();
+		for (Variable v = heuristic.getVariableToDelete(); v != null; v = heuristic.getVariableToDelete()) {
+			order.add(v);
+			heuristic.afterEditExecutes(new RemoveNodeEdit(probNet, probNet.getNode(v)));
+		}
+
+		assertEquals(List.of(x.get(1), x.get(0), decision, x.get(2)), order);
+	}
+
+	/** Comparing the candidates must not fail when one of them would create a potential too large for a table. */
+	@Tag(TestSpeed.FAST)
+	@Test
+	public void testAVariableThatIsNotChosenMayCreateAPotentialTooLarge() {
+		ProbNet probNet = new ProbNet();
+		Variable hub = new Variable("Hub", "0", "1");
+		Variable small = new Variable("Small", "0", "1");
+		probNet.addNode(hub, NodeType.CHANCE);
+		probNet.addNode(small, NodeType.CHANCE);
+		for (int i = 0; i < 32; i++) {
+			Variable parent = new Variable("P" + i, "0", "1");
+			probNet.addNode(parent, NodeType.CHANCE);
+			probNet.addPotential(new TablePotential(List.of(hub, parent), PotentialRole.CONDITIONAL_PROBABILITY));
+		}
+
+		assertEquals(small, new TimeSliceElimination(probNet, List.of(List.of(hub, small))).getVariableToDelete());
+	}
+
 	@Tag(TestSpeed.FAST)
 	@Test
 	public void testEliminationOrderIsDescendingBySlice() {
