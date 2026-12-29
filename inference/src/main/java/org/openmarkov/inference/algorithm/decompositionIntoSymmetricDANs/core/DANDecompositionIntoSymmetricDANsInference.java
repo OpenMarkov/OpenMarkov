@@ -53,20 +53,21 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
             DANConditionalSymmetricInference evaluation = new DANConditionalSymmetricInference(dan,
                                                                                                newConditioningVariablesList, evidenceCase, isCEA);
             setProbabilityAndUtilityFromEvaluation(evaluation);
+            eliminateObservedVariables(dan, symmetricObservedVariables);
         } else {// The DAN is asymmetric
             Variable knownVariable = variableWhoseStateIsKnown(dan, asymmetricObservedVariables, evidenceCase);
             if (knownVariable != null) { // It is not opened: the network is the one of that state
                 State state = knownVariable.getStates()[evidenceCase.getFinding(knownVariable).getStateIndex()];
                 setProbabilityAndUtilityFromEvaluation(new DANDecompositionIntoSymmetricDANsInference(
                         DANOperations.instantiateWithPolicy(dan, dan.getNode(knownVariable), state),
-                        newConditioningVariablesList,
+                        conditioningVariablesList,
                         evidenceCase, isCEA));
             } else if (!asymmetricObservedVariables
                     .isEmpty()) { // If O_A is not empty, then some always-observed variable introduces asymmetries
                 Variable x = DANOperations.selectVariableWithoutAncestorsInVariables(asymmetricObservedVariables, dan);
                 for (State state : x.getStates()) {
                     ProbNet dan_x = DANOperations.instantiate(dan, x, state);
-                    childEvaluationDecompositionIntoSymmetricDANs(dan_x, newConditioningVariablesList, DANOperations.extendEvidenceCase(evidenceCase, x, state));
+                    childEvaluationDecompositionIntoSymmetricDANs(dan_x, conditioningVariablesList, DANOperations.extendEvidenceCase(evidenceCase, x, state));
                 }
                 conditionEliminateChanceAndSetProbabilityAndUtility(dan, x);
             } else {// If O_A is empty, then some variable introduces asymmetries
@@ -100,11 +101,17 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
                 } else {
                     conditionMaximizeAndSetProbabilityAndUtility(dan, rootDecision);
                 }
+                eliminateObservedVariables(dan, symmetricObservedVariables);
             }
         }
-        
-        for (Variable auxSymVariable : symmetricObservedVariables) {
-            eliminateChanceVariable(dan, auxSymVariable, this.getProbability(), this.getUtility());
+    }
+
+    /** Eliminates the {@code variables} that are in the result; one whose state is certain is not. */
+    private void eliminateObservedVariables(ProbNet dan, List<Variable> variables) {
+        for (Variable variable : variables) {
+            if (getProbability().contains(variable) || getUtility().contains(variable)) {
+                eliminateChanceVariable(dan, variable, getProbability(), getUtility());
+            }
         }
     }
     
