@@ -24,7 +24,8 @@ import java.util.List;
  * instantiated to the finding of a decision that could be made first, or of an always-observed variable that
  * restricts others, if one has a finding; otherwise it is split on an always-observed variable that restricts others
  * or, if there is none, on the decision to make first (or on which decision to make first, when several could be).
- * Each part is evaluated in the same way and the results are combined. The evidence and the conditioning variables
+ * Each part is evaluated in the same way and the results are combined; those of a decision with an imposed policy, as
+ * those of a chance variable. The evidence and the conditioning variables
  * may be {@code null}.
  */
 public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
@@ -57,7 +58,8 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
             if (knownVariable != null) { // It is not opened: the network is the one of that state
                 State state = knownVariable.getStates()[evidenceCase.getFinding(knownVariable).getStateIndex()];
                 setProbabilityAndUtilityFromEvaluation(new DANDecompositionIntoSymmetricDANsInference(
-                        DANOperations.instantiate(dan, knownVariable, state), newConditioningVariablesList,
+                        DANOperations.instantiateWithPolicy(dan, dan.getNode(knownVariable), state),
+                        newConditioningVariablesList,
                         evidenceCase, isCEA));
             } else if (!asymmetricObservedVariables
                     .isEmpty()) { // If O_A is not empty, then some always-observed variable introduces asymmetries
@@ -70,7 +72,16 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
             } else {// If O_A is empty, then some variable introduces asymmetries
                 Variable rootDecision;
                 List<Node> nextDecisions = DANOperations.getNextDecisions(dan);
-                if (nextDecisions.size() == 1) { // If exactly one decision D can be made first
+                boolean hasPolicy = nextDecisions.size() == 1 && nextDecisions.get(0).hasPolicy();
+                if (hasPolicy) {
+                    rootDecision = nextDecisions.get(0).getVariable();
+                    for (State state : rootDecision.getStates()) {
+                        childEvaluationDecompositionIntoSymmetricDANs(
+                                DANOperations.instantiateWithPolicy(dan, nextDecisions.get(0), state),
+                                newConditioningVariablesList,
+                                DANOperations.extendEvidenceCase(evidenceCase, rootDecision, state));
+                    }
+                } else if (nextDecisions.size() == 1) { // If exactly one decision D can be made first
                     rootDecision = nextDecisions.get(0).getVariable();
                     for (State state : rootDecision.getStates()) {
                         ProbNet dan_x = DANOperations.instantiate(dan, rootDecision, state);
@@ -84,7 +95,11 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
                         prioritizeDANAndChildEvaluationDecompositionIntoSymmetricDANs(dan, evidenceCase, newConditioningVariablesList, decision);
                     }
                 }
-                conditionMaximizeAndSetProbabilityAndUtility(dan, rootDecision);
+                if (hasPolicy) {
+                    conditionEliminateChanceAndSetProbabilityAndUtility(dan, rootDecision);
+                } else {
+                    conditionMaximizeAndSetProbabilityAndUtility(dan, rootDecision);
+                }
             }
         }
         

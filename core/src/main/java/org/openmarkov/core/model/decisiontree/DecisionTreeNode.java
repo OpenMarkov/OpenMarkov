@@ -28,6 +28,7 @@ public non-sealed class DecisionTreeNode implements DecisionTreeVisualNode {
 
 	private Variable variable;
 	private NodeType nodeType;
+	private boolean imposedPolicy;
 	private List<DecisionTreeBranch> childBranches;
 	private DecisionTreeBranch parentBranch = null;
 	private ProbNet network;
@@ -68,6 +69,7 @@ public non-sealed class DecisionTreeNode implements DecisionTreeVisualNode {
 	public DecisionTreeNode(Node node, ProbNet network, EvidenceCase evidence) {
 		this.variable = node.getVariable();
 		this.nodeType = node.getNodeType();
+		this.imposedPolicy = node.hasPolicy();
 		this.network = network;
 		// A copy, so that what the algorithm does next with its own evidence does not change the node's;
 		// copying null gives an empty evidence
@@ -128,6 +130,14 @@ public non-sealed class DecisionTreeNode implements DecisionTreeVisualNode {
 	 */
 	public NodeType getNodeType() {
 		return nodeType;
+	}
+
+	/**
+	 * Whether this node is a decision with an imposed policy: each of its branches
+	 * has the probability that the policy gives to its option.
+	 */
+	public boolean hasImposedPolicy() {
+		return imposedPolicy;
 	}
 
 	/**
@@ -262,6 +272,7 @@ public non-sealed class DecisionTreeNode implements DecisionTreeVisualNode {
 	public void copy(DecisionTreeNode node) {
 		variable = node.variable;
 		nodeType = node.getNodeType();
+		imposedPolicy = node.imposedPolicy;
 		evaluation = node.evaluation;
 		childBranches = new ArrayList<>(node.childBranches);
 		for (DecisionTreeBranch branch : childBranches) {

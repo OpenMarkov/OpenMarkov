@@ -40,13 +40,13 @@ public non-sealed class DecisionTreeBranchPanel extends DecisionTreeElementPanel
 
 	/**
 	 * Returns the HTML that describes the branch: its variable and state; the probability of the branch when its
-	 * parent is a chance node; and, when its parent is a decision, a mark that is green if the branch is the best
-	 * decision.
+	 * parent is a chance node or a decision with an imposed policy; and, when its parent is any other decision, a mark
+	 * that is green if the branch is the best decision.
 	 */
 	public String getBranchDescriptiontHTML() {
 		String txtLeft = "<html><table border=1>";
 		DecisionTreeNode parent = treeBranch.getParent();
-		if (parent != null && parent.getNodeType() == NodeType.DECISION) {
+		if (parent != null && parent.getNodeType() == NodeType.DECISION && !parent.hasImposedPolicy()) {
 			if (parent.isBestDecision(treeBranch)) {
 				txtLeft += "<td width=10px bgcolor=#3FD111 border=0></td>";
 			} else {
@@ -57,7 +57,7 @@ public non-sealed class DecisionTreeBranchPanel extends DecisionTreeElementPanel
 		if (treeBranch.getBranchVariable() != null) {
 			txtLeft += treeBranch.getBranchVariable().getName() + " = " + treeBranch.getBranchState().getName();
 		}
-		if (parent != null && parent.getNodeType() == NodeType.CHANCE) {
+		if (parent != null && (parent.getNodeType() == NodeType.CHANCE || parent.hasImposedPolicy())) {
 			txtLeft += " /  P=" + df.format(treeBranch.getBranchProbability());
 		}
 		txtLeft += "</td></table></html>";

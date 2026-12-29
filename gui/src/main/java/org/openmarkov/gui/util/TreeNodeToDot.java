@@ -18,7 +18,7 @@ import java.util.List;
 /**
  * Converts a {@link DecisionTreeNode} hierarchy into a Graphviz DOT format file.
  * Nodes are colored by type (chance, decision, utility) and edges carry
- * branch state names and, for the branches of chance nodes, probabilities.
+ * branch state names and, for the branches of chance nodes and of decisions with an imposed policy, probabilities.
  */
 public class TreeNodeToDot {
     
@@ -93,11 +93,14 @@ public class TreeNodeToDot {
         private DotNode destinationNode;
         private final String branchState;
         private final double probability;
+        private final boolean showsProbability;
         
-        public DotLink(DotNode sourceNode, DotNode destinationNode, String branchState, double probability) {
+        public DotLink(DotNode sourceNode, DotNode destinationNode, String branchState, double probability,
+                       boolean showsProbability) {
             this.sourceNode = sourceNode;
             this.destinationNode = destinationNode;
             this.probability = probability;
+            this.showsProbability = showsProbability;
             this.branchState = branchState;
             
         }
@@ -119,7 +122,7 @@ public class TreeNodeToDot {
         }
         
         private String buildLabel() {
-            if (this.sourceNode.getType() == NodeType.CHANCE) {
+            if (this.showsProbability) {
                 return "<b>" + escaped(this.branchState) + "</b><br/>P=" + df.format(this.probability);
             }
             return "<b>" + escaped(this.branchState) + "</b>";
@@ -209,7 +212,8 @@ public class TreeNodeToDot {
                                                                     .getName(), formatUtility(childNode), childNode.getNodeType());
             numNode += 1;
             dotNodes.add(destinationNode);
-            dotLinks.add(new DotLink(sourceNode, destinationNode, branchState, branch.getBranchProbability()));
+            dotLinks.add(new DotLink(sourceNode, destinationNode, branchState, branch.getBranchProbability(),
+                                     treeNode.getNodeType() == NodeType.CHANCE || treeNode.hasImposedPolicy()));
             
             parseTreeNode(destinationNode, childNode);
         }

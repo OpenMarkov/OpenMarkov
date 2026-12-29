@@ -15,10 +15,13 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.TablePotential;
 
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
@@ -172,6 +175,17 @@ class DecisionTreeNodeTest {
         assertEquals(NodeType.DECISION, dest.getNodeType());
         assertSame(probNet, dest.getNetwork());
         assertSame(evaluation, dest.getEvaluation());
+        assertFalse(dest.hasImposedPolicy());
+    }
+
+    @Test
+    void copyTransfersThatThePolicyIsImposed() {
+        decisionNode.setPotential(new TablePotential(List.of(decisionVariable), PotentialRole.POLICY));
+        DecisionTreeNode dest = new DecisionTreeNode(chanceNode, probNet);
+
+        dest.copy(new DecisionTreeNode(decisionNode, probNet));
+
+        assertTrue(dest.hasImposedPolicy());
     }
 
     @Test

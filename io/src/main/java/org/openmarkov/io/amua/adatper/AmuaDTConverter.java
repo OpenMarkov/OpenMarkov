@@ -70,13 +70,17 @@ public class AmuaDTConverter {
 
     /**
      * Returns the type of the node in Amua format. A node without branches is a terminal node, whatever its type:
-     * a leaf where the expansion of the tree stopped, or a scenario that cannot happen.
+     * a leaf where the expansion of the tree stopped, or a scenario that cannot happen. A decision with an imposed
+     * policy is a chance node, because Amua would take its best option.
      *
      * @param node the node of the OpenMarkov tree
      * @return the integer representation of the node type (Amua format)
      */
     private int amuaType(DecisionTreeNode node) {
-        return typeNode(node.getChildBranches().isEmpty() ? NodeType.UTILITY : node.getNodeType());
+        if (node.getChildBranches().isEmpty()) {
+            return typeNode(NodeType.UTILITY);
+        }
+        return typeNode(node.hasImposedPolicy() ? NodeType.CHANCE : node.getNodeType());
     }
 
 
@@ -100,7 +104,7 @@ public class AmuaDTConverter {
         amuaNode.setName(branch == null ? "Root" : branch.getBranchState().getName());
 
         // Probability
-        if (branch == null || typeNode(branch.getParent().getNodeType()) == 0) {
+        if (branch == null || amuaType(branch.getParent()) == 0) {
             amuaNode.setProb(0);
         } else {
             double prob = branch.getBranchProbability();

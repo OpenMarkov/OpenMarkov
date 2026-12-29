@@ -147,8 +147,8 @@ public class AmuaDTValidator {
             }
         }
 
-        // A decision without branches ends the tree in Amua, as a terminal node
-        if (type == NodeType.DECISION && !node.getChildBranches().isEmpty()) {
+        // A decision without branches ends the tree in Amua, as a terminal node; one with a policy is a chance node
+        if (type == NodeType.DECISION && !node.getChildBranches().isEmpty() && !node.hasImposedPolicy()) {
             decisionNodeCount++;
             if (decisionNode == null) {
                 decisionNode = node;
@@ -160,9 +160,15 @@ public class AmuaDTValidator {
     /**
      * Checks that the tree begins with its decision, whose options Amua takes as the strategies to compare.
      *
-     * @throws IllegalStateException if the tree has no decision or its first decision is below the root.
+     * @throws IllegalStateException if the tree has no decision, its first decision is below the root or the root has
+     *                               an imposed policy.
      */
     private void checkDecisionIsTheRoot(DecisionTreeNode root) {
+        if (root.hasImposedPolicy()) {
+            throw new IllegalStateException("The decision \"" + root.getVariable().getName() + "\", the first one of "
+                                            + "the tree, has an imposed policy. Amua compares the options of the first "
+                                            + "node as strategies.");
+        }
         if (decisionNode == null) {
             throw new IllegalStateException("The tree has no decision. Amua compares the options of the first node "
                                             + "as strategies, so the tree must begin with a decision.");

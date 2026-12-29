@@ -168,6 +168,26 @@ public class DANOperations {
     }
 
     /**
+     * Does what {@link #instantiate(ProbNet, Variable, State)} does with {@code node}. If it is a decision with an
+     * imposed policy, the copy keeps it as a chance node with that policy, to be given {@code state} as a finding.
+     */
+    public static ProbNet instantiateWithPolicy(ProbNet originalDAN, Node node, State state) throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException {
+        Variable variable = node.getVariable();
+        ProbNet instantiatedNet = instantiate(originalDAN, variable, state);
+        if (node.hasPolicy()) {
+            Potential policy = node.getPotentials().getFirst();
+            Node chanceNode = instantiatedNet.addNode(variable, NodeType.CHANCE);
+            for (Variable known : policy.getVariables()) {
+                if (known != variable) {
+                    instantiatedNet.addLink(known, variable, true);
+                }
+            }
+            chanceNode.setPotential(policy);
+        }
+        return instantiatedNet;
+    }
+
+    /**
      * Removes chance nodes with all-zero probability distributions and their dependent descendants.
      * A chance variable with P=[0,...,0] indicates it's irrelevant in this branch of the DAN
      * (e.g., a variable that is not revealed for the current decision state).

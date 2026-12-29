@@ -13,12 +13,16 @@ import org.openmarkov.core.model.decisiontree.ProbAndUtilityAndStrategy;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.TablePotential;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * The row of a branch shows its state and, under a chance node, its probability.
+ * The row of a branch shows its state and, under a chance node or a decision with an imposed policy, its probability.
  * The utility belongs to the row of the node the branch leads to.
  *
  * @author Manuel Arias
@@ -56,6 +60,21 @@ class DecisionTreeBranchPanelTest {
         assertTrue(htmlYes.contains("Therapy (T) = yes"), htmlYes);
         assertFalse(htmlYes.contains("P="), htmlYes);
         assertFalse(htmlYes.contains("U="), htmlYes);
+    }
+
+    @Test
+    void aBranchOfADecisionWithAnImposedPolicyShowsItsProbabilityAndNoBestOne() {
+        Variable therapy = new Variable("Therapy (T)", "no", "yes");
+        Node imposed = new Node(null, therapy, NodeType.DECISION);
+        imposed.addPotential(new TablePotential(List.of(therapy), PotentialRole.POLICY, new double[]{ 0.3, 0.7 }));
+        DecisionTreeNode decision = new DecisionTreeNode(imposed);
+        decision.setEvaluation(new ProbAndUtilityAndStrategy(1.0, 9.4));
+        DecisionTreeBranch yes = branch(decision, therapy, 1, 0.7, 10.0);
+
+        String html = new DecisionTreeBranchPanel(yes).getBranchDescriptiontHTML();
+
+        assertTrue(html.contains("Therapy (T) = yes /  P=0.7</td>"), html);
+        assertFalse(html.contains(BEST_DECISION_MARK), html);
     }
 
     @Test

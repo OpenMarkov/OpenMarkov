@@ -14,6 +14,8 @@ import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.TablePotential;
 
 import java.util.List;
 
@@ -47,6 +49,22 @@ class TreeNodeToDotTest {
                                                 .filter(line -> line.contains("label") && !line.contains("shape")).toList();
 
         assertEquals(List.of("0 -> 1 [label=<<b>no</b>>];", "0 -> 2 [label=<<b>yes</b>>];"), links);
+    }
+
+    @Test
+    void theBranchesOfADecisionWithAnImposedPolicyShowTheirProbability() {
+        Variable therapy = new Variable("Therapy", "no", "yes");
+        Node imposed = new Node(null, therapy, NodeType.DECISION);
+        imposed.addPotential(new TablePotential(List.of(therapy), PotentialRole.POLICY, new double[]{ 0, 1 }));
+        DecisionTreeNode root = new DecisionTreeNode(imposed);
+        DecisionTreeBranch branch = new DecisionTreeBranch(therapy.getStates()[1]);
+        branch.setBranchProbability(1);
+        branch.setChild(new DecisionTreeNode(new Node(null, new Variable("U"), NodeType.UTILITY)));
+        root.addChild(branch);
+
+        String graph = new TreeNodeToDot().graphOf(root);
+
+        assertTrue(graph.contains("0 -> 1 [label=<<b>yes</b><br/>P=1>];"), graph);
     }
 
     @Test

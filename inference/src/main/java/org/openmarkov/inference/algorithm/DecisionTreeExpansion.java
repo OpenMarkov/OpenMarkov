@@ -65,7 +65,7 @@ import java.util.List;
  *         create the node
  *       case 1
  *         branches = expandForNode(probNet, evidence, nodeList.get(0), depth - 1)
- *         merge branches [average or optimize]
+ *         merge branches [average or optimize]  // a decision with an imposed policy is averaged
  *       otherwise  // several decisions can be the first one
  *         branches = prioritizeDecisions(depth - 1)
  *         merge branches [optimize]
@@ -236,6 +236,9 @@ public class DecisionTreeExpansion {
 		}
 		if (nodeList.size() == 1) {
 			Node node = nodeList.get(0);
+			if (node.hasPolicy()) {
+				return average(probNet, evidence, node, expandForPolicy(probNet, evidence, node, childDepth(depth)));
+			}
 			Branches branches = expandForNode(probNet, evidence, node, childDepth(depth));
 			return node.getNodeType() == NodeType.CHANCE ?
 					average(probNet, evidence, node, branches) :
@@ -339,6 +342,29 @@ public class DecisionTreeExpansion {
 	}
 
 	/**
+	 * Creates one branch per option of a decision with an imposed policy, each
+	 * with its child and the probability that the policy gives it. An option that
+	 * is never taken shows the child it would have without the policy.
+	 */
+	private Branches expandForPolicy(ProbNet probNet, EvidenceCase evidence, Node decision, int childDepth)
+			throws NotEvaluableNetworkException, IncompatibleEvidenceException, NonProjectablePotentialException,
+			PotentialOperationException.DifferentSizesInPotentialsAndStates {
+		Variable variable = decision.getVariable();
+		Branches branches = emptyBranches();
+
+		for (State state : variable.getStates()) {
+			Expansion child = subtree(DANOperations.instantiateWithPolicy(probNet, decision, state),
+					extendEvidence(evidence, variable, state), childDepth);
+			if (child.node().isImpossible()) {
+				Expansion notTaken = subtree(DANOperations.instantiate(probNet, variable, state), evidence, childDepth);
+				child = new Expansion(notTaken.node(), child.probability(), child.utility());
+			}
+			addBranch(branches, new DecisionTreeBranch(state), child);
+		}
+		return branches;
+	}
+
+	/**
 	 * Creates one branch per decision that could be made first, each with its
 	 * child: the model with that decision prioritized over the others, expanded
 	 * if there is depth left and evaluated as a leaf otherwise. The branching
@@ -382,8 +408,8 @@ public class DecisionTreeExpansion {
 	// ---------------------------------------------------------------------
 
 	/**
-	 * Merges the branches of a chance node by averaging them, weighted by their
-	 * probability — the {@code average} half of {@code merge branches}.
+	 * Merges the branches of a chance node, or of a decision with an imposed
+	 * policy, by averaging them, weighted by their probability — the {@code average} half of {@code merge branches}.
 	 */
 	private Expansion average(ProbNet probNet, EvidenceCase evidence, Node node, Branches branches)
 			throws IncompatibleEvidenceException.EvidenceIsIncompatibleWithOther, NonProjectablePotentialException,
@@ -471,10 +497,12 @@ public class DecisionTreeExpansion {
 		if (treeNode.isImpossible()) {
 			return expansion;
 		}
-		for (DecisionTreeBranch branch : branches.branches()) {
+		for (int i = 0; i < branches.branches().size(); i++) {
+			DecisionTreeBranch branch = branches.branches().get(i);
+			branch.setBranchProbability(DANOperations.getOnlyValuePotential(branches.probabilities().get(i))
+					/ treeNode.getScenarioProbability());
 			treeNode.addChild(branch);
 		}
-		treeNode.setBranchProbabilitiesFromEvaluations();
 		return expansion;
 	}
 

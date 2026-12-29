@@ -16,7 +16,14 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.PotentialRole;
+import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.testTags.TestSpeed;
+import org.openmarkov.io.amua.adatper.AmuaDTConverter;
+import org.openmarkov.io.amua.model.AmuaDTNode;
+import org.openmarkov.io.amua.model.AmuaModel;
+
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -92,6 +99,35 @@ class AUnicriterionTreeIsExportedToAmuaOnlyIfItBeginsWithItsDecisionTest {
         assertEquals("The decision \"Therapy\" must be the first node of the tree, but the tree begins with \"A\". "
                      + "Amua compares the options of the first node as strategies.",
                      refusal(node(chance, leaf(90), node(therapy, leaf(20), leaf(60)))));
+    }
+
+    @Test void aTreeThatBeginsWithADecisionWithAnImposedPolicyIsRefused() {
+        impose(therapy);
+        assertEquals("The decision \"Therapy\", the first one of the tree, has an imposed policy. "
+                     + "Amua compares the options of the first node as strategies.",
+                     refusal(node(therapy, leaf(20), leaf(60))));
+    }
+
+    @Test void aDecisionWithAnImposedPolicyBelowTheFirstOneIsAChanceNode() {
+        Variable second = new Variable("Second", "no", "yes");
+        net.addNode(second, NodeType.DECISION);
+        impose(second);
+        DecisionTreeNode imposed = node(second, leaf(10), leaf(0));
+        imposed.getChildBranches().get(0).setBranchProbability(0.3);
+        imposed.getChildBranches().get(1).setBranchProbability(0.7);
+        DecisionTreeNode root = node(therapy, imposed, leaf(5));
+
+        assertTrue(new AmuaExporter(root).isValidDTForAmua());
+        AmuaDTNode<?> exported = new AmuaDTConverter(AmuaModel.UNICRITERIA_DT).convertToAmuaTree(root)
+                                                                              .getChildNodes().get(0);
+        assertEquals(1, exported.getType());
+        assertEquals(0.3, exported.getChildNodes().get(0).getProbability());
+        assertEquals(0.7, exported.getChildNodes().get(1).getProbability());
+    }
+
+    private void impose(Variable decision) {
+        net.getNode(decision).setPotential(new TablePotential(List.of(decision), PotentialRole.POLICY,
+                                                              new double[]{ 0.3, 0.7 }));
     }
 
     @Test void aTreeThatBeginsWithItsDecisionIsAccepted() {
