@@ -352,7 +352,14 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
             if (nodesToKeep == null) {
                 nodesToKeep = Collections.singletonList(probNet.getNode(temporalVariable));
             }
-            utilityNodesToDelete.removeAll(nodesToKeep);
+            // A utility node that adds or multiplies others needs them, and they need theirs
+            Deque<Node> pending = new ArrayDeque<>(nodesToKeep);
+            while (!pending.isEmpty()) {
+                Node kept = pending.pop();
+                if (utilityNodesToDelete.remove(kept)) {
+                    pending.addAll(kept.getUtilityParents());
+                }
+            }
         }
         utilityNodesToDelete.forEach(utilityNode -> probNet.removeNode(utilityNode));
         this.probNet = TaskUtilities.expandNetwork(this.probNet, true);
