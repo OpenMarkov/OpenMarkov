@@ -254,7 +254,7 @@ public class TaskUtilities {
 	 * Makes a node of a decision analysis network known since the decisions in {@code previous} are made, or from the
 	 * beginning if there are none.
 	 */
-	private static void reveal(ProbNet probNet, Node node, List<Variable> previous) {
+	public static void reveal(ProbNet probNet, Node node, List<Variable> previous) {
 		if (previous.isEmpty()) {
 			node.setAlwaysObserved(true);
 		}

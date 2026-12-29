@@ -12,6 +12,7 @@ import org.openmarkov.core.exception.NonProjectablePotentialException;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.exception.NotSupportedOperationException;
 import org.openmarkov.core.inference.BasicOperations;
+import org.openmarkov.core.inference.tasks.TaskUtilities;
 import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.CEP;
 import org.openmarkov.core.model.network.EvidenceCase;
@@ -100,19 +101,9 @@ public class DANOperations {
                     if (link.getRevealingStates().contains(state)) {
                         List<Node> predecessorDecisions = ProbNetOperations
                                 .getPredecessorDecisions(destinationNode, instantiatedNet);
-                        // If it has predecessor decisions, do not reveal it yet, but add revealing links
-                        // from every predecessor decision to the destination node
-                        if (predecessorDecisions.isEmpty()) {
-                            destinationNode.setAlwaysObserved(true);
-                        } else {
-                            for (Node predecessorDecision : predecessorDecisions) {
-                                Link<Node> revealingArc = instantiatedNet
-                                        .addLink(predecessorDecision, destinationNode, true);
-                                State[] predecessorDecisionStates = predecessorDecision.getVariable().getStates();
-                                for (State predecessorDecisionState : predecessorDecisionStates)
-                                    revealingArc.addRevealingState(predecessorDecisionState);
-                            }
-                        }
+                        // If it has predecessor decisions, it is not known yet: they reveal it
+                        TaskUtilities.reveal(instantiatedNet, destinationNode,
+                                             ProbNet.getVariables(predecessorDecisions));
                     }
                 }
             }

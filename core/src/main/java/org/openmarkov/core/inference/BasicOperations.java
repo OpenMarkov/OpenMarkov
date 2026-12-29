@@ -415,8 +415,8 @@ public class BasicOperations {
      * Returns the partial order of the chance and decision variables of the network, as a list of groups: for each
      * decision, from the first to the last, the chance variables observed before it that are not in an earlier group,
      * then the decision alone; the chance variables never observed come last. In a decision analysis network, the
-     * variables observed before the first decision are the always-observed ones and those that they reveal, and before
-     * each other decision those that the previous decision reveals.
+     * variables observed before a decision are the always-observed ones and those revealed by an earlier decision or by
+     * an observed variable, except those that depend on a decision not made yet.
      *
      * @throws InvalidArgumentException if the decisions cannot be ordered because the network has a cycle
      */
@@ -447,8 +447,7 @@ public class BasicOperations {
             if (probNet.getNetworkType() != DecisionAnalysisNetworkType.getUniqueInstance()) {
                 parentsCandidates = probNet.getParents(decisionNode);
             } else {
-                parentsCandidates = (i == 0) ? getVariablesKnownFromTheBeginning(probNet)
-                        : getVariablesRevealedTransitivelyByVariable(decisionsList.get(i - 1), probNet);
+                parentsCandidates = getVariablesKnownBefore(decisionsList, i, probNet);
             }
             for (Node parent : parentsCandidates) {
                 if (parent.getNodeType() != NodeType.DECISION) {
@@ -478,35 +477,37 @@ public class BasicOperations {
         return partialOrder;
     }
     
-    /** Returns the always-observed variables of a DAN and those that they reveal. */
-    private static List<Node> getVariablesKnownFromTheBeginning(ProbNet probNet) {
-        Set<Node> known = new LinkedHashSet<>(ProbNetOperations.getAlwaysObservedVariables(probNet));
-        for (Node observed : new ArrayList<>(known)) {
-            known.addAll(getVariablesRevealedTransitivelyByVariable(observed.getVariable(), probNet));
+    /** Returns the variables of a DAN observed before the decision at {@code position} is made. */
+    private static List<Node> getVariablesKnownBefore(List<Variable> decisions, int position, ProbNet probNet) {
+        Set<Node> notMade = new HashSet<>();
+        for (Variable decision : decisions.subList(position, decisions.size())) {
+            notMade.add(probNet.getNode(decision));
+        }
+        Set<Node> known = new LinkedHashSet<>();
+        for (Node observed : ProbNetOperations.getAlwaysObservedVariables(probNet)) {
+            addIfKnown(observed, notMade, known, probNet);
+        }
+        for (Variable decision : decisions.subList(0, position)) {
+            addRevealedBy(probNet.getNode(decision), notMade, known, probNet);
         }
         return new ArrayList<>(known);
     }
     
-    /**
-     * @return The list of variables revealed by a variable in a DAN or by a chance
-     * variable revealed by that variable, and so on...
-     */
-    private static List<Node> getVariablesRevealedTransitivelyByVariable(Variable variable, ProbNet probNet) {
-        Node variableNode = probNet.getNode(variable);
-        List<Node> revealed = new ArrayList<>();
-        List<Node> children = probNet.getChildren(variableNode);
-        for (Node child : children) {
-            Link<Node> link = probNet.getLink(variableNode, child, true);
-            if (link.getRevealingStates().toArray().length == variable.getStates().length) {
-                revealed.add(child);
-                for (Node auxRevealed : getVariablesRevealedTransitivelyByVariable(child.getVariable(), probNet)) {
-                    if (!revealed.contains(auxRevealed)) {
-                        revealed.add(auxRevealed);
-                    }
-                }
+    /** Adds {@code node} and what it reveals to {@code known}, unless it depends on a decision not made yet. */
+    private static void addIfKnown(Node node, Set<Node> notMade, Set<Node> known, ProbNet probNet) {
+        if (!known.contains(node) && Collections.disjoint(ProbNetOperations.getNodeAncestors(node), notMade)) {
+            known.add(node);
+            addRevealedBy(node, notMade, known, probNet);
+        }
+    }
+    
+    /** Adds to {@code known} the children that {@code node} reveals in all its states, and what they reveal. */
+    private static void addRevealedBy(Node node, Set<Node> notMade, Set<Node> known, ProbNet probNet) {
+        for (Node child : probNet.getChildren(node)) {
+            if (probNet.getLink(node, child, true).getRevealingStates().size() == node.getVariable().getStates().length) {
+                addIfKnown(child, notMade, known, probNet);
             }
         }
-        return revealed;
     }
     
     /**
