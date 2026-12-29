@@ -24,6 +24,7 @@ import org.openmarkov.core.model.network.ProbNetOperations;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.VariableType;
+import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.GTablePotential;
 import org.openmarkov.core.model.network.potential.Potential;
@@ -75,6 +76,10 @@ public class DANOperations {
         // Project the potentials that contain the variable for the selected state
         if (originalNode != null /*&& originalNode.getNodeType().equals(NodeType.DECISION)*/) {
             projectPotentials(instantiatedNet, variable, state);
+            Node node = instantiatedNet.getNode(variable);
+            if (node.getNodeType() == NodeType.CHANCE && !node.getPotentials().isEmpty()) {
+                node.setPotential(asTableIfFixed(node.getPotentials().getFirst()));
+            }
         }
         
         // Get the links of the node in the original network
@@ -182,9 +187,20 @@ public class DANOperations {
                     instantiatedNet.addLink(known, variable, true);
                 }
             }
-            chanceNode.setPotential(policy);
+            chanceNode.setPotential(asTableIfFixed(policy));
         }
         return instantiatedNet;
+    }
+
+    /**
+     * Returns the table of a relation that fixes a value, so that any other state is a scenario of probability zero
+     * and not a finding that contradicts it. Returns any other relation as it is.
+     */
+    private static Potential asTableIfFixed(Potential potential) throws NonProjectablePotentialException {
+        boolean hasStates = !potential.getVariables().isEmpty()
+                && potential.getConditionedVariable().getVariableType() != VariableType.NUMERIC;
+        return potential instanceof DeltaPotential && hasStates
+                ? potential.tableProject(new EvidenceCase(), null) : potential;
     }
 
     /**
