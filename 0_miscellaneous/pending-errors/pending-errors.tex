@@ -449,7 +449,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{816 errores}; 672 de ellos son defectos nuevos: 175 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 730 pequeños, 74 medios y 1 grandes.
-De los 816, 797 están ya corregidos, 6 están cerrados sin arreglo y 13 siguen sin corregir.
+De los 816, 799 están ya corregidos, 6 están cerrados sin arreglo y 11 siguen sin corregir.
 El apéndice recoge además 223 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -702,13 +702,13 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:802]{802} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con una política impuesta, la decisión siguiente olvida lo que se decidió y lo que se sabía antes & \texttt{core} & S \hfill No\\
 \hyperref[err:803]{803} & \textcolor{corregidoverde}{\textbf{Corregido}} · El árbol de decisión no hace caso de las políticas impuestas & \texttt{inference} & S \hfill No\\
 \hyperref[err:804]{804} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una red de análisis de decisiones con una política impuesta, la decisión siguiente olvida lo que se decidió y lo que eso reveló & \texttt{core} & M \hfill No\\
-\hyperref[err:805]{805} & En una red de análisis de decisiones, el coste-efectividad sale multiplicado si un nodo observado tiene un estado seguro & \texttt{inference} & S \hfill No\\
+\hyperref[err:805]{805} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una red de análisis de decisiones, el coste-efectividad sale multiplicado si un nodo observado tiene un estado seguro & \texttt{inference} & S \hfill No\\
 \hyperref[err:806]{806} & El modo inferencia da otra utilidad que la estrategia óptima en las redes de análisis de decisiones asimétricas & \texttt{inference} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:807]{807} & Con decisiones sin orden fijado, se descarta el mejor orden y la estrategia óptima da menos utilidad & \texttt{inference} & M \hfill No\\
 \hyperref[err:808]{808} & Un resultado que depende de una decisión posterior se da por conocido antes de tiempo, y el modo inferencia falla o no termina & \texttt{core}, \texttt{inference} & M \hfill No\\
 \hyperref[err:809]{809} & La estrategia óptima y el árbol poco desplegado se niegan con «No equal links allowed» & \texttt{inference} & S \hfill No\\
 \hyperref[err:810]{810} & La estrategia óptima falla si un nodo que no se observa descarta a otro & \texttt{inference}, \texttt{core} & S \hfill No\\
-\hyperref[err:811]{811} & La estrategia óptima cuenta de más los casos en que un nodo observado no existe o es seguro & \texttt{inference} & S \hfill No\\
+\hyperref[err:811]{811} & \textcolor{corregidoverde}{\textbf{Corregido}} · La estrategia óptima cuenta de más los casos en que un nodo observado no existe o es seguro & \texttt{inference} & S \hfill No\\
 \hyperref[err:812]{812} & Descartar una decisión quita también las decisiones que van detrás & \texttt{inference} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:813]{813} & Si una observación limita las opciones de una decisión, lo que esa decisión revela se pierde o se da por revelado sin estarlo & \texttt{core} & S \hfill No\\
 \hyperref[err:814]{814} & Una utilidad que usan a la vez una suma y un producto entra en la suma sin la escala de su criterio & \texttt{core} & M \hfill No\\
@@ -11061,9 +11061,9 @@ Prueba: las tres filas dan 1 con política y sin ella, también si hay otra deci
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{804}
-\subsection[En una red de análisis de decisiones, el coste-efectividad sale multiplicado si un nodo observado tiene un estado seguro]{En una red de análisis de decisiones, si un nodo observado tiene un estado con probabilidad 1, el análisis de coste-efectividad da el coste y la efectividad multiplicados por su número de estados: 20 en vez de 10, sin ningún aviso}\label{err:805}
+\subsection[En una red de análisis de decisiones, el coste-efectividad sale multiplicado si un nodo observado tiene un estado seguro]{\textcolor{corregidoverde}{[Corregido]} En una red de análisis de decisiones, si un nodo observado tiene un estado con probabilidad 1, el análisis de coste-efectividad da el coste y la efectividad multiplicados por su número de estados: 20 en vez de 10, sin ningún aviso}\label{err:805}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{129aa966} (29-12-2026), junto con el \hyperref[err:811]{error~811}, como dice \emph{Cómo arreglarlo}. En 700 redes de análisis de decisiones al azar, 294 de ellas con políticas impuestas, coincide con la solución calculada aparte. Prueba: \texttt{An\allowbreak{}Observed\allowbreak{}Node\allowbreak{}Is\allowbreak{}Counted\allowbreak{}Once\allowbreak{}Test}
 \fichakey{Módulo}inference
 \fichakey{Paquete}org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core
 \fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANDecompositionIntoSymmetricDANsInference.java:106-108} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANInference.java:103-122}
@@ -11241,9 +11241,9 @@ Prueba: el ejemplo da 0.7 en la estrategia óptima y en el árbol de cualquier p
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{810}
-\subsection[La estrategia óptima cuenta de más los casos en que un nodo observado no existe o es seguro]{En una red de análisis de decisiones, si un estado de un nodo observado descarta a otro nodo observado, o lo deja con un solo estado posible, la estrategia óptima cuenta ese caso una vez por cada estado: da 1.444 en vez de 1.8, sin ningún aviso}\label{err:811}
+\subsection[La estrategia óptima cuenta de más los casos en que un nodo observado no existe o es seguro]{\textcolor{corregidoverde}{[Corregido]} En una red de análisis de decisiones, si un estado de un nodo observado descarta a otro nodo observado, o lo deja con un solo estado posible, la estrategia óptima cuenta ese caso una vez por cada estado: da 1.444 en vez de 1.8, sin ningún aviso}\label{err:811}
 \begin{ficha}
-\fichakey{Estado}Presente
+\fichakey{Estado}Corregido en el commit \texttt{129aa966} (29-12-2026), junto con el \hyperref[err:805]{error~805}, como dice \emph{Cómo arreglarlo}. En 883 redes de análisis de decisiones al azar, 641 de ellas con nodos observados que podían no existir o ser seguros, coincide con la solución calculada aparte. Prueba: \texttt{An\allowbreak{}Observed\allowbreak{}Node\allowbreak{}Is\allowbreak{}Counted\allowbreak{}Once\allowbreak{}Test}
 \fichakey{Módulo}inference
 \fichakey{Paquete}org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core
 \fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANDecompositionIntoSymmetricDANsInference.java:106-108}
@@ -11262,9 +11262,9 @@ estrategia óptima      1.444     (2 x 0.8 x 1 + 0.2 x 5) / (2 x 0.8 + 0.2)
 
 El caso sin síntoma pesa el doble. Pasa también sin restricción entre los dos, si un estado de uno hace seguro el valor del otro.
 
-La causa es la misma que la del \hyperref[err:805]{error~805}: el resultado de esa rama no lleva el nodo, y se suma igualmente sobre sus estados. Aquel habla del coste-efectividad; aquí cambian la utilidad y la estrategia de un solo criterio.
+La causa se parece a la del \hyperref[err:805]{error~805}. La rama en la que el nodo no existe o es seguro no lo lleva en su resultado, y la otra sí. Al juntarlas, el resultado lleva el nodo, y la primera cuenta una vez por cada estado.
 \paragraph{Cómo arreglarlo}
-Lo mismo que en el \hyperref[err:805]{error~805}: no eliminar del resultado un nodo que no está en él.
+Al abrir una rama por cada estado de un nodo observado, que cada rama elimine los demás nodos observados antes de juntarlas. Hace falta también el arreglo del \hyperref[err:805]{error~805}, que no basta: solo con él seguían mal 8 de 146 redes al azar.
 
 Prueba: el ejemplo da 1.8 en la estrategia óptima.
 
