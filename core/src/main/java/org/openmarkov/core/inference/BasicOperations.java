@@ -564,28 +564,31 @@ public class BasicOperations {
     public static List<List<Variable>> projectPartialOrder(ProbNet probNet, List<Variable> queryVariables,
                                                            List<Variable> evidenceVariables, List<Variable> conditioningVariables,
                                                            List<Variable> variablesToEliminate) {
-        // Remove variables
-        List<List<Variable>> newOrder = new ArrayList<>();
-        for (List<Variable> auxArray : calculatePartialOrder(probNet)) {
-            List<Variable> cloneAuxArray = new ArrayList<>(auxArray);
-            for (Variable auxVar : auxArray) {
-                if (queryVariables.contains(auxVar) || evidenceVariables.contains(auxVar)
-                        || conditioningVariables.contains(auxVar) || !variablesToEliminate.contains(auxVar)) {
-                    cloneAuxArray.remove(auxVar);
-                }
+        return projectPartialOrder(calculatePartialOrder(probNet), queryVariables, evidenceVariables,
+                                   conditioningVariables, variablesToEliminate);
+    }
+
+    /**
+     * @return {@code partialOrder}, a partial order already computed, pruned as
+     * {@link #projectPartialOrder(ProbNet, List, List, List, List)} prunes the one of a network
+     */
+    public static List<List<Variable>> projectPartialOrder(List<List<Variable>> partialOrder,
+                                                           List<Variable> queryVariables,
+                                                           List<Variable> evidenceVariables,
+                                                           List<Variable> conditioningVariables,
+                                                           List<Variable> variablesToEliminate) {
+        Set<Variable> left = new HashSet<>(variablesToEliminate);
+        queryVariables.forEach(left::remove);
+        evidenceVariables.forEach(left::remove);
+        conditioningVariables.forEach(left::remove);
+        List<List<Variable>> projected = new ArrayList<>();
+        for (List<Variable> group : partialOrder) {
+            List<Variable> kept = group.stream().filter(left::contains).collect(Collectors.toCollection(ArrayList::new));
+            if (!kept.isEmpty()) {
+                projected.add(kept);
             }
-            newOrder.add(cloneAuxArray);
-            
         }
-        // Copy the non empty array lists
-        List<List<Variable>> newOrder2 = new ArrayList<>();
-        
-        for (List<Variable> auxArray : newOrder) {
-            if (!auxArray.isEmpty()) {
-                newOrder2.add(auxArray);
-            }
-        }
-        return newOrder2;
+        return projected;
     }
     
     /** Returns the number of variables in the partial order of the network: its chance and decision variables. */

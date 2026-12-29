@@ -118,6 +118,10 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      */
     private final Map<Integer, List<TablePotential>> evidenceAhead = new HashMap<>();
 
+    /** The partial order of {@code partialOrderOf}, computed once: it copies the whole expanded network. */
+    private List<List<Variable>> partialOrder;
+    private ProbNet partialOrderOf;
+
 
     /**
      * Creates a MIDTemporalEvolution object
@@ -566,6 +570,18 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      */
     private ProbNet removePreviousSlice(ProbNet markovToEvaluate, int previousSlice) {
         return eliminate(markovToEvaluate, variablesOfSlice(markovToEvaluate, previousSlice));
+    }
+
+    /**
+     * The partial order of the expanded network, computed the first time: each slice asks for it twice, and computing
+     * it copies the whole expanded network, which made the evaluation quadratic in the number of slices.
+     */
+    @Override protected List<List<Variable>> partialOrder() {
+        if (partialOrderOf != probNet) {
+            partialOrder = super.partialOrder();
+            partialOrderOf = probNet;
+        }
+        return partialOrder;
     }
 
     /** Eliminates {@code variables} from {@code markov}, and returns the network that remains. */

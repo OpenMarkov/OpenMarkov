@@ -167,6 +167,12 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 		this.heuristicFactory = heuristicFactory;
 	}
 
+	/** The partial order of the decisions and chance variables of {@code probNet}, from which each elimination
+	 * order is projected. */
+	protected List<List<Variable>> partialOrder() {
+		return BasicOperations.calculatePartialOrder(this.probNet);
+	}
+
 	/**
 	 * Creates an elimination heuristic instance by projecting the partial order of variables
 	 * and delegating to the configured heuristic factory. The variables to eliminate that the network of the task
@@ -183,7 +189,7 @@ public abstract class VariableElimination extends InferenceAlgorithm {
 			List<Variable> evidenceVariables, List<Variable> conditioningVariables,
 			List<Variable> variablesToEliminate) {
 		List<List<Variable>> projectedOrderVariables = BasicOperations
-				.projectPartialOrder(this.probNet, queryVariables, evidenceVariables, conditioningVariables,
+				.projectPartialOrder(partialOrder(), queryVariables, evidenceVariables, conditioningVariables,
 						variablesToEliminate);
 		// The projection only returns variables of the original network. A potential may contribute
 		// factors written on a variable of its own - a factorized canonical model does - and that
