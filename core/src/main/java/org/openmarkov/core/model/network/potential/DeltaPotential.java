@@ -134,29 +134,29 @@ public class DeltaPotential extends Potential implements Projectable, Scalable, 
     }
     
     /**
-     * Projects this delta onto a table potential. When it holds a numeric value
-     * it returns a constant equal to that value; when it holds a state it
-     * returns a table assigning probability 1 to that state and 0 to the rest
-     * (a constant 1 if that variable is already in the evidence).
+     * Projects this delta onto a table potential. When the variable has states or
+     * is divided into intervals it returns a table assigning probability 1 to the
+     * state, or to the interval of the value, and 0 to the rest (a constant 1 if
+     * that variable is already in the evidence); otherwise it returns a constant
+     * equal to the value.
      */
     @Override
     public @NotNull TablePotential tableProject(EvidenceCase evidenceCase, InferenceOptions inferenceOptions, List<TablePotential> projectedPotentials) {
-        // numeric variable
-        if (state == null) {
+        Variable conditionedVariable = getConditionedVariable();
+        if (state == null && conditionedVariable.getVariableType() != VariableType.DISCRETIZED) {
             TablePotential projectedPotential = new TablePotential(new ArrayList<>(), PotentialRole.CONDITIONAL_PROBABILITY);
             projectedPotential.getValues()[0] = numericValue;
             return projectedPotential;
         }
-        // finite states variable
-        Variable conditionedVariable = getConditionedVariable();
-        if (evidenceCase.contains(conditionedVariable)) {
+        if (evidenceCase != null && evidenceCase.contains(conditionedVariable)) {
             TablePotential projectedPotential = new TablePotential(new ArrayList<>(), PotentialRole.CONDITIONAL_PROBABILITY);
             projectedPotential.getValues()[0] = 1;
             return projectedPotential;
         }
         TablePotential projectedPotential = new TablePotential(Collections.singletonList(conditionedVariable), PotentialRole.CONDITIONAL_PROBABILITY);
+        int certainState = state == null ? conditionedVariable.getStateIndex(numericValue) : stateIndex;
         for (int i = 0; i < projectedPotential.getValues().length; ++i) {
-            projectedPotential.getValues()[i] = (i == stateIndex) ? 1 : 0;
+            projectedPotential.getValues()[i] = (i == certainState) ? 1 : 0;
         }
         return projectedPotential;
     }
