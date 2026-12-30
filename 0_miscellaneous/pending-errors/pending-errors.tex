@@ -449,7 +449,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{820 errores}; 676 de ellos son defectos nuevos: 179 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 730 pequeños, 74 medios y 1 grandes.
-De los 820, 807 están ya corregidos, 5 están cerrados sin arreglo y 8 siguen sin corregir.
+De los 820, 808 están ya corregidos, 5 están cerrados sin arreglo y 7 siguen sin corregir.
 El apéndice recoge además 225 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -711,7 +711,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:811]{811} & \textcolor{corregidoverde}{\textbf{Corregido}} · La estrategia óptima cuenta de más los casos en que un nodo observado no existe o es seguro & \texttt{inference} & S \hfill No\\
 \hyperref[err:812]{812} & Descartar una decisión quita también las decisiones que van detrás & \texttt{inference} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:813]{813} & \textcolor{corregidoverde}{\textbf{Corregido}} · Si una observación limita las opciones de una decisión, lo que esa decisión revela se pierde o se da por revelado sin estarlo & \texttt{core} & S \hfill No\\
-\hyperref[err:814]{814} & Una utilidad que usan a la vez una suma y un producto entra en la suma sin la escala de su criterio & \texttt{core} & M \hfill No\\
+\hyperref[err:814]{814} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una utilidad que usan a la vez una suma y un producto entra en la suma sin la escala de su criterio & \texttt{core} & M \hfill No\\
 \hyperref[err:815]{815} & «Show optimal strategy» de un diagrama de influencia pone una decisión detrás de lo que ocurre después de ella & \texttt{core} & M \hfill No\\
 \hyperref[err:817]{817} & \textcolor{corregidoverde}{\textbf{Corregido}} · El árbol de decisión y la estrategia óptima se niegan si un nodo observado, o la política de una decisión, es un «Delta» & \texttt{inference} & S \hfill No\\
 \hyperref[err:819]{819} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Show optimal strategy» falla si un nodo de azar revela a otro solo en algunos estados & \texttt{inference} & S \hfill No\\
@@ -11238,36 +11238,11 @@ Prueba: el ejemplo da 4.6 con el enlace y sin él.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{813}
-\subsection[Una utilidad que usan a la vez una suma y un producto entra en la suma sin la escala de su criterio]{En un diagrama de influencia con una escala distinta de 1 para un criterio, una utilidad que usan a la vez un producto y una suma entra en la suma sin escalar: con escala 2 sale 50 en vez de 60, y el coste del análisis de coste-efectividad, 5 en vez de 6, sin ningún aviso}\label{err:814}
+\subsection[Una utilidad que usan a la vez una suma y un producto entra en la suma sin la escala de su criterio]{\textcolor{corregidoverde}{[Corregido]} En un diagrama de influencia con una escala distinta de 1 para un criterio, una utilidad que usan a la vez un producto y una suma entra en la suma sin escalar: con escala 2 sale 50 en vez de 60, y el coste del análisis de coste-efectividad, 5 en vez de 6, sin ningún aviso}\label{err:814}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}core
-\fichakey{Paquete}org.openmarkov.core.model.network
-\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/UtilityOperations.java:33-41}
-\fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{5ff9c24b} (29-12-2026), comparado con una solución calculada aparte en redes al azar y con un ejemplo hecho a mano; también con la red abierta de un fichero
-\fichakey{Esfuerzo}Medio (días)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 30-12-2026. Con una escala distinta de 1, un descuento o la corrección de medio ciclo, una utilidad usada a la vez por una suma y por un producto o una fórmula entraba en la suma sin ese factor: con escala 2 salía 50 en vez de 60. Ahora, al preparar el cálculo, las sumas que dejan su factor a un nodo así reciben una copia de él, que es la que lleva el factor; «Expand network» enseña esa copia con el nombre del nodo seguido de «(in sums)». Prueba: \texttt{AUtility\allowbreak{}Shared\allowbreak{}By\allowbreak{}ASum\allowbreak{}And\allowbreak{}AProduct\allowbreak{}Is\allowbreak{}Scaled\allowbreak{}For\allowbreak{}Each\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:11]{error~11}
 \end{ficha}
-\paragraph{Qué pasa}
-«Extra» es Cost × Factor, y «Total» es Cost + Extra. Cost vale 10 y Factor, 2:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-escala      sale      debería salir
-1           30        30
-2           50        60
--1          -1        -3
-\end{Verbatim}
-
-Con dos nodos de coste iguales, uno para cada uso, sale bien.
-
-Una suma deja la escala a los nodos que suma, y un producto se la aplica a sí mismo (\hyperref[err:11]{error~11}). \texttt{Utility\allowbreak{}Operations.\allowbreak{}gets\allowbreak{}Its\allowbreak{}Factor\allowbreak{}Below} deja sin escalar un nodo en cuanto uno de sus hijos es un producto, aunque otro sea una suma.
-
-El descuento de los modelos temporales usa la misma función; no se ha comprobado. Ninguna red del repositorio tiene una utilidad usada así.
-\paragraph{Cómo arreglarlo}
-La utilidad compartida hace falta de dos formas, escalada para la suma y sin escalar para el producto. Se puede dar a la suma una copia propia al preparar el cálculo.
-
-Prueba: las tres filas de la tabla, y las mismas con un descuento.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{814}

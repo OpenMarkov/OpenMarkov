@@ -41,6 +41,62 @@ public class UtilityOperations {
 	}
 
 	/**
+	 * Gives a copy of its own to the sums that leave their factor to a utility node when another child of the node
+	 * applies it ({@link #getsItsFactorBelow}): those sums use the copy, which receives the factor, and the rest
+	 * of the children use the node, which does not.
+	 *
+	 * @param probNet Network, which is modified
+	 */
+	public static void separateUtilitiesSharedBySumsAndOthers(ProbNet probNet) {
+		if (probNet.getNodes(NodeType.UTILITY).stream().allMatch(node -> sumsWithoutItsFactor(node).isEmpty())) {
+			return;
+		}
+		// From the children to the parents: the copy of a sum is one more sum that uses the parents of that sum
+		for (Node node : ProbNetOperations.sortTopologically(probNet).reversed()) {
+			List<Node> sums = sumsWithoutItsFactor(node);
+			if (!sums.isEmpty()) {
+				Node copy = copyWithTheSameParents(probNet, node);
+				for (Node sum : sums) {
+					probNet.removeLink(node, sum, true);
+					probNet.addLink(copy, sum, true);
+					Potential ofTheSum = sum.getPotential().copy();
+					ofTheSum.replaceVariable(node.getVariable(), copy.getVariable());
+					sum.setPotential(ofTheSum);
+				}
+			}
+		}
+	}
+
+	/** Returns the sums that leave their factor to {@code node} when it is a utility node that does not receive it. */
+	private static List<Node> sumsWithoutItsFactor(Node node) {
+		if (node.getNodeType() != NodeType.UTILITY || !getsItsFactorBelow(node)) {
+			return List.of();
+		}
+		return node.getChildren().stream().filter(child -> child.getNodeType() == NodeType.UTILITY
+				&& child.getPotential() instanceof SumPotential && !getsItsFactorBelow(child)).toList();
+	}
+
+	/** Adds to {@code probNet} a utility node like {@code node}, with another name, and returns it. */
+	private static Node copyWithTheSameParents(ProbNet probNet, Node node) {
+		Variable variable = new Variable(node.getVariable());
+		variable.setDecisionCriterion(node.getVariable().getDecisionCriterion());
+		variable.setBaseName(variable.getBaseName() + " (in sums)");
+		while (probNet.containsVariable(variable.getName())) {
+			variable.setBaseName(variable.getBaseName() + "'");
+		}
+		Node copy = probNet.addNode(variable, NodeType.UTILITY);
+		node.getParents().forEach(parent -> probNet.addLink(parent, copy, true));
+		List<Potential> potentials = new ArrayList<>();
+		for (Potential potential : node.getPotentials()) {
+			Potential ofTheCopy = potential.copy();
+			ofTheCopy.replaceVariable(node.getVariable(), variable);
+			potentials.add(ofTheCopy);
+		}
+		copy.setPotentials(potentials);
+		return copy;
+	}
+
+	/**
 	 * The names that say a criterion is a cost, in English, Spanish, German, Italian, French, Portuguese and
 	 * Dutch, as {@link Criterion#nameKey} gives them.
 	 */
@@ -63,11 +119,14 @@ public class UtilityOperations {
 	/**
 	 * Transform a multicriteria net into an unicriterion net. The potentials of each utility node that has a
 	 * criterion, and whose factor is not applied below it ({@link #getsItsFactorBelow}), are replaced by copies
-	 * multiplied by the unicriterion scale of the criterion; such a node without potentials is removed.
+	 * multiplied by the unicriterion scale of the criterion; such a node without potentials is removed. A sum that
+	 * leaves its factor to a node that is not scaled first gets a copy of it
+	 * ({@link #separateUtilitiesSharedBySumsAndOthers}).
 	 *
 	 * @param probNet Network, which is modified
 	 */
 	public static void transformToUnicriterion(ProbNet probNet) {
+		separateUtilitiesSharedBySumsAndOthers(probNet);
 //		Criterion globalCriterion = new Criterion(Criterion.C_GLOBALCRITERION);
 
 		for (Node utilityNode : probNet.getNodes(NodeType.UTILITY)) {
@@ -104,11 +163,14 @@ public class UtilityOperations {
 	/**
 	 * Transform the probNet scaling the utility potentials with the cost-effectiveness scale. Each utility node that
 	 * has a criterion, and whose factor is not applied below it ({@link #getsItsFactorBelow}), gets a copy of its
-	 * first potential multiplied by that scale as its only potential; if the scale is 0, the node is removed.
+	 * first potential multiplied by that scale as its only potential; if the scale is 0, the node is removed. A sum
+	 * that leaves its factor to a node that is not scaled first gets a copy of it
+	 * ({@link #separateUtilitiesSharedBySumsAndOthers}).
 	 *
 	 * @param probNet transformed probNet
 	 */
 	public static void applyCEUtilityScaling(ProbNet probNet) {
+		separateUtilitiesSharedBySumsAndOthers(probNet);
 		for (Node utilityNode : probNet.getNodes(NodeType.UTILITY)) {
 			if (utilityNode.getVariable().getDecisionCriterion() != null && !getsItsFactorBelow(utilityNode)) {
 				// Save the actual criterion scale

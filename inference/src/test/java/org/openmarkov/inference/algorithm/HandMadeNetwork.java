@@ -81,7 +81,7 @@ abstract class HandMadeNetwork {
     }
 
     /** Draws the links of the parents and returns the child followed by them. */
-    private List<Variable> family(Variable child, List<Variable> parents) {
+    List<Variable> family(Variable child, List<Variable> parents) {
         parents.forEach(parent -> net.addLink(parent, child, true));
         List<Variable> variables = new ArrayList<>(List.of(child));
         variables.addAll(parents);

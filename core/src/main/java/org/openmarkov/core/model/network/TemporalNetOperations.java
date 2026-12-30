@@ -302,11 +302,13 @@ public class TemporalNetOperations {
      * in the middle of the cycle, the utilities of the first and the last slices are halved (except those of utility
      * nodes whose factor is applied below, see {@link UtilityOperations#getsItsFactorBelow}); with the transition at
      * the beginning, the utilities of slice 0 become zero; and with the transition at the end, those of the last
-     * slice become zero.
+     * slice become zero. A sum that leaves its factor to a node whose factor is applied below first gets a copy of it
+     * ({@link UtilityOperations#separateUtilitiesSharedBySumsAndOthers}).
      *
      * @param network Network to be transformed
      */
     public static void applyTransitionTime(ProbNet network) {
+        UtilityOperations.separateUtilitiesSharedBySumsAndOthers(network);
         int numSlices = network.getNodes().stream().filter(node -> node.getVariable().isTemporal())
                                .mapToInt(node -> node.getVariable().getTimeSlice()).max().orElse(0);
         List<Node> utilityNodes = network.getNodes(NodeType.UTILITY);
@@ -361,11 +363,13 @@ public class TemporalNetOperations {
      * Apply the discounts for all temporal utility nodes in the expanded network: the potential of each one is
      * multiplied by 1 / (1 + discount)^t, where t is its time slice and the discount is that of its criterion adapted
      * to the cycle length. Utility nodes whose factor is applied below (see
-     * {@link UtilityOperations#getsItsFactorBelow}) are left as they are.
+     * {@link UtilityOperations#getsItsFactorBelow}) are left as they are, and a sum that leaves its factor to one of
+     * them first gets a copy of it ({@link UtilityOperations#separateUtilitiesSharedBySumsAndOthers}).
      *
      * @param probNet Expanded network
      */
     public static void applyDiscountToUtilityNodes(ProbNet probNet) {
+        UtilityOperations.separateUtilitiesSharedBySumsAndOthers(probNet);
         // Get the utility nodes of the expanded network
         List<Node> utilityExpandedNodes = probNet.getNodes(NodeType.UTILITY);
         //For each utility Node, applies the discount of its criterion
