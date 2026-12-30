@@ -452,7 +452,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{824 errores}; 680 de ellos son defectos nuevos: 179 encontrados al
 comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
-De los 824, 811 están ya corregidos, 5 están cerrados sin arreglo y 8 siguen sin corregir.
+De los 824, 812 están ya corregidos, 5 están cerrados sin arreglo y 7 siguen sin corregir.
 El apéndice recoge además 226 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -1198,7 +1198,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:776]{776} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo inferencia, «Auto-arrange network» cierra todos los nodos y les quita los números y el color de los hallazgos & \texttt{gui} & S \hfill No\\
 \hyperref[err:796]{796} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con propagación manual, tras cambiar la red en modo edición, el modo inferencia enseña los números de antes & \texttt{gui} & S \hfill No\\
 \hyperref[err:797]{797} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo inferencia, cambiar la escala de un criterio en «Inference options» no cambia los números de los nodos & \texttt{gui} & S \hfill No\\
-\hyperref[err:823]{823} & La ventana de las expresiones acepta una fórmula sin variables que no da un número & \texttt{gui} & S \hfill No\\
+\hyperref[err:823]{823} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ventana de las expresiones acepta una fórmula sin variables que no da un número & \texttt{gui} & S \hfill No\\
 \hyperref[err:824]{824} & En una tabla de sucesos que guarda fórmulas ya no se puede escribir una fórmula & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
@@ -33278,29 +33278,11 @@ Prueba: con la red de la medida, la efectividad pasa a 2 en cuanto se cambia la 
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{822}
-\subsection[La ventana de las expresiones acepta una fórmula sin variables que no da un número]{La ventana con la que se escribe la fórmula de una relación «Function» o una covariable de una regresión da por buena una expresión sin variables que no da un número, como «1/0»}\label{err:823}
+\subsection[La ventana de las expresiones acepta una fórmula sin variables que no da un número]{\textcolor{corregidoverde}{[Corregido]} La ventana con la que se escribe la fórmula de una relación «Function» o una covariable de una regresión da por buena una expresión sin variables que no da un número, como «1/0»}\label{err:823}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}gui
-\fichakey{Paquete}org.openmarkov.gui.dialog.common
-\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/ArithmeticExpressionDialog.java:195-203} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/VariableExpressionTextField.java:95-102}
-\fichakey{Comprobado}Ejecutando, sin ventana, las dos llamadas que hace \texttt{is\allowbreak{}Valid\allowbreak{}Expression}, con el código de \texttt{8875938c} (30-12-2026). Leído y no medido: que «OK» queda encendido, y lo que hace después la red con esa fórmula
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 30-12-2026. La ventana con la que se escribe la fórmula de una relación «Function» o una covariable de una regresión dejaba «OK» encendido con una expresión sin variables que no da un número finito, como «1/0», «log(0)» o «sqrt(-1)». Ahora usa la comprobación de la casilla de las tablas con fórmulas (\texttt{Variable\allowbreak{}Expression\allowbreak{}Text\allowbreak{}Field}), que la rechaza. Prueba: \texttt{The\allowbreak{}Window\allowbreak{}Of\allowbreak{}Expressions\allowbreak{}Refuses\allowbreak{}AFormula\allowbreak{}That\allowbreak{}Gives\allowbreak{}No\allowbreak{}Number\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:737]{error~737}
 \end{ficha}
-\paragraph{Qué pasa}
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-1/0        accepted, Infinity
-log(0)     accepted, -Infinity
-sqrt(-1)   accepted, NaN
-\end{Verbatim}
-
-La ventana solo pregunta si la expresión se puede analizar. \texttt{2e59721c} corrigió lo mismo en la casilla de las tablas con fórmulas (\texttt{Variable\allowbreak{}Expression\allowbreak{}Text\allowbreak{}Field}), que tiene su propia comprobación: si la expresión no usa variables, pide un número finito.
-\paragraph{Cómo arreglarlo}
-Que las dos usen la misma comprobación, la de la casilla.
-
-Prueba: con «1/0» en la ventana, «OK» está apagado; con «2*3», encendido.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{823}

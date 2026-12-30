@@ -7,7 +7,6 @@
 
 package org.openmarkov.gui.dialog.common;
 
-import net.sourceforge.jeval.EvaluationException;
 import net.sourceforge.jeval.Evaluator;
 import org.openmarkov.core.exception.UnrecoverableException;
 import org.openmarkov.core.expression.VariableExpression;
@@ -193,24 +192,7 @@ import java.util.List;
     }
     
     private boolean isValidExpression() {
-        try {
-            evaluator.evaluate(processExpression(expressionTextField.getText()));
-            new VariableExpression(variables, expressionTextField.getText());
-            return true;
-        } catch (EvaluationException e) {
-            return false;
-        }
-    }
-    
-    private String processExpression(String expression) {
-        String processedExpression = expression;
-        for (int i = 0; i < variables.size(); i++) {
-            processedExpression = processedExpression.replace("{" + variables.get(i).getName() + "}", "#{v" + i + "}");
-        }
-        for (int i = 0; i < variables.size(); i++) {
-            processedExpression = processedExpression.replace(variables.get(i).getName(), "#{v" + i + "}");
-        }
-        return processedExpression;
+        return VariableExpressionTextField.isValidExpression(evaluator, variables, expressionTextField.getText());
     }
     
     private void insertTextInExpression(String text) throws BadLocationException {

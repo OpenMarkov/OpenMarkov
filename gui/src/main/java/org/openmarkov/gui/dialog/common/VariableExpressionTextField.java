@@ -93,9 +93,17 @@ public class VariableExpressionTextField extends JTextField {
      * variable, gives a finite number.
      */
     public boolean isValidExpression() {
+        return isValidExpression(evaluator, variables, getText());
+    }
+
+    /**
+     * Returns whether {@code evaluator}, in which every variable takes the value 1.0, can evaluate {@code text} and,
+     * if it uses no variable, gives a finite number.
+     */
+    static boolean isValidExpression(Evaluator evaluator, List<Variable> variables, String text) {
         try {
-            String result = evaluator.evaluate(processExpression(this.getText()));
-            return !getExpression().references().isEmpty() || isFiniteNumber(result);
+            String result = evaluator.evaluate(processExpression(variables, text));
+            return !new VariableExpression(variables, text).references().isEmpty() || isFiniteNumber(result);
         } catch (EvaluationException e) {
             return false;
         }
@@ -109,7 +117,7 @@ public class VariableExpressionTextField extends JTextField {
         }
     }
     
-    private String processExpression(String expression) {
+    private static String processExpression(List<Variable> variables, String expression) {
         String processedExpression = expression;
         for (int i = 0; i < variables.size(); i++) {
             processedExpression = processedExpression.replace("{" + variables.get(i).getName() + "}", "#{v" + i + "}");
