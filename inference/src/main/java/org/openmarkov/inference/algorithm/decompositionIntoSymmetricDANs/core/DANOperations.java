@@ -150,6 +150,10 @@ public class DANOperations {
                         throw new UnrecoverableException(e);
                     }
                     destinationNode.setVariable(restrictedVariable);
+                    for (Node child : instantiatedNet.getChildren(destinationNode)) {
+                        instantiatedNet.getLink(destinationNode, child, true).getRevealingStates()
+                                .retainAll(nonRestrictedStates);
+                    }
                     //}
                 }
             }

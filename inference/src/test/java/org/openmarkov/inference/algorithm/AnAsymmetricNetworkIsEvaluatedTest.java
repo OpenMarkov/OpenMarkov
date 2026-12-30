@@ -85,6 +85,28 @@ class AnAsymmetricNetworkIsEvaluatedTest extends HandMadeDecisionNetwork {
         assertUtility(expected);
     }
 
+    /**
+     * A contraindication, half of the times, leaves only the analysis. The treatment is worth 5 if it is right, and
+     * without a revealed result it is right half of the times.
+     */
+    @ParameterizedTest @CsvSource({ "true, 5", "false, 3.75" })
+    void anObservationLimitsADecisionThatReveals(boolean theAnalysisRevealsToo, double expected) throws Exception {
+        Variable contraindication = new Variable("Contraindication", "absent", "present");
+        Variable test = new Variable("Test", "analysis", "biopsy");
+        Variable result = new Variable("Result", "negative", "positive");
+        addObserved(contraindication, List.of(), 0.5, 0.5);
+        net.addNode(test, NodeType.DECISION);
+        net.addLink(contraindication, test, true);
+        forbid(contraindication, 1, test, 1);
+        addChance(result, List.of(test), 0.5, 0.5, 0.5, 0.5);
+        reveal(test, result, theAnalysisRevealsToo ? new int[] { 0, 1 } : new int[] { 1 });
+        net.addNode(treat, NodeType.DECISION);
+        net.addLink(test, treat, true);
+        addUtility(List.of(treat, result), 5, 0, 0, 5);
+
+        assertUtility(expected);
+    }
+
     private enum Addition {
         NOTHING_ELSE, A_UTILITY_OF_THE_STAGE, A_DECISION_BEFORE, A_UTILITY_OF_THE_TREATMENT_AND_THE_STAGE
     }

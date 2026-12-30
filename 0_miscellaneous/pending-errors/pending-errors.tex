@@ -449,7 +449,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{819 errores}; 675 de ellos son defectos nuevos: 178 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 730 pequeños, 74 medios y 1 grandes.
-De los 819, 804 están ya corregidos, 5 están cerrados sin arreglo y 10 siguen sin corregir.
+De los 819, 805 están ya corregidos, 5 están cerrados sin arreglo y 9 siguen sin corregir.
 El apéndice recoge además 224 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -710,7 +710,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:810]{810} & \textcolor{corregidoverde}{\textbf{Corregido}} · La estrategia óptima falla si un nodo que no se observa descarta a otro & \texttt{inference}, \texttt{core} & S \hfill No\\
 \hyperref[err:811]{811} & \textcolor{corregidoverde}{\textbf{Corregido}} · La estrategia óptima cuenta de más los casos en que un nodo observado no existe o es seguro & \texttt{inference} & S \hfill No\\
 \hyperref[err:812]{812} & Descartar una decisión quita también las decisiones que van detrás & \texttt{inference} & S \hfill \textcolor{decisionrojo}{Sí}\\
-\hyperref[err:813]{813} & Si una observación limita las opciones de una decisión, lo que esa decisión revela se pierde o se da por revelado sin estarlo & \texttt{core} & S \hfill No\\
+\hyperref[err:813]{813} & \textcolor{corregidoverde}{\textbf{Corregido}} · Si una observación limita las opciones de una decisión, lo que esa decisión revela se pierde o se da por revelado sin estarlo & \texttt{core} & S \hfill No\\
 \hyperref[err:814]{814} & Una utilidad que usan a la vez una suma y un producto entra en la suma sin la escala de su criterio & \texttt{core} & M \hfill No\\
 \hyperref[err:815]{815} & «Show optimal strategy» de un diagrama de influencia pone una decisión detrás de lo que ocurre después de ella & \texttt{core} & M \hfill No\\
 \hyperref[err:817]{817} & \textcolor{corregidoverde}{\textbf{Corregido}} · El árbol de decisión y la estrategia óptima se niegan si un nodo observado, o la política de una decisión, es un «Delta» & \texttt{inference} & S \hfill No\\
@@ -11133,7 +11133,7 @@ Prueba: en las 32 redes asimétricas, la utilidad del modo inferencia es la de l
 \fichakey{Estado}Presente
 \fichakey{Módulo}inference
 \fichakey{Paquete}org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANOperations.java:400-443}
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANOperations.java:404-447}
 \fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{5ff9c24b} (29-12-2026), comparado con una solución calculada aparte en redes al azar y con un ejemplo hecho a mano
 \fichakey{Esfuerzo}Medio (días)
 \fichakey{Decisión de equipo}No
@@ -11257,7 +11257,7 @@ Prueba: el ejemplo da 1.8 en la estrategia óptima.
 \fichakey{Estado}Presente
 \fichakey{Módulo}inference
 \fichakey{Paquete}org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANOperations.java:120-137} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANOperations.java:218-245}
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANOperations.java:120-137} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANOperations.java:222-249}
 \fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{5ff9c24b} (29-12-2026), también con un ejemplo hecho a mano
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}\textcolor{decisionrojo}{\textbf{Sí.}} Si las decisiones que van detrás de una descartada se pueden tomar todavía
@@ -11282,31 +11282,11 @@ Prueba: el ejemplo da 4.6 con el enlace y sin él.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{812}
-\subsection[Si una observación limita las opciones de una decisión, lo que esa decisión revela se pierde o se da por revelado sin estarlo]{En una red de análisis de decisiones, si una observación limita las opciones de una decisión, lo que esa decisión revela se pierde, o se da por revelado sin estarlo: la estrategia óptima y el árbol de un nivel dan 2.5 en vez de 5, o 5 en vez de 2.5}\label{err:813}
+\subsection[Si una observación limita las opciones de una decisión, lo que esa decisión revela se pierde o se da por revelado sin estarlo]{\textcolor{corregidoverde}{[Corregido]} En una red de análisis de decisiones, si una observación limita las opciones de una decisión, lo que esa decisión revela se pierde, o se da por revelado sin estarlo: la estrategia óptima y el árbol de un nivel dan 2.5 en vez de 5, o 5 en vez de 2.5}\label{err:813}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}core
-\fichakey{Paquete}org.openmarkov.core.inference; org.openmarkov.core.model.network
-\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/inference/BasicOperations.java:499} \newline \path{core/src/main/java/org/openmarkov/core/model/network/ProbNetOperations.java:849-850}
-\fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{5ff9c24b} (29-12-2026), comparado con una solución calculada aparte en redes al azar y con un ejemplo hecho a mano
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:806]{error~806}
+\fichakey{Estado}Corregido el 30-12-2026. Si una observación quitaba opciones a una decisión, los enlaces de esa decisión conservaban lo que revelaban las opciones quitadas, y un resultado se daba por revelado siempre, o por no revelado siempre, sin serlo. Ahora esos enlaces se quedan solo con los estados que revelan y que la decisión conserva. Prueba: \texttt{An\allowbreak{}Asymmetric\allowbreak{}Network\allowbreak{}Is\allowbreak{}Evaluated\allowbreak{}Test}
+\fichakey{Relacionados}\hyperref[err:806]{error~806}, \hyperref[err:819]{error~819}
 \end{ficha}
-\paragraph{Qué pasa}
-«Contraindication = present» impide la biopsia. «Test», que es un análisis o una biopsia, revela «Result», y después se decide «Treat?»:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-revelan                estrategia óptima, árbol de un nivel     árbol de dos niveles, y a mano
-las dos pruebas        2.5                                      5
-solo la biopsia        5                                        2.5
-\end{Verbatim}
-
-Para saber si una decisión revela siempre un resultado, el programa compara cuántos estados revelan con cuántos tiene la decisión. Al quitarle una opción cambia el segundo número y no el primero.
-\paragraph{Cómo arreglarlo}
-Preguntar si cada estado que le queda a la decisión está entre los que revelan, en los dos sitios.
-
-Prueba: las dos filas de la tabla dan lo mismo en las dos columnas.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{813}
@@ -11425,7 +11405,7 @@ Prueba: cada caso con «Delta» da lo mismo que con la tabla, en el árbol y en 
 \fichakey{Estado}Presente
 \fichakey{Módulo}inference
 \fichakey{Paquete}org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core; org.openmarkov.inference.algorithm
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANDecompositionIntoSymmetricDANsInference.java:73-105} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/DecisionTreeExpansion.java:287-301}
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANDecompositionIntoSymmetricDANsInference.java:81-112} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/DecisionTreeExpansion.java:287-301}
 \fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{d469f4eb} (30-12-2026), con un ejemplo hecho a mano. No se ha pulsado en la ventana
 \fichakey{Esfuerzo}Medio (días)
 \fichakey{Decisión de equipo}\textcolor{decisionrojo}{\textbf{Sí.}} Qué sabe quien decide cuando un nodo que se observa no existe: si ve que falta, y entonces conoce el estado del nodo que lo descarta, o si una red así no se admite
@@ -11458,7 +11438,7 @@ Prueba: el ejemplo da lo que se decida, o el mensaje, en la estrategia óptima y
 \fichakey{Estado}Presente
 \fichakey{Módulo}inference
 \fichakey{Paquete}org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANDecompositionIntoSymmetricDANsInference.java:45-51} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANOperations.java:529-552}
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANDecompositionIntoSymmetricDANsInference.java:46-52} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANOperations.java:533-557}
 \fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{d469f4eb} (30-12-2026), con un ejemplo hecho a mano y en redes al azar comparadas con una solución calculada aparte. No se ha pulsado en la ventana
 \fichakey{Esfuerzo}Medio (días)
 \fichakey{Decisión de equipo}No
