@@ -13,14 +13,18 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * First tests for {@link DBGenerator}. They pin down the reproducibility of the seeded overload.
@@ -76,6 +80,17 @@ public class DBGeneratorTest {
         ProbNet exact = oneNodeWith(0.5005 / 1.0005, 0.5 / 1.0005);
         assertArrayEquals(DBGenerator.generate(exact, 100_000, 12345L).getCases(),
                 DBGenerator.generate(rounded, 100_000, 12345L).getCases());
+    }
+
+    @Test public void aNodeWithAFixedStateIsSampledWithIt() throws Exception {
+        Variable variableA = probNet.getVariable("A");
+        probNet.getNode(variableA).setPotential(new DeltaPotential(List.of(variableA),
+                PotentialRole.CONDITIONAL_PROBABILITY, variableA.getStates()[1]));
+
+        CaseDatabase database = DBGenerator.generate(probNet, 500, 12345L);
+
+        int column = database.getVariables().indexOf(variableA);
+        assertTrue(Arrays.stream(database.getCases()).allMatch(sampled -> sampled[column] == 1));
     }
 
     private static ProbNet oneNodeWith(double... probabilities) {

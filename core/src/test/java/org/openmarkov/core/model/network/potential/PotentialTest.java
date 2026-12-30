@@ -513,10 +513,9 @@ public class PotentialTest {
         Variable variable = new Variable("v");
         State[] states = {new State("a"), new State("b"), new State("c")};
         variable.setStates(states);
-        DeltaPotential potential = new DeltaPotential(List.of(variable), PotentialRole.CONDITIONAL_PROBABILITY,
-                                                      states[0]);
+        ExactDistrPotential potential = new ExactDistrPotential(List.of(variable));
         UnsupportedOperationException ex = assertThrows(UnsupportedOperationException.class,
                 () -> potential.sampleConditionedVariable(new java.util.Random(), new java.util.HashMap<>()));
-        assertTrue(ex.getMessage().contains("DeltaPotential"));
+        assertTrue(ex.getMessage().contains("ExactDistrPotential"));
     }
 }

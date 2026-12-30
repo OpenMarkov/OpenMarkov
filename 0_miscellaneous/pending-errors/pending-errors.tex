@@ -449,7 +449,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{819 errores}; 675 de ellos son defectos nuevos: 178 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 730 pequeños, 74 medios y 1 grandes.
-De los 819, 806 están ya corregidos, 5 están cerrados sin arreglo y 8 siguen sin corregir.
+De los 819, 807 están ya corregidos, 5 están cerrados sin arreglo y 7 siguen sin corregir.
 El apéndice recoge además 225 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -659,7 +659,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:681]{681} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Export stochastic propagation data» con un árbol acaba en un error inesperado & \texttt{core}, \texttt{stochastic\allowbreak{}Propagation\allowbreak{}Output} & S \hfill No\\
 \hyperref[err:799]{799} & \textcolor{corregidoverde}{\textbf{Corregido}} · Entrar en modo inferencia cambia los números de la tabla de un nodo sin padres & \texttt{core}, \texttt{inference} & S \hfill No\\
 \hyperref[err:800]{800} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un hallazgo hace fallar la propagación si otra variable tiene un solo estado y algún padre & \texttt{inference} & S \hfill No\\
-\hyperref[err:801]{801} & «Export stochastic propagation data» falla si un nodo de estados sin padres tiene una relación «Delta» & \texttt{core}, \texttt{inference} & S \hfill No\\
+\hyperref[err:801]{801} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Export stochastic propagation data» falla si un nodo de estados sin padres tiene una relación «Delta» & \texttt{core}, \texttt{inference} & S \hfill No\\
 \hyperref[err:816]{816} & \textcolor{corregidoverde}{\textbf{Corregido}} · El valor de un «Delta» en una variable por intervalos entra en el cálculo como si fuera una probabilidad & \texttt{core} & S \hfill No\\
 \hyperref[err:818]{818} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una suma o un producto de utilidades que dependen de una variable por intervalos se cuenta dos veces & \texttt{core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:decisiones}.\ Decisiones: políticas, criterios, agentes y árbol de decisión}}\\
@@ -9021,36 +9021,11 @@ Prueba: con las dos tablas de arriba, propagar no cambia los valores de la tabla
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{800}
-\subsection[«Export stochastic propagation data» falla si un nodo de estados sin padres tiene una relación «Delta»]{En una red bayesiana con un nodo de estados, sin padres y con una relación «Delta», «Export stochastic propagation data» acaba en un error inesperado, con los dos algoritmos que ofrece}\label{err:801}
+\subsection[«Export stochastic propagation data» falla si un nodo de estados sin padres tiene una relación «Delta»]{\textcolor{corregidoverde}{[Corregido]} En una red bayesiana con un nodo de estados, sin padres y con una relación «Delta», «Export stochastic propagation data» acaba en un error inesperado, con los dos algoritmos que ofrece}\label{err:801}
 \begin{ficha}
-\fichakey{Estado}Presente en parte. El cálculo exacto ya no falla desde el commit \texttt{539d29ec} (29-12-2026), que corrige el \hyperref[err:816]{error~816}; los dos muestreos siguen fallando
-\fichakey{Módulo}core, inference, stochasticPropagationOutput
-\fichakey{Paquete}org.openmarkov.core.model.network.potential; org.openmarkov.inference.algorithm.huginPropagation; org.openmarkov.stochasticPropagationOutput
-\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/DeltaPotential.java:144-164} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:577-580} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/huginPropagation/ClusterPropagation.java:297-308} \newline \path{stochasticPropagationOutput/src/main/java/org/openmarkov/stochasticPropagationOutput/StochasticPropagationOutputFrame.java:240-275}
-\fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{951f2f91} (28-12-2026): una red A → B abierta de un fichero, y los algoritmos llamados en el orden en que los llama la herramienta. No se ha pulsado en la ventana
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 30-12-2026. Con un nodo de estados, sin padres y con una relación «Delta», «Export stochastic propagation data» acababa en un error inesperado con sus dos algoritmos, porque la relación no sabía dar una muestra ni la probabilidad de un caso. Ahora da como muestra su estado, o el intervalo de su valor, y como probabilidad 1 o 0; el generador de casos, que rechazaba una red así, también la muestrea. Pruebas: \texttt{ANode\allowbreak{}With\allowbreak{}AFixed\allowbreak{}State\allowbreak{}Is\allowbreak{}Sampled\allowbreak{}Test} y \texttt{DBGenerator\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:681]{error~681}, \hyperref[err:108]{error~108}
 \end{ficha}
-\paragraph{Qué pasa}
-La relación «Delta» se ofrece para un nodo de estados sin padres, y en modo inferencia funciona. La herramienta falla en dos sitios:
-\begin{itemize}
-  \item El cálculo exacto pasa las relaciones a tablas sin evidencia, con un nulo (\texttt{Cluster\allowbreak{}Propagation.\allowbreak{}compile\allowbreak{}Prior\allowbreak{}Potentials}, línea 300), y \texttt{Delta\allowbreak{}Potential.\allowbreak{}table\allowbreak{}Project} la usa sin mirar si la hay (línea 152). Las tablas sí lo miran.
-  \item Los dos muestreos piden a la relación \texttt{sample\allowbreak{}Conditioned\allowbreak{}Variable}, que «Delta» no tiene para un nodo de estados.
-\end{itemize}
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-modo inferencia        P(A) = [0.0, 1.0]   P(B) = [0.6, 0.4]
-cálculo exacto         NullPointerException en DeltaPotential.tableProject
-LikelihoodWeighting    UnsupportedOperationException: sampleConditionedVariable not implemented for DeltaPotential
-LogicSampling          UnsupportedOperationException: sampleConditionedVariable not implemented for DeltaPotential
-\end{Verbatim}
-
-Es lo que pasaba con los árboles (\hyperref[err:681]{error~681}). Generar una base de casos con la misma red no falla: dice que el nodo A no se puede muestrear. El aprendizaje con EM usa el mismo cálculo exacto; no se ha probado con una red modelo que tenga un «Delta».
-\paragraph{Cómo arreglarlo}
-Que \texttt{Delta\allowbreak{}Potential.\allowbreak{}table\allowbreak{}Project} admita que no haya evidencia, como las tablas, y que un «Delta» de estados se sepa muestrear, siempre con su estado, y dar la probabilidad de un caso, 1 o 0. Con eso también se podrían generar casos de una red así.
-
-Prueba: la red de arriba da, con los dos algoritmos y en el cálculo exacto, los mismos números que con la relación de A como tabla, con y sin un hallazgo en B.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{815}

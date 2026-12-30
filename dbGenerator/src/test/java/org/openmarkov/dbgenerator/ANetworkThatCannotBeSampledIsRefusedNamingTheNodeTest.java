@@ -11,6 +11,7 @@ import org.junit.jupiter.api.Test;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.ProbNet;
 import org.openmarkov.core.model.network.Variable;
+import org.openmarkov.core.model.network.potential.DeltaPotential;
 import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
@@ -57,6 +58,15 @@ class ANetworkThatCannotBeSampledIsRefusedNamingTheNodeTest {
         probNet.addPotential(new ExactDistrPotential(List.of(chance)));
 
         assertRefused(probNet, "X");
+    }
+
+    @Test void aFixedValueOfANodeWithoutStatesIsRefused() {
+        Variable numeric = new Variable("N", true, 0, 10, true, 0.01);
+        ProbNet probNet = new ProbNet();
+        probNet.addNode(numeric, NodeType.CHANCE);
+        probNet.addPotential(new DeltaPotential(List.of(numeric), PotentialRole.CONDITIONAL_PROBABILITY, 1.5));
+
+        assertRefused(probNet, "N");
     }
 
     @Test void aBayesianNetworkIsSampled() throws Exception {

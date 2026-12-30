@@ -24,7 +24,10 @@ import org.openmarkov.core.model.network.type.DESNetworkType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.Random;
 
 /**
  * A deterministic potential that assigns probability 1 to a single state (for finite-states
@@ -154,11 +157,29 @@ public class DeltaPotential extends Potential implements Projectable, Scalable, 
             return projectedPotential;
         }
         TablePotential projectedPotential = new TablePotential(Collections.singletonList(conditionedVariable), PotentialRole.CONDITIONAL_PROBABILITY);
-        int certainState = state == null ? conditionedVariable.getStateIndex(numericValue) : stateIndex;
+        int certainState = certainState();
         for (int i = 0; i < projectedPotential.getValues().length; ++i) {
             projectedPotential.getValues()[i] = (i == certainState) ? 1 : 0;
         }
         return projectedPotential;
+    }
+
+    /** Returns the state, or the interval of the value, that has probability 1. */
+    private int certainState() {
+        return state == null ? getConditionedVariable().getStateIndex(numericValue) : stateIndex;
+    }
+
+    /** Returns the state, or the interval of the value, that has probability 1. Not for a variable without states. */
+    @Override public int sampleConditionedVariable(Random randomGenerator, Map<Variable, Integer> sampledParents) {
+        if (state == null && getConditionedVariable().getVariableType() != VariableType.DISCRETIZED) {
+            return super.sampleConditionedVariable(randomGenerator, sampledParents);
+        }
+        return certainState();
+    }
+
+    /** Returns 1 if {@code sampledStateIndexes} gives the variable the state that has probability 1, and 0 if not. */
+    @Override public double getProbability(HashMap<Variable, Integer> sampledStateIndexes) {
+        return sampledStateIndexes.get(getConditionedVariable()) == certainState() ? 1 : 0;
     }
     
     /** Not supported for this potential; always throws {@link NotSupportedOperationException}. */
