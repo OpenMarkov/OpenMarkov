@@ -54,7 +54,8 @@ class TheNumberOfCyclesIsAWholeNumberTest {
             "1 | 2 | it must be at least 2, the last cycle drawn in the network",
             "0 | 1 | it must be at least 1, the last cycle drawn in the network",
             "-3 | 1 | it must be at least 1, the last cycle drawn in the network",
-            "0 | 0 | it must be at least 1"})
+            "0 | 0 | it must be at least 1",
+            "-3 | 0 | it must be at least 1"})
     void fewerCyclesThanThoseDrawnAreRefused(String written, int lastCycle, String reason) {
         UnrecoverableException thrown = assertThrows(
                 UnrecoverableException.class,

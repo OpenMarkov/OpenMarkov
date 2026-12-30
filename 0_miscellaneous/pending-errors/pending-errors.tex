@@ -452,7 +452,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{824 errores}; 680 de ellos son defectos nuevos: 179 encontrados al
 comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
-De los 824, 812 están ya corregidos, 5 están cerrados sin arreglo y 7 siguen sin corregir.
+De los 824, 813 están ya corregidos, 5 están cerrados sin arreglo y 6 siguen sin corregir.
 El apéndice recoge además 226 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -1265,7 +1265,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:784]{784} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Restore config backup file...» con un fichero que no es una copia da «Unexpected error» o una ventana más alta que la pantalla & \texttt{gui} & S \hfill No\\
 \hyperref[err:785]{785} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cuatro diálogos no se cierran con Escape ni tienen botón por defecto, y «Propagation options» no sale centrado & \texttt{gui}, \texttt{learning.gui}, \texttt{dbGenerator} & S \hfill No\\
 \hyperref[err:786]{786} & \textcolor{corregidoverde}{\textbf{Corregido}} · En las propiedades de la red, la duración del ciclo escrita se pierde si se cambia el tipo de red antes de aceptar & \texttt{gui} & S \hfill No\\
-\hyperref[err:826]{826} & Con menos de un ciclo pedido, el aviso puede decir que el mínimo es 0 & \texttt{gui} & S \hfill No\\
+\hyperref[err:826]{826} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con menos de un ciclo pedido, el aviso puede decir que el mínimo es 0 & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:textos}.\ Textos y títulos que se ven mal}}\\
 \hyperref[err:177]{177} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ayuda de atajos da dos teclas equivocadas, y una cierra el programa & \texttt{gui} & S \hfill No\\
 \hyperref[err:178]{178} & \textcolor{corregidoverde}{\textbf{Corregido}} · Pegar un nodo de sucesos donde no se admite da «\texttt{\textgreater\textgreater\textgreater{}\ eventNode\ is\ null\ \textless\textless\textless}» & \texttt{core} & S \hfill No\\
@@ -35800,27 +35800,10 @@ Prueba: tras escribir una duración y cambiar el tipo de red, al aceptar la red 
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{825}
-\subsection[Con menos de un ciclo pedido, el aviso puede decir que el mínimo es 0]{Al pedir un número de ciclos negativo en una red dibujada solo hasta el ciclo 0, el aviso dice que tiene que ser al menos 0, pero el 0 también se rechaza: el mínimo es 1}\label{err:826}
+\subsection[Con menos de un ciclo pedido, el aviso puede decir que el mínimo es 0]{\textcolor{corregidoverde}{[Corregido]} Al pedir un número de ciclos negativo en una red dibujada solo hasta el ciclo 0, el aviso dice que tiene que ser al menos 0, pero el 0 también se rechaza: el mínimo es 1}\label{err:826}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}gui
-\fichakey{Paquete}org.openmarkov.gui.dialog.inference.common
-\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/inference/common/InferenceOptionsDialog.java:1129-1137}
-\fichakey{Comprobado}Ejecutando \texttt{number\allowbreak{}Of\allowbreak{}Cycles\allowbreak{}In}, sin ventana, con el código de \texttt{8875938c} (30-12-2026): una red de Markov con un solo nodo, en el ciclo 0
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 30-12-2026. Al pedir un número de ciclos negativo en una red dibujada solo hasta el ciclo 0, el aviso decía que tenía que ser al menos 0, aunque el 0 también se rechaza. Ahora el número se compara una sola vez, con el mayor entre 1 y el último ciclo dibujado, y el aviso da ese mínimo. Prueba: \texttt{The\allowbreak{}Number\allowbreak{}Of\allowbreak{}Cycles\allowbreak{}Is\allowbreak{}AWhole\allowbreak{}Number\allowbreak{}Test}
 \end{ficha}
-\paragraph{Qué pasa}
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
--3   it must be at least 0, the last cycle drawn in the network
-0    it must be at least 1
-\end{Verbatim}
-
-El número de ciclos no puede ser menor que 1 ni que el último ciclo dibujado, y se compara primero con el último ciclo. Viene de \texttt{0dba70b7} (28-12-2026).
-\paragraph{Cómo arreglarlo}
-Comparar primero con 1.
-
-Prueba: con la red dibujada hasta el ciclo 0, «-3» y «0» dan el mismo aviso, que el mínimo es 1.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Textos y títulos que se ven mal}\label{sec:textos}

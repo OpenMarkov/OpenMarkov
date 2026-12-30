@@ -1128,12 +1128,11 @@ public class InferenceOptionsDialog extends OkCancelDialog {
         }
         int lastCycleDrawn = network.getVariables().stream().filter(Variable::isTemporal)
                                     .mapToInt(Variable::getTimeSlice).max().orElse(0);
-        if (cycles < lastCycleDrawn) {
+        int minimum = Math.max(1, lastCycleDrawn);
+        if (cycles < minimum) {
             throw new UnrecoverableException(new InvalidArgumentException(
-                    written, name, "it must be at least " + lastCycleDrawn + ", the last cycle drawn in the network"));
-        }
-        if (cycles < 1) {
-            throw new UnrecoverableException(new InvalidArgumentException(written, name, "it must be at least 1"));
+                    written, name, "it must be at least " + minimum
+                                   + (lastCycleDrawn < 1 ? "" : ", the last cycle drawn in the network")));
         }
         return cycles;
     }
