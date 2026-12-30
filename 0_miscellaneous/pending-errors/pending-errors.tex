@@ -450,10 +450,10 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{826 errores}; 682 de ellos son defectos nuevos: 181 encontrados al
-comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
-De los 826, 813 están ya corregidos, 5 están cerrados sin arreglo y 8 siguen sin corregir.
-El apéndice recoge además 226 notas con lo que se comprobó y no entra en la lista.
+La lista tiene \textbf{831 errores}; 687 de ellos son defectos nuevos: 181 encontrados al
+comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802, 2 al corregir el 803 y el 804 y 5 al revisar el diseño del coste-efectividad y de los modelos de Markov. \textbf{92} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
+De los 831, 813 están ya corregidos, 5 están cerrados sin arreglo y 13 siguen sin corregir.
+El apéndice recoge además 227 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
 \begin{tabular}{@{}lr@{}}
@@ -467,8 +467,8 @@ El apéndice recoge además 226 notas con lo que se comprobó y no entra en la l
 \ref{sec:restricciones}. Restricciones de red & 10 \\
 \ref{sec:inferencia}. Evidencia, inferencia y variables numéricas & 39 \\
 \ref{sec:decisiones}. Decisiones: políticas, criterios, agentes y árbol de decisión & 54 \\
-\ref{sec:temporal}. Modelos temporales y evolución temporal & 26 \\
-\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 59 \\
+\ref{sec:temporal}. Modelos temporales y evolución temporal & 30 \\
+\ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 60 \\
 \ref{sec:des}. Simulación de sucesos discretos & 49 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 79 \\
 \ref{sec:casos}. Bases de casos & 44 \\
@@ -747,6 +747,10 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:589]{589} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cambiar el número de ciclos no marca la red como modificada: al cerrar no se pregunta y el cambio se pierde & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:712]{712} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una red temporal sin nodos en el ciclo 0 no se puede desplegar: «Expand network» y el modo inferencia dan un error no previsto & \texttt{core} & S \hfill No\\
 \hyperref[err:765]{765} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una red temporal, un límite escrito en «Domain» no llega a la misma variable del otro ciclo, y un cambio de precisión posterior sí lo lleva & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
+\hyperref[err:830]{830} & En los ciclos que añade el despliegue, una relación gaussiana o de Cauchy usa siempre la media del primer estado del padre & \texttt{core} & S \hfill No\\
+\hyperref[err:831]{831} & La evolución temporal de una utilidad dada por una regresión sale 0 en todos los ciclos & \texttt{inference} & S \hfill No\\
+\hyperref[err:832]{832} & La evolución temporal de un nodo que suma o multiplica utilidades acaba en NullPointerException & \texttt{inference, core} & S \hfill No\\
+\hyperref[err:833]{833} & El acumulado de la evolución temporal no aplica el momento de la transición & \texttt{inference, gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:coste}.\ Coste-efectividad y análisis de sensibilidad}}\\
 \hyperref[err:74]{74} & \textcolor{corregidoverde}{\textbf{Corregido}} · El jar publicado mezcla dos JFreeChart y muchas gráficas no se abren & \texttt{full} & S \hfill No\\
 \hyperref[err:75]{75} & \textcolor{corregidoverde}{\textbf{Corregido}} · La araña de coste-efectividad reescribe la red abierta con las medias & \texttt{core} & M \hfill No\\
@@ -807,6 +811,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:781]{781} & \textcolor{corregidoverde}{\textbf{Corregido}} · En el diálogo del análisis de sensibilidad, un texto o un campo vacío dan «Unexpected error», y «0» puntos da un tornado vacío & \texttt{sensitivityAnalysis} & S \hfill No\\
 \hyperref[err:793]{793} & \textcolor{corregidoverde}{\textbf{Corregido}} · Al cambiar la distribución de una fila, el diálogo de incertidumbre la compara con la de otra fila y no pide los parámetros & \texttt{gui} & S \hfill No\\
 \hyperref[err:795]{795} & \textcolor{corregidoverde}{\textbf{Corregido}} · En el diálogo de incertidumbre, un número de parámetros distinto del que pide la distribución no se avisa bien & \texttt{gui} & S \hfill No\\
+\hyperref[err:829]{829} & El análisis probabilístico de coste-efectividad falla si algún nodo tiene «Same as previous» & \texttt{inference, core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:des}.\ Simulación de sucesos discretos}}\\
 \hyperref[err:95]{95} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una utilidad acumulativa vale cero hasta el primer suceso que la alcanza & \texttt{gui}, \texttt{inference.\allowbreak{}des} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:96]{96} & \textcolor{corregidoverde}{\textbf{Corregido}} · La simulación se cae si un nodo espera a un padre de un suceso no ocurrido & \texttt{gui} & S \hfill No\\
@@ -12689,6 +12694,130 @@ Poner la regla de los otros ciclos en un solo sitio, dentro de las ediciones del
 Prueba: tras escribir un límite en la variable de un ciclo, la del otro ciclo tiene el mismo.
 
 % ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{829}
+\subsection[En los ciclos que añade el despliegue, una relación gaussiana o de Cauchy usa siempre la media del primer estado del padre]{En un modelo de Markov, un nodo con la relación «Conditional Gaussian» o «Discretized Cauchy» que depende de un nodo temporal se calcula, en los ciclos que el programa añade al desplegar, con la media y la varianza del primer estado del padre, sea cual sea su estado: la utilidad esperada sale 5,13 en vez de 6,58, sin ningún aviso}\label{err:830}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}core
+\fichakey{Paquete}org.openmarkov.core.model.network; org.openmarkov.core.model.network.potential
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/TemporalNetOperations.java:219-220} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:426-428} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/ConditionalGaussianPotential.java:41-42, 137-138} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/DiscretizedCauchyPotential.java:35-36}
+\fichakey{Comprobado}Evaluando (\texttt{VEEvaluation}), sin ventana, con el código de \texttt{c65565fd} (30-12-2026), un modelo hecho a mano con los ciclos 0 y 1 dibujados: «State» (healthy, ill), con 0,8 de sano al empezar, 0,1 de enfermar y 0,3 de sanar en cada ciclo; «H» (low, medium, high), de media 0 si sano y 2 si enfermo y varianza 1; y una utilidad de 0, 5 y 10 según «H». Se compara con el mismo modelo con la tabla equivalente en «H»
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:71]{error~71}, \hyperref[err:259]{error~259}, \hyperref[err:495]{error~495}
+\end{ficha}
+\paragraph{Qué pasa}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+relación   «Number of cycles»   hallazgo           con la tabla   con la distribución
+Gauss      1                    ninguno             3,2510         3,2510
+Gauss      2                    ninguno             6,5769         5,1277
+Gauss      3                    ninguno             9,9478         7,0044
+Gauss      2                    State [0] = ill    11,3742         8,1260
+Gauss      3                    State [0] = ill    15,8245        10,0028
+Cauchy     2                    ninguno             7,4769         6,4088
+Cauchy     3                    ninguno            11,2762         9,1067
+\end{Verbatim}
+
+Con «Number of cycles» igual a 1 no se añade ningún ciclo a los dos dibujados, y las dos formas coinciden. Desde el ciclo 2, que el programa añade, la distribución da de menos.
+
+Para añadir un ciclo, el despliegue copia la relación del último ciclo y la desplaza (\texttt{copy} y \texttt{shift}). El desplazamiento que heredan estas dos clases solo cambia la lista de variables. La media y la varianza ---la mediana y la escala en la de Cauchy--- son dos tablas sobre los padres, y se quedan sobre el padre del ciclo anterior. Al calcular, se busca en ellas el estado del padre nuevo, que no está, y sale siempre la primera casilla.
+
+Con un padre atemporal no pasa: la variable es la misma en todos los ciclos.
+\paragraph{Cómo arreglarlo}
+Que las dos clases desplacen también sus tablas interiores, como ya hacen al cambiar una variable por otra (\texttt{replaceVariable}).
+
+Prueba: el modelo da lo mismo con la distribución que con su tabla, con dos y con tres ciclos.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{830}
+\subsection[La evolución temporal de una utilidad dada por una regresión sale 0 en todos los ciclos]{En un modelo de Markov, la evolución temporal de un nodo de utilidad cuya relación es «Linear combination» o «Exponential» da 0 en todos los ciclos, por nodo y por criterio, aunque la evaluación sí cuenta esa utilidad: 32,5 en el ejemplo}\label{err:831}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}inference
+\fichakey{Paquete}org.openmarkov.inference.algorithm.temporalevaluation.tasks; org.openmarkov.core.model.network
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/temporalevaluation/tasks/MIDTemporalEvolution.java:398-437} \newline \path{core/src/main/java/org/openmarkov/core/model/network/ProbNetPotentialQueries.java:101-131}
+\fichakey{Comprobado}Llamando al cálculo como lo llama la ventana (\texttt{MIDTemporalEvolution}) y a la evaluación (\texttt{VEEvaluation}), sin ventana, con el código de \texttt{c65565fd} (30-12-2026), en un modelo hecho a mano de cinco ciclos, del 0 al 4, con la transición al final del ciclo: «State» (healthy, ill), con 0,8 de sano al empezar y 0,9 de seguir sano en cada ciclo, sin vuelta desde enfermo; «X», numérica, que vale 10 si sano y 4 si enfermo; y la utilidad, que es «X» o exp(0,1·X). No se ha medido qué enseña la ventana
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:15]{error~15}, \hyperref[err:68]{error~68}
+\end{ficha}
+\paragraph{Qué pasa}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+relación de la utilidad   evaluación   evolución, ciclos 0 a 4
+Exact                     32,5072      8,8  8,32  7,888  7,4992  7,14928
+Linear combination        32,5072      0    0     0      0       0
+Exponential                9,3415      0    0     0      0       0
+\end{Verbatim}
+
+La evolución por criterio da los mismos ceros.
+
+Para calcular, cada relación se pasa a tabla. La evaluación lo hace con \texttt{ProbNetPotentialQueries.\allowbreak{}tableProjectPotentials}, que da a la tabla de un nodo de utilidad el criterio del nodo (arreglo del \hyperref[err:15]{error~15}); sin criterio, una tabla no cuenta como utilidad. La evolución temporal tiene su propia copia de ese paso, sin esa parte, y la utilidad se queda fuera de la suma. «Exact» y «Tree/ADD» se salvan porque ponen el criterio ellas mismas. «Function» comparte clase con las dos medidas y no se ha medido.
+\paragraph{Cómo arreglarlo}
+Que la evolución temporal pase las relaciones a tabla con el método común.
+
+Prueba: la evolución de la utilidad «Linear combination» del ejemplo da 8,8; 8,32; 7,888; 7,4992 y 7,14928.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{831}
+\subsection[La evolución temporal de un nodo que suma o multiplica utilidades acaba en NullPointerException]{En un modelo de Markov, pedir la evolución temporal de un nodo de utilidad cuya relación es «Sum» o «Product» acaba en NullPointerException; la evolución por criterio del mismo modelo sí sale}\label{err:832}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}inference, core
+\fichakey{Paquete}org.openmarkov.inference.algorithm.temporalevaluation.tasks; org.openmarkov.core.model.network
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/temporalevaluation/tasks/MIDTemporalEvolution.java:335-343} \newline \path{core/src/main/java/org/openmarkov/core/model/network/TemporalNetOperations.java:219-220} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:452-460}
+\fichakey{Comprobado}Llamando al cálculo como lo llama la ventana (\texttt{MIDTemporalEvolution}), sin ventana, con el código de \texttt{c65565fd} (30-12-2026), en un modelo hecho a mano de cinco ciclos, del 0 al 4, con la transición al final del ciclo: «State» (healthy, ill), con 0,8 de sano al empezar y 0,9 de seguir sano en cada ciclo, sin vuelta desde enfermo; «U1», que vale 10 si sano y 4 si enfermo; «U2», que vale 1 con la suma y 2 con el producto; y «U», que los suma o los multiplica. No se ha medido qué enseña la ventana; la orden «Temporal evolution» se ofrece para todo nodo temporal que no sea numérico de azar (\path{gui/src/main/java/org/openmarkov/gui/window/CommandRules.java:93-95})
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:68]{error~68}, \hyperref[err:69]{error~69}
+\end{ficha}
+\paragraph{Qué pasa}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+relación de «U»   evaluación   evolución de «U»        por criterio, ciclos 0 a 4
+Sum               36,5072      NullPointerException    9,8   9,32   8,888   8,4992   8,14928
+Product           65,0144      NullPointerException    17,6  16,64  15,776  14,9984  14,29856
+\end{Verbatim}
+
+Antes de desplegar los ciclos, la evolución de un nodo quita de la red los demás nodos de utilidad, también los que el nodo pedido suma o multiplica. Al desplegar, la relación del nodo busca esas variables en el ciclo siguiente y no las encuentra. La excepción sale de \texttt{Potential.\allowbreak{}getShiftedVariables}, línea 459.
+\paragraph{Cómo arreglarlo}
+Conservar, además del nodo pedido, los nodos de utilidad de los que depende.
+
+Prueba: la evolución de «U» da 9,8; 9,32; 8,888; 8,4992 y 8,14928 con «Sum», y el doble de la de «U1» con «Product».
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{832}
+\subsection[El acumulado de la evolución temporal no aplica el momento de la transición]{En la evolución temporal de una utilidad, los valores acumulados («Cumulative») suman todos los ciclos enteros, sea cual sea el momento de la transición: el total del ejemplo, 39,66, no coincide con la utilidad esperada que da la evaluación, que es 30,86, 31,68 o 32,51}\label{err:833}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}inference, gui
+\fichakey{Paquete}org.openmarkov.inference.algorithm.temporalevaluation.tasks; org.openmarkov.gui.dialog.inference.temporalevolution
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/temporalevaluation/tasks/MIDTemporalEvolution.java:323-385} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VariableElimination.java:98-102} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/inference/temporalevolution/TraceTemporalEvolutionDialog.java:505-521}
+\fichakey{Comprobado}Llamando al cálculo como lo llama la ventana (\texttt{MIDTemporalEvolution}) y a la evaluación (\texttt{VEEvaluation}), sin ventana, con el código de \texttt{c65565fd} (30-12-2026), en un modelo hecho a mano de cinco ciclos, del 0 al 4: «State» (healthy, ill), con 0,8 de sano al empezar y 0,9 de seguir sano en cada ciclo, sin vuelta desde enfermo, y una utilidad «Exact» de 10 si sano y 4 si enfermo. La suma de los ciclos la hace la ventana con «Cumulative» (por lectura); no se ha medido en ella
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}\textcolor{decisionrojo}{\textbf{Sí.}} Si el acumulado de la evolución temporal debe coincidir con la utilidad esperada de la evaluación, aplicando el momento de la transición al primer ciclo y al último, o si la evolución enseña siempre los ciclos enteros
+\fichakey{Relacionados}\hyperref[err:320]{error~320}, \hyperref[err:357]{error~357}
+\end{ficha}
+\paragraph{Qué pasa}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+momento de la transición   evaluación   suma de los ciclos de la evolución
+sin descuento
+Beginning of cycle         30,85648     39,65648
+Half cycle                 31,68184     39,65648
+End of cycle               32,50720     39,65648
+con un descuento del 3 % anual y ciclos de un año
+Beginning of cycle         28,72774     37,52774
+Half cycle                 29,95172     37,52774
+End of cycle               31,17570     37,52774
+\end{Verbatim}
+
+Los ciclos valen 8,8; 8,32; 7,888; 7,4992 y 7,14928. La evaluación deja fuera el primero con «Beginning of cycle» y el último con «End of cycle», y cuenta la mitad de los dos con «Half cycle». El descuento sí coincide.
+
+La evaluación aplica el momento de la transición al preparar la red (\texttt{VariableElimination.\allowbreak{}generalPreprocessing}). La evolución temporal prepara la red con su propia lista de pasos, y ese no está en ella.
+\paragraph{Cómo arreglarlo}
+Si se decide que coincidan, aplicar el momento de la transición a los valores que se acumulan.
+
+Prueba: con los cinco ciclos del ejemplo, el último valor acumulado es 30,85648, 31,68184 y 32,5072 según el momento de la transición.
+
+% ══════════════════════════════════════════════════════════════════════
 \section{Coste-efectividad y análisis de sensibilidad}\label{sec:coste}
 
 El análisis de coste-efectividad, el análisis de sensibilidad determinista (tornado, araña, mapa de dos parámetros) y el probabilístico, con sus ventanas de resultados.
@@ -15437,6 +15566,36 @@ Comparar el número de parámetros escritos con el que pide la distribución y a
 
 Prueba: con parámetros de menos y de más, el aviso nombra el estado y la distribución.
 
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{828}
+\subsection[El análisis probabilístico de coste-efectividad falla si algún nodo tiene «Same as previous»]{En un modelo de Markov en el que algún nodo tiene la relación «Same as previous», el análisis probabilístico de coste-efectividad acaba en NotSupportedOperationException, con varios hilos y con uno; el análisis determinista del mismo modelo sí se hace}\label{err:829}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}inference, core
+\fichakey{Paquete}org.openmarkov.inference.algorithm.variableElimination.tasks; org.openmarkov.core.model.network.potential
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VECEPSA.java:142-150} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/SameAsPrevious.java:74-76}
+\fichakey{Comprobado}Llamando al cálculo (\texttt{VECEAnalysis} y \texttt{VECEPSA}), sin ventana, con el código de \texttt{c65565fd} (30-12-2026), en un modelo hecho a mano con los ciclos 0, 1 y 2 dibujados: una decisión «Therapy», «State» con su tabla en el ciclo 1 y «Same as previous» en el 2, un coste y una efectividad. No se ha medido qué enseña la ventana
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:70]{error~70}, \hyperref[err:261]{error~261}, \hyperref[err:637]{error~637}
+\end{ficha}
+\paragraph{Qué pasa}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+relación de «State [2]»   determinista       probabilístico, 3 simulaciones
+la tabla repetida         dos intervalos     3 simulaciones
+«Same as previous»        dos intervalos     NotSupportedOperationException:
+                                             SameAsPrevious potentials cannot be sampled.
+\end{Verbatim}
+
+Antes de desplegar los ciclos, el análisis probabilístico pide una muestra a todas las relaciones de la red (\texttt{VECEPSA.\allowbreak{}sampleNetworkPotentials}), y «Same as previous» responde con una excepción. El análisis determinista no sortea, y despliega primero, que es cuando «Same as previous» se cambia por la relación que copia.
+
+La ventana ofrece el análisis en este caso: para decidir si la red tiene incertidumbre, \texttt{CommandRules.\allowbreak{}hasUncertainty} mira la relación que «Same as previous» copia.
+\paragraph{Cómo arreglarlo}
+Que la muestra de «Same as previous» sea ella misma: al desplegar copiará la relación ya sorteada del ciclo anterior, y todos los ciclos llevarán el mismo valor.
+
+Prueba: el análisis probabilístico de ese modelo termina y da tantas simulaciones como se piden.
+
+% ══════════════════════════════════════════════════════════════════════
 \section{Simulación de sucesos discretos}\label{sec:des}
 
 Las redes de simulación de eventos discretos (DES), en las que el tiempo avanza de suceso en suceso, y la simulación de Monte Carlo y la propagación estocástica.
@@ -38575,6 +38734,7 @@ cambia algo (por ejemplo, un código que hoy no llama nadie empieza a usarse), s
 \textbf{224}\phantomsection\label{nota:224} & \textbf{La regla de que un nodo siempre observado no dependa de una decisión solo se comprueba al llegar a una red simétrica}\newline El editor no deja hacer una red así (\texttt{No\allowbreak{}Always\allowbreak{}Observed\allowbreak{}Descendant\allowbreak{}Of\allowbreak{}Decision}), de modo que solo puede venir de un fichero escrito fuera del programa. La estrategia óptima de una red de análisis de decisiones asimétrica comprueba la regla solo cuando la descomposición llega a una red simétrica (\texttt{DAN\allowbreak{}Conditional\allowbreak{}Symmetric\allowbreak{}Inference}, líneas 63-67): unas redes las rechaza con el mensaje de la regla y en otras da un número, con el nodo observado como si se conociera antes de decidir. En una red al azar de tres nodos, la estrategia óptima da 5.588 donde lo calculado aparte es 4.5; el árbol entero da 5.875 y el de un nivel la rechaza. De 30\,000 redes al azar, 2620 se rechazaban así. Medido sin ventana el 30-12-2026 con la red hecha en memoria; no se ha probado con un fichero. Visto al probar los arreglos de los \hyperref[err:810]{errores~810} y \hyperref[err:813]{813} (30-12-2026). \\[3pt]
 \textbf{225}\phantomsection\label{nota:225} & \textbf{\texttt{Hugin\allowbreak{}Propagation} no avisa de un hallazgo imposible}\newline Con un hallazgo en un estado de probabilidad 0, \texttt{VEPropagation} avisa de que los hallazgos son imposibles y \texttt{Hugin\allowbreak{}Propagation} devuelve números: en la red A, su hijo B y C suelto, con P(C = c0) = 0 y el hallazgo C = c0, da P(A) = [0.3, 0.7], que es la de antes del hallazgo. El aprendizaje con EM lo comprueba por su cuenta antes de usarlo (\texttt{EMAlgorithm.\allowbreak{}has\allowbreak{}Probability\allowbreak{}Zero}). «Export stochastic propagation data» pasa los hallazgos a este algoritmo después de lanzar el muestreo; no se ha medido qué hace la herramienta en ese caso. Medido sin ventana el 30-12-2026. Visto al preparar el arreglo del \hyperref[err:800]{error~800} (30-12-2026). \\[3pt]
 \textbf{226}\phantomsection\label{nota:226} & \textbf{La prueba de parar la apertura del aprendizaje depende de lo que tarde}\newline \texttt{The\allowbreak{}Interactive\allowbreak{}Learning\allowbreak{}Can\allowbreak{}Be\allowbreak{}Stopped\allowbreak{}Test.\allowbreak{}stopping\allowbreak{}The\allowbreak{}Opening\allowbreak{}Opens\allowbreak{}No\allowbreak{}Network} pulsa «Stop» en la ventana de progreso mientras se abre el aprendizaje paso a paso de 60 variables y 10\,000 casos, y esa ventana tarda medio segundo en salir (\texttt{LongTask.\allowbreak{}MILLISECONDS\_\allowbreak{}BEFORE\_\allowbreak{}SHOWING}). Con 20 núcleos la apertura tarda 1,3 s y la prueba ha pasado siempre; en un ordenador en el que tardara menos de medio segundo fallaría, como fallaban los otros dos casos de la clase. La apertura no edita ninguna red que la prueba pueda seguir, así que no se puede retener como los pasos sin tocar el programa. Medido en una pantalla aparte el 30-12-2026. Visto al corregir el \hyperref[err:822]{error~822} (30-12-2026). \\[3pt]
+\textbf{227}\phantomsection\label{nota:227} & \textbf{Un OR ruidoso se despliega bien en los ciclos de un modelo de Markov}\newline Un modelo canónico guarda una variable auxiliar por cada padre, y el desplazamiento que hereda (\texttt{Potential.\allowbreak{}shift}) solo cambia la lista de variables, así que cabía que los ciclos añadidos al desplegar calcularan con los padres del ciclo anterior, como les pasa a las relaciones gaussianas (\hyperref[err:830]{error~830}). No pasa: un modelo con «Y» igual al OR ruidoso de «A» y «B», con un parámetro de 0,6 en el enlace de «A», da la misma utilidad esperada que con la tabla equivalente, con uno, dos y tres ciclos (5,116; 10,2572 y 15,41604). Medido sin ventana con el código de \texttt{c65565fd} (30-12-2026). Visto al revisar el diseño de los modelos de Markov (30-12-2026). \\[3pt]
 \end{longtable}
 
 \subsection*{Fuera de alcance por decisión de equipo}\addcontentsline{toc}{subsection}{Fuera de alcance por decisión de equipo}
@@ -39401,6 +39561,11 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:826]{Error 826} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 30-12-2026 \\
 \hyperref[err:827]{Error 827} & hallazgo nuevo, al medir el arreglo del \hyperref[err:825]{error~825}, el 30-12-2026 \\
 \hyperref[err:828]{Error 828} & hallazgo nuevo, al medir el arreglo del \hyperref[err:825]{error~825}, el 30-12-2026 \\
+\hyperref[err:829]{Error 829} & hallazgo nuevo, al revisar el diseño del coste-efectividad y de los modelos de Markov, el 30-12-2026 \\
+\hyperref[err:830]{Error 830} & hallazgo nuevo, al revisar el diseño del coste-efectividad y de los modelos de Markov, el 30-12-2026 \\
+\hyperref[err:831]{Error 831} & hallazgo nuevo, al revisar el diseño del coste-efectividad y de los modelos de Markov, el 30-12-2026 \\
+\hyperref[err:832]{Error 832} & hallazgo nuevo, al revisar el diseño del coste-efectividad y de los modelos de Markov, el 30-12-2026 \\
+\hyperref[err:833]{Error 833} & hallazgo nuevo, al revisar el diseño del coste-efectividad y de los modelos de Markov, el 30-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
