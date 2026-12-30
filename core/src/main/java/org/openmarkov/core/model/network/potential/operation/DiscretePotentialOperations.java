@@ -220,6 +220,14 @@ public final class DiscretePotentialOperations {
     public static TablePotential normalize(TablePotential potential) throws CannotNormalizePotentialException {
         return TablePotentialTransform.normalize(potential);
     }
+
+    /**
+     * Returns {@code potential} written on {@code variable} when the potential has no variables and the variable has
+     * only one state, which is how a product leaves it; otherwise, {@code potential} itself.
+     */
+    public static TablePotential restoreSingleStateVariable(TablePotential potential, Variable variable) {
+        return TablePotentialTransform.restoreSingleStateVariable(potential, variable);
+    }
     
     /**
      * Divides two {@code TablePotential}s using the accumulated offsets algorithm. Where the

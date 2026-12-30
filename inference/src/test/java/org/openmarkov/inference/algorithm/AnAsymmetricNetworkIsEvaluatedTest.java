@@ -24,7 +24,7 @@ import java.util.List;
  * @author Manuel Arias
  */
 @Tag(TestSpeed.FAST)
-class AnAsymmetricNetworkIsEvaluatedTest extends HandMadeDecisionNetwork {
+class AnAsymmetricNetworkIsEvaluatedTest extends HandMadeNetwork {
 
     private final Variable treat = new Variable("Treat", "no", "yes");
 

@@ -449,7 +449,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{819 errores}; 675 de ellos son defectos nuevos: 178 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 730 pequeños, 74 medios y 1 grandes.
-De los 819, 805 están ya corregidos, 5 están cerrados sin arreglo y 9 siguen sin corregir.
+De los 819, 806 están ya corregidos, 5 están cerrados sin arreglo y 8 siguen sin corregir.
 El apéndice recoge además 225 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -658,7 +658,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:488]{488} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con propagación manual, «Propagate evidence» repite el caso actual y no propaga los demás & \texttt{gui} & S \hfill No\\
 \hyperref[err:681]{681} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Export stochastic propagation data» con un árbol acaba en un error inesperado & \texttt{core}, \texttt{stochastic\allowbreak{}Propagation\allowbreak{}Output} & S \hfill No\\
 \hyperref[err:799]{799} & \textcolor{corregidoverde}{\textbf{Corregido}} · Entrar en modo inferencia cambia los números de la tabla de un nodo sin padres & \texttt{core}, \texttt{inference} & S \hfill No\\
-\hyperref[err:800]{800} & Un hallazgo hace fallar la propagación si otra variable tiene un solo estado y algún padre & \texttt{inference} & S \hfill No\\
+\hyperref[err:800]{800} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un hallazgo hace fallar la propagación si otra variable tiene un solo estado y algún padre & \texttt{inference} & S \hfill No\\
 \hyperref[err:801]{801} & «Export stochastic propagation data» falla si un nodo de estados sin padres tiene una relación «Delta» & \texttt{core}, \texttt{inference} & S \hfill No\\
 \hyperref[err:816]{816} & \textcolor{corregidoverde}{\textbf{Corregido}} · El valor de un «Delta» en una variable por intervalos entra en el cálculo como si fuera una probabilidad & \texttt{core} & S \hfill No\\
 \hyperref[err:818]{818} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una suma o un producto de utilidades que dependen de una variable por intervalos se cuenta dos veces & \texttt{core} & S \hfill No\\
@@ -9013,39 +9013,11 @@ Prueba: con las dos tablas de arriba, propagar no cambia los valores de la tabla
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{799}
-\subsection[Un hallazgo hace fallar la propagación si otra variable tiene un solo estado y algún padre]{En una red con un nodo de un solo estado que tiene algún padre, poner un hallazgo en cualquier otro nodo acaba en una \texttt{Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}}\label{err:800}
+\subsection[Un hallazgo hace fallar la propagación si otra variable tiene un solo estado y algún padre]{\textcolor{corregidoverde}{[Corregido]} En una red con un nodo de un solo estado que tiene algún padre, poner un hallazgo en cualquier otro nodo acaba en una \texttt{Index\allowbreak{}Out\allowbreak{}Of\allowbreak{}Bounds\allowbreak{}Exception}}\label{err:800}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}inference
-\fichakey{Paquete}org.openmarkov.inference.algorithm.variableElimination.tasks
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VEPropagation.java:313-315} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/operation/TablePotentialArithmetic.java:58-88}
-\fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{951f2f91} (28-12-2026): el estado se quita con la edición que usa la ventana (\texttt{Node\allowbreak{}State\allowbreak{}Edit}), y se propaga con \texttt{VEPropagation}
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 30-12-2026. Con un nodo de un solo estado que tiene algún padre, un hallazgo en otro nodo acababa la propagación en un IndexOutOfBoundsException, y \texttt{Hugin\allowbreak{}Propagation} daba 0.3 en vez de 1 al segundo de dos nodos así encadenados. Ahora los dos algoritmos devuelven al resultado la variable de un solo estado que el producto de tablas deja fuera. Prueba: \texttt{ANode\allowbreak{}With\allowbreak{}One\allowbreak{}State\allowbreak{}Is\allowbreak{}Propagated\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:294]{error~294}, \hyperref[nota:185]{nota~185}
 \end{ficha}
-\paragraph{Qué pasa}
-Camino del usuario: en las propiedades de un nodo que tiene algún padre, quitar estados hasta dejar uno; pasar a modo inferencia, y poner un hallazgo en otro nodo.
-
-Al multiplicar, una tabla de una sola casilla se toma por una constante y sus variables se quedan fuera del resultado (\hyperref[nota:185]{nota~185}). Con un hallazgo, el resultado para el nodo de un estado es una tabla sin ninguna variable, y \texttt{VEPropagation} pide la primera (línea 315).
-
-Medido con A, su hijo B de un solo estado, y C:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-sin hallazgos      P(B) = [1.0]
-hallazgo en C      IndexOutOfBoundsException: Index 0 out of bounds for length 0
-hallazgo en A      P(B) = [1.0]     (medido otra vez el 30-12-2026, con 44ecd695)
-\end{Verbatim}
-
-Si el nodo de un estado no tiene padres no falla. Por eso no pasa con una red aprendida de una base de casos con una columna constante, en la que ese nodo queda sin padres.
-
-Con dos nodos de un estado encadenados, \texttt{Hugin\allowbreak{}Propagation} da para uno de ellos 0.167 en vez de 1, porque tampoco le queda una variable por la que normalizar. Es el algoritmo que calcula los valores exactos de «Export stochastic propagation data»; lo que escribiría la herramienta se ha leído, no medido.
-\paragraph{Cómo arreglarlo}
-Que una variable de un solo estado sin hallazgo tenga siempre probabilidad 1, sin pasar por la eliminación, en \texttt{VEPropagation} y en \texttt{Cluster\allowbreak{}Propagation}. Los hallazgos imposibles tienen que seguir avisándose.
-
-Conservar esas variables en el producto sería más general, pero la \hyperref[nota:185]{nota~185} cuenta dos cosas que hoy funcionan y se romperían.
-
-Prueba: en la red de arriba, con el hallazgo en C y con el hallazgo en A, P(B) es [1]; y lo mismo con dos nodos de un estado encadenados, con los dos algoritmos.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{800}
@@ -9054,7 +9026,7 @@ Prueba: en la red de arriba, con el hallazgo en C y con el hallazgo en A, P(B) e
 \fichakey{Estado}Presente en parte. El cálculo exacto ya no falla desde el commit \texttt{539d29ec} (29-12-2026), que corrige el \hyperref[err:816]{error~816}; los dos muestreos siguen fallando
 \fichakey{Módulo}core, inference, stochasticPropagationOutput
 \fichakey{Paquete}org.openmarkov.core.model.network.potential; org.openmarkov.inference.algorithm.huginPropagation; org.openmarkov.stochasticPropagationOutput
-\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/DeltaPotential.java:144-164} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:577-580} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/huginPropagation/ClusterPropagation.java:296-307} \newline \path{stochasticPropagationOutput/src/main/java/org/openmarkov/stochasticPropagationOutput/StochasticPropagationOutputFrame.java:240-275}
+\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/DeltaPotential.java:144-164} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:577-580} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/huginPropagation/ClusterPropagation.java:297-308} \newline \path{stochasticPropagationOutput/src/main/java/org/openmarkov/stochasticPropagationOutput/StochasticPropagationOutputFrame.java:240-275}
 \fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{951f2f91} (28-12-2026): una red A → B abierta de un fichero, y los algoritmos llamados en el orden en que los llama la herramienta. No se ha pulsado en la ventana
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
@@ -9063,7 +9035,7 @@ Prueba: en la red de arriba, con el hallazgo en C y con el hallazgo en A, P(B) e
 \paragraph{Qué pasa}
 La relación «Delta» se ofrece para un nodo de estados sin padres, y en modo inferencia funciona. La herramienta falla en dos sitios:
 \begin{itemize}
-  \item El cálculo exacto pasa las relaciones a tablas sin evidencia, con un nulo (\texttt{Cluster\allowbreak{}Propagation.\allowbreak{}compile\allowbreak{}Prior\allowbreak{}Potentials}, línea 299), y \texttt{Delta\allowbreak{}Potential.\allowbreak{}table\allowbreak{}Project} la usa sin mirar si la hay (línea 152). Las tablas sí lo miran.
+  \item El cálculo exacto pasa las relaciones a tablas sin evidencia, con un nulo (\texttt{Cluster\allowbreak{}Propagation.\allowbreak{}compile\allowbreak{}Prior\allowbreak{}Potentials}, línea 300), y \texttt{Delta\allowbreak{}Potential.\allowbreak{}table\allowbreak{}Project} la usa sin mirar si la hay (línea 152). Las tablas sí lo miran.
   \item Los dos muestreos piden a la relación \texttt{sample\allowbreak{}Conditioned\allowbreak{}Variable}, que «Delta» no tiene para un nodo de estados.
 \end{itemize}
 

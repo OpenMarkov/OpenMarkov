@@ -167,8 +167,9 @@ public abstract class ClusterPropagation extends InferenceAlgorithm implements P
             ClusterOfVariables cluster = clusterForest.getCluster(variable);
             List<Variable> variablesToKeep = new ArrayList<>(1);
             variablesToKeep.add(variable);
-            individualProbabilities.put(variable, DiscretePotentialOperations
-                    .marginalize(cluster.getPosteriorPotential(storageLevel), variablesToKeep));
+            individualProbabilities.put(variable, DiscretePotentialOperations.restoreSingleStateVariable(
+                    DiscretePotentialOperations.marginalize(cluster.getPosteriorPotential(storageLevel), variablesToKeep),
+                    variable));
         }
         // Normalize potentials in individualProbabilities
         for (Variable variable : variablesNoEvidence) {

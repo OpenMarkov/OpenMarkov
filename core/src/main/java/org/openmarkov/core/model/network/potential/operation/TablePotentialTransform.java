@@ -80,6 +80,13 @@ final class TablePotentialTransform {
         return tablePotential;
     }
 
+    static TablePotential restoreSingleStateVariable(TablePotential potential, Variable variable) {
+        if (!potential.getVariables().isEmpty() || variable.getNumStates() != 1) {
+            return potential;
+        }
+        return new TablePotential(List.of(variable), potential.getPotentialRole(), potential.getValues());
+    }
+
     /**
      * Removes {@code variable} from {@code inputPotential} by projecting onto
      * the first state of that variable.

@@ -18,6 +18,7 @@ import org.openmarkov.core.model.network.potential.ExactDistrPotential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.type.DecisionAnalysisNetworkType;
+import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.evaluation.DANDecompositionIntoSymmetricDANsEvaluation;
 
 import java.util.ArrayList;
@@ -26,16 +27,25 @@ import java.util.List;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 /**
- * A decision analysis network that a test builds by hand, and the check of what it is worth.
+ * A network that a test builds by hand, and the check of what it is worth.
  *
  * @author Manuel Arias
  */
-abstract class HandMadeDecisionNetwork {
+abstract class HandMadeNetwork {
 
     static final double DELTA = 1e-9;
     static final int[] DEPTHS = { 0, 1, 5 };
 
-    final ProbNet net = new ProbNet(DecisionAnalysisNetworkType.getUniqueInstance());
+    final ProbNet net;
+
+    /** A decision analysis network. */
+    HandMadeNetwork() {
+        this(DecisionAnalysisNetworkType.getUniqueInstance());
+    }
+
+    HandMadeNetwork(NetworkType type) {
+        net = new ProbNet(type);
+    }
 
     void forbid(Variable parent, int parentState, Variable child, int childState) {
         LinkOperations.setCompatibilityValue(net.getLink(net.getNode(parent), net.getNode(child), true),

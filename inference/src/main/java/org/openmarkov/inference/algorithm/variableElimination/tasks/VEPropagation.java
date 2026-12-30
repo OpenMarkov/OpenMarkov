@@ -312,6 +312,8 @@ public class VEPropagation extends VariableElimination implements Propagation {
         } else {
             posteriorValue = variableEliminationCore.getProbability();
             if (posteriorValue != null) {
+                posteriorValue = DiscretePotentialOperations
+                        .restoreSingleStateVariable(posteriorValue, variableOfInterest);
                 if (posteriorValue.getVariables().get(0) != variableOfInterest) {
                     // TODO - Comprobar este código
                     List<Variable> oldOrderVariables = new ArrayList<>(posteriorValue.getVariables());

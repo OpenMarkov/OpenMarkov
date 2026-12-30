@@ -33,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * @author Manuel Arias
  */
 @Tag(TestSpeed.FAST)
-class AnObservedNodeIsCountedOnceTest extends HandMadeDecisionNetwork {
+class AnObservedNodeIsCountedOnceTest extends HandMadeNetwork {
 
     /** The cost is 10 and the effectiveness 1 whatever happens. */
     @ParameterizedTest @ValueSource(strings = { "0.999 0.001", "1 0", "1 0 0" })
