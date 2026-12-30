@@ -449,8 +449,8 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{820 errores}; 676 de ellos son defectos nuevos: 179 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 730 pequeños, 74 medios y 1 grandes.
-De los 820, 808 están ya corregidos, 5 están cerrados sin arreglo y 7 siguen sin corregir.
-El apéndice recoge además 225 notas con lo que se comprobó y no entra en la lista.
+De los 820, 809 están ya corregidos, 5 están cerrados sin arreglo y 6 siguen sin corregir.
+El apéndice recoge además 226 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
 \begin{tabular}{@{}lr@{}}
@@ -717,7 +717,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:819]{819} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Show optimal strategy» falla si un nodo de azar revela a otro solo en algunos estados & \texttt{inference} & S \hfill No\\
 \hyperref[err:820]{820} & Si un nodo que no se observa descarta a uno que se observa, la estrategia óptima falla y el árbol entero da un número que no responde a ninguna lectura & \texttt{inference} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:821]{821} & La estrategia óptima de una red asimétrica no cuenta con lo que revela un nodo siempre observado & \texttt{inference} & M \hfill No\\
-\hyperref[err:822]{822} & La prueba de parar un paso del aprendizaje falla en un ordenador rápido & \texttt{learning.gui} & S \hfill No\\
+\hyperref[err:822]{822} & \textcolor{corregidoverde}{\textbf{Corregido}} · La prueba de parar un paso del aprendizaje falla en un ordenador rápido & \texttt{learning.gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:temporal}.\ Modelos temporales y evolución temporal}}\\
 \hyperref[err:67]{67} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con evidencia, las curvas de la evolución temporal no suman uno & \texttt{inference} & M \hfill No\\
 \hyperref[err:68]{68} & \textcolor{corregidoverde}{\textbf{Corregido}} · La evolución temporal de una variable que empieza en el ciclo 1 falla & \texttt{inference} & S \hfill No\\
@@ -38303,31 +38303,11 @@ Prueba: la propia prueba, lanzada sola, pasa.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{821}
-\subsection[La prueba de parar un paso del aprendizaje falla en un ordenador rápido]{\texttt{The\allowbreak{}Interactive\allowbreak{}Learning\allowbreak{}Can\allowbreak{}Be\allowbreak{}Stopped\allowbreak{}Test} da por hecho que un paso del aprendizaje tarda más de medio segundo: si tarda menos, la ventana con «Stop» no llega a salir y dos de sus tres casos fallan}\label{err:822}
+\subsection[La prueba de parar un paso del aprendizaje falla en un ordenador rápido]{\textcolor{corregidoverde}{[Corregido]} \texttt{The\allowbreak{}Interactive\allowbreak{}Learning\allowbreak{}Can\allowbreak{}Be\allowbreak{}Stopped\allowbreak{}Test} da por hecho que un paso del aprendizaje tarda más de medio segundo: si tarda menos, la ventana con «Stop» no llega a salir y dos de sus tres casos fallan}\label{err:822}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}learning.gui (pruebas)
-\fichakey{Paquete}org.openmarkov.learning.gui
-\fichakey{Ficheros}\path{learning.gui/src/test/java/org/openmarkov/learning/gui/TheInteractiveLearningCanBeStoppedTest.java:81-125} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/LongTask.java:37, 79}
-\fichakey{Comprobado}Lanzando la prueba en una pantalla aparte con el código de \texttt{f1cba4a2} (30-12-2026), en un ordenador de 20 núcleos, con el arreglo del \hyperref[err:801]{error~801} y sin él
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
-\fichakey{Relacionados}---
+\fichakey{Estado}Corregido el 30-12-2026. \texttt{The\allowbreak{}Interactive\allowbreak{}Learning\allowbreak{}Can\allowbreak{}Be\allowbreak{}Stopped\allowbreak{}Test} pulsaba «Stop» en la ventana de progreso de un paso del aprendizaje, y en un ordenador rápido el paso acababa antes de que la ventana saliera, o justo después de su última comprobación: con 20 núcleos fallaban dos de sus tres casos. Ahora la primera edición del paso espera a que la prueba haya pulsado «Stop»; el caso que para la apertura sigue dependiendo de lo que tarde (\hyperref[nota:226]{nota~226}). Prueba: \texttt{The\allowbreak{}Interactive\allowbreak{}Learning\allowbreak{}Can\allowbreak{}Be\allowbreak{}Stopped\allowbreak{}Test}
+\fichakey{Relacionados}\hyperref[nota:226]{nota~226}
 \end{ficha}
-\paragraph{Qué pasa}
-\texttt{stopping\allowbreak{}AStep\allowbreak{}Leaves\allowbreak{}Everything\allowbreak{}As\allowbreak{}It\allowbreak{}Was} pulsa «Run» o «Next phase» en el aprendizaje paso a paso, con una cadena de 20 variables y 10\,000 casos, y a la vez «Stop» en la ventana de progreso. Esa ventana solo sale si el cálculo tarda más de 500 ms (\texttt{Long\allowbreak{}Task.\allowbreak{}MILLISECONDS\_\allowbreak{}BEFORE\_\allowbreak{}SHOWING}). Si el paso acaba antes, nadie lo para y la prueba espera un \texttt{Inference\allowbreak{}Stopped\allowbreak{}Exception} que no llega:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-sola, con los 20 núcleos                       falla, 9 de 9
-sola, limitada a un núcleo (taskset -c 0)      pasa, 3 de 3
-dentro de todas las pruebas, el mismo día      pasó 2 veces y falló 2
-\end{Verbatim}
-
-El tercer caso de la clase, que para la apertura de la red con 60 variables, pasó siempre.
-\paragraph{Cómo arreglarlo}
-Que la prueba no dependa de lo que tarde el paso en cada ordenador: por ejemplo, que el cálculo de la prueba espere a que se pulse «Stop», o que la prueba pueda quitar la espera de la ventana de progreso, que hoy es una constante.
-
-Prueba: la propia prueba, lanzada sola con todos los núcleos, pasa.
 
 % ═════════════════════════════════════════════════════════════════════════════
 \appendix
@@ -38498,6 +38478,7 @@ cambia algo (por ejemplo, un código que hoy no llama nadie empieza a usarse), s
 \textbf{223}\phantomsection\label{nota:223} & \textbf{Código del editor que ya no usa nadie}\newline Desde la corrección del \hyperref[err:544]{error~544}, \texttt{Node\allowbreak{}Partitioned\allowbreak{}Interval\allowbreak{}Edit} solo lo usan las pruebas, y a \texttt{Wrong\allowbreak{}Interval\allowbreak{}Exception} no la lanza nadie. Tampoco crea nadie un \texttt{Editor\allowbreak{}Input\allowbreak{}Handler}: solo se usa su método \texttt{create\allowbreak{}Node}, que es estático. \\[3pt]
 \textbf{224}\phantomsection\label{nota:224} & \textbf{La regla de que un nodo siempre observado no dependa de una decisión solo se comprueba al llegar a una red simétrica}\newline El editor no deja hacer una red así (\texttt{No\allowbreak{}Always\allowbreak{}Observed\allowbreak{}Descendant\allowbreak{}Of\allowbreak{}Decision}), de modo que solo puede venir de un fichero escrito fuera del programa. La estrategia óptima de una red de análisis de decisiones asimétrica comprueba la regla solo cuando la descomposición llega a una red simétrica (\texttt{DAN\allowbreak{}Conditional\allowbreak{}Symmetric\allowbreak{}Inference}, líneas 63-67): unas redes las rechaza con el mensaje de la regla y en otras da un número, con el nodo observado como si se conociera antes de decidir. En una red al azar de tres nodos, la estrategia óptima da 5.588 donde lo calculado aparte es 4.5; el árbol entero da 5.875 y el de un nivel la rechaza. De 30\,000 redes al azar, 2620 se rechazaban así. Medido sin ventana el 30-12-2026 con la red hecha en memoria; no se ha probado con un fichero. Visto al probar los arreglos de los \hyperref[err:810]{errores~810} y \hyperref[err:813]{813} (30-12-2026). \\[3pt]
 \textbf{225}\phantomsection\label{nota:225} & \textbf{\texttt{Hugin\allowbreak{}Propagation} no avisa de un hallazgo imposible}\newline Con un hallazgo en un estado de probabilidad 0, \texttt{VEPropagation} avisa de que los hallazgos son imposibles y \texttt{Hugin\allowbreak{}Propagation} devuelve números: en la red A, su hijo B y C suelto, con P(C = c0) = 0 y el hallazgo C = c0, da P(A) = [0.3, 0.7], que es la de antes del hallazgo. El aprendizaje con EM lo comprueba por su cuenta antes de usarlo (\texttt{EMAlgorithm.\allowbreak{}has\allowbreak{}Probability\allowbreak{}Zero}). «Export stochastic propagation data» pasa los hallazgos a este algoritmo después de lanzar el muestreo; no se ha medido qué hace la herramienta en ese caso. Medido sin ventana el 30-12-2026. Visto al preparar el arreglo del \hyperref[err:800]{error~800} (30-12-2026). \\[3pt]
+\textbf{226}\phantomsection\label{nota:226} & \textbf{La prueba de parar la apertura del aprendizaje depende de lo que tarde}\newline \texttt{The\allowbreak{}Interactive\allowbreak{}Learning\allowbreak{}Can\allowbreak{}Be\allowbreak{}Stopped\allowbreak{}Test.\allowbreak{}stopping\allowbreak{}The\allowbreak{}Opening\allowbreak{}Opens\allowbreak{}No\allowbreak{}Network} pulsa «Stop» en la ventana de progreso mientras se abre el aprendizaje paso a paso de 60 variables y 10\,000 casos, y esa ventana tarda medio segundo en salir (\texttt{LongTask.\allowbreak{}MILLISECONDS\_\allowbreak{}BEFORE\_\allowbreak{}SHOWING}). Con 20 núcleos la apertura tarda 1,3 s y la prueba ha pasado siempre; en un ordenador en el que tardara menos de medio segundo fallaría, como fallaban los otros dos casos de la clase. La apertura no edita ninguna red que la prueba pueda seguir, así que no se puede retener como los pasos sin tocar el programa. Medido en una pantalla aparte el 30-12-2026. Visto al corregir el \hyperref[err:822]{error~822} (30-12-2026). \\[3pt]
 \end{longtable}
 
 \subsection*{Fuera de alcance por decisión de equipo}\addcontentsline{toc}{subsection}{Fuera de alcance por decisión de equipo}
@@ -39523,6 +39504,7 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[nota:222]{Nota 222} & hallazgo nuevo, al probar a fondo el algoritmo EM, el 17-12-2026 \\
 \hyperref[nota:224]{Nota 224} & hallazgo nuevo, al probar los arreglos de los \hyperref[err:810]{errores~810} y \hyperref[err:813]{813} en redes al azar, el 30-12-2026 \\
 \hyperref[nota:225]{Nota 225} & hallazgo nuevo, al preparar el arreglo del \hyperref[err:800]{error~800}, el 30-12-2026 \\
+\hyperref[nota:226]{Nota 226} & hallazgo nuevo, al corregir el \hyperref[err:822]{error~822}, el 30-12-2026 \\
 \bottomrule
 \end{longtable}
 }

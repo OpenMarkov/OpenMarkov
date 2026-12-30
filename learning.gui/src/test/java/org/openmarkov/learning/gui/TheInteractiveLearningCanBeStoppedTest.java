@@ -14,6 +14,7 @@ import org.junit.jupiter.api.condition.DisabledIf;
 import org.junit.jupiter.api.io.TempDir;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
+import org.openmarkov.core.action.base.PNEdit;
 import org.openmarkov.core.action.base.PNEditListener;
 import org.openmarkov.core.exception.InferenceStoppedException;
 import org.openmarkov.core.model.network.ProbNet;
@@ -32,6 +33,8 @@ import java.io.File;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -90,7 +93,8 @@ class TheInteractiveLearningCanBeStoppedTest {
                 String proposalsBefore = proposals(dialog);
                 Set<PNEditListener> followersBefore = Set.copyOf(net.getPNESupport().getListeners());
 
-                Throwable outcome = whileTheUserStops(() -> LearningInTheWindow.button(dialog, step).doClick());
+                Throwable outcome = whileTheUserStopsAStepOn(
+                        net, () -> LearningInTheWindow.button(dialog, step).doClick());
 
                 assertInstanceOf(InferenceStoppedException.class, outcome);
                 assertEquals(before, LearningInTheWindow.describe(net));
@@ -110,14 +114,45 @@ class TheInteractiveLearningCanBeStoppedTest {
 
     /** Runs the action while «Stop» is pressed as soon as it appears, and returns its failure. */
     private static Throwable whileTheUserStops(Runnable action) {
-        boolean[] progressSeen = new boolean[1];
-        Timer user = new Timer(20, _ -> progressSeen[0] |= LearningInTheWindow.pressStop());
+        return whileTheUserStops(action, new CountDownLatch(1));
+    }
+
+    /**
+     * As {@link #whileTheUserStops(Runnable)}; the first edit of the step waits until «Stop» has been pressed, so that
+     * the step lasts long enough in any computer.
+     */
+    private static Throwable whileTheUserStopsAStepOn(ProbNet net, Runnable step) {
+        CountDownLatch stopPressed = new CountDownLatch(1);
+        PNEditListener waiting = new PNEditListener() {
+            @Override public void beforeEditExecutes(PNEdit edit) {
+                try {
+                    stopPressed.await(1, TimeUnit.MINUTES);
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+            }
+        };
+        net.getPNESupport().addListener(waiting);
+        try {
+            return whileTheUserStops(step, stopPressed);
+        } finally {
+            net.getPNESupport().removeListener(waiting);
+        }
+    }
+
+    /** As {@link #whileTheUserStops(Runnable)}; {@code stopPressed} is counted down when «Stop» is pressed. */
+    private static Throwable whileTheUserStops(Runnable action, CountDownLatch stopPressed) {
+        Timer user = new Timer(20, _ -> {
+            if (LearningInTheWindow.pressStop()) {
+                stopPressed.countDown();
+            }
+        });
         user.start();
         try {
             action.run();
             return null;
         } catch (Throwable failure) {
-            assertTrue(progressSeen[0], "the progress was not shown");
+            assertEquals(0, stopPressed.getCount(), "the progress was not shown");
             return failure;
         } finally {
             user.stop();
