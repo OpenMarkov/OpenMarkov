@@ -139,26 +139,6 @@ public class TreeADDQuestion {
     }
 
     /**
-     * Shifts in time the variable asked for, when it is temporal, and the potentials at the end of the branches, at
-     * any depth; the states of each branch become those of the shifted variable.
-     */
-    void shift(ProbNet probNet, int timeDifference) {
-        if (variable.isTemporal()) {
-            variable = probNet.getShiftedVariable(variable, timeDifference);
-        }
-        for (TreeADDBranch branch : branches) {
-            branch.convertStatesTo(variable);
-        }
-        for (TreeADDBranch branch : ownBranches()) {
-            if (branch.getSubtree() != null) {
-                branch.getSubtree().shift(probNet, timeDifference);
-            } else {
-                branch.getLeaf().shift(probNet, timeDifference);
-            }
-        }
-    }
-
-    /**
      * Puts {@code newVariable} in the place of {@code oldVariable} in this question, whose branches then take the
      * states of {@code newVariable}, and in what each branch ends in, at any depth.
      */

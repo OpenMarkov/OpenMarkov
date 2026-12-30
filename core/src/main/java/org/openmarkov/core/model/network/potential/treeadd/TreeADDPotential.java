@@ -365,11 +365,6 @@ public class TreeADDPotential extends Potential implements DESSimulablePotential
         root.pruneAndGraft(variableName);
     }
 
-    @Override public void shift(ProbNet probNet, int timeDifference) {
-        super.shift(probNet, timeDifference);
-        root.shift(probNet, timeDifference);
-    }
-
     /** Compares, besides what {@link Potential} compares, the root question: its variable and its branches in order. */
     @Override public boolean equals(Object other) {
         if (!super.equals(other)) {

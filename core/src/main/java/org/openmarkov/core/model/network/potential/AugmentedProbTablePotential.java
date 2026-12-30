@@ -161,26 +161,6 @@ public class AugmentedProbTablePotential extends Potential {
     }
 
     /**
-     * Shifts the variables and, with them, the two lists they are sorted into, the inner table and its formulas, all at
-     * once, so that two cycles of the same variable are not taken for each other.
-     */
-    @Override public void shift(ProbNet probNet, int timeDifference) {
-        List<Variable> shiftedVariables = getShiftedVariables(probNet, timeDifference);
-        Map<Variable, Variable> shifted = new HashMap<>();
-        for (int position = 0; position < shiftedVariables.size(); position++) {
-            shifted.put(variables.get(position), shiftedVariables.get(position));
-        }
-        setVariables(new ArrayList<>(shiftedVariables));
-        classifyVariables();
-        List<Variable> innerVariables = new ArrayList<>();
-        for (Variable variable : augmentedProbTable.getVariables()) {
-            innerVariables.add(shifted.getOrDefault(variable, variable));
-        }
-        augmentedProbTable.setVariables(innerVariables);
-        augmentedProbTable.replaceVariablesInFunctions(shifted);
-    }
-
-    /**
      * Besides the variables, the two lists they are sorted into are rebuilt from the variables of
      * {@code copyNet}, and the inner table is deep-copied into {@code copyNet} as well.
      */

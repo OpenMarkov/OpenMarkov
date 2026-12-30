@@ -30,7 +30,6 @@ import org.openmarkov.core.model.network.type.DESNetworkType;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Random;
@@ -402,27 +401,6 @@ public class UnivariateDistrPotential extends TableWithEvents
         classifyVariables();
         distributionTable.replaceVariable(oldVariable, variable);
         distributionTable.replaceVariableInFunctions(oldVariable, variable);
-    }
-
-    /**
-     * Shifts the variables and, with them, the two lists the parents are sorted into, the table of the distribution
-     * and the formulas of its parameters, all at once, so that two cycles of the same variable are not taken for each
-     * other.
-     */
-    @Override public void shift(ProbNet probNet, int timeDifference) {
-        List<Variable> shiftedVariables = getShiftedVariables(probNet, timeDifference);
-        Map<Variable, Variable> shifted = new HashMap<>();
-        for (int position = 0; position < shiftedVariables.size(); position++) {
-            shifted.put(variables.get(position), shiftedVariables.get(position));
-        }
-        setVariables(new ArrayList<>(shiftedVariables));
-        classifyVariables();
-        List<Variable> tableVariables = new ArrayList<>();
-        for (Variable variable : distributionTable.getVariables()) {
-            tableVariables.add(shifted.getOrDefault(variable, variable));
-        }
-        distributionTable.setVariables(tableVariables);
-        distributionTable.replaceVariablesInFunctions(shifted);
     }
 
     /**

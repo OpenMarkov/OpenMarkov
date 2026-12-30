@@ -416,15 +416,25 @@ public abstract class Potential implements Localizable {
     }
     
     /**
-     * Shifts the potential in time as indicated by {@code timeDifference}, replacing its variables
-     * with those returned by {@link #getShiftedVariables}. Subclasses that keep variables elsewhere
-     * override it.
+     * Shifts the potential in time as indicated by {@code timeDifference}: each temporal variable is replaced,
+     * through {@link #replaceVariable(int, Variable)}, with the one returned by {@link #getShiftedVariables}.
      *
-     * @param probNet        This parameter is necessary because the shifted variables
-     *                       are taken from the network. {@code ProbNet}
+     * @param probNet the network the shifted variables are taken from
      */
-    public void shift(ProbNet probNet, int timeDifference) {
-        setVariables(getShiftedVariables(probNet, timeDifference));
+    public final void shift(ProbNet probNet, int timeDifference) {
+        List<Variable> shifted = getShiftedVariables(probNet, timeDifference);
+        List<Integer> positions = new ArrayList<>();
+        for (int position = 0; position < variables.size(); position++) {
+            if (variables.get(position) != shifted.get(position)) {
+                positions.add(position);
+            }
+        }
+        // The furthest in the direction of the shift go first: none is replaced with one still to be replaced.
+        Comparator<Integer> byTimeSlice = Comparator.comparingInt(position -> variables.get(position).getTimeSlice());
+        positions.sort(timeDifference > 0 ? byTimeSlice.reversed() : byTimeSlice);
+        for (int position : positions) {
+            replaceVariable(position, shifted.get(position));
+        }
     }
     
     /**

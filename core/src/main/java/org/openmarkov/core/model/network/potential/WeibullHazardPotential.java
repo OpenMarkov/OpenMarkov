@@ -380,13 +380,6 @@ public class WeibullHazardPotential extends GLMPotential {
         return super.toString() + " = Hazard (Weibull)";
     }
     
-    @Override public void shift(ProbNet probNet, int timeDifference) {
-        super.shift(probNet, timeDifference);
-        if (timeVariable != null) {
-            timeVariable = probNet.getShiftedVariable(timeVariable, timeDifference);
-        }
-    }
-    
     /**
      * Replaces a variable of the relation and, if it is the time variable, the one kept apart too.
      */

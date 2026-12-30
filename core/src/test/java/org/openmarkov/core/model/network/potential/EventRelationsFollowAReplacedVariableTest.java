@@ -19,16 +19,10 @@ import org.openmarkov.core.model.network.potential.treeadd.TreeADDPotential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeWithEventsPotential;
 import org.openmarkov.core.model.network.potential.treeadd.TreeWithExcludedEventsPotential;
 
-import java.lang.reflect.Array;
-import java.lang.reflect.Field;
-import java.lang.reflect.Modifier;
 import java.util.ArrayList;
-import java.util.Collection;
-import java.util.IdentityHashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -122,47 +116,8 @@ public class EventRelationsFollowAReplacedVariableTest {
     // -----------------------------------------------------------------------
 
     private void assertNothingRefersToTheOriginalVariables(Potential copy) throws Exception {
-        List<String> found = new ArrayList<>();
-        collectOriginalVariables(copy, copy.getClass().getSimpleName(), found,
-                java.util.Collections.newSetFromMap(new IdentityHashMap<>()));
+        List<String> found = VariablesInside.pathsTo(copy, pasted::containsKey);
         assertTrue(found.isEmpty(), "the pasted relation still refers to variables of the original: " + found);
-    }
-
-    private void collectOriginalVariables(Object object, String path, List<String> found, Set<Object> visited)
-            throws Exception {
-        if (object == null || !visited.add(object)) {
-            return;
-        }
-        if (object instanceof Variable variable) {
-            if (pasted.containsKey(variable)) {
-                found.add(path + " -> " + variable.getName());
-            }
-        } else if (object instanceof Collection<?> collection) {
-            for (Object element : collection) {
-                collectOriginalVariables(element, path + "[]", found, visited);
-            }
-        } else if (object instanceof Map<?, ?> map) {
-            for (Map.Entry<?, ?> entry : map.entrySet()) {
-                collectOriginalVariables(entry.getKey(), path + "{key}", found, visited);
-                collectOriginalVariables(entry.getValue(), path + "{value}", found, visited);
-            }
-        } else if (object.getClass().isArray()) {
-            if (!object.getClass().getComponentType().isPrimitive()) {
-                for (int i = 0; i < Array.getLength(object); i++) {
-                    collectOriginalVariables(Array.get(object, i), path + "[]", found, visited);
-                }
-            }
-        } else if (!(object instanceof Enum<?>)
-                && object.getClass().getName().startsWith("org.openmarkov.core.model.network.potential")) {
-            for (Class<?> type = object.getClass(); type.getName().startsWith("org.openmarkov"); type = type.getSuperclass()) {
-                for (Field field : type.getDeclaredFields()) {
-                    if (!Modifier.isStatic(field.getModifiers()) && !field.getType().isPrimitive()) {
-                        field.setAccessible(true);
-                        collectOriginalVariables(field.get(object), path + "." + field.getName(), found, visited);
-                    }
-                }
-            }
-        }
     }
 
     // -----------------------------------------------------------------------

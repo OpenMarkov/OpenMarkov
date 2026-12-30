@@ -258,14 +258,6 @@ public class DeltaPotential extends Potential implements Projectable, Scalable, 
         }
     }
 
-    /** Besides the variables, the fixed state becomes the one of the shifted conditioned variable with its name. */
-    @Override public void shift(ProbNet probNet, int timeDifference) {
-        super.shift(probNet, timeDifference);
-        if (state != null) {
-            state = getConditionedVariable().ownState(state);
-        }
-    }
-    
     /**
      * Returns a copy of this potential with the variables in the new order.
      * The conditioned variable (first in the list) is always

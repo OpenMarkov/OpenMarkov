@@ -452,7 +452,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{831 errores}; 687 de ellos son defectos nuevos: 181 encontrados al
 comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802, 2 al corregir el 803 y el 804 y 5 al revisar el diseño del coste-efectividad y de los modelos de Markov. \textbf{92} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
-De los 831, 813 están ya corregidos, 5 están cerrados sin arreglo y 13 siguen sin corregir.
+De los 831, 814 están ya corregidos, 5 están cerrados sin arreglo y 12 siguen sin corregir.
 El apéndice recoge además 227 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -747,7 +747,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:589]{589} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cambiar el número de ciclos no marca la red como modificada: al cerrar no se pregunta y el cambio se pierde & \texttt{gui}, \texttt{core} & S \hfill No\\
 \hyperref[err:712]{712} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una red temporal sin nodos en el ciclo 0 no se puede desplegar: «Expand network» y el modo inferencia dan un error no previsto & \texttt{core} & S \hfill No\\
 \hyperref[err:765]{765} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una red temporal, un límite escrito en «Domain» no llega a la misma variable del otro ciclo, y un cambio de precisión posterior sí lo lleva & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
-\hyperref[err:830]{830} & En los ciclos que añade el despliegue, una relación gaussiana o de Cauchy usa siempre la media del primer estado del padre & \texttt{core} & S \hfill No\\
+\hyperref[err:830]{830} & \textcolor{corregidoverde}{\textbf{Corregido}} · En los ciclos que añade el despliegue, una relación gaussiana o de Cauchy usa siempre la media del primer estado del padre & \texttt{core} & S \hfill No\\
 \hyperref[err:831]{831} & La evolución temporal de una utilidad dada por una regresión sale 0 en todos los ciclos & \texttt{inference} & S \hfill No\\
 \hyperref[err:832]{832} & La evolución temporal de un nodo que suma o multiplica utilidades acaba en NullPointerException & \texttt{inference, core} & S \hfill No\\
 \hyperref[err:833]{833} & El acumulado de la evolución temporal no aplica el momento de la transición & \texttt{inference, gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -12695,38 +12695,11 @@ Prueba: tras escribir un límite en la variable de un ciclo, la del otro ciclo t
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{829}
-\subsection[En los ciclos que añade el despliegue, una relación gaussiana o de Cauchy usa siempre la media del primer estado del padre]{En un modelo de Markov, un nodo con la relación «Conditional Gaussian» o «Discretized Cauchy» que depende de un nodo temporal se calcula, en los ciclos que el programa añade al desplegar, con la media y la varianza del primer estado del padre, sea cual sea su estado: la utilidad esperada sale 5,13 en vez de 6,58, sin ningún aviso}\label{err:830}
+\subsection[En los ciclos que añade el despliegue, una relación gaussiana o de Cauchy usa siempre la media del primer estado del padre]{\textcolor{corregidoverde}{[Corregido]} En un modelo de Markov, un nodo con la relación «Conditional Gaussian» o «Discretized Cauchy» que depende de un nodo temporal se calcula, en los ciclos que el programa añade al desplegar, con la media y la varianza del primer estado del padre, sea cual sea su estado: la utilidad esperada sale 5,13 en vez de 6,58, sin ningún aviso}\label{err:830}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}core
-\fichakey{Paquete}org.openmarkov.core.model.network; org.openmarkov.core.model.network.potential
-\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/TemporalNetOperations.java:219-220} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:426-428} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/ConditionalGaussianPotential.java:41-42, 137-138} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/DiscretizedCauchyPotential.java:35-36}
-\fichakey{Comprobado}Evaluando (\texttt{VEEvaluation}), sin ventana, con el código de \texttt{c65565fd} (30-12-2026), un modelo hecho a mano con los ciclos 0 y 1 dibujados: «State» (healthy, ill), con 0,8 de sano al empezar, 0,1 de enfermar y 0,3 de sanar en cada ciclo; «H» (low, medium, high), de media 0 si sano y 2 si enfermo y varianza 1; y una utilidad de 0, 5 y 10 según «H». Se compara con el mismo modelo con la tabla equivalente en «H»
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 30-12-2026. En los ciclos que añade el despliegue de un modelo de Markov, una relación «Conditional Gaussian» o «Discretized Cauchy» tomaba la media y la varianza, o la mediana y la escala, del primer estado del padre: con dos ciclos, 5,1277 en vez de 6,5769. Ahora el desplazamiento de una relación a otro ciclo está escrito una sola vez, en \texttt{Potential.\allowbreak{}shift}, que cambia las variables una a una con \texttt{replace\allowbreak{}Variable}; ninguna clase lo redefine ya. Pruebas: \texttt{AGaussian\allowbreak{}Or\allowbreak{}Cauchy\allowbreak{}Copied\allowbreak{}To\allowbreak{}The\allowbreak{}Next\allowbreak{}Cycle\allowbreak{}Follows\allowbreak{}Its\allowbreak{}Parents\allowbreak{}Test} y \texttt{Every\allowbreak{}Kind\allowbreak{}Of\allowbreak{}Relation\allowbreak{}Copied\allowbreak{}To\allowbreak{}The\allowbreak{}Next\allowbreak{}Cycle\allowbreak{}Follows\allowbreak{}Its\allowbreak{}Variables\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:71]{error~71}, \hyperref[err:259]{error~259}, \hyperref[err:495]{error~495}
 \end{ficha}
-\paragraph{Qué pasa}
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-relación   «Number of cycles»   hallazgo           con la tabla   con la distribución
-Gauss      1                    ninguno             3,2510         3,2510
-Gauss      2                    ninguno             6,5769         5,1277
-Gauss      3                    ninguno             9,9478         7,0044
-Gauss      2                    State [0] = ill    11,3742         8,1260
-Gauss      3                    State [0] = ill    15,8245        10,0028
-Cauchy     2                    ninguno             7,4769         6,4088
-Cauchy     3                    ninguno            11,2762         9,1067
-\end{Verbatim}
-
-Con «Number of cycles» igual a 1 no se añade ningún ciclo a los dos dibujados, y las dos formas coinciden. Desde el ciclo 2, que el programa añade, la distribución da de menos.
-
-Para añadir un ciclo, el despliegue copia la relación del último ciclo y la desplaza (\texttt{copy} y \texttt{shift}). El desplazamiento que heredan estas dos clases solo cambia la lista de variables. La media y la varianza ---la mediana y la escala en la de Cauchy--- son dos tablas sobre los padres, y se quedan sobre el padre del ciclo anterior. Al calcular, se busca en ellas el estado del padre nuevo, que no está, y sale siempre la primera casilla.
-
-Con un padre atemporal no pasa: la variable es la misma en todos los ciclos.
-\paragraph{Cómo arreglarlo}
-Que las dos clases desplacen también sus tablas interiores, como ya hacen al cambiar una variable por otra (\texttt{replaceVariable}).
-
-Prueba: el modelo da lo mismo con la distribución que con su tabla, con dos y con tres ciclos.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{830}
@@ -12764,7 +12737,7 @@ Prueba: la evolución de la utilidad «Linear combination» del ejemplo da 8,8; 
 \fichakey{Estado}Presente
 \fichakey{Módulo}inference, core
 \fichakey{Paquete}org.openmarkov.inference.algorithm.temporalevaluation.tasks; org.openmarkov.core.model.network
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/temporalevaluation/tasks/MIDTemporalEvolution.java:335-343} \newline \path{core/src/main/java/org/openmarkov/core/model/network/TemporalNetOperations.java:219-220} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:452-460}
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/temporalevaluation/tasks/MIDTemporalEvolution.java:335-343} \newline \path{core/src/main/java/org/openmarkov/core/model/network/TemporalNetOperations.java:219-220} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/Potential.java:462-470}
 \fichakey{Comprobado}Llamando al cálculo como lo llama la ventana (\texttt{MIDTemporalEvolution}), sin ventana, con el código de \texttt{c65565fd} (30-12-2026), en un modelo hecho a mano de cinco ciclos, del 0 al 4, con la transición al final del ciclo: «State» (healthy, ill), con 0,8 de sano al empezar y 0,9 de seguir sano en cada ciclo, sin vuelta desde enfermo; «U1», que vale 10 si sano y 4 si enfermo; «U2», que vale 1 con la suma y 2 con el producto; y «U», que los suma o los multiplica. No se ha medido qué enseña la ventana; la orden «Temporal evolution» se ofrece para todo nodo temporal que no sea numérico de azar (\path{gui/src/main/java/org/openmarkov/gui/window/CommandRules.java:93-95})
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
