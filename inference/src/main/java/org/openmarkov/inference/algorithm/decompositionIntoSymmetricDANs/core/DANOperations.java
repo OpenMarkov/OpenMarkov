@@ -553,6 +553,26 @@ public class DANOperations {
     }
     
     /**
+     * Returns the chance variables with a link that rules out the child in some state, when neither the child nor a
+     * node that depends on it can be observed; once for each such link.
+     */
+    public static List<Variable> getVariablesThatRuleOutHiddenNodes(ProbNet probNet) {
+        Set<Node> observableOrAbove = new HashSet<>();
+        for (Node observable : ProbNetOperations.getObservableVariables(probNet)) {
+            observableOrAbove.add(observable);
+            observableOrAbove.addAll(ProbNetOperations.getNodeAncestors(observable));
+        }
+        List<Variable> variables = new ArrayList<>();
+        for (Link<Node> link : probNet.getLinks()) {
+            if (link.getFrom().getNodeType() == NodeType.CHANCE && link.hasTotalRestriction()
+                    && !observableOrAbove.contains(link.getTo())) {
+                variables.add(link.getFrom().getVariable());
+            }
+        }
+        return variables;
+    }
+
+    /**
      * Returns a new list with the variables of {@code list1} followed by those of {@code list2} that are not already
      * in it. Either list may be {@code null}.
      */

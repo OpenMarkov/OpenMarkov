@@ -449,7 +449,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{819 errores}; 675 de ellos son defectos nuevos: 178 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 730 pequeños, 74 medios y 1 grandes.
-De los 819, 803 están ya corregidos, 5 están cerrados sin arreglo y 11 siguen sin corregir.
+De los 819, 804 están ya corregidos, 5 están cerrados sin arreglo y 10 siguen sin corregir.
 El apéndice recoge además 224 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -707,7 +707,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:807]{807} & Con decisiones sin orden fijado, se descarta el mejor orden y la estrategia óptima da menos utilidad & \texttt{inference} & M \hfill No\\
 \hyperref[err:808]{808} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un resultado que depende de una decisión posterior se da por conocido antes de tiempo, y el modo inferencia falla o no termina & \texttt{core}, \texttt{inference} & M \hfill No\\
 \hyperref[err:809]{809} & \textcolor{corregidoverde}{\textbf{Corregido}} · La estrategia óptima y el árbol poco desplegado se niegan con «No equal links allowed» & \texttt{inference} & S \hfill No\\
-\hyperref[err:810]{810} & La estrategia óptima falla si un nodo que no se observa descarta a otro & \texttt{inference}, \texttt{core} & S \hfill No\\
+\hyperref[err:810]{810} & \textcolor{corregidoverde}{\textbf{Corregido}} · La estrategia óptima falla si un nodo que no se observa descarta a otro & \texttt{inference}, \texttt{core} & S \hfill No\\
 \hyperref[err:811]{811} & \textcolor{corregidoverde}{\textbf{Corregido}} · La estrategia óptima cuenta de más los casos en que un nodo observado no existe o es seguro & \texttt{inference} & S \hfill No\\
 \hyperref[err:812]{812} & Descartar una decisión quita también las decisiones que van detrás & \texttt{inference} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:813]{813} & Si una observación limita las opciones de una decisión, lo que esa decisión revela se pierde o se da por revelado sin estarlo & \texttt{core} & S \hfill No\\
@@ -11215,36 +11215,11 @@ Prueba: \texttt{DAN-delayed-result-of-test} se evalúa, y el ejemplo del \hyperr
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{809}
-\subsection[La estrategia óptima falla si un nodo que no se observa descarta a otro]{En una red de análisis de decisiones, si un estado de un nodo que no se observa descarta a otro nodo con una restricción, «Show optimal strategy» y el árbol poco desplegado acaban en un error inesperado, un IndexOutOfBoundsException}\label{err:810}
+\subsection[La estrategia óptima falla si un nodo que no se observa descarta a otro]{\textcolor{corregidoverde}{[Corregido]} En una red de análisis de decisiones, si un estado de un nodo que no se observa descarta a otro nodo con una restricción, «Show optimal strategy» y el árbol poco desplegado acaban en un error inesperado, un IndexOutOfBoundsException}\label{err:810}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}inference, core
-\fichakey{Paquete}org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core; org.openmarkov.core.model.network.potential.operation
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANDecompositionIntoSymmetricDANsInference.java:73-103} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/operation/TablePotentialMerge.java:161}
-\fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{5ff9c24b} (29-12-2026), comparado con una solución calculada aparte en redes al azar y con un ejemplo hecho a mano
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
-\fichakey{Relacionados}\hyperref[err:811]{error~811}
+\fichakey{Estado}Corregido el 30-12-2026. En una red de análisis de decisiones, «Show optimal strategy» y el árbol poco desplegado acababan en un IndexOutOfBoundsException si un nodo que no se observa descartaba a otro y ya no quedaba nada que decidir. Ahora se abre el nodo que descarta al otro, con una red para cada estado, siempre que no se observe ni el descartado ni ninguno que dependa de él; ese otro caso es el \hyperref[err:820]{error~820}. Prueba: \texttt{An\allowbreak{}Asymmetric\allowbreak{}Network\allowbreak{}Is\allowbreak{}Evaluated\allowbreak{}Test}
+\fichakey{Relacionados}\hyperref[err:811]{error~811}, \hyperref[err:819]{error~819}, \hyperref[err:820]{error~820}
 \end{ficha}
-\paragraph{Qué pasa}
-«Disease = absent» descarta «Stage», y ninguno de los dos se observa:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-estrategia óptima, árbol de un nivel     IndexOutOfBoundsException: Index 0 out of bounds for length 0
-árbol entero, y a mano                   0.7
-\end{Verbatim}
-
-La restricción hace que la red se tome por asimétrica. Cuando ya no quedan decisiones que abrir, la descomposición sigue intentándolo y junta los resultados de una lista vacía.
-
-En 713 redes al azar con restricciones pasó en 65.
-\paragraph{Cómo arreglarlo}
-Cuando no quedan decisiones ni nodos observados que abrir, abrir el nodo que descarta a otro, con una red para cada uno de sus estados, como hace el árbol entero.
-
-Resolver entonces la red como las simétricas, que es lo que esta ficha proponía, no sirve: el fallo desaparece, pero el ejemplo da 1 en vez de 0.7, porque la probabilidad de «Disease = absent» se pierde (medido el 30-12-2026).
-
-El mismo fallo tiene otras dos causas, que este arreglo no toca: los \hyperref[err:819]{errores~819} y \hyperref[err:820]{820}.
-
-Prueba: el ejemplo da 0.7 en la estrategia óptima y en el árbol de cualquier profundidad.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{810}

@@ -51,9 +51,12 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
         List<Variable> newConditioningVariablesList = DANOperations
                 .join(conditioningVariablesList, symmetricObservedVariables);
         List<Node> nextDecisions = DANOperations.getNextDecisions(dan);
+        boolean nothingToDecide = asymmetricObservedVariables.isEmpty() && nextDecisions.isEmpty();
+        if (nothingToDecide) {
+            asymmetricObservedVariables = DANOperations.getVariablesThatRuleOutHiddenNodes(dan);
+        }
         // With nothing left to decide, what each node reveals no longer counts
-        boolean onlyRevelationsLeft = asymmetricObservedVariables.isEmpty() && nextDecisions.isEmpty()
-                && dan.getLinks().stream().noneMatch(Link::hasTotalRestriction);
+        boolean onlyRevelationsLeft = nothingToDecide && dan.getLinks().stream().noneMatch(Link::hasTotalRestriction);
         if (DANOperations.isSymmetric(dan, evidenceCase) || onlyRevelationsLeft) {
             DANConditionalSymmetricInference evaluation = new DANConditionalSymmetricInference(dan,
                                                                                                newConditioningVariablesList, evidenceCase, isCEA);

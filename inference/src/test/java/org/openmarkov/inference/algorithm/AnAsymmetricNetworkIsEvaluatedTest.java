@@ -8,6 +8,8 @@ package org.openmarkov.inference.algorithm;
 
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
 import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.testTags.TestSpeed;
@@ -56,12 +58,47 @@ class AnAsymmetricNetworkIsEvaluatedTest extends HandMadeDecisionNetwork {
         assertUtility(9);
     }
 
+    /** The disease is absent 0.7 of the times, and then there is no stage. The treatment is worth 1 if it is right. */
+    @ParameterizedTest @CsvSource({ "NOTHING_ELSE, 0.7", "A_UTILITY_OF_THE_STAGE, 1.6", "A_DECISION_BEFORE, 2.7",
+            "A_UTILITY_OF_THE_TREATMENT_AND_THE_STAGE, 1.3" })
+    void aHiddenNodeRulesOutAnother(Addition addition, double expected) throws Exception {
+        Variable disease = new Variable("Disease", "absent", "present");
+        Variable stage = new Variable("Stage", "early", "late");
+        addChance(disease, List.of(), 0.7, 0.3);
+        addChance(stage, List.of(disease), 0, 0, 0.5, 0.5);
+        forbid(disease, 0, stage, 0);
+        forbid(disease, 0, stage, 1);
+        net.addNode(treat, NodeType.DECISION);
+        addUtility(List.of(treat, disease), 1, 0, 0, 1);
+        switch (addition) {
+            case NOTHING_ELSE -> { }
+            case A_UTILITY_OF_THE_STAGE -> addUtility("Second", List.of(stage), 2, 4);
+            case A_DECISION_BEFORE -> {
+                Variable refer = new Variable("Refer", "no", "yes");
+                net.addNode(refer, NodeType.DECISION);
+                net.addLink(refer, treat, true);
+                addUtility("Second", List.of(refer), 0, 2);
+            }
+            case A_UTILITY_OF_THE_TREATMENT_AND_THE_STAGE -> addUtility("Second", List.of(treat, stage), 0, 2, 4, 0);
+        }
+
+        assertUtility(expected);
+    }
+
+    private enum Addition {
+        NOTHING_ELSE, A_UTILITY_OF_THE_STAGE, A_DECISION_BEFORE, A_UTILITY_OF_THE_TREATMENT_AND_THE_STAGE
+    }
+
     private void reveal(Variable parent, Variable child, int... states) {
         net.getLink(net.getNode(parent), net.getNode(child), true).setRevealingStates(
                 Arrays.stream(states).mapToObj(state -> parent.getStates()[state]).toList());
     }
 
     private void addUtility(List<Variable> parents, double... values) {
-        addUtility("Utility", net.getDecisionCriteria().getFirst(), parents, values);
+        addUtility("Utility", parents, values);
+    }
+
+    private void addUtility(String name, List<Variable> parents, double... values) {
+        addUtility(name, net.getDecisionCriteria().getFirst(), parents, values);
     }
 }
