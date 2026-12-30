@@ -452,7 +452,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{824 errores}; 680 de ellos son defectos nuevos: 179 encontrados al
 comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
-De los 824, 809 están ya corregidos, 5 están cerrados sin arreglo y 10 siguen sin corregir.
+De los 824, 810 están ya corregidos, 5 están cerrados sin arreglo y 9 siguen sin corregir.
 El apéndice recoge además 226 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -707,7 +707,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:804]{804} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una red de análisis de decisiones con una política impuesta, la decisión siguiente olvida lo que se decidió y lo que eso reveló & \texttt{core} & M \hfill No\\
 \hyperref[err:805]{805} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una red de análisis de decisiones, el coste-efectividad sale multiplicado si un nodo observado tiene un estado seguro & \texttt{inference} & S \hfill No\\
 \hyperref[err:806]{806} & El modo inferencia da otra utilidad que la estrategia óptima en las redes de análisis de decisiones asimétricas & \texttt{inference} & M \hfill \textcolor{decisionrojo}{Sí}\\
-\hyperref[err:807]{807} & Con decisiones sin orden fijado, se descarta el mejor orden y la estrategia óptima da menos utilidad & \texttt{inference} & M \hfill No\\
+\hyperref[err:807]{807} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con decisiones sin orden fijado, se descarta el mejor orden y la estrategia óptima da menos utilidad & \texttt{inference} & M \hfill No\\
 \hyperref[err:808]{808} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un resultado que depende de una decisión posterior se da por conocido antes de tiempo, y el modo inferencia falla o no termina & \texttt{core}, \texttt{inference} & M \hfill No\\
 \hyperref[err:809]{809} & \textcolor{corregidoverde}{\textbf{Corregido}} · La estrategia óptima y el árbol poco desplegado se niegan con «No equal links allowed» & \texttt{inference} & S \hfill No\\
 \hyperref[err:810]{810} & \textcolor{corregidoverde}{\textbf{Corregido}} · La estrategia óptima falla si un nodo que no se observa descarta a otro & \texttt{inference}, \texttt{core} & S \hfill No\\
@@ -11083,35 +11083,11 @@ Prueba: en las 32 redes asimétricas, la utilidad del modo inferencia es la de l
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{806}
-\subsection[Con decisiones sin orden fijado, se descarta el mejor orden y la estrategia óptima da menos utilidad]{En una red de análisis de decisiones, si dos decisiones se pueden tomar en cualquier orden, se descarta empezar por la que no revela nada, aunque la que va detrás de ella sí lo haga: la estrategia óptima da 25 donde se puede conseguir 35, y el árbol no ofrece ese orden}\label{err:807}
+\subsection[Con decisiones sin orden fijado, se descarta el mejor orden y la estrategia óptima da menos utilidad]{\textcolor{corregidoverde}{[Corregido]} En una red de análisis de decisiones, si dos decisiones se pueden tomar en cualquier orden, se descarta empezar por la que no revela nada, aunque la que va detrás de ella sí lo haga: la estrategia óptima da 25 donde se puede conseguir 35, y el árbol no ofrece ese orden}\label{err:807}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}inference
-\fichakey{Paquete}org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANOperations.java:404-447}
-\fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{5ff9c24b} (29-12-2026), comparado con una solución calculada aparte en redes al azar y con un ejemplo hecho a mano
-\fichakey{Esfuerzo}Medio (días)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 30-12-2026. En una red de análisis de decisiones con decisiones sin orden fijado, una decisión se descartaba como primera cuando otra revelaba todo lo que ella revelaba, aunque detrás de ella fuera otra decisión que revelaba algo más: la estrategia óptima y el árbol daban menos de lo que se podía conseguir, 25 en vez de 45 en el ejemplo de la prueba. Ahora \texttt{DANOperations.\allowbreak{}get\allowbreak{}Next\allowbreak{}Decisions} solo la descarta si la otra revela todo lo que revelan ella y las decisiones que van detrás de ella, lo que estrecha la regla de la sección III del informe de las redes de análisis de decisiones. Pruebas: \texttt{ADecision\allowbreak{}With\allowbreak{}ARevealing\allowbreak{}One\allowbreak{}After\allowbreak{}It\allowbreak{}Can\allowbreak{}Go\allowbreak{}First\allowbreak{}Test} y \texttt{Get\allowbreak{}Next\allowbreak{}Decisions\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:805]{error~805}, \hyperref[err:808]{error~808}
 \end{ficha}
-\paragraph{Qué pasa}
-«Refer?» no revela nada, pero detrás va «Scan?», que revela su resultado. «Biopsy?» revela la patología y se puede hacer antes o después. Lo mejor es remitir, escanear y hacer la biopsia solo si el escáner es dudoso:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-estrategia óptima y árbol                         25, empezando por «Biopsy?»
-calculado a mano                                  35, empezando por «Refer?»
-con el enlace «Scan?» -> «Biopsy?» añadido        35
-\end{Verbatim}
-
-El enlace añadido solo quita libertad, así que no debería subir la utilidad.
-
-\texttt{DANOperations.\allowbreak{}get\allowbreak{}Next\allowbreak{}Decisions} descarta una decisión cuando otra revela todo lo que ella revela. Solo mira lo que revela cada decisión, no lo que revelan las que van detrás.
-
-En las 75 redes del repositorio de hasta 18 nodos, empezar por la decisión descartada no mejora ninguna.
-\paragraph{Cómo arreglarlo}
-No descartar una decisión si alguna de las que van detrás revela algo que la otra no revela. Se abrirán más ramas: hay que medir cuánto tarda en las redes grandes.
-
-Prueba: el ejemplo da 35 con el enlace y sin él.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{807}
@@ -11368,7 +11344,7 @@ Prueba: el ejemplo da lo que se decida, o el mensaje, en la estrategia óptima y
 \fichakey{Estado}Presente
 \fichakey{Módulo}inference
 \fichakey{Paquete}org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANDecompositionIntoSymmetricDANsInference.java:46-52} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANOperations.java:533-557}
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANDecompositionIntoSymmetricDANsInference.java:46-52} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANOperations.java:554-578}
 \fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{d469f4eb} (30-12-2026), con un ejemplo hecho a mano y en redes al azar comparadas con una solución calculada aparte. No se ha pulsado en la ventana
 \fichakey{Esfuerzo}Medio (días)
 \fichakey{Decisión de equipo}No

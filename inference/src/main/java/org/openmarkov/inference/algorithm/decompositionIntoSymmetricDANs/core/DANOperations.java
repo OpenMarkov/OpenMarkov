@@ -398,10 +398,10 @@ public class DANOperations {
 
     /**
      * Returns the decisions that could be made first: those without decisions among their ancestors. A decision is
-     * discarded when another candidate that reveals some node reveals everything it reveals: considering it first
-     * adds no order worth exploring. When two candidates reveal exactly the same non-empty set, the one listed first
-     * stays — one of a tie is discardable, the whole tie is not, because an empty answer tells the caller the model
-     * has nothing left to decide.
+     * discarded when another candidate that reveals some node reveals everything that it and the decisions among its
+     * descendants reveal: considering it first adds no order worth exploring. When two candidates discard each other,
+     * the one listed first stays — one of a tie is discardable, the whole tie is not, because an empty answer tells
+     * the caller the model has nothing left to decide.
      *
      * @param probNet network
      * @param evidence evidence whose variables are excluded from the candidates; may be {@code null}
@@ -419,38 +419,59 @@ public class DANOperations {
             }
         }
 
-        // Check if the nodes revealed by a decision node are the subset of another
-        // In that case we don't need to consider them as valid orders
         List<List<Node>> revealedNodes = new ArrayList<>();
+        List<Set<Node>> revealedFromEach = new ArrayList<>();
         for (Node node : decisionNodes) {
-            List<Node> revealedByDecision = new ArrayList<>();
-            for (Link<Node> link : node.getLinks()) {
-                if (link.getFrom().equals(node) && LinkOperations.hasRevealingConditions(link)) {
-                    revealedByDecision.add(link.getTo());
-                }
-            }
-            revealedNodes.add(revealedByDecision);
+            revealedNodes.add(revealedBy(node));
+            revealedFromEach.add(revealedByItAndTheDecisionsAfterIt(node));
         }
         List<Node> dominatedDecisions = new ArrayList<>();
         for (int i = 0; i < decisionNodes.size(); ++i) {
-            List<Node> revealedByA = revealedNodes.get(i);
-            if (!revealedByA.isEmpty()) {
-                for (int j = 0; j < decisionNodes.size(); ++j) {
-                    List<Node> revealedByB = revealedNodes.get(j);
-                    if (i != j && revealedByA.containsAll(revealedByB)) {
-                        boolean equalSets = revealedByB.containsAll(revealedByA);
-                        // On an exact tie only the later candidate is dominated, so
-                        // exactly one of the tie survives instead of none.
-                        if (!equalSets || i < j) {
-                            dominatedDecisions.add(decisionNodes.get(j));
-                        }
-                    }
+            for (int j = 0; j < decisionNodes.size(); ++j) {
+                // On an exact tie only the later candidate is dominated, so
+                // exactly one of the tie survives instead of none.
+                if (i != j && reveals(revealedNodes.get(i), revealedFromEach.get(j))
+                        && (!reveals(revealedNodes.get(j), revealedFromEach.get(i)) || i < j)) {
+                    dominatedDecisions.add(decisionNodes.get(j));
                 }
             }
         }
         decisionNodes.removeAll(dominatedDecisions);
 
         return decisionNodes;
+    }
+
+    /** Whether a decision that reveals {@code revealed} reveals some node and all those of {@code others}. */
+    private static boolean reveals(List<Node> revealed, Set<Node> others) {
+        return !revealed.isEmpty() && revealed.containsAll(others);
+    }
+
+    /** Returns the nodes that {@code decision} reveals in some of its states. */
+    private static List<Node> revealedBy(Node decision) {
+        List<Node> revealed = new ArrayList<>();
+        for (Link<Node> link : decision.getLinks()) {
+            if (link.getFrom().equals(decision) && LinkOperations.hasRevealingConditions(link)) {
+                revealed.add(link.getTo());
+            }
+        }
+        return revealed;
+    }
+
+    /** Returns the nodes revealed by {@code decision} or by a decision among its descendants. */
+    private static Set<Node> revealedByItAndTheDecisionsAfterIt(Node decision) {
+        Set<Node> revealed = new HashSet<>();
+        Set<Node> visited = new HashSet<>();
+        Deque<Node> pending = new ArrayDeque<>(List.of(decision));
+        while (!pending.isEmpty()) {
+            Node node = pending.pop();
+            if (visited.add(node)) {
+                if (node.getNodeType() == NodeType.DECISION) {
+                    revealed.addAll(revealedBy(node));
+                }
+                pending.addAll(node.getChildren());
+            }
+        }
+        return revealed;
     }
     
     /**

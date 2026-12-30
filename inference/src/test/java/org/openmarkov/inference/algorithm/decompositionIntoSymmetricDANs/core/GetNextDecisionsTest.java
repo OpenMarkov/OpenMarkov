@@ -24,8 +24,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * {@link DANOperations#getNextDecisions} answers which decisions could be made first. A decision is discarded when
- * another one reveals everything it reveals, but never the whole tie: an empty answer means that there is nothing left
- * to decide.
+ * another one reveals everything that it and the decisions after it reveal, but never the whole tie: an empty answer
+ * means that there is nothing left to decide.
  *
  * @author Manuel Arias
  */
@@ -83,6 +83,31 @@ class GetNextDecisionsTest {
 
         assertTrue(next.contains(decision1), "the decision revealing more must stay");
         assertFalse(next.contains(decision2), "the decision revealing a subset must be discarded");
+    }
+
+    /** The second decision reveals nothing, but the one after it reveals what the first does not. */
+    @Test
+    void aDecisionStaysWhenOneAfterItRevealsSomethingElse() {
+        Node result = probNet.addNode(new Variable("C2", "absent", "present"), NodeType.CHANCE);
+        reveal(decision1, observed);
+        reveal(decisionAfter(decision2), result);
+
+        assertEquals(List.of(decision1, decision2), DANOperations.getNextDecisions(probNet));
+    }
+
+    /** What the decision after the second one reveals cannot be known before the first, which reveals it too. */
+    @Test
+    void aDecisionIsDiscardedWhenOneAfterItRevealsNothingElse() {
+        reveal(decision1, observed);
+        reveal(decisionAfter(decision2), observed);
+
+        assertEquals(List.of(decision1), DANOperations.getNextDecisions(probNet));
+    }
+
+    private Node decisionAfter(Node decision) {
+        Node later = probNet.addNode(new Variable("D3", "no", "yes"), NodeType.DECISION);
+        probNet.addLink(decision, later, true);
+        return later;
     }
 
     /** Decisions that reveal nothing never dominated each other; that stands. */

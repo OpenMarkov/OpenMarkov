@@ -22,6 +22,7 @@ import org.openmarkov.core.model.network.type.NetworkType;
 import org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.evaluation.DANDecompositionIntoSymmetricDANsEvaluation;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -50,6 +51,12 @@ abstract class HandMadeNetwork {
     void forbid(Variable parent, int parentState, Variable child, int childState) {
         LinkOperations.setCompatibilityValue(net.getLink(net.getNode(parent), net.getNode(child), true),
                                              parent.getStates()[parentState], child.getStates()[childState], 0);
+    }
+
+    /** Declares the states of the parent, given by their positions, in which it reveals the child. */
+    void reveal(Variable parent, Variable child, int... states) {
+        net.getLink(net.getNode(parent), net.getNode(child), true).setRevealingStates(
+                Arrays.stream(states).mapToObj(state -> parent.getStates()[state]).toList());
     }
 
     /** Checks the optimal strategy and the tree of each depth. */

@@ -14,7 +14,6 @@ import org.openmarkov.core.model.network.NodeType;
 import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.testTags.TestSpeed;
 
-import java.util.Arrays;
 import java.util.List;
 
 /**
@@ -109,11 +108,6 @@ class AnAsymmetricNetworkIsEvaluatedTest extends HandMadeNetwork {
 
     private enum Addition {
         NOTHING_ELSE, A_UTILITY_OF_THE_STAGE, A_DECISION_BEFORE, A_UTILITY_OF_THE_TREATMENT_AND_THE_STAGE
-    }
-
-    private void reveal(Variable parent, Variable child, int... states) {
-        net.getLink(net.getNode(parent), net.getNode(child), true).setRevealingStates(
-                Arrays.stream(states).mapToObj(state -> parent.getStates()[state]).toList());
     }
 
     private void addUtility(List<Variable> parents, double... values) {
