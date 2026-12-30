@@ -394,6 +394,9 @@ El \hyperref[err:795]{error~795} salió al corregir el \hyperref[err:760]{error~
 \paragraph{Errores añadidos el 28 de diciembre}
 Los \hyperref[err:799]{errores~799} a \hyperref[err:802]{802} salieron al comparar el cálculo exacto con soluciones calculadas aparte, sin usar OpenMarkov, en miles de redes y diagramas de influencia hechos al azar. Se confirmaron sin ventana. El \hyperref[err:803]{803} y el \hyperref[err:804]{804} salieron al día siguiente, al corregir el \hyperref[err:802]{802}, y el \hyperref[err:805]{805} y el \hyperref[err:806]{806}, al comprobar esas dos correcciones. Los \hyperref[err:807]{errores~807} a \hyperref[err:818]{818} salieron ese mismo día, al seguir con las redes de análisis de decisiones, las utilidades que combinan otras y las variables discretizadas. Los \hyperref[err:819]{errores~819} a \hyperref[err:821]{821} salieron el 30 de diciembre, al probar los arreglos de los \hyperref[err:810]{errores~810} y \hyperref[err:813]{813} en 30\,000 redes de análisis de decisiones hechas al azar, comparadas con una solución calculada aparte. Se confirmaron sin ventana, con un ejemplo hecho a mano cada uno. El \hyperref[err:822]{error~822} salió el mismo día, al pasar todas las pruebas para el arreglo del \hyperref[err:801]{error~801}.
 
+\paragraph{Errores de la versión en C++ y Qt añadidos el 30 de diciembre}
+Los \hyperref[err:823]{errores~823} a \hyperref[err:826]{826} se encontraron al llevar a la versión en C++ y Qt los commits del 23 al 30 de diciembre: el \hyperref[err:823]{823}, al traer \texttt{2e59721c}; el \hyperref[err:824]{824}, al medir otra vez las tablas de sucesos después de \texttt{5bf00efb}; el \hyperref[err:825]{825}, al medir la lectura de los números de Excel; y el \hyperref[err:826]{826}, al traer \texttt{0dba70b7}. Se confirmaron sin ventana.
+
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
 
@@ -447,9 +450,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{820 errores}; 676 de ellos son defectos nuevos: 179 encontrados al
-comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 730 pequeños, 74 medios y 1 grandes.
-De los 820, 809 están ya corregidos, 5 están cerrados sin arreglo y 6 siguen sin corregir.
+La lista tiene \textbf{824 errores}; 680 de ellos son defectos nuevos: 179 encontrados al
+comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
+De los 824, 809 están ya corregidos, 5 están cerrados sin arreglo y 10 siguen sin corregir.
 El apéndice recoge además 226 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -468,10 +471,10 @@ El apéndice recoge además 226 notas con lo que se comprobó y no entra en la l
 \ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 59 \\
 \ref{sec:des}. Simulación de sucesos discretos & 49 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 79 \\
-\ref{sec:casos}. Bases de casos & 41 \\
+\ref{sec:casos}. Bases de casos & 42 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 76 \\
-\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 140 \\
-\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 63 \\
+\ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 142 \\
+\ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 64 \\
 \ref{sec:textos}. Textos y títulos que se ven mal & 39 \\
 \ref{sec:rendimiento}. Rendimiento & 8 \\
 \ref{sec:amua}. Exportación a Amua & 11 \\
@@ -976,6 +979,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:460]{460} & \textcolor{corregidoverde}{\textbf{Corregido}} · Lo que enseña una casilla de Excel depende de las casillas leídas antes, también de otros ficheros & \texttt{io} & S \hfill No\\
 \hyperref[err:461]{461} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un formato de Excel con varias secciones puede dar un número o una fecha equivocados & \texttt{io} & M \hfill No\\
 \hyperref[err:518]{518} & \textcolor{corregidoverde}{\textbf{Corregido}} · Guardar una base de casos empieza en la carpeta de la última base abierta, no de la última guardada & \texttt{gui}, \texttt{db\allowbreak{}Generator}, \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
+\hyperref[err:825]{825} & Un número negativo con un formato de fecha de varias secciones impide abrir el libro de Excel & \texttt{io} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:aprendizaje}.\ Aprendizaje y evaluación de redes}}\\
 \hyperref[err:125]{125} & \textcolor{corregidoverde}{\textbf{Corregido}} · La exactitud del Bayes ingenuo selectivo usa el caso evaluado al entrenar & \texttt{learning.\allowbreak{}metric} & S \hfill No\\
 \hyperref[err:126]{126} & \textcolor{corregidoverde}{\textbf{Corregido}} · El Bayes ingenuo selectivo elige características sin el alfa del diálogo & \texttt{learning.\allowbreak{}algorithm} & S \hfill No\\
@@ -1194,6 +1198,8 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:776]{776} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo inferencia, «Auto-arrange network» cierra todos los nodos y les quita los números y el color de los hallazgos & \texttt{gui} & S \hfill No\\
 \hyperref[err:796]{796} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con propagación manual, tras cambiar la red en modo edición, el modo inferencia enseña los números de antes & \texttt{gui} & S \hfill No\\
 \hyperref[err:797]{797} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo inferencia, cambiar la escala de un criterio en «Inference options» no cambia los números de los nodos & \texttt{gui} & S \hfill No\\
+\hyperref[err:823]{823} & La ventana de las expresiones acepta una fórmula sin variables que no da un número & \texttt{gui} & S \hfill No\\
+\hyperref[err:824]{824} & En una tabla de sucesos que guarda fórmulas ya no se puede escribir una fórmula & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
 \hyperref[err:172]{172} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Edits history» deja un núcleo al cien por cien y puede colgar el programa & \texttt{full} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -1259,6 +1265,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:784]{784} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Restore config backup file...» con un fichero que no es una copia da «Unexpected error» o una ventana más alta que la pantalla & \texttt{gui} & S \hfill No\\
 \hyperref[err:785]{785} & \textcolor{corregidoverde}{\textbf{Corregido}} · Cuatro diálogos no se cierran con Escape ni tienen botón por defecto, y «Propagation options» no sale centrado & \texttt{gui}, \texttt{learning.gui}, \texttt{dbGenerator} & S \hfill No\\
 \hyperref[err:786]{786} & \textcolor{corregidoverde}{\textbf{Corregido}} · En las propiedades de la red, la duración del ciclo escrita se pierde si se cambia el tipo de red antes de aceptar & \texttt{gui} & S \hfill No\\
+\hyperref[err:826]{826} & Con menos de un ciclo pedido, el aviso puede decir que el mínimo es 0 & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:textos}.\ Textos y títulos que se ven mal}}\\
 \hyperref[err:177]{177} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ayuda de atajos da dos teclas equivocadas, y una cierra el programa & \texttt{gui} & S \hfill No\\
 \hyperref[err:178]{178} & \textcolor{corregidoverde}{\textbf{Corregido}} · Pegar un nodo de sucesos donde no se admite da «\texttt{\textgreater\textgreater\textgreater{}\ eventNode\ is\ null\ \textless\textless\textless}» & \texttt{core} & S \hfill No\\
@@ -24324,6 +24331,34 @@ En \texttt{Common\allowbreak{}DBOMFile\allowbreak{}Chooser.\allowbreak{}show\all
 Prueba: con la última base guardada en una carpeta y la última abierta en otra, \texttt{show\allowbreak{}Save\allowbreak{}Dialog} empieza en la de la guardada.
 
 % ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{824}
+\subsection[Un número negativo con un formato de fecha de varias secciones impide abrir el libro de Excel]{Un libro de Excel no se abre si una casilla tiene un número negativo y un formato de varias secciones cuya segunda sección es una fecha, como «d;-d»: la lectura acaba en NullPointerException}\label{err:825}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}io
+\fichakey{Paquete}org.openmarkov.io.database.excel
+\fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/database/excel/CellNumber.java:79, 97-100}
+\fichakey{Comprobado}Ejecutando la lectura (\texttt{Excel\allowbreak{}Data\allowbreak{}Base\allowbreak{}IO.\allowbreak{}load}), con el código de \texttt{8875938c} (30-12-2026), de un libro con -1 y el formato «d;-d». Los cuatro formatos del final, con el generador \texttt{Excel\allowbreak{}Cell\allowbreak{}Numbers.\allowbreak{}java} de la versión en C++ y Qt y el código de \texttt{fa01a5df}, que en esto es el mismo
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:461]{error~461}
+\end{ficha}
+\paragraph{Qué pasa}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+NullPointerException: Cannot invoke "java.time.LocalDateTime.equals(Object)" because the return value of
+    "org.apache.poi.ss.usermodel.Cell.getLocalDateTimeCellValue()" is null
+    at CellNumber.countsFrom1904(CellNumber.java:99)
+\end{Verbatim}
+
+Un número negativo pasa sin su signo a la segunda sección. Con «d;-d» y -1, esa sección es de fecha y 1 es una fecha válida, así que \texttt{counts\allowbreak{}From1904} pregunta a la casilla su fecha, para saber desde qué año cuenta el libro. Pero la casilla tiene el número con su signo, y no hay fecha. Es raro, porque hace falta una fecha negativa, pero basta una casilla para que no se abra el fichero. Viene de \texttt{14ff04f1} (25-12-2026).
+
+También hacen fallar la lectura cuatro formatos que la biblioteca POI no admite: \verb|[$$$-409]0|, \verb|[$\-409]0|, \verb|[DBNum1]yyyy| y \verb|# ?/99999999999|.
+\paragraph{Cómo arreglarlo}
+Preguntar al libro desde qué año cuenta (\texttt{XSSFWorkbook.\allowbreak{}is\allowbreak{}Date1904}), y leer sin formato la casilla cuyo formato no admite POI.
+
+Prueba: el libro con -1 y «d;-d» se abre.
+
+% ══════════════════════════════════════════════════════════════════════
 \section{Aprendizaje y evaluación de redes}\label{sec:aprendizaje}
 
 El aprendizaje de estructura y parámetros (PC, maximización de la esperanza, clasificadores) y las herramientas que dividen, discretizan y evalúan bases de casos.
@@ -33290,6 +33325,57 @@ Lo mismo que en el \hyperref[err:796]{error~796} y, con propagación automática
 Prueba: con la red de la medida, la efectividad pasa a 2 en cuanto se cambia la escala; con propagación manual, después de «Propagate evidence».
 
 % ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{822}
+\subsection[La ventana de las expresiones acepta una fórmula sin variables que no da un número]{La ventana con la que se escribe la fórmula de una relación «Function» o una covariable de una regresión da por buena una expresión sin variables que no da un número, como «1/0»}\label{err:823}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog.common
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/common/ArithmeticExpressionDialog.java:195-203} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/VariableExpressionTextField.java:95-102}
+\fichakey{Comprobado}Ejecutando, sin ventana, las dos llamadas que hace \texttt{is\allowbreak{}Valid\allowbreak{}Expression}, con el código de \texttt{8875938c} (30-12-2026). Leído y no medido: que «OK» queda encendido, y lo que hace después la red con esa fórmula
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:737]{error~737}
+\end{ficha}
+\paragraph{Qué pasa}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+1/0        accepted, Infinity
+log(0)     accepted, -Infinity
+sqrt(-1)   accepted, NaN
+\end{Verbatim}
+
+La ventana solo pregunta si la expresión se puede analizar. \texttt{2e59721c} corrigió lo mismo en la casilla de las tablas con fórmulas (\texttt{Variable\allowbreak{}Expression\allowbreak{}Text\allowbreak{}Field}), que tiene su propia comprobación: si la expresión no usa variables, pide un número finito.
+\paragraph{Cómo arreglarlo}
+Que las dos usen la misma comprobación, la de la casilla.
+
+Prueba: con «1/0» en la ventana, «OK» está apagado; con «2*3», encendido.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{823}
+\subsection[En una tabla de sucesos que guarda fórmulas ya no se puede escribir una fórmula]{En una red de sucesos, la tabla de una relación con un padre numérico guarda fórmulas, pero al escribir una, como «\{Age\}*2», sale un error y la casilla se queda como estaba: solo entran números}\label{err:824}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.component
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/ValuesTableWithEvents.java:194-210, 357-361} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/TableWithEventsPanel.java:169}
+\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{8875938c} (30-12-2026) y el generador \texttt{Tables\allowbreak{}Of\allowbreak{}Events.\allowbreak{}java} de la versión en C++ y Qt: el panel de la relación, escribiendo en sus casillas. Leído y no medido: «Add function», que escribe por el mismo camino
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:554]{error~554}, \hyperref[err:738]{error~738}
+\end{ficha}
+\paragraph{Qué pasa}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+write {Age}*2   UnrecoverableException, the cell keeps 1
+write Age       UnrecoverableException, the cell keeps 1
+\end{Verbatim}
+
+Desde \texttt{5bf00efb} (26-12-2026), \texttt{set\allowbreak{}Value\allowbreak{}At} pide un número finito cuando \texttt{table\allowbreak{}With\allowbreak{}Functions} es nulo, para que una tabla de números no acepte otra cosa. El constructor de cuatro argumentos, que es el que usa el panel, no da valor a ese campo: siempre es nulo, y la tabla de fórmulas se toma por una de números. Antes de ese commit, las dos escrituras entraban.
+\paragraph{Cómo arreglarlo}
+Dar valor a \texttt{table\allowbreak{}With\allowbreak{}Functions} en ese constructor, como hace el de tres argumentos.
+
+Prueba: en el panel de una relación con un padre numérico «Age», escribir «\{Age\}*2» deja esa fórmula en la casilla.
+
+% ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: menús, diálogos y herramientas}\label{sec:menus}
 
 Los menús, los diálogos generales y las herramientas del menú Tools.
@@ -35777,6 +35863,30 @@ Todos los controles del diálogo aplican su cambio en el momento, menos la durac
 Aplicar la duración del ciclo como los demás controles, con una edición cuando el campo pierde el foco.
 
 Prueba: tras escribir una duración y cambiar el tipo de red, al aceptar la red tiene la duración escrita.
+
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{825}
+\subsection[Con menos de un ciclo pedido, el aviso puede decir que el mínimo es 0]{Al pedir un número de ciclos negativo en una red dibujada solo hasta el ciclo 0, el aviso dice que tiene que ser al menos 0, pero el 0 también se rechaza: el mínimo es 1}\label{err:826}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}gui
+\fichakey{Paquete}org.openmarkov.gui.dialog.inference.common
+\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/dialog/inference/common/InferenceOptionsDialog.java:1129-1137}
+\fichakey{Comprobado}Ejecutando \texttt{number\allowbreak{}Of\allowbreak{}Cycles\allowbreak{}In}, sin ventana, con el código de \texttt{8875938c} (30-12-2026): una red de Markov con un solo nodo, en el ciclo 0
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\end{ficha}
+\paragraph{Qué pasa}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+-3   it must be at least 0, the last cycle drawn in the network
+0    it must be at least 1
+\end{Verbatim}
+
+El número de ciclos no puede ser menor que 1 ni que el último ciclo dibujado, y se compara primero con el último ciclo. Viene de \texttt{0dba70b7} (28-12-2026).
+\paragraph{Cómo arreglarlo}
+Comparar primero con 1.
+
+Prueba: con la red dibujada hasta el ciclo 0, «-3» y «0» dan el mismo aviso, que el mínimo es 1.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Textos y títulos que se ven mal}\label{sec:textos}
@@ -39299,6 +39409,10 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:820]{Error 820} & hallazgo nuevo, al probar los arreglos de los \hyperref[err:810]{errores~810} y \hyperref[err:813]{813} en redes al azar, el 30-12-2026 \\
 \hyperref[err:821]{Error 821} & hallazgo nuevo, al probar los arreglos de los \hyperref[err:810]{errores~810} y \hyperref[err:813]{813} en redes al azar, el 30-12-2026 \\
 \hyperref[err:822]{Error 822} & hallazgo nuevo, al pasar todas las pruebas para el arreglo del \hyperref[err:801]{error~801}, el 30-12-2026 \\
+\hyperref[err:823]{Error 823} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 30-12-2026 \\
+\hyperref[err:824]{Error 824} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 30-12-2026 \\
+\hyperref[err:825]{Error 825} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 30-12-2026 \\
+\hyperref[err:826]{Error 826} & hallazgo nuevo, al portar OpenMarkov a C++/Qt, el 30-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
