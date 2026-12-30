@@ -449,7 +449,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{819 errores}; 675 de ellos son defectos nuevos: 178 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 730 pequeños, 74 medios y 1 grandes.
-De los 819, 802 están ya corregidos, 5 están cerrados sin arreglo y 12 siguen sin corregir.
+De los 819, 803 están ya corregidos, 5 están cerrados sin arreglo y 11 siguen sin corregir.
 El apéndice recoge además 224 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -714,7 +714,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:814]{814} & Una utilidad que usan a la vez una suma y un producto entra en la suma sin la escala de su criterio & \texttt{core} & M \hfill No\\
 \hyperref[err:815]{815} & «Show optimal strategy» de un diagrama de influencia pone una decisión detrás de lo que ocurre después de ella & \texttt{core} & M \hfill No\\
 \hyperref[err:817]{817} & \textcolor{corregidoverde}{\textbf{Corregido}} · El árbol de decisión y la estrategia óptima se niegan si un nodo observado, o la política de una decisión, es un «Delta» & \texttt{inference} & S \hfill No\\
-\hyperref[err:819]{819} & «Show optimal strategy» falla si un nodo de azar revela a otro solo en algunos estados & \texttt{inference} & S \hfill No\\
+\hyperref[err:819]{819} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Show optimal strategy» falla si un nodo de azar revela a otro solo en algunos estados & \texttt{inference} & S \hfill No\\
 \hyperref[err:820]{820} & Si un nodo que no se observa descarta a uno que se observa, la estrategia óptima falla y el árbol entero da un número que no responde a ninguna lectura & \texttt{inference} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:821]{821} & La estrategia óptima de una red asimétrica no cuenta con lo que revela un nodo siempre observado & \texttt{inference} & M \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:temporal}.\ Modelos temporales y evolución temporal}}\\
@@ -11437,34 +11437,11 @@ Prueba: cada caso con «Delta» da lo mismo que con la tabla, en el árbol y en 
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{818}
-\subsection[«Show optimal strategy» falla si un nodo de azar revela a otro solo en algunos estados]{En una red de análisis de decisiones, si un nodo de azar que se observa siempre revela a otro solo en algunos de sus estados, «Show optimal strategy» acaba en un error inesperado, un IndexOutOfBoundsException}\label{err:819}
+\subsection[«Show optimal strategy» falla si un nodo de azar revela a otro solo en algunos estados]{\textcolor{corregidoverde}{[Corregido]} En una red de análisis de decisiones, si un nodo de azar que se observa siempre revela a otro solo en algunos de sus estados, «Show optimal strategy» acaba en un error inesperado, un IndexOutOfBoundsException}\label{err:819}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}inference
-\fichakey{Paquete}org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANDecompositionIntoSymmetricDANsInference.java:73-105} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANOperations.java:543-552}
-\fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{d469f4eb} (30-12-2026), con un ejemplo hecho a mano y en redes al azar comparadas con una solución calculada aparte. La ventana ofrece las condiciones de revelación en cualquier enlace de un nodo de azar o de decisión a un nodo de azar; no se ha pulsado en la ventana
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 30-12-2026. En una red de análisis de decisiones, «Show optimal strategy» acababa en un IndexOutOfBoundsException si un nodo de azar revelaba a otro solo en algunos de sus estados. Ahora el nodo siempre observado que lo hace se abre, con una red para cada estado, y cuando no queda nada que decidir ni ningún nodo que descarte a otro la red se resuelve como las simétricas. Prueba: \texttt{An\allowbreak{}Asymmetric\allowbreak{}Network\allowbreak{}Is\allowbreak{}Evaluated\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:810]{error~810}, \hyperref[err:813]{error~813}
 \end{ficha}
-\paragraph{Qué pasa}
-«Symptom» se observa siempre y revela «Sign» solo si está presente. Después se decide «Treat?», que vale 5 si acierta con «Sign»:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-estrategia óptima                         IndexOutOfBoundsException: Index 0 out of bounds for length 0
-árbol de uno o más niveles, y a mano      3.75
-\end{Verbatim}
-
-La revelación en solo algunos estados hace que la red se tome por asimétrica. La descomposición abre los nodos observados que tienen restricciones y las decisiones, pero no este nodo: cuando ya no quedan decisiones sigue intentándolo y junta los resultados de una lista vacía, como en el \hyperref[err:810]{error~810}.
-
-Es la causa más frecuente de ese fallo. De 14\,065 redes al azar bien formadas, 589 fallaban así, por esta causa o por la del 810.
-\paragraph{Cómo arreglarlo}
-Abrir también los nodos siempre observados que revelan a otro solo en algunos estados, como los que tienen restricciones. Y cuando no queda nada que decidir ni ningún nodo que descarte a otro, resolver la red como las simétricas: lo que se revela ya no cuenta.
-
-Medido con el arreglo de prueba, junto con el del 810: las 589 redes dan lo calculado aparte, y ninguna de las demás cambia.
-
-Prueba: el ejemplo da 3.75 en la estrategia óptima y en el árbol de cualquier profundidad.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{819}

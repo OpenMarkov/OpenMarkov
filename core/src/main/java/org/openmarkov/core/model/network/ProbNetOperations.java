@@ -845,10 +845,7 @@ public class ProbNetOperations {
             // There is asymmetry if there are total restrictions or if only some states reveal a certain variable
             asymmetryFound |= link.hasTotalRestriction() || (
                     link.hasRestrictions() && link.getTo().getNodeType() == NodeType.DECISION
-            ) || (
-                    LinkOperations.hasRevealingConditions(link) && link.getRevealingStates().size() < link.getFrom().getVariable()
-                                                                                            .getNumStates()
-            );
+            ) || LinkOperations.revealsOnlyInSomeStates(link);
         }
         
         return asymmetryFound;

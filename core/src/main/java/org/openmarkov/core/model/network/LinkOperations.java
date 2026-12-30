@@ -85,4 +85,10 @@ public final class LinkOperations {
         }
         return !link.getRevealingStates().isEmpty();
     }
+
+    /** Returns whether the link reveals its child only for some states of its parent. */
+    public static boolean revealsOnlyInSomeStates(Link<Node> link) {
+        return hasRevealingConditions(link)
+                && link.getRevealingStates().size() < link.getFrom().getVariable().getNumStates();
+    }
 }

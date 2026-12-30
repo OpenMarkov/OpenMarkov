@@ -8,6 +8,7 @@
 package org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core;
 
 import org.openmarkov.core.exception.*;
+import org.openmarkov.core.model.graph.Link;
 import org.openmarkov.core.model.network.EvidenceCase;
 import org.openmarkov.core.model.network.Node;
 import org.openmarkov.core.model.network.ProbNet;
@@ -49,7 +50,11 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
         symmetricObservedVariables.removeAll(asymmetricObservedVariables);
         List<Variable> newConditioningVariablesList = DANOperations
                 .join(conditioningVariablesList, symmetricObservedVariables);
-        if (DANOperations.isSymmetric(dan, evidenceCase)) {//The DAN is symmetric
+        List<Node> nextDecisions = DANOperations.getNextDecisions(dan);
+        // With nothing left to decide, what each node reveals no longer counts
+        boolean onlyRevelationsLeft = asymmetricObservedVariables.isEmpty() && nextDecisions.isEmpty()
+                && dan.getLinks().stream().noneMatch(Link::hasTotalRestriction);
+        if (DANOperations.isSymmetric(dan, evidenceCase) || onlyRevelationsLeft) {
             DANConditionalSymmetricInference evaluation = new DANConditionalSymmetricInference(dan,
                                                                                                newConditioningVariablesList, evidenceCase, isCEA);
             setProbabilityAndUtilityFromEvaluation(evaluation);
@@ -72,7 +77,6 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
                 conditionEliminateChanceAndSetProbabilityAndUtility(dan, x);
             } else {// If O_A is empty, then some variable introduces asymmetries
                 Variable rootDecision;
-                List<Node> nextDecisions = DANOperations.getNextDecisions(dan);
                 boolean hasPolicy = nextDecisions.size() == 1 && nextDecisions.get(0).hasPolicy();
                 if (hasPolicy) {
                     rootDecision = nextDecisions.get(0).getVariable();

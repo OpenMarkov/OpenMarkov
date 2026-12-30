@@ -538,13 +538,14 @@ public class DANOperations {
     
     /**
      * @return List of asymmetric observed variables: the always-observed variables A such that a link
-     * A-&gt;B has restrictions, once for each such link
+     * A-&gt;B has restrictions or reveals B only for some states of A, once for each such link
      */
     public static List<Variable> getAsymmetricObservableVariables(ProbNet probNet) {
         List<Variable> asymetricObservableVariables = new ArrayList<>();
         for (Link<Node> link : probNet.getLinks()) {
             Node parentNode = link.getFrom();
-            if (parentNode.isAlwaysObserved() && link.hasRestrictions()) {
+            if (parentNode.isAlwaysObserved()
+                    && (link.hasRestrictions() || LinkOperations.revealsOnlyInSomeStates(link))) {
                 asymetricObservableVariables.add(parentNode.getVariable());
             }
         }
