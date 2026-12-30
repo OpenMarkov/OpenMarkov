@@ -562,6 +562,52 @@ public class DANOperations {
     }
     
     /**
+     * Returns the network in which every chance node that an always-observed node reveals in all its states is known
+     * as soon as it can be: always observed too or, if it comes after decisions, revealed by them. It is a copy when
+     * something changes.
+     */
+    static ProbNet withWhatTheObservedNodesAlwaysReveal(ProbNet dan) {
+        if (revealedLate(dan).isEmpty()) {
+            return dan;
+        }
+        ProbNet copy = dan.copy();
+        for (List<Node> nodes = revealedLate(copy); !nodes.isEmpty(); nodes = revealedLate(copy)) {
+            for (Node node : nodes) {
+                TaskUtilities.reveal(copy, node,
+                                     ProbNet.getVariables(ProbNetOperations.getPredecessorDecisions(node, copy)));
+            }
+        }
+        return copy;
+    }
+
+    /** Returns the chance nodes that an always-observed node reveals in all its states and are not known that soon. */
+    private static List<Node> revealedLate(ProbNet dan) {
+        List<Node> nodes = new ArrayList<>();
+        for (Node observed : ProbNetOperations.getAlwaysObservedVariables(dan)) {
+            for (Node child : observed.getChildren()) {
+                if (child.getNodeType() == NodeType.CHANCE && alwaysReveals(dan.getLink(observed, child, true))
+                        && !isKnownAsSoonAsItCanBe(child, dan) && !nodes.contains(child)) {
+                    nodes.add(child);
+                }
+            }
+        }
+        return nodes;
+    }
+
+    /** Whether the node is always observed or, if it comes after decisions, all of them always reveal it. */
+    private static boolean isKnownAsSoonAsItCanBe(Node node, ProbNet dan) {
+        List<Node> decisions = ProbNetOperations.getPredecessorDecisions(node, dan);
+        return node.isAlwaysObserved() || (!decisions.isEmpty()
+                && decisions.stream().allMatch(decision -> alwaysReveals(dan.getLink(decision, node, true))));
+    }
+
+    /** Whether the link, which may be {@code null}, reveals its child in all the states of its parent. */
+    private static boolean alwaysReveals(Link<Node> link) {
+        return link != null && LinkOperations.hasRevealingConditions(link)
+                && !LinkOperations.revealsOnlyInSomeStates(link);
+    }
+
+    /**
      * @return List of asymmetric observed variables: the always-observed variables A such that a link
      * A-&gt;B has restrictions or reveals B only for some states of A, once for each such link
      */

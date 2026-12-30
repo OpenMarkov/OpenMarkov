@@ -26,8 +26,8 @@ import java.util.List;
  * restricts others, if one has a finding; otherwise it is split on an always-observed variable that restricts others
  * or, if there is none, on the decision to make first (or on which decision to make first, when several could be).
  * Each part is evaluated in the same way and the results are combined; those of a decision with an imposed policy, as
- * those of a chance variable. The evidence and the conditioning variables
- * may be {@code null}.
+ * those of a chance variable. What an always-observed variable reveals in all its states is taken as known as soon as
+ * it can be. The evidence and the conditioning variables may be {@code null}.
  */
 public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
     
@@ -43,6 +43,7 @@ public class DANDecompositionIntoSymmetricDANsInference extends DANInference {
     public DANDecompositionIntoSymmetricDANsInference(ProbNet dan, List<Variable> conditioningVariablesList,
                                                       EvidenceCase evidenceCase, boolean isCEA) throws NotEvaluableNetworkException.NotApplicableNetwork, NotEvaluableNetworkException.UnsatisfiedConstraints, IncompatibleEvidenceException, NonProjectablePotentialException, PotentialOperationException.DifferentSizesInPotentialsAndStates {
         super(dan, isCEA);
+        dan = DANOperations.withWhatTheObservedNodesAlwaysReveal(dan);
         List<Variable> alwaysObservedVariables = getAlwaysObservedVariables(dan, conditioningVariablesList, evidenceCase);
         
         List<Variable> asymmetricObservedVariables = DANOperations.getAsymmetricObservableVariables(dan);

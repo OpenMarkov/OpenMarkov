@@ -452,7 +452,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{824 errores}; 680 de ellos son defectos nuevos: 179 encontrados al
 comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
-De los 824, 810 están ya corregidos, 5 están cerrados sin arreglo y 9 siguen sin corregir.
+De los 824, 811 están ya corregidos, 5 están cerrados sin arreglo y 8 siguen sin corregir.
 El apéndice recoge además 226 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -719,7 +719,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:817]{817} & \textcolor{corregidoverde}{\textbf{Corregido}} · El árbol de decisión y la estrategia óptima se niegan si un nodo observado, o la política de una decisión, es un «Delta» & \texttt{inference} & S \hfill No\\
 \hyperref[err:819]{819} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Show optimal strategy» falla si un nodo de azar revela a otro solo en algunos estados & \texttt{inference} & S \hfill No\\
 \hyperref[err:820]{820} & Si un nodo que no se observa descarta a uno que se observa, la estrategia óptima falla y el árbol entero da un número que no responde a ninguna lectura & \texttt{inference} & M \hfill \textcolor{decisionrojo}{Sí}\\
-\hyperref[err:821]{821} & La estrategia óptima de una red asimétrica no cuenta con lo que revela un nodo siempre observado & \texttt{inference} & M \hfill No\\
+\hyperref[err:821]{821} & \textcolor{corregidoverde}{\textbf{Corregido}} · La estrategia óptima de una red asimétrica no cuenta con lo que revela un nodo siempre observado & \texttt{inference} & M \hfill No\\
 \hyperref[err:822]{822} & \textcolor{corregidoverde}{\textbf{Corregido}} · La prueba de parar un paso del aprendizaje falla en un ordenador rápido & \texttt{learning.gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:temporal}.\ Modelos temporales y evolución temporal}}\\
 \hyperref[err:67]{67} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con evidencia, las curvas de la evolución temporal no suman uno & \texttt{inference} & M \hfill No\\
@@ -11311,7 +11311,7 @@ Prueba: cada caso con «Delta» da lo mismo que con la tabla, en el árbol y en 
 \fichakey{Estado}Presente
 \fichakey{Módulo}inference
 \fichakey{Paquete}org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core; org.openmarkov.inference.algorithm
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANDecompositionIntoSymmetricDANsInference.java:81-112} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/DecisionTreeExpansion.java:287-301}
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANDecompositionIntoSymmetricDANsInference.java:82-113} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/DecisionTreeExpansion.java:287-301}
 \fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{d469f4eb} (30-12-2026), con un ejemplo hecho a mano. No se ha pulsado en la ventana
 \fichakey{Esfuerzo}Medio (días)
 \fichakey{Decisión de equipo}\textcolor{decisionrojo}{\textbf{Sí.}} Qué sabe quien decide cuando un nodo que se observa no existe: si ve que falta, y entonces conoce el estado del nodo que lo descarta, o si una red así no se admite
@@ -11339,35 +11339,11 @@ Prueba: el ejemplo da lo que se decida, o el mensaje, en la estrategia óptima y
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{820}
-\subsection[La estrategia óptima de una red asimétrica no cuenta con lo que revela un nodo siempre observado]{En una red de análisis de decisiones asimétrica, «Show optimal strategy» no da por conocido el nodo que revela un nodo siempre observado: decide sin él, 8 en vez de 10, y no aplica las opciones que ese nodo prohíbe, 10 en vez de 5, sin ningún aviso}\label{err:821}
+\subsection[La estrategia óptima de una red asimétrica no cuenta con lo que revela un nodo siempre observado]{\textcolor{corregidoverde}{[Corregido]} En una red de análisis de decisiones asimétrica, «Show optimal strategy» no da por conocido el nodo que revela un nodo siempre observado: decide sin él, 8 en vez de 10, y no aplica las opciones que ese nodo prohíbe, 10 en vez de 5, sin ningún aviso}\label{err:821}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}inference
-\fichakey{Paquete}org.openmarkov.inference.algorithm.decompositionIntoSymmetricDANs.core
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANDecompositionIntoSymmetricDANsInference.java:46-52} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/decompositionIntoSymmetricDANs/core/DANOperations.java:554-578}
-\fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{d469f4eb} (30-12-2026), con un ejemplo hecho a mano y en redes al azar comparadas con una solución calculada aparte. No se ha pulsado en la ventana
-\fichakey{Esfuerzo}Medio (días)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 30-12-2026. En una red de análisis de decisiones asimétrica, «Show optimal strategy» no daba por conocido el nodo que un nodo siempre observado revela en todos sus estados: decidía sin él, 8 en vez de 10, y no aplicaba las opciones que ese nodo prohíbe, 10 en vez de 5. Ahora la descomposición lo da por conocido en cuanto puede serlo: desde el principio o, si depende de una decisión, cuando esa decisión se toma. Prueba: \texttt{What\allowbreak{}An\allowbreak{}Observed\allowbreak{}Node\allowbreak{}Always\allowbreak{}Reveals\allowbreak{}Is\allowbreak{}Known\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:806]{error~806}, \hyperref[err:813]{error~813}, \hyperref[err:819]{error~819}
 \end{ficha}
-\paragraph{Qué pasa}
-«Symptom» se observa siempre y revela «Sign» en todos sus estados, así que «Sign» se conoce desde el principio.
-
-En el primer ejemplo, «Treat?» revela «Effect» solo si se trata, y vale 10 si acierta con «Sign». En el segundo, «Sign = negative» prohíbe tratar, y tratar vale 10:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-                                           decide sin «Sign»      no aplica lo prohibido
-estrategia óptima                          8                      10
-árbol de uno o más niveles, y a mano       10                     5
-\end{Verbatim}
-
-Si en el primer ejemplo «Treat?» revela «Effect» siempre, la red es simétrica y la estrategia óptima da 10.
-
-En las redes simétricas, lo que revela un nodo siempre observado se conoce desde el principio. La descomposición de las asimétricas solo cuenta como observados los nodos marcados así: «Sign» no entra entre las variables de las que depende la decisión, ni entre los nodos cuyas restricciones se aplican antes de decidir.
-\paragraph{Cómo arreglarlo}
-Que la descomposición tome por observados desde el principio también los nodos que un nodo observado revela en todos sus estados, y lo que estos revelen.
-
-Prueba: los dos ejemplos dan 10 y 5 en la estrategia óptima y en el árbol de cualquier profundidad.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Modelos temporales y evolución temporal}\label{sec:temporal}
