@@ -392,7 +392,7 @@ El \hyperref[err:794]{error~794} salió al corregir el \hyperref[err:779]{error~
 El \hyperref[err:795]{error~795} salió al corregir el \hyperref[err:760]{error~760}; el \hyperref[err:796]{796} y el \hyperref[err:797]{797}, al corregir los de la propagación manual (\hyperref[err:757]{757} y \hyperref[err:772]{772}); y el \hyperref[err:798]{798}, al corregir el \hyperref[err:576]{576}.
 
 \paragraph{Errores añadidos el 28 de diciembre}
-Los \hyperref[err:799]{errores~799} a \hyperref[err:802]{802} salieron al comparar el cálculo exacto con soluciones calculadas aparte, sin usar OpenMarkov, en miles de redes y diagramas de influencia hechos al azar. Se confirmaron sin ventana. El \hyperref[err:803]{803} y el \hyperref[err:804]{804} salieron al día siguiente, al corregir el \hyperref[err:802]{802}, y el \hyperref[err:805]{805} y el \hyperref[err:806]{806}, al comprobar esas dos correcciones. Los \hyperref[err:807]{errores~807} a \hyperref[err:818]{818} salieron ese mismo día, al seguir con las redes de análisis de decisiones, las utilidades que combinan otras y las variables discretizadas. Los \hyperref[err:819]{errores~819} a \hyperref[err:821]{821} salieron el 30 de diciembre, al probar los arreglos de los \hyperref[err:810]{errores~810} y \hyperref[err:813]{813} en 30\,000 redes de análisis de decisiones hechas al azar, comparadas con una solución calculada aparte. Se confirmaron sin ventana, con un ejemplo hecho a mano cada uno.
+Los \hyperref[err:799]{errores~799} a \hyperref[err:802]{802} salieron al comparar el cálculo exacto con soluciones calculadas aparte, sin usar OpenMarkov, en miles de redes y diagramas de influencia hechos al azar. Se confirmaron sin ventana. El \hyperref[err:803]{803} y el \hyperref[err:804]{804} salieron al día siguiente, al corregir el \hyperref[err:802]{802}, y el \hyperref[err:805]{805} y el \hyperref[err:806]{806}, al comprobar esas dos correcciones. Los \hyperref[err:807]{errores~807} a \hyperref[err:818]{818} salieron ese mismo día, al seguir con las redes de análisis de decisiones, las utilidades que combinan otras y las variables discretizadas. Los \hyperref[err:819]{errores~819} a \hyperref[err:821]{821} salieron el 30 de diciembre, al probar los arreglos de los \hyperref[err:810]{errores~810} y \hyperref[err:813]{813} en 30\,000 redes de análisis de decisiones hechas al azar, comparadas con una solución calculada aparte. Se confirmaron sin ventana, con un ejemplo hecho a mano cada uno. El \hyperref[err:822]{error~822} salió el mismo día, al pasar todas las pruebas para el arreglo del \hyperref[err:801]{error~801}.
 
 \paragraph{Errores asignados el 29 de septiembre}
 El 29 de septiembre se asignaron a Jorge Rico 36 errores. El 27 de octubre se retiró la asignación, y se corrigen como los demás.
@@ -447,9 +447,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{819 errores}; 675 de ellos son defectos nuevos: 178 encontrados al
+La lista tiene \textbf{820 errores}; 676 de ellos son defectos nuevos: 179 encontrados al
 comprobar o corregir los demás, 177 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802 y 2 al corregir el 803 y el 804. \textbf{91} necesitan antes una decisión del equipo. Por esfuerzo estimado: 730 pequeños, 74 medios y 1 grandes.
-De los 819, 807 están ya corregidos, 5 están cerrados sin arreglo y 7 siguen sin corregir.
+De los 820, 807 están ya corregidos, 5 están cerrados sin arreglo y 8 siguen sin corregir.
 El apéndice recoge además 225 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -475,7 +475,7 @@ El apéndice recoge además 225 notas con lo que se comprobó y no entra en la l
 \ref{sec:textos}. Textos y títulos que se ven mal & 39 \\
 \ref{sec:rendimiento}. Rendimiento & 8 \\
 \ref{sec:amua}. Exportación a Amua & 11 \\
-\ref{sec:construccion}. Construcción del programa & 10 \\
+\ref{sec:construccion}. Construcción del programa & 11 \\
 \bottomrule
 \end{tabular}
 \end{center}
@@ -717,6 +717,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:819]{819} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Show optimal strategy» falla si un nodo de azar revela a otro solo en algunos estados & \texttt{inference} & S \hfill No\\
 \hyperref[err:820]{820} & Si un nodo que no se observa descarta a uno que se observa, la estrategia óptima falla y el árbol entero da un número que no responde a ninguna lectura & \texttt{inference} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:821]{821} & La estrategia óptima de una red asimétrica no cuenta con lo que revela un nodo siempre observado & \texttt{inference} & M \hfill No\\
+\hyperref[err:822]{822} & La prueba de parar un paso del aprendizaje falla en un ordenador rápido & \texttt{learning.gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:temporal}.\ Modelos temporales y evolución temporal}}\\
 \hyperref[err:67]{67} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con evidencia, las curvas de la evolución temporal no suman uno & \texttt{inference} & M \hfill No\\
 \hyperref[err:68]{68} & \textcolor{corregidoverde}{\textbf{Corregido}} · La evolución temporal de una variable que empieza en el ciclo 1 falla & \texttt{inference} & S \hfill No\\
@@ -38325,6 +38326,34 @@ En \texttt{ignore\allowbreak{}The\allowbreak{}Stored\allowbreak{}Preferences}, l
 
 Prueba: la propia prueba, lanzada sola, pasa.
 
+% ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{821}
+\subsection[La prueba de parar un paso del aprendizaje falla en un ordenador rápido]{\texttt{The\allowbreak{}Interactive\allowbreak{}Learning\allowbreak{}Can\allowbreak{}Be\allowbreak{}Stopped\allowbreak{}Test} da por hecho que un paso del aprendizaje tarda más de medio segundo: si tarda menos, la ventana con «Stop» no llega a salir y dos de sus tres casos fallan}\label{err:822}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}learning.gui (pruebas)
+\fichakey{Paquete}org.openmarkov.learning.gui
+\fichakey{Ficheros}\path{learning.gui/src/test/java/org/openmarkov/learning/gui/TheInteractiveLearningCanBeStoppedTest.java:81-125} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/LongTask.java:37, 79}
+\fichakey{Comprobado}Lanzando la prueba en una pantalla aparte con el código de \texttt{f1cba4a2} (30-12-2026), en un ordenador de 20 núcleos, con el arreglo del \hyperref[err:801]{error~801} y sin él
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}---
+\end{ficha}
+\paragraph{Qué pasa}
+\texttt{stopping\allowbreak{}AStep\allowbreak{}Leaves\allowbreak{}Everything\allowbreak{}As\allowbreak{}It\allowbreak{}Was} pulsa «Run» o «Next phase» en el aprendizaje paso a paso, con una cadena de 20 variables y 10\,000 casos, y a la vez «Stop» en la ventana de progreso. Esa ventana solo sale si el cálculo tarda más de 500 ms (\texttt{Long\allowbreak{}Task.\allowbreak{}MILLISECONDS\_\allowbreak{}BEFORE\_\allowbreak{}SHOWING}). Si el paso acaba antes, nadie lo para y la prueba espera un \texttt{Inference\allowbreak{}Stopped\allowbreak{}Exception} que no llega:
+
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+sola, con los 20 núcleos                       falla, 9 de 9
+sola, limitada a un núcleo (taskset -c 0)      pasa, 3 de 3
+dentro de todas las pruebas, el mismo día      pasó 2 veces y falló 2
+\end{Verbatim}
+
+El tercer caso de la clase, que para la apertura de la red con 60 variables, pasó siempre.
+\paragraph{Cómo arreglarlo}
+Que la prueba no dependa de lo que tarde el paso en cada ordenador: por ejemplo, que el cálculo de la prueba espere a que se pulse «Stop», o que la prueba pueda quitar la espera de la ventana de progreso, que hoy es una constante.
+
+Prueba: la propia prueba, lanzada sola con todos los núcleos, pasa.
+
 % ═════════════════════════════════════════════════════════════════════════════
 \appendix
 \renewcommand{\thesection}{\Alph{section}}
@@ -39313,6 +39342,7 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:819]{Error 819} & hallazgo nuevo, al probar los arreglos de los \hyperref[err:810]{errores~810} y \hyperref[err:813]{813} en redes al azar, el 30-12-2026 \\
 \hyperref[err:820]{Error 820} & hallazgo nuevo, al probar los arreglos de los \hyperref[err:810]{errores~810} y \hyperref[err:813]{813} en redes al azar, el 30-12-2026 \\
 \hyperref[err:821]{Error 821} & hallazgo nuevo, al probar los arreglos de los \hyperref[err:810]{errores~810} y \hyperref[err:813]{813} en redes al azar, el 30-12-2026 \\
+\hyperref[err:822]{Error 822} & hallazgo nuevo, al pasar todas las pruebas para el arreglo del \hyperref[err:801]{error~801}, el 30-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
