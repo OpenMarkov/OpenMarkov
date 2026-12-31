@@ -450,9 +450,9 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 \section*{Resumen}
 \addcontentsline{toc}{section}{Resumen}
 
-La lista tiene \textbf{831 errores}; 687 de ellos son defectos nuevos: 181 encontrados al
+La lista tiene \textbf{832 errores}; 688 de ellos son defectos nuevos: 182 encontrados al
 comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802, 2 al corregir el 803 y el 804 y 5 al revisar el diseño del coste-efectividad y de los modelos de Markov. \textbf{92} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
-De los 831, 818 están ya corregidos, 5 están cerrados sin arreglo y 8 siguen sin corregir.
+De los 832, 818 están ya corregidos, 5 están cerrados sin arreglo y 9 siguen sin corregir.
 El apéndice recoge además 227 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -471,7 +471,7 @@ El apéndice recoge además 227 notas con lo que se comprobó y no entra en la l
 \ref{sec:coste}. Coste-efectividad y análisis de sensibilidad & 60 \\
 \ref{sec:des}. Simulación de sucesos discretos & 49 \\
 \ref{sec:ficheros}. Abrir y guardar redes & 79 \\
-\ref{sec:casos}. Bases de casos & 44 \\
+\ref{sec:casos}. Bases de casos & 45 \\
 \ref{sec:aprendizaje}. Aprendizaje y evaluación de redes & 76 \\
 \ref{sec:editor}. Interfaz: editor de red y paneles de las relaciones & 142 \\
 \ref{sec:menus}. Interfaz: menús, diálogos y herramientas & 64 \\
@@ -987,6 +987,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:825]{825} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un número negativo con un formato de fecha de varias secciones impide abrir el libro de Excel & \texttt{io} & S \hfill No\\
 \hyperref[err:827]{827} & \textcolor{corregidoverde}{\textbf{Corregido}} · El texto entre comillas del formato de un número de Excel se lee como parte del formato & \texttt{io} & S \hfill No\\
 \hyperref[err:828]{828} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un número de Excel con formato de cifras chinas o japonesas se lee como «General» o con el modificador delante & \texttt{io} & S \hfill No\\
+\hyperref[err:834]{834} & Un número de Excel cuyo formato es «General» con algo más se lee como la palabra «General» & \texttt{io} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:aprendizaje}.\ Aprendizaje y evaluación de redes}}\\
 \hyperref[err:125]{125} & \textcolor{corregidoverde}{\textbf{Corregido}} · La exactitud del Bayes ingenuo selectivo usa el caso evaluado al entrenar & \texttt{learning.\allowbreak{}metric} & S \hfill No\\
 \hyperref[err:126]{126} & \textcolor{corregidoverde}{\textbf{Corregido}} · El Bayes ingenuo selectivo elige características sin el alfa del diálogo & \texttt{learning.\allowbreak{}algorithm} & S \hfill No\\
@@ -24441,6 +24442,35 @@ Prueba: con la última base guardada en una carpeta y la última abierta en otra
 \end{ficha}
 
 % ══════════════════════════════════════════════════════════════════════
+\setcounter{subsection}{833}
+\subsection[Un número de Excel cuyo formato es «General» con algo más se lee como la palabra «General»]{Al leer un libro de Excel, un número cuyo formato es «General» con un texto, un color o un hueco se lee como la palabra «General», sea cual sea el número: todos los de la columna quedan en un solo estado}\label{err:834}
+\begin{ficha}
+\fichakey{Estado}Presente
+\fichakey{Módulo}io
+\fichakey{Paquete}org.openmarkov.io.database.excel
+\fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/database/excel/CellNumber.java:112-114}
+\fichakey{Comprobado}Llamando a \texttt{Cell\allowbreak{}Number.\allowbreak{}shown\allowbreak{}By}, sin ventana, el 31-12-2026, con el arreglo de los errores 827 y 828, con casillas de libros .xlsx y .xls, que dan lo mismo. Lo que enseña la hoja se ha deducido del formato, sin abrir Excel
+\fichakey{Esfuerzo}Pequeño (horas)
+\fichakey{Decisión de equipo}No
+\fichakey{Relacionados}\hyperref[err:827]{error~827}, \hyperref[err:828]{error~828}
+\end{ficha}
+\paragraph{Qué pasa}
+\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
+formato             número    se lee           la hoja enseña
+General" units"     3         General units    3 units
+"x "General         3         x General        x 3
+General_)           3         General          3
+[Red]General        3         General          3
+General;-General    -2.25     -General         -2.25
+\end{Verbatim}
+
+Un formato sin «0», «\#» ni «@» se toma por un formato que solo tiene texto, y se escribe ese texto. «General» no lleva ninguno de esos signos, y solo se reconoce cuando es el formato entero.
+\paragraph{Cómo arreglarlo}
+Reconocer «General» también dentro de un formato, y poner en su lugar el número escrito sin formato.
+
+Prueba: 3 con \verb|General" units"| se lee «3 units», y -2.25 con \verb|General;-General|, «-2.25».
+
+% ══════════════════════════════════════════════════════════════════════
 \section{Aprendizaje y evaluación de redes}\label{sec:aprendizaje}
 
 El aprendizaje de estructura y parámetros (PC, maximización de la esperanza, clasificadores) y las herramientas que dividen, discretizan y evalúan bases de casos.
@@ -39451,6 +39481,7 @@ mismos criterios. Los añadidos el 9 de octubre se vieron al portar OpenMarkov a
 \hyperref[err:831]{Error 831} & hallazgo nuevo, al revisar el diseño del coste-efectividad y de los modelos de Markov, el 30-12-2026 \\
 \hyperref[err:832]{Error 832} & hallazgo nuevo, al revisar el diseño del coste-efectividad y de los modelos de Markov, el 30-12-2026 \\
 \hyperref[err:833]{Error 833} & hallazgo nuevo, al revisar el diseño del coste-efectividad y de los modelos de Markov, el 30-12-2026 \\
+\hyperref[err:834]{Error 834} & hallazgo nuevo, al medir el arreglo del \hyperref[err:827]{error~827}, el 31-12-2026 \\
 \hyperref[nota:1]{Nota 1} & registro de fallos, nº 31; plan de cambios, RP11 \\
 \hyperref[nota:2]{Nota 2} & registro de fallos, nº 127 \\
 \hyperref[nota:3]{Nota 3} & registro de fallos, nº 24 \\
