@@ -35,6 +35,19 @@ final class CellNumber {
     private static final Pattern LITERAL = Pattern.compile("\"([^\"]*)\"");
     /** What takes the place of a literal in the format of a date, which POI admits only without letters. */
     private static final String PLACE_OF_A_LITERAL = ",:,";
+    /**
+     * The first group is a text between quotes and the second the symbol of a currency; what matches without a group,
+     * such as a separator between quotes or a sign after a backslash, is left to POI.
+     */
+    private static final Pattern TEXT_OF_A_NUMBER =
+            Pattern.compile("[_*\\\\].|\"[-() /]*\"|\"([^\"]*)\"|\\[\\$([^\\]\\\\$-]+)(?:-[^\\]]*)?]");
+    /** A text with digits of the number on both sides, which POI cannot write. */
+    private static final Pattern TEXT_AMONG_DIGITS = Pattern.compile("[0#?].*[\uE000-\uF8FF].*[0#?]");
+    /** The first of the signs, without a meaning for POI, that take the place of the texts of the format of a number. */
+    private static final char PLACE_OF_THE_FIRST_TEXT = '\uE000';
+    /** What asks for the digits of Chinese or Japanese, which POI does not know, with its language. */
+    private static final Pattern DIGITS_OF_ASIA =
+            Pattern.compile("(?i)(\\[\\$-[^\\]]*])?\\[DBNum\\d](\\[\\$-[^\\]]*])?");
     private static final Pattern CONDITION = Pattern.compile("\\[\\s*[<>=]");
 
     private CellNumber() {
@@ -91,10 +104,36 @@ final class CellNumber {
             }
             return date;
         }
-        if (!withoutLiterals.matches("(?i).*[0#@].*|general")) {
+        format = DIGITS_OF_ASIA.matcher(format).replaceAll("");
+        withoutLiterals = DIGITS_OF_ASIA.matcher(withoutLiterals).replaceAll("");
+        if (withoutLiterals.equalsIgnoreCase("General")) {
+            return withoutFormat(value);
+        }
+        if (!withoutLiterals.matches(".*[0#@].*")) {
             return value != 0 && withoutLiterals.contains("?") ? withoutFormat(value) : onlyText(format);
         }
-        return FORMATTER.formatRawCellContents(value, formatIndex, format);
+        return numberWithTexts(value, formatIndex, format);
+    }
+
+    /** @return {@code value} with the texts of its format as they are, or without format if they are among the digits */
+    private static String numberWithTexts(double value, int formatIndex, String format) {
+        List<String> texts = new ArrayList<>();
+        String withoutTexts = TEXT_OF_A_NUMBER.matcher(format).replaceAll(found -> {
+            String text = found.group(1) != null ? found.group(1) : found.group(2);
+            if (text == null) {
+                return Matcher.quoteReplacement(found.group());
+            }
+            texts.add(text);
+            return String.valueOf((char) (PLACE_OF_THE_FIRST_TEXT + texts.size() - 1));
+        });
+        if (TEXT_AMONG_DIGITS.matcher(withoutTexts).find()) {
+            return withoutFormat(value);
+        }
+        String number = FORMATTER.formatRawCellContents(value, formatIndex, withoutTexts);
+        for (int i = 0; i < texts.size(); i++) {
+            number = number.replace(String.valueOf((char) (PLACE_OF_THE_FIRST_TEXT + i)), texts.get(i));
+        }
+        return number;
     }
 
     /** @return the text of a format without digits, such as that of the zeros in an accounting format */

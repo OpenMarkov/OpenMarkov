@@ -204,6 +204,28 @@ class ANumberOfASheetIsReadAsTheSheetShowsItTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
+    void theTextsOfTheFormatOfANumberAreReadAsTheyAre(String extension) throws Exception {
+        assertEquals(List.of("3 %", "No. 1", "5 min.", "kr.1", "3 0", "1,234.50 kr.", "-2.25 kr.", "3 a.m."),
+                     read(extension, new Object[][]{
+                             {3, "0\" %\""}, {1, "\"No. \"0"}, {5, "0\" min.\""}, {1, "[$kr.-406]0"}, {3, "0\" 0\""},
+                             {1234.5, "#,##0.00\\ \"kr.\""}, {-2.25, "#,##0.00\\ \"kr.\";\\-#,##0.00\\ \"kr.\""},
+                             {3, "0\" a.m.\""}}));
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
+    void aSeparatorAmongTheDigitsIsKeptAndATextIsNotUsed(String extension) throws Exception {
+        assertEquals(List.of("012-34-5678", "3"), read(extension, new Object[][]{
+                {12345678, "000\\-00\\-0000"}, {3, "0\" h \"00"}}));
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
+    void aNumberWithChineseOrJapaneseDigitsIsReadWithTheUsualOnes(String extension) throws Exception {
+        assertEquals(List.of("1234", "5", "1235", "1234.00", "1,234.50"), read(extension, new Object[][]{
+                {1234, "[DBNum1]General"}, {5, "[DBNum1][$-411]General"}, {1235, "[DBNum1]0"},
+                {1234, "[DBNum1][$-804]0.00"}, {1234.5, "[DBNum3]#,##0.00"}}));
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
     void aFormatThatCannotBeAppliedIsNotUsed(String extension) throws Exception {
         assertEquals(List.of("1", "2", "45000", "0.5"), read(extension, new Object[][]{
                 {1, "[$$$-409]0"}, {2, "[$\\-409]0"}, {45000, "[DBNum1]yyyy"}, {0.5, "# ?/99999999999"}}));
