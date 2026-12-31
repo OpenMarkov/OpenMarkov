@@ -452,7 +452,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{832 errores}; 688 de ellos son defectos nuevos: 182 encontrados al
 comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802, 2 al corregir el 803 y el 804 y 5 al revisar el diseño del coste-efectividad y de los modelos de Markov. \textbf{92} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
-De los 832, 820 están ya corregidos, 5 están cerrados sin arreglo y 7 siguen sin corregir.
+De los 832, 821 están ya corregidos, 5 están cerrados sin arreglo y 6 siguen sin corregir.
 El apéndice recoge además 227 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -811,7 +811,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:781]{781} & \textcolor{corregidoverde}{\textbf{Corregido}} · En el diálogo del análisis de sensibilidad, un texto o un campo vacío dan «Unexpected error», y «0» puntos da un tornado vacío & \texttt{sensitivityAnalysis} & S \hfill No\\
 \hyperref[err:793]{793} & \textcolor{corregidoverde}{\textbf{Corregido}} · Al cambiar la distribución de una fila, el diálogo de incertidumbre la compara con la de otra fila y no pide los parámetros & \texttt{gui} & S \hfill No\\
 \hyperref[err:795]{795} & \textcolor{corregidoverde}{\textbf{Corregido}} · En el diálogo de incertidumbre, un número de parámetros distinto del que pide la distribución no se avisa bien & \texttt{gui} & S \hfill No\\
-\hyperref[err:829]{829} & El análisis probabilístico de coste-efectividad falla si algún nodo tiene «Same as previous» & \texttt{inference, core} & S \hfill No\\
+\hyperref[err:829]{829} & \textcolor{corregidoverde}{\textbf{Corregido}} · El análisis probabilístico de coste-efectividad falla si algún nodo tiene «Same as previous» & \texttt{inference, core} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:des}.\ Simulación de sucesos discretos}}\\
 \hyperref[err:95]{95} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una utilidad acumulativa vale cero hasta el primer suceso que la alcanza & \texttt{gui}, \texttt{inference.\allowbreak{}des} & M \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:96]{96} & \textcolor{corregidoverde}{\textbf{Corregido}} · La simulación se cae si un nodo espera a un padre de un suceso no ocurrido & \texttt{gui} & S \hfill No\\
@@ -15503,32 +15503,11 @@ Prueba: con parámetros de menos y de más, el aviso nombra el estado y la distr
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{828}
-\subsection[El análisis probabilístico de coste-efectividad falla si algún nodo tiene «Same as previous»]{En un modelo de Markov en el que algún nodo tiene la relación «Same as previous», el análisis probabilístico de coste-efectividad acaba en NotSupportedOperationException, con varios hilos y con uno; el análisis determinista del mismo modelo sí se hace}\label{err:829}
+\subsection[El análisis probabilístico de coste-efectividad falla si algún nodo tiene «Same as previous»]{\textcolor{corregidoverde}{[Corregido]} En un modelo de Markov en el que algún nodo tiene la relación «Same as previous», el análisis probabilístico de coste-efectividad acaba en NotSupportedOperationException, con varios hilos y con uno; el análisis determinista del mismo modelo sí se hace}\label{err:829}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}inference, core
-\fichakey{Paquete}org.openmarkov.inference.algorithm.variableElimination.tasks; org.openmarkov.core.model.network.potential
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VECEPSA.java:142-150} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/SameAsPrevious.java:74-76}
-\fichakey{Comprobado}Llamando al cálculo (\texttt{VECEAnalysis} y \texttt{VECEPSA}), sin ventana, con el código de \texttt{c65565fd} (30-12-2026), en un modelo hecho a mano con los ciclos 0, 1 y 2 dibujados: una decisión «Therapy», «State» con su tabla en el ciclo 1 y «Same as previous» en el 2, un coste y una efectividad. No se ha medido qué enseña la ventana
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 31-12-2026. El análisis probabilístico de coste-efectividad acababa en NotSupportedOperationException si algún nodo tenía «Same as previous», que se negaba a dar una muestra. Ahora su muestra es ella misma, y al desplegar los ciclos copia la relación ya sorteada del ciclo anterior. Prueba: \texttt{The\allowbreak{}Probabilistic\allowbreak{}Analysis\allowbreak{}Takes\allowbreak{}Same\allowbreak{}As\allowbreak{}Previous\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:70]{error~70}, \hyperref[err:261]{error~261}, \hyperref[err:637]{error~637}
 \end{ficha}
-\paragraph{Qué pasa}
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-relación de «State [2]»   determinista       probabilístico, 3 simulaciones
-la tabla repetida         dos intervalos     3 simulaciones
-«Same as previous»        dos intervalos     NotSupportedOperationException:
-                                             SameAsPrevious potentials cannot be sampled.
-\end{Verbatim}
-
-Antes de desplegar los ciclos, el análisis probabilístico pide una muestra a todas las relaciones de la red (\texttt{VECEPSA.\allowbreak{}sampleNetworkPotentials}), y «Same as previous» responde con una excepción. El análisis determinista no sortea, y despliega primero, que es cuando «Same as previous» se cambia por la relación que copia.
-
-La ventana ofrece el análisis en este caso: para decidir si la red tiene incertidumbre, \texttt{CommandRules.\allowbreak{}hasUncertainty} mira la relación que «Same as previous» copia.
-\paragraph{Cómo arreglarlo}
-Que la muestra de «Same as previous» sea ella misma: al desplegar copiará la relación ya sorteada del ciclo anterior, y todos los ciclos llevarán el mismo valor.
-
-Prueba: el análisis probabilístico de ese modelo termina y da tantas simulaciones como se piden.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Simulación de sucesos discretos}\label{sec:des}

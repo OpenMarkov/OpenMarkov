@@ -19,7 +19,6 @@ import org.openmarkov.core.model.network.State;
 import org.openmarkov.core.model.network.Variable;
 
 import java.util.List;
-import java.util.Random;
 
 /**
  * A potential indicating that the distribution is identical to the previous temporal
@@ -69,10 +68,6 @@ public class SameAsPrevious extends Potential {
      */
     public @Nullable Potential getOriginalPotential(ProbNet probNet) {
         return getOriginalPotential(probNet, getConditionedVariable());
-    }
-    
-    @Override public Potential sample(Random randomGenerator) {
-        throw new NotSupportedOperationException("SameAsPrevious potentials cannot be sampled.");
     }
     
     private static @Nullable Potential getOriginalPotential(ProbNet probNet, Variable variable) {
