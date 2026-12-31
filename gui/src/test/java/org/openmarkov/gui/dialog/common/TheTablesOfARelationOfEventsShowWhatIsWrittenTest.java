@@ -107,6 +107,23 @@ class TheTablesOfARelationOfEventsShowWhatIsWrittenTest {
         assertArrayEquals(new double[]{0, 1}, becomingIll.getTablePotential().getValues());
     }
 
+    @ParameterizedTest
+    @ValueSource(strings = {"{Age}*2", "Age", "7"})
+    void aFormulaIsWrittenInTheTableOfARelationWithANumericParent(String formula) throws Exception {
+        Variable age = new Variable("Age");
+        net.addNode(age, NodeType.CHANCE);
+        net.addLink(net.getNode(age), net.getNode(onset), true);
+        DistributionTablePotential timeByAge = new DistributionTablePotential(
+                new ArrayList<>(List.of(onset, sex, age)), PotentialRole.CONDITIONAL_PROBABILITY, "Exact", "Nu");
+        net.getNode(onset).setPotential(timeByAge);
+        JTable table = tableOf(onset);
+
+        assertTrue(write(table, 1, 1, formula));
+
+        assertEquals(formula, timeByAge.getTableWithEvents().getTableWithFunctions().getFunctionValues()[1]);
+        assertEquals(formula, table.getValueAt(1, 1));
+    }
+
     private double[] parameters() {
         return timeToOnset.getTableWithEvents().getTablePotential().getValues();
     }

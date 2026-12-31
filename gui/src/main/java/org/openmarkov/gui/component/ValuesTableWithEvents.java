@@ -207,6 +207,7 @@ public class ValuesTableWithEvents extends ValuesTable {
         //Adding the initialisation of getEventTablePotential
         
         tablePotential = this.tableWithEvents.getTablePotential();
+        tableWithFunctions = this.tableWithEvents.getTableWithFunctions();
         //
         if (modifiable) {
             int numRowsModel = tableWithEventsModel.getRowCount();

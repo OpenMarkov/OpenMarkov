@@ -452,7 +452,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{831 errores}; 687 de ellos son defectos nuevos: 181 encontrados al
 comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802, 2 al corregir el 803 y el 804 y 5 al revisar el diseño del coste-efectividad y de los modelos de Markov. \textbf{92} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
-De los 831, 814 están ya corregidos, 5 están cerrados sin arreglo y 12 siguen sin corregir.
+De los 831, 815 están ya corregidos, 5 están cerrados sin arreglo y 11 siguen sin corregir.
 El apéndice recoge además 227 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -1206,7 +1206,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:796]{796} & \textcolor{corregidoverde}{\textbf{Corregido}} · Con propagación manual, tras cambiar la red en modo edición, el modo inferencia enseña los números de antes & \texttt{gui} & S \hfill No\\
 \hyperref[err:797]{797} & \textcolor{corregidoverde}{\textbf{Corregido}} · En modo inferencia, cambiar la escala de un criterio en «Inference options» no cambia los números de los nodos & \texttt{gui} & S \hfill No\\
 \hyperref[err:823]{823} & \textcolor{corregidoverde}{\textbf{Corregido}} · La ventana de las expresiones acepta una fórmula sin variables que no da un número & \texttt{gui} & S \hfill No\\
-\hyperref[err:824]{824} & En una tabla de sucesos que guarda fórmulas ya no se puede escribir una fórmula & \texttt{gui} & S \hfill No\\
+\hyperref[err:824]{824} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una tabla de sucesos que guarda fórmulas ya no se puede escribir una fórmula & \texttt{gui} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:menus}.\ Interfaz: menús, diálogos y herramientas}}\\
 \hyperref[err:171]{171} & \textcolor{corregidoverde}{\textbf{Corregido}} · Abrir una red desde internet apaga «Guardar» para todas las redes & \texttt{gui} & M \hfill No\\
 \hyperref[err:172]{172} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Edits history» deja un núcleo al cien por cien y puede colgar el programa & \texttt{full} & S \hfill \textcolor{decisionrojo}{Sí}\\
@@ -33487,28 +33487,11 @@ Prueba: con la red de la medida, la efectividad pasa a 2 en cuanto se cambia la 
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{823}
-\subsection[En una tabla de sucesos que guarda fórmulas ya no se puede escribir una fórmula]{En una red de sucesos, la tabla de una relación con un padre numérico guarda fórmulas, pero al escribir una, como «\{Age\}*2», sale un error y la casilla se queda como estaba: solo entran números}\label{err:824}
+\subsection[En una tabla de sucesos que guarda fórmulas ya no se puede escribir una fórmula]{\textcolor{corregidoverde}{[Corregido]} En una red de sucesos, la tabla de una relación con un padre numérico guarda fórmulas, pero al escribir una, como «\{Age\}*2», sale un error y la casilla se queda como estaba: solo entran números}\label{err:824}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}gui
-\fichakey{Paquete}org.openmarkov.gui.component
-\fichakey{Ficheros}\path{gui/src/main/java/org/openmarkov/gui/component/ValuesTableWithEvents.java:194-210, 357-361} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/common/TableWithEventsPanel.java:169}
-\fichakey{Comprobado}Ejecutándolo, sin ventana, con el código de \texttt{8875938c} (30-12-2026) y el generador \texttt{Tables\allowbreak{}Of\allowbreak{}Events.\allowbreak{}java} de la versión en C++ y Qt: el panel de la relación, escribiendo en sus casillas. Leído y no medido: «Add function», que escribe por el mismo camino
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 31-12-2026. Desde el 26-12-2026, la tabla de una relación de sucesos con un padre numérico, que guarda fórmulas, rechazaba una como «\{Age\}*2» porque se tomaba por una tabla de números. Ahora la tabla del panel sabe que guarda fórmulas y las admite. Prueba: \texttt{The\allowbreak{}Tables\allowbreak{}Of\allowbreak{}ARelation\allowbreak{}Of\allowbreak{}Events\allowbreak{}Show\allowbreak{}What\allowbreak{}Is\allowbreak{}Written\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:554]{error~554}, \hyperref[err:738]{error~738}
 \end{ficha}
-\paragraph{Qué pasa}
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-write {Age}*2   UnrecoverableException, the cell keeps 1
-write Age       UnrecoverableException, the cell keeps 1
-\end{Verbatim}
-
-Desde \texttt{5bf00efb} (26-12-2026), \texttt{set\allowbreak{}Value\allowbreak{}At} pide un número finito cuando \texttt{table\allowbreak{}With\allowbreak{}Functions} es nulo, para que una tabla de números no acepte otra cosa. El constructor de cuatro argumentos, que es el que usa el panel, no da valor a ese campo: siempre es nulo, y la tabla de fórmulas se toma por una de números. Antes de ese commit, las dos escrituras entraban.
-\paragraph{Cómo arreglarlo}
-Dar valor a \texttt{table\allowbreak{}With\allowbreak{}Functions} en ese constructor, como hace el de tres argumentos.
-
-Prueba: en el panel de una relación con un padre numérico «Age», escribir «\{Age\}*2» deja esa fórmula en la casilla.
 
 % ══════════════════════════════════════════════════════════════════════
 \section{Interfaz: menús, diálogos y herramientas}\label{sec:menus}
