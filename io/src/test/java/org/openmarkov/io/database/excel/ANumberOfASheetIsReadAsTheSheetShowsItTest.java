@@ -226,6 +226,13 @@ class ANumberOfASheetIsReadAsTheSheetShowsItTest {
     }
 
     @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
+    void generalInAFormatIsTheNumberWithoutFormat(String extension) throws Exception {
+        assertEquals(List.of("3 units", "x 4", "5", "6", "-2.25", "-x 7", "General 8"), read(extension, new Object[][]{
+                {3, "General\" units\""}, {4, "\"x \"General"}, {5, "General_)"}, {6, "[Red]General"},
+                {-2.25, "General;-General"}, {-7, "\"x \"General"}, {8, "\"General \"0"}}));
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
     void aFormatThatCannotBeAppliedIsNotUsed(String extension) throws Exception {
         assertEquals(List.of("1", "2", "45000", "0.5"), read(extension, new Object[][]{
                 {1, "[$$$-409]0"}, {2, "[$\\-409]0"}, {45000, "[DBNum1]yyyy"}, {0.5, "# ?/99999999999"}}));

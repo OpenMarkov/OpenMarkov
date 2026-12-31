@@ -48,6 +48,8 @@ final class CellNumber {
     /** What asks for the digits of Chinese or Japanese, which POI does not know, with its language. */
     private static final Pattern DIGITS_OF_ASIA =
             Pattern.compile("(?i)(\\[\\$-[^\\]]*])?\\[DBNum\\d](\\[\\$-[^\\]]*])?");
+    /** «General», which stands for the number without format; the first group is a text between quotes. */
+    private static final Pattern GENERAL = Pattern.compile("(?i)(\"[^\"]*\")|General");
     private static final Pattern CONDITION = Pattern.compile("\\[\\s*[<>=]");
 
     private CellNumber() {
@@ -105,9 +107,11 @@ final class CellNumber {
             return date;
         }
         format = DIGITS_OF_ASIA.matcher(format).replaceAll("");
-        withoutLiterals = DIGITS_OF_ASIA.matcher(withoutLiterals).replaceAll("");
-        if (withoutLiterals.equalsIgnoreCase("General")) {
-            return withoutFormat(value);
+        String withPlace = GENERAL.matcher(format).replaceAll(found -> found.group(1) == null
+                ? String.valueOf(PLACE_OF_THE_FIRST_TEXT) : Matcher.quoteReplacement(found.group()));
+        if (withPlace.indexOf(PLACE_OF_THE_FIRST_TEXT) >= 0) {
+            return (value < 0 ? "-" : "") + onlyText(withPlace).replace(String.valueOf(PLACE_OF_THE_FIRST_TEXT),
+                                                                         withoutFormat(Math.abs(value)));
         }
         if (!withoutLiterals.matches(".*[0#@].*")) {
             return value != 0 && withoutLiterals.contains("?") ? withoutFormat(value) : onlyText(format);
