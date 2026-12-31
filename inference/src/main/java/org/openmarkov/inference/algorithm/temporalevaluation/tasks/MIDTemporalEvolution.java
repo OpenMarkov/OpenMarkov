@@ -8,7 +8,6 @@
 package org.openmarkov.inference.algorithm.temporalevaluation.tasks;
 
 import org.openmarkov.core.exception.*;
-import org.openmarkov.core.inference.InferenceOptions;
 import org.openmarkov.core.inference.MulticriteriaOptions;
 import org.openmarkov.core.inference.heuristic.EliminationHeuristic;
 import org.openmarkov.core.inference.tasks.TaskUtilities;
@@ -397,15 +396,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
      */
     public void tableProjectAndClassifyPotentials(ProbNet probNet, EvidenceCase evidenceCase)
             throws NonProjectablePotentialException {
-        List<Potential> originalPotentials = probNet.getSortedPotentials();
-        List<TablePotential> projectedPotentials = new ArrayList<>();
-        // each original potential may yield several projected potentials;
-        
-        for (Potential potential : originalPotentials) {
-            InferenceOptions inferenceOptions = new InferenceOptions(probNet, null);
-            List<TablePotential> potentials;
-            TablePotential projectedPotential = potential.tableProject(evidenceCase, inferenceOptions, projectedPotentials);
-            
+        ProbNetPotentialQueries.tableProjectPotentials(probNet, evidenceCase, (potential, projectedPotential) -> {
             // Get the main variable of the potential to know if it is of utility or probability
             Variable potentialVariable = potential.getVariable(0);
             
@@ -433,7 +424,7 @@ public class MIDTemporalEvolution extends VariableElimination implements Tempora
                     }
                 }
             }
-        }
+        });
     }
     
     /**

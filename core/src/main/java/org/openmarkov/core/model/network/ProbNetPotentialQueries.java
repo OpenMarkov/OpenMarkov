@@ -17,6 +17,7 @@ import org.openmarkov.core.model.network.type.MarkovNetworkType;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+import java.util.function.BiConsumer;
 
 /**
  * Static utility methods for complex potential queries on a {@link ProbNet}.
@@ -101,6 +102,18 @@ public final class ProbNetPotentialQueries {
     public static List<TablePotential> tableProjectPotentials(ProbNet probNet,
                                                               EvidenceCase evidenceCase)
             throws NonProjectablePotentialException {
+        List<TablePotential> projectedPotentials = new ArrayList<>();
+        tableProjectPotentials(probNet, evidenceCase, (potential, table) -> projectedPotentials.add(table));
+        return projectedPotentials;
+    }
+
+    /**
+     * As {@link #tableProjectPotentials(ProbNet, EvidenceCase)}, but hands each table to {@code eachTable} with the
+     * potential it was projected from.
+     */
+    public static void tableProjectPotentials(ProbNet probNet, EvidenceCase evidenceCase,
+                                              BiConsumer<Potential, TablePotential> eachTable)
+            throws NonProjectablePotentialException {
         List<Potential> originalPotentials = probNet.getSortedPotentials();
         List<TablePotential> projectedPotentials = new ArrayList<>();
         // A copy of the network's own options, so a switch set on the network reaches every
@@ -126,8 +139,8 @@ public final class ProbNetPotentialQueries {
                 }
             }
             projectedPotentials.addAll(factors);
+            factors.forEach(factor -> eachTable.accept(potential, factor));
         }
-        return projectedPotentials;
     }
 
     /** A table of utilities is on the variables the utility depends on, not on the utility variable itself. */

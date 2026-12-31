@@ -452,7 +452,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{832 errores}; 688 de ellos son defectos nuevos: 182 encontrados al
 comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802, 2 al corregir el 803 y el 804 y 5 al revisar el diseño del coste-efectividad y de los modelos de Markov. \textbf{92} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
-De los 832, 818 están ya corregidos, 5 están cerrados sin arreglo y 9 siguen sin corregir.
+De los 832, 819 están ya corregidos, 5 están cerrados sin arreglo y 8 siguen sin corregir.
 El apéndice recoge además 227 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -748,7 +748,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:712]{712} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una red temporal sin nodos en el ciclo 0 no se puede desplegar: «Expand network» y el modo inferencia dan un error no previsto & \texttt{core} & S \hfill No\\
 \hyperref[err:765]{765} & \textcolor{corregidoverde}{\textbf{Corregido}} · En una red temporal, un límite escrito en «Domain» no llega a la misma variable del otro ciclo, y un cambio de precisión posterior sí lo lleva & \texttt{gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:830]{830} & \textcolor{corregidoverde}{\textbf{Corregido}} · En los ciclos que añade el despliegue, una relación gaussiana o de Cauchy usa siempre la media del primer estado del padre & \texttt{core} & S \hfill No\\
-\hyperref[err:831]{831} & La evolución temporal de una utilidad dada por una regresión sale 0 en todos los ciclos & \texttt{inference} & S \hfill No\\
+\hyperref[err:831]{831} & \textcolor{corregidoverde}{\textbf{Corregido}} · La evolución temporal de una utilidad dada por una regresión sale 0 en todos los ciclos & \texttt{inference} & S \hfill No\\
 \hyperref[err:832]{832} & La evolución temporal de un nodo que suma o multiplica utilidades acaba en NullPointerException & \texttt{inference, core} & S \hfill No\\
 \hyperref[err:833]{833} & El acumulado de la evolución temporal no aplica el momento de la transición & \texttt{inference, gui} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:coste}.\ Coste-efectividad y análisis de sensibilidad}}\\
@@ -12704,32 +12704,11 @@ Prueba: tras escribir un límite en la variable de un ciclo, la del otro ciclo t
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{830}
-\subsection[La evolución temporal de una utilidad dada por una regresión sale 0 en todos los ciclos]{En un modelo de Markov, la evolución temporal de un nodo de utilidad cuya relación es «Linear combination» o «Exponential» da 0 en todos los ciclos, por nodo y por criterio, aunque la evaluación sí cuenta esa utilidad: 32,5 en el ejemplo}\label{err:831}
+\subsection[La evolución temporal de una utilidad dada por una regresión sale 0 en todos los ciclos]{\textcolor{corregidoverde}{[Corregido]} En un modelo de Markov, la evolución temporal de un nodo de utilidad cuya relación es «Linear combination» o «Exponential» da 0 en todos los ciclos, por nodo y por criterio, aunque la evaluación sí cuenta esa utilidad: 32,5 en el ejemplo}\label{err:831}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}inference
-\fichakey{Paquete}org.openmarkov.inference.algorithm.temporalevaluation.tasks; org.openmarkov.core.model.network
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/temporalevaluation/tasks/MIDTemporalEvolution.java:398-437} \newline \path{core/src/main/java/org/openmarkov/core/model/network/ProbNetPotentialQueries.java:101-131}
-\fichakey{Comprobado}Llamando al cálculo como lo llama la ventana (\texttt{MIDTemporalEvolution}) y a la evaluación (\texttt{VEEvaluation}), sin ventana, con el código de \texttt{c65565fd} (30-12-2026), en un modelo hecho a mano de cinco ciclos, del 0 al 4, con la transición al final del ciclo: «State» (healthy, ill), con 0,8 de sano al empezar y 0,9 de seguir sano en cada ciclo, sin vuelta desde enfermo; «X», numérica, que vale 10 si sano y 4 si enfermo; y la utilidad, que es «X» o exp(0,1·X). No se ha medido qué enseña la ventana
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 31-12-2026. En un modelo de Markov, la evolución temporal de una utilidad dada por «Linear combination» o «Exponential» salía 0 en todos los ciclos, porque su copia del paso que convierte las relaciones en tablas no daba a la tabla el criterio de la utilidad. Ahora la evolución temporal usa el método común, \texttt{ProbNetPotentialQueries.\allowbreak{}table\allowbreak{}Project\allowbreak{}Potentials}. Prueba: \texttt{The\allowbreak{}Temporal\allowbreak{}Evolution\allowbreak{}Of\allowbreak{}Each\allowbreak{}Kind\allowbreak{}Of\allowbreak{}Utility\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:15]{error~15}, \hyperref[err:68]{error~68}
 \end{ficha}
-\paragraph{Qué pasa}
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-relación de la utilidad   evaluación   evolución, ciclos 0 a 4
-Exact                     32,5072      8,8  8,32  7,888  7,4992  7,14928
-Linear combination        32,5072      0    0     0      0       0
-Exponential                9,3415      0    0     0      0       0
-\end{Verbatim}
-
-La evolución por criterio da los mismos ceros.
-
-Para calcular, cada relación se pasa a tabla. La evaluación lo hace con \texttt{ProbNetPotentialQueries.\allowbreak{}tableProjectPotentials}, que da a la tabla de un nodo de utilidad el criterio del nodo (arreglo del \hyperref[err:15]{error~15}); sin criterio, una tabla no cuenta como utilidad. La evolución temporal tiene su propia copia de ese paso, sin esa parte, y la utilidad se queda fuera de la suma. «Exact» y «Tree/ADD» se salvan porque ponen el criterio ellas mismas. «Function» comparte clase con las dos medidas y no se ha medido.
-\paragraph{Cómo arreglarlo}
-Que la evolución temporal pase las relaciones a tabla con el método común.
-
-Prueba: la evolución de la utilidad «Linear combination» del ejemplo da 8,8; 8,32; 7,888; 7,4992 y 7,14928.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{831}
@@ -12764,7 +12743,7 @@ Prueba: la evolución de «U» da 9,8; 9,32; 8,888; 8,4992 y 8,14928 con «Sum»
 \fichakey{Estado}Presente
 \fichakey{Módulo}inference, gui
 \fichakey{Paquete}org.openmarkov.inference.algorithm.temporalevaluation.tasks; org.openmarkov.gui.dialog.inference.temporalevolution
-\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/temporalevaluation/tasks/MIDTemporalEvolution.java:323-385} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VariableElimination.java:98-102} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/inference/temporalevolution/TraceTemporalEvolutionDialog.java:505-521}
+\fichakey{Ficheros}\path{inference/src/main/java/org/openmarkov/inference/algorithm/temporalevaluation/tasks/MIDTemporalEvolution.java:322-384} \newline \path{inference/src/main/java/org/openmarkov/inference/algorithm/variableElimination/tasks/VariableElimination.java:98-102} \newline \path{gui/src/main/java/org/openmarkov/gui/dialog/inference/temporalevolution/TraceTemporalEvolutionDialog.java:505-521}
 \fichakey{Comprobado}Llamando al cálculo como lo llama la ventana (\texttt{MIDTemporalEvolution}) y a la evaluación (\texttt{VEEvaluation}), sin ventana, con el código de \texttt{c65565fd} (30-12-2026), en un modelo hecho a mano de cinco ciclos, del 0 al 4: «State» (healthy, ill), con 0,8 de sano al empezar y 0,9 de seguir sano en cada ciclo, sin vuelta desde enfermo, y una utilidad «Exact» de 10 si sano y 4 si enfermo. La suma de los ciclos la hace la ventana con «Cumulative» (por lectura); no se ha medido en ella
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}\textcolor{decisionrojo}{\textbf{Sí.}} Si el acumulado de la evolución temporal debe coincidir con la utilidad esperada de la evaluación, aplicando el momento de la transición al primer ciclo y al último, o si la evolución enseña siempre los ciclos enteros
