@@ -6,10 +6,13 @@
  */
 package org.openmarkov.io.database.excel;
 
+import org.apache.poi.hssf.usermodel.HSSFWorkbook;
 import org.apache.poi.ss.usermodel.Cell;
 import org.apache.poi.ss.usermodel.CellStyle;
 import org.apache.poi.ss.usermodel.DataFormatter;
+import org.apache.poi.ss.usermodel.Date1904Support;
 import org.apache.poi.ss.usermodel.DateUtil;
+import org.apache.poi.ss.usermodel.Workbook;
 import org.jetbrains.annotations.Nullable;
 
 import java.math.BigDecimal;
@@ -39,7 +42,8 @@ final class CellNumber {
 
     /**
      * @return what {@code cell}, which has a number, shows with its format, or null if it shows nothing. If its format
-     * is not known, has conditions or is for dates and the number is not one, it is written as if it had no format.
+     * is not known, has conditions, cannot be applied or is for dates and the number is not one, it is written as if
+     * it had no format.
      */
     static @Nullable String shownBy(Cell cell) {
         double value = cell.getNumericCellValue();
@@ -55,7 +59,12 @@ final class CellNumber {
         } else {
             format = sections.getFirst();
         }
-        String shown = shown(value, style.getDataFormat(), format, cell).strip();
+        String shown;
+        try {
+            shown = shown(value, style.getDataFormat(), format, cell).strip();
+        } catch (IllegalArgumentException | IllegalStateException formatThatCannotBeApplied) {
+            return withoutFormat(cell.getNumericCellValue());
+        }
         return shown.isEmpty() ? null : shown;
     }
 
@@ -96,7 +105,9 @@ final class CellNumber {
 
     /** @return whether the workbook of {@code cell} counts the days from 1904 */
     private static boolean countsFrom1904(Cell cell) {
-        return !cell.getLocalDateTimeCellValue().equals(DateUtil.getLocalDateTime(cell.getNumericCellValue()));
+        Workbook workbook = cell.getSheet().getWorkbook();
+        return workbook instanceof Date1904Support dates ? dates.isDate1904()
+                : workbook instanceof HSSFWorkbook old && old.getInternalWorkbook().isUsing1904DateWindowing();
     }
 
     /** @return the sections of a format, for positive numbers, negative numbers and zeros; that of the texts is left out */

@@ -150,7 +150,7 @@ class ANumberOfASheetIsReadAsTheSheetShowsItTest {
 
     @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
     void aWorkbookThatCountsTheDaysFrom1904GivesItsDates(String extension) throws Exception {
-        assertEquals(List.of("16/03/2027", "0.25"), read(extension, (workbook, sheet) -> {
+        assertEquals(List.of("16/03/2027", "0.25", "-2"), read(extension, (workbook, sheet) -> {
             if (workbook instanceof XSSFWorkbook xlsx) {
                 xlsx.getCTWorkbook().getWorkbookPr().setDate1904(true);
             } else {
@@ -161,6 +161,9 @@ class ANumberOfASheetIsReadAsTheSheetShowsItTest {
             date.setCellValue(45000.5);
             date.setCellStyle(format(workbook, "dd/mm/yyyy"));
             cell(sheet, 2).setCellValue(0.25);
+            Cell negative = cell(sheet, 3);
+            negative.setCellValue(-1);
+            negative.setCellStyle(format(workbook, "d;-d"));
         }));
     }
 
@@ -192,6 +195,18 @@ class ANumberOfASheetIsReadAsTheSheetShowsItTest {
                              {1.05, "0.##E+0"}, {1.05, "0.##E+0;-0.##E+0;0"}, {45000, "d \"de\" mmmm;-0;0"},
                              {-5, "0;(0);0;@"}, {-5, "0;(0);0;@;x"}, {0.5, "[h]:mm;0;0"}, {0, "0;-0;\"none\""},
                              {-2.5, "0.00;(0.00)"}, {1234.5, accounting}, {-1234.5, accounting}, {0, accounting}}));
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
+    void aNegativeNumberWhoseSectionIsADateIsRead(String extension) throws Exception {
+        assertEquals(List.of("-1", "-12:00", "-15/03/2023"), read(extension, new Object[][]{
+                {-1, "d;-d"}, {-0.5, "[h]:mm;-[h]:mm"}, {-45000, "dd/mm/yyyy;-dd/mm/yyyy"}}));
+    }
+
+    @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})
+    void aFormatThatCannotBeAppliedIsNotUsed(String extension) throws Exception {
+        assertEquals(List.of("1", "2", "45000", "0.5"), read(extension, new Object[][]{
+                {1, "[$$$-409]0"}, {2, "[$\\-409]0"}, {45000, "[DBNum1]yyyy"}, {0.5, "# ?/99999999999"}}));
     }
 
     @ParameterizedTest @ValueSource(strings = {"xlsx", "xls"})

@@ -452,7 +452,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{831 errores}; 687 de ellos son defectos nuevos: 181 encontrados al
 comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802, 2 al corregir el 803 y el 804 y 5 al revisar el diseño del coste-efectividad y de los modelos de Markov. \textbf{92} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
-De los 831, 815 están ya corregidos, 5 están cerrados sin arreglo y 11 siguen sin corregir.
+De los 831, 816 están ya corregidos, 5 están cerrados sin arreglo y 10 siguen sin corregir.
 El apéndice recoge además 227 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -984,7 +984,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:460]{460} & \textcolor{corregidoverde}{\textbf{Corregido}} · Lo que enseña una casilla de Excel depende de las casillas leídas antes, también de otros ficheros & \texttt{io} & S \hfill No\\
 \hyperref[err:461]{461} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un formato de Excel con varias secciones puede dar un número o una fecha equivocados & \texttt{io} & M \hfill No\\
 \hyperref[err:518]{518} & \textcolor{corregidoverde}{\textbf{Corregido}} · Guardar una base de casos empieza en la carpeta de la última base abierta, no de la última guardada & \texttt{gui}, \texttt{db\allowbreak{}Generator}, \texttt{bn\allowbreak{}Evaluation} & S \hfill No\\
-\hyperref[err:825]{825} & Un número negativo con un formato de fecha de varias secciones impide abrir el libro de Excel & \texttt{io} & S \hfill No\\
+\hyperref[err:825]{825} & \textcolor{corregidoverde}{\textbf{Corregido}} · Un número negativo con un formato de fecha de varias secciones impide abrir el libro de Excel & \texttt{io} & S \hfill No\\
 \hyperref[err:827]{827} & El texto entre comillas del formato de un número de Excel se lee como parte del formato & \texttt{io} & S \hfill No\\
 \hyperref[err:828]{828} & Un número de Excel con formato de cifras chinas o japonesas se lee como «General» o con el modificador delante & \texttt{io} & S \hfill No\\
 \multicolumn{4}{@{}l}{\rule{0pt}{2.6ex}\textbf{\ref{sec:aprendizaje}.\ Aprendizaje y evaluación de redes}}\\
@@ -24418,31 +24418,11 @@ Prueba: con la última base guardada en una carpeta y la última abierta en otra
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{824}
-\subsection[Un número negativo con un formato de fecha de varias secciones impide abrir el libro de Excel]{Un libro de Excel no se abre si una casilla tiene un número negativo y un formato de varias secciones cuya segunda sección es una fecha, como «d;-d»: la lectura acaba en NullPointerException}\label{err:825}
+\subsection[Un número negativo con un formato de fecha de varias secciones impide abrir el libro de Excel]{\textcolor{corregidoverde}{[Corregido]} Un libro de Excel no se abre si una casilla tiene un número negativo y un formato de varias secciones cuya segunda sección es una fecha, como «d;-d»: la lectura acaba en NullPointerException}\label{err:825}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}io
-\fichakey{Paquete}org.openmarkov.io.database.excel
-\fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/database/excel/CellNumber.java:79, 97-100}
-\fichakey{Comprobado}Ejecutando la lectura (\texttt{Excel\allowbreak{}Data\allowbreak{}Base\allowbreak{}IO.\allowbreak{}load}), con el código de \texttt{8875938c} (30-12-2026), de un libro con -1 y el formato «d;-d». Los cuatro formatos del final, con el generador \texttt{Excel\allowbreak{}Cell\allowbreak{}Numbers.\allowbreak{}java} de la versión en C++ y Qt y el código de \texttt{fa01a5df}, que en esto es el mismo
-\fichakey{Esfuerzo}Pequeño (horas)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 31-12-2026. Un libro de Excel no se abría si un número negativo tenía un formato cuya sección para negativos es una fecha, como «d;-d», ni si una casilla tenía un formato que la biblioteca POI no admite. Ahora se pregunta al libro, y no a la casilla, si cuenta los días desde 1904, y la casilla cuyo formato no se puede aplicar se lee sin formato. Prueba: \texttt{ANumber\allowbreak{}Of\allowbreak{}ASheet\allowbreak{}Is\allowbreak{}Read\allowbreak{}As\allowbreak{}The\allowbreak{}Sheet\allowbreak{}Shows\allowbreak{}It\allowbreak{}Test}
 \fichakey{Relacionados}\hyperref[err:461]{error~461}
 \end{ficha}
-\paragraph{Qué pasa}
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-NullPointerException: Cannot invoke "java.time.LocalDateTime.equals(Object)" because the return value of
-    "org.apache.poi.ss.usermodel.Cell.getLocalDateTimeCellValue()" is null
-    at CellNumber.countsFrom1904(CellNumber.java:99)
-\end{Verbatim}
-
-Un número negativo pasa sin su signo a la segunda sección. Con «d;-d» y -1, esa sección es de fecha y 1 es una fecha válida, así que \texttt{counts\allowbreak{}From1904} pregunta a la casilla su fecha, para saber desde qué año cuenta el libro. Pero la casilla tiene el número con su signo, y no hay fecha. Es raro, porque hace falta una fecha negativa, pero basta una casilla para que no se abra el fichero. Viene de \texttt{14ff04f1} (25-12-2026).
-
-También hacen fallar la lectura cuatro formatos que la biblioteca POI no admite: \verb|[$$$-409]0|, \verb|[$\-409]0|, \verb|[DBNum1]yyyy| y \verb|# ?/99999999999|.
-\paragraph{Cómo arreglarlo}
-Preguntar al libro desde qué año cuenta (\texttt{XSSFWorkbook.\allowbreak{}is\allowbreak{}Date1904}), y leer sin formato la casilla cuyo formato no admite POI.
-
-Prueba: el libro con -1 y «d;-d» se abre.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{826}
@@ -24451,7 +24431,7 @@ Prueba: el libro con -1 y «d;-d» se abre.
 \fichakey{Estado}Presente
 \fichakey{Módulo}io
 \fichakey{Paquete}org.openmarkov.io.database.excel
-\fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/database/excel/CellNumber.java:85-88}
+\fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/database/excel/CellNumber.java:94-97}
 \fichakey{Comprobado}Ejecutando la lectura (\texttt{Excel\allowbreak{}Data\allowbreak{}Base\allowbreak{}IO.\allowbreak{}load} y \texttt{Old\allowbreak{}Excel\allowbreak{}Data\allowbreak{}Base\allowbreak{}IO.\allowbreak{}load}), sin ventana, con el código de \texttt{b55ad039} (30-12-2026), de libros de una casilla con cada formato, en .xlsx y en .xls, que dan lo mismo. Lo que enseña la hoja se ha deducido del formato, sin abrir Excel
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
@@ -24485,7 +24465,7 @@ Prueba: 3 con \verb|0" %"| se lee «3 \%», y 1 con \verb|"No. "0|, «No. 1».
 \fichakey{Estado}Presente
 \fichakey{Módulo}io
 \fichakey{Paquete}org.openmarkov.io.database.excel
-\fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/database/excel/CellNumber.java:85-88}
+\fichakey{Ficheros}\path{io/src/main/java/org/openmarkov/io/database/excel/CellNumber.java:94-97}
 \fichakey{Comprobado}Ejecutando la lectura (\texttt{Excel\allowbreak{}Data\allowbreak{}Base\allowbreak{}IO.\allowbreak{}load} y \texttt{Old\allowbreak{}Excel\allowbreak{}Data\allowbreak{}Base\allowbreak{}IO.\allowbreak{}load}), sin ventana, con el código de \texttt{b55ad039} (30-12-2026), de libros de una casilla con cada formato, en .xlsx y en .xls, que dan lo mismo. Lo que enseña Excel con estos formatos no se ha medido
 \fichakey{Esfuerzo}Pequeño (horas)
 \fichakey{Decisión de equipo}No
