@@ -452,7 +452,7 @@ midió), \emph{El código} (extractos del código actual, cuando ayudan) y \emph
 
 La lista tiene \textbf{832 errores}; 688 de ellos son defectos nuevos: 182 encontrados al
 comprobar o corregir los demás, 181 al portar OpenMarkov a C++/Qt, 5 al revisar la rama \texttt{DES-development}, 9 al revisar el código de la edición de redes, 3 al revisar el diseño de los potenciales y 49 en una revisión del módulo \texttt{io} con sondas, 4 al revisar los commits del 24 de noviembre, 4 al buscar errores de memoria en la versión en C++/Qt, 2 al generar un instalador en Windows, 2 al revisar el commit del 26 de noviembre, 8 al revisar el plano de coste-efectividad y la simulación de sucesos, 96 al revisar la documentación del código (el Javadoc) 29 al comprobar lo que se vio de paso en esa revisión 1 al analizar el sistema de plugins, 5 al revisar la inversión de enlaces del plan de cambios 6 al revisar con sondas las demás ediciones de enlaces, 1 al medir qué clases se cargan al arrancar, 1 que vio Manuel Arias en la consola al usar el programa, 9 al revisar el diseño de las redes de sucesos, 15 al revisar a fondo el diseño de los árboles, 9 al comprobar el algoritmo EM, 2 al comprobar el arreglo de los errores 525 y 578, 1 al corregir el 528, 3 al revisar el diseño de la ventana principal, 3 al preparar su rediseño, 1 al medir cuánto tiempo deja de responder la ventana en las operaciones largas, 1 al revisar cómo sabe cada herramienta con qué red trabaja, 25 al buscar errores de diseño en el código de las ventanas, 5 al repasar qué ediciones puede romper cada restricción, 1 al comprobar cómo se guardan las restricciones en el fichero, 16 al comparar el cálculo exacto con soluciones calculadas aparte 2 al corregir el 802, 2 al corregir el 803 y el 804 y 5 al revisar el diseño del coste-efectividad y de los modelos de Markov. \textbf{92} necesitan antes una decisión del equipo. Por esfuerzo estimado: 734 pequeños, 74 medios y 1 grandes.
-De los 832, 822 están ya corregidos, 5 están cerrados sin arreglo y 5 siguen sin corregir.
+De los 832, 823 están ya corregidos, 5 están cerrados sin arreglo y 4 siguen sin corregir.
 El apéndice recoge además 227 notas con lo que se comprobó y no entra en la lista.
 
 \begin{center}
@@ -715,7 +715,7 @@ esfuerzo (S, pequeño; M, medio; L, grande) y, en rojo, si hace falta una decisi
 \hyperref[err:812]{812} & Descartar una decisión quita también las decisiones que van detrás & \texttt{inference} & S \hfill \textcolor{decisionrojo}{Sí}\\
 \hyperref[err:813]{813} & \textcolor{corregidoverde}{\textbf{Corregido}} · Si una observación limita las opciones de una decisión, lo que esa decisión revela se pierde o se da por revelado sin estarlo & \texttt{core} & S \hfill No\\
 \hyperref[err:814]{814} & \textcolor{corregidoverde}{\textbf{Corregido}} · Una utilidad que usan a la vez una suma y un producto entra en la suma sin la escala de su criterio & \texttt{core} & M \hfill No\\
-\hyperref[err:815]{815} & «Show optimal strategy» de un diagrama de influencia pone una decisión detrás de lo que ocurre después de ella & \texttt{core} & M \hfill No\\
+\hyperref[err:815]{815} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Show optimal strategy» de un diagrama de influencia pone una decisión detrás de lo que ocurre después de ella & \texttt{core} & M \hfill No\\
 \hyperref[err:817]{817} & \textcolor{corregidoverde}{\textbf{Corregido}} · El árbol de decisión y la estrategia óptima se niegan si un nodo observado, o la política de una decisión, es un «Delta» & \texttt{inference} & S \hfill No\\
 \hyperref[err:819]{819} & \textcolor{corregidoverde}{\textbf{Corregido}} · «Show optimal strategy» falla si un nodo de azar revela a otro solo en algunos estados & \texttt{inference} & S \hfill No\\
 \hyperref[err:820]{820} & Si un nodo que no se observa descarta a uno que se observa, la estrategia óptima falla y el árbol entero da un número que no responde a ninguna lectura & \texttt{inference} & M \hfill \textcolor{decisionrojo}{Sí}\\
@@ -11237,34 +11237,11 @@ Prueba: el ejemplo da 4.6 con el enlace y sin él.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{814}
-\subsection[«Show optimal strategy» de un diagrama de influencia pone una decisión detrás de lo que ocurre después de ella]{En un diagrama de influencia con dos decisiones que no comparten utilidad, «Show optimal strategy» puede poner la primera detrás de la segunda y de lo que se observa entre las dos, como si se tomara al final}\label{err:815}
+\subsection[«Show optimal strategy» de un diagrama de influencia pone una decisión detrás de lo que ocurre después de ella]{\textcolor{corregidoverde}{[Corregido]} En un diagrama de influencia con dos decisiones que no comparten utilidad, «Show optimal strategy» puede poner la primera detrás de la segunda y de lo que se observa entre las dos, como si se tomara al final}\label{err:815}
 \begin{ficha}
-\fichakey{Estado}Presente
-\fichakey{Módulo}core
-\fichakey{Paquete}org.openmarkov.core.model.network.potential; org.openmarkov.core.model.network.potential.operation
-\fichakey{Ficheros}\path{core/src/main/java/org/openmarkov/core/model/network/potential/StrategyTree.java:441-454} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/operation/TablePotentialArithmetic.java:222-300} \newline \path{core/src/main/java/org/openmarkov/core/model/network/potential/operation/TablePotentialElimination.java:71-73}
-\fichakey{Comprobado}Ejecutándolo sin ventana con el código de \texttt{5ff9c24b} (29-12-2026), siguiendo la estrategia en 13 677 diagramas al azar, y con las redes del repositorio
-\fichakey{Esfuerzo}Medio (días)
-\fichakey{Decisión de equipo}No
+\fichakey{Estado}Corregido el 31-12-2026. En un diagrama de influencia con dos decisiones que no comparten utilidad, «Show optimal strategy» podía poner la primera detrás de la segunda y de lo que se observa entre las dos, aunque lo que recomendaba era correcto. Ahora, al terminar el cálculo, \texttt{VEEvaluation} pone cada estrategia en el orden en que se decide y se observa. Pruebas: \texttt{The\allowbreak{}Optimal\allowbreak{}Strategy\allowbreak{}Follows\allowbreak{}The\allowbreak{}Order\allowbreak{}Of\allowbreak{}The\allowbreak{}Decisions\allowbreak{}Test} y \texttt{No\allowbreak{}Decision\allowbreak{}Of\allowbreak{}AStrategy\allowbreak{}Follows\allowbreak{}What\allowbreak{}Is\allowbreak{}Not\allowbreak{}Known\allowbreak{}Yet\allowbreak{}Test}
 \fichakey{Relacionados}---
 \end{ficha}
-\paragraph{Qué pasa}
-Se decide la vacuna, después se ve el síntoma y se decide el tratamiento:
-
-\begin{Verbatim}[breaklines,breakanywhere,fontsize=\small]
-diagrama de influencia                 Symptom -> Treat? -> Vaccinate?
-red de análisis de decisiones          Vaccinate? -> Symptom -> Treat?
-\end{Verbatim}
-
-Lo que se recomienda es correcto: seguir la estrategia da siempre la utilidad máxima, y la decisión descolocada elige lo mismo en todas las ramas. Lo que engaña es el orden.
-
-\texttt{Strategy\allowbreak{}Tree.\allowbreak{}concatenate} cuelga el árbol de una utilidad al final del de la otra, en el orden en que se suman, sin mirar cuál de las decisiones es anterior.
-
-Pasa en \texttt{ID-three-dec-two-util}, \texttt{ID-Monty-Hall-spanish} e \texttt{ID-mediastinet-first-eus-ce}. La intervención del análisis de coste-efectividad usa la misma función; no se ha comprobado.
-\paragraph{Cómo arreglarlo}
-Al juntar dos árboles, poner delante el de la decisión que se toma antes.
-
-Prueba: en los diagramas del repositorio, ninguna decisión sale detrás de algo que no se conoce al tomarla.
 
 % ══════════════════════════════════════════════════════════════════════
 \setcounter{subsection}{816}

@@ -18,12 +18,14 @@ import org.openmarkov.core.model.network.potential.treeadd.Threshold;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.IdentityHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
+import java.util.function.ToIntFunction;
 import java.util.function.UnaryOperator;
 import java.util.stream.Collectors;
 
@@ -451,6 +453,45 @@ public class StrategyTree implements Cloneable {
             }
         }
         return this;
+    }
+    
+    /**
+     * Returns this strategy with its variables in the order of {@code groups}, the partial order in which they were
+     * eliminated: no variable follows one of a later group. What it recommends is the same.
+     */
+    public StrategyTree inTheOrderOf(List<List<Variable>> groups) {
+        Map<Variable, Integer> positions = new HashMap<>();
+        for (int i = 0; i < groups.size(); i++) {
+            for (Variable variable : groups.get(i)) {
+                positions.put(variable, i);
+            }
+        }
+        return sorted(variable -> positions.getOrDefault(variable, groups.size()));
+    }
+    
+    /**
+     * Returns this strategy with every variable after those of a lower position. A variable that has to go up comes from
+     * a strategy joined at the end of all the branches, so all of them have it, with the same branches.
+     */
+    private StrategyTree sorted(ToIntFunction<Variable> position) {
+        StrategyTree sorted = new StrategyTree(topVariable);
+        for (StrategyBranch branch : branches) {
+            StrategyTree next = branch.getNext();
+            sorted.addBranch(branch.copyOver(UnaryOperator.identity(), next == null ? null : next.sorted(position)));
+        }
+        StrategyTree next = branches.isEmpty() ? null : sorted.branches.getFirst().getNext();
+        if (next == null || position.applyAsInt(next.topVariable) >= position.applyAsInt(topVariable)) {
+            return sorted;
+        }
+        StrategyTree raised = new StrategyTree(next.topVariable);
+        for (int i = 0; i < next.branches.size(); i++) {
+            StrategyTree rest = new StrategyTree(topVariable);
+            for (StrategyBranch branch : sorted.branches) {
+                rest.addBranch(branch.copyOver(UnaryOperator.identity(), branch.getNext().branches.get(i).getNext()));
+            }
+            raised.addBranch(next.branches.get(i).copyOver(UnaryOperator.identity(), rest.sorted(position)));
+        }
+        return raised;
     }
     
     /**

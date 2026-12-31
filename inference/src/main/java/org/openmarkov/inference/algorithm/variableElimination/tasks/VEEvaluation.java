@@ -8,6 +8,7 @@
 package org.openmarkov.inference.algorithm.variableElimination.tasks;
 
 import org.apache.logging.log4j.LogManager;
+import org.openmarkov.core.inference.BasicOperations;
 import org.openmarkov.core.inference.InferenceProgress;
 import org.openmarkov.core.exception.ConstraintViolatedException;
 import org.openmarkov.core.exception.IncompatibleEvidenceException;
@@ -23,6 +24,7 @@ import org.openmarkov.core.model.network.Variable;
 import org.openmarkov.core.model.network.potential.Potential;
 import org.openmarkov.core.model.network.potential.PotentialRole;
 import org.openmarkov.core.model.network.potential.StrategyCarrier;
+import org.openmarkov.core.model.network.potential.StrategicTablePotential;
 import org.openmarkov.core.model.network.potential.StrategyTree;
 import org.openmarkov.core.model.network.potential.TablePotential;
 import org.openmarkov.core.model.network.potential.UniformPotential;
@@ -52,6 +54,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 
 	private VariableEliminationCore variableEliminationCore = null;
 	private Variable decisionVariable;
+	private TablePotential utility;
 	
 	public VEEvaluation(ProbNet network) throws NotEvaluableNetworkException.NotApplicableNetwork, ConstraintViolatedException {
 		super(network);
@@ -91,6 +94,17 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 		getProgress().start(InferenceProgress.Stage.OPTIMAL_STRATEGY);
 		variableEliminationCore = new VariableEliminationCore(markovNetworkInference, heuristic, true, getProgress(),
 															  totalWork);
+		utility = variableEliminationCore.getUtility();
+		putStrategiesInOrder();
+	}
+
+	/** Puts the decisions of each strategy, and what is observed between them, in the order in which they happen. */
+	private void putStrategiesInOrder() {
+		if (utility instanceof StrategicTablePotential strategic && strategic.strategyTrees != null) {
+			List<List<Variable>> order = BasicOperations.calculatePartialOrder(probNet);
+			strategic.strategyTrees = Arrays.stream(strategic.strategyTrees)
+					.map(tree -> tree == null ? null : tree.inTheOrderOf(order)).toArray(StrategyTree[]::new);
+		}
 	}
 
 	@Override public TablePotential getProbability()
@@ -106,7 +120,7 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 		if (variableEliminationCore == null) {
 			resolve();
 		}
-		return variableEliminationCore.getUtility();
+		return utility;
 	}
 
 	@Override public StrategyTree getOptimalStrategyTree()
@@ -114,7 +128,6 @@ public class VEEvaluation extends VariableElimination implements Evaluation, Opt
 		if (variableEliminationCore == null) {
 			resolve();
 		}
-		TablePotential utility = variableEliminationCore.getUtility();
 		return ((StrategyCarrier) utility).getStrategyTrees()[0];
 	}
 
